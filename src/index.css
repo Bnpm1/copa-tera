@@ -1,4 +1,44 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root {color-scheme:dark} body{margin:0;min-width:320px;font-family:system-ui,sans-serif} *{scrollbar-color:#52525b #18181b}
+
+:root{color-scheme:dark;--tera-gold:#f4c45b;--tera-surface:#141922;--tera-line:#30343e}
+body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#090b10}
+*{scrollbar-color:#62553b #10141a}
+.tera-shell{background:radial-gradient(ellipse at 12% 0%,rgba(188,137,41,.105),transparent 34%),radial-gradient(ellipse at 90% 30%,rgba(15,97,78,.07),transparent 35%),linear-gradient(160deg,#11151c 0%,#080a0e 60%,#0f1319 100%);min-height:100vh}
+.tera-header{background:linear-gradient(108deg,rgba(22,26,34,.98),rgba(9,12,17,.97));border-bottom:1px solid #755d2c;box-shadow:0 12px 30px #0005}
+.tera-logo{background:linear-gradient(145deg,#ffe6a1,#d99b32 66%,#a76b19);box-shadow:0 3px 18px #d69e3330,inset 0 1px 0 #fff9}
+.tera-brand{font-weight:950;letter-spacing:-.045em;text-shadow:0 2px 12px #0008}
+.tera-brand span{color:#f4c45b}
+.tera-nav{gap:4px;scrollbar-width:thin;padding-top:4px}
+.tera-nav button{border-radius:8px 8px 0 0;transition:background .18s,color .18s;white-space:nowrap}
+.tera-nav button:hover{background:#ffffff08}
+.tera-nav button.border-amber-400{background:linear-gradient(0deg,#c58b2020,transparent);color:#f4c45b;border-color:#f4c45b;box-shadow:inset 0 -3px 10px #ce9f1910}
+.tera-main{isolation:isolate}
+.tera-panel{background:linear-gradient(145deg,rgba(24,30,39,.96),rgba(14,18,25,.96));border-color:#303742;box-shadow:0 6px 26px #0003,inset 0 1px 0 #ffffff05}
+.tera-panel h2,.tera-panel h3{letter-spacing:-.025em}
+.tera-btn{border-color:#3b424e;background:linear-gradient(145deg,#282e38,#20252d);box-shadow:0 2px 4px #0002}
+.tera-btn:hover:not(:disabled){border-color:#8c7443;background:#343943}
+.tera-gold{background:linear-gradient(145deg,#f8d37b,#dca43a);color:#17110a;box-shadow:0 3px 12px #d9a03824,inset 0 1px 0 #ffedb8;transition:filter .18s,transform .18s}
+.tera-gold:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-1px)}
+.tera-input{background:#0b1017;border-color:#39414b}
+.tera-input:focus{border-color:#f4c45b;box-shadow:0 0 0 3px #f4c45b14}
+.tera-score{position:relative;margin:14px 0;padding:24px 12px;border:1px solid #45505c;border-radius:16px;background:radial-gradient(ellipse at center,#1d2935 0%,#111922 55%,#0d121a 100%);box-shadow:inset 0 1px 0 #ffffff09,0 6px 20px #0004}
+.tera-score:before,.tera-score:after{content:"";position:absolute;top:0;left:8%;width:32%;height:2px;background:linear-gradient(90deg,transparent,#e9b64f,transparent);pointer-events:none}
+.tera-score:after{left:auto;right:8%}
+.tera-score .tera-crest{filter:drop-shadow(0 4px 8px #0009);border-radius:5px}
+.tera-digits{font-weight:950;letter-spacing:-.06em;text-shadow:0 4px 22px #f6c76426;color:#fff5dd;line-height:1.15}
+.tera-crest{object-fit:contain;image-rendering:auto;border-radius:3px}
+.tera-fixture{background:linear-gradient(145deg,#141a23,#0d1118);border-color:#3c4450;box-shadow:0 2px 10px #0003;transition:background .18s,border-color .18s}
+.tera-fixture.border-amber-500{background:linear-gradient(145deg,#332916,#151c25);border-color:#e5b958}
+.tera-fixture:hover{border-color:#e5b958}
+.tera-shell table{border-collapse:separate;border-spacing:0}
+.tera-shell thead{background:#0e141d;color:#a6b0bf}
+.tera-shell th{font-size:.67rem;letter-spacing:.055em;text-transform:uppercase}
+.tera-shell tbody tr{transition:background .15s}
+.tera-shell tbody tr:hover{background:#c8a45e0b}
+.tera-shell tbody td{border-bottom:1px solid #ffffff06}
+.tera-shell [role=dialog]{background:linear-gradient(145deg,#1d242e,#10151d);border-color:#555044;box-shadow:0 25px 100px #0009}
+.tera-shell button:focus-visible,.tera-shell input:focus-visible,.tera-shell select:focus-visible{outline:2px solid #f4c45b;outline-offset:3px}
+@media(max-width:640px){.tera-score{padding:18px 6px;gap:5px}.tera-brand{font-size:1.45rem}.tera-nav button{padding:.7rem .75rem}.tera-score .tera-crest{max-width:58px;max-height:58px}}
+@media(prefers-reduced-motion:reduce){.tera-nav button,.tera-fixture,.tera-gold,.tera-btn{transition:none}.tera-gold:hover:not(:disabled){transform:none}}
