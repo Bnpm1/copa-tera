@@ -1,4 +1,4 @@
-// CPU-heavy trajectory preparation runs outside the UI thread.
+// Incremental trajectory compiler: only a few upcoming phases are computed on demand.
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const radarDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const radarFoot=(v,i)=>({x:clamp(v.x+(i===0?16:-16),8,992),y:clamp(v.y+4,8,542)});
@@ -35,8 +35,8 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors){
  return current;
 }
 function* bakeRadarPaths(frames){
- const offsets={};let previous=null;
- for(const frame of frames)for(const seg of frame.segments){
+ const offsets={};let previous=null,prevBall=null;
+ for(let frameIndex=0;frameIndex<frames.length;frameIndex++){const frame=frames[frameIndex];for(const seg of frame.segments){
   const ids=seg.ids,steps=Math.max(1,Math.ceil(seg.duration/25)),dt=seg.duration/steps;
   seg.samples=new Float32Array((steps+1)*ids.length*2);seg.samplesCount=steps;
   for(let k=0;k<=steps;k++){
@@ -49,10 +49,11 @@ function* bakeRadarPaths(frames){
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
    }
    if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[seg.start.owner,seg.end.owner]);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
-   previous=current;if(k%48===0)yield;
+   previous=current;if(k%8===0)yield -1;
   }
+  const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};seg.looseContact=seg.kind==='contact'&&seg.start.owner!==seg.end.owner&&radarDistance(seg.ballStart,seg.ballEnd)>12;prevBall=seg.ballEnd;}
+  yield frameIndex;
  }
- let prevBall=null;for(const f of frames)for(const seg of f.segments){const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};seg.looseContact=seg.kind==='contact'&&seg.start.owner!==seg.end.owner&&radarDistance(seg.ballStart,seg.ballEnd)>12;prevBall=seg.ballEnd;}
  return frames;
 }
 
@@ -60,3 +61,5 @@ export async function bakeCooperatively(frames,isCancelled=()=>false){const job=
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
  self.onmessage=e=>{try{const job=bakeRadarPaths(e.data);let r;do{r=job.next();}while(!r.done);const frames=r.value,transfer=frames.flatMap(f=>f.segments.map(s=>s.samples.buffer));self.postMessage({frames},transfer);}catch(err){self.postMessage({error:String(err?.message||err)});}};
 }
+
+export function createRadarStream(frames){const job=bakeRadarPaths(frames);let ready=-1,done=false;const advance=()=>{const n=job.next();if(n.done){done=true;ready=frames.length-1;}else if(n.value>=0)ready=n.value;};return {get ready(){return ready;},ensure(index){while(!done&&ready<index)advance();},pump(index,budget=5){const until=performance.now()+budget;while(!done&&ready<index&&performance.now()<until)advance();return ready>=index;}};}
