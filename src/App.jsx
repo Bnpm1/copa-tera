@@ -308,8 +308,8 @@ function buildRadarTimeline(r,home,away){
   for(const [id,v] of Object.entries(overrides))if(ps[id])ps[id]=bound(v.x,v.y);
   return spreadRadar(ps,active().map(z=>z.id),sides,Object.keys(overrides),49,8);
  }
- function add(list,players,ball,owner,label,kind,min=350){
-  const ids=active().map(z=>z.id);spreadRadar(players,ids,sides,[owner],49,12);const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
+ function add(list,players,ball,owner,label,kind,min=350,keepPositions=false){
+  const ids=active().map(z=>z.id);if(!keepPositions)spreadRadar(players,ids,sides,[owner],49,12);const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
   let move=0;for(const z of active())move=Math.max(move,radarDistance(start.players[z.id],players[z.id]));
   const distance=radarDistance(start.ball,ball),duration=Math.max(min,move/.12,distance/(kind==='carry'?.135:kind==='reset'?.48:.52));
   list.push({start,end,duration,label,kind,ids});state=end;
@@ -423,11 +423,11 @@ function buildRadarTimeline(r,home,away){
   const side=p.side,id=pick(side,p.player,state.ball).id,spot={x:875,y:275},keeper=team(1-side).find(z=>z.p.pos==='GOL'),ownKeeper=team(side).find(z=>z.p.pos==='GOL'),a=[],b=[],c=[],ps=clone(state.players),targets={};
   const waiting=active().filter(z=>z.id!==id&&z.id!==keeper?.id&&z.id!==ownKeeper?.id);
   for(const i of [0,1]){const group=team(i).filter(z=>z.p.pos!=='GOL').sort((a,b)=>a.id.localeCompare(b.id));group.forEach((z,j)=>{if(z.id===id)return;targets[z.id]={x:500+(i===0?-1:1)*(14+28*(j%2)),y:275+(Math.floor(j/2)-2)*27};});}
-  targets[id]={x:859,y:271};if(keeper)targets[keeper.id]={x:954,y:275};if(ownKeeper&&ownKeeper.id!==id)targets[ownKeeper.id]={x:955,y:95};Object.assign(ps,targets);
+  targets[id]={x:859,y:271};if(keeper)targets[keeper.id]={x:954,y:275};if(ownKeeper&&ownKeeper.id!==id)targets[ownKeeper.id]={x:955,y:95};Object.assign(ps,clone(targets));
   const shootout={side,goalEnd:0,taker:id,keeper:keeper?.id,otherKeeper:ownKeeper?.id===id?null:ownKeeper?.id,waiting:waiting.map(z=>z.id)};
-  add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
-  const aim={x:988,y:p.success?252:385},next=clone(state.players);if(keeper)next[keeper.id]={x:945,y:p.success?305:clamp(aim.y,230,320)};add(b,next,aim,null,'Cobrança de '+byId[id].p.name,'shot',1000);b.at(-1).shootout=shootout;phase(b,1200);
-  add(c,clone(state.players),state.ball,null,p.success?'Gol confirmado':'Pênalti perdido','hold',800);c.at(-1).shootout=shootout;phase(c,1300);
+  add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
+  const aim={x:988,y:p.success?252:385},next=clone(state.players);if(keeper)next[keeper.id]={x:945,y:p.success?305:clamp(aim.y,230,320)};add(b,next,aim,null,'Cobrança de '+byId[id].p.name,'shot',1000,true);b.at(-1).shootout=shootout;phase(b,1200);
+  add(c,clone(state.players),state.ball,null,p.success?'Gol confirmado':'Pênalti perdido','hold',800,true);c.at(-1).shootout=shootout;phase(c,1300);
  }
  return prepareRadarCurves(frames,sides);
 }
