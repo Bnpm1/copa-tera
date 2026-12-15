@@ -126,6 +126,9 @@ const radarRate=s=>.48*(s<=1?Math.max(.65,s):1+(s-1)*.24);
 const radarDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const radarFoot=(v,side)=>({x:clamp(v.x+(side===0?16:-16),8,992),y:clamp(v.y+4,8,542)});
 const radarHash=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
+const attackDepth=(x,side)=>side===0?x:1000-x;
+const crossZone=(v,side)=>attackDepth(v.x,side)>=665&&(v.y<165||v.y>385);
+function radarCarry(v,owner,opponents,m,c){const dir=owner.i===0?1:-1,depth=attackDepth(v.x,owner.i);let front=null,near=Infinity;for(const z of opponents){const p=m.players[z.id],dx=dir*(p.x-v.x),dy=p.y-v.y;if(dx>-15&&dx<100&&Math.abs(dy)<60){const d=Math.hypot(dx,dy);if(d<near){near=d;front=p;}}}const winger=['PE','PD','LE','LD'].includes(owner.slot||owner.p.pos),wantCross=c.eventType==='cross'&&winger&&depth>480;const flank=v.y<275?112:438;const dribble=!!front&&depth<940&&owner.p.pos!=='GOL';let y=v.y;if(dribble){const sign=v.y<front.y?-1:v.y>front.y?1:(owner.j%2?1:-1);y=clamp(v.y+sign*65,48,502);}else if(wantCross)y=flank;else y=clamp(v.y+(275-v.y)*.14,40,510);return {target:{x:clamp(v.x+dir*(depth<925?(dribble?46:85):0),32,968),y},dribble,pressure:near<47};}
 function radarTick(m,c,dt){
  if(c.paused||c.finished||!dt)return;
  const duration=Math.min(25,dt)*radarRate(c.speed),count=Math.max(1,Math.ceil(duration/7)),h=duration/count,specs=c.specs;
@@ -140,37 +143,38 @@ function radarTick(m,c,dt){
  for(let tick=0;tick<count;tick++){
   m.motionTime+=h;const oldBall={...m.ball},owner=byId[m.owner],flight=m.flight;
   const predict=flight?{x:clamp(m.ball.x+(m.ball.vx||0)*160,12,988),y:clamp(m.ball.y+(m.ball.vy||0)*160,12,538)}:m.ball;
-  const receiver=flight&&byId[flight.receiver];
+  const receiver=flight&&byId[flight.receiver];const carry=owner?radarCarry(m.players[owner.id],owner,sides[1-owner.i],m,c):null;
   const selectChaser=i=>{if(owner?.i===i)return null;const point=owner?m.ball:predict;const allowed=sides[i].filter(z=>z.id!==flight?.kicker&&(z.p.pos!=='GOL'||(i===0?point.x<135:point.x>865))&&(c.penalty||Math.abs(point.x-z.base.x)<245||radarDistance(m.players[z.id],point)<85));const best=nearest(allowed,point)||(!owner?nearest(sides[i].filter(z=>z.id!==flight?.kicker&&z.p.pos!=='GOL'),point):null);m.chasers=m.chasers||[null,null];const old=allowed.find(z=>z.id===m.chasers[i]);const chosen=old&&best&&radarDistance(m.players[old.id],point)<radarDistance(m.players[best.id],point)+40?old:best;m.chasers[i]=chosen?.id||null;return chosen;};const chase0=selectChaser(0),chase1=selectChaser(1);
   const fb=m.formationBall,blend=1-Math.exp(-h/320);m.formationBall={x:fb.x+(m.ball.x-fb.x)*blend,y:fb.y+(m.ball.y-fb.y)*blend};
   for(const z of specs){const v=m.players[z.id],dir=z.i===0?1:-1,w=m.motionTime*.0009+z.j*1.73+z.i;const slot=z.slot||z.p.pos,sector=SECTOR(slot),depth=sector==='ZAG'?55:sector==='MEI'?82:100;const advance=owner?.i===z.i?24:-12;let target=z.p.pos==='GOL'?{x:z.i===0?67:933,y:275+(m.formationBall.y-275)*.12}:{x:clamp(z.base.x+clamp((m.formationBall.x-500)*.15+dir*advance,-depth,depth),38,962),y:clamp(z.base.y+clamp((m.formationBall.y-275)*.15,-48,48)+Math.sin(w)*5,28,522)};
    let run=z.p.pos==='GOL'?.075:.095;
-   if(z.id===owner?.id){const forward=clamp(dir*(c.goal.x-v.x),0,65);target={x:clamp(v.x+dir*forward,32,968),y:clamp(v.y+clamp(c.goal.y-v.y,-36,36),24,526)};run=.13;}
+   if(z.id===owner?.id){target=carry.target;run=carry.dribble?.155:.13;}
    if(z.id===receiver?.id){target={x:clamp(predict.x-dir*12,20,980),y:clamp(predict.y-4,18,532)};run=.18;}
    if((z.id===chase0?.id||z.id===chase1?.id)&&z.id!==receiver?.id){target={x:clamp(predict.x-dir*10,20,980),y:clamp(predict.y-4,18,532)};run=.18;}
    if(c.penalty&&z.id!==owner?.id&&z.id!==receiver?.id&&z.id!==chase0?.id&&z.id!==chase1?.id){target=z.point;run=.13;}
    // Local spacing keeps teammates from forming piles without teleporting.
    for(const q of specs){if(q.id===z.id||q.i!==z.i)continue;const u=m.players[q.id],dx=v.x-u.x,dy=v.y-u.y,dist=Math.hypot(dx,dy);if(dist>0&&dist<29){const k=(29-dist)*.72/dist;target.x+=dx*k;target.y+=dy*k;}}
-   m.players[z.id]=radarMove(v,target,h,run,220,.00125);
+   if(z.id===owner?.id)target.x=dir===1?Math.max(v.x,target.x):Math.min(v.x,target.x);m.players[z.id]=radarMove(v,target,h,run,220,.00125);
   }
   const take=z=>{if(!z||radarDistance(m.ball,m.players[z.id])>21)return false;m.owner=z.id;m.flight=null;m.holdAge=0;return true;};
-  const kick=(z,to,receiverId,kind,miss=false)=>{if(!z||radarDistance(m.ball,m.players[z.id])>22)return false;const dx=to.x-m.ball.x,dy=to.y-m.ball.y,dist=Math.hypot(dx,dy);if(dist<9)return false;const speed=kind==='shot'?1.02:clamp(dist/560,.43,.83);m.ball.vx=dx/dist*speed;m.ball.vy=dy/dist*speed;m.flight={from:{x:m.ball.x,y:m.ball.y},to,receiver:receiverId,kicker:z.id,kind,miss,age:0};m.owner=null;m.lastKick=m.motionTime;m.kickCount++;m.holdAge=0;return true;};
+  const kick=(z,to,receiverId,kind,miss=false)=>{if(!z||radarDistance(m.ball,m.players[z.id])>22)return false;const dx=to.x-m.ball.x,dy=to.y-m.ball.y,dist=Math.hypot(dx,dy);if(dist<9)return false;const speed=kind==='shot'?1.02:kind==='cross'?clamp(dist*.0018+.12,.52,.92):clamp(dist*.002+.10,.38,.83);m.ball.vx=dx/dist*speed;m.ball.vy=dy/dist*speed;m.flight={from:{x:m.ball.x,y:m.ball.y},to,receiver:receiverId,kicker:z.id,kind,miss,age:0};m.owner=null;m.lastKick=m.motionTime;m.kickCount++;m.holdAge=0;return true;};
   let action=m.visualAction||'Bola solta';
   if(m.flight){const f=m.flight;f.age+=h;const decay=Math.exp(-h*(f.kind==='shot'?.0016:.002));const vx=m.ball.vx||0,vy=m.ball.vy||0,loss=f.kind==='shot'?.0016:.002,travel=(1-decay)/loss;
    m.ball={x:m.ball.x+vx*travel,y:m.ball.y+vy*travel,vx:vx*decay,vy:vy*decay};
    // Goal line and touchline: decelerate/deflect rather than reset to another point.
    if(m.ball.x<8||m.ball.x>992){m.ball.x=clamp(m.ball.x,8,992);m.ball.vx*=-.24;}
    if(m.ball.y<8||m.ball.y>542){m.ball.y=clamp(m.ball.y,8,542);m.ball.vy*=-.40;}
-   action=f.kind==='shot'?'Finalização em movimento':f.miss?'Passe errado • bola em disputa':'Passe em movimento';
+   action=f.kind==='shot'?'Finalização em movimento':f.kind==='cross'?'Cruzamento para a área':f.miss?'Passe errado • bola em disputa':'Passe em movimento';
    const intercept=nearest(specs,m.ball,f.age<170?f.kicker:null),isReceiver=intercept?.id===f.receiver,pace=Math.hypot(m.ball.vx,m.ball.vy);
    if(intercept&&f.age>95&&(f.kind!=='shot'||pace<.30||intercept.p.pos==='GOL')&&(isReceiver||pace<.48||f.miss)&&take(intercept))action=(isReceiver?'Domínio • ':'Interceptação • ')+intercept.p.name;
    else if(pace<.025||f.age>3000){m.flight=null;m.ball.vx=0;m.ball.vy=0;action='Bola solta';}
-  }else if(owner){const v=m.players[owner.id],foot=radarFoot(v,owner.i);m.holdAge+=h;m.ball=radarMove(m.ball,foot,h,.28,32,.006);action='Domínio • '+owner.p.name;
+  }else if(owner){const v=m.players[owner.id],foot=radarFoot(v,owner.i);m.holdAge+=h;m.ball=radarMove(m.ball,foot,h,.28,32,.006);action=carry?.dribble?'Drible • '+owner.p.name:'Condução • '+owner.p.name;
    const contact=radarDistance(m.ball,v)<=22,opponent=nearest(sides[1-owner.i],m.ball);
-   if(opponent&&m.holdAge>250&&owner.i!==c.side&&radarDistance(m.ball,m.players[opponent.id])<=19&&take(opponent))action='Desarme • '+opponent.p.name;
-   else if(contact&&m.holdAge>110&&shotWanted&&m.lastShot!==shotKey&&owner.i===c.side){if(kick(owner,c.shotTarget,null,'shot')){m.lastShot=shotKey;action='Finalização • '+owner.p.name;}}
-   else if(contact&&m.holdAge>640&&m.motionTime-m.lastKick>800&&!c.penalty){
-    const dir=owner.i===0?1:-1,teammates=sides[owner.i].filter(z=>z.id!==owner.id&&z.p.pos!=='GOL');const pressure=opponent&&radarDistance(m.players[opponent.id],m.ball)<55;let dest=null,best=-Infinity;for(const z of teammates){const p=m.players[z.id],dist=radarDistance(p,m.ball),progress=dir*(p.x-v.x);if(dist<45||dist>285||progress<(pressure?-105:-18))continue;const marking=nearest(sides[1-owner.i],p),space=marking?radarDistance(m.players[marking.id],p):90;const score=progress*.9-dist*.3+Math.min(space,100)*.65+(z.id===desired?.id?22:0)+radarHash(m.kickCount+z.j*7)*12;if(score>best){best=score;dest=z;}}
+   if(opponent&&m.holdAge>350&&radarDistance(m.ball,m.players[opponent.id])<=19&&(!carry?.dribble||radarHash(Math.floor(m.motionTime/350)+owner.j)<.25)&&take(opponent))action='Desarme • '+opponent.p.name;
+   else if(contact&&m.holdAge>110&&shotWanted&&m.lastShot!==shotKey&&owner.i===c.side&&(c.penalty||attackDepth(v.x,owner.i)>=620)){if(kick(owner,c.shotTarget,null,'shot')){m.lastShot=shotKey;action='Finalização • '+owner.p.name;}}
+   else if(contact&&m.holdAge>450&&m.motionTime-m.lastKick>800&&!c.penalty&&crossZone(v,owner.i)&&(c.eventType==='cross'||(m.holdAge>1500&&radarHash(c.minute+m.kickCount)<.33))){const targets=sides[owner.i].filter(z=>z.id!==owner.id&&z.p.pos!=='GOL'&&attackDepth(m.players[z.id].x,owner.i)>650&&Math.abs(m.players[z.id].y-275)<125);const dest=nearest(targets,{x:owner.i===0?860:140,y:275});if(dest){const q=m.players[dest.id];const to={x:clamp(q.x+(q.vx||0)*200,25,975),y:clamp(q.y+(q.vy||0)*200,65,485)};if(kick(owner,to,dest.id,'cross'))action='Cruzamento • '+owner.p.name;}}
+   else if(contact&&m.holdAge>(carry?.dribble?1350:800)&&m.motionTime-m.lastKick>950&&!c.penalty){
+    const dir=owner.i===0?1:-1,teammates=sides[owner.i].filter(z=>z.id!==owner.id&&z.p.pos!=='GOL');const pressure=opponent&&radarDistance(m.players[opponent.id],m.ball)<55;let dest=null,best=-Infinity;for(const z of teammates){const p=m.players[z.id],dist=radarDistance(p,m.ball),progress=dir*(p.x-v.x);if(dist<45||dist>285||progress<(pressure?-45:8))continue;const marking=nearest(sides[1-owner.i],p),space=marking?radarDistance(m.players[marking.id],p):90;const score=progress*.9-dist*.3+Math.min(space,100)*.65+(z.id===desired?.id?22:0)+radarHash(m.kickCount+z.j*7)*12;if(score>best){best=score;dest=z;}}
     if(dest){const q=m.players[dest.id],foot=radarFoot(q,dest.i),miss=radarHash(c.minute*19+m.kickCount*11+owner.j)<.17,dist=radarDistance(m.ball,foot),lead=clamp(dist*.95,90,300);const to={x:clamp(foot.x+(q.vx||0)*lead+(miss?(radarHash(m.kickCount+3)-.5)*125:0),10,990),y:clamp(foot.y+(q.vy||0)*lead+(miss?(radarHash(m.kickCount+17)-.5)*155:0),10,540)};if(kick(owner,to,miss?null:dest.id,'pass',miss))action=miss?'Passe errado • '+owner.p.name:'Passe • '+owner.p.name;}
    }
   }else{const z=nearest(specs,m.ball);if(take(z))action='Recuperação • '+z.p.name;else action='Bola solta';}
@@ -200,7 +204,7 @@ function LivePitch({home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=
   if(penalty){if(p.id===penalty.player)point=flip({x:penPhase?82:80,y:50});else if(i!==side&&p.pos==='GOL')point=flip({x:96,y:penPhase?penalty.success?42:target.y:50});else point={x:i===0?43:57,y:9+j*8};}
   return {id:p.id,p,j,i,slot:base.slot,base:screenPos({x:i===0?base.x*.78:100-base.x*.78,y:base.y}),point:screenPos(point),active:p.id===actor,special:penalty||p.id===event?.passer||p.id===event?.player||p.id===event?.other};})).filter(z=>!removed.has(z.id));
  const identity=penalty?`p${penalty.round}-${side}-${penPhase}`:`${event?.minute||0}-${phase}`;
- settings.current={specs,byId:Object.fromEntries(specs.map(z=>[z.id,z])),sides:[specs.filter(z=>z.i===0),specs.filter(z=>z.i===1)],goal:screenPos(ballTarget),shotTarget:screenPos(target),actor:penalty?.player||event?.player,passer:event?.passer,identity,speed,paused,finished,phase,penalty,penPhase,isShot,side,minute:event?.minute||1,endMinute,phaseClock,clockKey:matchId+':'+liveStep,reset:!penalty&&phase===0&&from.x===50&&from.y===50&&event?.minute>1};
+ settings.current={eventType:event?.type,specs,byId:Object.fromEntries(specs.map(z=>[z.id,z])),sides:[specs.filter(z=>z.i===0),specs.filter(z=>z.i===1)],goal:screenPos(ballTarget),shotTarget:screenPos(target),actor:penalty?.player||event?.player,passer:event?.passer,identity,speed,paused,finished,phase,penalty,penPhase,isShot,side,minute:event?.minute||1,endMinute,phaseClock,clockKey:matchId+':'+liveStep,reset:!penalty&&phase===0&&from.x===50&&from.y===50&&event?.minute>1};
  useEffect(()=>{let frame;motion.current.last=0;const animate=now=>{const m=motion.current,c=settings.current;if(!c){frame=requestAnimationFrame(animate);return;}const dt=m.last?Math.min(34,Math.max(0,now-m.last)):0;m.last=now;
   const budget=c.penalty?([2250,1200,1300][c.penPhase]||1300):LIVE_PHASE_MS[c.phase],clock=c.phaseClock?.current,synced=clock?.key===c.clockKey;
   const phaseElapsed=synced?clamp(budget-clock.remaining+(clock.running?Math.max(0,now-clock.startedAt)*clock.rate:0),0,budget):null;
