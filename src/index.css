@@ -42,3 +42,41 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .tera-shell button:focus-visible,.tera-shell input:focus-visible,.tera-shell select:focus-visible{outline:2px solid #f4c45b;outline-offset:3px}
 @media(max-width:640px){.tera-score{padding:18px 6px;gap:5px}.tera-brand{font-size:1.45rem}.tera-nav button{padding:.7rem .75rem}.tera-score .tera-crest{max-width:58px;max-height:58px}}
 @media(prefers-reduced-motion:reduce){.tera-nav button,.tera-fixture,.tera-gold,.tera-btn{transition:none}.tera-gold:hover:not(:disabled){transform:none}}
+
+
+/* Visual refinement — original 3.9 layout, subtly reduced controls. */
+:root{--tera-gold:#f3ca73;--tera-surface:#181d25;--tera-line:#373d47}
+.tera-shell{background:radial-gradient(ellipse at 8% -6%,#a87f3419,transparent 37%),radial-gradient(ellipse at 98% 40%,#1e665f0d,transparent 38%),linear-gradient(155deg,#141820,#0a0d12 58%,#11161e)}
+.tera-header{background:linear-gradient(115deg,#1b2029f7,#11161ef7 55%,#13181ff7);border-bottom-color:#77613b;box-shadow:0 8px 24px #0004}
+.tera-logo{background:linear-gradient(140deg,#fff0b8,#e4b451 55%,#b88030);box-shadow:0 3px 15px #c99b3633,inset 0 1px 0 #fff9}
+.tera-brand span{color:#f3ca73}
+.tera-header>div:first-child{padding-top:13px;padding-bottom:13px}
+.tera-nav button{padding:10px 11px;font-size:13px;line-height:20px;gap:7px}
+.tera-nav button.border-amber-400{background:linear-gradient(0deg,#d1a44824,transparent);color:#f3ca73;border-color:#f3ca73}
+.tera-panel{background:linear-gradient(145deg,#202630f5,#161c25f5 70%,#141a22);border-color:#373f4a;border-radius:14px;box-shadow:0 5px 20px #0003,inset 0 1px 0 #ffffff08}
+.tera-panel:is(.p-4,.p-5){padding:14px}
+.tera-main .tera-panel.p-6{padding:20px}
+.tera-btn,.tera-gold{font-size:13px;line-height:19px;gap:7px;border-radius:7px}
+.tera-btn{padding:6px 11px;background:linear-gradient(150deg,#303743,#242a34);border-color:#47505d;box-shadow:inset 0 1px 0 #ffffff08,0 2px 5px #0003}
+.tera-btn:hover:not(:disabled){background:linear-gradient(150deg,#3b4451,#2e3540);border-color:#947b4e}
+.tera-gold{padding:8px 14px;background:linear-gradient(150deg,#f9dfa0,#e2b459 62%,#ce9639);box-shadow:inset 0 1px 0 #ffefbc,0 3px 9px #c28c2429}
+.tera-gold:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.tera-btn.text-red-300{background:linear-gradient(145deg,#422a32,#30232b);border-color:#854652;color:#fca5a5}
+.tera-btn.text-red-300:hover:not(:disabled){background:#57323a;border-color:#a75a67}
+.tera-btn svg,.tera-gold svg{flex-shrink:0}
+.tera-input{font-size:13px;line-height:20px;padding:8px 11px;border-radius:7px;background:#10151d;border-color:#414955}
+.tera-input:focus{border-color:#e9be6a;box-shadow:0 0 0 3px #e9be6a17}
+.tera-score{margin:12px 0;padding:20px 12px;border-radius:14px;border-color:#4a515b;background:radial-gradient(ellipse at 50% 8%,#303d49,#1c2631 45%,#131b24 82%);box-shadow:inset 0 1px 0 #ffffff0d,0 5px 18px #0004}
+.tera-score:before,.tera-score:after{background:linear-gradient(90deg,transparent,#f0c772,transparent)}
+.tera-score .tera-crest{filter:drop-shadow(0 4px 7px #0007)}
+.tera-digits{color:#fff8e6;text-shadow:0 3px 15px #ffdb8526}
+.tera-fixture{padding:10px;border-radius:10px;background:linear-gradient(145deg,#1c2530,#121922);border-color:#414c59;box-shadow:0 2px 8px #0003,inset 0 1px 0 #ffffff05}
+.tera-fixture.border-amber-500{background:linear-gradient(145deg,#3b301d,#222a32);border-color:#e5bb6b}
+.tera-fixture:hover{border-color:#dfb96b}
+.tera-shell thead{background:#151d27;color:#b2bac8}
+.tera-shell tbody td{border-bottom-color:#ffffff0a}
+.tera-shell tbody tr:hover{background:#f3ca730b}
+.tera-shell [role=dialog]{border-color:#545459;background:linear-gradient(145deg,#242b35,#151b24);border-radius:14px}
+@media(max-width:640px){.tera-score{padding:16px 6px}.tera-nav button{padding:10px 10px;font-size:12px}.tera-main .tera-panel.p-6{padding:16px}.tera-btn,.tera-gold{min-height:34px}}
+@media(pointer:coarse){.tera-btn,.tera-gold,.tera-input{min-height:38px}}
+@media(prefers-reduced-motion:reduce){.tera-gold:hover:not(:disabled){transform:none}}
