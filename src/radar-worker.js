@@ -35,7 +35,7 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
  return current;
 }
 function radarRoute(from,target,obstacles){
- const gap=35.2,clear=(a,b)=>obstacles.every(p=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1):0;return Math.hypot(a.x+dx*t-p.x,a.y+dy*t-p.y)>=gap;});
+ const gap=35.2,clear=(a,b)=>obstacles.every(p=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1):0;const required=Math.min(gap,radarDistance(a,p)-.00002);return Math.hypot(a.x+dx*t-p.x,a.y+dy*t-p.y)>=required;});
  if(clear(from,target))return target;
  const step=24,nx=40,ny=22,key=(x,y)=>y*nx+x,point=i=>({x:32+(i%nx)*step,y:25+Math.floor(i/nx)*step}),safe=p=>p.x<=968&&p.y<=525&&obstacles.every(o=>radarDistance(p,o)>=gap),dist=p=>radarDistance(p,target);
  const open=[],cost=new Map(),parent=new Map(),done=new Set();let goal=null;
