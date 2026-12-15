@@ -111,7 +111,7 @@ function pitchClock(seconds){const t=Math.max(0,Math.floor(seconds+1e-6)),n=t>54
 // Continuous radar physics: all coordinates advance from their last rendered values.
 // Integration is deliberately bounded independently of the simulation clock.
 function radarMove(v,target,dt,maxSpeed,response=140,accel=.0035){const d=Math.max(0,Math.min(34,dt));if(!d)return v;let x=v.x,y=v.y,vx=v.vx||0,vy=v.vy||0;const steps=Math.max(1,Math.ceil(d/8)),h=d/steps;for(let i=0;i<steps;i++){const dx=target.x-x,dy=target.y-y,dist=Math.hypot(dx,dy);const wanted=Math.min(maxSpeed,dist/response,Math.sqrt(2*accel*dist));const ux=dist?dx/dist*wanted:0,uy=dist?dy/dist*wanted:0;const dvx=ux-vx,dvy=uy-vy,dv=Math.hypot(dvx,dvy),limit=accel*h;const ratio=dv?Math.min(1,limit/dv):0;vx+=dvx*ratio;vy+=dvy*ratio;const mag=Math.hypot(vx,vy);if(mag>maxSpeed){vx*=maxSpeed/mag;vy*=maxSpeed/mag;}const nx=x+vx*h,ny=y+vy*h;x=clamp(nx,5,995);y=clamp(ny,8,542);if(x!==nx)vx=0;if(y!==ny)vy=0;}return {x,y,vx,vy};}
-const radarRate=s=>.8*(s<=1?Math.max(.65,s):1+(s-1)*.24);
+const radarRate=s=>.48*(s<=1?Math.max(.65,s):1+(s-1)*.24);
 const radarDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const radarFoot=(v,side)=>({x:clamp(v.x+(side===0?16:-16),8,992),y:clamp(v.y+4,8,542)});
 const radarHash=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
