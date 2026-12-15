@@ -55,6 +55,14 @@ function assignShootoutSlots(ready,origin,sides){
 function* bakeRadarPaths(frames){
  const offsets={};let previous=null,prevBall=null;
  for(let frameIndex=0;frameIndex<frames.length;frameIndex++){const frame=frames[frameIndex];for(const seg of frame.segments){
+  // A new penalty is a separate broadcast scene after a dead-ball interval.
+  // Arrange the players legally before the camera fades in, rather than show a crowd moving between kicks.
+  if(seg.positionReady?.kind==='shootout'){
+   const ready=seg.positionReady;previous=Object.fromEntries(seg.ids.map(id=>[id,{...(ready.targets[id]||seg.end.players[id])}]));prevBall={...seg.end.ball};for(const id of seg.ids)delete offsets[id];
+   seg.start={players:Object.fromEntries(seg.ids.map(id=>[id,{...previous[id]}])),ball:{...prevBall},owner:ready.taker};seg.end={players:Object.fromEntries(seg.ids.map(id=>[id,{...previous[id]}])),ball:{...prevBall},owner:ready.taker};seg.sceneCut=true;frame.sceneCut=true;
+   seg.v0=Object.fromEntries(seg.ids.map(id=>[id,{x:0,y:0}]));seg.v1=Object.fromEntries(seg.ids.map(id=>[id,{x:0,y:0}]));
+   const old=seg.duration;seg.duration=2250;frame.duration+=seg.duration-old;
+  }
   const ids=seg.ids,steps=Math.max(1,Math.ceil(seg.duration/25)),dt=seg.duration/steps,contactId=seg.kind==='contact'&&seg.start.owner!==seg.end.owner?seg.end.owner:null,contactBall=contactId?(prevBall||seg.start.ball):null,origin=previous?Object.fromEntries(ids.map(id=>[id,{...(previous[id]||seg.start.players[id])}])):seg.start.players,carrier=seg.kind==='carry'||seg.kind==='hold'?seg.end.owner:null,ready=seg.positionReady||null,locked=seg.shootout?new Set(ids.filter(id=>id!==seg.shootout.keeper||seg.kind==='hold')):seg.aerial||seg.offside||seg.header?new Set(ids.filter(id=>id!==seg.end.owner||!!seg.aerial||!!seg.offside)):null,duel=seg.challenge||null,aftermath=seg.aftermath||null,stationary=duel?.victim||(seg.kind==='contact'&&seg.start.owner!==seg.end.owner?seg.start.owner:seg.kind==='hold'?carrier:null),duelCenter=duel?origin[duel.victim]:null,duelTarget=duel?(()=>{const v=origin[duel.opponent],dx=v.x-duelCenter.x,dy=v.y-duelCenter.y,angle=Math.hypot(dx,dy)>.01?Math.atan2(dy,dx):(seg.sides[duel.opponent]===0?0:Math.PI);return {x:clamp(duelCenter.x+Math.cos(angle)*24,32,968),y:clamp(duelCenter.y+Math.sin(angle)*24,25,525)};})():null;
   if(ready?.kind==='shootout')assignShootoutSlots(ready,origin,seg.sides);
   seg.samples=new Float32Array((steps+1)*ids.length*2);seg.samplesCount=steps;
