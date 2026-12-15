@@ -314,6 +314,18 @@ function baseRadarSample(seg,u){
  if(seg.kind==='carry'&&owner&&players[owner]){const side=seg.sides[owner],foot=radarFoot(players[owner],side),a=radarFoot(seg.start.players[owner],side),b=radarFoot(seg.end.players[owner],side);ball={x:foot.x+lerpRadar(seg.start.ball.x-a.x,seg.end.ball.x-b.x,ease),y:foot.y+lerpRadar(seg.start.ball.y-a.y,seg.end.ball.y-b.y,ease)};}
  return {players,ball,owner,flight:flying&&u<.999999?{from:seg.start.ball,kind:seg.kind}:null,visualAction:seg.label};
 }
+// Collision-aware movement, not a render-time teleport: every candidate is checked against teammates.
+function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors){
+ const current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||wanted[id])}]));
+ const order=[...ids].sort((a,b)=>Number(anchors.includes(b))-Number(anchors.includes(a)));
+ const cap=.175*dt,minGap=34;
+ for(const id of order){const from=current[id],goal=wanted[id],dx=goal.x-from.x,dy=goal.y-from.y,len=Math.hypot(dx,dy);if(len<.0001)continue;const step=Math.min(len,cap),angle=Math.atan2(dy,dx);
+  const allowed=p=>ids.every(other=>other===id||sides[other]!==sides[id]||radarDistance(p,current[other])>=minGap-.00001);
+  let best=null,score=-Infinity;
+  for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=radarDistance(from,goal)-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best)current[id]=best;
+ }
+ return current;
+}
 function bakeRadarPaths(frames){
  const offsets={};let previous=null;
  for(const frame of frames)for(const seg of frame.segments){
@@ -323,12 +335,12 @@ function bakeRadarPaths(frames){
    const u=k/steps,base=baseRadarSample(seg,u).players;
    for(const id of ids)if(!offsets[id])offsets[id]={x:0,y:0,vx:0,vy:0};
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
-   const current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
+   let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
    if(k>0){const force={};for(const id of ids)force[id]={x:-offsets[id].x*.025,y:-offsets[id].y*.025};
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=gap)continue;if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;if(!pa){force[ai].x-=dx/d*push;force[ai].y-=dy/d*push;}if(!pb){force[bi].x+=dx/d*push;force[bi].y+=dy/d*push;}}
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
    }
-   for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
+   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[seg.start.owner,seg.end.owner]);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
    previous=current;
   }
  }
