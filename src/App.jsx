@@ -344,20 +344,26 @@ function bakeRadarPaths(frames){
    previous=current;
   }
  }
- let prevBall=null;for(const f of frames)for(const seg of f.segments){const fake={duration:seg.duration,segments:[seg]};const first=sampleRadar(fake,0),last=sampleRadar(fake,seg.duration);seg.join=prevBall?{x:prevBall.x-first.ball.x,y:prevBall.y-first.ball.y}:{x:0,y:0};prevBall=last.ball;}
+ let prevBall=null;for(const f of frames)for(const seg of f.segments){const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};seg.looseContact=seg.kind==='contact'&&seg.start.owner!==seg.end.owner&&radarDistance(seg.ballStart,seg.ballEnd)>12;prevBall=seg.ballEnd;}
  return frames;
 }
 function sampleRadar(frame,elapsed){if(!frame)return null;let t=clamp(elapsed,0,frame.duration),seg=frame.segments.at(-1);for(let i=0;i<frame.segments.length;i++){seg=frame.segments[i];if(t<=seg.duration||i===frame.segments.length-1)break;t-=seg.duration;}const u=clamp(t/seg.duration,0,1),result=baseRadarSample(seg,u);if(!seg.samples)return result;
  const steps=seg.samplesCount,position=u*steps,i=Math.min(steps-1,Math.floor(position)),f=position-i,n=seg.ids.length;
  for(let j=0;j<n;j++){const a=(i*n+j)*2,b=a+n*2;result.players[seg.ids[j]]={x:lerpRadar(seg.samples[a],seg.samples[b],f),y:lerpRadar(seg.samples[a+1],seg.samples[b+1],f)};}
- // The ball remains tied to the actual carrier during dribbles, but travels freely after contact.
- const startId=seg.start.owner,endId=seg.end.owner,offset=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return {x:0,y:0};const p=k?seg.end.players[id]:seg.start.players[id],index=((k?steps:0)*n+j)*2;return {x:seg.samples[index]-p.x,y:seg.samples[index+1]-p.y};};
- const a=offset(startId,0),b=offset(endId,1);if(seg.kind==='reset'){b.x=0;b.y=0;}
- if(seg.kind==='carry'&&result.owner&&result.players[result.owner]){const original=baseRadarSample(seg,u).players[result.owner];result.ball.x+=result.players[result.owner].x-original.x;result.ball.y+=result.players[result.owner].y-original.y;}
- else if(['pass','shot','cross'].includes(seg.kind)){result.ball.x+=lerpRadar(a.x,b.x,u);result.ball.y+=lerpRadar(a.y,b.y,u);}
- else if(seg.kind==='contact'||seg.kind==='hold'){result.ball.x+=lerpRadar(a.x,b.x,u);result.ball.y+=lerpRadar(a.y,b.y,u);}
- else if(seg.kind==='reset'){result.ball.x+=a.x*(1-u);result.ball.y+=a.y*(1-u);}
- if(seg.join){const k=(1-u)*(1-u);result.ball.x+=seg.join.x*k;result.ball.y+=seg.join.y*k;}return result;
+ // The rendered ball follows the actual feet, and every flight begins at the previous contact.
+ if(!seg.ballStart||!seg.ballEnd)return result;
+ const start=seg.ballStart,end=seg.ballEnd,blend=u*u*(3-2*u),flying=['pass','shot','cross'].includes(seg.kind),owner=seg.end.owner;
+ const startOwner=seg.start.owner&&result.players[seg.start.owner],endOwner=owner&&result.players[owner];
+ const point=(a,b,t)=>({x:lerpRadar(a.x,b.x,t),y:lerpRadar(a.y,b.y,t)});
+ if(seg.kind==='carry'&&endOwner){
+  const foot=radarFoot(endOwner,seg.sides[owner]),j=seg.ids.indexOf(owner),startFoot=radarFoot({x:seg.samples[j*2],y:seg.samples[j*2+1]},seg.sides[owner]);
+  result.ball={x:foot.x+(start.x-startFoot.x)*(1-blend),y:foot.y+(start.y-startFoot.y)*(1-blend)};result.owner=radarDistance(result.ball,endOwner)<=23?owner:null;
+ }else if(seg.kind==='contact'&&seg.start.owner!==owner){
+  const t=seg.looseContact?clamp((u-.18)/.82,0,1):blend;result.ball=point(start,end,t*(2-t));result.owner=u>=.999999&&endOwner?owner:null;
+  if(seg.looseContact&&u<.999999)result.visualAction='Bola em disputa';if(seg.looseContact&&t>0&&t<1)result.flight={from:start,kind:'loose'};
+ }else if(seg.kind==='hold'&&owner&&endOwner){const foot=radarFoot(endOwner,seg.sides[owner]),j=seg.ids.indexOf(owner),sf=radarFoot({x:seg.samples[j*2],y:seg.samples[j*2+1]},seg.sides[owner]);result.ball={x:foot.x+(start.x-sf.x)*(1-blend),y:foot.y+(start.y-sf.y)*(1-blend)};result.owner=radarDistance(result.ball,endOwner)<=23?owner:null;}
+ else{const t=flying?1-Math.pow(1-u,1.25):blend;result.ball=point(start,end,t);result.owner=u>=.999999&&endOwner&&radarDistance(result.ball,endOwner)<=23?owner:null;if(flying&&u<.999999)result.flight={from:start,kind:seg.kind};}
+ return result;
 }
 function matchStepBudget(session,step){return session.timeline?.[step]?.duration??(step>=session.result.events.length*4?([2250,1200,1300][(step-session.result.events.length*4)%3]):LIVE_PHASE_MS[step%4]);}
 function LivePitch({home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=false,paused=false,phaseClock,liveStep=0,endMinute=90,matchId,radarState,timeline}){
