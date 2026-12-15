@@ -380,21 +380,31 @@ function sampleRadar(frame,elapsed){if(!frame)return null;let t=clamp(elapsed,0,
   if(u<.999999)result.visualAction='Disputa pela posse';else if(!contacted)result.visualAction='Bola solta';
  }else if(seg.kind==='hold'&&owner&&endOwner){const j=seg.ids.indexOf(owner),sf={x:seg.samples[j*2],y:seg.samples[j*2+1]};result.ball={x:start.x+endOwner.x-sf.x,y:start.y+endOwner.y-sf.y};result.owner=radarDistance(result.ball,endOwner)<=23?owner:null;}
  else{const t=flying?1-Math.pow(1-u,1.25):blend;result.ball=point(start,end,t);result.owner=u>=.999999&&endOwner&&radarDistance(result.ball,endOwner)<=23?owner:null;if(flying&&u<.999999)result.flight={from:start,kind:seg.kind};}
- return result;
+ if(seg.aftermath){const q=seg.aftermath,v=result.players[q.victim],o=result.players[q.opponent];if(v&&o&&radarDistance(v,o)<=27.1)result.contact={victim:q.victim,opponent:q.opponent,type:q.type};}return result;
 }
 // 90 regulation minutes = 300 seconds of scheduled playback at 1x.
  // Allocate each football minute across the actual planned phases; preserve extra time separately.
 const REAL_MINUTE_MS=10000/3;
-function makePlaybackBudget(timeline,events){
- if(!timeline)return null;const budgets=[];
- for(let i=0;i<events.length;i++){
-  const durations=timeline.slice(i*4,i*4+4).map(f=>Math.max(1,f.duration));
-  const event=events[i],physical=['foul','yellow','red','injury'].includes(event.type),minuteBudget=Math.round((i+1)*REAL_MINUTE_MS)-Math.round(i*REAL_MINUTE_MS),minimum=event.penaltyKick?[220,1150,400,400]:physical?[250,300,850,420]:[240,360,350,event.type==='goal'||event.type==='var'?480:240],rest=minuteBudget-minimum.reduce((a,b)=>a+b,0),total=durations.reduce((a,b)=>a+b,0);
-  const phases=durations.map((d,j)=>minimum[j]+Math.floor(rest*d/total));
-  phases[3]+=minuteBudget-phases.reduce((a,b)=>a+b,0);budgets.push(...phases);
- }
- return budgets;
+// Allocate the regulation clock globally, so long and short plays have similar visual speed.
+function allocatePlayback(weights,minimums,total){
+ if(!weights.length)return [];const floor=minimums.reduce((a,b)=>a+b,0);if(floor>total)throw Error('Orçamento de reprodução insuficiente');
+ let low=0,high=total/Math.max(1,Math.min(...weights));
+ for(let j=0;j<42;j++){const m=(low+high)/2,sum=weights.reduce((n,w,i)=>n+Math.max(minimums[i],w*m),0);if(sum>total)high=m;else low=m;}
+ const raw=weights.map((w,i)=>Math.max(minimums[i],w*low)),out=raw.map(Math.floor),order=raw.map((v,i)=>({i,r:v-out[i]})).sort((a,b)=>b.r-a.r);let left=total-out.reduce((a,b)=>a+b,0);for(let j=0;left>0;j++,left--)out[order[j%order.length].i]++;return out;
 }
+function makePlaybackBudget(timeline,events){
+ if(!timeline)return null;const weights=[],minimums=[];
+ for(let i=0;i<events.length;i++){const e=events[i],physical=['foul','yellow','red','injury'].includes(e.type);for(let p=0;p<4;p++){const f=timeline[i*4+p],contact=f.segments?.some(z=>z.challenge),floor=contact?680:p===3&&(physical||e.type==='goal'||e.type==='var')?440:p===2?260:200;weights.push(Math.max(1,f.duration)+(contact?380:0));minimums.push(floor);}}
+ const reg=Math.min(90,events.length)*4,regTime=Math.round(Math.min(90,events.length)*REAL_MINUTE_MS),extraTime=Math.round(Math.max(0,events.length-90)*REAL_MINUTE_MS);
+ return [...allocatePlayback(weights.slice(0,reg),minimums.slice(0,reg),regTime),...allocatePlayback(weights.slice(reg),minimums.slice(reg),extraTime)];
+}
+// Contact confirmation receives at least 180 ms at 1x without changing the phase deadline.
+function radarPlaybackMap(frame,budget){
+ if(frame.playbackMap?.budget===budget)return frame.playbackMap;const parts=[];let start=0;for(const seg of frame.segments){const d=seg.duration;if(seg.challengeConfirmed&&Number.isFinite(seg.challengeAt)&&seg.challengeAt<1){const approach=d*seg.challengeAt;parts.push({from:start,duration:approach,hold:false});parts.push({from:start+approach,duration:d-approach,hold:true});}else parts.push({from:start,duration:d,hold:false});start+=d;}
+ const holds=parts.filter(x=>x.hold),reserve=holds.length?Math.min(180,budget*.36/holds.length):0;let free=budget-reserve*holds.length,weight=parts.reduce((n,p)=>n+(p.hold?0:p.duration),0);
+ if(!holds.length||weight<=0)return {budget,parts:null};for(const p of parts)p.play=p.hold?reserve:p.duration/weight*free;const total=parts.reduce((n,p)=>n+p.play,0);parts.at(-1).play+=budget-total;return frame.playbackMap={budget,parts};
+}
+function sampleRadarPlayback(frame,elapsed,budget){if(!frame)return null;const time=clamp(elapsed,0,budget),map=radarPlaybackMap(frame,budget);if(!map.parts)return sampleRadar(frame,frame.duration*clamp(time/budget,0,1));let t=time;for(let i=0;i<map.parts.length;i++){const p=map.parts[i];if(t<=p.play||i===map.parts.length-1){return sampleRadar(frame,p.from+p.duration*clamp(t/Math.max(.0001,p.play),0,1));}t-=p.play;}return sampleRadar(frame,frame.duration);}
 function matchStepBudget(session,step){return session.playbackBudget?.[step]??session.timeline?.[step]?.duration??(step>=session.result.events.length*4?([2250,1200,1300][(step-session.result.events.length*4)%3]):LIVE_PHASE_MS[step%4]);}
 function LivePitch({home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=false,paused=false,phaseClock,liveStep=0,endMinute=90,matchId,radarState,timeline,playbackBudget,onAction}){
  const positions=useMemo(()=>[fieldPositions(home),fieldPositions(away)],[home,away]);
@@ -416,9 +426,9 @@ function LivePitch({home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=
   const budget=c.playbackBudget?.[c.liveStep]??c.timeline?.[c.liveStep]?.duration??(c.penalty?([2250,1200,1300][c.penPhase]||1300):LIVE_PHASE_MS[c.phase]),clock=c.phaseClock?.current,synced=clock?.key===c.clockKey;
   const phaseElapsed=synced?clamp(budget-clock.remaining+(clock.running?Math.max(0,now-clock.startedAt)*clock.rate:0),0,budget):null;
   if(m.identity!==c.identity){m.identity=c.identity;m.elapsed=0;m.trailStart={x:m.ball.x,y:m.ball.y};}
-  if(c.timeline?.length){const frame=c.timeline[Math.min(c.liveStep,c.timeline.length-1)],elapsed=c.finished?budget:phaseElapsed??m.elapsed,sample=sampleRadar(frame,frame.duration*clamp(elapsed/budget,0,1));if(sample){m.rotation=(m.rotation+radarDistance(m.ball,sample.ball)*4)%360;Object.assign(m,sample);m.elapsed=elapsed;}}else if(!c.paused&&!c.finished){m.elapsed=phaseElapsed??(m.elapsed+dt*c.speed);radarTick(m,c,dt);}if(goalBanner.current)goalBanner.current.style.opacity=m.visualAction==='Gol confirmado'?'1':'0';
+  if(c.timeline?.length){const frame=c.timeline[Math.min(c.liveStep,c.timeline.length-1)],elapsed=c.finished?budget:phaseElapsed??m.elapsed,sample=sampleRadarPlayback(frame,elapsed,budget);if(sample){m.rotation=(m.rotation+radarDistance(m.ball,sample.ball)*4)%360;Object.assign(m,sample);m.elapsed=elapsed;}}else if(!c.paused&&!c.finished){m.elapsed=phaseElapsed??(m.elapsed+dt*c.speed);radarTick(m,c,dt);}if(goalBanner.current)goalBanner.current.style.opacity=m.visualAction==='Gol confirmado'?'1':'0';
   const labelAction=c.finished?'Encerrado':c.paused?'Pausado':m.visualAction||'Bola em jogo';if(m.lastAnnounced!==labelAction){m.lastAnnounced=labelAction;c.onAction?.(labelAction);}if(actionNode.current&&actionNode.current.textContent!==labelAction)actionNode.current.textContent=labelAction;if(footerAction.current&&footerAction.current.textContent!==labelAction)footerAction.current.textContent=labelAction;
-  if(clockNode.current){const elapsed=phaseElapsed??m.elapsed,prior=c.playbackBudget?c.playbackBudget.slice(c.liveStep-c.phase,c.liveStep).reduce((a,b)=>a+b,0):LIVE_PHASE_MS.slice(0,c.phase).reduce((a,b)=>a+b,0),secs=c.finished||c.penalty?c.endMinute*60:(c.minute-1)*60+60*clamp((prior+elapsed)/(c.playbackBudget?REAL_MINUTE_MS:LIVE_MINUTE_MS),0,1),label=c.penalty&&!c.finished?'PÊNALTIS':pitchClock(secs);if(clockNode.current.textContent!==label)clockNode.current.textContent=label;}
+  if(clockNode.current){const elapsed=phaseElapsed??m.elapsed,prior=c.playbackBudget?c.playbackBudget.slice(c.liveStep-c.phase,c.liveStep).reduce((a,b)=>a+b,0):LIVE_PHASE_MS.slice(0,c.phase).reduce((a,b)=>a+b,0),minuteBudget=c.playbackBudget?c.playbackBudget.slice(c.liveStep-c.phase,c.liveStep-c.phase+4).reduce((a,b)=>a+b,0):LIVE_MINUTE_MS,secs=c.finished||c.penalty?c.endMinute*60:(c.minute-1)*60+60*clamp((prior+elapsed)/Math.max(1,minuteBudget),0,1),label=c.penalty&&!c.finished?'PÊNALTIS':pitchClock(secs);if(clockNode.current.textContent!==label)clockNode.current.textContent=label;}
   drawRadar(canvasNode.current,m,c);
   frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return()=>{cancelAnimationFrame(frame);motion.current.last=0;};},[]);
  const action=penalty?(penPhase===2?'Cobrança realizada':penPhase===1?'Batedor finaliza':'Batedor se prepara'):finished?'Fim de jogo':phase===0?'Construção • domínio da bola':phase===1?'Passe em movimento':phase===2?(isShot?'Finalização em curso':'Disputa pela posse'):({goal:event?.penaltyKick?'Pênalti convertido':'Gol confirmado',save:'Defesa do goleiro',post:'Bola na trave',var:'VAR • Anulado',shot:'Chute para fora',tackle:'Desarme',aura:'Aura ativada',corner:'Escanteio',foul:'Falta',yellow:'🟨 Cartão amarelo',red:'🟥 Expulsão',offside:'Impedimento',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento médico',cross:'Cruzamento',dribble:'Drible',block:'Chute bloqueado',penaltyMiss:'Pênalti perdido',pass:'Passe completo',passMiss:'Passe errado • bola solta',build:'Posse de bola'}[event?.type]||'Bola em jogo');
