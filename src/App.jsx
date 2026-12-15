@@ -417,7 +417,17 @@ function buildRadarTimeline(r,home,away){
   const z=[];if(e.type==='goal'||e.type==='var'){add(z,clone(state.players),state.ball,null,e.type==='goal'?'Gol confirmado':'Gol anulado pelo VAR','hold',650);restart(z,1-side,k+3);}
   else {const labels={clearance:'Defesa afasta a bola',save:'Defesa confirmada',post:'Bola na trave',shot:'Bola para fora',penaltyMiss:'Pênalti perdido',block:'Chute bloqueado',tackle:'Desarme concluído',cross:'Cruzamento concluído',dribble:'Drible concluído',red:'Cartão vermelho',yellow:'Cartão amarelo',foul:'Falta',offside:'Impedimento',corner:'Escanteio',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento',aura:'Aura ativada',pass:'Passe completo',passMiss:'Passe errado • bola solta',build:'Posse de bola'};const ps=shape(state.ball,side,state.owner,k+3,state.owner?{[state.owner]:state.players[state.owner]}:{});if(offside){add(z,ps,state.ball,null,'Impedimento de '+actor.p.name+' • tiro livre para o adversário','contact',550);z.at(-1).offsideWhistle=true;}else add(z,ps,state.ball,state.owner,labels[e.type]||'Bola em jogo','hold',550);if(physical&&duelOpponent)z.at(-1).aftermath={victim:actor.id,opponent:duelOpponent,type:e.type};}phase(z,LIVE_PHASE_MS[3]);duelPreview=null;for(const id of e.dismissed||[])removed.add(id);
  }
- for(const p of r.penalties||[]){const side=p.side,id=pick(side,p.player,state.ball).id,spot={x:side===0?875:125,y:275},keeper=team(1-side).find(z=>z.p.pos==='GOL'),a=[],b=[],c=[];const ps=shape(spot,side,id,frames.length,{[id]:contact(spot,id)});if(keeper)ps[keeper.id]={x:side===0?954:46,y:275};add(a,ps,spot,id,'Preparação da cobrança','reset',1500);phase(a,2250);const aim={x:side===0?988:12,y:p.success?252:385},next=clone(state.players);if(keeper)next[keeper.id]={x:side===0?945:55,y:p.success?305:aim.y};add(b,next,aim,null,'Cobrança de '+byId[id].p.name,'shot',1000);phase(b,1200);add(c,clone(state.players),state.ball,null,p.success?'Gol confirmado':'Pênalti perdido','hold',800);phase(c,1300);}
+ for(const p of r.penalties||[]){
+  const side=p.side,id=pick(side,p.player,state.ball).id,spot={x:side===0?875:125,y:275},keeper=team(1-side).find(z=>z.p.pos==='GOL'),ownKeeper=team(side).find(z=>z.p.pos==='GOL'),a=[],b=[],c=[],ps=clone(state.players),targets={};
+  const waiting=active().filter(z=>z.id!==id&&z.id!==keeper?.id&&z.id!==ownKeeper?.id),slots=[];
+  for(let row=-2;row<=2;row++){const xs=Math.abs(row)===2?[-35,0,35]:Math.abs(row)===1?[-52.5,-17.5,17.5,52.5]:[-70,-35,0,35,70];for(const x of xs)slots.push({x:500+x,y:275+row*30.3});}
+  const unused=[...slots];for(const z of waiting.sort((a,b)=>state.players[a.id].x-state.players[b.id].x)){unused.sort((a,b)=>radarDistance(state.players[z.id],a)-radarDistance(state.players[z.id],b));targets[z.id]=unused.shift();}
+  targets[id]=contact(spot,id);if(keeper)targets[keeper.id]={x:side===0?954:46,y:275};if(ownKeeper&&ownKeeper.id!==id)targets[ownKeeper.id]={x:side===0?955:45,y:95};Object.assign(ps,targets);
+  const shootout={side,taker:id,keeper:keeper?.id,otherKeeper:ownKeeper?.id===id?null:ownKeeper?.id,waiting:waiting.map(z=>z.id)};
+  add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
+  const aim={x:side===0?988:12,y:p.success?252:385},next=clone(state.players);if(keeper)next[keeper.id]={x:side===0?945:55,y:p.success?305:clamp(aim.y,230,320)};add(b,next,aim,null,'Cobrança de '+byId[id].p.name,'shot',1000);b.at(-1).shootout=shootout;phase(b,1200);
+  add(c,clone(state.players),state.ball,null,p.success?'Gol confirmado':'Pênalti perdido','hold',800);c.at(-1).shootout=shootout;phase(c,1300);
+ }
  return prepareRadarCurves(frames,sides);
 }
 function baseRadarSample(seg,u){
