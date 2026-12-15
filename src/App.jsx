@@ -231,9 +231,26 @@ function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d
 }
 // Deterministic event choreography: the same recorded events drive the score and pitch.
 const lerpRadar=(a,b,t)=>a+(b-a)*t;
+// Keep a coordinated team spread. Contact with the ball is protected; others make room.
+function spreadRadar(players,ids,sides,anchors=[],distance=45,passes=8){
+ const fixed=new Set(anchors.filter(Boolean));
+ for(let k=0;k<passes;k++)for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+  const a=players[ids[i]],b=players[ids[j]];if(!a||!b)continue;const same=sides[ids[i]]===sides[ids[j]],minimum=same?distance:25;
+  let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=minimum||fixed.has(ids[i])&&fixed.has(ids[j]))continue;
+  if(d<.001){const angle=(i*2.399963+j*.71)%6.283;dx=Math.cos(angle);dy=Math.sin(angle);d=1;}
+  const push=(minimum-d)/Math.max(d,.001),fa=fixed.has(ids[i])?0:fixed.has(ids[j])?1:.5,fb=fixed.has(ids[j])?0:fixed.has(ids[i])?1:.5;
+  a.x=clamp(a.x-dx*push*fa,32,968);a.y=clamp(a.y-dy*push*fa,25,525);b.x=clamp(b.x+dx*push*fb,32,968);b.y=clamp(b.y+dy*push*fb,25,525);
+ }
+ return players;
+}
+// Shared tangent at a waypoint: continuous velocity, with no overshoot when a runner turns.
+function radarTangent(a,b,da,db){const x=a/da,y=b/db;return x*y<=0?0:Math.sign(x)*Math.min(Math.abs(x),Math.abs(y),Math.abs((x+y)*.5));}
+function radarHermite(a,b,va,vb,t,d){const t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*a+(t3-2*t2+t)*d*va+(-2*t3+3*t2)*b+(t3-t2)*d*vb;}
+function prepareRadarCurves(frames,sides){const all=frames.flatMap(f=>f.segments);for(let i=0;i<all.length;i++){const q=all[i],prev=all[i-1],next=all[i+1];q.sides=sides;q.v0={};q.v1={};for(const id of Object.keys(q.end.players)){const a=q.start.players[id],b=q.end.players[id],p=prev?.start.players[id],n=next?.end.players[id];q.v0[id]={x:p?radarTangent(a.x-p.x,b.x-a.x,prev.duration,q.duration):0,y:p?radarTangent(a.y-p.y,b.y-a.y,prev.duration,q.duration):0};q.v1[id]={x:n?radarTangent(b.x-a.x,n.x-b.x,q.duration,next.duration):0,y:n?radarTangent(b.y-a.y,n.y-b.y,q.duration,next.duration):0};}}return frames;}
+
 function buildRadarTimeline(r,home,away){
  const specs=[home,away].flatMap((t,i)=>Object.values(fieldPositions(t)).map((z,j)=>({id:z.player.id,p:z.player,i,j,slot:z.slot,base:screenPos({x:i===0?z.x*.78:100-z.x*.78,y:z.y})})));
- const byId=Object.fromEntries(specs.map(z=>[z.id,z])),removed=new Set(),frames=[];
+ const byId=Object.fromEntries(specs.map(z=>[z.id,z])),sides=Object.fromEntries(specs.map(z=>[z.id,z.i])),removed=new Set(),frames=[];
  const dir=i=>i===0?1:-1,team=i=>specs.filter(z=>z.i===i&&!removed.has(z.id)),active=()=>specs.filter(z=>!removed.has(z.id));
  const clone=ps=>Object.fromEntries(Object.entries(ps).map(([id,v])=>[id,{...v}]));
  const bound=(x,y)=>({x:clamp(x,32,968),y:clamp(y,25,525)});
@@ -244,35 +261,35 @@ function buildRadarTimeline(r,home,away){
  const foot=(id,ps)=>radarFoot(ps[id],byId[id].i);
  function shape(b,side,focus,k,overrides={},restart=false){
   const ps=clone(state.players),d=dir(side),rank=arr=>[...arr].filter(z=>z.id!==focus&&z.p.pos!=='GOL').sort((a,b2)=>radarDistance(state.players[a.id],b)-radarDistance(state.players[b2.id],b));
-  const press=rank(team(1-side)).slice(0,3),support=rank(team(side)).slice(0,3);
+  const press=rank(team(1-side)).filter(z=>Math.abs(z.base.x-b.x)<270||radarDistance(state.players[z.id],b)<175).slice(0,3),support=rank(team(side)).filter(z=>Math.abs(z.base.x-b.x)<310||radarDistance(state.players[z.id],b)<185).slice(0,3);
   for(const z of active()){const v=state.players[z.id],role=SECTOR(z.slot||z.p.pos),own=dir(z.i),pi=press.findIndex(q=>q.id===z.id),si=support.findIndex(q=>q.id===z.id);
    let x=z.base.x+clamp((b.x-500)*.24,-100,100)+own*(z.i===side?30:-16),y=z.base.y+clamp((b.y-275)*.28,-65,65)+Math.sin(k*.8+z.j*2)*16;
    if(role==='GOL'){x=z.i===0?72:928;y=clamp(275+(b.y-275)*.22,222,328);}
-   if(pi>=0){x=b.x+d*[40,85,130][pi];y=b.y+[Math.sign(v.y-b.y||1)*17,-60,65][pi];}
-   if(si>=0){x=b.x+d*[85,125,-70][si];y=b.y+[-80,75,15][si];}
+   if(pi>=0){x=b.x+d*[38,98,150][pi];y=b.y+[Math.sign(v.y-b.y||1)*16,-85,90][pi];}
+   if(si>=0){x=b.x+d*[105,160,-90][si];y=b.y+[-115,115,45][si];}else if(role!=='GOL'&&z.id!==focus){x+=own*(z.i===side?12:0);y+=Math.sin(k*.4+z.j*1.4)*12;}
    if(restart){x=z.i===0?Math.min(z.base.x,470):Math.max(z.base.x,530);y=z.base.y;}
    const g=bound(x,y),dist=radarDistance(v,g),limit=restart?650:role==='GOL'?48:pi>=0||si>=0?125:78,t=dist>limit?limit/dist:1;ps[z.id]={x:lerpRadar(v.x,g.x,t),y:lerpRadar(v.y,g.y,t)};
   }
   for(const [id,v] of Object.entries(overrides))if(ps[id])ps[id]=bound(v.x,v.y);
-  return ps;
+  return spreadRadar(ps,active().map(z=>z.id),sides,Object.keys(overrides),49,12);
  }
  function add(list,players,ball,owner,label,kind,min=350){
-  const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
+  const ids=active().map(z=>z.id);spreadRadar(players,ids,sides,[owner],49,12);const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
   let move=0;for(const z of active())move=Math.max(move,radarDistance(start.players[z.id],players[z.id]));
-  const distance=radarDistance(start.ball,ball),duration=Math.max(min,move/.23,distance/(kind==='carry'?.25:kind==='reset'?.55:.78));
-  list.push({start,end,duration,label,kind});state=end;
+  const distance=radarDistance(start.ball,ball),duration=Math.max(min,move/.17,distance/(kind==='carry'?.20:kind==='reset'?.50:.67));
+  list.push({start,end,duration,label,kind,ids});state=end;
  }
  function phase(list,min){const sum=list.reduce((n,f)=>n+f.duration,0),duration=Math.max(min,Math.ceil(sum));list[list.length-1].duration+=duration-sum;frames.push({segments:list,duration});}
  function carry(list,side,id,b,label,k,min=350){const ps=shape(b,side,id,k,{[id]:contact(b,id)});add(list,ps,foot(id,ps),id,label,'carry',min);}
- function pass(list,side,id,b,label,k,min=450,kind='pass'){const ps=shape(b,side,id,k,{[id]:contact(b,id)});if(state.owner&&state.owner!==id)ps[state.owner]={...state.players[state.owner]};add(list,ps,foot(id,ps),id,label,kind,min);}
+ function pass(list,side,id,b,label,k,min=450,kind='pass'){const ps=shape(b,side,id,k,{[id]:contact(b,id)});if(state.owner&&state.owner!==id){const v=state.players[state.owner];ps[state.owner]=bound(v.x+dir(side)*12,v.y+(b.y-v.y)*.04);}add(list,ps,foot(id,ps),id,label,kind,min);}
  function acquire(list,side,id,k){const b={...state.ball},ps=shape(b,side,id,k,{[id]:contact(b,id)});if(state.owner&&state.owner!==id)ps[state.owner]={...state.players[state.owner]};add(list,ps,b,id,state.owner&&byId[state.owner]?.i!==side?'Recuperação • '+byId[id].p.name:'Domínio • '+byId[id].p.name,'contact',450);}
  function restart(list,side,k){const b={x:500,y:275},id=pick(side,null,b).id,ps=shape(b,side,id,k,{[id]:contact(b,id)},true);add(list,ps,b,id,'Reposição no centro • '+(side===0?home.name:away.name),'reset',1500);}
  {const side=r.events[0]?.side??0,id=pick(side,r.events[0]?.passer,state.ball).id;state.players=shape(state.ball,side,id,0,{[id]:contact(state.ball,id)},true);state.owner=id;}
  for(const e of r.events){const side=e.side,d=dir(side),k=e.minute*4,shot=['goal','save','shot','post','var','penaltyMiss','block'].includes(e.type),cross=e.type==='cross',actor=pick(side,e.player,state.ball),passer=pick(side,e.passer,state.ball),first=state.owner&&byId[state.owner]?.i===side&&!removed.has(state.owner)?byId[state.owner]:pick(side,null,state.ball);
   const a=[];if(state.owner!==first.id)acquire(a,side,first.id,k);else carry(a,side,first.id,state.ball,'Construção • '+first.p.name,k);
   if(state.owner!==passer.id){const p=state.players[passer.id],b=state.ball;pass(a,side,passer.id,bound(b.x+clamp((p.x-b.x)*.65,-85,105),b.y+clamp(p.y-b.y,-110,110)),'Passe para '+passer.p.name,k+.5);}phase(a,LIVE_PHASE_MS[0]);
-  const b=[],old=state.ball,depth=attackDepth(old.x,side),dep=shot?Math.max(730,Math.min(865,depth+160)):cross?Math.max(695,Math.min(845,depth+120)):clamp(depth+45+(e.minute%4)*12,90,900),y=shot?275+(e.minute%3-1)*55:cross?(old.y<275?115:435):clamp(old.y+((e.to?.y??50)-50)*1.5,50,500),dest={x:side===0?dep:1000-dep,y};
-  if(passer.id===actor.id)carry(b,side,actor.id,dest,'Condução • '+actor.p.name,k+1,650);else pass(b,side,actor.id,dest,'Passe de '+passer.p.name+' para '+actor.p.name,k+1,700);phase(b,LIVE_PHASE_MS[1]);
+  const b=[];if((shot||cross)&&attackDepth(state.ball.x,side)<470){const initial=attackDepth(state.ball.x,side);const option=team(side).filter(z=>z.id!==state.owner&&z.id!==actor.id&&z.p.pos!=='GOL').map(z=>({z,v:state.players[z.id]})).filter(({v})=>attackDepth(v.x,side)>initial+40&&radarDistance(v,state.ball)<390).sort((a,b)=>Math.abs(attackDepth(a.v.x,side)-Math.min(initial+170,580))-Math.abs(attackDepth(b.v.x,side)-Math.min(initial+170,580)))[0];if(option)pass(b,side,option.z.id,bound(option.v.x+d*15,option.v.y),'Passe de apoio • '+option.z.p.name,k+.8,600);}
+  const old=state.ball,depth=attackDepth(old.x,side),dep=shot?Math.max(720,Math.min(865,depth+135)):cross?Math.max(695,Math.min(845,depth+100)):clamp(depth+45+(e.minute%4)*12,90,900),y=shot?275+(e.minute%3-1)*55:cross?(old.y<275?115:435):clamp(old.y+((e.to?.y??50)-50)*1.5,50,500),dest={x:side===0?dep:1000-dep,y},current=byId[state.owner];if(current?.id===actor.id)carry(b,side,actor.id,dest,'Condução • '+actor.p.name,k+1,650);else pass(b,side,actor.id,dest,'Passe de '+(current?.p.name||passer.p.name)+' para '+actor.p.name,k+1,700);phase(b,LIVE_PHASE_MS[1]);
   const c=[];
   if(shot){const keeper=team(1-side).find(z=>z.p.pos==='GOL'),aim={x:side===0?988:12,y:275+(e.minute%5-2)*11};if(e.type==='shot'||e.type==='penaltyMiss')aim.y=e.minute%2?155:395;if(e.type==='post'){aim.x=side===0?974:26;aim.y=230;}
    const ps=shape(aim,side,actor.id,k+2);ps[actor.id]={...state.players[actor.id]};
@@ -288,9 +305,12 @@ function buildRadarTimeline(r,home,away){
   else {const labels={save:'Defesa confirmada',post:'Bola na trave',shot:'Bola para fora',penaltyMiss:'Pênalti perdido',block:'Chute bloqueado',tackle:'Desarme concluído',cross:'Cruzamento concluído',dribble:'Drible concluído',red:'Cartão vermelho',yellow:'Cartão amarelo',foul:'Falta',offside:'Impedimento',corner:'Escanteio',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento',aura:'Aura ativada',pass:'Passe completo',build:'Posse de bola'};const ps=shape(state.ball,side,state.owner,k+3,state.owner?{[state.owner]:state.players[state.owner]}:{});add(z,ps,state.ball,state.owner,labels[e.type]||'Bola em jogo','hold',550);}phase(z,LIVE_PHASE_MS[3]);for(const id of e.dismissed||[])removed.add(id);
  }
  for(const p of r.penalties||[]){const side=p.side,id=pick(side,p.player,state.ball).id,spot={x:side===0?875:125,y:275},keeper=team(1-side).find(z=>z.p.pos==='GOL'),a=[],b=[],c=[];const ps=shape(spot,side,id,frames.length,{[id]:contact(spot,id)});if(keeper)ps[keeper.id]={x:side===0?954:46,y:275};add(a,ps,spot,id,'Preparação da cobrança','reset',1500);phase(a,2250);const aim={x:side===0?988:12,y:p.success?252:385},next=clone(state.players);if(keeper)next[keeper.id]={x:side===0?945:55,y:p.success?305:aim.y};add(b,next,aim,null,'Cobrança de '+byId[id].p.name,'shot',1000);phase(b,1200);add(c,clone(state.players),state.ball,null,p.success?'Gol confirmado':'Pênalti perdido','hold',800);phase(c,1300);}
- return frames;
+ return prepareRadarCurves(frames,sides);
 }
-function sampleRadar(frame,elapsed){if(!frame)return null;let t=clamp(elapsed,0,frame.duration),seg=frame.segments.at(-1);for(let i=0;i<frame.segments.length;i++){seg=frame.segments[i];if(t<=seg.duration||i===frame.segments.length-1)break;t-=seg.duration;}const u=clamp(t/seg.duration,0,1),ease=u*u*(3-2*u),players=Object.fromEntries(Object.keys(seg.end.players).map(id=>{const a=seg.start.players[id]||seg.end.players[id],b=seg.end.players[id];return [id,{x:lerpRadar(a.x,b.x,ease),y:lerpRadar(a.y,b.y,ease)}];}));const flying=['pass','shot','cross'].includes(seg.kind),v=flying?1-Math.pow(1-u,1.35):ease,ball={x:lerpRadar(seg.start.ball.x,seg.end.ball.x,v),y:lerpRadar(seg.start.ball.y,seg.end.ball.y,v)};const owner=u>=.999999?seg.end.owner:seg.kind==='carry'?seg.end.owner:seg.kind==='contact'||seg.kind==='hold'?seg.start.owner:null;return {players,ball,owner,flight:flying&&u<.999999?{from:seg.start.ball,kind:seg.kind}:null,visualAction:seg.label};}
+function sampleRadar(frame,elapsed){if(!frame)return null;let t=clamp(elapsed,0,frame.duration),seg=frame.segments.at(-1);for(let i=0;i<frame.segments.length;i++){seg=frame.segments[i];if(t<=seg.duration||i===frame.segments.length-1)break;t-=seg.duration;}const u=clamp(t/seg.duration,0,1),ease=u*u*(3-2*u),players=Object.fromEntries(Object.keys(seg.end.players).map(id=>{const a=seg.start.players[id]||seg.end.players[id],b=seg.end.players[id],v0=seg.v0?.[id]||{x:0,y:0},v1=seg.v1?.[id]||{x:0,y:0};return [id,{x:radarHermite(a.x,b.x,v0.x,v1.x,u,seg.duration),y:radarHermite(a.y,b.y,v0.y,v1.y,u,seg.duration)}];}));const flying=['pass','shot','cross'].includes(seg.kind),v=flying?1-Math.pow(1-u,1.35):ease;const owner=u>=.999999?seg.end.owner:seg.kind==='carry'?seg.end.owner:seg.kind==='contact'||seg.kind==='hold'?seg.start.owner:null;const ball={x:lerpRadar(seg.start.ball.x,seg.end.ball.x,v),y:lerpRadar(seg.start.ball.y,seg.end.ball.y,v)};
+ if(seg.kind==='carry'&&owner&&players[owner]){const p=players[owner],side=seg.sides[owner];const foot=radarFoot(p,side);const a=radarFoot(seg.start.players[owner],side),b=radarFoot(seg.end.players[owner],side);ball.x=foot.x+lerpRadar(seg.start.ball.x-a.x,seg.end.ball.x-b.x,ease);ball.y=foot.y+lerpRadar(seg.start.ball.y-a.y,seg.end.ball.y-b.y,ease);}
+ if(u>0&&u<1){spreadRadar(players,seg.ids||Object.keys(players),seg.sides,[seg.start.owner,seg.end.owner],40,8);}
+ return {players,ball,owner,flight:flying&&u<.999999?{from:seg.start.ball,kind:seg.kind}:null,visualAction:seg.label};}
 function matchStepBudget(session,step){return session.timeline?.[step]?.duration??(step>=session.result.events.length*4?([2250,1200,1300][(step-session.result.events.length*4)%3]):LIVE_PHASE_MS[step%4]);}
 function LivePitch({home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=false,paused=false,phaseClock,liveStep=0,endMinute=90,matchId,radarState,timeline}){
  const positions=useMemo(()=>[fieldPositions(home),fieldPositions(away)],[home,away]);
