@@ -243,3 +243,8 @@ não ta pedindo autorização como eu permito ?
 a principio foi, vamos do inicio dnv, Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos
 
 Assistente — GitHub reconectado. Meta vigente para +27 de OVR em tempo normal: 2,9% de vitórias do azarão, 5,1% de empates e 92% de vitórias do favorito. Substitui 57/103/840. Escalar para as demais diferenças sem forçar resultados. Registrar antes de editar o motor, conferir apresentação, radar e revisão. Preservar main, Render e saves.
+
+Brunno:
+vou te ajudar com oq é pra tu fazer e mandar o chat antigo que faltou pode balancear pra sla dos 1000 jogos o azarão ganhar 57 empata 103 e perder 840 mesmo(na vdd por se tratar de 27 de over de diff da pra manter de 1000 jogos 29 vitorias 51 empates 920 derrotas)  acho que é justo dai e obvio escala pro resto dos overs pq isso e uma disputa de 27 de over de dif, entao balanceie pro resto dos overs tbm e escreva isso aqui no txt antes de continuar pq teu limite vai acabar e vou pro pessoal dai
+
+Assistente — Confirmada a correção entre parênteses (29/51/920). Registro feito antes de continuar.
