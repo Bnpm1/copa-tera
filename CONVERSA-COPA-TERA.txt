@@ -261,3 +261,6 @@ Brunno:
 na verdade no caso realize o upgrade logo da branch no projeto principal e ai de as notas que é mais facil
 
 Assistente — Autorizada a integração na principal antes da avaliação. Conferir divergências, preservar o histórico e verificar o resultado.
+
+Assistente | Publicação e avaliação em 16/12/2026
+Integrei os 28 commits à main sem sobrescrever alterações. GitHub confirmou igualdade em b880a8a06ac07655d48837533c182c984470404e e Render publicou dep-dchhk68ae00c73ci5o00. Verifiquei as 13 abas em Chrome a 1363 px e vi os titulares do Kamikaze, classificação, rodada e campeão da 7ª edição. Notas editoriais do produto: geral 9,3, visual 9,4 e responsividade estimada 9,0. A avaliação móvel combina código atual e auditoria antiga, sem testes novos em celular físico. Prioridades: corrigir posição de rolagem entre abas, reduzir extensão de Apostas e Times, diferenciar camisas e funções na apresentação e manter cabeçalhos visíveis na classificação. Nenhuma partida foi simulada durante a visita ao site. Este registro posterior é apenas documentação na branch de melhorias.
