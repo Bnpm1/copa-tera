@@ -256,3 +256,8 @@ Em 20 mil partidas de 55 x 82, o azarão teve 554 vitórias, 1.058 empates e 18.
 
 Brunno:
 ta agora de as notas como pedi gerais, visuais, e deresponsividade, de cada menu como falei e o que falta na sua opiniao pra chegar a 10 em cada uma delas
+
+Brunno:
+na verdade no caso realize o upgrade logo da branch no projeto principal e ai de as notas que é mais facil
+
+Assistente — Autorizada a integração na principal antes da avaliação. Conferir divergências, preservar o histórico e verificar o resultado.
