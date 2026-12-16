@@ -288,3 +288,24 @@ Entrega da etapa em 16/12/2026
 A Copa passou a ajustar a força dos titulares em torno da mediana e distribuir ganho coletivo a cada edição concluída, inclusive aos clubes de fora. Sem ajuste coletivo na Liga. No teste de 100 Copas a distância máxima foi 2,82 pontos. Gzip também no restante do save, além dos blocos da Liga. Cópia anterior automática reutiliza blocos inalterados, recuperação em Configurações e pedido opcional de persistência. Teste de 1 temporada de 1.520 jogos com JSON de 31.244.909 caracteres, 2.853.474 bytes no formato compactado e cerca de 50 KB adicionais para a cópia sem alteração dos blocos. O limite do navegador continua existindo.
 Rodaram 5 séries de 40 temporadas com 38 partidas por clube, 304 mil jogos. O teste manteve as classificações e liberou as súmulas a cada temporada para medir o motor. Radar sem falhas nos 32 testes com semente 99 e 24 sob estresse com 72291. Bateria das 16 formações com 12.288 jogos, vitória valendo 1 e empate 0,5, resultados de 47,33% a 54,04%. Testes com node scripts/balance.mjs e npm run test:radar. Pré-build verifica cada formação com todas as demais.
 Com 20.000 jogos por diferença e mandos alternados, vitórias do time B contra o A de OVR 55, de 55 a 60: 38,06%, 38,72%, 39,05%, 40,60%, 41,25% e 42,81%. Para diferença 27 a amostra de 5 mil deu 85,74%. São medições, não cotas. Novos painéis, navegação, retrospecto, projeções, laboratório, uniformes, apresentação em campo e áudio. Voz com nomes depende de voz em português instalada no navegador. Não houve teste físico de Android e iPhone nem verificação em aparelhos antigos. Permanecem fora multiplayer, finanças, base, substituições e lesões/suspensões persistentes.
+
+16/12/2026 — Publicação e conferência final
+
+Assistente — Integrei a atualização à main (51aff76). Após a primeira publicação, o navegador ainda exibia as configurações antigas. Refiz a compilação sem cache no Render e confirmei a versão nova em https://copa-tera.onrender.com/index.html pela mensagem “Copa equilibrada”. Percorri as 13 abas da Copa em uma janela de 1363 px. Todas abriram no topo e sem transbordamento horizontal da página.
+
+Na Copa, o equilíbrio pode reduzir o OVR dos clubes muito acima da média ao carregar um save antigo. A meta é manter a diferença entre os titulares dos clubes em cerca de 3 pontos de OVR médio. Ao final das 100 edições de teste, as médias ficaram entre 91,0 e 91,5. A Liga mantém evolução independente.
+
+Resultados por confronto em condições controladas, com 20 mil jogos por linha e mandos alternados. Valores em número de partidas para evitar diferenças de arredondamento.
+Time A × Time B | Vitória A | Empate | Vitória B
+55 × 55         | 7561      | 4827   | 7612
+55 × 56         | 7470      | 4786   | 7744
+55 × 57         | 7246      | 4944   | 7810
+55 × 58         | 7051      | 4830   | 8119
+55 × 59         | 6856      | 4894   | 8250
+55 × 60         | 6658      | 4780   | 8562
+
+Em Configurações conferi o tamanho do save, a cópia anterior, “Restaurar cópia automática” e “Pedir proteção contra limpeza automática”. A recuperação reproduziu os dados originais no teste automatizado. Ficou pendente testar o botão de restauração em um perfil descartável para preservar o progresso existente. O navegador pode recusar a proteção.
+
+Brunno — não esquece de atualizar o txt com nossas conversas mais recentes
+
+Assistente — Completei o registro da entrega e da verificação do site, preservando o histórico anterior.
