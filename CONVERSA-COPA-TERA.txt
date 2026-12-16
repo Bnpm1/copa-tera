@@ -273,3 +273,8 @@ também faça o que falta pra chegar a 10 que voce falou em cada avaliação das
 e também quero que reveja essa probabilidade de azarão ganhar por que 5 de over ser 50% de chance do favorito vencer acho que ta muito dificil ainda não? 5 de over de diferença não é pra ser tao gritante assim seria tipo na vida real um time do meio de tabela do brasileirão contra um time que ta na zona de rebaixamento, ajeite as probailidades de vitoria dos azarões de uma forma um pouco mais nichada tipo se a diferença nao for tanta de over não ser tao dificil tipo o 5 ali e etc e ainda n tem as chance de over parecidos tipo 55 contra um 56 57 58 59 antes do 5  que na teoria são times balanceados
 
 Assistente — Escopo registrado antes de alterar o código. Preservar também a exclusão de suspensões persistentes.
+
+Brunno:
+não precisa levar a referencia de 27, é só um exemplo que eu dei se tu achar um jeito melhor de balancear seria perfeito
+
+Assistente — A distribuição em 27 deixa de ser requisito. Priorizar uma curva contínua com jogos equilibrados de 0 a 5 e medir elencos equivalentes alternando mandos.
