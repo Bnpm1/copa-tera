@@ -226,3 +226,8 @@ Brunno:
 vou te ajudar com oq é pra tu fazer e mandar o chat antigo que faltou
 
 Assistente — O trecho anexado esclarece que o teste anterior era OVR 55 contra 83. O chat anterior relata recuperação de 200 Copas (4.250 jogos), cinco temporadas de Liga (7.600 jogos) e desempate até a rodada 31. A branch já inclui a apresentação manual e outras melhorias posteriores ao relatório. Continuar a calibração e a avaliação das telas.
+
+Brunno:
+pode balancear pra sla dos 1000 jogos o azarão ganhar 57 empata 103 e perder 840 mesmo igual tava acho que é justo dai e obvio escala pro resto dos overs pq isso e uma disputa de 27 de over de dif, entao balanceie pro resto dos overs tbm e escreva isso aqui no txt antes de continuar pq teu limite vai acabar e vou pro pessoal dai
+
+Assistente — Registro antes da nova calibração. Novo alvo para diferença de 27 OVR (exemplo 55 x 82): azarão 5,7%, empate 10,3%, favorito 84% em tempo regulamentar, escalando as chances para as demais diferenças. O antigo 55 x 83 tem 28 de diferença. A bateria intermediária com 173 vitórias em 1.000 para 55 x 83 foi superada por este pedido. No ambiente de trabalho, abertura automática pré-jogo com pausa e pulo, atalhos de navegação e correção de uma recuperação do radar testados. Conferir os commits posteriores antes de retomar. As mudanças no código ainda não constam na branch neste registro.
