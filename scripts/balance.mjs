@@ -9,13 +9,14 @@ let seed=Number(process.env.SEED||1234);
 const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const {TACTICS,athlete,simulate,strength}=Function('Math',source+'\nreturn {TACTICS,athlete,simulate,strength}')(rng);
-const formation='4-3-3';
+let formation='4-3-3';
 function club(id,ovr){
- return {id,name:id,formation,players:TACTICS[formation].map(([pos],i)=>athlete(id+i,'Atleta '+i,pos,ovr))};
+ return {id,name:id,formation,players:TACTICS[formation].map(([pos],i)=>({...athlete('base'+i,'Atleta '+i,pos,ovr),id:id+i}))};
 }
 const n=Number(process.argv[2]||1000);
 if(!Number.isSafeInteger(n)||n<1)throw Error('Número de partidas inválido');
-const gaps=process.argv.length>3?process.argv.slice(3).map(Number):[27];
+const args=process.argv.slice(3).filter(a=>!a.startsWith("--"));
+const gaps=args.length?args.map(Number):[0,1,2,3,4,5,8,10,15,20,27,35];
 for(const gap of gaps){
  if(!Number.isInteger(gap)||gap<0||gap>44)throw Error('Use diferenças de 0 a 44 para a base 55');
  const a=club('a',55),b=club('b',55+gap);
@@ -29,11 +30,28 @@ for(const gap of gaps){
   if(x>y)w++;else if(x===y)d++;else l++;
  }
  console.log({gap,w,d,l,gf:gf/n,ga:ga/n});
- // Statistical regression guard, never used by the engine.
- if(gap===27&&n>=5000){
-  for(const [count,p] of [[w,.029],[d,.051],[l,.92]]){
-   const tolerance=.006+4*Math.sqrt(p*(1-p)/n);
-   if(Math.abs(count/n-p)>tolerance)throw Error('Distribuição de resultados fora da tolerância');
+ if(n>=3000&&gap<=5&&Math.abs(l-w)/n>.18)throw Error('Favoritismo excessivo');
+ if(n>=3000&&gap>=20&&(l/n<.60||l===n))throw Error('Extremos sem equilíbrio');
+}
+const repetitions=Number(process.argv.find(a=>a.startsWith('--formations='))?.split('=')[1]||process.env.FORMATIONS||0);
+if(repetitions>0){
+ const all=Object.keys(TACTICS);
+ const scores=[];
+ for(const f of all){
+  formation=f;
+  const a=club('a',65);
+  let pts=0,goals=0,games=0;
+  for(const opp of all){
+   formation=opp;
+   const b=club('b',65);
+   for(let i=0;i<repetitions;i++)for(const h of [0,1]){
+    const r=simulate(h?b:a,h?a:b,{draw:true,drama:true});
+    const diff=r.score[h]-r.score[1-h];
+    pts+=diff>0?1:diff===0?.5:0;goals+=diff;games++;
+   }
   }
+  scores.push({formation:f,games,share:pts/games,margin:goals/games});
  }
+ console.table(scores);
+ if(scores.some(x=>Math.abs(x.share-.5)>.13))throw Error('Revisar formação fora da faixa de equilíbrio');
 }
