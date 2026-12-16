@@ -253,3 +253,6 @@ Assistente | Retomada concluída nesta etapa
 A branch recebeu o ajuste de criação de chances por OVR e a apresentação automática dos titulares (88dc0eb), o teste reproduzível scripts/balance.mjs, a correção do teste de radar e a liberação do caminho de recuperação junto às linhas (268e3e3). O relatório REVISAO-COPA-TERA.md foi atualizado em 7987b28. Nada enviado à main ou ao Render.
 
 Em 20 mil partidas de 55 x 82, o azarão teve 554 vitórias, 1.058 empates e 18.388 derrotas (2,77% / 5,29% / 91,94%). Houve também 50 mil jogos em 10 diferenças de OVR e 5 mil sem drama. Radar aprovado em 12 jogos comuns e 24 com condição e moral variadas, incluindo o caso de recuperação que falhava. Pré-jogo com os 11 de cada clube, técnico, estádio, formação, escudos, pausa e pulo. JSX e controles testados em código. O Chromium local estava sem o executável. Próxima etapa: verificar visualmente a abertura e as demais telas, atualizar as notas individuais após a inspeção, conferir atalhos e testar em aparelhos reais quando disponíveis. Preservar os saves e seguir as exclusões da seção 02.
+
+Brunno:
+ta agora de as notas como pedi gerais, visuais, e deresponsividade, de cada menu como falei e o que falta na sua opiniao pra chegar a 10 em cada uma delas
