@@ -214,3 +214,10 @@ Brunno
 Ta muito impossivel de um time mais fraco ganhar de um mais forte, cade o principio de zebra? Orra de 1000 jogos perder 982 de uma balanceada nisso tambem, e pensei aqui que a apresenrcao podia ser pique fifa mostrando as cartas todas e talz esudo do time escalacao tecnico e etc, se curtir a ideia pode tentar fqzer tbm nao esqueca de sempee que eu mandar algo atualizar por primeiro o arquivo de cokversa txt
 
 Assistente — Registrar cada nova mensagem antes das alterações. O primeiro ajuste já levou o confronto de 982/16/2 a 874/80/46. Ampliar teste, calibrar zebras e criar apresentação própria com cartas.
+
+06 | Retomada (16/12/2026)
+
+Brunno:
+Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos.
+
+Assistente — Registro prévio: conferir o estado real da branch e o relatório REVISAO-COPA-TERA.md; continuar as melhorias pendentes da seção 05, com prioridade ao equilíbrio de zebras e à apresentação pré-jogo com identidade própria. Não publicar na main ou Render sem instrução. Preservar os saves.
