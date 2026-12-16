@@ -231,3 +231,15 @@ Brunno:
 pode balancear pra sla dos 1000 jogos o azarão ganhar 57 empata 103 e perder 840 mesmo igual tava acho que é justo dai e obvio escala pro resto dos overs pq isso e uma disputa de 27 de over de dif, entao balanceie pro resto dos overs tbm e escreva isso aqui no txt antes de continuar pq teu limite vai acabar e vou pro pessoal dai
 
 Assistente — Registro antes da nova calibração. Novo alvo para diferença de 27 OVR (exemplo 55 x 82): azarão 5,7%, empate 10,3%, favorito 84% em tempo regulamentar, escalando as chances para as demais diferenças. O antigo 55 x 83 tem 28 de diferença. A bateria intermediária com 173 vitórias em 1.000 para 55 x 83 foi superada por este pedido. No ambiente de trabalho, abertura automática pré-jogo com pausa e pulo, atalhos de navegação e correção de uma recuperação do radar testados. Conferir os commits posteriores antes de retomar. As mudanças no código ainda não constam na branch neste registro.
+
+07 | Retomada na conta pessoal — 16/12/2026
+
+Brunno:
+na vdd por se tratar de 27 de over de diff da pra manter de 1000 jogos 29 vitorias 51 empates 920 derrotas
+
+Brunno:
+que plugin e esse q vc n ta conseguindo abrir?
+não ta pedindo autorização como eu permito ?
+a principio foi, vamos do inicio dnv, Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos
+
+Assistente — GitHub reconectado. Meta vigente para +27 de OVR em tempo normal: 2,9% de vitórias do azarão, 5,1% de empates e 92% de vitórias do favorito. Substitui 57/103/840. Escalar para as demais diferenças sem forçar resultados. Registrar antes de editar o motor, conferir apresentação, radar e revisão. Preservar main, Render e saves.
