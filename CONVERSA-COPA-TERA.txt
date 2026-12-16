@@ -278,3 +278,8 @@ Brunno:
 não precisa levar a referencia de 27, é só um exemplo que eu dei se tu achar um jeito melhor de balancear seria perfeito
 
 Assistente — A distribuição em 27 deixa de ser requisito. Priorizar uma curva contínua com jogos equilibrados de 0 a 5 e medir elencos equivalentes alternando mandos.
+
+Brunno:
+como separamos o modo de jogo liga pro modo de jogo campeonato la, quero que nos campeonatos os overs sejam sempre parecidos(nunca um seja muito maior que o de outro time pois se não perde a graça) quero que todos os overs evoluam juntos melhorando a qualidade dos jogadores e talz, e veja também um jeito de deixar mais leve  ou tirar o limite de armazenamento pra nao lotar durante as gameplays ja q da ultima vez lotou e tive q exportar o bakcup
+
+Assistente — Adicionar progressão coletiva só na Copa, preservar a Liga e reduzir o uso de espaço sem apagar histórico.
