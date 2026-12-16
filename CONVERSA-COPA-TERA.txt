@@ -14,7 +14,7 @@ Brunno pediu estádios temáticos, narração brasileira, melhorias de IA,
 movimentação e revisão visual e responsiva. Essas etapas foram trabalhadas.
 Não implementar por enquanto multiplayer, substituições durante a partida,
 lesões ou suspensões persistentes, sistema financeiro ou categorias de base.
-As recomendações ao fim da conversa ainda não foram aprovadas como tarefa.
+Veja a seção 05 e as atualizações no fim para o escopo autorizado.
 A conversa pessoal não recebe automaticamente as mensagens desta conversa.
 
 REGISTRO DA CONVERSA
@@ -199,5 +199,13 @@ e o relatório para recuperar o contexto do projeto.
 Brunno:
 consumiria muito voce por nossa conversa num txt no git pra ela poder ver?
 
-[Fim do registro. Este arquivo é uma cópia pontual e não sincroniza
-automaticamente novas mensagens.]
+Assistente:
+Salvei o TXT com as mensagens do projeto e as respostas resumidas na branch privada. Ele deve ser atualizado manualmente.
+
+05 | Novo pedido autorizado por Brunno
+
+Brunno:
+Certo, agora quero que voce de continuidade focando em tudo que falta para o 10 ali citado por voce, e isso incluir melhorar todas as notas visuais e responsivas em todos menus incluindo secundarios(vi que em muitos ta abaixo de 9), quero que melhore tambem os citados na prioridade maxima(menos isso de tela cheia nao sei se e necessario, no maximo por a opcao), as melhorias visuais citadas tambem e as tecnicas,  e quando terminar me passe a lista das notas novamente separada por geral visual e responsivas e atualize o txt da conversa com o resto da conversa que veio depois, na verdade quero que atualize antes a conversa pq se acabar teu limite a conta pessoal le e continua la
+
+Assistente | Primeiro registro, antes de editar o código:
+O escopo agora inclui os 18 itens acima. Tela cheia apenas opcional. Manter as exclusões da seção 02 e preservar os saves. Avaliar os 36 estados de interface principais e secundários, com notas gerais, visuais e responsivas. Não inventar testes físicos ou escuta humana. Para retomar, conferir o último registro abaixo e os commits da branch melhorias/transmissao-estadios-ia. Neste primeiro registro o trabalho novo ainda não começou.
