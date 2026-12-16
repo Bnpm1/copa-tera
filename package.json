@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "prebuild": "node scripts/voz.cjs"
+    "prebuild": "node scripts/voz.cjs && node scripts/balance.mjs 100 0 5 --formations=6",
+    "test:balance": "node scripts/balance.mjs 5000 --formations=24",
+    "test:radar": "node scripts/radar-regression.mjs 0 24 72291 true"
   },
   "dependencies": {
     "react": "^18.3.1",
