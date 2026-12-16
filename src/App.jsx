@@ -829,7 +829,7 @@ const Stadium=React.memo(function Stadium({team}){
  const {name,color,trim,style}=venue(team),id=useId().replace(/:/g,'');
  const rise=style%3*9;
  return <section className="home-ground" style={{'--stands':color,'--edge':trim}}>
- <svg viewBox="0 0 760 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <svg viewBox="0 0 760 160" preserveAspectRatio="none" aria-hidden="true">
  <defs>
  <linearGradient id={id+'sky'} x2="0" y2="1"><stop stopColor="#07102d"/><stop offset=".62" stopColor={color}/><stop offset="1" stopColor="#101e36"/></linearGradient>
  <pattern id={id+'seats'} width="42" height="14" patternUnits="userSpaceOnUse">{Array.from({length:18},(_,i)=><rect key={i} x={i%6*7+(i%3)} y={Math.floor(i/6)*4.6} width="4.7" height="3.2" rx="1" fill={[color,'#091626',trim,color,'#effcff','#223355'][(i*7+Math.floor(i/4)+style)%6]}/>)}</pattern>
@@ -873,20 +873,26 @@ function commentaryLine(e,clubs,fast){
 function VoicePanel({home,away,r,step,event,phase,penalty,pp,paused,done,speed}){
  const synth=typeof window!=='undefined'&&window.speechSynthesis,available=!!synth&&typeof SpeechSynthesisUtterance!=='undefined';
  const [voices,Voices]=useState([]),[enabled,Enable]=useState(false),[warning,Warn]=useState(''),[volume,Volume]=useState(.8),[choice,Choice]=useState('');
- const last=useRef(''),current=useRef(null);
- function stop(){if(current.current){current.current=null;synth?.cancel();}}
+ const [playing,Playing]=useState(false);const last=useRef(''),current=useRef(null),player=useRef(null);
+ function stop(){player.current?.pause();if(current.current){current.current=null;synth?.cancel();}}
  useEffect(()=>{
-  if(!available)return;
+  if(!available)return ()=>stop();
   const refresh=()=>Voices(synth.getVoices().filter(v=>/^pt([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService)||Number(/br/i.test(b.lang))-Number(/br/i.test(a.lang))));
   refresh();synth.addEventListener('voiceschanged',refresh);return()=>{stop();synth.removeEventListener('voiceschanged',refresh);};
  },[]);
- function speak(text,priority=false){
-  if(!available||!text||!volume)return;
+ function playClip(key){
+  const el=player.current;if(!el)return;
+  el.src=new URL('voz/'+key+'.wav',document.baseURI).href;el.volume=volume;el.playbackRate=speed>1?1.18:1;
+  el.play().catch(err=>{if(err.name!=='AbortError'&&player.current===el){Enable(false);Warn('Áudio indisponível. Confira a permissão de som do site.');}});
+ }
+ function speak(text,priority=false,clip=event?.type){
+  if(!text||!volume)return;
+  if(!available||!selected){if(priority||player.current?.paused)playClip(clip);return;}
   if(current.current&&!priority&&synth.speaking)return;
   stop();
   const msg=new SpeechSynthesisUtterance(text),voice=voices.find(v=>v.voiceURI===choice)||voices[0];
   if(voice)msg.voice=voice;msg.lang=voice?.lang||'pt-BR';msg.rate=speed>1?1.2:1.04;msg.volume=volume;
-  msg.onerror=()=>{if(current.current===msg){current.current=null;Enable(false);Warn('Não foi possível reproduzir. Verifique se há uma voz em português disponível no navegador.');}};
+  msg.onerror=()=>{if(current.current===msg){current.current=null;Choice('builtin');playClip(clip);}};
   msg.onend=()=>{if(current.current===msg)current.current=null;};
   current.current=msg;try{synth.speak(msg);}catch{msg.onerror();}
  }
@@ -894,20 +900,20 @@ function VoicePanel({home,away,r,step,event,phase,penalty,pp,paused,done,speed})
   if(!enabled||paused){stop();return;}
   const key=r.id+'-'+step+'-'+done;if(last.current===key)return;
   last.current=key;
-  if(done){speak('Fim de jogo! '+home.name+' '+r.score[0]+', '+away.name+' '+r.score[1]+(r.pen?'. Nos pênaltis, '+r.pen.join(' a '):''),true);return;}
-  if(penalty){if(pp===2)speak(penalty.success?'Gol de '+penalty.name:'Perdeu '+penalty.name,true);return;}
-  if(step===180){speak('Começa o segundo tempo!',true);return;}
-  if(step===179&&event.type!=='goal'){speak('Apita o árbitro. Intervalo!',true);return;}
+  if(done){speak('Fim de jogo! '+home.name+' '+r.score[0]+', '+away.name+' '+r.score[1]+(r.pen?'. Nos pênaltis, '+r.pen.join(' a '):''),true,'end');return;}
+  if(penalty){if(pp===2)speak(penalty.success?'Gol de '+penalty.name:'Perdeu '+penalty.name,true,penalty.success?'pen':'miss');return;}
+  if(step===180){speak('Começa o segundo tempo!',true,'second');return;}
+  if(step===179&&event.type!=='goal'){speak('Apita o árbitro. Intervalo!',true,'half');return;}
   if(phase!==3)return;
   const line=commentaryLine(event,[home,away],speed>1);
   speak(line,['goal','red','var','post','penaltyMiss'].includes(event?.type));
  },[enabled,paused,step,done,r.id]);
- const selected=voices.find(v=>v.voiceURI===choice)||voices[0];
+ const selected=choice==='builtin'?null:voices.find(v=>v.voiceURI===choice)||voices.find(v=>v.localService);
  return <div className="voice-controls">
- <Btn gold={enabled} aria-pressed={enabled} disabled={!available} onClick={()=>{Warn('');stop();Enable(!enabled);last.current=r.id+'-'+step+'-'+done;if(!enabled)speak('Tera TV. '+venue(home).name+'. '+home.name+' contra '+away.name+'!',true);}}><Radio size={15}/>{enabled?'Desligar narração':'Ativar narração'}</Btn>
- {available&&<><select aria-label="Voz da narração" className={cls.input} value={selected?.voiceURI||''} onChange={e=>{stop();Choice(e.target.value);Warn('');}}>{!voices.length&&<option value="">Português do navegador</option>}{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} • {v.localService?'Local':'Online'}</option>)}</select>
- <label>Volume {Math.round(volume*100)}%<input type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{Volume(+e.target.value);if(+e.target.value===0)stop();}}/></label></>}
- {(!available||warning||speed>1||selected?.localService===false)&&<small>{!available?'Narração indisponível neste navegador.':warning||(selected?.localService===false?'Voz online do navegador. ':'')+(speed>1?'Em velocidade acelerada, apenas lances decisivos.':'')}</small>}
+ <audio ref={player} preload="none" onPlaying={()=>Playing(true)} onPause={()=>Playing(false)} onEnded={()=>Playing(false)} hidden/><Btn gold={enabled} aria-pressed={enabled} onClick={()=>{Warn('');stop();Enable(!enabled);last.current=r.id+'-'+step+'-'+done;if(!enabled)speak('Tera TV. '+venue(home).name+'. '+home.name+' contra '+away.name+'!',true,'start');}}><Radio size={15}/>{enabled?'Desligar narração':'Ativar narração'}</Btn>
+ {<><select aria-label="Voz da narração" className={cls.input} value={selected?.voiceURI||'builtin'} onChange={e=>{stop();Choice(e.target.value);Warn('');}}><option value="builtin">Tera TV • Voz integrada</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} • {v.localService?'Local':'Online'}</option>)}</select>
+ <label>Volume {Math.round(volume*100)}%<input type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{Volume(+e.target.value);if(player.current)player.current.volume=+e.target.value;if(+e.target.value===0)stop();}}/></label></>}
+ {(!selected||warning||speed>1||selected?.localService===false)&&<small>{warning||(!selected?(playing?'Reproduzindo • Tera TV':'Chamadas curtas em português. '):'')+(selected?.localService===false?'Voz online do navegador. ':'')+(speed>1?'Em velocidade acelerada, apenas lances decisivos.':'')}</small>}
  </div>
 }
 
