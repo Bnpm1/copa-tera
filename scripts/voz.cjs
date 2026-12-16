@@ -1,7 +1,7 @@
 // Generate short Portuguese calls at build time. No synthesis service runs at match time.
 const fs = require('node:fs');
 const synth = require('mespeak');
-synth.loadConfig(require('mespeak/mespeak_config.json'));
+console.log(fs.readdirSync('node_modules/mespeak'),fs.readdirSync('node_modules/mespeak/voices'));synth.loadConfig();
 let voice;
 try { voice = require('mespeak/voices/pt.json'); }
 catch { voice = require('mespeak/voices/pt-pt.json'); }
