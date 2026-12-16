@@ -209,3 +209,8 @@ Certo, agora quero que voce de continuidade focando em tudo que falta para o 10 
 
 Assistente | Primeiro registro, antes de editar o código:
 O escopo agora inclui os 18 itens acima. Tela cheia apenas opcional. Manter as exclusões da seção 02 e preservar os saves. Avaliar os 36 estados de interface principais e secundários, com notas gerais, visuais e responsivas. Não inventar testes físicos ou escuta humana. Para retomar, conferir o último registro abaixo e os commits da branch melhorias/transmissao-estadios-ia. Neste primeiro registro o trabalho novo ainda não começou.
+
+Brunno
+Ta muito impossivel de um time mais fraco ganhar de um mais forte, cade o principio de zebra? Orra de 1000 jogos perder 982 de uma balanceada nisso tambem, e pensei aqui que a apresenrcao podia ser pique fifa mostrando as cartas todas e talz esudo do time escalacao tecnico e etc, se curtir a ideia pode tentar fqzer tbm nao esqueca de sempee que eu mandar algo atualizar por primeiro o arquivo de cokversa txt
+
+Assistente — Registrar cada nova mensagem antes das alterações. O primeiro ajuste já levou o confronto de 982/16/2 a 874/80/46. Ampliar teste, calibrar zebras e criar apresentação própria com cartas.
