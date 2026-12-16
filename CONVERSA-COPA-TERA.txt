@@ -221,3 +221,8 @@ Brunno:
 Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos.
 
 Assistente — Registro prévio: conferir o estado real da branch e o relatório REVISAO-COPA-TERA.md; continuar as melhorias pendentes da seção 05, com prioridade ao equilíbrio de zebras e à apresentação pré-jogo com identidade própria. Não publicar na main ou Render sem instrução. Preservar os saves.
+
+Brunno:
+vou te ajudar com oq é pra tu fazer e mandar o chat antigo que faltou
+
+Assistente — O trecho anexado esclarece que o teste anterior era OVR 55 contra 83. O chat anterior relata recuperação de 200 Copas (4.250 jogos), cinco temporadas de Liga (7.600 jogos) e desempate até a rodada 31. A branch já inclui a apresentação manual e outras melhorias posteriores ao relatório. Continuar a calibração e a avaliação das telas.
