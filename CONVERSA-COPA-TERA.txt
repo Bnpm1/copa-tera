@@ -264,3 +264,12 @@ Assistente — Autorizada a integração na principal antes da avaliação. Conf
 
 Assistente | Publicação e avaliação em 16/12/2026
 Integrei os 28 commits à main sem sobrescrever alterações. GitHub confirmou igualdade em b880a8a06ac07655d48837533c182c984470404e e Render publicou dep-dchhk68ae00c73ci5o00. Verifiquei as 13 abas em Chrome a 1363 px e vi os titulares do Kamikaze, classificação, rodada e campeão da 7ª edição. Notas editoriais do produto: geral 9,3, visual 9,4 e responsividade estimada 9,0. A avaliação móvel combina código atual e auditoria antiga, sem testes novos em celular físico. Prioridades: corrigir posição de rolagem entre abas, reduzir extensão de Apostas e Times, diferenciar camisas e funções na apresentação e manter cabeçalhos visíveis na classificação. Nenhuma partida foi simulada durante a visita ao site. Este registro posterior é apenas documentação na branch de melhorias.
+
+Brunno:
+tá então agora quero que voce  obivmanete mantenha sem multiplayer sistema financeiro categoria de base substituiçoes e lesoses persistentes igual combinamos, e que faça todo o resto que voce citou ai no que falta pra chegar a 10 na etapa 6. O que mais precisa melhorar atualmente? e quando eu falo tudo é tudo mesmo desde o primeiro ponto 1. Corrigir a rolagem entre menus até o 18. Verificação continua do equilibrio das formações 
+
+também faça o que falta pra chegar a 10 que voce falou em cada avaliação das telas 
+
+e também quero que reveja essa probabilidade de azarão ganhar por que 5 de over ser 50% de chance do favorito vencer acho que ta muito dificil ainda não? 5 de over de diferença não é pra ser tao gritante assim seria tipo na vida real um time do meio de tabela do brasileirão contra um time que ta na zona de rebaixamento, ajeite as probailidades de vitoria dos azarões de uma forma um pouco mais nichada tipo se a diferença nao for tanta de over não ser tao dificil tipo o 5 ali e etc e ainda n tem as chance de over parecidos tipo 55 contra um 56 57 58 59 antes do 5  que na teoria são times balanceados
+
+Assistente — Escopo registrado antes de alterar o código. Preservar também a exclusão de suspensões persistentes.
