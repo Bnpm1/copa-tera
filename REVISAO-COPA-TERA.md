@@ -74,3 +74,34 @@ A voz padrão usa 75 arquivos MP3 em português brasileiro, sintetizados previam
 4. Reduzir a rolagem com atalhos no editor, no histórico e nas estatísticas de fim de jogo.
 5. Testar em Android e iPhone físicos, com rede lenta, zoom, teclado virtual e leitor de tela. Medir fluidez em aparelhos mais antigos.
 6. Avaliar temporadas completas, salvamento, restauração e distribuição de resultados por força do clube. Ampliar os testes de trajetórias e eliminar a necessidade do desempate artificial.
+
+## Atualização de 16/12/2026 · equilíbrio e transmissão
+
+Esta seção atualiza o estado do motor. O relatório anterior registra a etapa em que ainda existia um limite artificial nos pênaltis. A branch atual já usa cobranças alternadas até o desempate.
+
+A diferença de OVR dos titulares altera as chances criadas por minuto. O cálculo também considera o desempenho relativo de ataque, meio e defesa, a tática, a condição física e o mando. A vantagem cresce gradualmente e desacelera nas diferenças extremas. Não há sorteio prévio do vencedor nem cota de zebras.
+
+Cada linha tem 5.000 jogos com mandos alternados, escalações em 4-3-3, OVR base 55, drama ligado e empates permitidos. Para reproduzir cada linha, use a semente 711 mais a diferença. Exemplo para 28 pontos com `SEED=739 node scripts/balance.mjs 5000 28`.
+
+| Diferença | Vitórias do time A | Empates | Vitórias do time B |
+|---:|---:|---:|---:|
+| 0 | 1789 | 1207 | 2004 |
+| 5 | 1318 | 1142 | 2540 |
+| 10 | 847 | 996 | 3157 |
+| 15 | 548 | 733 | 3719 |
+| 20 | 312 | 497 | 4191 |
+| 25 | 162 | 306 | 4532 |
+| 27 | 138 | 277 | 4585 |
+| 28 | 137 | 256 | 4607 |
+| 35 | 63 | 139 | 4798 |
+| 44 | 50 | 113 | 4837 |
+
+O time B tem OVR 55 mais a diferença. Mesmo com OVR igual, os atributos individuais gerados pelos identificadores variam. Os números descrevem esses elencos e essas sementes.
+
+Em outra bateria de 20.000 jogos de 55 contra 82, com sementes 1 a 4 e 5.000 jogos por semente, o azarão ganhou 554 (2,77%), empatou 1.058 (5,29%) e perdeu 18.388 (91,94%). A meta é 2,9%, 5,1% e 92%. Com drama desligado, em 5.000 jogos com semente 1234, foram 134 vitórias, 267 empates e 4.599 derrotas.
+
+A abertura ao vivo mostra os titulares por 6,5 segundos de cada lado, com técnico, formação, estádio e escudos. O relógio fica parado até o início do jogo. Selecionar um clube manualmente pausa a apresentação. Quem prefere movimento reduzido começa com a apresentação pausada. O teste tático e a simulação rápida dispensam essa etapa.
+
+A compilação JSX e um teste isolado da lógica de pausa, retomada, troca de time, pulo e início automático passaram. A validação visual desta abertura em navegador e em aparelhos físicos permanece pendente. As notas acima são históricas.
+
+O radar recebeu uma correção para liberar a trajetória de quem recupera a bola junto à linha lateral ou de fundo. A bateria final verificou 36 partidas, 13.864 fases e 380 contatos físicos, sem falhas nas verificações. Para repetir, execute `node scripts/radar-regression.mjs 0 12` e `node scripts/radar-regression.mjs 0 24 72291 true`. A segunda bateria varia moral e condição física e inclui a recuperação que falhava no jogo 0, fase 272.
