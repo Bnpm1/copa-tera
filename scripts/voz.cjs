@@ -16,7 +16,8 @@ const calls={
  foul:'Falta!',pass:'Boa troca de passes.',build:'Trabalha a bola.',clearance:'Afasta a defesa!',
  half:'Intervalo!',second:'Começa o segundo tempo!',end:'Fim de jogo!',pen:'Converteu!',miss:'Perdeu!'
 };
-function render(){\nfs.mkdirSync('public/voz',{recursive:true});
+function render(){
+fs.mkdirSync('public/voz',{recursive:true});
 for(const [name,text] of Object.entries(calls)){
  const wav=Buffer.from(synth.speak(text,{rawdata:'array',speed:165,pitch:name==='goal'?67:45}));
  if(wav.length<500||wav.toString('ascii',0,4)!=='RIFF')throw Error('Voz inválida '+name);
