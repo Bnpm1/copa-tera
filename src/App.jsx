@@ -864,7 +864,7 @@ function stadiumPitch(p,ground){
 function commentaryLine(e,clubs,fast){
  if(!e)return '';
  const who=e.name||'',team=clubs[e.side].name;
- if(e.type==='goal')return 'Gol do '+team+'! '+(fast?'':who+'! '+e.score.join(' a '));
+ if(e.type==='goal')return 'Gol do '+team+'! '+(fast?'':who+'! '+(e.score?.join(' a ')||''));
  if(fast&&!['red','penaltyMiss','var'].includes(e.type))return '';
  const lines={red:'Cartão vermelho! Expulsão!',yellow:'Cartão amarelo!',save:'Defendeu o goleiro!',post:'Na trave!',penaltyMiss:'Perdeu o pênalti!',var:'Gol anulado pelo VAR!',offside:'Impedimento marcado.',shot:who+' manda pra fora!',corner:'Escanteio para o '+team,dribble:who+' parte pra cima!',block:'A defesa bloqueia!',passMiss:'Passe errado!',foul:'Falta para o '+team};
  if(e.delivery?.kind==='freeKick'&&e.type==='clearance')return 'A defesa afasta a cobrança!';
@@ -897,6 +897,7 @@ function VoicePanel({home,away,r,step,event,phase,penalty,pp,paused,done,speed})
   if(done){speak('Fim de jogo! '+home.name+' '+r.score[0]+', '+away.name+' '+r.score[1]+(r.pen?'. Nos pênaltis, '+r.pen.join(' a '):''),true);return;}
   if(penalty){if(pp===2)speak(penalty.success?'Gol de '+penalty.name:'Perdeu '+penalty.name,true);return;}
   if(step===180){speak('Começa o segundo tempo!',true);return;}
+  if(step===179&&event.type!=='goal'){speak('Apita o árbitro. Intervalo!',true);return;}
   if(phase!==3)return;
   const line=commentaryLine(event,[home,away],speed>1);
   speak(line,['goal','red','var','post','penaltyMiss'].includes(event?.type));
