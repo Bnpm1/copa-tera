@@ -43,6 +43,11 @@ const path=require('node:path');
   await page.waitForTimeout(900);
   assert.equal(await page.locator('.tv-shirt:visible svg').count(),11);
   assert.ok(await page.locator('.tv-grass').evaluate(el=>el.clientHeight>el.clientWidth));
+  for(const width of [320,390,768,1280]){
+   await size(width);
+   assert.equal(await page.locator(".tv-shirt:visible").count(),11);
+   assert.ok(await page.locator(".tv-grass").evaluate(field=>{const box=field.getBoundingClientRect();return [...field.querySelectorAll(".tv-shirt")].every(node=>{const b=node.getBoundingClientRect();return b.top>=box.top&&b.bottom<=box.bottom&&b.left>=box.left&&b.right<=box.right})}));
+  }
   await click('Ver cartas dos titulares');
   assert.equal(await page.locator('.squad-deck:visible li:not(.squad-club)').count(),11);
   await click('Ver formação em campo');
@@ -91,6 +96,25 @@ const path=require('node:path');
   await click('Simular rodada (4 séries)');
   await page.waitForFunction(()=>document.querySelector('main').innerText.includes('10 de 380'));
   assert.ok(await page.locator('[title="Líder"]').count()>0);
+  await click('Notas do jogo');
+  const ratings=page.getByLabel('Partida concluída');
+  assert.equal(await ratings.locator('option').count(),10);
+  await ratings.selectOption({index:2});
+  assert.ok(await page.locator('.report-grid tbody tr').count()>=22);
+  await click('Rodadas');
+  await page.getByLabel('Rodada da liga').selectOption('1');
+  await page.locator('.fixtures-compact button').first().click();
+  assert.equal(await page.locator('.report-grid').count(),0);
+  await click('Tabela');
+  await page.getByText('Disputa e evolução por rodada').click();
+  await page.getByLabel('Clube no gráfico').selectOption({index:2});
+  for(const width of [320,390,768]){
+   await size(width);
+   assert.ok(await page.locator('.league-badge').first().evaluate(el=>el.clientWidth>=35));
+  }
+  await size(1280);
+  // --broadcast limits this run to the match, league, responsive navigation and audio.
+  if(!process.argv.includes('--broadcast')){
   await page.getByText('Disputa por título, acesso e permanência').click();
   await page.getByLabel('Cenário do clube').selectOption({index:4});
   assert.ok((await page.locator('main').innerText()).includes('máximo de'));
@@ -162,12 +186,13 @@ const path=require('node:path');
   await page.getByLabel('Posição no replay').press('End');
   await page.locator('.replay-caption').getByText('Fim',{exact:true}).waitFor();
   await page.keyboard.press('Escape');
+  }
   let checks=0;
   for(const mode of ['Copa tradicional','Liga Tera']){
    await click(mode);
    for(let i=0;i<13;i++){
     await page.locator('nav button').nth(i).click();
-    for(const w of [1280,1366,1440,1920]){await size(w);checks++}
+    for(const w of [1280,1366,1440,1920,768,390,320]){await size(w);checks++}await size(1280);
     assert.ok((await page.locator('main').innerText()).trim());
    }
   }

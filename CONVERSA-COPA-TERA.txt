@@ -677,3 +677,69 @@ Brunno — após fazer tudo que pedi ai quero que voce verifique se ja ta tudo n
 
 Assistente — Reproduzi uma cobrança curta de 82,2% para 27,6% do campo. A falta desenhada podia ocorrer longe do ponto do simulador e o passe procurava o companheiro onde estivesse. Aproximamos a vítima do local previsto antes do contato, abrimos apoio à frente e diferenciamos o corte da defesa. Nas 40 partidas com o radar (16 com semente 99 e 24 sob estresse com 72291), 15.396 fases passaram. Houve 215 faltas curtas e 181 levantamentos de falta. Foram 102 finalizações, 19 delas gols, e 79 cortes. Todos os receptores atacantes desses levantamentos finalizaram.
 O relógio de 90 minutos agora ocupa 7 minutos no 1x, fora acréscimos e pausas. Comemoração de 4,2 s antes do replay, depois saída de centro. Apresentação de 16 s por clube, campo vertical e opção de ver cartas. Liga com Jogo, Tabela, Rodadas e Notas do jogo. Escudos de 44 px ou 35 px em telas pequenas. O teste local de componentes percorreu os dois modos, mas a execução integral do desktop.cjs depende do Chromium ausente no executor. O script da branch já previa recursos de outras telas que precisam de validação separada. Atualizações anteriores do radar, testes de arquivo e interface e este registro também entram na comparação com main.
+
+17/12/2026 — Revisão do radar, da abertura e da Liga
+
+Brunno — não é pra mudar o tempo que dura a partida no 1x, eu falei que os bonecos se movimentam muito rápido como seria sla no 2x ou 4x, não to reclamando do tempo da partida na vida real mantenha os 5 minutos que eram
+
+Assistente — A main e a branch estavam em b26f9fa. Apesar do registro anterior, o código ainda usava 8,5 s por clube, cartas seguidas de campo horizontal e tabela junto das rodadas. O relógio estava em 7 min. Agora são 300 segundos de jogo regulamentar no 1x. Acréscimos e pausas ficam à parte. Na comparação das mesmas 8 partidas com ambos os motores em 5 minutos, o deslocamento médio por quadro caiu de 1,060 para 0,615 e o máximo de 10,199 para 8,513 no radar de largura 1000 a 60 Hz. Menos deslocamento sem bola, aceleração reduzida, liberação da linha de passe quando bloqueada e distribuição do tempo segundo as trajetórias reais.
+
+A correção anterior das faltas já finalizava quando o ataque ganhava a disputa. Foram 32 partidas, 12.320 fases, 168 faltas curtas e 151 levantamentos de falta. Os 85 recebimentos do ataque geraram finalização e 18 gols. Os 66 cortes defensivos agora têm o nome de quem afastou destacado. A comemoração dura 6 s e o replay 4 s antes da saída ao centro. Apresentação de 16 s por clube com 11 camisas em campo vertical e opção de cartas. Liga com quatro telas, escudos de 44 ou 35 px e notas separadas por partida. Inversão de mando disponível no Amistoso.
+
+Validação com npm run build, node scripts/radar-regression.mjs 0 32 72291 true e node scripts/desktop.cjs --broadcast com Playwright e Chromium. 182 verificações de largura em 13 menus, dois modos e sete larguras de 320 a 1920. 111 áudios decodificados, sem avaliação humana da voz. A suíte geral sem --broadcast ainda espera o painel de cenários do clube que não existe nesta versão. A largura da página não garante que todas as ações internas tenham sido testadas.
+
+Notas editoriais considerando desktop e celular. Geral | Visual | Responsividade. Média das 15 áreas com pesos iguais 9,23 | 9,39 | 9,12. Não representam porcentagem de testes.
+Copa tradicional|9,5|9,7|9,4|Criação, chave, lista e caminho do clube. Chaves largas exigem rolagem.
+Liga Tera|9,5|9,6|9,4|Jogo, tabela, rodadas e notas separados. Faltam cenários por clube.
+Amistoso|9,6|9,6|9,5|Seleção de times, inversão de mando e início da transmissão.
+Ao Vivo|9,3|9,6|9,2|Campo, câmera, narração, placar e replay. Lances curtos ainda exigem atenção.
+Apostas|9,2|9,3|9,0|Filtros e bilhete. Conferir várias escolhas exige rolagem.
+Jogadores|9,2|9,4|9,1|Busca, cartas e comparação. A seleção se perde ao sair.
+Times|9,3|9,5|9,0|Identidade, tática e elenco. O editor de atributos é longo.
+Mercado|9,2|9,4|9,1|Trocas e comparação. Histórico limitado às últimas 30.
+Histórico|9,1|9,2|9,0|Filtros, súmula e replay. Falta repetir a carga de carreira extensa.
+Almanaque|9,0|9,2|8,9|Recordes e comparação de campanhas. Gráficos densos no celular.
+Impacto & Dados|8,9|9,2|8,9|Ranking e evolução. Faltam filtros por amostra e acesso direto à partida.
+Imprensa|9,1|9,4|9,1|Notícias, palpites e destaques. Pouco contexto no início.
+Hall da Fama|9,4|9,6|9,3|Linha do tempo e títulos. Falta filtro direto por clube.
+Artilharia & Elencos|9,1|9,2|9,0|Gols, assistências e cadastro. Critérios de desempate pouco visíveis.
+Configurações|9,0|9,0|8,9|Atalhos, backup, sincronização e reinício. Firebase sem validação real.
+
+Detalhamento de abas e painéis na mesma ordem. As notas de telas secundárias incluem revisão de código, sem teste integral de cada fluxo.
+Copa · Criação e formato|9,4|9,4|9,3
+Copa · Chave e caminho do clube|9,3|9,6|8,8
+Copa · Lista e resultados|9,5|9,4|9,4
+Liga · Jogo|9,3|9,6|9,1
+Liga · Tabela|9,6|9,7|9,5
+Liga · Rodadas|9,5|9,5|9,4
+Liga · Notas do jogo|9,4|9,3|9,2
+Liga · Evolução e projeções|9,0|9,2|8,9
+Transmissão · Formação vertical|9,6|9,7|9,4
+Transmissão · Cartas|9,4|9,6|9,1
+Transmissão · Radar e zoom|9,2|9,5|9,1
+Transmissão · Lance a lance|9,3|9,4|9,1
+Transmissão · Gol e replay|9,4|9,6|9,2
+Transmissão · Narração e áudio|9,0|9,1|9,0
+Apostas · Mercados e filtros|9,3|9,3|9,1
+Apostas · Bilhete e saldo|9,1|9,2|8,9
+Jogadores · Catálogo e fichas|9,4|9,6|9,3
+Jogadores · Comparação|8,9|9,3|8,9
+Times · Identidade, uniforme e estádio|9,5|9,6|9,3
+Times · Tática e laboratório|9,4|9,6|9,0
+Times · Elenco e atributos|9,0|9,1|8,7
+Mercado · Comparação e troca|9,3|9,5|9,1
+Mercado · Últimas negociações|8,8|9,0|9,0
+Histórico · Busca e filtros|9,2|9,2|9,1
+Histórico · Súmula e replay|9,1|9,3|8,9
+Almanaque · Recordes e campanhas|9,1|9,3|9,0
+Almanaque · Gráficos|8,9|9,1|8,8
+Impacto · Ranking e ordenação|9,0|9,3|9,0
+Impacto · Forma recente|8,9|9,1|8,8
+Imprensa · Manchetes e giro|9,2|9,5|9,2
+Imprensa · Palpites e destaques|9,0|9,3|9,0
+Hall · Linha do tempo|9,4|9,6|9,3
+Hall · Ranking de títulos|9,3|9,5|9,2
+Artilharia · Gols e assistências|9,2|9,3|9,1
+Elencos · Inscrições de clubes e atletas|9,0|9,1|8,9
+Configurações · Atalhos e backup|9,2|9,1|9,0
+Configurações · Sincronização e reinício|8,8|8,9|8,8

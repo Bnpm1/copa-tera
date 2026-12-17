@@ -23,21 +23,21 @@ function baseRadarSample(seg,u){
  return {players,ball,owner,flight:flying&&u<.999999?{from:seg.start.ball,kind:seg.kind}:null,visualAction:seg.label};
 }
 // Collision-aware movement, not a render-time teleport: every candidate is checked against teammates.
-function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum={}){
+function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null){
  const current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||wanted[id])}]));
  const order=[...ids].sort((a,b)=>Number(anchors.includes(b))-Number(anchors.includes(a)));
- const cap=.175*dt,minGap=spacing;
+ const cap=(momentum ? .14 : .175)*dt,minGap=spacing;
  for(const id of order){const from=current[id],goal=wanted[id],dx=goal.x-from.x,dy=goal.y-from.y,len=Math.hypot(dx,dy);if(len<.0001)continue;let step=Math.min(len,cap),angle=Math.atan2(dy,dx);
   // Smooth unmarked runs, without delaying the player who must make contact.
   if(!anchors.includes(id)&&spacing===34){
-   const prior=momentum[id]||{x:0,y:0};
+   const prior=momentum?.[id]||{x:0,y:0};
    // Brake before a reversal. Project velocity onto the new run to avoid
    // cutting sideways at full speed when a passing option changes.
    const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
    const turn=clamp((1-alignment)*.5,0,1);
-   const speed=Math.min(.175*(1-.46*turn),Math.sqrt(.00094*len),len/dt);
+   const speed=Math.min((momentum ? .047 : .175)*(1-.46*turn),Math.sqrt((momentum ? .00018 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*(.00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*(momentum ? .00019+.00009*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -81,7 +81,7 @@ function* bakeRadarPaths(frames){
   if(ready?.kind==='shootout')assignShootoutSlots(ready,origin,seg.sides);
   seg.samples=new Float32Array((steps+1)*ids.length*2);seg.samplesCount=steps;
   for(let k=0;k<=steps;k++){
-   const u=k/steps,base=baseRadarSample(seg,u).players;if(contactId&&base[contactId]){const a=seg.start.players[contactId],dir=seg.sides[contactId]===0?1:-1,target={x:clamp(contactBall.x-dir*16,32,968),y:clamp(contactBall.y-4,25,525)},t=u*u*(3-2*u);base[contactId]={x:lerpRadar(a.x,target.x,t),y:lerpRadar(a.y,target.y,t)};}if(carrier&&base[carrier]&&seg.kind==='carry'){const a=seg.start.players[carrier],b=seg.end.players[carrier],p=origin[carrier],dir=seg.sides[carrier]===0?1:-1;const dx=seg.allowRetreat?b.x-p.x:dir*Math.max(0,dir*(b.x-a.x)),dy=seg.allowRetreat?b.y-p.y:b.y-a.y,t=u*u*(3-2*u);base[carrier]={x:clamp(p.x+dx*t,32,968),y:clamp(p.y+dy*t,25,525)};}if(stationary&&base[stationary])base[stationary]={...origin[stationary]};if(duel&&base[duel.opponent]){const p=origin[duel.opponent],t=u*u*(3-2*u);base[duel.opponent]={x:lerpRadar(p.x,duelTarget.x,t),y:lerpRadar(p.y,duelTarget.y,t)};}if(aftermath&&base[aftermath.opponent])base[aftermath.opponent]={...origin[aftermath.opponent]};if(ready){const t=u*u*(3-2*u);for(const [id,target] of Object.entries(ready.targets)){const p=origin[id];base[id]={x:lerpRadar(p.x,target.x,t),y:lerpRadar(p.y,target.y,t)};}}if(locked)for(const id of locked)base[id]={...origin[id]};
+   const u=k/steps,base=baseRadarSample(seg,u).players;if(contactId&&base[contactId]){const a=seg.start.players[contactId],dir=seg.sides[contactId]===0?1:-1,target={x:clamp(contactBall.x-dir*16,32,968),y:clamp(contactBall.y-4,25,525)},t=u*.7+.3*u*u*(3-2*u);base[contactId]={x:lerpRadar(a.x,target.x,t),y:lerpRadar(a.y,target.y,t)};}if(carrier&&base[carrier]&&seg.kind==='carry'){const a=seg.start.players[carrier],b=seg.end.players[carrier],p=origin[carrier],dir=seg.sides[carrier]===0?1:-1;const dx=seg.allowRetreat?b.x-p.x:dir*Math.max(0,dir*(b.x-a.x)),dy=seg.allowRetreat?b.y-p.y:b.y-a.y,t=u*.7+.3*u*u*(3-2*u);base[carrier]={x:clamp(p.x+dx*t,32,968),y:clamp(p.y+dy*t,25,525)};}if(stationary&&base[stationary])base[stationary]={...origin[stationary]};if(duel&&base[duel.opponent]){const p=origin[duel.opponent],t=u*.7+.3*u*u*(3-2*u);base[duel.opponent]={x:lerpRadar(p.x,duelTarget.x,t),y:lerpRadar(p.y,duelTarget.y,t)};}if(aftermath&&base[aftermath.opponent])base[aftermath.opponent]={...origin[aftermath.opponent]};if(ready){const t=u*u*(3-2*u);for(const [id,target] of Object.entries(ready.targets)){const p=origin[id];base[id]={x:lerpRadar(p.x,target.x,t),y:lerpRadar(p.y,target.y,t)};}}if(locked)for(const id of locked)base[id]={...origin[id]};
    for(const id of ids)if(!offsets[id])offsets[id]={x:0,y:0,vx:0,vy:0};
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
    let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
@@ -89,16 +89,16 @@ function* bakeRadarPaths(frames){
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=gap)continue;if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;if(!pa){force[ai].x-=dx/d*push;force[ai].y-=dy/d*push;}if(!pb){force[bi].x+=dx/d*push;force[bi].y+=dy/d*push;}}
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;if(id===stationary||id===carrier&&seg.kind==='carry'||id===duel?.opponent||id===aftermath?.opponent||ready?.targets[id]||locked?.has(id)){o.x=0;o.y=0;o.vx=0;o.vy=0;vx=0;vy=0;}const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
    }
-   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
+   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
    if(k&&previous)for(const id of ids)if(previous[id])momentum[id]={x:(current[id].x-previous[id].x)/dt,y:(current[id].y-previous[id].y)/dt};
    previous=current;if(k%8===0)yield -1;
   }
   // Do not kick a set piece until the actual athletes have occupied their assigned zones.
   if(ready){const depth=p=>ready.side===0?p.x:1000-p.x,inside=p=>p&&depth(p)>=835&&depth(p)<=968.01&&p.y>=128&&p.y<=422;const isReady=()=>ready.kind==='support'?radarDistance(previous[ready.receiver],ready.targets[ready.receiver])<35:ready.kind==='shootout'?ready.waiting.every(id=>radarDistance(previous[id],{x:500,y:275})<=71.5)&&Object.entries(ready.targets).filter(([id])=>!ready.waiting.includes(id)).every(([id,p])=>radarDistance(previous[id],p)<=4):ready.kind==='offside'?depth(previous[ready.receiver])>Math.max(500,depth(prevBall||seg.start.ball),ids.filter(id=>seg.sides[id]!==ready.side).map(id=>depth(previous[id])).sort((a,b)=>b-a)[1])+1:ready.runners.every(id=>inside(previous[id]))&&ready.markers.every(id=>inside(previous[id]))&&depth(previous[ready.receiver])>=850&&depth(previous[ready.marker])>=850&&radarDistance(previous[ready.receiver],previous[ready.marker])<=43;const extra=[],waypoints={};for(let k=0;k<900&&!isReady();k++){const wanted=Object.fromEntries(ids.map(id=>[id,{...previous[id]}]));// When defenders crowd the line, continue the run instead of waiting at the same spot.
  // A blocked receiver can offer a passing lane a few metres to either side.
- if(k===16&&ready.kind==='support'){
+ if((k===16||k===40||k===72)&&ready.kind==='support'){
   const id=ready.receiver,p=previous[id],t=ready.targets[id];
-  const options=[-60,-40,-20,0,20,40,60].map(d=>({x:t.x,y:clamp(t.y+d,35,515)}));
+  const options=(k===16?[-60,-40,-20,0,20,40,60]:[-95,-65,65,95]).map(d=>({x:t.x,y:clamp(t.y+d,35,515)}));
   const open=options.filter(v=>ids.every(j=>j===id||seg.sides[j]!==ready.side||radarDistance(v,previous[j])>39));
   if(open.length)ready.targets[id]=open.sort((a,b)=>radarDistance(a,p)-radarDistance(b,p))[0];
   delete waypoints[id];
