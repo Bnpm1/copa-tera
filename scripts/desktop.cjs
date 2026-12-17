@@ -87,12 +87,7 @@ const path=require('node:path');
   }
   assert.ok(await page.locator('.league-badge').first().evaluate(el=>el.clientWidth>=40));
   assert.equal(await page.locator('[title="Líder"]').count(),0);
-  await click('Apostas');
-  await page.getByLabel('Filtrar série').selectOption('D');
-  assert.equal(await page.locator('.bet-games .fixture-head').count(),20);
-  assert.equal(await page.locator('.bet-games .fixture-head').filter({hasText:'Série D'}).count(),20);
-  await page.getByLabel('Ir à página').first().selectOption({index:1});
-  await click('Campeonato');
+  assert.equal(await page.getByRole('button',{name:'Apostas',exact:true}).count(),0);
   await click('Simular rodada (4 séries)');
   await page.waitForFunction(()=>document.querySelector('main').innerText.includes('10 de 380'));
   assert.ok(await page.locator('[title="Líder"]').count()>0);

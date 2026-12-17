@@ -4,7 +4,7 @@ const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
 const line=p=>app.split('\n').find(s=>s.startsWith(p))
 const cut=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)))
 const source=[line('const teamOf='),line('const FORMATS='),cut('const winner=r=>','function standings('),line('function standings('),line('function nextReady('),cut('function editionHighlights(','function studioFrame(')].join('\n')
-const {makeTournament,studioCup,studioInfo,sides,winner}=Function('shuffle','validTeam',source+'\nreturn {makeTournament,studioCup,studioInfo,sides,winner}')(x=>x,Boolean)
+const {makeTournament,studioCup,studioInfo,sides,winner}=Function('shuffle','validTeam','betMarkets',source+'\nreturn {makeTournament,studioCup,studioInfo,sides,winner}')(x=>x,Boolean,()=>[])
 for(const format of ['double','ten','tenDouble','league']){
  const ids=Array.from({length:format==='double'?8:10},(_,i)=>'Clube '+i)
  const teams=ids.map(id=>({id,name:id,private:'never-send'}))

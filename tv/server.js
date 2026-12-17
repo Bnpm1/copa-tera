@@ -1,3 +1,4 @@
+import {createBook} from './wallet.js'
 import {createServer} from 'node:http'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
@@ -5,7 +6,7 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // This service has no credentials or connection to the competition database.
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','style.css','viewer.js','pitch.js','crests.js','atmosphere.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
  res.setHeader('Referrer-Policy','no-referrer')
@@ -17,11 +18,11 @@ const server=createServer((req,res)=>{
  res.setHeader('Content-Type',(file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8')
  res.end(assets.get(file))
 })
-const io=new WebSocketServer({server,path:'/live',maxPayload:65536,perMessageDeflate:false})
+const io=new WebSocketServer({server,path:'/live',maxPayload:180224,perMessageDeflate:false})
 const rooms=new Map(),valid=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)
 function send(ws,msg){
  if(ws?.readyState!==WebSocket.OPEN)return
- if(ws.bufferedAmount>262144)return ws.terminate()
+ if(ws.bufferedAmount>2097152)return ws.terminate()
  ws.send(typeof msg==='string'?msg:JSON.stringify(msg))
 }
 const publish=(room,msg)=>room.viewers.forEach(ws=>send(ws,msg))
@@ -41,7 +42,7 @@ io.on('connection',(ws,req)=>{
  const timer=setTimeout(()=>ws.close(1008),10000)
  ws.on('message',bytes=>{
   if(Date.now()-windowStart>1000){messages=0;windowStart=Date.now()}
-  if(++messages>40)return ws.close(1008)
+  if(++messages>(owner?210:40))return ws.close(1008)
   try{
    const data=JSON.parse(bytes.toString())
    if(!room){
@@ -54,21 +55,40 @@ io.on('connection',(ws,req)=>{
     if(!room){
      if(!owner){send(ws,{type:'offline'});return ws.close(4004)}
      if(rooms.size>=50)return ws.close(1013)
-     room={viewers:new Set()};rooms.set(id,room)
+     room={viewers:new Set(),reports:new Map(),badges:new Map()};room.book=createBook(room,send);rooms.set(id,room)
     }
     if(owner){
      const prior=room.owner;room.owner=ws;prior?.close(4001)
      send(ws,{type:'ready',id})
     }else{
      room.viewers.add(ws)
+     for(const badge of room.badges.values())send(ws,badge)
      if(room.cup)send(ws,room.cup)
+     if(room.countdown)send(ws,{type:'countdown',ms:Math.max(0,room.countdown-Date.now())})
      if(room.info)send(ws,room.info)
      if(room.frame)send(ws,room.frame)
      if(!room.owner)send(ws,{type:'offline'})
     }
     count(room);return
    }
+   if(data.type==='ping')return send(ws,{type:'pong',at:data.at,queue:ws.bufferedAmount})
+   if(!owner&&room.viewers.has(ws)){
+    if(data.type==='profile'||data.type==='bet')return room.book.request(ws,data)
+    if(data.type==='report')return send(ws,room.reports.get(data.key)||{type:'absent',key:data.key})
+   }
    if(!owner||room.owner!==ws)return ws.close(1008)
+   if(data.type==='restore')return room.book.restore(data)
+   if(data.type==='report'){if(room.reports.size<160||room.reports.has(data.key))room.reports.set(data.key,JSON.stringify(data));return}
+   if(data.type==='badge'){
+    if(room.badges.size>=12&&!room.badges.has(data.club))return
+    if(data.src)room.badges.set(data.club,JSON.stringify(data));else room.badges.delete(data.club)
+    publish(room,data);return
+   }
+   if(data.type==='countdown'){room.countdown=Date.now()+data.ms;publish(room,data);return}
+   if(data.type==='cup'){
+    if(room.edition!==data.edition){room.reports.clear();room.edition=data.edition}
+    room.book.update(data)
+   }
    if(data.type==='end'){
     publish(room,{type:'end'});rooms.delete(id)
     for(const client of room.viewers)client.close(1000)
@@ -76,7 +96,7 @@ io.on('connection',(ws,req)=>{
    }
    if(!['cup','info','frame'].includes(data.type))return ws.close(1008)
    const msg=JSON.stringify(data)
-   if(data.type==='info'&&room.match!==data.match){room.frame=null;room.match=data.match}
+   if(data.type==='info'&&room.match!==data.match){room.countdown=null;room.frame=null;room.match=data.match}
    if(data.type==='frame'&&room.match!==data.match)return
    room[data.type]=msg;publish(room,msg)
   }catch{ws.close(1008)}

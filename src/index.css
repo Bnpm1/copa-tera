@@ -110,3 +110,22 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .trophy-record b{padding:7px 12px;border-radius:10px;background:#071426cf;color:#ffe3a3;font-size:13px}
 @media(max-width:740px){.opening-card{padding:5px}.opening-card>div,.opening-card p{display:none}}
 @media(prefers-reduced-motion:reduce){.tera-shell .tera-main[data-screen],.opening-card,.lift-cup{animation:none}}
+.tera-shell[data-series=A]{--league:#f9cc63;--deep:#493318}
+.tera-shell[data-series=B]{--league:#8ecbff;--deep:#12396b}
+.tera-shell[data-series=C]{--league:#74f4c0;--deep:#084337}
+.tera-shell[data-series=D]{--league:#daacff;--deep:#39275a}
+.tera-shell[data-series] .tera-main .match-banner.league,.tera-shell[data-series] .league-status{background:linear-gradient(118deg,var(--deep),#091729);border-left:5px solid var(--league);border-radius:13px;padding:14px}
+.tera-shell[data-series] .league-status strong,.tera-shell[data-series] .match-banner h1{color:var(--league)}
+.tera-shell[data-series] .series button[aria-pressed=true]{background:var(--deep);color:var(--league);border-color:var(--league)}
+.tera-shell .trophy-room.gallery{padding:20px;border:1px solid #91713b;background:radial-gradient(ellipse at top,#483723,#0c1c31 65%);border-radius:18px}
+.gallery-title,.big-stage,.studio-time{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px;color:#ffdb82;font-weight:800}
+.tera-shell .gallery .shelf>div{background:linear-gradient(#ffffff06,#dab67421);border-bottom:4px solid #9d7443;padding:14px;border-radius:8px;box-shadow:0 7px 14px #0004}
+.gallery .shelf svg{filter:drop-shadow(0 0 9px #ffcc4b55)}
+.tera-shell .quoted>section{padding:16px;background:linear-gradient(130deg,color-mix(in srgb,var(--team-tone,#6ae7cc) 15%,#0e1d30),#081121);border:1px solid #39516a;border-radius:16px;min-width:0}
+.quoted>section small{display:block;margin-bottom:10px;font-weight:800;letter-spacing:.14em;color:#89f1d5}
+.quoted>section select{max-width:100%}
+.studio-time select{background:#14283c;color:white;padding:8px;border-radius:9px}
+.big-stage{padding:12px 20px;background:linear-gradient(125deg,#233858,#112334);border:1px solid #6884a2;border-radius:12px;letter-spacing:.06em;justify-content:center}
+.big-stage span{font-size:13px;color:white}
+.cup-final .big-stage,.cup-final .opening-card{background:radial-gradient(ellipse at top,#875724,#172238 70%);border:1px solid #ffce6d}
+.cup-derby .big-stage{background:linear-gradient(110deg,#892935,#14377b)}
