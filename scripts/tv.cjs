@@ -29,7 +29,20 @@ const assert=require('node:assert/strict');
  await click('Criar campeonato');
  await host.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click();
  await a.locator('#g1').waitFor({state:'attached'});await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#g1 img').first().waitFor();await a.getByText('Transmissão',{exact:true}).click();
- assert.equal(await a.locator('.game').count(),14);
+ const gameCount=18; // Copa com 12 clubes e repescagem
+ assert.equal(await a.locator('.game').count(),gameCount);
+ for(const id of ['MBJ','XPP','IJU','GDF']){
+  const alpha=await a.locator(`.game img[data-id="${id}"]`).first().evaluate(async img=>{
+   await img.decode();
+   const canvas=document.createElement('canvas');
+   const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(img,0,0);
+   const at=(x,y)=>ctx.getImageData(x,y,1,1).data[3];
+   return [at(0,0),at(w-1,0),at(0,h-1),at(w-1,h-1),at(w/2,h/2)];
+  });
+  assert.deepEqual(alpha,[0,0,0,0,255],'Transparência do escudo '+id);
+ }
  await click('Rodar Jogo Ao Vivo');
  await a.getByText('Titulares em campo').waitFor();
  assert.equal(await a.locator('.squads p').count(),22);
@@ -80,11 +93,11 @@ const assert=require('node:assert/strict');
  await b.locator('#g2.done').waitFor({state:'attached'});
  await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#cup').screenshot({path:'/tmp/chave.png'});
  console.log('Dois jogos no mesmo canal');
- const total=process.env.ALL_GAMES?14:2;
+ const total=process.env.ALL_GAMES?gameCount:2;
  for(let n=3;n<=total;n++){
   await click('Iniciar próximo jogo');
   await a.locator('#g'+n+'.live').waitFor();
-  if(n===14){
+  if(n===gameCount){
    await b.locator('#intro .final-duel svg').waitFor();
    assert.equal(await b.locator('.final-duel img:visible').count(),2);
    assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -95,9 +108,9 @@ const assert=require('node:assert/strict');
   assert.equal(a.url(),url);assert.equal(b.url(),url);
   console.log('Jogo',n,'encerrado');
  }
- if(total===14){
+ if(total===gameCount){
   await a.locator('#champion').waitFor();
-  assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g14 .winner span').innerText()));
+  assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g'+gameCount+' .winner span').innerText()));
   await b.locator('.ceremony h2').waitFor();
   await a.locator('.champion-route summary').click()
   assert.equal(await a.locator('.champion-route button').count(),await a.locator('.game.path').count())

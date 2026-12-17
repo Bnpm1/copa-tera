@@ -1572,3 +1572,35 @@ certo então agora pode mandar tudo pra main e publicar no render, depois confer
 
 Assistente:
 Vou registrar nossos dois balões no TXT, conferir a diferença entre as branches e enviar as mudanças para a `main`. Depois vou verificar a Copa Tera e a Tera TV separadamente no Render.
+
+17/12/2026 — Transparência dos escudos
+
+Usuário:
+Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos
+
+remova os fundos dos escudos dos 4 times novos
+
+Assistente:
+Vou reler o TXT na branch indicada e identificar os quatro clubes novos. Também vou conferir se os escudos estão embutidos no projeto ou se foram enviados pelo editor de times, porque isso muda onde preciso corrigir a transparência.
+
+Assistente:
+Identifiquei os quatro clubes no TXT. Banhaball Club, Zoios Azuis, Injustice United e Green Devils F.C. usam escudos com fundo opaco. A Copa e a Tera TV compartilham esses arquivos, então vou conferir o recorte nas duas interfaces.
+
+Assistente:
+Na comparação, vi que o recorte automático redesenhou detalhes e mudou a ponta do escudo do Zoios. Vou usar os contornos como referência e manter a arte original do repositório.
+
+Assistente:
+Conferi os quatro escudos em fundos claros e escuros. Os retângulos saíram e os outros oito escudos ficaram intactos. Vou testar a compilação da Copa e a transmissão local da TV antes de salvar na branch.
+
+Assistente:
+O navegador confirmou os quatro cantos transparentes e o centro opaco em cada escudo, tanto na Copa quanto na TV. Também conferi que os dados de cor originais ficaram idênticos. Vou registrar a alteração no TXT para o perfil Business.
+
+Assistente:
+Os 12 escudos carregaram na chave da TV, incluindo os quatro novos. O teste ainda esperava 14 partidas, mas a Copa de 12 times gera 18. Vou corrigir essa expectativa e incluir uma verificação da transparência para detectar se os fundos voltarem.
+
+Assistente:
+Removi o fundo dos escudos do **Banhaball Club, Zoios Azuis, Injustice United e Green Devils F.C.** na Copa Tera e na Tera TV. Preservei a arte original dos quatro.
+
+A compilação passou e confirmei a transparência no navegador. Também testei dois jogos seguidos no mesmo canal da TV.
+
+Atualizei o TXT e salvei tudo na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia). A alteração ainda não foi publicada na main nem no Render.
