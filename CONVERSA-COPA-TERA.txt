@@ -1266,3 +1266,7 @@ ta então agora tu faz essas melhorias antes da gente publicar na main  e nao es
 
 Assistente:
 Vou registrar seu pedido e minha resposta no TXT antes de editar. Vou trabalhar nos 24 itens que você selecionou e manter tudo na branch de melhorias, sem publicar na main ou no Render.
+
+
+Assistente:
+O Mercado já calcula o efeito da troca no ataque, meio e defesa. Vou destacar o setor que mais muda. Para recuperar o perfil da TV em outro navegador, vou usar uma cópia protegida por senha. O saldo e os bilhetes continuarão sob controle do organizador.
