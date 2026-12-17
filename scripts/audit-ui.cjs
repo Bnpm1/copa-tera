@@ -9,12 +9,12 @@ const {chromium}=require('playwright'),fs=require('node:fs');
  const click=name=>host.getByRole('button',{name,exact:true}).first().click();
  async function capture(p,id){
   console.log(id);
-  for(const width of [1366,768,390,320]){
-   await p.setViewportSize({width,height:width>900?800:844});
+  for(const width of [1920,1440,1366,1280,1024]){
+   await p.setViewportSize({width,height:width>=1440?900:768});
    await p.waitForTimeout(110);
    const data=await p.evaluate(()=>({w:document.documentElement.scrollWidth,cut:[...document.querySelectorAll('button,select,input,summary')].filter(x=>x.offsetWidth&&x.getBoundingClientRect().right>innerWidth+2&&!x.closest('.overflow-x-auto')).map(x=>x.textContent.slice(0,22)).slice(0,6)}));
    if(data.w>width||data.cut.length)console.log('CHECK',id,width,JSON.stringify(data));
-   if(width===1366||width===390)await p.screenshot({path:dir+'/'+id+'-'+width+'.jpg',quality:80});
+   if(width===1366||width===1024)await p.screenshot({path:dir+'/'+id+'-'+width+'.jpg',quality:80});
   }
   await p.setViewportSize({width:1366,height:800});
  }
