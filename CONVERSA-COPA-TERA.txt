@@ -309,3 +309,11 @@ Em Configurações conferi o tamanho do save, a cópia anterior, “Restaurar c�
 Brunno — não esquece de atualizar o txt com nossas conversas mais recentes
 
 Assistente — Completei o registro da entrega e da verificação do site, preservando o histórico anterior.
+
+
+08 | Retomada no projeto compartilhado — 16/12/2026
+
+Brunno:
+Leia o CONVERSA-COPA-TERA.txt e o REVISAO-COPA-TERA.md no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia. Confira a main, recupere o contexto completo e continue o desenvolvimento. Mantenha o TXT atualizado antes de realizar novas alterações.
+
+Assistente — Registro antes das alterações. Main e branch idênticas em 7d54d46. Prioridade imediata do último registro é validar a restauração pelo botão em perfil descartável, incluindo a persistência após recarregar. Manter as exclusões e a curva mais recente. Trabalhar na branch sem publicar.
