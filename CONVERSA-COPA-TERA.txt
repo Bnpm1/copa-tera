@@ -348,3 +348,6 @@ Brunno:
 certo então pode mandar tudo pra main e publicar no render, depois confere se atualizou certinho e me da as notas novamente de cada menu 1 a 1 geral visual e responsividade, não esquece de atualizar o txt antes
 
 Assistente — Autorização registrada antes da integração. Conferir divergências, integrar na main, verificar a versão pública no Render e reavaliar os menus individualmente. Preservar o progresso dos usuários.
+
+
+Assistente — A main avançou de 7d54d46 para 0085cba com os 17 commits. Publicação automática confirmada em https://copa-tera.onrender.com/ e /index.html. O HTML, JS, CSS e worker do radar são idênticos ao build local. Conferidos os fluxos em perfis descartáveis na produção. Avaliação individual ao fim de REVISAO-COPA-TERA.md, commit d1307ee. Média dos menus 9,4 geral, 9,5 visual e 9,3 responsividade. 51 estados × 4 larguras, sem transbordamento horizontal da página. Testes no Chromium, sem celular físico. Próximos ajustes sugeridos são retirar a estrela de líder antes da primeira partida, evitar a série repetida no título da súmula e reduzir a paginação de Impacto & Dados. Os registros após 0085cba são somente documentação.
