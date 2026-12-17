@@ -1,15 +1,17 @@
 // Local, opt-in Web Audio. No audio or microphone data is sent through the relay.
-let audio,stands,filter
+let audio,stands,filter,master,level=.75
+export function crowdVolume(v){level=v;if(master)master.gain.setTargetAtTime(v,audio.currentTime,.025)}
 export function crowd(on){
  if(!on){audio?.suspend();return}
  if(audio){audio.resume();return}
  audio=new AudioContext()
+ master=audio.createGain();master.gain.value=level;master.connect(audio.destination)
  const buffer=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),samples=buffer.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(.76+.16*Math.sin(8*Math.PI*i/samples.length))
  const noise=audio.createBufferSource();filter=audio.createBiquadFilter()
  filter.type='bandpass';filter.frequency.value=760;filter.Q.value=.7
  stands=audio.createGain();stands.gain.value=.065
- noise.buffer=buffer;noise.loop=true;noise.connect(filter).connect(stands).connect(audio.destination);noise.start()
+ noise.buffer=buffer;noise.loop=true;noise.connect(filter).connect(stands).connect(master);noise.start()
 }
 export function cue(goal=false){
  if(audio?.state!=='running')return
@@ -24,7 +26,7 @@ export function cue(goal=false){
     drum.frequency.setValueAtTime(105,at);drum.frequency.exponentialRampToValueAtTime(50,at+.15)
     gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.10,at+.015)
     gain.gain.exponentialRampToValueAtTime(.001,at+.19)
-    drum.connect(gain).connect(audio.destination);drum.start(at);drum.stop(at+.2)
+    drum.connect(gain).connect(master);drum.start(at);drum.stop(at+.2)
    }
   }
   filter.frequency.setTargetAtTime(850+Math.random()*480,t,.2)
@@ -36,6 +38,6 @@ export function cue(goal=false){
   const o=audio.createOscillator(),v=audio.createGain()
   o.frequency.value=freq;o.frequency.linearRampToValueAtTime(freq+120,t+.16)
   v.gain.value=.001;v.gain.linearRampToValueAtTime(.025,t+.04);v.gain.exponentialRampToValueAtTime(.001,t+.46)
-  o.connect(v).connect(audio.destination);o.start();o.stop(t+.47)
+  o.connect(v).connect(master);o.start();o.stop(t+.47)
  }
 }

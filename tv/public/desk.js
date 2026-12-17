@@ -11,7 +11,7 @@ const validProfile=p=>typeof p?.nick==='string'&&/^[0-9a-f]{64}$/.test(p.token)
 function localProfile(){
  try{const p=JSON.parse(localStorage.getItem('tera-profile'));return validProfile(p)?p:null}catch{return null}
 }
-async function identity(nick,confirmed=false){
+async function identity(nick,confirmed=false,restore=null){
  const db=await new Promise((resolve,reject)=>{
   const request=indexedDB.open('tera-tv-profile',1)
   request.onupgradeneeded=()=>request.result.createObjectStore('identity')
@@ -26,6 +26,10 @@ async function identity(nick,confirmed=false){
    get.onsuccess=()=>{
     record=get.result||localProfile()
     if(record&&!validProfile(record)){tx.abort();return}
+    if(restore){
+     if(record?.confirmed&&record.token!==restore.token){tx.abort();return}
+     record={nick:restore.nick,token:restore.token,confirmed:true}
+    }
     if(!record&&nick)record={token:token(),nick}
     if(!record)return
     if(nick&&(confirmed||!record.confirmed))record.nick=nick
@@ -39,6 +43,38 @@ async function identity(nick,confirmed=false){
    tx.onabort=()=>reject(tx.error)
   })
  }finally{db.close()}
+}
+async function profileKey(password,salt){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+function transfer(root,record){
+ const box=el('details'),pw=el('input'),file=el('input'),note=el('p')
+ box.append(el('summary',record?'Salvar perfil para outro navegador':'Restaurar perfil de outro navegador'))
+ pw.type='password';pw.placeholder='Senha da cópia (mínimo 10 caracteres)';pw.autocomplete=record?'new-password':'current-password'
+ pw.setAttribute('aria-label','Senha da cópia')
+ box.append(el('p','Guarde o arquivo e a senha em locais seguros. A cópia recupera a identidade. O saldo e os bilhetes dependem dos dados do organizador original.'),pw)
+ if(!record){file.type='file';file.accept='.tera';file.setAttribute('aria-label','Arquivo de perfil');box.append(file)}
+ const action=button(record?'Baixar cópia protegida':'Restaurar perfil',async()=>{
+  if(pw.value.length<10){note.textContent='Use uma senha de pelo menos 10 caracteres.';return}
+  action.disabled=true
+  try{
+   if(record){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+    const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await profileKey(pw.value,salt),new TextEncoder().encode(JSON.stringify({token:record.token,nick:record.nick})))
+    const a=el('a');a.download='perfil.tera';a.href=URL.createObjectURL(new Blob([salt,iv,encrypted]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    pw.value='';note.textContent='Cópia gerada.'
+   }else{
+    const f=file.files[0];if(!f||f.size>2048||f.size<45)throw Error()
+    const bytes=new Uint8Array(await f.arrayBuffer())
+    const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},await profileKey(pw.value,bytes.slice(0,16)),bytes.slice(28))))
+    if(!validProfile(data)||!data.nick||data.nick.length>44)throw Error()
+    await identity(null,false,data);location.reload()
+   }
+  }catch{note.textContent=record?'Falha ao criar cópia.':'Verifique arquivo, senha e armazenamento. Um perfil ativo não pode ser substituído.'}
+  finally{action.disabled=false}
+ })
+ box.append(action,note);root.append(box)
 }
 export function desk(send,badge){
  let cup,user,profile,selected='',report,stake=10,legs=[],pending,tab='',gameKey='',message='',ack
@@ -59,14 +95,18 @@ export function desk(send,badge){
  const active=()=>['players','archive','ranking','bets'].includes(tab)
  const club=id=>cup?.clubs.find(x=>x[0]===id)?.[1]||''
  function title(t){root.append(el('h2',t))}
+ let order='rating',reportTab='Estatísticas'
  function players(list){
+  const sort=el('select');sort.setAttribute('aria-label','Ordenar jogadores')
+  for(const [id,label] of Object.entries({rating:'Nota',g:'Gols',a:'Assistências',saves:'Defesas'}))sort.append(new Option(label,id))
+  sort.value=order;sort.onchange=()=>{order=sort.value;render()};root.append(sort)
   const teams=[...new Set(list.map(p=>p.team))]
   for(const team of teams){
    const top=el('h3',club(team),'team-heading');top.prepend(badge(team,club(team)));root.append(top)
    const wrap=el('div','','table-scroll'),table=el('table')
    const row=(tag,cells)=>{const r=el('tr');for(const x of cells)r.append(el(tag,x));table.append(r)}
    row('th',['Jogador','Pos.','Gols','Assist.','Chutes','Defesas','Nota'])
-   for(const p of list.filter(p=>p.team===team))row('td',[p.name,p.pos,p.g,p.a,p.shots,p.saves,p.rating?.toFixed(1)??'–'])
+   for(const p of list.filter(p=>p.team===team).sort((a,b)=>(b[order]??-1)-(a[order]??-1)||a.name.localeCompare(b.name)))row('td',[p.name,p.pos,p.g,p.a,p.shots,p.saves,p.rating?.toFixed(1)??'–'])
    wrap.append(table);root.append(wrap)
   }
  }
@@ -84,9 +124,16 @@ export function desk(send,badge){
   if(!report){send({type:'report',key:selected});root.append(el('p','Buscando súmula…'));return}
   if(report.type==='absent'){root.append(button('Tentar novamente',()=>{report=null;render()}));return}
   root.append(el('h3','★ Craque · '+report.mvp))
-  for(const [label,[a,b]] of report.stats)root.append(el('div',a+'   ·   '+label+'   ·   '+b,'statline'))
-  for(const line of report.lines)root.append(el('p',line))
-  players(report.players)
+  const tabs=el('div','','reportTabs')
+  for(const label of ['Estatísticas','Acontecimentos','Notas']){
+   const choice=button(label,()=>{reportTab=label;render()})
+   choice.setAttribute('aria-pressed',label===reportTab);tabs.append(choice)
+  }
+  root.append(tabs)
+  if(reportTab==='Estatísticas')for(const [label,[a,b]] of report.stats)root.append(el('div',a+'   ·   '+label+'   ·   '+b,'statline'))
+  if(reportTab==='Acontecimentos'&&!report.lines.length)root.append(el('p','Sem acontecimentos registrados.'))
+  if(reportTab==='Acontecimentos')for(const line of report.lines)root.append(el('p',line))
+  if(reportTab==='Notas')players(report.players)
  }
  function ranking(){
   title('Artilharia e assistências')
@@ -96,7 +143,7 @@ export function desk(send,badge){
    const ranked=(cup.ranking||[]).filter(p=>p[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name))
    if(!ranked.length)board.append(el('p','Aguardando os primeiros resultados.'))
    ranked.forEach((p,i)=>{
-    const row=el('div','','rank');row.append(el('small',i+1),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]));board.append(row)
+    const row=el('div','','rank');row.append(el('small',i+1),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]),el('small',p.j?p.j+' J · '+(p[k]/p.j).toFixed(2).replace('.',',')+'/jogo':''));board.append(row)
    })
   }
  }
@@ -112,6 +159,7 @@ export function desk(send,badge){
   input.placeholder='Seu nick';input.setAttribute('aria-label','Nick');input.maxLength=22;input.required=true
   form.append(input,el('button','Entrar'))
   root.append(el('p','Escolha um nick para receber 200 TeraCoins. Volte pelo mesmo navegador para manter o saldo. Moedas virtuais sem valor real.'),form,el('p',message))
+  transfer(root,null)
   form.onsubmit=async e=>{
    e.preventDefault()
    const nick=input.value.trim()
@@ -123,7 +171,7 @@ export function desk(send,badge){
  }
  function betting(){
   if(!user)return login()
-  title('Apostas da Copa')
+  title('Apostas da Copa');transfer(root,profile)
   root.append(el('div',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins','balance'))
   root.append(el('small','Perfil salvo neste navegador. Recarregar mantém o saldo. Moedas virtuais sem valor real. Resultado em 90 min inclui acréscimos. Só a classificação considera pênaltis.'))
   const grid=el('div','','boards');root.append(grid)
@@ -159,7 +207,12 @@ export function desk(send,badge){
   input.oninput=()=>{
    stake=input.valueAsNumber
    submit.disabled=!!pending||!legs.length||!Number.isInteger(stake)||stake<1||stake>user.balance
-   total.textContent=submit.disabled?'Selecione até cinco jogos e um valor dentro do saldo.':'Retorno possível · '+Math.round(legs.reduce((x,l)=>x*l.odds,stake))+' TC'
+   const payout=Math.round(stake*legs.reduce((x,l)=>x*l.odds,1))
+   total.replaceChildren()
+   if(submit.disabled)total.textContent='Selecione até cinco jogos e um valor dentro do saldo.'
+   else for(const [label,n] of [['Retorno possível',payout],['Lucro líquido',payout-stake],['Saldo se ganhar',user.balance-stake+payout],['Saldo se perder',user.balance-stake]]){
+    const row=el('span',label,'projection');row.append(el('b',n.toLocaleString('pt-BR')+' TC'));total.append(row)
+   }
   }
   input.oninput()
   ticket.append(el('label','Valor em TeraCoins'),input,total,submit,el('p',message,'feedback'),el('h3','Últimos bilhetes'))

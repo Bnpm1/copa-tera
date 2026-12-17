@@ -39,7 +39,7 @@
 <section id="intro" hidden></section><div class="grid"><section class="pitch" id="screen">
 <div class="bar"><b id="phase">Pré-jogo</b><small id="speed"></small></div>
 <div class="field"><canvas width="1200" height="660" aria-label="Campo da partida"></canvas><div id="bug" hidden></div><div id="message" hidden></div></div>
-<div class="tools"><span id="action"></span><button id="crowd" aria-pressed="false">Torcida</button><button id="sound" aria-pressed="false">Narração</button><button id="zoom">Tela cheia</button></div>
+<div class="mixer"><small id="signal" title="Estimativa do percurso pela rede e intervalo entre quadros">Medindo sinal…</small><label>Torcida <input type="range" id="standsVolume" min="0" max="100" value="75"></label><label>Narração <input type="range" id="voiceVolume" min="0" max="100" value="90"></label></div><div class="tools"><span id="action"></span><button id="crowd" aria-pressed="false">Torcida</button><button id="sound" aria-pressed="false">Narração</button><button id="zoom">Tela cheia</button></div>
 </section>
 <aside><div class="bar"><b>Lance a lance</b><small id="shots"></small></div><ol></ol></aside></div>
 <details><summary>Escalações</summary><div class="squads"></div></details>
@@ -49,7 +49,7 @@
 </section>
 <section id="cup" hidden>
 <div class="cupHead"><div><small id="edition"></small><h2>Chave do campeonato</h2></div><button id="find">Ir ao jogo</button></div>
-<p id="champion" hidden></p><div id="rounds"></div>
+<label>Seguir clube <select id="follow"><option value="">Todos os clubes</option></select></label><div id="journey" class="reportTabs"></div><p id="champion" hidden></p><div id="rounds"></div>
 <details id="standings" hidden><summary>Classificação</summary><div class="table"></div></details>
 </section>
 </main><footer>TERA TV &nbsp; · &nbsp; COPA TERA &nbsp; / &nbsp; CANAL DO ESPECTADOR</footer>

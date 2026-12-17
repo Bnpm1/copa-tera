@@ -1,7 +1,7 @@
 import {desk} from './desk.js'
 import crests from './crests.js'
 import {drawRadar} from './pitch.js'
-import {crowd,cue} from './atmosphere.js'
+import {crowd,cue,crowdVolume} from './atmosphere.js'
 const logos={...crests}
 let cup,view='live',specs=[],texture,attempt=0,retry,ambient=false,lastPacket=0
 function badge(id,name){
@@ -123,15 +123,28 @@ function opening(d){
  }
 }
 function stats(d){
- $('#stats').replaceChildren(...(d.stats||[]).map(([label,[a,b]])=>{
+ const grid=$('#stats')
+ const rows=(d.stats||[]).map(([label,[a,b]])=>{
   const row=node('div',''),bar=node('i','')
   bar.style.setProperty('--a',(a+b?100*a/(a+b):50)+'%')
   if(!a&&!b)bar.style.opacity='.2'
   row.append(node('b',a),node('span',label),node('b',b),bar)
   return row
- }))
+ })
+ if(d.halves){
+  const head=node('section','');head.className='periods'
+  for(const name of ['Indicador','1º tempo','2º tempo'])head.append(node('b',name))
+  rows.push(head)
+  d.halves[0].forEach(([name,values],i)=>{
+   const line=node('section','');line.className='periods'
+   for(const value of [name,values.join(' × '),d.secondStarted?d.halves[1][i][1].join(' × '):'—'])line.append(node('span',value))
+   rows.push(line)
+  })
+ }
+ grid.replaceChildren(...rows)
 }
 const $=s=>document.querySelector(s),put=(s,t)=>{$(s).textContent=t}
+$('#standsVolume').oninput=e=>crowdVolume(+e.target.value/100)
 const panel=desk(d=>{if(socket?.readyState===1)socket.send(JSON.stringify(d))},badge)
 $('#profile').onclick=()=>select('bets')
 let deadline=0,lag=0
@@ -172,7 +185,7 @@ $('#sound').onclick=()=>{
 function say(text){
  if(!voice)return
  speechSynthesis.cancel()
- const msg=new SpeechSynthesisUtterance(text);msg.lang='pt-BR';msg.pitch=/gol|rede|trave/i.test(text)?1.17:1;msg.rate=info?.speed>1?1.13:1.02;speechSynthesis.speak(msg)
+ const msg=new SpeechSynthesisUtterance(text);msg.volume=+$('#voiceVolume').value/100;msg.lang='pt-BR';msg.pitch=/gol|rede|trave/i.test(text)?1.17:1;msg.rate=info?.speed>1?1.13:1.02;speechSynthesis.speak(msg)
 }
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
 for(const btn of document.querySelectorAll('nav button'))btn.onclick=()=>select(btn.dataset.view)
@@ -395,6 +408,22 @@ function bracket(d){
   }
   lane.scrollLeft=oldScroll[index]||0;observe.observe(lane)
  })
+ const follow=$('#follow'),old=follow.value
+ follow.replaceChildren(new Option('Todos os clubes',''))
+ for(const [id,name] of d.clubs||[])if(d.games.some(g=>g.clubIds?.includes(id)))follow.append(new Option(name,id))
+ follow.value=[...follow.options].some(o=>o.value===old)?old:''
+ follow.onchange=()=>{
+  const route=$('#journey');route.replaceChildren()
+  for(const g of d.games){
+   const hit=!!follow.value&&g.clubIds?.includes(follow.value),card=$('#g'+g.num)
+   card?.classList.toggle('tracked',!!hit)
+   if(!hit)continue
+   const jump=node('button',g.stage+' · '+g.names.join(' × ')+(g.score?' · '+g.score.join(' × '):''))
+   jump.onclick=()=>card?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+   route.append(jump)
+  }
+ }
+ follow.onchange()
  $('#find').onclick=()=>$('#g'+(pending||d.games.find(g=>g.col==='gf'||g.col==='f')||d.games.at(-1)).num)?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
  $('#standings').hidden=!d.table.length
  $('.table').replaceChildren(...d.table.map(([club,pts],i)=>{
@@ -405,7 +434,7 @@ function connect(){
  if(stopped||!valid(channel))return
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
- lastRtt=null;frames=0;lag=0
+ lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
  socket.onopen=()=>socket.send(JSON.stringify({type:'watch',id:channel}))
  socket.onmessage=e=>{
   try{
@@ -416,6 +445,8 @@ function connect(){
     lastRtt=Math.max(0,performance.now()-d.at)
     const sample=Math.min(120,lastRtt/2)
     lag=lag?lag*.75+sample*.25:sample
+    const host=info?.hostRtt
+    put('#signal',host==null?'Rede até a TV ≈ '+Math.round(lastRtt/2)+' ms':'Atraso estimado ≈ '+Math.round(host/2+lastRtt/2+(info.finished||info.paused?0:delay))+' ms')
     return
    }
    if(d.type==='badge'){
