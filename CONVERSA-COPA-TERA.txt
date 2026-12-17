@@ -1762,3 +1762,6 @@ Nas 32 partidas de teste, o tempo regulamentar ficou em 180 segundos e o maior s
 
 Assistente:
 O teste da Copa revelou um erro ao iniciar uma partida. O botão de cancelamento tentava consultar a sessão enquanto o motor ainda preparava o jogo. Corrigi essa abertura e o novo teste já passou pela pausa e pela entrada de um segundo espectador. Também estou medindo o atraso local, que pode ser diferente do atraso pelo servidor da Tera TV.
+
+Assistente:
+A Copa de 18 jogos terminou com dois espectadores. Confirmei a coroação, a navegação pelos premiados e a reabertura da cerimônia. Também testei uma edição 8 fictícia com final salva e outra sem decisão. Só a primeira ofereceu recuperação. Na revisão visual, encontrei um cabeçalho duplicado nos cartões da TV e duas abas fora da primeira vista no tablet. Vou corrigir os dois pontos e repetir a verificação.
