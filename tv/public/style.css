@@ -182,3 +182,15 @@ nav:not([hidden]){flex-wrap:wrap}
  #desk .boards>section{padding:10px}.choices{flex-wrap:wrap}#desk .choices button{padding:7px}
  #bug:not([hidden]){padding:2px 5px;gap:4px;top:4%}
 }
+
+.pre-rail{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;color:#acc3d8}
+.pre-rail b{color:var(--mint)}
+.pre-rail span:before{content:'›';margin-right:12px;color:#7c98ac}
+.champion-route{margin:12px 0;padding:12px 16px;border:1px solid #906d34;border-radius:14px;background:linear-gradient(130deg,#352e25,#0d1a2a)}
+.champion-route summary{cursor:pointer;color:#ffe19a;font-weight:800}
+.champion-route button{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,auto) 32px minmax(0,1fr);width:100%;align-items:center;gap:10px;margin-top:8px;text-align:left;background:#11263b;color:#edf5ff;white-space:normal;overflow-wrap:anywhere}
+.champion-route button:hover,.champion-route button:focus-visible{border-color:#ffdb79}
+.champion-route img{width:30px;height:30px;object-fit:contain}
+.champion-route b{color:#ffdb79;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.champion-route button{grid-template-columns:auto 26px minmax(0,1fr);font-size:13px}.champion-route small{grid-column:1/-1}.champion-route img{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){#intro:not([hidden]) img,.ceremony *{animation:none!important}}
