@@ -231,3 +231,62 @@ Pendências de validação incluem celulares físicos, rede lenta, acessibilidad
 ### Complemento · 3ccc246
 
 As duas melhorias editoriais citadas no fim da seção anterior foram implementadas. O Hall da Fama permite navegar pelos campeões da Copa e de cada série, comparar com o campeão anterior e carregar mais edições em lotes. A Imprensa inclui três comentaristas fictícios com leituras de probabilidade, marcação e retrospecto. A linha do tempo foi aberta nas quatro larguras e o painel de palpites foi inspecionado na Liga. A compilação direta do Vite, os 104 testes de largura, a validação dos 93 clipes e o fluxo de restauração passaram novamente.
+
+
+## Avaliação do site publicado em 16/12/2026 · 0085cba
+
+A main recebeu 17 commits por avanço direto. A raiz e /index.html do Render passaram a apontar para index-B3_ts1Yp.js e index-CNUebUng.css. O HTML, os dois arquivos e radar-worker-CQnoTf4w.js coincidiram byte a byte com o build local.
+
+Média simples dos 14 menus principais, com Campeonato separado por modo e as demais abas compartilhadas. Geral 9,4, visual 9,5 e responsividade 9,3. As notas são editoriais e as secundárias não entram na média. Geral considera clareza e facilidade de uso. Visual considera composição e legibilidade. Responsividade considera adaptação e esforço de navegação.
+
+Dois perfis descartáveis de Chromium acessaram a produção. Foram 51 estados em quatro larguras, 320, 390, 768 e 1.366 px. As 204 medições não detectaram transbordamento horizontal do documento. O bilhete e Mais também foram inspecionados no celular simulado. Sem erros de execução capturados. Conferidos placar de fim de jogo, movimento de replay, troca de competição, comparações e navegação. Quatro clipes públicos decodificados. Não houve teste em aparelho físico nem escuta humana.
+
+| Menu | Geral | Visual | Responsividade | Observação |
+|---|---:|---:|---:|---|
+|Copa tradicional|9,6|9,7|9,3|Os atalhos funcionam. A lista ainda exige rolagem.|
+|Liga Tera|9,4|9,5|9,1|A tabela ficou acessível. A página da rodada ainda é longa.|
+|Amistoso|9,5|9,5|9,4|Início rápido ao lado dos seletores. Há dois caminhos para iniciar.|
+|Ao Vivo|9,5|9,7|9,2|Placar e replay claros. Os números no radar continuam pequenos.|
+|Apostas|9,2|9,2|9,1|O bilhete deixou de cobrir os jogos. A banca ainda ocupa espaço.|
+|Jogadores|9,4|9,4|9,2|Comparação direta. A Liga tem 44 páginas no cenário testado.|
+|Times|9,5|9,5|9,3|Identidade, Tática e Elenco ficaram mais fáceis de localizar.|
+|Mercado|9,3|9,4|9,1|O impacto da troca está claro. A confirmação fica abaixo dos atributos.|
+|Histórico|9,5|9,4|9,5|Resultados compactos. A súmula da Liga repete o nome da série.|
+|Almanaque|9,5|9,5|9,4|Recordes e campanhas bem distribuídos.|
+|Impacto & Dados|9,2|9,3|9,0|Há filtro por setor e acesso direto, mas a Liga chegou a 74 páginas.|
+|Imprensa|9,4|9,5|9,3|A manchete concentra a notícia e os palpites ficam recolhidos.|
+|Hall da Fama|9,5|9,6|9,4|Linha do tempo e troféus se complementam.|
+|Artilharia & Elencos|9,4|9,4|9,3|Gols, assistências e notas ficam no mesmo lugar.|
+
+| Tela ou estado | Geral | Visual | Responsividade |
+|---|---:|---:|---:|
+|Copa antes de começar|9,6|9,7|9,4|
+|Criar campeonato|9,4|9,5|9,3|
+|Chave eliminatória|9,4|9,5|9,2|
+|Lista de jogos da Copa|9,3|9,3|9,1|
+|Classificação da Liga|9,4|9,4|9,3|
+|Jogos por rodada|9,2|9,3|9,0|
+|Almanaque sem jogos|9,2|9,2|9,4|
+|Imprensa da Liga|9,4|9,5|9,3|
+|Apresentação dos titulares|9,6|9,8|9,3|
+|Radar e controles|9,4|9,5|9,1|
+|Áudio e amostra|9,3|9,3|9,2|
+|Fim de partida|9,4|9,5|9,2|
+|Replays|9,4|9,5|9,2|
+|Súmula|9,3|9,4|9,1|
+|Mais mercados|9,2|9,3|9,1|
+|Bilhete móvel|9,3|9,3|9,3|
+|Carta de atleta|9,6|9,8|9,4|
+|Comparar atletas|9,4|9,5|9,2|
+|Comparação de troca|9,4|9,5|9,1|
+|Laboratório de formações|9,2|9,2|9,1|
+|Edição de elenco|9,2|9,3|9,0|
+|Edição de atributos|9,3|9,4|9,1|
+|Clubes e campinho|9,2|9,4|9,0|
+|Inscrição de atleta|9,2|9,2|9,1|
+|Inscrição de clube|9,2|9,3|9,1|
+|Festa do título, prévia|9,7|9,8|9,5|
+|Configurações e backup|9,4|9,3|9,4|
+|Menu Mais|9,3|9,3|9,2|
+
+A 390 px, o Histórico da Liga com 40 jogos mediu 1.413 px, a Imprensa da Liga 1.486 px, a lista da Copa 2.970 px e a página da Liga 3.406 px. A classificação mostrou a estrela de líder antes do primeiro jogo, mesmo com todos os clubes zerados. A súmula exibiu a série duas vezes no título. Esses detalhes ficaram registrados para correção futura.
