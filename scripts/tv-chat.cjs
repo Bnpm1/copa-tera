@@ -5,13 +5,13 @@ const assert=require('node:assert/strict')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  try{
   const errors=[]
-  const page=async (context=awaitContext())=>{
-   const p=await (await context).newPage()
+  const page=async context=>{
+   const profile=context||await browser.newContext({viewport:{width:1366,height:768}})
+   const p=await profile.newPage()
    p.setDefaultTimeout(14000)
    p.on('pageerror',e=>errors.push(e.message))
    return p
   }
-  function awaitContext(){return browser.newContext({viewport:{width:1366,height:768}})}
   const host=await page(),a=await page(),b=await page()
   const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click()
   await host.goto('http://127.0.0.1:5173/')
