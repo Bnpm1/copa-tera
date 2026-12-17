@@ -190,3 +190,39 @@ Chromium local, dados descartáveis, Copa com mata-mata e repescagem e uma rodad
 |Festa do título, prévia|9,6|9,8|9,4|Evitar confetes sobre a frase do clube.|
 |Configurações e backup|9,3|9,2|9,3|Informar o que mudou entre o save atual e a cópia anterior.|
 |Menu Mais|9,0|9,0|9,0|Mostrar o nome completo da seção ativa ao fechar a grade.|
+
+
+## Entrega de 16/12/2026 · a057140
+
+A avaliação anterior descreve o estado antes desta entrega. As notas permanecem históricas. Não houve publicação na main ou no Render.
+
+### Interface e jogo
+
+- Copa e Liga ganharam atalhos, destaques de campanha e acesso direto a fases ou rodadas. Na chave móvel, o cartão mostra o destino do vencedor e do perdedor quando previsto. Lista por fases recolhíveis. Liga com gráfico de posições por clube, distância das zonas de acesso e permanência e coluna móvel selecionável.
+- A transmissão encerrada usa o minuto final e o rótulo Fim. A competição aparece no cabeçalho e a sessão anterior é descartada ao mudar de modo. Há placar junto ao campo, números maiores, campo ajustado à largura e replays selecionáveis dos eventos elegíveis na última transmissão. O replay reconstrói a trajetória com os eventos da sessão. Não depende de guardar vídeo. Súmulas compactadas antigas não oferecem esse replay. O pré-jogo destaca clássicos e finais e permite alternar cartas e escalação. A festa de gol realça o escudo com a cor do estádio.
+- Atalho de amistoso e retrospecto. Abas Identidade, Tática e Elenco usam o mesmo rascunho. Salvamento acessível ao editar. Comparação direto dos cartões, filtros recolhíveis, paginação direta e projeção do OVR e improvisações nas trocas. Ranking por notas, gols e assistências com médias por partida.
+- Histórico compacto paginado com filtro de fase e rodada, navegação na súmula e índice reutilizado por versão. Imprensa com manchete única, agenda, giro por clube e palpites recolhíveis. Apostas com banca resumida, contadores por situação e cotação no grupo. Rankings de títulos, campanhas invictas nas novas edições da Copa, sequências e médias por edição. Influência explicada e filtro de setor.
+- Saves novos guardam um resumo do progresso. Restauração reutiliza blocos imutáveis com as mesmas referências e processa o arquivo em lotes de quatro temporadas.
+
+### Verificações reproduzíveis
+
+Compilação com `npm run build` aprovada. O Vite ainda alerta para o tamanho do pacote JS principal, cerca de 1,14 MB antes de gzip. Para os testes no Chromium, use o Playwright como na seção de restauração. Com o Vite em 127.0.0.1:5173, execute `node scripts/interface.cjs` e `node scripts/restore.cjs`. O teste de arquivo usa um perfil isolado e dispensa servidor.
+
+- 104 medições das 13 abas em Copa e Liga nas larguras 320, 390, 768 e 1.366 px. Nenhum transbordamento horizontal da página nem erro de execução registrado no teste final. Fluxos adicionais de resultado rápido, replay, amistoso, mudança de modo, classificação, edição, comparação e súmula. Os 93 MP3 decodificaram e continham sinal. A naturalidade depende de escuta humana.
+- Em 390 × 844 px, alturas do documento antes e depois nos cenários de teste. Histórico da Liga de 4.703 para 1.435 px, Imprensa da Liga de 3.014 para 1.437 px, página da Liga de 3.936 para 3.380 px e lista da Copa de 4.164 para 2.990 px. Mudaram a paginação, as áreas recolhidas e a quantidade de partidas da Copa. Algumas listas têm rolagem interna.
+- `node scripts/archive-stress.cjs 200` comparou 304.000 resultados sintéticos reduzidos, sem elencos nem eventos completos. Save de 6.492.078 bytes. Cópia de retorno de 620 bytes de conteúdo serializado em vez de 6.492.087 quando todos os blocos eram idênticos. Esses números não medem o espaço físico do IndexedDB nem garantem capacidade para 200 temporadas completas. O teste de restauração real pela interface passou em 390 e 1.366 px, inclusive com falha de cota simulada e conflito entre abas.
+- `npm run test:balance` completou 60.000 partidas em 12 diferenças de OVR, mais 12.288 confrontos de formações. As 16 formações ficaram entre 46,68% e 53,13% contando empate como meio ponto. O pré-build também verifica os confrontos. Nenhuma alteração na curva do motor.
+- `node scripts/radar-regression.mjs 0 48 72291 true` verificou 48 partidas, 18.538 fases e 1.246.309 amostras sem falha detectada. Com CPU limitada em 4× no Chromium, duas janelas de seis segundos em amistosos distintos registraram cerca de 25 e 42 callbacks de animação por segundo, respectivamente antes e depois dos ajustes. É uma observação curta, sem controle de cena ou carga da máquina. Não equivale a teste em computador antigo.
+
+| OVR | Vitória A | Empates | Vitória B |
+|---|---:|---:|---:|
+| 55 × 55 | 1887 | 1180 | 1933 |
+| 55 × 56 | 1789 | 1256 | 1955 |
+| 55 × 57 | 1815 | 1246 | 1939 |
+| 55 × 58 | 1762 | 1197 | 2041 |
+| 55 × 59 | 1644 | 1201 | 2155 |
+| 55 × 60 | 1636 | 1212 | 2152 |
+| 55 × 65 | 1325 | 1138 | 2537 |
+| 55 × 82 | 263 | 469 | 4268 |
+
+Pendências de validação incluem celulares físicos, rede lenta, acessibilidade com leitor de tela, máquinas antigas, avaliação da locução por ouvintes e histórico extenso com todas as súmulas. Melhorias editoriais como maior variedade de comentaristas e uma linha do tempo interativa de títulos ainda têm espaço para evolução.
