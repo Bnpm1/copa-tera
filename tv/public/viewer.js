@@ -100,9 +100,9 @@ function opening(d){
   const slot=node('div',''),shirt=$('#kit').content.firstElementChild.cloneNode(true)
   const style=Array.from(team.id||'').reduce((a,c)=>a+c.charCodeAt(0),0)%4
   const pattern=['M25 8L64 50V63L24 21Z','M26 12H34V64H26ZM54 12H62V64H54Z','M24 25H64V36H24ZM24 48H64V58H24Z','M44 12L61 9 64 16V64H44Z'][style]
-  shirt.querySelector('text').textContent=i+1
+  shirt.querySelector('text').textContent=p.number??i+1
   shirt.querySelector('.pattern').setAttribute('d',p.pos==='GOL'?'M24 19L44 27 64 19V27L44 35 24 27Z':pattern)
-  if(i!==Math.max(0,team.players.findIndex(p=>p.pos==='ZAG')))shirt.querySelector('.captain').remove()
+  if(i!==Math.max(0,team.players.findIndex(p=>team.players.some(q=>q.captain)?p.captain:p.pos==='ZAG')))shirt.querySelector('.captain').remove()
   slot.style.left=p.y+'%';slot.style.top=Math.min(91,Math.max(8,100-p.x))+'%'
   slot.style.animationDelay=i*40+'ms'
   shirt.style.setProperty('--primary',p.pos==='GOL'?'#0f9473':team.color||'#295a86')
@@ -241,7 +241,7 @@ function show(d){
  latest=recent?.minute||'start'
  $('.squads').replaceChildren(...d.teams.map(team=>{
   const div=node('div','');div.append(node('strong',team.name+' · '+team.formation))
-  for(const [i,p] of team.players.entries())div.append(node('p',(i+1)+' · '+p.pos+' · '+p.name))
+  for(const [i,p] of team.players.entries())div.append(node('p',(p.number??i+1)+' · '+p.pos+' · '+p.name))
   return div
  }))
  const active=$('.game.live')
