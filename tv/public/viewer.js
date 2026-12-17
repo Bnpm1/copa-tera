@@ -364,7 +364,7 @@ function frame(d,fast=false){
   if(now-lastAck>900&&socket.readyState===1){
    socket.send(JSON.stringify({type:'direct',active:true}));lastAck=now
   }
- }else if(now-lastDirect<2000&&socket.readyState===1){
+ }else if(now-lastDirect>120&&now-lastDirect<2000&&socket.readyState===1){
   socket.send(JSON.stringify({type:'direct',active:false}));lastDirect=-Infinity
  }
  if(!info.paused){
@@ -569,7 +569,7 @@ function connect(){
    if(d.type!=='pong')lastPacket=Date.now()
    if(d.type==='frame'||d.type==='info')attempt=0
    if(d.type==='rtc'&&optIn){
-    if(d.signal?.description?.type==='offer'||!direct){
+    if(!direct){
      direct?.close()
      direct=directLink(signal=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'rtc',signal}))},f=>frame(f,true),ms=>peerRtt=ms)
     }
