@@ -826,3 +826,7 @@ Brunno — ta faz o seguinte então primeiro, coloque atualize no nosso txt de c
 
 Assistente — Vou salvar primeiro as mensagens no TXT e conferir o registro no GitHub. Depois vou trabalhar nas pendências da Copa Tera e testar as mudanças antes de começar a TERA TV.
 Ponto de retomada — o registro vem primeiro. As melhorias e a TV ainda não estão concluídas neste ponto. Manter 5 minutos no 1x.
+
+17/12/2026 — Primeiro lote entregue antes de iniciar a TV
+Assistente — Corrigi a aproximação pelos pontos reais nas disputas e retomadas. 32 partidas, 12.320 fases, 361 contatos confirmados e zero falhas no teste do radar, com 300 segundos regulamentares. Atributos separados em sete grupos com botões de ajuste, entrada numérica e prévia. Comparações e tamanho da página preservados por modo ao trocar de menu. Cenários de título, acesso e permanência na Tabela. Impacto com mínimo de jogos e súmulas por atleta. Imprensa e Almanaque com acesso à súmula, comparação de gols e mais edições.
+A suíte completa scripts/desktop.cjs passou, incluindo edição a 320 px, 182 verificações de largura e decodificação de 111 áudios. Escutei amostras e substituí a primeira palavra pouco clara de goalFirst por “É gol” de outro arquivo da narração. Firestore validado com emulador e regras locais, incluindo isolamento e cópia incompleta. Não foram publicadas regras nem usados dados reais do Firebase. Código pronto para iniciar a TERA TV.
