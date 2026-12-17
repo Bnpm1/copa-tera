@@ -1544,3 +1544,24 @@ Os quatro clubes já têm estádio, faixa, grito de gol e camisas próprias, inc
 
 Assistente:
 Conferi os quatro estádios na tela de amistosos e testei a migração com cores e nome de estádio personalizados. Também encontrei um problema de contraste no radar quando o Zoios joga fora contra outro time azul. Ajustei o radar para usar a cor alternativa do visitante nesse caso.
+
+
+Assistente:
+Corrigi a identidade dos quatro clubes na **Copa Tera e na Tera TV**. O Banhaball e o Zoios Azuis ainda tinham estádios e faixas dos times antigos. Injustice e Green Devils usavam estádios genéricos.
+
+Escolhi os novos nomes e desenhos com base nos escudos.
+
+| Clube | Estádio | Torcida | Uniforme |
+|---|---|---|---|
+| Banhaball Club | Arena Chapa Quente | Bonde da Chapa | Dourado e marrom, com faixas horizontais |
+| Zoios Azuis | Estádio Olho do Dragão | Dragões Azuis | Azul e azul-marinho, com faixas em V |
+| Injustice United | Fortaleza Rubra | Legião Rubra | Bordô e dourado, com raio no peito |
+| Green Devils F.C. | Caldeirão Esmeralda | Inferno Verde | Verde e dourado, com tridente |
+
+Cada clube ganhou uma fachada, faixas de arquibancada, camisa de goleiro, grito de gol e ritmo de percussão próprios. No radar, o visitante usa uma cor alternativa quando os dois times têm cores parecidas.
+
+A torcida usa percussão sintetizada. Os gritos aparecem na comemoração e podem ser falados pela voz da TV em velocidade normal. Não gravei novos coros nem falas para o narrador da Copa.
+
+Conferi os quatro mandantes no navegador. A compilação e os testes da Copa, da TV e da migração passaram. Cores e nomes de estádio personalizados foram preservados.
+
+Atualizei o TXT com a conversa. Tudo ficou na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia), sem publicação na main ou no Render.
