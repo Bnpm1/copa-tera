@@ -905,3 +905,82 @@ Assistente — Separei os escudos por engano. Vou compartilhar o cadastro oficia
 
 Assistente — Corrigido. Escudo, nome, uniforme, estádio, técnico, formação, elenco, posições e escalação dos clubes oficiais são compartilhados nos dois sentidos. A ordem do elenco desempata posições sem depender do OVR. Cada competição conserva os atributos e a evolução dos jogadores. Na migração de cadastros antigos, em conflitos vale a Copa. Transferências são migradas em conjunto, priorizando a composição da Copa quando ela já foi alterada. Os clubes exclusivos permanecem locais. A TV recebe o cadastro da Copa atualizado e continua sem jogos ou resultados da Liga.
 Testes locais aprovados — cadastro, OVR, titulares, trocas e restauração, compilação, balanceamento e Copa de 14 partidas com dois espectadores. Nome e escudo editados na Liga chegaram ao chaveamento da Copa, nome e estádio foram conferidos no organizador e o jogo da Liga não enviou dados ao canal.
+
+17/12/2026 — Conversa (continuação)
+
+Assistente:
+Corrigido, Brunno! Agora os **clubes oficiais compartilham o mesmo cadastro** entre a Copa e a Liga.
+
+| Dados | Compartilhados |
+|---|:---:|
+| Escudos | ✅ |
+| Nome do time | ✅ |
+| Estádio | ✅ |
+| Uniformes e cores | ✅ |
+| Técnico | ✅ |
+| Jogadores e posições | ✅ |
+| Escalação e formação | ✅ |
+| Transferências | ✅ |
+| OVR e atributos | ❌ |
+| Evolução individual | ❌ |
+| Estatísticas das competições | ❌ |
+
+A sincronização funciona nos dois sentidos. Alterou o escudo na Liga, atualiza na Copa e na TERA TV automaticamente.
+
+**A TV continua transmitindo exclusivamente a Copa.**
+
+Testei os dois modos, a persistência dos OVRs e a transmissão com 14 partidas e dois espectadores. Tudo aprovado.
+
+Em saves antigos com alterações conflitantes, priorizei o cadastro da Copa.
+
+✅ TXT atualizado e [correção enviada para a main](https://github.com/Bnpm1/copa-tera/commit/4c612173e3f6c62a0718876cbd5f3a815572bd99). O deploy em produção ainda não foi confirmado.
+
+Brunno:
+é pra registrar no txt nosso chat oq eu falo e oq vc fala nao necessariamente as correções, e 
+
+veja as melhorias ai  e faça as que ainda faltam 
+
+## Copa Tera
+
+| Nº | Melhoria | Prioridade |
+| -- | -------- | ---------- |
+| 1  | Melhorar a inteligência de movimentação sem bola e criação de espaços | 🔴 Alta |
+| 2  | Refinar o posicionamento e as reações dos goleiros | 🔴 Alta |
+| 3  | Melhorar a física visual da bola, incluindo quique, efeito e desaceleração | 🔴 Alta |
+| 4  | Evitar sobreposição visual dos jogadores em disputas próximas | 🔴 Alta |
+| 5  | Criar placares eletrônicos, bandeirões e arquibancadas personalizadas por estádio | 🔴 Alta |
+| 6  | Adicionar iluminação diurna, noturna e condições climáticas | 🟠 Média |
+| 7  | Criar diferentes comemorações conforme a importância do gol | 🟠 Média |
+| 8  | Adicionar replay em câmera lenta com aproximação automática | 🟠 Média |
+| 9  | Expandir a narração com mais frases, entonações e contextualização | 🔴 Alta |
+| 10 | Modernizar o Hall da Fama com uma sala de troféus | 🟠 Média |
+| 11 | Melhorar a apresentação visual do Mercado | 🟡 Baixa |
+| 12 | Personalizar o visual das quatro divisões da Liga | 🟠 Média |
+| 13 | Melhorar a apresentação das rivalidades e clássicos | 🟠 Média |
+| 14 | Criar uma abertura especial para semifinais e finais | 🟠 Média |
+| 15 | Melhorar a cerimônia de título com premiações individuais | 🟠 Média |
+| 16 | Realizar novos testes de equilíbrio entre todas as formações | 🔴 Alta |
+| 17 | Testar dezenas de temporadas consecutivas para verificar desempenho e armazenamento | 🔴 Alta |
+
+## TERA TV
+
+|    | | |
+| -- | -- | -- |
+| 2  | Melhorar a sincronização contínua dos relógios durante a movimentação | 🔴 Alta |
+| 3  | Criar um placar compacto sobreposto ao campo, estilo transmissão esportiva | 🟠 Média |
+| 4  | Adicionar animação de entrada dos escudos antes das partidas | 🟠 Média |
+| 5  | Criar apresentação especial para a grande final | 🟠 Média |
+| 6  | Adicionar estatísticas individuais dos jogadores em uma aba própria | 🟡 Baixa |
+| 7  | Permitir consultar os resultados e súmulas das partidas anteriores da Copa | 🟠 Média |
+| 8  | Adicionar uma aba de artilharia e assistências do campeonato | 🟠 Média |
+| 9  | Destacar o melhor jogador da partida após o encerramento | 🟠 Média |
+| 10 | Melhorar a variedade e intensidade dos sons da torcida | 🟠 Média |
+| 11 | Sincronizar escudos personalizados enviados pelo organizador | 🟠 Média |
+| 12 | Destacar o caminho percorrido pelo campeão no chaveamento | 🟡 Baixa |
+| 13 | Exibir uma contagem regressiva opcional para o próximo jogo | 🟡 Baixa |
+| 14 | Melhorar a tela de espera enquanto o organizador prepara o campeonato | 🟠 Média |
+|    | | |
+| 16 | Mostrar ao organizador indicadores de conexão e qualidade da transmissão | |
+
+Assistente:
+Vou registrar sua mensagem e minhas respostas no TXT como conversa, com as falas de cada um. Depois vou conferir os itens da lista no código e nos testes para identificar o que ainda falta.
