@@ -105,3 +105,14 @@ A abertura ao vivo mostra os titulares por 6,5 segundos de cada lado, com técni
 A compilação JSX e um teste isolado da lógica de pausa, retomada, troca de time, pulo e início automático passaram. A validação visual desta abertura em navegador e em aparelhos físicos permanece pendente. As notas acima são históricas.
 
 O radar recebeu uma correção para liberar a trajetória de quem recupera a bola junto à linha lateral ou de fundo. A bateria final verificou 36 partidas, 13.864 fases e 380 contatos físicos, sem falhas nas verificações. Para repetir, execute `node scripts/radar-regression.mjs 0 12` e `node scripts/radar-regression.mjs 0 24 72291 true`. A segunda bateria varia moral e condição física e inclui a recuperação que falhava no jogo 0, fase 272.
+
+
+## 16/12/2026 · restauração local e contexto atual
+
+A tabela de OVR acima é histórica. A meta fixa de 27 pontos foi retirada. Na última bateria registrada em CONVERSA-COPA-TERA.txt, com 20 mil jogos por diferença, o time de OVR 60 venceu 8.562 de 20 mil contra o de 55 (42,81%). A curva não foi recalibrada nesta retomada.
+
+A restauração agora espera a gravação das duas versões na mesma transação antes de trocar a tela. Se faltar espaço, a operação é cancelada. O salvamento comum continua podendo priorizar o progresso atual quando a cota não comporta a cópia.
+
+Em Chromium com perfis descartáveis de 390 e 1.366 px, o teste comparou os JSON exportados, exceto updatedAt. Verificou cancelamento, alteração por outra aba, falha de cota simulada na transação, recuperação e reversão após recarregar. Para repetir, instale Playwright com `npm install --no-save playwright` e `npx playwright install chromium`. Inicie `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` e rode `node scripts/restore.cjs` em outro terminal. CHROMIUM_PATH permite selecionar um executável local.
+
+Passaram também a compilação direta com Vite, a verificação das formações com `node scripts/balance.mjs 100 0 5 --formations=6` e o radar com `npm run test:radar` (24 jogos, 9.270 fases). Não houve teste com disco realmente cheio, Firebase, aparelhos físicos ou áudio nesta rodada.
