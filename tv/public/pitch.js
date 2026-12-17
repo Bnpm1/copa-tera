@@ -48,17 +48,17 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const t=clamp(party.progress*1.6,0,1),ease=t*t*(3-2*t);
   const scorer=c.specs.find(z=>z.i===party.side&&z.j===party.number),origin=scorer&&positions[scorer.id];
   if(origin){
-   const decisive=party.level==='GOL DECISIVO',equal=party.level==='EMPATE'
+   const decisive=party.level==='GOL DECISIVO',late=party.level==='EMPATE NO FIM',equal=party.level==='EMPATE'||late
    const x=equal?500:origin.x<500?135:865,y=equal?275:origin.y<275?135:415;
    const group=c.specs.filter(z=>z!==scorer&&z.i===party.side&&z.p.pos!=='GOL'&&positions[z.id])
-    .sort((a,b)=>distance(a)-distance(b)).slice(0,decisive?9:equal?3:5);
+    .sort((a,b)=>distance(a)-distance(b)).slice(0,decisive?9:late?6:equal?3:5);
    function distance(z){return Math.hypot(positions[z.id].x-x,positions[z.id].y-y)}
    positions={...positions};
    [scorer,...group].forEach((z,i)=>{
-    const p=positions[z.id],angle=i*2*Math.PI/group.length,k=clamp((party.progress-i*.035)*1.42,0,1),f=k*k*(3-2*k);
+    const p=positions[z.id],angle=i*2*Math.PI/Math.max(1,group.length),k=clamp((party.progress-i*.035)*1.42,0,1),f=k*k*(3-2*k);
     positions[z.id]={x:p.x+f*(x+(i?(decisive?54:38)*Math.cos(angle):0)-p.x),y:p.y+f*(y+(i?(decisive?54:38)*Math.sin(angle):0)-p.y-Math.abs(Math.sin(24*k+party.progress*22+i))*6)};
    });
-   const zoom=1+ease*(decisive?1.36:equal?.68:1.05);
+   const zoom=1+ease*(decisive?1.36:late?1.16:equal?.68:1.05);
    ctx.translate(-clamp(positions[scorer.id].x*zoom-500,0,1000*(zoom-1)),-clamp(positions[scorer.id].y*zoom-275,0,550*(zoom-1)));
    ctx.scale(zoom,zoom);
   }
@@ -94,13 +94,14 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const ids=c.specs.map(z=>z.id).filter(id=>positions[id])
  positions=Object.fromEntries(ids.map(id=>[id,{...positions[id]}]))
  const gap=canvas.clientWidth<520?31:25
- for(let k=0;k<4;k++)for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+ for(let k=0;k<6;k++)for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=positions[ids[i]],b=positions[ids[j]],dx=b.x-a.x,dy=b.y-a.y
   if(Math.abs(dx)>=gap||Math.abs(dy)>=gap)continue
   const dist=Math.hypot(dx,dy);if(dist>=gap)continue
   const x=(gap-dist)*(dist?dx/dist:1),y=(gap-dist)*(dist?dy/dist:0)
   const share=m.owner===ids[i]?0:m.owner===ids[j]?1:.5
-  a.x-=x*share;a.y-=y*share;b.x+=x*(1-share);b.y+=y*(1-share)
+  if(share){a.x=clamp(a.x-x*share,16,984);a.y=clamp(a.y-y*share,16,534)}
+  if(share<1){b.x=clamp(b.x+x*(1-share),16,984);b.y=clamp(b.y+y*(1-share),16,534)}
  }
  const circle=(x,y,r,fill,stroke,line=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}};
  if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
