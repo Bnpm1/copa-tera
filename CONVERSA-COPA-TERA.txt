@@ -1123,3 +1123,7 @@ verifique e corrija esse bug ai de clicar la em cima na parte d etransmissão e 
 
 Assistente:
 Vou conferir as duas branches e registrar a conversa antes de editar. Pelo print, a janela parece presa ao cabeçalho. Vou testar a rolagem, a cópia do link e o encerramento da transmissão.
+
+
+Assistente:
+A main e a branch estavam iguais. Encontrei a causa do corte no efeito de desfoque do cabeçalho, que limitava a janela à altura da barra. Vou mover o painel para fora dela e testar com um canal local e um espectador conectado.
