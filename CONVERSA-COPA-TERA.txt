@@ -357,3 +357,83 @@ Brunno:
 certo então mete marcha nesses 17 pontos ai(tirando o 13,14 e tudo que for responsividade no celular pois só utilizamos no computador mesmo), melhora tudo que der pra chegar no 10 e foca também na transmissão, inteligência e movimentação dos jogadores como tu falou, não esquece de atualizar o txt antes
 
 Assistente — Registro prévio. Trabalhar na branch de melhorias com foco no computador, sem testes físicos dos itens 13 e 14 ou ajustes exclusivos de celular. Priorizar transmissão, inteligência e movimentação, preservar os saves e as exclusões combinadas. Conferir o que é possível recuperar das partidas antigas sem inventar trajetórias.
+
+
+Assistente:
+Vou registrar seu pedido no TXT antes de editar o código. Vou focar no computador, com prioridade para transmissão, decisões dos jogadores e movimentação, e deixar de fora os testes em aparelhos físicos e os ajustes exclusivos de celular.
+
+Brunno:
+é pra tu registrar oq tu fala no txt também se não só aparece meus balao la dog
+
+Assistente:
+Vou registrar os dois lados da conversa, incluindo minhas respostas, as atualizações de andamento e os resultados dos testes. Também vou completar o trecho anterior que ficou resumido demais e conferir como o TXT aparece no GitHub.
+
+Assistente (complemento da resposta anterior à publicação, com as notas e os 17 pontos que motivaram o pedido):
+A versão publicada em https://copa-tera.onrender.com/ foi conferida e a main e a branch terminaram sincronizadas em 12bff0e. Registrei 204 verificações em Chromium. Média geral da interface 9,4, visual 9,5 e responsividade 9,3.
+
+Notas por menu | Geral | Visual | Responsividade
+Copa tradicional | 9,6 | 9,7 | 9,3
+Liga Tera | 9,4 | 9,5 | 9,1
+Amistoso | 9,5 | 9,5 | 9,4
+Ao Vivo | 9,5 | 9,7 | 9,2
+Apostas | 9,2 | 9,2 | 9,1
+Jogadores | 9,4 | 9,4 | 9,2
+Times | 9,5 | 9,5 | 9,3
+Mercado | 9,3 | 9,4 | 9,1
+Histórico | 9,5 | 9,4 | 9,5
+Almanaque | 9,5 | 9,5 | 9,4
+Impacto & Dados | 9,2 | 9,3 | 9,0
+Imprensa | 9,4 | 9,5 | 9,3
+Hall da Fama | 9,5 | 9,6 | 9,4
+Artilharia & Elencos | 9,4 | 9,4 | 9,3
+Copa antes de começar | 9,6 | 9,7 | 9,4
+Criar campeonato | 9,4 | 9,5 | 9,3
+Chave eliminatória | 9,4 | 9,5 | 9,2
+Lista de jogos da Copa | 9,3 | 9,3 | 9,1
+Classificação da Liga | 9,4 | 9,4 | 9,3
+Jogos por rodada | 9,2 | 9,3 | 9,0
+Almanaque sem jogos | 9,2 | 9,2 | 9,4
+Imprensa da Liga | 9,4 | 9,5 | 9,3
+Apresentação dos titulares | 9,6 | 9,8 | 9,3
+Radar e controles | 9,4 | 9,5 | 9,1
+Áudio e amostra | 9,3 | 9,3 | 9,2
+Fim de partida | 9,4 | 9,5 | 9,2
+Replays | 9,4 | 9,5 | 9,2
+Súmula | 9,3 | 9,4 | 9,1
+Mais mercados | 9,2 | 9,3 | 9,1
+Bilhete móvel | 9,3 | 9,3 | 9,3
+Carta de atleta | 9,6 | 9,8 | 9,4
+Comparar atletas | 9,4 | 9,5 | 9,2
+Comparação de troca | 9,4 | 9,5 | 9,1
+Laboratório de formações | 9,2 | 9,2 | 9,1
+Edição de elenco | 9,2 | 9,3 | 9,0
+Edição de atributos | 9,3 | 9,4 | 9,1
+Clubes e campinho | 9,2 | 9,4 | 9,0
+Inscrição de atleta | 9,2 | 9,2 | 9,1
+Inscrição de clube | 9,2 | 9,3 | 9,1
+Festa do título, prévia | 9,7 | 9,8 | 9,5
+Configurações e backup | 9,4 | 9,3 | 9,4
+Menu Mais | 9,3 | 9,3 | 9,2
+
+O que ainda falta para chegar a 10
+1. A estrela de líder da Liga aparece antes mesmo da primeira rodada, com todos os times zerados.
+2. A súmula da Liga repete o nome da série no título.
+3. Impacto & Dados chegou a 74 páginas na Liga.
+4. O catálogo de jogadores chegou a 44 páginas.
+5. Os números dos atletas no radar ainda são pequenos em celulares.
+6. Reduzir mais a extensão da página da Liga.
+7. Compactar a edição de elenco no celular.
+8. Aproximar a confirmação da troca da comparação dos jogadores.
+9. Melhorar a visualização simultânea dos 11 titulares.
+10. Permitir replays de partidas antigas salvas no histórico.
+11. Melhorar a fluidez da transmissão em equipamentos modestos.
+12. Ampliar as variações de narração e comentários.
+13. Testar Android e iPhone físicos.
+14. Testar computadores antigos reais.
+15. Avaliar a naturalidade da narração com ouvintes.
+16. Testar centenas de temporadas com súmulas completas.
+17. Avaliar continuamente o equilíbrio das formações e movimentação.
+
+Minha próxima prioridade seria concentrar esforços na transmissão, inteligência individual dos jogadores, naturalidade da movimentação e desempenho, além dos ajustes restantes da interface.
+
+Fim do complemento. Os pontos 5, 7, 13 e 14 foram dispensados por Brunno nesta etapa. Os registros antigos resumidos foram preservados.
