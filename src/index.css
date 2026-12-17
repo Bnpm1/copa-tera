@@ -141,3 +141,14 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .cup-semi .big-stage{background:linear-gradient(105deg,#243071,#432967);border-color:#bbabff}
 .cup-semi .opening-card{border-color:#9983ef}
 .tera-shell .trophy-record{overflow-wrap:anywhere}
+
+.arrival{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#061629;border-left:3px solid var(--team-tone);padding:12px;border-radius:9px;margin-top:14px;overflow-wrap:anywhere}
+.arrival small,.arrival b{display:block}
+.arrival small,.duel-history small{color:#adc5db;font-size:12px}
+.arrival strong{font-size:13px;color:#fed591}
+.arrival[data-fit=natural] strong{color:#7cf3cf}
+.duel-history{margin-top:12px;padding:14px;background:linear-gradient(110deg,#112a41,#081627);border:1px solid #2b455c;border-radius:14px;text-align:center}
+.duel-history>div:first-of-type{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;margin:12px auto}
+.duel-history>div>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow-wrap:anywhere;font-size:13px}
+.duel-history strong{font-size:22px;line-height:1.1;color:#f8d282}
+.duel-history>div:last-child{display:flex;height:6px;overflow:hidden;border-radius:6px}
