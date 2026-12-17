@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import WebSocket from 'ws'
+const port=8993,origin='http://127.0.0.1:'+port
+const server=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:port,LOCAL_TEST:1}})
+const open=async()=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/live',{origin});await once(s,'open');return s}
+const send=(s,d)=>s.send(JSON.stringify(d))
+function get(s,type){return new Promise((resolve,reject)=>{
+ const timeout=setTimeout(()=>reject(Error(type)),3000)
+ function receive(msg){const d=JSON.parse(msg);if(d.type===type){clearTimeout(timeout);s.off('message',receive);resolve(d)}}
+ s.on('message',receive)
+})}
+try{
+ await once(server.stdout,'data')
+ const host=await open();send(host,{type:'host',secret:'a'.repeat(64)})
+ const {id}=await get(host,'ready');assert.notEqual(id,'a'.repeat(64))
+ send(host,{type:'info',match:'sample',score:[2,1]})
+ send(host,{type:'frame',match:'sample',clock:'67:24'})
+ const a=await open(),b=await open()
+ const join=async s=>{
+  send(s,{type:'watch',id})
+  const [info,f]=await Promise.all([get(s,'info'),get(s,'frame')])
+  assert.deepEqual(info.score,[2,1]);assert.equal(f.clock,'67:24')
+ }
+ await join(a);await join(b)
+ send(a,{type:'end'});assert.equal((await once(a,'close'))[0],1008)
+ send(host,{type:'info',match:'sample',paused:true});assert.ok((await get(b,'info')).paused)
+ send(host,{type:'end'});await get(b,'end')
+ assert.equal((await fetch(origin+'/src/App.jsx')).status,404)
+ console.log('TV OK: late join, two viewers, write rejected, pause, end, isolation')
+}finally{server.kill()}

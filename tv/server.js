@@ -1,0 +1,101 @@
+import {createServer} from 'node:http'
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {WebSocketServer,WebSocket} from 'ws'
+
+// This service has no credentials or connection to the competition database.
+const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
+const assets=new Map(['index.html','style.css','viewer.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const server=createServer((req,res)=>{
+ const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
+ res.setHeader('Referrer-Policy','no-referrer')
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('Cache-Control','no-store')
+ res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ if(path==='/healthz')return res.end('ok')
+ if(!assets.has(file)){res.writeHead(404);return res.end()}
+ res.setHeader('Content-Type',({'/index.html':'text/html','/viewer.js':'text/javascript','/style.css':'text/css'})[file]+'; charset=utf-8')
+ res.end(assets.get(file))
+})
+const io=new WebSocketServer({server,path:'/live',maxPayload:32768,perMessageDeflate:false})
+const rooms=new Map(),valid=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)
+function send(ws,msg){
+ if(ws?.readyState!==WebSocket.OPEN)return
+ if(ws.bufferedAmount>262144)return ws.terminate()
+ ws.send(typeof msg==='string'?msg:JSON.stringify(msg))
+}
+const publish=(room,msg)=>room.viewers.forEach(ws=>send(ws,msg))
+function count(room){
+ const msg={type:'count',count:room.viewers.size}
+ send(room.owner,msg);publish(room,msg)
+}
+io.on('connection',(ws,req)=>{
+ const origin=req.headers.origin
+ const local=process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+ const viewerOrigin=(local||origin==='https://'+req.headers.host)
+ if(io.clients.size>500||(!viewerOrigin&&origin!==admin))return ws.close(1008)
+ let room,id,owner=false,windowStart=Date.now(),messages=0
+ ws.alive=true
+ ws.on('pong',()=>{ws.alive=true})
+ ws.on('error',()=>ws.terminate())
+ const timer=setTimeout(()=>ws.close(1008),10000)
+ ws.on('message',bytes=>{
+  if(Date.now()-windowStart>1000){messages=0;windowStart=Date.now()}
+  if(++messages>40)return ws.close(1008)
+  try{
+   const data=JSON.parse(bytes.toString())
+   if(!room){
+    clearTimeout(timer)
+    owner=data.type==='host'&&(origin===admin||local)&&valid(data.secret)
+    if(!owner&&!(viewerOrigin&&data.type==='watch'&&valid(data.id)))return ws.close(1008)
+    // Public room identifiers cannot be used to publish. No keys in requests or logs.
+    id=owner?createHash('sha256').update(data.secret).digest('hex'):data.id
+    room=rooms.get(id)
+    if(!room){
+     if(!owner){send(ws,{type:'offline'});return ws.close(4004)}
+     if(rooms.size>=50)return ws.close(1013)
+     room={viewers:new Set()};rooms.set(id,room)
+    }
+    if(owner){
+     const prior=room.owner;room.owner=ws;prior?.close(4001)
+     send(ws,{type:'ready',id})
+    }else{
+     room.viewers.add(ws)
+     if(room.info)send(ws,room.info)
+     if(room.frame)send(ws,room.frame)
+     if(!room.owner)send(ws,{type:'offline'})
+    }
+    count(room);return
+   }
+   if(!owner||room.owner!==ws)return ws.close(1008)
+   if(data.type==='end'){
+    publish(room,{type:'end'});rooms.delete(id)
+    for(const client of room.viewers)client.close(1000)
+    return ws.close(1000)
+   }
+   if(!['info','frame'].includes(data.type))return ws.close(1008)
+   const msg=JSON.stringify(data)
+   if(data.type==='info'&&room.match!==data.match){room.frame=null;room.match=data.match}
+   if(data.type==='frame'&&room.match!==data.match)return
+   room[data.type]=msg;publish(room,msg)
+  }catch{ws.close(1008)}
+ })
+ ws.on('close',()=>{
+  clearTimeout(timer)
+  if(!room||rooms.get(id)!==room)return
+  if(!owner){room.viewers.delete(ws);count(room);return}
+  if(room.owner!==ws)return
+  room.owner=null;publish(room,{type:'offline'})
+  setTimeout(()=>{
+   if(rooms.get(id)===room&&!room.owner){
+    rooms.delete(id);publish(room,{type:'end'})
+    for(const client of room.viewers)client.close(1000)
+   }
+  },90000).unref()
+ })
+})
+setInterval(()=>{for(const ws of io.clients){
+ if(!ws.alive){ws.terminate();continue}
+ ws.alive=false;ws.ping()
+}},20000).unref()
+server.listen(Number(process.env.PORT)||8899,'0.0.0.0',()=>console.log('TERA TV pronta'))
