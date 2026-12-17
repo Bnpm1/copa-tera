@@ -444,3 +444,10 @@ Conferi o TXT no GitHub. Ele já mostra suas mensagens e minhas respostas, com a
 
 Assistente:
 Já ajustei a escolha de passes sob pressão, a cobertura defensiva e a desaceleração nas mudanças de direção. Também corrigi a estrela de líder antes da primeira rodada e a série repetida na súmula. O teste de armazenamento está gravando 200 temporadas com súmulas completas, usando uma temporada simulada como base de carga para todas as edições.
+
+
+Assistente:
+O teste de movimentação passou em 64 partidas com as 16 formações, sem falhas detectadas. Vou conferir a transmissão e os menus em resoluções de computador. Também estou registrando minhas respostas no TXT junto com as suas.
+
+Assistente:
+As 304 mil súmulas foram gravadas e recuperadas sem divergência. Usei 200 arquivos separados, cada um com uma cópia da temporada simulada. Esse teste verifica a integridade dos dados. Ainda falta medir o desempenho de 200 temporadas reunidas num único save.
