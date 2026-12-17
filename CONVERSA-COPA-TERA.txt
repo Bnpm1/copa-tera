@@ -1959,3 +1959,6 @@ o ip de todos aqui é igual então seria interessante ter outro jeito de diferen
 
 Assistente:
 Vou conferir como a TV distingue pessoas na mesma rede e registrar nossas falas no TXT antes de editar o código. Depois vou priorizar a IA, adicionar o chat e avaliar a interface só em telas de PC.
+
+Assistente:
+Confirmei que o IP não identifica ninguém na Tera TV. O perfil usa uma chave salva no navegador. Vou manter essa chave para preservar os saldos e incluir a opção de outro jogador entrar no mesmo PC. Na IA, vou começar pelos bloqueios de chute e pelas disputas aéreas.
