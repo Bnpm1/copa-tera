@@ -1842,17 +1842,27 @@ function swapPlayers(clubs,a,b,x,y){
  if(![a,b].every(id=>validTeam(teamOf(next,id))))return null;
  return next;
 }
+function SigningPreview({club,incoming}){
+ const slot=tacticalLineup(club).find(z=>z.player?.id===incoming.id);
+ const fit=!slot?'Reserva':slot.pos===incoming.pos?'Titular em '+slot.pos:'Improvisado em '+slot.pos;
+ return <div className="arrival" data-fit={!slot?'bench':slot.pos===incoming.pos?'natural':'adapt'}>
+  <div><small>Chega ao clube</small><b>{incoming.name}</b></div>
+  <strong>{fit}</strong>
+ </div>
+}
 function Market({clubs,busy,log,trade,mode}){
  const [chosen,Set]=useState([clubs[0]?.id,clubs[1]?.id]),[ids,Pick]=useState(['','']);
  const tc=chosen.map(id=>teamOf(clubs,id)),pc=tc.map((t,i)=>t?.players.find(p=>p.id===ids[i]));
  const next=swapPlayers(clubs,...chosen,...ids);
+ const scope=tc.every(t=>isOfficial(t.id))?'A troca atualiza os elencos da Copa e da Liga. Cada modo mantém seus próprios OVRs.':tc.some(t=>isOfficial(t.id))?'O elenco do clube oficial muda na Copa e na Liga. O clube exclusivo só muda neste modo.':'A troca vale apenas neste modo.';
  return <><Heading icon={Shuffle} title="Mercado de trocas" sub={mode+' • Cada atleta leva seu OVR, seus atributos e sua trajetória para o novo clube.'}/>
  <Panel className="p-4"><div className="exchange quoted">{tc.map((t,i)=><section key={i} style={{"--team-tone":t.color}}><small>{i?"RECEBE EM TROCA":"OFERECE"}</small>
  <select aria-label={'Clube '+(i+1)} className={cls.input} value={chosen[i]} onChange={e=>{Set(chosen.map((a,j)=>i===j?e.target.value:a));Pick(ids.map((a,j)=>i===j?'':a));}}>{clubs.map(o=><option disabled={o.id===chosen[1-i]} key={o.id} value={o.id}>{o.name}</option>)}</select>
  <div className="flex items-center gap-4 py-4"><TeamCrest team={t} size={54}/><div><strong>{pc[i]?.name||'Selecione o atleta'}</strong><p>{pc[i]?pc[i].pos+' • '+trait(pc[i])+' • OVR '+pc[i].ovr:t?.formation}</p></div></div>
  <select className={cls.input} aria-label={'Atleta '+(i+1)} value={ids[i]} onChange={e=>Pick(ids.map((a,j)=>i===j?e.target.value:a))}><option value="">Escolher jogador</option>{t?.players.map(p=><option value={p.id} key={p.id}>{p.name} • {p.pos} • {p.ovr}</option>)}</select>
- {next&&<p className="mt-3 text-sm text-emerald-300">OVR titular {strength(t).ovr.toFixed(1)} → {strength(teamOf(next,t.id)).ovr.toFixed(1)}</p>}</section>)}</div>
- {next&&<div className="ct-row trade-diff">{tc.map(t=>{const old=strength(t),current=strength(teamOf(next,t.id));return <div key={t.id}><strong>{t.name}</strong>{['atk','mid','def'].map((k,i)=>{const delta=+(current[k]-old[k]).toFixed(1);return <p key={k}><span>{['Ataque','Meio','Defesa'][i]}</span><span>{old[k].toFixed(1)} → {current[k].toFixed(1)}</span><b className={delta>0?'text-emerald-300':delta<0?'text-rose-300':'text-slate-400'}>{delta>0?'+':''}{delta.toFixed(1)}</b></p>})}</div>})}</div>}<div className="trade-review"><div>{pc.every(Boolean)?<ComparePlayers pair={pc}/>:<div className="swap-preview"><strong>Força atual dos titulares</strong>{tc.map((team,i)=>{const power=strength(team);return <div key={i}><span>{team.name}</span><meter min="0" max="100" value={power.ovr}/><b>{power.ovr.toFixed(1)}</b></div>})}<small>Escolha um atleta de cada lado para ver o efeito da troca.</small></div>}</div><div>{next&&<div className="trade-note">{tc.map(t=>{const after=teamOf(next,t.id),diff=strength(after).ovr-strength(t).ovr;return <p key={t.id}><b>{t.name}</b> · OVR {diff>0?"+":""}{diff.toFixed(1)} · {tacticalLineup(after).filter(z=>z.player&&z.pos!==z.player.pos).length} improvisações</p>})}</div>}<div className="mt-4 flex flex-wrap items-center gap-3"><Btn gold disabled={!next||busy} onClick={()=>{if(window.confirm('Confirmar a troca de '+pc[0].name+' por '+pc[1].name+' em '+mode+'?')){trade(next,{id:uid(),date:new Date().toLocaleDateString('pt-BR'),mode,clubs:tc.map(t=>t.name),players:pc.map(p=>p.name)});Pick(['','']);}}}><Shuffle size={16}/>Confirmar troca</Btn><span className="text-sm text-zinc-400">{ids.every(Boolean)&&!next?'A troca deixaria um clube sem 11 titulares válidos ou sem goleiro.':'A troca só vale para este modo. Resultados anteriores ficam preservados.'}</span></div></div></div></Panel>
+ {next&&<SigningPreview club={teamOf(next,t.id)} incoming={pc[1-i]}/>}
+ {next&&<p className="mt-3 text-sm text-slate-200">OVR titular {strength(t).ovr.toFixed(1)} → {strength(teamOf(next,t.id)).ovr.toFixed(1)}</p>}</section>)}</div>
+ {next&&<div className="ct-row trade-diff">{tc.map(t=>{const old=strength(t),current=strength(teamOf(next,t.id));return <div key={t.id}><strong>{t.name}</strong>{['atk','mid','def'].map((k,i)=>{const delta=+(current[k]-old[k]).toFixed(1);return <p key={k}><span>{['Ataque','Meio','Defesa'][i]}</span><span>{old[k].toFixed(1)} → {current[k].toFixed(1)}</span><b className={delta>0?'text-emerald-300':delta<0?'text-rose-300':'text-slate-400'}>{delta>0?'+':''}{delta.toFixed(1)}</b></p>})}</div>})}</div>}<div className="trade-review"><div>{pc.every(Boolean)?<ComparePlayers pair={pc}/>:<div className="swap-preview"><strong>Força atual dos titulares</strong>{tc.map((team,i)=>{const power=strength(team);return <div key={i}><span>{team.name}</span><meter min="0" max="100" value={power.ovr}/><b>{power.ovr.toFixed(1)}</b></div>})}<small>Escolha um atleta de cada lado para ver o efeito da troca.</small></div>}</div><div>{next&&<div className="trade-note">{tc.map(t=>{const after=teamOf(next,t.id),diff=strength(after).ovr-strength(t).ovr;return <p key={t.id}><b>{t.name}</b> · OVR {diff>0?"+":""}{diff.toFixed(1)} · {tacticalLineup(after).filter(z=>z.player&&z.pos!==z.player.pos).length} improvisações</p>})}</div>}<div className="mt-4 flex flex-wrap items-center gap-3"><Btn gold disabled={!next||busy} onClick={()=>{if(window.confirm('Confirmar a troca de '+pc[0].name+' por '+pc[1].name+' em '+mode+'?\n'+scope)){trade(next,{id:uid(),date:new Date().toLocaleDateString('pt-BR'),mode,clubs:tc.map(t=>t.name),players:pc.map(p=>p.name)});Pick(['','']);}}}><Shuffle size={16}/>Confirmar troca</Btn><span className="text-sm text-zinc-400">{ids.every(Boolean)&&!next?'A troca deixaria um clube sem 11 titulares válidos ou sem goleiro.':scope+' Resultados anteriores ficam preservados.'}</span></div></div></div></Panel>
  <Panel className="mt-4 p-4"><h3 className="font-bold">Últimas negociações</h3>{!log.length&&<p className="mt-2 text-sm text-zinc-400">Nenhuma troca registrada.</p>}{log.slice(0,30).map(x=><div className="archive-line" key={x.id}><small>{x.mode} · {x.date}</small><b>{x.players[0]} → {x.clubs[1]}</b><b>{x.players[1]} → {x.clubs[0]}</b></div>)}</Panel></>
 }
 function honors(entries){
@@ -1896,7 +1906,19 @@ function Records({data,leagueMode,clubs,go}){
  <div className="exchange"><div><select className={cls.input+' mb-3'} aria-label="Edição do prêmio" value={edition} onChange={e=>Choose(e.target.value)}>{available.map(x=><option value={x} key={x}>{leagueMode?'Temporada ':'Edição #'}{x}</option>)}</select><GoldenBall season={seasons.get(edition)} clubs={clubs} finished={finished} title={leagueMode?'Liga Tera':'Copa Tera'}/></div>
  <Panel className="p-4"><h3 className="font-bold">Maior diferença de gols</h3><p className="my-3 text-emerald-300">{club(biggest.a)} {biggest.x} × {biggest.y} {club(biggest.b)}</p>
  <h3 className="mt-6 font-bold">Rivalidades em ascensão</h3><p className="my-2 text-xs text-zinc-400">A partir do segundo confronto, jogos apertados e vitórias dos dois lados aumentam a rivalidade.</p>
- {rivals.slice(0,6).map(r=><div className="archive-line" key={r.a+'|'+r.b}><b>{club(r.a)} × {club(r.b)}</b><small>{r.wins} vitórias · {r.draws} empates · {r.losses} derrotas do primeiro clube</small></div>)}</Panel></div></>}</>
+ {!rivals.length&&<p className="text-sm text-slate-300">Aguardando o segundo encontro entre dois clubes.</p>}
+ {rivals.slice(0,6).map(r=>{
+  const left=teamOf(clubs,r.a),right=teamOf(clubs,r.b);
+  return <section className="duel-history" key={r.a+'|'+r.b}>
+   <small>{classic(r.a,r.b)?'Clássico oficial · ':''}{r.games} jogos · {r.close} com diferença de até um gol</small>
+   <div>{[left,null,right].map((team,i)=><div key={i}>
+    {team&&<TeamCrest team={team} size={38}/>}
+    <b>{[club(r.a),'Empates',club(r.b)][i]}</b><strong>{[r.wins,r.draws,r.losses][i]}</strong>
+    {i!==1&&<small>{[r.wins,0,r.losses][i]===1?'vitória':'vitórias'}</small>}
+   </div>)}</div>
+   <div aria-hidden="true">{[r.wins,r.draws,r.losses].map((n,i)=><i key={i} style={{flex:n,background:[left?.color||'#55bbff','#8392a7',right?.color||'#ffa868'][i]}}/>)}</div>
+  </section>
+ })}</Panel></div></>}</>
 }
 function MatchHistory({data,initial}){const [round,Round]=useState('');const [season,Season]=useState(''),[division,Division]=useState(''),[special,Special]=useState(''),[filter,F]=useState(initial),[query,Q]=useState(''),[open,O]=useState(null),[page,P]=useState(0);const all=useMemo(()=>historyMatches(data),[data]);const clubName=(r,i)=>r.teamSnapshot?.[i]?.name||teamOf([...data.teams,...(data.league?.clubs||[])],r.teams[i])?.name||r.teams[i];const context=e=>e.mode==='league'?'Liga • Temporada '+e.edition+' • Série '+e.div:e.mode==='cup'?'Copa • Edição #'+e.edition:'Amistoso';const rounds=useMemo(()=>[...new Set(all.filter(e=>(filter==='all'||e.mode===filter)&&(!season||String(e.edition)===season)&&(!division||division===e.div)).map(e=>e.result.stage))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true})),[all,filter,season,division]);const editions=useMemo(()=>[...new Set(all.filter(e=>e.mode===filter).map(e=>e.edition))].sort((a,b)=>b-a),[all,filter]);
  const filtered=useMemo(()=>all.filter(e=>(!round||e.result.stage===round)&&(filter==='all'||filter===e.mode)&&(!season||String(e.edition)===season)&&(!division||e.div===division)&&(!special||(special==='pen'?e.result.pen:special==='draw'?e.result.score[0]===e.result.score[1]&&!e.result.pen:Math.abs(e.result.score[0]-e.result.score[1])>=3))&&(!query||[context(e),e.result.stage,clubName(e.result,0),clubName(e.result,1)].join(' ').toLowerCase().includes(query.toLowerCase()))),[all,round,filter,season,division,special,query]);const selected=open&&all.find(e=>e.result.id===open);return <><Heading icon={Clock} title="Histórico de Partidas" sub="Reviva cada partida e consulte a ficha completa"/><details className="filter-drawer"><summary>Filtrar partidas{(round||query||season||special||division)?' • filtros ativos':''}</summary><div className="history-controls">
@@ -3061,7 +3083,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
  const stats=collectiveStats(visible);
 
  return {type:'info',match:r.id,stage:r.stage,score:done?r.score:visible.at(-1)?.score||[0,0],pen:done?r.pen:null,
-  classic:classic(home.id,away.id),final:r.final,mvp:done?r.mvp?.name:null,individual:done?publicStats(r.stats):clubs.flatMap(t=>tacticalLineup(t).filter(z=>z.player).map(({player:p,pos})=>({
+  classic:classic(home.id,away.id),final:r.final,mvp:done?r.mvp?.name:null,star:done&&r.mvp?publicStats([r.mvp])[0]:null,individual:done?publicStats(r.stats):clubs.flatMap(t=>tacticalLineup(t).filter(z=>z.player).map(({player:p,pos})=>({
    name:p.name,pos,team:t.id,g:visible.filter(e=>e.player===p.id&&e.type==='goal').length,a:visible.filter(e=>e.assist===p.id).length,
    saves:visible.filter(e=>e.other===p.id&&e.type==='save').length,shots:visible.filter(e=>e.player===p.id&&['goal','save','post','shot','block','var','penaltyMiss'].includes(e.type)).length
   }))),
