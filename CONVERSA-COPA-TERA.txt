@@ -1214,3 +1214,55 @@ As notas são subjetivas. Cada média considera apenas os menus principais. Aval
 | TV · Bilhete e histórico | 9,2 | 9,2 | 9,2 | Separar pendentes e liquidados |
 
 **Eu priorizaria Súmulas da TV, Campeonato e Impacto & Dados.** Em 1366 × 768, uma súmula chegou a 3.409 px de altura e o Campeonato da Copa a 2.578 px. Atalhos para os lances e para o próximo jogo reduziriam a rolagem. Em Impacto, deixaria o ranking visível logo na abertura.
+
+
+Usuário:
+ta então agora tu faz essas melhorias antes da gente publicar na main  e nao esquece de atualizar o txt com meu balao e o teu sempre
+
+
+
+## 🔴 Prioridade alta
+
+| Nº | Área            | Melhoria                                                      |
+| -- | --------------- | ------------------------------------------------------------- |
+| 1  | Súmulas da TV   | Separar estatísticas, acontecimentos e notas em abas.         |
+| 2  | Campeonato      | Manter o próximo jogo acessível durante a rolagem.            |
+| 3  | Impacto & Dados | Mostrar o ranking imediatamente e recolher filtros avançados. |
+| 4  | Jogadores da TV | Ordenação por nota, gols, assistências e defesas.             |
+| 5  | Transmissão     | Mostrar o atraso do sinal ao espectador.                      |
+|    |                 |                                                               |
+|    |                 |                                                               |
+
+## 🟠 Prioridade média
+
+| Nº | Área         | Melhoria                                                        |
+| -- | ------------ | --------------------------------------------------------------- |
+| 8  | Chaveamento  | Permitir acompanhar o caminho de qualquer clube.                |
+| 9  | Estatísticas | Comparação entre primeiro e segundo tempos.                     |
+| 10 | Replay       | Marcar gols, cartões e defesas na linha do tempo.               |
+| 11 | Apostas      | Mostrar saldo projetado, lucro líquido e retorno separadamente. |
+| 12 | Perfil da TV | Recuperação do perfil em outro navegador.                       |
+| 13 | Narração     | Controles independentes de volume da torcida e narrador.        |
+|    |              |                                                                 |
+| 15 | Mercado      | Destacar o impacto da troca em cada setor do time.              |
+| 16 | Tática       | Comparar duas formações utilizando o mesmo elenco.              |
+| 17 | Liga         | Resumir mudanças nas quatro séries depois de cada rodada.       |
+|    |              |                                                                 |
+
+## 🟡 Acabamento
+
+| Nº | Área         | Melhoria                                          |
+| -- | ------------ | ------------------------------------------------- |
+| 19 | Amistoso     | Salvar confrontos favoritos.                      |
+| 20 | Imprensa     | Agrupar notícias por rodada.                      |
+| 21 | Hall da Fama | Filtrar conquistas por clube.                     |
+| 22 | Almanaque    | Comparar duas edições lado a lado.                |
+| 23 | Artilharia   | Exibir média de gols por partida.                 |
+| 24 | Times        | Prévia do uniforme com escudo aplicado.           |
+| 25 | Escalações   | Mostrar retrospecto antes dos clássicos.          |
+| 26 | Campo        | Melhorar o contraste da bola durante a chuva.     |
+| 27 | Organizador  | Orientar o usuário quando a conexão estiver ruim. |
+| 28 | Histórico    | Preservar filtros entre sessões.                  |
+
+Assistente:
+Vou registrar seu pedido e minha resposta no TXT antes de editar. Vou trabalhar nos 24 itens que você selecionou e manter tudo na branch de melhorias, sem publicar na main ou no Render.
