@@ -331,3 +331,9 @@ Assistente — Registro prévio. Avaliar a branch em 798bfa0 com dados descartá
 
 
 Assistente — Reavaliação em REVISAO-COPA-TERA.md (6698c73). Média dos menus de interface 9,1 geral, 9,3 visual e 8,9 responsividade. Avaliação de 7 categorias, 14 menus (Campeonato separado por modo) e 27 telas e estados secundários. Chromium local, 43 estados em 4 larguras, sem transbordamento horizontal da página nas 172 medições. Sem teste físico ou nova avaliação sonora. Priorizar indicador de tempo incorreto após Resultado Rápido, identificação da competição no Ao Vivo ao alternar modos, Histórico da Liga, lista de jogos da Copa e acesso aos controles móveis. A pedido de avaliação, somente documentação alterada.
+
+
+Brunno:
+certo então agora tu mete marcha pra melhorar tudo isso que voce falou pra chegarmos aos 10 tudinho em
+
+Assistente — Registro antes de editar. Autorizado o conjunto das melhorias da avaliação, incluindo prioridades de transmissão, navegação, imersão e validação técnica. Preservar saves e exclusões. Trabalhar na branch, sem publicar na main ou Render.
