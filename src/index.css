@@ -138,3 +138,6 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .studio-reception{background:#0a2030;line-height:1.5;overflow-wrap:anywhere}
 .studio-reception b{color:#8bedd8}
 @media(max-width:760px){.tera-shell .trade-diff{grid-template-columns:minmax(0,1fr)}}
+.cup-semi .big-stage{background:linear-gradient(105deg,#243071,#432967);border-color:#bbabff}
+.cup-semi .opening-card{border-color:#9983ef}
+.tera-shell .trophy-record{overflow-wrap:anywhere}
