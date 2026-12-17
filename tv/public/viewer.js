@@ -51,7 +51,7 @@ function trophy(){
 function intermission(el){
  el.replaceChildren();el.hidden=false
  if(cup?.champion){
-  const team=teamByName(cup.champion)
+  const team=cup.championId?{id:cup.championId,name:cup.champion}:teamByName(cup.champion)
   el.className='ceremony'
   el.append(node('small','COPA TERA   /   EDIÇÃO '+cup.edition),trophy(),node('strong','CAMPEÃO'),badge(team.id,team.name),node('h2',team.name),node('b',(cup.highlights||[]).join('   ·   ')))
  }else{
@@ -317,6 +317,25 @@ function bracket(d){
  observe.disconnect();root.replaceChildren()
  select(view)
  if(!d.games.length)return
+ const playedByChampion=(g,i)=>d.championId?g.clubIds?.[i]===d.championId:!!d.champion&&g.names[i]===d.champion
+ if(d.champion){
+  const route=node('details','');route.className='champion-route'
+  const games=d.games.filter(g=>g.state==='done'&&g.names.some((_,i)=>playedByChampion(g,i)))
+  route.append(node('summary','Caminho do campeão · '+games.length+' jogos'))
+  for(const g of games){
+   const i=playedByChampion(g,0)?0:1
+   const item=node('button','')
+   const score=g.score[i]+' × '+g.score[1-i]+(g.pen?' · pên. '+g.pen[i]+' × '+g.pen[1-i]:'')
+   item.append(node('small',g.stage),node('b',score),badge(g.clubIds[1-i],g.names[1-i]),node('span',g.names[1-i]))
+   item.onclick=()=>{
+    const card=$('#g'+g.num)
+    card?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+    card?.animate?.([{outline:'3px solid #ffdb79'},{outline:'3px solid transparent'}],{duration:1600})
+   }
+   route.append(item)
+  }
+  root.append(route)
+ }
  if(!info)intermission($('#waiting'))
  $('#lobby').hidden=true
  put('#edition','COPA TERA  /  EDIÇÃO '+d.edition+'  ·  '+d.format)
@@ -340,7 +359,7 @@ function bracket(d){
    g.names.forEach((club,i)=>{
     const row=node('div',''),score=node('strong',g.score?.[i]??'–');score.className='points'
     if(g.win===i)row.className='winner'
-    if(d.champion&&club===d.champion){card.classList.add('path');row.classList.add('champ-row');row.prepend(node('b','★'))}
+    if(playedByChampion(g,i)){card.classList.add('path');row.classList.add('champ-row');row.prepend(node('b','★'))}
     row.append(badge(g.clubIds?.[i],club),node('span',club),score);card.append(row)
     if(g.win===i){row.append(node('b','✓'));row.title=d.table.length?'Vencedor':'Classificado'}
    })
