@@ -1,6 +1,6 @@
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
+import {zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -66,8 +66,23 @@ function intermission(el){
   if(cup.goals?.length){
    const log=node('details','');log.className='goal-log'
    log.append(node('summary','Retrospectiva dos gols ('+cup.goals.length+')'))
-   for(const goal of cup.goals)log.append(node('p',goal))
-   el.append(log)
+   const stage=node('section','');stage.className='goal-stage'
+   let stop
+   cup.goals.forEach((goal,i)=>{
+    const row=node('p',goal),clip=cup.goalClips?.[i]
+    if(clip){
+     const play=node('button','Rever gol')
+     play.onclick=()=>{
+      stop?.()
+      const canvas=node('canvas','');canvas.width=1000;canvas.height=550
+      stage.replaceChildren(node('b',goal),canvas,node('small','Verde · autor do gol　 Rosa · goleiro'))
+      stop=goalPath(canvas,clip)
+     }
+     row.append(play)
+    }
+    log.append(row)
+   })
+   el.append(log,stage)
   }
   if(cup.awards?.length){
    const box=node('section',''),prev=node('button','‹'),next=node('button','›'),item=node('div','')
@@ -185,6 +200,17 @@ function stats(d){
   drawTrends(canvas,d.trends)
   chart.append(node('b','Mapa de ações e pressão'),canvas,node('small','Quanto mais intensa a cor, mais ações registradas na zona.'))
   rows.unshift(chart)
+ }
+ if(d.maps?.length){
+  const box=node('section',''),choice=node('select',''),canvas=node('canvas','')
+  choice.setAttribute('aria-label','Mapa por jogador')
+  canvas.width=1000;canvas.height=550;canvas.setAttribute('role','img')
+  d.maps.forEach((p,i)=>choice.add(new Option(p.name,i)))
+  choice.onchange=()=>zoneMap(canvas,d.maps[choice.selectedIndex].cells)
+  choice.onchange()
+  box.className='individual-zones'
+  box.append(node('b','Ocupação por jogador'),choice,canvas,node('small','Uma posição por fase. Mandante ataca para a direita.'))
+  rows.push(box)
  }
  grid.replaceChildren(...rows)
 }
@@ -377,7 +403,7 @@ function show(d){
  if(d.paused&&voice)speechSynthesis.cancel()
  if(d.intro||d.finished){
   if(d.finished&&!current){
-   const canvas=$('canvas')
+   const canvas=$('#screen canvas')
    canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
   }
   current=previous=null
@@ -451,7 +477,7 @@ function paint(now){
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
   flight:flight&&{from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
- drawRadar($('canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
+ drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
  texture=m.pitchTexture
 }
 function updateClock(now){
