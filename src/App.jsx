@@ -1158,6 +1158,8 @@ function LivePitch({zoom,home,away,event,phase=0,penalty,penPhase=0,speed=1,fini
     m.minuteBudget=c.playbackBudget?c.playbackBudget.slice(start,start+4).reduce((a,b)=>a+b,0):LIVE_MINUTE_MS;
    }
    const elapsed=phaseElapsed??m.elapsed,prior=m.prior,minuteBudget=m.minuteBudget,secs=c.finished||c.penalty?c.endMinute*60:(c.minute-1)*60+60*clamp((prior+elapsed)/Math.max(1,minuteBudget),0,1),label=c.penalty&&!c.finished?'PÊNALTIS':pitchClock(secs);if(clockNode.current.textContent!==label)clockNode.current.textContent=label;}
+  m.tv={step:c.liveStep,clock:clockNode.current?.textContent,half:c.minute<=45?1:2,replay,action:labelAction,
+   banner:interval?'INTERVALO':celebrating?'GOL!':c.paused?'PAUSADO':replay?'REPLAY':''};
   drawBroadcast(canvasNode.current,m,c);
   const camera=canvasNode.current;
   if(camera&&m.ball){
@@ -2820,6 +2822,135 @@ async function connectCloud(config){const base='https://www.gstatic.com/firebase
  const user=au.currentUser||(await auth.signInAnonymously(au)).user;
  return cloudSave(db,db.getFirestore(instance),user.uid);
 }
+// Only the current broadcast crosses the socket. Never serialize a session, save or future event.
+const TV_ORIGIN=import.meta.env.DEV?'http://127.0.0.1:8899':'https://tera-tv.onrender.com';
+function sendStudio(socket,packet){
+ if(socket.readyState===WebSocket.OPEN&&socket.bufferedAmount<64000)socket.send(JSON.stringify(packet))
+}
+function studioCup(t,teams,edition,session){
+ const name=id=>teamOf(teams,id)?.name||id;
+ const games=t?.games||[],next=t&&nextReady(t,teams);
+ const ids=new Map(games.map((g,i)=>[g.id,i+1]));
+ const rows=games.map(g=>{
+  const r=g.result,clubs=sides(g,t);
+  const names=clubs.map((id,j)=>{
+   const slot=g.slots[j];
+   return id?name(id):(slot?.take==='loser'?'Perdedor':'Vencedor')+' do jogo '+ids.get(slot?.match);
+  });
+  return {num:ids.get(g.id),stage:g.stage,col:g.col||String(g.round),names,from:g.slots.map(slot=>ids.get(slot?.match)||0),
+   score:r?.score,pen:r?.pen,win:r?clubs.indexOf(winner(r)):-1,
+   state:r?'done':g.id===session?.matchId?'live':g.id===next?.id?'next':'waiting'};
+ });
+ const table=t?.format==='league'?standings(t).map(row=>[name(row.id),row.P]):[];
+ const final=games.find(g=>g.id==='GF'||g.id==='F');
+ const champion=games.length&&games.every(g=>g.result)?(table[0]?.[0]||name(winner(final?.result))):null;
+ return {type:'cup',edition,format:FORMATS[t?.format],games:rows,table,champion};
+}
+function studioInfo(session,step,paused,speed,nextGame){
+ if(!session||session.mode!=='cup'||session.kind!=='cup')return {type:'info',match:null};
+ const {home,away,result:r,opening,done}=session,clubs=[home,away];
+ const visible=done?r.events:r.events.slice(0,opening?0:Math.floor((step+1)/4));
+ const lines=visible.filter(e=>majorLiveEvents.has(e.type)).slice(-16).reverse().map(e=>({
+  minute:minuteLabel(e.minute),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal'
+ }));
+ const shotTypes=['goal','save','post','shot','block','penaltyMiss'];
+
+ return {type:'info',match:r.id,stage:r.stage,score:done?r.score:visible.at(-1)?.score||[0,0],pen:done?r.pen:null,
+  clock:done?'Fim':pitchClock(visible.length*60),paused,speed,intro:opening&&!done,finished:done,
+  shots:[0,1].map(i=>visible.filter(e=>e.side===i&&shotTypes.includes(e.type)).length),
+  lines,next:done?nextGame?.label:null,
+  teams:clubs.map(team=>({name:team.name,formation:team.formation,players:tacticalLineup(team).filter(z=>z.player).map(z=>({name:z.player.name,pos:z.pos,x:z.x,y:z.y}))}))
+ };
+}
+function studioFrame(s,step,m){
+ if(!m?.tv||m.matchId!==s.result.id||m.tv.step!==step||!m.players)return null;
+ const {half,clock,banner,replay,action}=m.tv,xy=[];
+ const x=v=>Math.round(half===2?1000-v:v);
+ for(const team of [s.home,s.away]){
+  for(const slot of tacticalLineup(team)){
+   const p=m.players[slot.player?.id];
+   if(p)xy.push(x(p.x),Math.round(p.y));else xy.push(-1,-1);
+  }
+ }
+ const index=step-s.result.events.length*4;
+ const pen=index<0?null:s.result.penalties[Math.floor((index+1)/3)-1]?.score||[0,0];
+ return {type:'frame',match:s.result.id,clock,banner,replay,action,half,pen,xy,ball:[x(m.ball.x),Math.round(m.ball.y-(m.flight?.height||0))]};
+}
+function Studio({session,step,paused,speed,radarState,teams,t,edition,tab}){
+ const official=session?.mode==='cup'&&session.kind==='cup'&&t?.games.some(g=>g.id===session.matchId&&(!session.done||g.result?.id===session.result.id))?session:null;
+
+ const [open,Open]=useState(false),[secret,Key]=useState(()=>{try{return sessionStorage.getItem('tera-studio')||''}catch{return ''}}),[link,Link]=useState(''),[status,Status]=useState(''),[count,Count]=useState(0),[copied,Copied]=useState(false);
+ const current=useRef(null),connection=useRef(null);
+ current.current={session:official,step,paused,speed,radarState,teams,t,edition,tab};
+ useEffect(()=>{
+  if(!secret)return;
+  let closed=false,retry,ticker,ws;
+  function connect(){
+   if(closed)return;
+   Status('Conectando ao canal…');
+   ws=new WebSocket(TV_ORIGIN.replace(/^http/,'ws')+'/live');
+   connection.current=ws;
+   ws.onopen=()=>sendStudio(ws,{type:'host',secret});
+   ws.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if(d.type==='count'){Count(d.count);return}
+    if(d.type!=='ready')return;
+    Link(TV_ORIGIN+'/#'+d.id);Status('Canal conectado');
+    let last='',lastFrame='',lastCup,lastMatch,lastTeams;
+    function update(){
+     const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab}=current.current;
+     const offAir=tab!=='live'&&!s?.done;
+     const stamp=[s?.result.id,s?.opening,s?.done,Math.floor((i+1)/4),p,v,offAir].join('/');
+     if(ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>45000)return;
+     const airing=offAir?null:s;
+     if(lastCup!==t||lastMatch!==airing?.result.id||lastTeams!==teams){
+      sendStudio(ws,studioCup(t,teams,edition,airing));
+      lastCup=t;lastMatch=airing?.result.id;lastTeams=teams;last='';
+     }
+     if(last!==stamp){
+      const next=t&&nextReady(t,teams),nextGame=next?{label:sides(next,t).map(id=>teamOf(teams,id)?.name).join(' × ')}:null;
+      sendStudio(ws,studioInfo(airing,i,p,v,nextGame));last=stamp;lastFrame='';
+     }
+     if(offAir||!s?.timeline||s.kind==='demo'||s.done||s.opening)return;
+     const frame=studioFrame(s,i,radarState.current);
+     if(!frame)return;
+     const packet=JSON.stringify(frame);
+     if(packet!==lastFrame){ws.send(packet);lastFrame=packet}
+    }
+    update();ticker=setInterval(update,85)
+   };
+   ws.onclose=event=>{
+    clearInterval(ticker);
+    if(event.code===4001){Key('');Link('');Status('Canal em outra aba');return}
+    if(!closed){Status('Reconectando…');retry=setTimeout(connect,3500)}
+   };
+  }
+  connect();
+  return ()=>{closed=true;clearTimeout(retry);clearInterval(ticker);ws?.close();connection.current=null}
+ },[secret]);
+ function start(){
+  const bytes=crypto.getRandomValues(new Uint8Array(32));
+  const key=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  try{sessionStorage.setItem('tera-studio',key)}catch{}
+  Key(key);
+ }
+ function stop(){
+  if(connection.current)sendStudio(connection.current,{type:'end'});
+  try{sessionStorage.removeItem('tera-studio')}catch{}
+  Key('');Link('');Count(0);Copied(false)
+ }
+ return <><button type="button" className="studio-trigger" aria-label="Transmitir na TERA TV" aria-pressed={!!secret} onClick={()=>Open(true)}><Radio size={16}/>{secret?count:'TV'}</button>
+ {open&&<Modal title="TERA TV · Transmissão" onClose={()=>Open(false)}>
+ <section className="studio-card"><b>{secret?status:'Canal do espectador'}</b>
+ <p>{secret?count+' assistindo · '+(official?.done?'Partida encerrada':tab==='live'&&official?'Transmitindo o Ao Vivo':'Aguardando uma partida no Ao Vivo'):'Um convite para toda a Copa. A chave e os jogos mudam automaticamente. Liga, amistosos e testes táticos ficam de fora.'}</p>
+ {link&&<><label>Link do espectador<input className={cls.input} readOnly value={link} onFocus={e=>e.target.select()}/></label>
+ <Btn gold onClick={async()=>{try{await navigator.clipboard.writeText(link);Copied(true)}catch{document.querySelector('.studio-card input')?.select()}}}>{copied?'Link copiado':'Copiar link'}</Btn></>}
+ {secret?<Btn onClick={stop}>Encerrar canal</Btn>:<Btn gold onClick={start}>Criar transmissão</Btn>}
+ </section>
+ <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Mantenha esta janela aberta em Ao Vivo. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>
+ </Modal>}</>
+}
+
 export default function CopaTera(){
  const [catalog,Catalog]=useState({});
 const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('double'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[config,Config]=useState(()=>{try{return localStorage.getItem(CLOUD)||''}catch{return ''}}),[status,Status]=useState('Modo local'),[notice,Notice]=useState('');const cloud=useRef(null),dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
@@ -2921,7 +3052,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  return <div data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased">{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<style>{layoutCSS}</style><style>{upgradeCSS}</style><style>{desktopCSS}</style><header className="tera-header sticky top-0 z-30">
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><div className="tera-brand text-xl italic">COPA <span>TERA</span></div></div>
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
- <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
+ <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Studio {...{session,step,paused,speed,radarState,tab}} teams={data.teams} t={data.tournament} edition={data.edition}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
  <nav aria-label="Seções" className={more?"tera-nav more-open":"tera-nav"}>{nav.map(([v,l,Icon])=><button key={v} aria-current={tab===v?"page":undefined} onClick={e=>{Tab(v);More(false);e.currentTarget.scrollIntoView({block:"nearest",inline:"center"});window.scrollTo(0,0);}} className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${tab===v?'border-amber-400 text-amber-400':'border-transparent text-zinc-400 hover:text-white'}`}><Icon size={16}/>{l}{v==='live'&&busy&&<span className="h-2 w-2 animate-pulse rounded-full bg-red-500"/>}</button>)}<button className="menu-more" title={TABS.find(x=>x[0]===tab)?.[1]} aria-expanded={more} onClick={()=>More(!more)}>{more?<X size={16}/>:<List size={16}/>}{more?'Fechar':'Mais'}{!more&&nav.slice(3).some(x=>x[0]===tab)&&<small aria-hidden="true">{TABS.find(x=>x[0]===tab)[1]}</small>}</button></nav></header><main key={tab==='live'&&session?.kind==='demo'?'teams':tab} data-screen={tab} className="tera-main mx-auto max-w-[1500px] p-4 sm:p-6">{notice&&<div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"><span>{notice}</span><Btn onClick={()=>Notice('')}><X size={14}/></Btn></div>}
  {tab==='cup'&&<>{(!isLeague||!league||!t||leagueView==='match')?<><MatchBanner league={isLeague} number={isLeague?league?.season||1:data.edition} detail={isLeague?'4 séries  ·  80 clubes  ·  38 rodadas':t?FORMATS[t.format]:teams.length+' clubes inscritos  ·  Escolha o formato da competição'}/>{t&&<Campaign t={t} teams={teams} league={isLeague?league:null} div={div} go={g=>{Selected(g.id);if(isLeague){showLeague('match');Round(g.round)}requestAnimationFrame(()=>document.querySelector('.home-ground')?.scrollIntoView({block:'center'}))}}/>}</>:<div className="league-status">
  <strong>Temporada {league.season} · Série {div}</strong>
@@ -3285,6 +3416,16 @@ function ArchiveReplay({r,names}){
 }
 
 const desktopCSS=`
+.studio-trigger{display:flex;align-items:center;gap:5px;color:#70ead3;border:1px solid #385371;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:800;min-height:40px}
+.studio-trigger[aria-pressed=true]{color:#ffb6c7;background:#481933;border-color:#ff769c}
+.studio-card{padding:16px;background:linear-gradient(120deg,#12294c,#0f3941);border-radius:16px}
+.studio-card>b{font-size:22px;color:#71f2d2}
+.studio-card p{margin:10px 0}
+.studio-card label{display:block;width:100%;font-size:13px}
+.studio-card input{display:block;margin-top:6px}
+.studio-card button{margin:12px 8px 0 0}
+@media(max-width:630px){.topline .save-state{display:none}}
+
 .report-link{color:#74eed9;text-align:left;font-weight:700;min-height:35px;text-decoration:underline;text-underline-offset:3px}
 .race-line,.skill-field{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #28415e;padding:8px 0;font-size:14px}
 .race-line span{text-align:right;color:#a6ebdc}

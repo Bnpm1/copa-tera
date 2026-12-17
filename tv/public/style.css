@@ -41,3 +41,23 @@ details{margin-top:14px}summary{font-weight:700}
 footer{padding:30px 0}
 body:fullscreen{overflow:auto;background:#061020}
 @media(max-width:800px){.grid{grid-template-columns:1fr}ol{flex:auto;max-height:290px}.tools{flex-wrap:wrap;gap:6px}.tools span{flex-basis:100%}.art{opacity:.09}header{height:58px;gap:5px}.logo{font-size:19px}.logo svg{width:25px}#status,#audience{font-size:9px}.score{padding:14px 0;gap:4px}#stage{font-size:9px}.squads{font-size:13px;padding:7px}form{flex-direction:column;align-items:stretch}}
+#cup{margin:28px 0;border-top:1px solid var(--edge);padding-top:26px}
+.cupHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cupHead button{white-space:nowrap;font-size:13px;padding:10px}
+h2{letter-spacing:-.04em;font-size:clamp(22px,3vw,34px);margin:4px 0}
+h3{color:var(--mint);font-size:15px;margin:16px 0 0}
+.lane{display:flex;overflow-x:auto;gap:22px;padding:0 0 14px;scroll-snap-type:x proximity;scrollbar-color:#3c5979 #091729}
+.round{flex:1 0 232px;max-width:380px;display:flex;flex-direction:column;scroll-snap-align:start;gap:10px}
+h4{margin:12px 0 2px;font-size:13px;color:#bed2ee}
+.game{position:relative;border:1px solid var(--edge);background:#102039;border-radius:12px;padding:10px 13px;margin-block:auto}
+.game small{font-size:10px;text-transform:uppercase}
+.game>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0 2px;overflow-wrap:anywhere}
+.game.live{border-color:#fe7a98;background:#2a2036}.game.live small{color:#ff8ba6}
+.game.next{border-color:#6f9fde}.game.next small{color:#89ceff}
+.winner{color:var(--mint);font-weight:750}
+#cup .round:not(:last-child) .game:after{content:'';position:absolute;display:none}
+@media(max-width:540px){.round{flex-basis:80%}.cupHead{align-items:flex-start}#edition{font-size:9px}}
+
+.lane{position:relative}
+.lane svg{position:absolute;top:0;left:0;pointer-events:none;fill:none;stroke-width:2}
+#champion{background:#362e18;color:#ffda74;font-size:22px;font-weight:850;padding:16px;border-radius:14px}

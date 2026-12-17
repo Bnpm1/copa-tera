@@ -17,7 +17,7 @@ const server=createServer((req,res)=>{
  res.setHeader('Content-Type',({'/index.html':'text/html','/viewer.js':'text/javascript','/style.css':'text/css'})[file]+'; charset=utf-8')
  res.end(assets.get(file))
 })
-const io=new WebSocketServer({server,path:'/live',maxPayload:32768,perMessageDeflate:false})
+const io=new WebSocketServer({server,path:'/live',maxPayload:65536,perMessageDeflate:false})
 const rooms=new Map(),valid=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)
 function send(ws,msg){
  if(ws?.readyState!==WebSocket.OPEN)return
@@ -61,6 +61,7 @@ io.on('connection',(ws,req)=>{
      send(ws,{type:'ready',id})
     }else{
      room.viewers.add(ws)
+     if(room.cup)send(ws,room.cup)
      if(room.info)send(ws,room.info)
      if(room.frame)send(ws,room.frame)
      if(!room.owner)send(ws,{type:'offline'})
@@ -73,7 +74,7 @@ io.on('connection',(ws,req)=>{
     for(const client of room.viewers)client.close(1000)
     return ws.close(1000)
    }
-   if(!['info','frame'].includes(data.type))return ws.close(1008)
+   if(!['cup','info','frame'].includes(data.type))return ws.close(1008)
    const msg=JSON.stringify(data)
    if(data.type==='info'&&room.match!==data.match){room.frame=null;room.match=data.match}
    if(data.type==='frame'&&room.match!==data.match)return

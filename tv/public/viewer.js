@@ -27,14 +27,22 @@ function say(text){
 }
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
 function show(d){
- if(!d.match){notice('Canal conectado. Aguardando o início da próxima partida.');status('EM ESPERA');return}
- if(!info||info.match!==d.match){latest='';previous=current=null}
+ if(!d.match){
+  info=previous=current=null
+  notice('Canal conectado. A próxima partida vai abrir automaticamente.')
+  $('#lobby').hidden=!$('#cup').hidden
+  status('EM ESPERA');return
+ }
+ if(!info||info.match!==d.match){
+  latest='';previous=current=null
+  if(!d.finished)window.scrollTo({top:0,behavior:'smooth'})
+ }
  info=d;$('#match').hidden=false;$('#lobby').hidden=true
  put('#home',d.teams[0].name);put('#away',d.teams[1].name);put('#stage',d.stage)
  put('#score',d.score.join(' : '));put('#next',d.next?'A seguir · '+d.next:'')
  put('#speed',d.finished?'Fim de jogo':d.speed+'×')
  put('#shots',d.shots.join(' × ')+' chutes')
- put('#clock',d.clock)
+ if(!current||d.finished||d.intro)put('#clock',d.clock)
  status(d.finished?'ENCERRADA':d.intro?'ESCALAÇÕES':d.paused?'PAUSADA':'● AO VIVO')
  const lines=d.lines.map(line=>{
   const li=node('li',line.text);li.className=line.goal?'goal':'';li.prepend(node('b',line.minute));return li
@@ -48,14 +56,12 @@ function show(d){
   for(const [i,p] of team.players.entries())div.append(node('p',(i+1)+' · '+p.pos+' · '+p.name))
   return div
  }))
- $('#standings').hidden=!d.table.length
- $('.table').replaceChildren(...d.table.map(([club,pts],i)=>{
-  const row=node('div',(i+1)+' · '+club);row.append(node('b',pts+' pts'));return row
- }))
+ const active=$('.game.live')
+ if(active&&d.score)active.querySelectorAll('.points').forEach((el,i)=>el.textContent=d.score[i])
  if(d.intro||d.finished){
   current=previous=null;paint(null)
   put('#phase',d.intro?'Escalações':'Encerrada')
-  put('#action',d.intro?'Titulares em campo':'Aguardando a próxima partida')
+  put('#action',d.intro?'Titulares em campo':d.next?'Aguardando a próxima partida':'Campeonato encerrado')
   $('#message').hidden=d.intro
   put('#message',d.finished?'FIM DE JOGO'+(d.pen?'\nPênaltis '+d.pen.join(' × '):''):'')
  }else if(!current){$('#message').hidden=true;put('#phase','Em campo');put('#action','Sincronizando…')}
@@ -97,6 +103,74 @@ function paint(now){
 }
 function tick(now){if(current&&now-received<delay+40)paint(now);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
+// Draw only real feeder relationships in each phase of the championship.
+const observe=new ResizeObserver(entries=>{
+ for(const {target:lane} of entries){
+  lane.querySelector('svg')?.remove()
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg')
+  svg.setAttribute('width',lane.scrollWidth);svg.setAttribute('height',lane.clientHeight)
+  for(const game of lane.querySelectorAll('.game')){
+   for(const n of game.dataset.from.split(',')){
+    const prev=lane.querySelector('#g'+Number(n))
+    if(!prev)continue
+    const x=prev.offsetLeft+prev.offsetWidth,y=prev.offsetTop+prev.offsetHeight/2
+    const end=game.offsetLeft,ty=game.offsetTop+game.offsetHeight/2
+    if(end-x>50||x>end)continue
+    const path=document.createElementNS(ns,'path')
+    path.setAttribute('d','M'+x+' '+y+'H'+(x+end)/2+'V'+ty+'H'+end)
+    path.setAttribute('stroke',prev.classList.contains('done')?'#57c8b2':'#3c577b')
+    svg.append(path)
+   }
+  }
+  lane.append(svg)
+ }
+})
+let cupKey=''
+function bracket(d){
+ $('#champion').hidden=!d.champion
+ put('#champion',d.champion?'★ Campeão · '+d.champion:'')
+ const key=JSON.stringify(d)
+ if(key===cupKey)return
+ cupKey=key
+ const root=$('#rounds'),oldScroll=[...root.querySelectorAll('.lane')].map(n=>n.scrollLeft)
+ observe.disconnect();root.replaceChildren()
+ $('#cup').hidden=!d.games.length
+ if(!d.games.length)return
+ $('#lobby').hidden=true
+ put('#edition','COPA TERA  /  EDIÇÃO '+d.edition+'  ·  '+d.format)
+ const pending=d.games.find(g=>g.state==='live')||d.games.find(g=>g.state==='next')
+ put('#find',pending?'Ir ao jogo '+pending.num:'Final')
+ const lower=g=>['l1','l2','ls','lf'].includes(g.col)
+ const lanes=d.games.some(lower)?[['Chave superior',d.games.filter(g=>!lower(g)&&g.col!=='gf')],['Repescagem',d.games.filter(lower)],['Decisão',d.games.filter(g=>g.col==='gf')]]:[['',d.games]]
+ lanes.forEach(([name,games],index)=>{
+  if(name)root.append(node('h3',name))
+  const lane=node('div','');lane.className='lane';lane.tabIndex=0
+  root.append(lane)
+  const groups=new Map()
+  for(const g of games){
+   if(!groups.has(g.col)){
+    const column=node('section','');column.className='round'
+    column.append(node('h4',g.col==='pre'?'Preliminar':g.stage));groups.set(g.col,column);lane.append(column)
+   }
+   const card=node('article','');card.className='game '+g.state;card.id='g'+g.num;card.dataset.from=g.from.join(',')
+   const label={done:'Encerrado',live:'● Ao vivo',next:'Próximo',waiting:'A disputar'}[g.state]
+   card.append(node('small','Jogo '+g.num+'  ·  '+label))
+   g.names.forEach((club,i)=>{
+    const row=node('div',''),score=node('strong',g.score?.[i]??'–');score.className='points'
+    if(g.win===i)row.className='winner'
+    row.append(node('span',club),score);card.append(row)
+   })
+   if(g.pen)card.append(node('small','Pênaltis '+g.pen.join(' × ')))
+   groups.get(g.col).append(card)
+  }
+  lane.scrollLeft=oldScroll[index]||0;observe.observe(lane)
+ })
+ $('#find').onclick=()=>$('#g'+(pending||d.games.find(g=>g.col==='gf'||g.col==='f')||d.games.at(-1)).num)?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+ $('#standings').hidden=!d.table.length
+ $('.table').replaceChildren(...d.table.map(([club,pts],i)=>{
+  const row=node('div',(i+1)+' · '+club);row.append(node('b',pts+' pts'));return row
+ }))
+}
 function connect(){
  if(stopped||!valid(channel))return
  status('CONECTANDO');put('#notice','Conectando à transmissão…')
@@ -106,10 +180,11 @@ function connect(){
   try{
    const d=JSON.parse(e.data)
    if(d.type==='count')put('#audience',d.count+' online')
+   if(d.type==='cup')bracket(d)
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
-   if(d.type==='end'){stopped=true;status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
+   if(d.type==='end'){$('#cup').hidden=true;stopped=true;status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch{status('SEM SINAL')}
  }
  socket.onclose=()=>{
