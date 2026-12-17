@@ -885,3 +885,6 @@ Assistente — Era em tempo real e interrompi a execução. Última amostra anal
 
 Brunno — [Resumo do pedido reiterado] Conferir e fazer as melhorias pendentes dos 17 itens da Copa e itens 2 a 16 da TERA TV da lista acima. Apostas na TV, só nick e 200 TeraCoins iniciais por perfil.
 Assistente — Vou revisar a main, complementar o que falta e fazer testes acelerados, respeitando o pedido de não esperar duas horas reais. Vou distinguir volume de quadros de duração efetiva.
+
+Brunno — também se puder deixar salvo no navegador a conta de cada um pra eles n darem f5 e abrir criar outra conta com novo saldo
+Assistente — Vou revisar e testar a persistência do perfil após F5, nova aba e tentativa de mudar o nick. A identidade local é por perfil do navegador, sem senha.
