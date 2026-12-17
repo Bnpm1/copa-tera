@@ -41,10 +41,12 @@ const path=require('node:path');
   await click('Pausar');
   await size(1280);
   await page.waitForTimeout(900);
+  assert.equal(await page.locator('.tv-shirt:visible svg').count(),11);
+  assert.ok(await page.locator('.tv-grass').evaluate(el=>el.clientHeight>el.clientWidth));
+  await click('Ver cartas dos titulares');
   assert.equal(await page.locator('.squad-deck:visible li:not(.squad-club)').count(),11);
-  assert.ok(await page.locator('.squad-deck').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
-  await click('Ver os 11 em campo');
-  assert.equal(await page.locator('.squad-stage .ct-grass:visible>div').count(),11);
+  await click('Ver formação em campo');
+  assert.equal(await page.locator('.tv-shirt:visible').count(),11);
   await click('Pular');
   await page.locator('.field-strip').waitFor();
   await size(1280);
@@ -74,10 +76,11 @@ const path=require('node:path');
   assert.equal(await page.locator('.tv-bar').count(),0);
   await size(1366);
   await click('Campeonato');
-  for(const view of ['Visão completa','Jogo','Tabela e rodada']){
+  for(const view of ['Jogo','Rodadas','Notas do jogo','Tabela']){
    await click(view);
    console.log(view,await page.evaluate(()=>document.documentElement.scrollHeight));
   }
+  assert.ok(await page.locator('.league-badge').first().evaluate(el=>el.clientWidth>=40));
   assert.equal(await page.locator('[title="Líder"]').count(),0);
   await click('Apostas');
   await page.getByLabel('Filtrar série').selectOption('D');
