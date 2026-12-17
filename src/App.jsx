@@ -9,7 +9,7 @@ import {Trophy, Swords, Radio, Users, ChartNoAxesCombined, Newspaper, Medal, Goa
    Firebase is optional: anonymous Auth + private Firestore document per user. */
 const RAW = [
  ['KMK','Kamikaze FC','STARK','Zico (ジーコ)','4-3-3','FUTEBOL • HONRA • SUPERAÇÃO','#c92539','#f4e5be','Muralha San:GOL:90|Kazu Lateru:LD:87|Ryu Antepipa:ZAG:89|Taka Carrinho:ZAG:90|Ken Quebra Galho:LE:87|Ken Desarmu:VOL:89|Shiro Passe:MC:94|Kazu Assistenzu:MEI:92|Naka Rede:PE:91|Sujiro Kimark:CA:93|Ryu Dribaru:PD:90'],
- ['MBJ','Meia Boca Jr','FERNANDÃO','Quem Aparecer','5-2-1-2','TÁ RUIM MAS É O QUE TEM','#facc15','#172554','Manuel Noia:GOL:87|Caxumba:LD:85|Paulo Madeirada:ZAG:89|Zé Paulada:ZAG:88|Jão sem Sobrenome:ZAG:85|MeiaBomba:LE:85|20TeMatar:MC:88|Oscar Alho:MC:88|oBANZA:MEI:90|Caça Rato:CA:92|Caça Pombo:CA:89'],
+ ['MBJ','Banhaball Club','FERNANDÃO','Quem Aparecer','4-3-3','Fome de vitória','#f8bb52','#692711','Zeca Salgadinho:GOL|Peso Álvares Cabral:LD|Charlie Brownie:ZAG|Kong Fu Banha:ZAG|Mano Brownie:LE|Rock Balbanha:VOL|Tetanic:MC|Zumbi dos Jantares:MEI|Cordilheira dos Grandes:PD|Bola 8:CA|Inchado de Assis:PE'],
  ['REU','Red Eyes United','ARTHUR e ADRIEL','Maximillion Pegasus','4-3-2-1','The Shadow Dragon System • Pressão e destruição.','#eab949','#961a2d','Dark Hole:GOL:90|Magic Cylinder:LD:88|Trap Hole:ZAG:88|Mirror Force:ZAG:90|Sakuretsu Armor:LE:88|Pote da Ganância:VOL:91|Zinedine Zidane (C):MC:94|Guerreiro Elfo:MC:87|Dragão Negro:PE:92|Mago Negro:CA:93|Dragão Branco:PD:94'],
  ['CFC','Cancelados F.C.','LEONARDO','Ninguém (Todos Banidos)','4-3-3','O BAN É TEMPORÁRIO, A GLÓRIA É ETERNA','#d6ad50','#18181b','4lan Mãozinha:GOL:89|Kake Pede Foto:LD:86|Montanha Caloteiro:ZAG:89|paiTT Cadeirada:ZAG:90|Element Mãos de Pedra:LE:87|brTT Dono das Câmeras:MC:90|MiT Calças Largas:MC:88|Toboco do Osso:MEI:92|Daenerys Fresco:PE:89|Rakin:CA:93|Kami Nordestino:PD:91'],
  ['PAR','Paranauê Clube','RAMLOW','Mestre Bimba','4-3-3','O BERIMBAU TOCOU, A RODA FECHOU! 🤸','#f5f5f4','#12325f','Cata Vento:GOL:89|Mestre de Obra:LD:87|Zangão:ZAG:89|Moisés dos Palmares:ZAG:91|Saulo:LE:86|Chicote:VOL:89|Zum Zum Zum:MC:89|Berimbau:MEI:92|Dinelson:PE:89|Rabo de Arraia:CA:93|Meia Lua Pra Frente:PD:91'],
@@ -141,7 +141,7 @@ function migrateClubs(d){
  return {...d,sharedClubs:true,teams:cup,league:d.league?{...d.league,clubs:mirrorClubs(cup,d.league.clubs)}:d.league};
 }
 function migrateRatings(input){
- const d=expandClubs(migrateClubs(upgradeAttributes(input)));
+ const d=migrateBanhaball(expandClubs(migrateClubs(upgradeAttributes(input))));
  if(!d||d.rules38)return d;
  const tournament=d.tournament&&{...d.tournament,games:d.tournament.games.filter(g=>g.id!=='RESET')};
  const archive=d.cupArchive||[],cupArchive=archive.filter(g=>g.gameId!=='RESET');
@@ -168,22 +168,24 @@ function migrateRatings(input){
 function upgradeAttributes(data){if(!data||data.ratingModel===1)return data;const clubs=ts=>(ts||[]).map(t=>({...t,players:t.players.map(withDetails)}));return {...data,ratingModel:1,teams:clubs(data.teams),league:data.league?{...data.league,clubs:clubs(data.league.clubs)}:data.league};}
 function athlete(id,name,pos,ovr,story=''){const s=SECTOR(pos);const offsets={GOL:[-22,-34,-7,3,0,5],ZAG:[-3,-15,-6,5,4,0],MEI:[0,-3,5,-12,-4,4],ATA:[4,5,-2,-27,0,1]}[s];return withDetails({id,name,pos,ovr,initialOvr:ovr,skill:ovr,morale:70,fitness:90,careerGames:0,aura:AURAS[s],attrs:offsets.map((n,i)=>clamp(ovr+n+((id.length*7+i*3)%5)-2,25,99)),story:story||`Atleta inscrito na Copa Tera. Atua como ${pos} e contribui com ${AURAS[s].toLowerCase()} em campo.`});}
 const INITIAL_TEAMS=()=>RAW.map(([id,name,creator,coach,formation,motto,color,bg,roster])=>({id,name,creator,coach,formation,motto,color,bg,official:true,players:balancedRoster(id,roster)}));
-const SHIRTS={IJU:[1,13,4,3,6,5,8,2,10,11,9],GDF:[1,2,3,4,6,5,8,10,7,9,11]};
+// Keep the club ID for fixtures and give the replacement squad its own stats.
+const playerPrefix=id=>id==='MBJ'?'MBJ-b-':id+'-';
+const SHIRTS={MBJ:[1,2,3,4,6,5,8,10,7,9,11],IJU:[1,13,4,3,6,5,8,2,10,11,9],GDF:[1,2,3,4,6,5,8,10,7,9,11]};
 function squadNo(t,p,i){
  const numbers=SHIRTS[t.id];
  if(!numbers)return i+1;
- const original=n=>t.id+'-'+n;
+ const original=n=>playerPrefix(t.id)+n;
  const index=numbers.findIndex((_,j)=>original(j)===p.id);
  if(index>=0)return numbers[index];
  const missing=numbers.filter((_,j)=>!t.players.some(q=>q.id===original(j)));
- return missing[t.players.filter(q=>!q.id.startsWith(t.id+'-')).indexOf(p)]??i+1;
+ return missing[t.players.filter(q=>!q.id.startsWith(playerPrefix(t.id))).indexOf(p)]??i+1;
 }
 function captainSlot(team,slots){
  return (team.id==='IJU'&&slots.find(z=>z.player?.id==='IJU-8'))||slots.find(z=>z.pos==='ZAG')||slots[0];
 }
 function admitNew(l,teams){
  if(!l||DIVS.some(d=>l.fixtures[d].games.some(g=>g.result)))return l;
- const newcomers=teams.filter(t=>SHIRTS[t.id]&&!l.clubs.some(c=>c.id===t.id));
+ const newcomers=teams.filter(t=>['IJU','GDF'].includes(t.id)&&!l.clubs.some(c=>c.id===t.id));
  if(!newcomers.length)return l;
  const available=l.groups.D.filter(id=>{
   const c=l.clubs.find(t=>t.id===id);
@@ -200,13 +202,27 @@ function expandClubs(d){
  if(!d?.teams||d.expanded12)return d;
  const rename=t=>t.id==='XPP'?{...t,name:'Zoios Azuis',crestData:undefined}:t;
  const teams=d.teams.map(rename);
- const extra=INITIAL_TEAMS().filter(t=>SHIRTS[t.id]&&!teams.some(c=>c.id===t.id));
+ const extra=INITIAL_TEAMS().filter(t=>['IJU','GDF'].includes(t.id)&&!teams.some(c=>c.id===t.id));
  const custom=teams.findIndex(t=>!isOfficial(t.id));
  teams.splice(custom<0?teams.length:custom,0,...extra);
  const league=d.league&&admitNew({...d.league,clubs:d.league.clubs.map(rename)},teams);
  const label=name=>/^xupaypa[lu]( fc)?$/i.test(name)?'Zoios Azuis':name;
  const history=(d.history||[]).map(h=>({...h,champion:h.championId==='XPP'?'Zoios Azuis':label(h.champion),runner:label(h.runner),bronze:label(h.bronze)}));
  return {...d,expanded12:true,teams,league,history};
+}
+function migrateBanhaball(d){
+ if(!d?.teams||d.banhaball)return d;
+ const [,name,,,formation,motto,color,bg,roster]=RAW.find(row=>row[0]==='MBJ');
+ const replace=t=>{
+  if(t.id!=='MBJ')return t;
+  return {...t,name,formation,motto,color,bg,crestData:null,
+   inactivePlayers:[...(t.inactivePlayers||[]),...t.players],
+   players:balancedRoster(t.id,roster)};
+ };
+ const label=value=>/^meia boca jr\.?$/i.test(value)?name:value;
+ const history=(d.history||[]).map(h=>({...h,champion:h.championId==='MBJ'?name:label(h.champion),runner:label(h.runner),bronze:label(h.bronze)}));
+ return {...d,banhaball:true,history,teams:d.teams.map(replace),
+  league:d.league&&{...d.league,clubs:d.league.clubs.map(replace)}};
 }
 const HISTORY=[{edition:7,champion:'Kamikaze FC',championId:'KMK',creator:'STARK'}];
 function restartCompetitions(d){
@@ -219,7 +235,7 @@ function restartCompetitions(d){
  news:(d.news||[]).filter(n=>n.context==='Copa #7'),pool:{...pool,tickets:pool.tickets.filter(ticket=>!(ticket.legs||[ticket]).every(l=>removed(l.matchKey)))},updatedAt:Date.now()};
 }
 const FORMATS={double:'8 Times • Mata-Mata + Repescagem',ten:'10 Times • Escolha Manual da Preliminar',tenDouble:'10 Times • Preliminar + Repescagem',twelve:'12 Times • Preliminar + Mata-Mata',twelveDouble:'12 Times • Preliminar + Repescagem',league:'Pontos Corridos'};
-const EMPTY=()=>({version:4,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
+const EMPTY=()=>({version:4,banhaball:true,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
 const LOCAL='copa-tera-v4';const CLOUD='copa-tera-firebase-config';
 // Read legacy saves once. Immutable 10-game blocks are compressed only when changed.
 const blocks=new WeakMap();
@@ -392,7 +408,7 @@ function Laurels({color='#d6ad50'}){return <g fill={color}>{[0,1,2,3,4].map(i=><
 import OFFICIAL_CRESTS from './official-crests.js';
 export function TeamCrest({team,size=56,className=''}){const clip=useId().replace(/:/g,'');if(!team)return <div style={{width:size,height:size}} className="grid shrink-0 place-items-center rounded-full border border-zinc-700 bg-zinc-800 text-zinc-500"><Shield size={size*.42}/></div>;if(team.crestData||OFFICIAL_CRESTS[team.id])return <img src={team.crestData||OFFICIAL_CRESTS[team.id]} alt={`Escudo ${team.name}`} width={size} height={size} style={{width:size,height:size,objectFit:"contain"}} className={`tera-crest shrink-0 ${className}`}/>;const {id,color,bg}=team;const shape=({KMK:'M10 14Q60 1 110 14L105 76Q95 100 60 117Q25 100 15 76Z',MBJ:'M10 14H110L106 72Q99 98 60 116Q21 98 14 72Z',REU:'M17 17Q60 4 103 17L106 58Q102 96 60 116Q18 96 14 58Z',CFC:'M14 17Q60 6 106 17L103 73Q94 101 60 116Q26 101 17 73Z',PAR:'M12 13H108L102 77Q88 105 60 116Q32 105 18 77Z',JRF:'M10 13H110L105 77Q94 100 60 119Q26 100 15 77Z',MLB:'M13 17Q60 8 107 17L105 70Q91 103 60 117Q29 103 15 70Z',XPP:'M11 17L60 10 109 17 106 73Q96 101 60 117Q24 101 14 73Z',SLF:'M11 17Q60 5 109 17L106 73Q93 102 60 117Q27 102 14 73Z',TTS:'M12 17Q60 5 108 17L103 76Q92 101 60 118Q28 101 17 76Z'}[id]||shieldPath);return <svg role="img" aria-label={`Escudo ${team.name}`} viewBox="0 -9 120 133" width={size} height={size} className={`shrink-0 ${className}`}><defs><linearGradient id={clip+"gold"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1aa"/><stop offset=".35" stopColor="#c89a3c"/><stop offset=".63" stopColor="#f5df91"/><stop offset="1" stopColor="#957027"/></linearGradient><clipPath id={clip}><path d={shape}/></clipPath></defs><path d={shape} fill={bg} stroke="#111827" strokeWidth="8"/><path d={shape} fill={bg} stroke={['CFC','JRF','MLB','XPP','SLF','TTS','REU'].includes(id)?`url(#${clip}gold)`:color} strokeWidth="4"/>{['MLB','XPP','SLF','TTS'].includes(id)&&<Stars y={6}/> }<g clipPath={`url(#${clip})`}>
 {id==='KMK'&&<><circle cx="60" cy="44" r="24" fill="#c92539"/>{[0,45,90,135,180,225,270,315].map(a=><path key={a} d="M60 44 L47 -8 L73 -8Z" fill="#c92539" opacity=".27" transform={`rotate(${a} 60 44)`}/>)}<path d="M14 80L58 34 105 80" fill="#202128"/><path d="M39 54L58 34 79 56 65 51 58 57 50 50Z" fill="#fff"/><path d="M31 47H89M39 54H81M45 47V82M75 47V82" stroke="#c92539" strokeWidth="5"/><path d="M33 47Q60 42 87 47M36 50Q60 47 84 50" fill="none" stroke="#65151b" strokeWidth="2.5"/><g fill="#171717" stroke="#f4e5be" strokeWidth=".65"><path d="M60 30l4 17 26 9 2 5-27-3-2 9-3 4-3-4-2-9-27 3 2-5 26-9z"/><path d="M60 40v21M53 52h14" stroke="#a5a5a5"/></g>{[25,96].map(x=><text key={x} x={x} y="43" fill="#e77b9e" fontSize="16">✿</text>)}<Ball y={96}/><g transform="rotate(-18 60 76)"><rect x="0" y="66" width="120" height="20" fill="#151515"/><CrestText y={80} size={12}>KAMIKAZE FC</CrestText></g></>}
-{id==='MBJ'&&<><path d="M0 20L120 83 120 107 0 44Z" fill="#eab308"/><Stars n={3} y={24}/><rect x="17" y="29" width="86" height="35" rx="3" fill="#172554"/><CrestText y={41} size={11}>MEIA BOCA JR.</CrestText><CrestText y={51} size={6}>FOOTBALL CLUB</CrestText><CrestText y={60} size={7}>F.C.</CrestText><circle cx="60" cy="79" r="16" fill="#f7f5dd" stroke="#111" strokeWidth="2"/><path d="M57 64l6 0 4 7-7 4-7-4zM44 78l5-6 5 5-2 6-6 2zM76 78l-5-6-5 5 2 6 6 2zM53 92l7-4 7 4" fill="#26334c" opacity=".7"/><path d="M48 74l8 2m8 0 8-3m-20 12q10 6 16-2" stroke="#111" strokeWidth="2.5" fill="none"/><text x="26" y="77" fill="#fde047">★</text><text x="83" y="77" fill="#fde047">★</text><rect x="10" y="98" width="100" height="12" fill="#fff"/><CrestText y={106} size={5.8} fill="#172554">MAIS OU MENOS • EST. 2024</CrestText></>}
+{id==='MBJ'&&<><path d="M0 20L120 83 120 107 0 44Z" fill="#eab308"/><Stars n={3} y={24}/><rect x="17" y="29" width="86" height="35" rx="3" fill="#172554"/><CrestText y={41} size={11}>BANHABALL</CrestText><CrestText y={51} size={6}>FOOTBALL CLUB</CrestText><CrestText y={60} size={7}>F.C.</CrestText><circle cx="60" cy="79" r="16" fill="#f7f5dd" stroke="#111" strokeWidth="2"/><path d="M57 64l6 0 4 7-7 4-7-4zM44 78l5-6 5 5-2 6-6 2zM76 78l-5-6-5 5 2 6 6 2zM53 92l7-4 7 4" fill="#26334c" opacity=".7"/><path d="M48 74l8 2m8 0 8-3m-20 12q10 6 16-2" stroke="#111" strokeWidth="2.5" fill="none"/><text x="26" y="77" fill="#fde047">★</text><text x="83" y="77" fill="#fde047">★</text><rect x="10" y="98" width="100" height="12" fill="#fff"/><CrestText y={106} size={5.8} fill="#172554">MAIS OU MENOS • EST. 2024</CrestText></>}
 {id==='REU'&&<><path d="M15 25Q60 9 105 25V40H15Z" fill="#eab949"/><CrestText y={30} size={13} fill="#781522">RED EYES</CrestText><path d="M40 52h40l-8 8H48zM60 35v17M48 38v14M72 38v14M49 39l9 10h-9zM61 35l10 14H61zM73 39l7 10h-7z" fill="#f4c95d" stroke="#f4c95d"/><g stroke="#e4ba59" strokeWidth="1.2" strokeLinejoin="round"><path d="M40 94Q30 82 39 72L48 61 44 47 59 59 70 55 81 49 77 63 88 63 95 70 86 76 72 77 88 82 79 90 62 84 55 89 67 97Z" fill="#171717"/><path d="M44 90L51 77 58 68 72 64 84 67 91 70 76 74 64 72 56 80 59 89" fill="none"/><path d="M40 83l-7-3 5-8-5-5 13-6-5-10 12 8" fill="#222"/><path d="M49 89l5-4 3 5-4 5M45 82l4-4 4 3-4 5M57 75l5-4 5 3-5 5" fill="#454545"/><path d="M72 77l9 0-5 5-4-3M81 79l6 3-7 4" fill="#fff" stroke="none"/></g><path d="M68 65l12 1-6 5z" fill="#ff173c" stroke="#ff8b9b" strokeWidth=".8"/><path d="M70 79l10-2-5 5z" fill="#fff"/><Ball x={22} y={72} r={8}/><Ball x={98} y={72} r={8}/><rect x="20" y="99" width="80" height="13" rx="6" fill="#eab949"/><CrestText y={108} size={10} fill="#781522">UNITED</CrestText></>}
 {id==='CFC'&&<><Laurels/><path d="M42 19l5 10h26l5-10-10 5-8-10-8 10z" fill={color}/><path d="M47 31H73" stroke="#fff2b3" strokeWidth="2"/><circle cx="42" cy="18" r="2.1" fill="#fff2b3"/><circle cx="60" cy="14" r="2.1" fill="#fff2b3"/><circle cx="78" cy="18" r="2.1" fill="#fff2b3"/><CrestText y={40} size={10} fill={color}>CANCELADOS</CrestText><circle cx="60" cy="65" r="23" fill="#991b1b" stroke={color} strokeWidth="2"/><CrestText y={78} size={36}>C</CrestText><g transform="rotate(-19 60 78)"><rect x="33" y="69" width="54" height="18" rx="2" fill="#18181b" stroke="#ef4444" strokeWidth="3"/><CrestText y={82} size={13} fill="#ef4444">BAN</CrestText></g><CrestText y={106} fill={color}>F.C.</CrestText></>}
 {id==='PAR'&&<><path d="M0 18H60V118H0Z" fill="#a81e37"/><path d="M15 19H105V38H15Z" fill="#fff"/><CrestText y={29} size={11} fill="#172554">PARANAUÊ</CrestText><CrestText y={38} size={8} fill="#172554">Clube</CrestText><circle cx="63" cy="49" r="7" fill="#e3ae72"/><path d="M63 57l-10 16 19 3 10-9M55 64L39 51M65 60l20-12" stroke="#e3ae72" strokeWidth="7" strokeLinecap="round" fill="none"/><path d="M54 72l-17 15-16-2M70 76l12 12 15 2" stroke="#facc15" strokeWidth="10" strokeLinecap="round" fill="none"/><path d="M54 72l-9 9M70 76l10 10" stroke="#16a34a" strokeWidth="9"/><CrestText y={107} size={9}>BRASIL</CrestText></>}
@@ -1368,7 +1384,7 @@ function LivePitch({zoom,home,away,event,phase=0,penalty,penPhase=0,speed=1,fini
 function TacticalPitch({team,onPlayer}){const ps=fieldPositions(team);return <div className="lineup-field overflow-x-auto rounded-xl border border-emerald-900"><PitchBase>{Object.values(ps).map(({x,y,player:p,slot})=>{const q=screenPos({x,y});return <g key={p.id} transform={`translate(${q.x} ${q.y})`} role="button" aria-label={p.name+' · '+p.pos} tabIndex={0} onClick={()=>onPlayer(p,team)} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();onPlayer(p,team)}}} style={{cursor:'pointer'}}><circle r="23" fill="#111827" stroke="#fbbf24" strokeWidth="2"/><text y="-2" textAnchor="middle" fill="#fbbf24" fontSize="14" fontWeight="900">{p.ovr}</text><text y="12" textAnchor="middle" fill="white" fontSize="11">{slot||p.pos}</text><rect x="-48" y="29" width="96" height="19" rx="5" fill="#101814" opacity=".84"/><text y="43" textAnchor="middle" fontSize="12" fontWeight="bold" fill="white">{p.name.length>16?p.name.slice(0,15)+'…':p.name}</text><title>{p.name}</title></g>})}</PitchBase></div>}
 
 // Balanced initial draws: random OVR for each athlete, with an approximately equal team average.
-function balancedRoster(id,roster){const entries=roster.split('|');let values;do{values=entries.map(()=>50+Math.floor(Math.random()*11));}while(avg(values)<54.5||avg(values)>55.5);return entries.map((p,i)=>{const [name,pos]=p.split(':');return athlete(id+'-'+i,name,pos,values[i]);});}
+function balancedRoster(id,roster){const entries=roster.split('|');let values;do{values=entries.map(()=>50+Math.floor(Math.random()*11));}while(avg(values)<54.5||avg(values)>55.5);return entries.map((p,i)=>{const [name,pos]=p.split(':');return athlete(playerPrefix(id)+i,name,pos,values[i]);});}
 const DIVS=['A','B','C','D'];
 const BANDS={A:[80,90],B:[70,79],C:[60,69],D:[50,60]};
 const GEN_PREFIX=['Atlético','União','Real','Sporting','Estrela','Grêmio','Ferroviário','Nacional','Vila','Racing'];
@@ -1417,7 +1433,7 @@ function poolOdds(home,away){const [a,d,b]=matchForecast(home,away);return [a,d,
 function betMarkets(home,away,knockout){const odds=poolOdds(home,away),[h,d,a]=odds.map(x=>1/x),sum=h+d+a;const hp=h/sum,dp=d/sum,ap=a/sum;const g=clamp(2.35+(strength(home).atk+strength(away).atk-strength(home).def-strength(away).def)*.025,1.2,4.5);const under=Math.exp(-g)*(1+g+g*g/2),both=(1-Math.exp(-g*hp/(hp+ap)))*(1-Math.exp(-g*ap/(hp+ap)));const o=p=>+Math.max(1.05,1/Math.max(.06,p)*.96).toFixed(2);const make=(market,title,choices)=>({market,title,choices:choices.map(([pick,label,prob])=>({pick,label,odds:o(prob)}))});return [make('result','Resultado • 90 min',[['H','1 • '+home.name,hp],['D','X • Empate',dp],['A','2 • '+away.name,ap]]),make('double','Dupla chance',[['HD','1X',hp+dp],['HA','12',hp+ap],['DA','X2',dp+ap]]),make('total','Total de gols',[['O','Mais de 2,5',1-under],['U','Menos de 2,5',under]]),make('btts','Ambas marcam',[['Y','Sim',both],['N','Não',1-both]]),...(knockout?[make('qualify','Classificação / vencedor',[['H',home.name,hp+dp/2],['A',away.name,ap+dp/2]])]:[])];}
 const GROUNDS={
  KMK:['Arena do Sol Nascente','#e63646','#ffcd70',0],
- MBJ:['La Bombonerinha','#2360cf','#ffcf34',1],
+ MBJ:['La Bombonerinha','#692711','#f8bb52',1],
  REU:['Estádio do Olhar Rubro','#bc163b','#fc8377',2],
  CFC:['Arena do Último Aviso','#e88d18','#ffe889',3],
  PAR:['Estádio Roda de Capoeira','#0d9c64','#ffd154',4],
@@ -1545,7 +1561,7 @@ function voiceClip(key,event,r,home,away,counters){
  if(r.final&&key==='miss')return 'finalMiss';
  if(key==='end'&&r.pen)return 'penWin';
  if(key==='end')return r.pen?'penEnd':r.score[0]===r.score[1]?'drawEnd':'end';
- if(key==='start'&&home.id!=='XPP'&&Object.hasOwn(GROUNDS,home.id)&&!home.groundName)return 'start-'+home.id;
+ if(key==='start'&&!['XPP','MBJ'].includes(home.id)&&Object.hasOwn(GROUNDS,home.id)&&!home.groundName)return 'start-'+home.id;
  if(key==='goal'){
   const club=[home,away][event.side],d=event.score[event.side]-event.score[1-event.side];
   if(event.penaltyKick)return r.final?'penGoalFinal':'penaltyGoal';
@@ -1562,7 +1578,7 @@ function voiceClip(key,event,r,home,away,counters){
   if(classic(home.id,away.id)&&!counters.derby){counters.derby=true;return 'goalDerby'}
   if(d>=2&&event.minute%2===0)return 'goalExtend';
   if(event.delivery)return 'header';
-  if(club.id!=='XPP'&&Object.hasOwn(GROUNDS,club.id)&&event.minute%2)return 'goal-'+club.id;
+  if(!['XPP','MBJ'].includes(club.id)&&Object.hasOwn(GROUNDS,club.id)&&event.minute%2)return 'goal-'+club.id;
   if(event.score[0]+event.score[1]===1)return 'goalFirst';
   return d===1?'winner':event.minute%3===0?'goalBurst':event.minute%2?'goal':'goal2';
  }
@@ -1685,7 +1701,7 @@ function MatchPreview({data,home,away,onKickoff,stage}){
  <button type="button" className="squad-next" onClick={()=>auto&&side===1?onKickoff():choose(1-side)}>{auto&&side===1?'Começar partida':'Ver '+clubs[1-side].name}<ChevronRight size={16}/></button>
  </div>}</div>
 }
-const chants={KMK:'Nasce o sol, balança a rede!',MBJ:'Meia Boca, gol inteiro!',REU:'O dragão acordou!',CFC:'Esse gol ninguém cancela!',PAR:'A roda fechou!',JRF:'Explode o caldeirão!',MLB:'Forza, Milan B!',XPP:'Caiu na conta!',SLF:'É loucura na arquibancada!',TTS:'Bate o tambor!'};
+const chants={KMK:'Nasce o sol, balança a rede!',MBJ:'Banhaball, fome de gol!',REU:'O dragão acordou!',CFC:'Esse gol ninguém cancela!',PAR:'A roda fechou!',JRF:'Explode o caldeirão!',MLB:'Forza, Milan B!',XPP:'Caiu na conta!',SLF:'É loucura na arquibancada!',TTS:'Bate o tambor!'};
 function GoalStamp({club,scorer}){
  const {color,trim,style}=venue(club);
  return <div className={'goal-stamp theme-'+style%3} style={{'--stands':color,'--edge':trim,'--tilt':(style*14-65)+'deg'}}>
