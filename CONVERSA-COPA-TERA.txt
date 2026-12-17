@@ -1765,3 +1765,29 @@ O teste da Copa revelou um erro ao iniciar uma partida. O botão de cancelamento
 
 Assistente:
 A Copa de 18 jogos terminou com dois espectadores. Confirmei a coroação, a navegação pelos premiados e a reabertura da cerimônia. Também testei uma edição 8 fictícia com final salva e outra sem decisão. Só a primeira ofereceu recuperação. Na revisão visual, encontrei um cabeçalho duplicado nos cartões da TV e duas abas fora da primeira vista no tablet. Vou corrigir os dois pontos e repetir a verificação.
+
+Assistente:
+A revisão final passou por 52 telas e estados em quatro larguras, sem encontrar páginas mais largas que a janela. Nos 60 jogos com o motor visual, conferi 1.184 contatos e a leitura da posição mudou 71 desfechos. A faixa de replays ainda usa rolagem lateral e agora também tem botões de anterior e próximo.
+
+Assistente:
+O pacote compilado também passou pela Copa de 18 jogos com o servidor local. A tentativa pelo endereço de produção não abriu o convite, então não consegui medir os 300 ms que você vê aí. Na última rodada de testes, depois do ajuste de passes, o pico de movimento ficou em 5,97. Vou registrar esse valor final e as notas no repositório.
+
+Assistente:
+Implementei as 15 frentes na [branch de melhorias](https://github.com/Bnpm1/copa-tera/commit/a0212cabe98b7b3f152d3fe2b7f061fed6e40d9f). A main e o Render ficaram como estavam.
+
+**Edição 8** — Em Campeonato, use **Finalizar e coroar campeão** depois de concluir os jogos. Se já houver título, o botão reabre a cerimônia sem duplicar o registro ou a evolução dos atletas. Se a edição foi arquivada, procure **Recuperar título da edição #8** no Hall da Fama. A opção depende de uma decisão válida salva. Testei com dados fictícios e não tive acesso ao seu save para recuperar o título real.
+
+**IA e fluidez** — Em 60 partidas, o motor conferiu 1.184 contatos de finalização e mudou 71 desfechos. Em outros 32 jogos, o pico de deslocamento caiu de 18,80 para 5,97 unidades por quadro, cerca de 68%. Ainda há arrancadas rápidas. O tempo regulamentar continuou em 3 minutos. A leitura do contato usa a trajetória simulada antes da exibição. O modo rápido usa estimativas e as animações continuam em 2D.
+
+**Tera TV** — O envio passou de 40 para 25 ms. O indicador local marcou 62 ms antes e 54 ms depois, em condições de carga diferentes. O convite de produção não abriu no teste. O canal ainda passa pelo servidor, então não consigo confirmar quanto caiu dos 300 ms na sua rede.
+
+| Área | Visual | Responsiva | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,74 | 8,51 | 8,64 |
+| Liga Tera | 8,59 | 8,27 | 8,41 |
+| Tera TV | 8,82 | 8,64 | 8,73 |
+| IA e gameplay | — | — | 8,69 |
+
+A [AVALIACAO-IA-MENUS.md](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/AVALIACAO-IA-MENUS.md) traz as notas por menu e por componente da IA, com o que falta para chegar a 10. Revisei 52 telas e estados em quatro larguras no Chromium. A Copa de 18 jogos passou com dois espectadores locais. As próximas prioridades são interceptações durante o passe, mais espaço para o campo no celular e medição do atraso entre aparelhos reais.
+
+Registrei os balões no [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/CONVERSA-COPA-TERA.txt).
