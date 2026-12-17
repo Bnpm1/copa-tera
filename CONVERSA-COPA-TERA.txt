@@ -888,3 +888,6 @@ Assistente — Vou revisar a main, complementar o que falta e fazer testes acele
 
 Brunno — também se puder deixar salvo no navegador a conta de cada um pra eles n darem f5 e abrir criar outra conta com novo saldo
 Assistente — Vou revisar e testar a persistência do perfil após F5, nova aba e tentativa de mudar o nick. A identidade local é por perfil do navegador, sem senha.
+
+Brunno — e o resto das melhorias? [Repetiu os itens 1–17 da Copa Tera e 2–16 da TERA TV conforme a lista acima.]
+Assistente — O F5 foi uma parte da entrega. Estou fechando os testes de jogo, transmissão, temporadas e menus e separando os itens que já existiam dos complementos desta rodada.
