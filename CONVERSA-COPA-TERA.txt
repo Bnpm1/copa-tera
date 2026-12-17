@@ -1294,3 +1294,11 @@ Implementei os **24 itens selecionados** na [branch de melhorias](https://github
 **Para recuperar o perfil em outro navegador**, abra Apostas no navegador original e escolha “Salvar perfil para outro navegador”. Guarde o arquivo e a senha. A cópia recupera a identidade. O saldo e os bilhetes dependem dos dados mantidos pelo organizador.
 
 O build, as **168 verificações de layout** e os testes locais de transmissão e recuperação passaram. Em 1366 × 768, a aba inicial da súmula mediu 897 px de altura, contra 3.409 px na página anterior. O atraso é uma estimativa. Ainda falta validar a experiência em uma transmissão real pela internet.
+
+
+Usuário:
+certo então agora pode mandar tudo pra main e publicar no render, confere se atualizou certinho tanto a copa tera quanto a tera tv e me da as notas novamente de cada menu geral visual e responsividade, não esquece do txt com nossos balão, e me explique depois também, pq tu ta falando assim  igual no print
+[Print da comparação de alturas exibida como marcação.]
+
+Assistente:
+Vou registrar nossas falas no TXT antes de integrar a branch. Depois vou conferir os dois sites e dar as notas por menu. No print, a formatação do gráfico apareceu como texto. Vou usar tabelas simples desta vez.
