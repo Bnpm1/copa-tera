@@ -322,3 +322,9 @@ Assistente — Registro antes das alterações. Main e branch idênticas em 7d54
 Assistente — Continuidade em 16/12/2026. Registro prévio em 08201a4. Corrigi a restauração local em eb43692. Antes, a mensagem de sucesso podia aparecer antes da gravação e a falta de espaço podia eliminar a cópia de retorno. Agora o botão aguarda a transação com as duas versões ou cancela sem gravar. Também recusa versões desatualizadas. O salvamento normal continua com a política anterior.
 
 Teste scripts/restore.cjs em dbd9a09 e relatório em 3c3dc30. Em Chromium descartável a 390 e 1366 px, passaram cancelamento, conflito entre duas abas, falta de espaço simulada, restauração e reversão com recarga e comparação dos backups exportados. Vite, teste de formações e radar (24 jogos, 9.270 fases, zero falhas detectadas) passaram. Não testei aparelhos físicos, Firebase ou disco realmente cheio. Não alterei o equilíbrio, a main nem o Render. Próxima validação sugerida é repetir o fluxo com histórico grande da Liga e conferir as telas móveis na versão atual. Sempre conferir a main e registrar novos pedidos aqui antes de editar.
+
+
+Brunno:
+de as notas novamente geral, visual e responsividade separada por categorias e menus 1 a 1 e veja o que falta melhorar
+
+Assistente — Registro prévio. Avaliar a branch em 798bfa0 com dados descartáveis. Separar notas e melhorias por categoria, menu e tela secundária. Sem alterar o jogo.
