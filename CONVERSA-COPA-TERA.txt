@@ -1507,3 +1507,7 @@ Atacantes
 
 Assistente:
 Vou registrar a troca no TXT e conferir como o Meia Boca aparece na Copa, na Liga e na TV. Vou preservar o histórico do clube e manter o técnico atual, já que você não indicou outro.
+
+
+Assistente:
+O Meia Boca tem um clássico cadastrado contra o Kamikaze. Vou manter essa rivalidade e dar identificadores próprios aos novos jogadores, para que os gols e as notas dos antigos titulares continuem nas súmulas certas.
