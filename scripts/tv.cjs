@@ -11,6 +11,16 @@ const assert=require('node:assert/strict');
  };
  const host=await page(1366),a=await page(1280),b=await page(390);
  const click=name=>host.getByRole('button',{name,exact:true}).first().click();
+ let checkLeague=false;
+ const sent=[];
+ let observedCup=false;
+ host.on('websocket',ws=>ws.on('framesent',({payload})=>{
+  if(new URL(ws.url()).pathname==='/live'){
+   const d=JSON.parse(payload);
+   if(d.type==='info')observedCup=true;
+   if(checkLeague&&d.type!=='ping')sent.push(d.type);
+  }
+ }));
  await host.goto(process.env.COPA_URL||'http://127.0.0.1:5173/');
  await click('Transmitir na TERA TV');await click('Criar transmissão');
  const url=await host.getByLabel('Link do espectador').inputValue({timeout:55000});
@@ -89,13 +99,27 @@ const assert=require('node:assert/strict');
   console.log('Campeão confirmado');
   await host.keyboard.press('Escape');
  }
- await click('Liga Tera');await click('Rodar Jogo Ao Vivo');
- await host.waitForTimeout(700);
+ await click('Liga Tera');
+ await host.waitForTimeout(500);
+ assert.ok(observedCup);
+ checkLeague=true;
+ await click('Artilharia & Elencos');
+ await click('Clubes & Campinho Tático (11)');
+ const png=await host.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
+ await host.locator('input[accept^="image/png"]').first().setInputFiles({name:'liga.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await host.getByText('Escudo atualizado na Liga Tera.',{exact:true}).first().waitFor();
+ await click('Campeonato');
+ await click('Rodar Jogo Ao Vivo');
+ await click('Pular');
+ await host.waitForTimeout(2600);
+ checkLeague=false;
+ assert.deepEqual(sent,[]);
  assert.equal(await a.locator('#match').isVisible(),false);
  assert.equal(await b.locator('.game.done').count(),total);
  console.log('Liga excluída');
  await click('Transmitir na TERA TV');await click('Encerrar canal');
  await b.getByText(/Transmissão encerrada pelo/).waitFor();
+ await host.getByRole('button',{name:'Transmitir na TERA TV',exact:true}).waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
