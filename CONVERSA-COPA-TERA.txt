@@ -546,3 +546,10 @@ Hall da Fama | 9,6 | 9,7 | 9,5 | Troféus e linha do tempo se complementam. Dest
 Artilharia & Elencos | 9,4 | 9,4 | 9,4 | Rankings fáceis de alternar. Separaria as inscrições das consultas.
 
 A abertura da Copa foi a mais bem resolvida. Minha primeira prioridade seria remover a repetição do progresso na Liga e compactar a banca em Apostas para mostrar mais confrontos. Na inspeção de hoje não simulei jogos, não confirmei trocas e voltei à Copa tradicional. Avaliei os estados disponíveis e complementei com o relatório de testes anteriores do computador em quatro resoluções. Transmissão em andamento, replays e telas com estatísticas completas dependem desses testes anteriores. Não alterei o código, a main ou o Render.
+
+
+Brunno:
+então mete marcha no que falta pra chegar a 10 pra nois ai e depois já manda pra main e manda a nota novamente
+
+Assistente:
+Vou registrar o pedido e minha resposta no TXT primeiro. Depois vou trabalhar nos menus e na transmissão, testar as mudanças e integrar à main. No fim, refaço as notas e separo o que consegui verificar do que ainda depende de teste.
