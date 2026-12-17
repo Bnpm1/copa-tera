@@ -190,6 +190,45 @@ function stats(d){
 }
 const $=s=>document.querySelector(s),put=(s,t)=>{const el=$(s);if(el.textContent!==String(t))el.textContent=t}
 $('#standsVolume').oninput=e=>crowdVolume(+e.target.value/100)
+const chatButton=$('#toggleChat'),chatBox=$('#roomChat'),messages=$('#messages'),compose=$('#compose'),draft=$('#chatText')
+let unread=0,chatPaused=false
+function openChat(open){
+ chatBox.hidden=!open
+ document.body.classList.toggle('has-chat',open)
+ chatButton.setAttribute('aria-expanded',String(open))
+ if(open){
+  unread=0;chatButton.textContent='Chat'
+  messages.scrollTop=messages.scrollHeight
+  if(!chatPaused)draft.focus({preventScroll:true})
+ }else if(!chatButton.hidden)chatButton.focus({preventScroll:true})
+}
+chatButton.onclick=()=>openChat(chatBox.hidden)
+$('#closeChat').onclick=()=>openChat(false)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!chatBox.hidden)openChat(false)
+})
+function chatLine(line,history=false){
+ const nearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<55
+ const row=node('article',''),name=node('b',line.nick),time=node('time',new Date(line.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))
+ if(line.host){row.className='host-line';name.textContent='★ Organização'}
+ row.append(name,time,node('p',line.text));messages.append(row)
+ while(messages.childElementCount>50)messages.firstElementChild.remove()
+ if(nearBottom||history)messages.scrollTop=messages.scrollHeight
+ if(chatBox.hidden&&!history)chatButton.textContent='Chat · '+(++unread)
+}
+function syncChat(d){
+ chatButton.hidden=false;chatButton.textContent='Chat';unread=0
+ messages.replaceChildren();d.lines.forEach(line=>chatLine(line,true))
+ chatPaused=d.paused
+ draft.disabled=compose.querySelector('button').disabled=chatPaused
+ put('#chatStatus',chatPaused?'Chat pausado pela organização.':'')
+}
+compose.onsubmit=e=>{
+ e.preventDefault()
+ if(socket?.readyState!==1||chatPaused||!draft.value.trim())return
+ socket.send(JSON.stringify({type:'chat',text:draft.value.trim()}))
+ draft.value='';put('#chatStatus','');draft.focus()
+}
 const panel=desk(d=>{if(socket?.readyState===1)socket.send(JSON.stringify(d))},badge)
 $('#profile').onclick=()=>select('bets')
 let deadline=0,lag=0
@@ -568,6 +607,9 @@ function connect(){
    const d=JSON.parse(e.data)
    if(d.type!=='pong')lastPacket=Date.now()
    if(d.type==='frame'||d.type==='info')attempt=0
+   if(d.type==='chatState'){syncChat(d);return}
+   if(d.type==='chatLine'){chatLine(d.line);return}
+   if(d.type==='chatError'){put('#chatStatus',d.message);return}
    if(d.type==='rtc'&&optIn){
     if(!direct){
      direct?.close()
@@ -599,6 +641,7 @@ function connect(){
    }
    if(d.type==='wallet'){
     savedNick(d.user.nick)
+    put('#chatIdentity','Você entrou como '+d.user.nick)
     $('#restore').replaceChildren()
    }
    panel.receive(d)
@@ -607,11 +650,13 @@ function connect(){
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){sequence=0;direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
-   if(d.type==='end'){for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
+   if(d.type==='end'){chatButton.hidden=true;openChat(false);messages.replaceChildren();draft.value='';for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{
   direct?.close();direct=null
+  draft.disabled=compose.querySelector('button').disabled=true
+  if(!stopped)put('#chatStatus','Reconectando…')
   if(!stopped){if(!$('#lobby').hidden)join.disabled=false;panel.reset();if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','Canal indisponível. Confira o convite ou aguarde a reconexão.');retry=setTimeout(connect,Math.min(9000,600*2**attempt++)+Math.random()*500)}
  }
 }
