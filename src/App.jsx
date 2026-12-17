@@ -1,5 +1,6 @@
+import {directLink} from '../tv/public/direct.js';
 import {supportBeat} from '../tv/public/atmosphere.js';
-import {drawRadar,shirtDesign,matchKits} from '../tv/public/pitch.js';
+import {drawTrends,drawRadar,shirtDesign,matchKits} from '../tv/public/pitch.js';
 import {cloudSave} from './cloud-save.js';
 import {gunzipSync} from 'fflate';
 import { createRadarStream, createRadarPlayback } from './radar-worker.js';
@@ -451,6 +452,11 @@ const TACTICS={
  '4-1-4-1':[['GOL',7,50],['LD',25,86],['ZAG',23,37],['ZAG',23,63],['LE',25,14],['VOL',40,50],['ME',61,13],['MC',59,37],['MEI',59,63],['MD',61,87],['CA',85,50]],
  '4-1-2-3':[['GOL',7,50],['LD',25,86],['ZAG',23,63],['ZAG',23,37],['LE',25,14],['VOL',41,50],['MC',57,71],['MC',57,29],['PD',78,85],['CA',86,50],['PE',78,15]]
 };
+function leftFoot(p){
+ if(p.foot)return p.foot==='E'
+ const hash=Array.from(String(p.id)).reduce((n,c)=>(n*33+c.charCodeAt(0))>>>0,13)
+ return hash%100<(['LE','PE','ME'].includes(p.pos)?76:['LD','PD','MD'].includes(p.pos)?12:29)
+}
 const traits=['Decisivo','Criativo','Ousado','Regular'];
 function trait(p){return traits[Array.from(String(p.id)).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%4];}
 function adjustment(i,m,score){return m>=60&&score[i]<score[1-i]?1:m>=75&&score[i]>score[1-i]?-1:0;}
@@ -768,7 +774,8 @@ function simulate(home,away,opts={}){const ts=[home,away],ps=ts.map(lineup),s=ts
   const depth=depthOf(from),angle=Math.abs(from.y-275),open=path.gap>39;
   const gk=at(keeper,1-side);
   rush=open&&depth>675&&angle<119&&distance(gk,from)<315;
-  const finish=ability(p,'finish'),read=ability(keeper,'keeper');
+  const natural=(from.y<275)!==!!side
+  const finish=ability(p,'finish')+(angle>58?(natural===leftFoot(p)?2:-3):0),read=ability(keeper,'keeper');
   const quality=clamp((depth-625)/370+(path.gap-50)/140-angle/320+(finish-read)/75+nerves(p)+(Math.abs(gk.y-275)-24)/220,-1,1);
   finishStyle=rush&&detailValue(p.detail,'curve')>52&&Math.random()<.5?'cavadinha':angle>105?'colocada':detailValue(p.detail,'pow')>finish?'forte':'rasteira';
   if(!opts.radar&&type==='goal'&&Math.random()<clamp(.102-quality*.10+(rush&&finishStyle!=='cavadinha'?.06:0),.02,.33))type=open?'save':'block';
@@ -1143,6 +1150,19 @@ function radarPlanner(home,away,interval=true,compile=null){
    if(!attacking&&role==='ZAG'&&!restart&&pi<0){
     y=lerpRadar(y,275+(b.y-275)*.52,block<0?.23:.13);
    }
+   // The second outlet runs past the first, on the opposite shoulder.
+   if(!restart&&attacking&&si===1&&progress>.28&&progress<.82&&support[0]){
+    const pivot=state.players[support[0].id]
+    depth=lerpRadar(depth,Math.min(900,attackDepth(pivot.x,side)+78),.32)
+    y=lerpRadar(y,clamp(pivot.y+(pivot.y<275?98:-98),65,485),.28)
+   }
+   if(!restart&&!attacking&&role==='ZAG'&&pi<0&&press[0]){
+    const lead=state.players[press[0].id]
+    if(Math.abs(lead.y-v.y)<110){
+     depth=lerpRadar(depth,clamp(attackDepth(lead.x,z.i)-76,85,465),.22)
+     y=lerpRadar(y,(lead.y+275)/2,.24)
+    }
+   }
    let x=z.i===0?depth:1000-depth;
    if(marks[z.id]&&role!=='GOL'&&z.id!==overlap?.id){const q=state.players[marks[z.id].id],mx=q.x-own*30,my=q.y;const mix=clamp((role==='ZAG'?.58:.42)+(ability(z.p,'defend')-65)*.003,.30,.68);x=lerpRadar(x,mx,mix);y=lerpRadar(y,my,mix);if(role==='ZAG')x=z.i===0?clamp(x,90,445):clamp(x,555,910);}
    if(pi>=0){
@@ -1302,10 +1322,15 @@ function radarPlanner(home,away,interval=true,compile=null){
    // The duel starts during the winger's final stride. Everyone else keeps their role.
    const lane=clamp(state.players[receiver].y,205,345),depth=clamp(attackDepth(state.players[receiver].x,side)+47,862,897);
    const targets={[receiver]:orient(depth,lane),[marker]:orient(depth+25,lane+flank*11)};
+   const keeper=team(1-side).find(z=>z.p.pos==='GOL')
+   if(keeper){
+    const read=ability(keeper.p,'keeper')/100
+    targets[keeper.id]=orient(961-29*read,275+clamp((lane-275)*.42+flank*12,-39,39))
+   }
    const end=bound(p.x+dir(side)*26,p.y+flank*12);
    const ps=shape(end,side,taker,k,{...targets,[taker]:contact(end,taker)});
    add(list,ps,foot(taker,ps),taker,'Avanço pela ponta • '+byId[taker].p.name,'carry',500);
-   list.at(-1).positionReady={kind,targets,side,receiver,marker,runners:[receiver],markers:[marker]};
+   list.at(-1).positionReady={kind,targets:{[receiver]:targets[receiver],[marker]:targets[marker]},side,receiver,marker,runners:[receiver],markers:[marker]};
    return;
   }
   const attack=team(side).filter(z=>z.id!==taker&&z.p.pos!=='GOL'),defend=team(1-side).filter(z=>z.p.pos!=='GOL');
@@ -1448,7 +1473,21 @@ function radarPlanner(home,away,interval=true,compile=null){
     seg.finishStyle=e.finishStyle;
     seg.label+=(e.rush?' • Saída do goleiro':'')+' • '+e.finishStyle;
    }
+   const flight=c.at(-1)
+   const check=stream&&!e.restartInfo&&['pass','passMiss'].includes(e.type)&&['pass','miss'].includes(flight?.kind)
+   if(check)flight.reach=Object.fromEntries(team(1-side).map(z=>[z.id,8+ability(z.p,'defend')*.075]))
    phase(c,LIVE_PHASE_MS[2]);
+   if(check){
+    settle()
+    if(flight.cut){
+     const {id,deflected,x,y}=flight.cut
+     const who=byId[id].p.name
+     e.type='passMiss';e.other=id;e.interception=deflected?'deflection':'control'
+     e.target={x:x/10,y:(y-25)/5}
+     e.text=flight.label=who+(deflected?' desvia o passe de ':' intercepta o passe de ')+e.passerName+'.'
+     state.owner=flight.end.owner;state.ball={...flight.ballEnd}
+    }
+   }
    if(e.crossFrame){
     settle();
     const tail=frames.at(-1);
@@ -1461,7 +1500,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    const ps=shape(point,winner,id,k+3,{[id]:contact(point,id)});
    add(z,ps,foot(id,ps),id,(e.type==='save'?'Rebote • ':'Segunda bola • ')+name,'clear',590);
   }
-  else {const labels={clearance:'Defesa afasta a bola',save:'Defesa confirmada',post:'Bola na trave',shot:'Bola para fora',penaltyMiss:'Pênalti perdido',block:'Chute bloqueado',tackle:'Desarme concluído',cross:'Cruzamento concluído',dribble:'Drible concluído',red:'Cartão vermelho',yellow:'Cartão amarelo',foul:'Falta',offside:'Impedimento',corner:'Escanteio',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento',aura:'Aura ativada',pass:'Passe completo',passMiss:'Passe errado • bola solta',build:'Posse de bola'};const ps=shape(state.ball,side,state.owner,k+3,state.owner?{[state.owner]:state.players[state.owner]}:{});if(offside){add(z,ps,state.ball,null,'Impedimento de '+actor.p.name+' • tiro livre para o adversário','contact',550);z.at(-1).offsideWhistle=true;}else add(z,ps,state.ball,state.owner,labels[e.type]||'Bola em jogo','hold',550);if(physical&&duelOpponent)z.at(-1).aftermath={victim:actor.id,opponent:duelOpponent,type:e.type};}phase(z,LIVE_PHASE_MS[3]);duelPreview=null;for(const id of e.dismissed||[])removed.add(id);
+  else {const labels={clearance:'Defesa afasta a bola',save:'Defesa confirmada',post:'Bola na trave',shot:'Bola para fora',penaltyMiss:'Pênalti perdido',block:'Chute bloqueado',tackle:'Desarme concluído',cross:'Cruzamento concluído',dribble:'Drible concluído',red:'Cartão vermelho',yellow:'Cartão amarelo',foul:'Falta',offside:'Impedimento',corner:'Escanteio',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento',aura:'Aura ativada',pass:'Passe completo',passMiss:e.interception==='control'?'Bola recuperada':'Passe errado • bola solta',build:'Posse de bola'};const ps=shape(state.ball,side,state.owner,k+3,state.owner?{[state.owner]:state.players[state.owner]}:{});if(offside){add(z,ps,state.ball,null,'Impedimento de '+actor.p.name+' • tiro livre para o adversário','contact',550);z.at(-1).offsideWhistle=true;}else add(z,ps,state.ball,state.owner,labels[e.type]||'Bola em jogo','hold',550);if(physical&&duelOpponent)z.at(-1).aftermath={victim:actor.id,opponent:duelOpponent,type:e.type};}phase(z,LIVE_PHASE_MS[3]);duelPreview=null;for(const id of e.dismissed||[])removed.add(id);
  }
  function finish(penalties){
  for(const p of penalties||[]){
@@ -1508,6 +1547,15 @@ function sampleRadar(frame,elapsed){if(!frame)return null;let t=clamp(elapsed,0,
    result.ball.y+=stride*Math.sin(2*Math.PI*u)*2.6;
   }
   result.owner=radarDistance(result.ball,endOwner)<=23?owner:null;
+ }else if(seg.cut){
+  const q=seg.cut
+  if(u<q.u)result.ball=point(start,q.original,1-(1-u)**q.exponent)
+  else{
+   const follow=q.deflected?end:radarFoot(result.players[q.id],seg.sides[q.id])
+   result.ball=point(q,follow,clamp((u-q.u)/Math.max(.0001,Math.min(.18,1-q.u)),0,1))
+   if(u===1)result.ball={...end}
+  }
+  result.owner=u>=q.u&&!q.deflected&&radarDistance(result.ball,endOwner)<=23?q.id:null
  }else if(seg.kind==='contact'&&seg.start.owner!==owner){
   result.ball={...start};const contacted=endOwner&&radarDistance(result.ball,endOwner)<=22.1;
   result.owner=u>=.999999&&contacted?owner:(startOwner&&radarDistance(result.ball,startOwner)<=23?seg.start.owner:null);
@@ -1707,7 +1755,7 @@ function LivePitch({zoom,home,away,event,phase=0,penalty,penPhase=0,speed=1,fini
   }
   if(c.penalty&&c.penPhase===0&&c.timeline?.[c.liveStep]?.sceneCut&&canvasNode.current){const alpha=1-clamp((phaseElapsed??m.elapsed)/Math.min(240,budget*.22),0,1);if(alpha>0){const ctx=canvasNode.current.getContext('2d');ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(11,19,27,'+alpha+')';ctx.fillRect(0,0,canvasNode.current.width,canvasNode.current.height);ctx.restore();}}
   frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return()=>{cancelAnimationFrame(frame);observer?.disconnect();if(motion.current)motion.current.last=0;};},[]);
- const action=penalty?(penPhase===2?'Cobrança realizada':penPhase===1?'Batedor finaliza':'Batedor se prepara'):finished?'Fim de jogo':phase===0?'Construção • domínio da bola':phase===1?'Passe em movimento':phase===2?(isShot?'Finalização em curso':'Disputa pela posse'):({goal:event?.penaltyKick?'Pênalti convertido':'Gol confirmado',save:'Defesa do goleiro',post:'Bola na trave',var:'VAR • Anulado',shot:'Chute para fora',tackle:'Desarme',aura:'Aura ativada',corner:'Escanteio',foul:'Falta',yellow:'🟨 Cartão amarelo',red:'🟥 Expulsão',offside:'Impedimento',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento médico',cross:'Cruzamento',dribble:'Drible',block:'Chute bloqueado',penaltyMiss:'Pênalti perdido',pass:'Passe completo',passMiss:'Passe errado • bola solta',build:'Posse de bola'}[event?.type]||'Bola em jogo');
+ const action=penalty?(penPhase===2?'Cobrança realizada':penPhase===1?'Batedor finaliza':'Batedor se prepara'):finished?'Fim de jogo':phase===0?'Construção • domínio da bola':phase===1?'Passe em movimento':phase===2?(isShot?'Finalização em curso':'Disputa pela posse'):({goal:event?.penaltyKick?'Pênalti convertido':'Gol confirmado',save:'Defesa do goleiro',post:'Bola na trave',var:'VAR • Anulado',shot:'Chute para fora',tackle:'Desarme',aura:'Aura ativada',corner:'Escanteio',foul:'Falta',yellow:'🟨 Cartão amarelo',red:'🟥 Expulsão',offside:'Impedimento',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento médico',cross:'Cruzamento',dribble:'Drible',block:'Chute bloqueado',penaltyMiss:'Pênalti perdido',pass:'Passe completo',passMiss:event?.interception==='control'?'Bola recuperada':'Passe errado • bola solta',build:'Posse de bola'}[event?.type]||'Bola em jogo');
  return <div className="pitch-wrap mx-auto my-3 w-full overflow-hidden rounded-xl border border-emerald-900/80 bg-[#1b4e2b] shadow-lg" style={{maxWidth:'min(740px, 108vh)'}}><div className="grid grid-cols-3 items-center gap-2 bg-[#0b131b] px-3 py-2 text-[10px] font-bold uppercase sm:text-xs"><span className="text-zinc-400"><span className={finished?'text-zinc-500':'text-red-400'}>●</span> Radar Tera</span><div className="radar-clock flex justify-center"><span ref={clockNode} className="rounded-md border border-emerald-500/30 bg-emerald-950/60 px-2 py-1 font-mono text-base font-black tabular-nums tracking-tight text-emerald-300 sm:text-lg" aria-label="Relógio da partida">{finished?pitchClock(endMinute*60):penalty?'PÊNALTIS':pitchClock(Math.max(0,(event?.minute||1)-1)*60)}</span></div><span ref={actionNode} className="text-right text-emerald-300">{finished?'Encerrado':paused?'Pausado':action}</span></div><div className="relative overflow-hidden"><div ref={overlay} className="replay-label"/><canvas ref={canvasNode} width={1500} height={825} className="block h-auto w-full" role="img" aria-label="Radar de futebol animado com jogadores e bola"/>{isGoal&&!finished&&<div ref={goalBanner} className="goal-party goal-lower pointer-events-none absolute inset-0 grid place-items-center" style={{opacity:0,transition:"opacity 120ms"}}><Confetti/><GoalStamp club={(penalty?.side??event?.side)===1?away:home} scorer={penalty?.name||event?.name}/></div>}</div><div className="flex items-center justify-between gap-2 bg-zinc-950/90 px-3 py-2 text-xs"><span><i style={{color:kits[0].tint,WebkitTextStroke:"1px "+kits[0].trim}}>●</i> {home.name}</span><span ref={footerAction} className="hidden sm:block text-zinc-300">{action}</span><span><i style={{color:kits[1].tint,WebkitTextStroke:"1px "+kits[1].trim}}>●</i> {away.name}</span></div></div>;
 }
 function TacticalPitch({team,onPlayer}){const ps=fieldPositions(team);return <div className="lineup-field overflow-x-auto rounded-xl border border-emerald-900"><PitchBase>{Object.values(ps).map(({x,y,player:p,slot})=>{const q=screenPos({x,y});return <g key={p.id} transform={`translate(${q.x} ${q.y})`} role="button" aria-label={p.name+' · '+p.pos} tabIndex={0} onClick={()=>onPlayer(p,team)} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();onPlayer(p,team)}}} style={{cursor:'pointer'}}><circle r="23" fill="#111827" stroke="#fbbf24" strokeWidth="2"/><text y="-2" textAnchor="middle" fill="#fbbf24" fontSize="14" fontWeight="900">{p.ovr}</text><text y="12" textAnchor="middle" fill="white" fontSize="11">{slot||p.pos}</text><rect x="-48" y="29" width="96" height="19" rx="5" fill="#101814" opacity=".84"/><text y="43" textAnchor="middle" fontSize="12" fontWeight="bold" fill="white">{p.name.length>16?p.name.slice(0,15)+'…':p.name}</text><title>{p.name}</title></g>})}</PitchBase></div>}
@@ -1739,7 +1787,22 @@ function collectiveStats(events){const rows=[["Finalizações",e=>["goal","shot"
  const counts=[0,0];for(const e of events)if(fn(e))counts[reverse?1-e.side:e.side]++;
  return [name,counts];
 })}
-function MatchStats({events=[]}){const rows=collectiveStats(events);return <div className="match-stats my-3 rounded-xl border border-zinc-800 p-3"><h3 className="mb-2 text-center text-xs font-black uppercase text-zinc-400">Estatísticas da partida</h3><section className="conversion"><b>Conversão de finalizações</b>{rows[0][1].map((shots,i)=>{
+function actionTrends(events){
+ const heat=[Array(40).fill(0),Array(40).fill(0)]
+ const pressure=Array.from({length:Math.max(18,Math.ceil((events.at(-1)?.minute||0)/5))},()=>[0,0])
+ for(const {side,to,minute} of events){
+  if(!to||!Number.isFinite(to.x)||!Number.isFinite(to.y)||!minute)continue
+  heat[side][clamp(Math.floor(to.x*.08),0,7)+8*clamp(Math.floor(to.y*.05),0,4)]++
+  if((side?100-to.x:to.x)>=200/3)pressure[Math.floor((minute-1)/5)][side]++
+ }
+ return {heat,pressure}
+}
+function FieldTrends({events}){
+ const ref=useRef(null)
+ useEffect(()=>{drawTrends(ref.current,actionTrends(events))},[events])
+ return <section className="mx-auto my-3 max-w-xl"><h4 className="mb-2 font-semibold">Mapa de ações e pressão</h4><canvas ref={ref} width="600" height="310"/><small>Quanto mais intensa a cor, mais ações registradas na zona.</small></section>
+}
+function MatchStats({events=[]}){const rows=collectiveStats(events);return <div className="match-stats my-3 rounded-xl border border-zinc-800 p-3"><h3 className="mb-2 text-center text-xs font-black uppercase text-zinc-400">Estatísticas da partida</h3>{events.length>0&&<FieldTrends events={events}/>}<section className="conversion"><b>Conversão de finalizações</b>{rows[0][1].map((shots,i)=>{
  const pct=shots?Math.round(100*events.filter(e=>e.type==='goal'&&e.side===i).length/shots):0
  return <label key={i}>{i?'Visitante':'Mandante'}<meter min="0" max="100" value={pct}/>{shots?pct+'%':'—'}</label>
  })}</section>{rows.map(([name,counts])=>{return <div key={name} className="grid grid-cols-[1fr_2fr_1fr] items-center border-t border-zinc-800 py-1 text-center text-xs"><b className="text-sky-300">{counts[0]}</b><span className="text-zinc-400">{name}</span><b className="text-rose-300">{counts[1]}</b><span aria-hidden="true" className="stat-track" style={{'--split':counts[0]+counts[1]?100*counts[0]/(counts[0]+counts[1])+'%':'50%',opacity:counts[0]+counts[1]?1:.18}}/></div>})}</div>}
@@ -1843,7 +1906,7 @@ function commentaryLine(e,clubs,fast){
  if(e.type==='save'&&e.delivery)return 'Cabeceio de '+who+'! O goleiro segurou!';
  if(e.type==='pass'&&e.counter&&e.minute%3!==0)return team+' dispara em contra-ataque!';
  if(e.type==='red'&&e.minute>=80)return 'Vermelho na reta final! Um a menos em campo!';
- if(e.directFreeKick||e.penaltyPlan?.outcome==='save')return e.text;
+ if(e.interception||e.directFreeKick||e.penaltyPlan?.outcome==='save')return e.text;
  if(e.delivery?.kind==='freeKick'&&e.type==='clearance')return 'A defesa afasta a cobrança!';
  if(e.delivery?.kind==='freeKick'&&e.type==='save')return 'Recebeu a cobrança, bateu! O goleiro segurou!';
  if(e.counter&&e.type==='shot')return 'O contra-ataque termina com a bola pra fora!';
@@ -2112,7 +2175,7 @@ function GrowthPlot({p}){
  {[18,54,90].map(y=><path key={y} d={'M12 '+y+'H408'} stroke="#314960" strokeDasharray="5 5"/>)}
  <polygon points={'12,100 '+line+' 408,100'} fill="#20d4bd16"/><polyline points={line} fill="none" stroke="#48edd0" strokeWidth="3" strokeLinejoin="round"/>
  {pts.map((v,i)=><circle cx={move(v,i)[0]} cy={move(v,i)[1]} r="4" key={i} fill="#f5cf6c"><title>OVR {v}</title></circle>)}</svg>
- <details><summary>Consultar por partida</summary>{rows.map(x=><p key={x.game}>Jogo {x.game} · OVR {x.ovr} · Nota {x.rating} · treino {x.training} · desempenho {x.performance} · extra {x.extra}</p>)}</details><small>{rows[0].game===1?'Estreia':'Jogo '+rows[0].game} até o jogo {rows.at(-1).game} · mínimo {lo+1} · máximo {hi-1}</small></section>
+ <small>Jogos {rows[0].game}–{rows.at(-1).game} · Escala de OVR {lo}–{hi}</small><details><summary>Consultar por partida</summary>{rows.map(x=><p key={x.game}>Jogo {x.game} · OVR {x.ovr} · Nota {x.rating} · treino {x.training} · desempenho {x.performance} · extra {x.extra}</p>)}</details><small>{rows[0].game===1?'Estreia':'Jogo '+rows[0].game} até o jogo {rows.at(-1).game} · mínimo {lo+1} · máximo {hi-1}</small></section>
 }
 function ComparePlayers({pair}){
  const [a,b]=pair;if(!a||!b)return <p className="plot-empty">Escolha um atleta de cada clube para comparar os atributos.</p>;
@@ -2158,7 +2221,7 @@ const liveEventLabels={goal:['⚽','Gol'],red:['🟥','Expulsão'],yellow:['🟨
 const majorLiveEvents=new Set(['goal','red','yellow','save','shot','post','var','penaltyMiss','foul','offside','corner','injury','aura','block','clearance']);
 function LiveCommentary({events,home,away,done,paused,penalties=[],currentAction}){const [filter,F]=useState('all');const clubs=[home,away];const list=events.filter(e=>filter==='all'||majorLiveEvents.has(e.type));return <Panel className="flex h-full min-h-0 flex-col overflow-hidden p-3 sm:p-4"><div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-black"><Radio size={17} className="text-red-400"/> Lance a lance</h3><span className="text-xs text-zinc-400">{done?'Encerrado':paused?'Pausado':'● Ao vivo'}</span></div><div className="mb-2 flex items-center gap-1 border-b border-zinc-700 pb-2"><Btn gold={filter==='all'} onClick={()=>F('all')}>Todos</Btn><Btn gold={filter==='highlights'} onClick={()=>F('highlights')}>Destaques</Btn><span className="ml-auto text-xs text-zinc-400">{list.length+penalties.length} {list.length+penalties.length===1?'lance':'lances'}</span></div>{!done&&<div className="mb-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2"><div className="text-[10px] font-bold uppercase text-emerald-300">Lance em execução</div><div className="text-sm">{currentAction||"Saída de bola"}</div></div>}<div className="min-h-[200px] max-h-[390px] flex-1 space-y-1.5 overflow-y-auto overscroll-contain pr-1 xl:min-h-0 xl:max-h-none" aria-label="Narração em ordem do lance mais recente"><div className="space-y-1.5">{[...penalties].reverse().map((p,i)=><div key={'pen-'+p.round+'-'+p.side} className="rounded-lg border border-zinc-700 bg-zinc-950/50 p-2 text-sm"><div className="mb-1 flex items-center gap-2 text-xs"><b className="font-mono text-amber-300">PÊN.</b><b className={p.success?'text-emerald-300':'text-red-300'}>{p.success?'⚽ Convertido':p.outcome==='save'?'🧤 Defesa':'Para fora'}</b><span className="ml-auto text-zinc-400">{p.score.join(' × ')}</span></div><p>{p.name} • {clubs[p.side]?.name}</p></div>)}{[...list].reverse().map((e,i)=>{const [symbol,label]=liveEventLabels[e.type]||['●','Lance'];const tint=e.type==='goal'?'border-emerald-500/40 bg-emerald-500/10 text-emerald-200':e.type==='red'?'border-red-500/40 bg-red-500/10 text-red-200':e.type==='yellow'?'border-amber-500/40 bg-amber-500/10 text-amber-200':e.type==='save'||e.type==='var'?'border-sky-500/30 bg-sky-500/5 text-sky-200':'border-zinc-700/60 bg-zinc-950/35 text-zinc-200';const club=clubs[['red','yellow','foul','save','block','tackle'].includes(e.type)?1-e.side:e.side];return <div key={e.minute+'-'+e.type} className={'rounded-lg border p-2 '+tint}><div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"><b className="font-mono tabular-nums text-amber-300">{minuteLabel(e.minute)}</b><span className="font-bold">{symbol} {label}</span><span className="ml-auto text-[10px] text-zinc-400">{club?.name}</span></div><p className="text-[13px] leading-relaxed">{fullCommentary(e.text,clubs)}</p>{e.type==='goal'&&e.assistName&&<div className="mt-1 text-xs text-emerald-300">Assistência: {e.assistName}</div>}</div>})}</div>{!list.length&&!penalties.length&&<p className="py-5 text-center text-sm text-zinc-400">{filter==='all'?'Aguardando os primeiros lances...':'Nenhum destaque registrado até o momento.'}</p>}</div></Panel>;}
 function Live({data,navigate,session,onKickoff,teams,speed,setSpeed,paused,setPaused,onSkip,liveStep,phaseClock,nextGame,onNext,radarState}){const root=useRef(null);React.useLayoutEffect(()=>{if(session&&!session.opening&&!session.done&&window.innerWidth>=1024)window.scrollTo(0,0)},[session?.result.id,session?.opening]);const [zoom,Zoom]=useState(false),[floating,Float]=useState(false),[action,SetAction]=useState(null);useEffect(()=>SetAction(null),[session?.result.id]);const nextButton=nextGame&&<div className="my-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3"><div><div className="text-xs font-bold uppercase text-amber-300">Próximo jogo • {nextGame.stage}</div><div className="font-bold">{nextGame.label}</div></div><Btn gold onClick={onNext}><Play size={16}/> Iniciar próximo jogo <ChevronRight size={16}/></Btn></div>;if(!session)return <Panel className="p-5 text-center text-zinc-400">{nextButton||<><h2 className="text-lg text-white font-bold">Escolha a próxima transmissão</h2><div className="flex justify-center gap-3 mt-4"><Btn gold onClick={()=>navigate('cup')}>Campeonato</Btn><Btn onClick={()=>navigate('friendly')}>Amistoso</Btn></div></>}</Panel>;const r=session.result;const home=session.home||teamOf(teams,r.teams[0]),away=session.away||teamOf(teams,r.teams[1]);if(session.opening&&!session.done)return <MatchPreview data={data} stage={r.stage} key={r.id} home={home} away={away} onKickoff={onKickoff}/>;
- const done=session.done;const main=r.events.length*4;const inPen=!done&&liveStep>=main;const idx=done?r.events.length-1:Math.min(r.events.length-1,Math.floor(liveStep/4));const phase=done?3:liveStep%4;const event=r.events[idx];const visible=done?r.events:r.events.slice(0,Math.max(0,idx+(phase===3||inPen?1:0)));const pi=Math.max(0,Math.floor((liveStep-main)/3));const pp=(liveStep-main)%3;const penalty=inPen?r.penalties[pi]:null;const revealed=done?r.penalties:inPen?r.penalties.slice(0,pi+(pp===2?1:0)):[];const score=done?r.score:visible.at(-1)?.score||[0,0];const pen=done?r.pen:inPen?revealed.at(-1)?.score||[0,0]:null;const minute=done?r.end:liveStep===0?0:event?.minute||0;return <div ref={root} className="broadcast space-y-4"><Panel className={"tv-panel p-4 sm:p-6 "+(done?"finished-tv":"playing-tv")}><div className="tv-bar"><strong><Radio size={17}/> TERA TV</strong><span className="font-black text-red-400">{done?'● TRANSMISSÃO ENCERRADA':'● AO VIVO'} • {session.mode==='league'?(session.kind==='friendly'?'Liga':'Liga · Série '+session.div):'Copa'} • {r.stage}</span><span className="font-mono text-emerald-400">{inPen?'PÊNALTIS':done?'Fim • '+minuteLabel(minute):(minute>45?'2º tempo • ':'1º tempo • ')+minuteLabel(minute)}</span></div><div className="venue-live"><Stadium team={home}/></div><div className="sound-deck"><span className="ground-caption">{venue(home).name} · {matchGround(home,r.id).night?"Noite":"Dia"} · {matchGround(home,r.id).weather} · {home.formation} × {away.formation}</span><FieldTools root={root} clubId={((inPen?penalty?.side:event?.type==='goal'?event.side:0)===1?away:home).id} goal={inPen?pp===2&&penalty?.success:phase===3&&event?.type==='goal'} paused={paused} done={done}/><VoicePanel key={r.id} home={home} away={away} r={r} event={event} step={liveStep} phase={phase} penalty={penalty} pp={pp} paused={paused} done={done} speed={speed}/></div><div className="tv-plans">{[home,away].map((team,i)=><span key={team.id}>{team.formation} {event?.shifts?.[i]===1?' • Busca o empate':event?.shifts?.[i]===-1?' • Protege a vantagem':''} {(i===0)===(event?.minute<=45)?'→':'←'}</span>)}</div><div className="score-live"><MatchScore home={home} away={away} score={score} pen={pen} label={done?'Encerrado':paused?'Pausa':'Em jogo'}/></div><div className="feed-line"><MiniFeed events={visible} penalty={penalty} pp={pp}/></div>{done&&<><MatchDigest r={r}/><Highlights key={r.id} timeline={session.timeline} {...{r,home,away,radarState}}/></>}<div className="match-grid grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"><div className="min-w-0">{!done&&<div className="field-strip"><b><TeamCrest team={home} size={27}/>{home.name}</b><strong>{score.join(' × ')}{inPen&&pen?' · Pên. '+pen.join(' × '):''}</strong><b>{away.name}<TeamCrest team={away} size={27}/></b></div>}{!done&&<LivePitch zoom={zoom} key={r.id} home={home} away={away} event={event} phase={phase} penalty={penalty} penPhase={pp} speed={speed} finished={done} paused={paused} phaseClock={phaseClock} liveStep={liveStep} endMinute={r.end} matchId={r.id} radarState={radarState} timeline={session.timeline} playbackBudget={session.playbackBudget} onAction={SetAction}/>}{!done&&<div className={'live-buttons my-3 flex flex-wrap gap-2 '+(floating&&!done?'ct-float':'')}><select aria-label="Velocidade da partida" className="air-speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map(v=><option key={v} value={v}>{v}x</option>)}</select>
+ const done=session.done;const main=r.events.length*4;const inPen=!done&&liveStep>=main;const idx=done?r.events.length-1:Math.min(r.events.length-1,Math.floor(liveStep/4));const phase=done?3:liveStep%4;const event=r.events[idx];const visible=done?r.events:r.events.slice(0,Math.max(0,idx+(phase===3||inPen?1:0)));const pi=Math.max(0,Math.floor((liveStep-main)/3));const pp=(liveStep-main)%3;const penalty=inPen?r.penalties[pi]:null;const revealed=done?r.penalties:inPen?r.penalties.slice(0,pi+(pp===2?1:0)):[];const score=done?r.score:visible.at(-1)?.score||[0,0];const pen=done?r.pen:inPen?revealed.at(-1)?.score||[0,0]:null;const minute=done?r.end:liveStep===0?0:event?.minute||0;return <div ref={root} className="broadcast space-y-4"><Panel className={"tv-panel p-4 sm:p-6 "+(done?"finished-tv":"playing-tv")}><div className="tv-bar"><strong><Radio size={17}/> TERA TV</strong><span className="font-black text-red-400">{done?'● TRANSMISSÃO ENCERRADA':'● AO VIVO'} • {session.mode==='league'?(session.kind==='friendly'?'Liga':'Liga · Série '+session.div):'Copa'} • {r.stage}</span><span className="font-mono text-emerald-400">{inPen?'PÊNALTIS':done?'Fim • '+minuteLabel(minute):(minute>45?'2º tempo • ':'1º tempo • ')+minuteLabel(minute)}</span></div><details className="stadium-audio" open={!window.matchMedia("(max-width: 600px)").matches}><summary>Estádio e áudio</summary><div className="venue-live"><Stadium team={home}/></div><div className="sound-deck"><span className="ground-caption">{venue(home).name} · {matchGround(home,r.id).night?"Noite":"Dia"} · {matchGround(home,r.id).weather} · {home.formation} × {away.formation}</span><FieldTools root={root} clubId={((inPen?penalty?.side:event?.type==='goal'?event.side:0)===1?away:home).id} goal={inPen?pp===2&&penalty?.success:phase===3&&event?.type==='goal'} paused={paused} done={done}/><VoicePanel key={r.id} home={home} away={away} r={r} event={event} step={liveStep} phase={phase} penalty={penalty} pp={pp} paused={paused} done={done} speed={speed}/></div></details><div className="tv-plans">{[home,away].map((team,i)=><span key={team.id}>{team.formation} {event?.shifts?.[i]===1?' • Busca o empate':event?.shifts?.[i]===-1?' • Protege a vantagem':''} {(i===0)===(event?.minute<=45)?'→':'←'}</span>)}</div><div className="score-live"><MatchScore home={home} away={away} score={score} pen={pen} label={done?'Encerrado':paused?'Pausa':'Em jogo'}/></div><div className="feed-line"><MiniFeed events={visible} penalty={penalty} pp={pp}/></div>{done&&<><MatchDigest r={r}/><Highlights key={r.id} timeline={session.timeline} {...{r,home,away,radarState}}/></>}<div className="match-grid grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"><div className="min-w-0">{!done&&<div className="field-strip"><b><TeamCrest team={home} size={27}/>{home.name}</b><strong>{score.join(' × ')}{inPen&&pen?' · Pên. '+pen.join(' × '):''}</strong><b>{away.name}<TeamCrest team={away} size={27}/></b></div>}{!done&&<LivePitch zoom={zoom} key={r.id} home={home} away={away} event={event} phase={phase} penalty={penalty} penPhase={pp} speed={speed} finished={done} paused={paused} phaseClock={phaseClock} liveStep={liveStep} endMinute={r.end} matchId={r.id} radarState={radarState} timeline={session.timeline} playbackBudget={session.playbackBudget} onAction={SetAction}/>}{!done&&<div className={'live-buttons my-3 flex flex-wrap gap-2 '+(floating&&!done?'ct-float':'')}><select aria-label="Velocidade da partida" className="air-speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map(v=><option key={v} value={v}>{v}x</option>)}</select>
  <details className="air-options"><summary>Câmera e controles</summary>{!done&&<Btn onClick={()=>Zoom(!zoom)}>{zoom?'Campo inteiro':'Seguir bola'}</Btn>}{!done&&<Btn onClick={()=>Float(!floating)}>{floating?'Soltar':'Fixar controles'}</Btn>}</details><Btn disabled={done} onClick={()=>setPaused(!paused)}>{paused?<Play size={16}/>:<Pause size={16}/>} {paused?'Continuar':'Pausar'}</Btn><Btn disabled={done} onClick={onSkip}><FastForward size={16}/> Pular p/ Fim</Btn></div>}{done&&(nextButton||<div className="my-3 text-sm text-zinc-400">Nenhum próximo jogo disponível nesta competição.</div>)}</div><div className={done?'finished-feed':'min-w-0 xl:relative xl:min-h-0'}><div className={done?'':'tv-rail xl:absolute xl:inset-0'}>{!done&&<MatchPulse events={visible} home={home} away={away}/>}<LiveCommentary key={r.id} events={visible} home={home} away={away} done={done} paused={paused} penalties={revealed} currentAction={action}/></div></div></div>{minute>=90&&<div className="my-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm font-bold text-amber-300">AVISO OFICIAL DO 4º ÁRBITRO • {r.added?`+${r.added} minutos de acréscimo`:'Fim aos 90 minutos'}</div>}<ScoreLine r={done?r:null} events={visible} home={home} away={away}/>{(inPen||done&&r.pen)&&<div className="mt-4 rounded-xl border border-amber-500/30 p-4"><h3 className="font-black text-amber-400">Drama máximo • Pênaltis</h3>{penalty&&<div className="my-3 text-lg font-bold">{penalty.name} x {penalty.keeper} • {pp===0?'Respira fundo...':pp===1?'Partiu para a bola...':penalty.success?'🟢 GOL':penalty.outcome==='save'?'🧤 DEFENDEU':'🔴 FORA'}</div>}<div className="grid grid-cols-2 gap-3">{[0,1].map(i=><div key={i}><div className="mb-2 font-bold">{i?away.name:home.name}</div>{revealed.filter(p=>p.side===i).map((p,j)=><div key={j} className="border-t border-zinc-800 py-1 text-xs">{j+1}. {p.name} • {p.success?'🟢 GOL':p.outcome==='save'?'🧤 DEFENDEU':'🔴 FORA'} <span className="text-zinc-500">{p.score.join('×')}</span></div>)}</div>)}</div></div>}{!done&&<><MatchStats events={visible}/><Discipline events={visible.map(e=>({...e,text:fullCommentary(e.text,[home,away])}))}/></>}{done&&<><button type="button" className="return-score" onClick={()=>root.current?.querySelector('.tera-score')?.scrollIntoView({block:'center'})}>Voltar ao placar ↑</button><details className="ct-box"><summary>Estatísticas, disciplina e notas</summary><ResultDetails r={r}/></details></>}</Panel></div>}
 function LeagueRatings({t,current,teams}){
  const played=t.games.filter(g=>g.result).reverse();
@@ -2176,7 +2239,7 @@ function PlayerCard({p,t}){
  <div className="card-ribbon"><span> {p.ovr>=85?'Diamante':p.ovr>=75?'Ouro':p.ovr>=65?'Prata':'Bronze'} • {p.pos}</span><span>{trait(p)}</span></div>
  <div className="flex justify-between items-center"><div className="kit-mark" aria-hidden="true"><Kit club={t} keep={p.pos==='GOL'} number={squadNo(t,p,Math.max(0,tacticalLineup(t).findIndex(x=>x.player?.id===p.id)))}/></div><div><div className="text-5xl font-black text-amber-300">{p.ovr}</div><div className="font-bold">{p.pos}</div></div><TeamCrest team={t} size={78}/></div><div className="mt-3 text-2xl font-black">{p.name}</div><div className="text-sm text-zinc-400">{t.name}</div><div className="mt-3 rounded bg-amber-500/10 p-2 text-sm text-amber-300">✦ {p.aura}{p.competitionDevelopment?.some(x=>x.average>=8)&&<strong className="block">★ Destaque • média 8+</strong>}{p.careerGames>=50&&<strong className="block">◆ Veterano • {p.careerGames} jogos</strong>}</div><div className="mt-4 grid grid-cols-3 gap-2">{(p.pos==='GOL'?[['ELA','div'],['MAN','hand'],['REP','kick'],['REF','ref'],['POS','gpos'],['RIT','acc']].map(([a,k])=>[a,Math.round(detailValue(withDetails(p).detail,k))]):['RIT','CHU','PAS','DRI','DEF','FÍS'].map((a,i)=>[a,groupRatings(withDetails(p).detail)[i]])).map(([a,v])=><div key={a} className="rounded bg-black/30 p-2 text-center"><div className="text-xs text-zinc-400">{a}</div><div className="text-xl font-black">{v}</div><progress value={v} max="99" aria-label={a}/></div>)}</div></div>
  <GrowthPlot p={p}/>{p.collective!=null&&<small>Último ajuste coletivo de atributos · {p.collective>0?'+':''}{p.collective.toFixed(2)}</small>}<div className="growth-strip"><span>OVR inicial <b>{p.initialOvr??p.ovr}</b></span><strong>{change>0?'+':''}{change} OVR</strong><span>Atual <b>{p.ovr}</b></span></div>
- <Panel className="p-4"><p className="mb-3 text-sm text-zinc-300"><b>{trait(p)}</b> • {({Decisivo:'Busca mais finalizações após os 70 minutos.',Criativo:'Participa mais dos passes e cruzamentos.',Ousado:'Assume mais dribles.',Regular:'Menor variação nos treinos.'})[trait(p)]}</p><h3 className="mb-2 font-black text-amber-300">Desenvolvimento individual</h3><div className="grid grid-cols-2 gap-2 text-sm"><span>OVR inicial: {p.initialOvr??p.ovr}</span><span>Variação total: {p.ovr-(p.initialOvr??p.ovr)>=0?'+':''}{p.ovr-(p.initialOvr??p.ovr)}</span><span>Moral: {p.morale??70}/100</span><span>Condição: {p.fitness??90}/100</span><span>Última nota: {p.lastRating??'—'}</span><span>Jogos: {p.careerGames||0}</span><span>Treino: {p.lastTraining??'—'}</span><span>Desempenho: {p.lastPerformance??'—'}</span>{p.lastContext?.startsWith('Copa #')&&<span className="col-span-2 text-emerald-300">{p.lastContext} • Mérito +{p.lastMerit} antes dos pesos e do ajuste por OVR</span>}</div>{p.competitionDevelopment?.length>0&&<div className="mt-4 rounded-lg border border-amber-500/25 p-3"><h4 className="mb-2 font-bold text-amber-300">Avaliações de fim de campeonato</h4>{p.competitionDevelopment.map((x,i)=><div key={i} className="mb-2 border-b border-zinc-800 pb-2 text-xs"><b>{x.context}</b> • {x.games} jogos • Nota média {x.average.toFixed(2)}<div>Gols: {x.goals} • Assistências: {x.assists} • Bônus de atributos: +{x.bonus.toFixed(2)} • OVR {x.before} → {x.after}</div></div>)}</div>}{p.development?.length>0&&<div className="mt-4 overflow-auto"><h4 className="mb-2 text-xs font-bold uppercase text-zinc-400">Últimas avaliações</h4><table className="w-full text-left text-xs"><thead className="text-zinc-400"><tr>{["Jogo","OVR","Nota","Treino","Campo","Extra"].map(x=><th key={x} className="p-1">{x}</th>)}</tr></thead><tbody>{p.development.map(x=><tr key={x.game} className="border-t border-zinc-800"><td>{x.game}</td><td>{x.ovr}</td><td>{x.rating}</td><td>{x.training}</td><td>{x.performance}</td><td>{x.extra}</td></tr>)}</tbody></table></div>}</Panel><p className="text-sm leading-relaxed text-zinc-300">{p.story}</p></div>}
+ <Panel className="p-4"><p className="mb-3 text-sm text-zinc-300"><b>{leftFoot(p)?"Canhoto":"Destro"} · {trait(p)}</b> • {({Decisivo:'Busca mais finalizações após os 70 minutos.',Criativo:'Participa mais dos passes e cruzamentos.',Ousado:'Assume mais dribles.',Regular:'Menor variação nos treinos.'})[trait(p)]}</p><h3 className="mb-2 font-black text-amber-300">Desenvolvimento individual</h3><div className="grid grid-cols-2 gap-2 text-sm"><span>OVR inicial: {p.initialOvr??p.ovr}</span><span>Variação total: {p.ovr-(p.initialOvr??p.ovr)>=0?'+':''}{p.ovr-(p.initialOvr??p.ovr)}</span><span>Moral: {p.morale??70}/100</span><span>Condição: {p.fitness??90}/100</span><span>Última nota: {p.lastRating??'—'}</span><span>Jogos: {p.careerGames||0}</span><span>Treino: {p.lastTraining??'—'}</span><span>Desempenho: {p.lastPerformance??'—'}</span>{p.lastContext?.startsWith('Copa #')&&<span className="col-span-2 text-emerald-300">{p.lastContext} • Mérito +{p.lastMerit} antes dos pesos e do ajuste por OVR</span>}</div>{p.competitionDevelopment?.length>0&&<div className="mt-4 rounded-lg border border-amber-500/25 p-3"><h4 className="mb-2 font-bold text-amber-300">Avaliações de fim de campeonato</h4>{p.competitionDevelopment.map((x,i)=><div key={i} className="mb-2 border-b border-zinc-800 pb-2 text-xs"><b>{x.context}</b> • {x.games} jogos • Nota média {x.average.toFixed(2)}<div>Gols: {x.goals} • Assistências: {x.assists} • Bônus de atributos: +{x.bonus.toFixed(2)} • OVR {x.before} → {x.after}</div></div>)}</div>}{p.development?.length>0&&<div className="mt-4 overflow-auto"><h4 className="mb-2 text-xs font-bold uppercase text-zinc-400">Últimas avaliações</h4><table className="w-full text-left text-xs"><thead className="text-zinc-400"><tr>{["Jogo","OVR","Nota","Treino","Campo","Extra"].map(x=><th key={x} className="p-1">{x}</th>)}</tr></thead><tbody>{p.development.map(x=><tr key={x.game} className="border-t border-zinc-800"><td>{x.game}</td><td>{x.ovr}</td><td>{x.rating}</td><td>{x.training}</td><td>{x.performance}</td><td>{x.extra}</td></tr>)}</tbody></table></div>}</Panel><p className="text-sm leading-relaxed text-zinc-300">{p.story}</p></div>}
 function PlayerCatalog({teams,onPlayer,selection,update}){
  const {size=100,pair=['','']}=selection;
  const Size=size=>update({size}),Pair=pair=>update({pair});
@@ -2216,7 +2279,13 @@ function Press({t,teams,scope,division,onDivision,news:feed=[]}){
  const news=items.filter(n=>!topic||n.type===topic);
  useEffect(()=>Topic(''),[scope]);const games=t?.games||[];const done=games.filter(g=>g.result);const next=games.filter(g=>!g.result&&sides(g,t).every(Boolean)).slice(0,10);return <><Heading icon={Newspaper} title="Imprensa Tera" sub={scope}/>{division&&<div className="mb-4 flex flex-wrap gap-2">{DIVS.map(k=><Btn key={k} gold={k===division} onClick={()=>onDivision(k)}>Série {k}</Btn>)}</div>}<Editorial {...{done,teams,scope,next,t}}/><RoundEdition key={scope} {...{games,t,teams}}/><div className="news-layout"><Panel className="mb-4 p-4"><h3 className="mb-2 font-black text-amber-300">Bastidores • Central de notícias</h3>{!!items.length&&<select aria-label="Tema das notícias" className={cls.input+' mb-3'} value={topic} onChange={e=>Topic(e.target.value)}><option value="">Todos os temas</option>{[...new Set(items.map(n=>n.type))].map(x=><option key={x}>{x}</option>)}</select>}<p className="mb-3 text-xs text-zinc-500">Histórias e acontecimentos inteiramente fictícios da simulação. Não são fatos sobre pessoas reais.</p><div className="news-feed">{groupNews(news.slice(0,60)).map(([stage,entries])=><section key={stage}><h4 className="font-bold text-emerald-300">{stage} · {entries.length}</h4>{entries.map(n=><div key={n.id} className="border-t border-zinc-800 py-3"><div className="text-xs font-bold text-sky-400">{n.type} • {n.team} • {n.context}</div><p className="mt-1 text-sm">{n.text}</p></div>)}</section>)}{!news.length&&<p className="text-sm text-zinc-400">Os primeiros acontecimentos surgem depois das partidas.</p>}</div></Panel><div><details className="ct-box"><summary>Palpites dos jornalistas · {next.length}</summary>{next.map(g=>{const [a,b]=sides(g,t).map(id=>teamOf(teams,id));const f=strength(a).ovr>=strength(b).ovr?a:b;return <details key={g.id} className="round-note"><summary>{a.name} × {b.name}</summary><PressDesk {...{a,b,f,g,done}}/></details>})}{!next.length&&<p className="text-zinc-400">Nenhum confronto definido.</p>}</details><details className="ct-box"><summary>Craques em destaque • pós-jogo</summary>{done.slice(-12).reverse().map(g=><div key={g.id} className="border-t border-zinc-800 py-3 text-sm"><b>{g.result.teams.map(id=>teamOf(teams,id)?.name||id).join(' × ')} • {g.result.score.join(' × ')}</b><p className="text-emerald-300">{g.result.mvp?.name} foi o destaque, nota {g.result.mvp?.rating}.</p><p className="text-zinc-400">Destaque em números · {g.result.mvp?.g||0} gols · {g.result.mvp?.a||0} assistências · {g.result.mvp?.saves||0} defesas</p></div>)}{!done.length&&<p className="text-zinc-400">Aguardando partidas encerradas.</p>}</details></div></div></>}
 function ChampionshipEvaluation({evaluation}){if(!evaluation)return null;return <div className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-xs"><b className="text-amber-300">Avaliação final • {evaluation.context}</b><div className="mt-1 grid grid-cols-2 gap-1"><span>Partidas: {evaluation.games}</span><span>Atletas avaliados: {evaluation.players}</span><span>Nota média: {evaluation.meanRating.toFixed(2)}</span><span>Bônus médio: +{evaluation.meanBoost.toFixed(2)}</span><span>OVR subiu: {evaluation.improved} atletas</span></div>{evaluation.clubs&&<details><summary>OVR antes e depois do bônus coletivo</summary>{evaluation.clubs.map((t,i)=><p key={i}>{t.name} · {t.before.toFixed(1)} → {t.after.toFixed(1)}</p>)}</details>}{evaluation.top?.slice(0,5).map(p=><div key={p.team+':'+p.id} className="mt-1 flex justify-between"><span>{p.name} • {p.games}J • {p.average.toFixed(2)}</span><span className="text-emerald-300">+{p.bonus.toFixed(2)}</span></div>)}</div>;}
-function Hall({history,league,teams}){const [visible,More]=useState(8),[filter,Filter]=useState('');return <><Heading icon={Trophy} title="Hall da Fama" sub="Títulos da Copa e da Liga Tera"/><ClubHonors {...{teams,history,league}} id={filter} Select={Filter}/>{!filter&&<><TitleTimeline {...{history,league,teams}}/><HonourBoard {...{history,league,teams}}/><TrophyRoom teams={teams} history={history} league={league}/><h3 className="season-title">Campeões por edição</h3><div className="hall-cards grid gap-4 md:grid-cols-2">{history.slice(0,visible).map(h=><Panel key={h.edition} className="p-5"><div className="flex items-center justify-between"><div className="text-sm font-black text-amber-400">EDIÇÃO #{h.edition}</div><span className="text-xs text-zinc-400">{h.date||'Histórico oficial'}</span></div><div className="my-4 flex items-center gap-4"><TeamCrest team={teamOf(teams,h.championId)} size={82}/><div><div className="text-xs uppercase text-amber-300">Campeão</div><h3 className="text-xl font-black">{h.champion}</h3>{h.unbeaten&&<strong className="text-emerald-300">Invicto no tempo normal</strong>}<p className="text-zinc-400">{h.creator}</p></div></div><div className="space-y-1 text-sm">{h.runner&&<p>🥈 {h.runner}</p>}{h.bronze&&<p>🥉 {h.bronze}</p>}{h.star&&<p>⭐ Craque • {h.star}</p>}{h.mvp&&<p>🏅 MVP da final • {h.mvp}</p>}</div><ChampionshipEvaluation evaluation={h.evaluation}/>{h.campaign&&<div className="mt-3 space-y-1 border-t border-zinc-800 pt-3 text-xs text-zinc-400">{h.campaign.map(x=><div key={x}>{x}</div>)}</div>}</Panel>)}</div>{league?.archive?.length>0&&<><h3 className="my-4 text-lg font-black">Histórico • Liga Tera</h3>{league.archive.slice(0,visible).map(a=><Panel key={a.season} className="mb-3 p-4"><b>Temporada {a.season}</b><div className="mt-2 grid gap-2 sm:grid-cols-4">{DIVS.map(d=><div key={d} className="rounded bg-zinc-950 p-3"><span className="text-amber-400">Série {d}</span><div>{teamOf(league.clubs,a.champions[d])?.name}</div></div>)}</div><ChampionshipEvaluation evaluation={a.evaluation}/></Panel>)}</>}{Math.max(history.length,league?.archive?.length||0)>visible&&<Btn onClick={()=>More(visible+8)}>Ver mais edições</Btn>}</>}</>}
+function Hall({history,league,teams}){
+ const [query,Query]=useState('')
+ const cups=history.filter(h=>!query||String(h.edition)===query)
+ const seasons=(league?.archive||[]).filter(a=>!query||String(a.season)===query)
+ const [visible,More]=useState(8),[filter,Filter]=useState('');return <><Heading icon={Trophy} title="Hall da Fama" sub="Títulos da Copa e da Liga Tera"/><ClubHonors {...{teams,history,league}} id={filter} Select={Filter}/>{!filter&&<><TitleTimeline {...{history,league,teams}}/><HonourBoard {...{history,league,teams}}/><TrophyRoom teams={teams} history={history} league={league}/><h3 className="season-title">Campeões por edição</h3>
+ <label>Buscar edição ou temporada <input className={cls.input} inputMode="numeric" placeholder="Ex. 8" value={query} onChange={e=>Query(e.target.value.replace(/[^0-9]/g,''))}/></label>
+ {!cups.length&&!seasons.length&&<p>Nenhum título registrado para esta busca.</p>}<div className="hall-cards grid gap-4 md:grid-cols-2">{cups.slice(0,visible).map(h=><Panel key={h.edition} className="p-5"><div className="flex items-center justify-between"><div className="text-sm font-black text-amber-400">EDIÇÃO #{h.edition}</div><span className="text-xs text-zinc-400">{h.date||'Histórico oficial'}</span></div><div className="my-4 flex items-center gap-4"><TeamCrest team={teamOf(teams,h.championId)} size={82}/><div><div className="text-xs uppercase text-amber-300">Campeão</div><h3 className="text-xl font-black">{h.champion}</h3>{h.unbeaten&&<strong className="text-emerald-300">Invicto no tempo normal</strong>}<p className="text-zinc-400">{h.creator}</p></div></div><div className="space-y-1 text-sm">{h.runner&&<p>🥈 {h.runner}</p>}{h.bronze&&<p>🥉 {h.bronze}</p>}{h.star&&<p>⭐ Craque • {h.star}</p>}{h.mvp&&<p>🏅 MVP da final • {h.mvp}</p>}</div><ChampionshipEvaluation evaluation={h.evaluation}/>{h.campaign&&<div className="mt-3 space-y-1 border-t border-zinc-800 pt-3 text-xs text-zinc-400">{h.campaign.map(x=><div key={x}>{x}</div>)}</div>}</Panel>)}</div>{league?.archive?.length>0&&<><h3 className="my-4 text-lg font-black">Histórico • Liga Tera</h3>{seasons.slice(0,visible).map(a=><Panel key={a.season} className="mb-3 p-4"><b>Temporada {a.season}</b><div className="mt-2 grid gap-2 sm:grid-cols-4">{DIVS.map(d=><div key={d} className="rounded bg-zinc-950 p-3"><span className="text-amber-400">Série {d}</span><div>{teamOf(league.clubs,a.champions[d])?.name}</div></div>)}</div><ChampionshipEvaluation evaluation={a.evaluation}/></Panel>)}</>}{Math.max(cups.length,seasons.length)>visible&&<Btn onClick={()=>More(visible+8)}>Ver mais edições</Btn>}</>}</>}
 function Roster({teams,t,onPlayer,onAdd,canAdd,onCrest,busy}){const [sub,S]=useState('rank'),[club,C]=useState(teams[0]?.id||''),[kind,K]=useState('player');const [name,N]=useState(''),[creator,Cr]=useState(''),[coach,Co]=useState(''),[pos,P]=useState('CA'),[ovr,O]=useState(55),[story,St]=useState('');const current=teamOf(teams,club)||teams[0];const [sector,Sector]=useState('');const [metric,Metric]=useState('g');const ranks=aggregate(t).filter(p=>!sector||SECTOR(p.pos)===sector);const submit=e=>{e.preventDefault();if(!name.trim())return;if(kind==='player'){if(!current)return;onAdd({kind,club:current.id,p:athlete(uid(),name.trim(),pos,clamp(+ovr,50,99),story)});}else{onAdd({kind,team:{id:'CUSTOM-'+uid().slice(0,6),name:name.trim(),creator:creator||'Personalizado',coach:coach||'A definir',formation:'4-3-3',motto:story||'Futebol e união',color:'#fbbf24',bg:'#27272a',players:[]}});}N('');St('');};return <><Heading icon={Goal} title="Artilharia & Elencos"/><div className="roster-menu mb-4 flex flex-wrap gap-2">{[['rank','Artilharia & Garçons'],['club','Clubes & Campinho Tático (11)'],['add','Inscrever Jogador / Clube']].map(([v,l])=><Btn className={v==='add'?'md:ml-auto':''} key={v} gold={sub===v} onClick={()=>S(v)}>{l}</Btn>)}</div>{sub==='rank'&&<select aria-label="Setor do ranking" className={cls.input} value={sector} onChange={e=>Sector(e.target.value)}><option value="">Todos os setores</option>{['GOL','ZAG','MEI','ATA'].map(v=><option key={v}>{v}</option>)}</select>}{sub==='rank'&&<div className="rankings"><div className="quick-path">{[['g','Gols'],['a','Assistências'],['rating','Notas']].map(([v,l])=><button key={v} aria-pressed={metric===v} onClick={()=>Metric(v)}>{l}</button>)}</div>{[['g','Top 10 Gols'],['a','Top 10 Assistências'],['rating','Top 10 por nota média']].filter(([v])=>metric===v).map(([k,label])=><Panel key={k} className="p-4"><h3 id={'rank-'+k} className="mb-3 font-black text-amber-400">{label}</h3>{!ranks.some(x=>x[k]>0)&&<p className="plot-empty">Aguardando o primeiro registro da competição.</p>}{[...ranks].filter(p=>p[k]>0).sort((a,b)=>b[k]-a[k]||b.influence-a.influence).slice(0,10).map((p,i)=><div key={p.id} className="flex items-center gap-2 border-t border-zinc-800 py-3"><span className="text-zinc-500">{['🥇','🥈','🥉'][i]||i+1}</span><TeamCrest team={teamOf(teams,p.team)} size={32}/><div className="flex-1"><b>{p.name}</b><div className="text-xs text-zinc-400">{p.team} · {p.j} jogos {k!=='rating'&&' · '+(p[k]/p.j).toFixed(2)+'/jogo'}</div></div><b className="text-emerald-400">{k==='rating'?p[k].toFixed(2):p[k]}</b></div>)}{!ranks.length&&<p className="text-zinc-400">Nenhum jogo disputado.</p>}</Panel>)}</div>}{(sub==='club'||sub==='add')&&<select className={cls.input} value={current?.id||''} onChange={e=>C(e.target.value)}>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>}{sub==='club'&&current&&<Panel className="mt-4 p-4"><div className="mb-4 flex items-center gap-4"><TeamCrest team={current} size={88}/><div><h3 className="text-xl font-black">{current.name}</h3><p className="text-sm text-zinc-400">{current.coach} • {current.formation}</p><p className="text-sm text-amber-300">{current.motto}</p></div></div><div className="mb-4 flex flex-wrap items-center gap-2"><label className={`${cls.btn} cursor-pointer`}>Enviar escudo original<input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)onCrest(current.id,f);e.target.value="";}}/></label>{current.crestData&&<Btn disabled={busy} onClick={()=>onCrest(current.id,null)}>Restaurar SVG</Btn>}<span className="text-xs text-zinc-400">PNG, JPG ou WEBP • 1 escudo por arquivo</span></div><div className="mb-4 grid grid-cols-4 gap-2">{Object.entries(strength(current)).map(([k,v])=><div key={k} className="rounded bg-zinc-950 p-3 text-center"><div className="text-xs uppercase text-zinc-400">{{ovr:'OVR',atk:'ATA',mid:'MEI',def:'DEF'}[k]}</div><b className="text-xl text-amber-300">{v.toFixed(1)}</b></div>)}</div><TacticalPitch team={current} onPlayer={onPlayer}/><div className="mt-3 grid gap-2 sm:grid-cols-2">{current.players.map(p=><button key={p.id} onClick={()=>onPlayer(p,current)} className="flex items-center justify-between rounded bg-zinc-950 p-2 text-left text-sm"><span>{p.pos} • {p.name}</span><b className="text-amber-300">{p.ovr}</b></button>)}</div></Panel>}{sub==='add'&&<Panel className="mt-4 p-4">{!canAdd?<p className="text-zinc-400">Inscrições manuais disponíveis na Copa tradicional. A Liga mantém 80 clubes fixos.</p>:<form onSubmit={submit} className="space-y-3 registration"><strong>Central de inscrições</strong><p>{kind==='player'?'Confira a posição e o OVR antes de inscrever o atleta.':'Defina o nome e a identidade do clube.'}</p><div className="flex gap-2"><Btn gold={kind==='player'} onClick={()=>K('player')}>Novo atleta</Btn><Btn gold={kind==='club'} onClick={()=>K('club')}>Novo clube</Btn></div><label className="register-label"><BadgePreview {...{kind,current,name,pos,ovr,creator}}/>Nome<input required className={cls.input} placeholder="Nome" value={name} onChange={e=>N(e.target.value)}/></label>{kind==='player'?<><label className="register-label">Posição<select className={cls.input} value={pos} onChange={e=>P(e.target.value)}>{POS.map(p=><option key={p}>{p}</option>)}</select></label><label className="block text-sm">OVR <input type="number" min="50" max="99" value={ovr} onChange={e=>O(e.target.value)} className={cls.input}/></label></>:<><label className="register-label">Criador<input className={cls.input} placeholder="Criador" value={creator} onChange={e=>Cr(e.target.value)}/></label><label className="register-label">Técnico<input className={cls.input} placeholder="Técnico" value={coach} onChange={e=>Co(e.target.value)}/></label></>}<label className="register-label">{kind==='player'?'História':'Lema'}<textarea className={cls.input} placeholder={kind==='player'?'História':'Lema'} value={story} onChange={e=>St(e.target.value)}/></label><button className={cls.gold} type="submit"><Plus size={16}/> Inscrever</button></form>}</Panel>}</>}
 function PlanInfo({team}){
  const m=mentality(team),adapted=tacticalLineup(team).filter(z=>z.player&&z.pos!==z.player.pos);
@@ -2235,6 +2304,7 @@ function Podium({award,close}){
  <button aria-label="Premiado anterior" onClick={()=>show((index+items.length-1)%items.length)}>‹</button>
  <div key={index} aria-live="polite"><small>{p.label} · {index+1}/{items.length}</small><b>{p.name}</b>{p.team} · {p.value}</div>
  <button aria-label="Próximo premiado" onClick={()=>show((index+1)%items.length)}>›</button></div>}
+ {!!award.goals?.length&&<details className="goal-log"><summary>Retrospectiva dos gols ({award.goals.length})</summary>{award.goals.map((goal,i)=><p key={i}>{goal}</p>)}</details>}
  {award.highlights&&<div className="trophy-record">{award.highlights.slice(0,p?2:undefined).map(x=><b key={x}>{x}</b>)}</div>}<Btn gold onClick={close}>Continuar</Btn></div></Modal>
 }
 function SkillField({label,weight,value,save}){
@@ -2287,7 +2357,7 @@ function Market({clubs,busy,log,trade,mode}){
  const next=swapPlayers(clubs,...chosen,...ids);
  const scope=tc.every(t=>isOfficial(t.id))?'A troca atualiza os elencos da Copa e da Liga. Cada modo mantém seus próprios OVRs.':tc.some(t=>isOfficial(t.id))?'O elenco do clube oficial muda na Copa e na Liga. O clube exclusivo só muda neste modo.':'A troca vale apenas neste modo.';
  return <><Heading icon={Shuffle} title="Mercado de trocas" sub={mode+' • Cada atleta leva seu OVR, seus atributos e sua trajetória para o novo clube.'}/>
- <Panel className="p-4"><div className="exchange quoted">{tc.map((t,i)=><section key={i} style={{"--team-tone":t.color}}><small>{i?"RECEBE EM TROCA":"OFERECE"}</small>
+ <Panel className="p-4">{pc.every(Boolean)&&<div className="mobile-swap">{pc.map(p=><div key={p.id}><b>{p.name}</b><p>{p.pos} · OVR {p.ovr}</p></div>)}</div>}<div className="exchange quoted">{tc.map((t,i)=><section key={i} style={{"--team-tone":t.color}}><small>{i?"RECEBE EM TROCA":"OFERECE"}</small>
  <select aria-label={'Clube '+(i+1)} className={cls.input} value={chosen[i]} onChange={e=>{Set(chosen.map((a,j)=>i===j?e.target.value:a));Pick(ids.map((a,j)=>i===j?'':a));}}>{clubs.map(o=><option disabled={o.id===chosen[1-i]} key={o.id} value={o.id}>{o.name}</option>)}</select>
  <div className="flex items-center gap-4 py-4"><TeamCrest team={t} size={54}/><div><strong>{pc[i]?.name||'Selecione o atleta'}</strong><p>{pc[i]?pc[i].pos+' • '+trait(pc[i])+' • OVR '+pc[i].ovr:t?.formation}</p></div></div>
  <select className={cls.input} aria-label={'Atleta '+(i+1)} value={ids[i]} onChange={e=>Pick(ids.map((a,j)=>i===j?e.target.value:a))}><option value="">Escolher jogador</option>{t?.players.map(p=><option value={p.id} key={p.id}>{p.name} • {p.pos} • {p.ovr}</option>)}</select>
@@ -2641,795 +2711,10 @@ function BadgePreview({kind,current,name,pos,ovr,creator}){
  <strong>{name||'Prévia'}<br/>{kind==='player'?pos+' · '+ovr+' OVR':venue(club).name}</strong><TeamCrest team={club} size={46}/></div>
 }
 
-const layoutCSS=`
-.tera-shell{background:#0b0e13;color:#f2f4f8;--line:#272e39;--gold:#ffc660;--width:1440px}
-.tera-shell .tera-header{background:#10141bf7;border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:blur(18px)}
-.topline,.tera-header .tera-nav,.tera-shell .tera-main{width:100%;max-width:var(--width);margin:auto;padding-inline:clamp(14px,3vw,38px)}
-.topline{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding-block:14px}
-.tera-header .tera-logo{background:var(--gold);display:grid;place-items:center;border-radius:11px;width:36px;height:36px;color:#19160d;box-shadow:none}
-.modes{display:flex;padding:4px;background:#080b10;border:1px solid var(--line);border-radius:13px}
-.modes button,.champion button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700}
-.modes button{flex:auto;padding:9px 18px;border-radius:9px;color:#a6afbf;white-space:nowrap}
-.modes [aria-pressed=true]{color:var(--gold);background:#28251f}
-.save-state{font-size:12px;color:#a7b3c4;overflow-wrap:anywhere}
-.tera-header .tera-nav{display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#333b47 transparent;padding-top:0}
-.tera-header .tera-nav button{font-size:13px;gap:6px;padding:13px 9px;font-weight:600}
-.tera-header .tera-nav [aria-current]{background:none;box-shadow:none;color:var(--gold)}
-.tera-shell .tera-panel,.tera-shell [role=dialog],.tera-shell .tera-fixture{background:#131820;border:1px solid var(--line);box-shadow:none;min-width:0}
-.tera-shell .tera-panel{border-radius:16px}
-.tera-shell .tera-btn,.tera-shell .tera-gold,.tera-shell .tera-input{background:#1d2430;border-color:#303947;box-shadow:none;border-radius:10px;min-height:40px;font-size:13px}
-.tera-shell .tera-input{background:#0d1118;min-width:0}
-.tera-shell .tera-gold{background:var(--gold);color:#191508}
-.tera-shell .tera-main{padding-block:clamp(18px,3vw,34px) 64px}
-.tera-main h2{letter-spacing:-.035em}
-.tera-main :is(h2,h3,p){overflow-wrap:anywhere}
-.tera-main .grid>*:not(svg){min-width:0}
-.overview,.league-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}
-.champion{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(20px,2.4vw,36px);border:1px solid #53442b;border-radius:16px;background:radial-gradient(circle at 90% 35%,#62492055,transparent 59%),linear-gradient(110deg,#211f1c,#17191e)}
-.champion:before{content:"";position:absolute;inset:-95px -125px auto auto;width:390px;height:390px;border-radius:50%;border:1px solid #ffc66023;box-shadow:0 0 0 28px #ffc66008,0 0 0 65px #ffc66008,0 0 0 105px #ffc66008;z-index:-1}
-.champion small{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--gold)}
-.champion h2{font-size:clamp(23px,2.25vw,36px);font-weight:850;line-height:1.1;margin:14px 0 7px}
-.champion p{font-size:13px;color:#bdb7ae}.champion button{margin-top:28px;color:var(--gold)}
-.champion>:last-child{max-width:38%;height:auto;filter:drop-shadow(0 8px 12px #0006)}
-.clubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;margin-top:20px}
-.clubs>div{display:grid;justify-items:center;align-content:start;gap:7px;font-weight:600;text-align:center;font-size:12px;color:#ced5df;overflow-wrap:anywhere}
-.league-grid{grid-template-columns:minmax(0,1fr) minmax(320px,31%);align-items:start}
-.fixtures{display:grid;gap:9px}.tera-shell .tera-fixture{background:#0e131a}
-.tera-shell .tera-fixture:is(:hover,.border-amber-500){border-color:#bd9147;background:#28231a}
-.rank-table td:nth-child(4){font-weight:800;color:white}.rank-table td:nth-child(2){min-width:145px}
-.tera-shell .tera-score{background:radial-gradient(ellipse at bottom,#182733,#0d1219 75%);border-color:var(--line);box-shadow:none;padding-block:16px}
-.tera-score:after,.tera-score:before{display:none}
-.tera-shell .tera-digits,.rank-table{font-variant-numeric:tabular-nums}
-@media(max-width:1090px){.league-grid{grid-template-columns:minmax(0,1fr)}.fixtures{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.tera-header .tera-nav button{flex-direction:column;padding-block:9px;font-size:12px}}
-@media(max-width:850px){.overview{grid-template-columns:minmax(0,1fr)}.topline{grid-template-columns:auto 1fr;padding-block:9px;gap:8px}.modes{grid-row:2;grid-column:1/-1}.modes button{padding:8px}.save-state{font-size:10px;text-align:right}.tera-header .tera-nav{gap:0}.tera-header .tera-nav button{padding:10px;font-size:12px}.tera-shell .tera-header{position:relative}.tera-main .series{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}.series button{padding:6px 2px}.tera-main button{min-height:40px}}
-@media(max-width:580px){.tera-shell .tera-panel{padding:13px}.tera-shell .tera-score{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;padding:15px 4px}.tera-score .tera-digits{font-size:clamp(22px,7vw,34px)}.tera-score>div>:is(img,svg){max-width:54px;height:auto}.tera-score>div{font-size:12px;overflow-wrap:anywhere}.tera-score>div:nth-child(2){max-width:86px}.tera-score .tracking-widest{letter-spacing:0;font-size:10px}.tera-main .tera-input{font-size:16px}.clubs{grid-template-columns:repeat(2,minmax(0,1fr))}.rank-table td,.rank-table th{font-size:12px;padding:7px}.rank-table td:nth-child(2){white-space:normal}.champion{padding:18px}.tera-main .tera-panel>.flex.flex-wrap>button{flex:auto}.tera-main table{max-width:none}.tera-shell [role=dialog]{padding:16px}.topline .tera-brand{font-size:17px}}
-.tera-nav .menu-more{display:none}
-@media(max-width:760px){
- .tera-header .tera-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding-inline:6px}
- .tera-header .tera-nav button{display:flex;align-items:center;text-align:center;white-space:normal;justify-content:center;font-size:11px;padding:8px 1px;line-height:1.15;min-height:54px}
- .tera-header .tera-nav:not(.more-open) button:nth-child(n+4):not(.menu-more){display:none}
- .tera-header .tera-nav:not(.more-open):has([aria-current]:nth-child(n+4)) .menu-more{color:var(--gold)}
-}
-.tera-shell{--line:#273e60;--gold:#ffca55;--mint:#4ef4d6;background:radial-gradient(ellipse at 0 10%,#07385266,transparent 55%),radial-gradient(ellipse at 100% 15%,#172e7666,transparent 45%),#070f20;color:#eef6ff}
-.tera-shell .tera-header{background:#09152bf7;border-bottom-color:#1a3857}
-.tera-header .tera-brand span,.tera-header .tera-nav [aria-current],.tera-shell .tera-main .text-amber-400,.tera-shell .modes [aria-pressed=true]{color:var(--mint)}
-.tera-header .tera-logo,.tera-shell .tera-gold{background:linear-gradient(112deg,#ffdf79,#ffb837);color:#201607}
-.tera-shell .modes{background:#051024}.tera-shell .modes [aria-pressed=true]{background:#103850}
-.tera-header .tera-nav [aria-current]{border-color:var(--mint);background:linear-gradient(transparent,#0dbfa71c)}
-.tera-header .tera-nav button:hover{color:white;background:#183353}
-.tera-shell .tera-panel,.tera-shell [role=dialog]{background:linear-gradient(120deg,#122643,#0c1c36);border-color:var(--line)}
-.tera-shell .tera-btn{background:#1a3456;border-color:#325178}
-.tera-shell .tera-btn:hover:not(:disabled){background:#214369;border-color:#39cabb}
-.tera-shell .tera-input,.tera-shell thead{background:#081831;border-color:#34527b;color:#dfedff}
-.tera-shell .text-zinc-400{color:#abbdd5}.tera-shell .text-zinc-500{color:#9db0ce}
-.tera-shell :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
-.match-banner{isolation:isolate;position:relative;overflow:hidden;border-radius:22px;margin-bottom:16px;padding:clamp(22px,2.7vw,40px);background:radial-gradient(ellipse at 84% 110%,#008fa5,transparent 44%),linear-gradient(112deg,#132f65 10%,#164dd1 65%,#152a8e);border:1px solid #4778bc}
-.match-banner.league{background:radial-gradient(ellipse at 85% 120%,#087791,transparent 50%),linear-gradient(116deg,#05364a,#04645f 42%,#0b4094);border-color:#228280}
-.match-banner:before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(125deg,transparent 0 52px,#ffffff08 52px 53px);mask-image:linear-gradient(90deg,transparent,black)}
-.season-tag,.champion small,.cup-tools label{display:flex;align-items:center;gap:9px;font-weight:800}
-.season-tag{font-size:12px;text-transform:uppercase;letter-spacing:.17em;color:#80ffea}
-.season-tag span{width:23px;height:13px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px);transform:skew(-23deg)}
-.match-banner h1{font-size:clamp(35px,4.2vw,62px);font-weight:950;letter-spacing:-.055em;line-height:1.07;margin:9px 0 12px;font-style:italic}
-.match-banner em{color:#ffda71}.match-banner p{color:#deebff;font-weight:500;font-size:14px}
-.match-banner>div{max-width:57%}.ball-art{position:absolute;right:1%;top:50%;transform:translateY(-50%);width:49%;max-height:110%;color:#53f8df;z-index:-1}
-.match-ball{filter:drop-shadow(0 12px 10px #02155166);animation:float-ball 7s ease-in-out infinite}
-@keyframes float-ball{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(9deg)}}
-.cup-tools>div{align-items:center}.cup-tools label{font-size:14px;margin-inline:6px 14px}.cup-tools label svg{color:var(--mint)}
-.cup-tools .tera-input{flex:1 1 255px;max-width:none}.cup-tools button{min-height:44px}
-.tera-shell .champion{background:radial-gradient(circle at 82% 43%,#db853054,transparent 54%),linear-gradient(130deg,#452232,#291a39 65%,#1f1d43);border-color:#a76040;flex-direction:column-reverse;justify-content:center;text-align:center;gap:22px}
-.champion:before{inset:-102px auto auto 50%;transform:translateX(-50%);border-color:#ffb34742;box-shadow:0 0 0 25px #ffc6600c,0 0 0 50px #ffc6600a,0 0 0 80px #ffc66008}
-.champion small,.champion button{justify-content:center;margin-inline:auto}.champion button{margin-top:16px;border:1px solid #f3ac553d;background:#ffbf4012;padding:9px 16px;border-radius:10px}
-.champion h2{margin:9px 0}.champion p{color:#e1cbd7;letter-spacing:.18em;font-weight:600}
-.tera-shell .overview{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-.clubs{gap:10px}.clubs>div{background:#0e1d36;background:linear-gradient(165deg,color-mix(in srgb,var(--club) 22%,#10213c),#091932 80%);border:1px solid #ffffff12;border-radius:13px;padding:14px 5px;align-content:center;transition:transform .2s,border-color .2s;color:#f4f8ff;font-size:13px}
-.clubs small{font-size:11px;color:#71e8da;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.clubs :is(img,svg){filter:drop-shadow(0 5px 5px #0006)}
-@media(hover:hover){.clubs>div:hover{transform:translateY(-3px);border-color:#74e2e699}}
-.tera-shell .tera-score{background:radial-gradient(ellipse 48% 140% at 3% 10%,color-mix(in srgb,var(--home) 36%,transparent),transparent),radial-gradient(ellipse 48% 140% at 97% 10%,color-mix(in srgb,var(--away) 36%,transparent),transparent),#071731}
-.tera-shell .tera-fixture{background:#0b1a33}.tera-shell .tera-fixture:is(:hover,.border-amber-500){background:#12384a;border-color:#2bd1bb}
-.tera-shell .rank-table th{color:#a2cbed}.rank-table td:nth-child(4){color:var(--mint)}
-.tera-shell .rank-table tbody tr:hover{background:#16b6c416}
-.tera-shell progress{appearance:none;border:0;border-radius:8px;overflow:hidden;background:#294263}
-.tera-shell progress::-webkit-progress-bar{background:#294263}
-.tera-shell progress::-webkit-progress-value{background:linear-gradient(90deg,#19becc,#59f4d7)}
-.tera-shell progress::-moz-progress-bar{background:#59f4d7}
-@media(min-width:1050px),(min-width:740px) and (max-width:970px){.clubs:has(>div:nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(min-width:761px) and (max-width:1320px){.tera-header .tera-nav button{flex-direction:column;font-size:12px;padding:9px 5px}}
-@media(max-width:970px){.tera-shell .overview{grid-template-columns:1fr}.tera-shell .champion{flex-direction:row;justify-content:space-between;text-align:left;padding:22px 6%}.champion small,.champion button{margin-inline:0;justify-content:flex-start}.champion:before{left:86%}.ball-art{right:-3%;width:56%}}
-@media(max-width:680px){
- .match-banner{border-radius:16px;padding:21px 17px}.match-banner>div{max-width:66%}.match-banner h1{font-size:clamp(26px,7.4vw,39px)}.match-banner p{font-size:12px}.season-tag{font-size:10px;letter-spacing:.1em}
- .ball-art{right:-12%;width:70%}.cup-tools label{width:100%;margin:0}.cup-tools .tera-input,.cup-tools button{flex-basis:100%;width:100%}
- .tera-shell .series button,.tera-shell .tera-btn,.tera-shell .tera-gold{min-height:44px}
- .tera-shell .champion{gap:10px}.champion>:last-child{max-width:30%;height:auto!important}
- .rank-table{isolation:isolate;scrollbar-width:thin}.rank-table :is(td,th):nth-child(2){position:sticky;left:0;background:#10223e;box-shadow:4px 0 7px #02091c55;z-index:1;min-width:126px;white-space:normal;max-width:145px;overflow-wrap:anywhere}
- .rank-table td:nth-child(2) div{width:116px;font-size:11px}
- .tera-main :is(input,select,textarea){max-width:100%}.tera-shell .tera-main .tera-score>div>:is(img,svg){height:auto!important;max-width:min(15vw,60px)}
- .tera-shell .tera-nav:not(.more-open):has([aria-current]:nth-child(n+4)) .menu-more{border-bottom:2px solid var(--mint);color:var(--mint)}
- .tera-shell .tera-nav button{min-height:56px}
-}
-@media(max-width:390px){.season-tag span{display:none}.match-banner p{max-width:160px}.champion small{font-size:9px;letter-spacing:.07em}.topline{gap:6px}.tera-header .tera-logo{width:29px;height:29px}.modes button{padding-inline:4px}.topline>div:last-child{gap:5px}}
-.tera-shell[data-series=A]{--division:#ffd461;--tone:#755021}
-.tera-shell[data-series=B]{--division:#7ecbff;--tone:#1449ad}
-.tera-shell[data-series=C]{--division:#c5a5ff;--tone:#632993}
-.tera-shell[data-series=D]{--division:#56f7ce;--tone:#05665f}
-.tera-shell[data-series] .match-banner.league{background:linear-gradient(109deg,#0a203e,var(--tone) 65%,#111e49);border-color:var(--division)}
-.tera-shell[data-series] :is(.match-banner em,.ball-art,.season-tag){color:var(--division)}
-.tera-shell[data-series] .series .tera-gold{background:var(--division);color:#091626}
-.tera-main{animation:tab-in .24s ease-out}
-@keyframes tab-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
-.plan-box{--accent:#5af7de;border-radius:14px;padding:15px;margin-top:12px;background:#09192f;border:1px solid #294762;font-size:13px}
-.plan-box[data-plan="1"]{--accent:#ff997e}.plan-box[data-plan="-1"]{--accent:#70c5ff}
-.plan-box strong,.plan-box summary{color:var(--accent)}.plan-box p{margin:9px 0;color:#c1cfe3;line-height:1.55}.plan-box summary{cursor:pointer;margin-top:12px}
-.plan-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:12px}
-.plan-bars>div>div{display:flex;gap:3px;margin-top:6px}.plan-bars i{height:5px;border-radius:2px;flex:1;background:#253b59}.plan-bars .fill{background:var(--accent)}
-.tera-shell .tv-panel{background:linear-gradient(105deg,#11294d,#081526 68%);overflow:hidden}
-.tv-bar,.tv-bar strong,.tv-plans{display:flex;align-items:center;gap:9px;justify-content:space-between}
-.tv-bar{flex-wrap:wrap;text-transform:uppercase;font-size:13px;letter-spacing:.04em}
-.tv-bar strong{background:#52f7de;color:#04152e;padding:6px 18px 6px 12px;clip-path:polygon(0 0,100% 0,89% 100%,0 100%);font-style:italic;font-weight:1000}
-.tv-bar span:last-child{background:#042039;padding:5px 12px;border-radius:8px;font-weight:800}
-.tv-plans{font-size:12px;color:#c8ddfa;margin-top:15px}.tv-plans span:last-child{text-align:right}
-.tv-panel .tera-score{margin-top:6px}
-.tera-shell .player-pass{max-width:415px;margin:auto;border:2px solid #ebc474;border-radius:28px 7px 28px 7px;isolation:isolate;background:repeating-linear-gradient(125deg,transparent 0 12px,#ffffff08 12px 13px),radial-gradient(circle at 75% 0%,var(--club),transparent 68%),linear-gradient(125deg,#19395a,#071125);box-shadow:inset 0 0 0 5px #09142699}
-.player-pass:before{content:"";position:absolute;inset:-160% -70%;z-index:-1;transform:translateX(-65%);background:linear-gradient(115deg,transparent 45%,#ffffff26,transparent 55%);animation:shine 1.5s ease-out}
-@keyframes shine{to{transform:translateX(65%)}}
-.podium{position:relative;overflow:hidden;text-align:center;display:flex;align-items:center;flex-direction:column;padding:30px 12px;border-radius:16px;background:radial-gradient(ellipse at 50% 5%,#986930,transparent 55%),repeating-conic-gradient(from 3deg at 50% 25%,#1b2b45 0 10deg,#12243c 10deg 20deg)}
-.podium>svg:first-of-type{color:#ffde83;filter:drop-shadow(0 5px 18px #ffce5a88);animation:lift .95s cubic-bezier(.2,.85,.4,1.3)}
-@keyframes lift{from{transform:translateY(60px) scale(.55);opacity:0}}
-.podium strong{margin:14px 0;font-size:clamp(25px,6vw,44px);font-weight:1000;letter-spacing:.1em;color:#ffe399;font-style:italic}
-.podium h2{font-size:24px;font-weight:900;margin-top:12px}.podium p{margin-bottom:18px;color:#a6f4f2}
-.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.rain i{position:absolute;width:6px;height:12px;top:-15px;animation:confetti linear both}
-@keyframes confetti{from{transform:translate(0,0) rotate(0)}to{transform:translate(38px,590px) rotate(660deg)}}
-.goal-party>div:last-child{background:linear-gradient(120deg,#0f408a,#047566);border-color:#7dfff1;transform:skew(-6deg);animation:goal-pop .4s ease-out}
-@keyframes goal-pop{from{transform:translateX(-30%) scale(.75);opacity:0}}
-@media(max-width:580px){.plan-bars{font-size:10px;gap:6px}.plan-box{padding:10px}.tv-bar{font-size:11px}.tv-bar span:nth-child(2){order:3;width:100%}.tv-plans{font-size:11px}.podium{padding:18px 6px}}
-.tera-shell{--accent:var(--division,#54f1db)}
-.tera-shell[data-tab=market],.tera-shell[data-tab=bets]{--accent:#6bf7af}
-.tera-shell[data-tab=records],.tera-shell[data-tab=hall]{--accent:#ffd575}
-.tera-shell[data-tab=press],.tera-shell[data-tab=history]{--accent:#9ecaff}
-.tera-shell[data-tab=players],.tera-shell[data-tab=teams]{--accent:#bea8ff}
-.tera-shell .tera-header .tera-nav{justify-content:space-between;gap:1px;scrollbar-width:thin}
-.tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:12px;padding-inline:6px}
-.tera-shell .tera-header .tera-nav [aria-current]{color:var(--accent);border-color:var(--accent)}
-.section-intro{background:linear-gradient(105deg,#0d2143,#0c1c35 66%,color-mix(in srgb,var(--accent) 19%,#0c1d35));padding:18px clamp(15px,2vw,26px);border:1px solid #2b4162;border-left:4px solid var(--accent);border-radius:16px}
-.section-intro svg{color:var(--accent)!important}.section-intro p{font-size:13px}
-.tera-main .tera-panel :is(h3,h4){line-height:1.35}.tera-main .tera-panel .border-zinc-800{border-color:#263c59}
-.tera-main .tera-panel table tr:nth-child(even){background:#67b6fa06}
-.tera-main .tera-panel table th{padding-block:11px}.tera-shell .tera-panel .bg-zinc-950{background:#081931}
-.tera-main .tera-panel input:not([type=checkbox]):not([type=range]),.tera-main .tera-panel select{min-height:40px}
-.tera-shell :is(.exchange,.history-controls,.rec-grid){display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.tera-shell .exchange>section:not(.tera-panel),.rec-grid section{background:linear-gradient(127deg,#132c4e,#091a32);padding:clamp(12px,1.8vw,22px);border-radius:15px;border:1px solid #294563;overflow-wrap:anywhere}
-.exchange p,.archive-line small,.gold-award p,.gold-award details{font-size:12px;color:#b7cbe0}
-.archive-line{padding:12px 0;border-top:1px solid #304764;display:grid;gap:4px;font-size:14px;overflow-wrap:anywhere}
-.tera-shell .rec-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.rec-grid section{display:grid;gap:6px;font-size:14px}.rec-grid strong{font-size:28px;color:var(--accent)}
-.gold-award{background:radial-gradient(ellipse at top left,#6f4326,#2b2030 60%,#111931);border:1px solid #997244;border-radius:16px;padding:18px}
-.gold-award h3{font-size:25px;font-weight:900}.gold-award :is(svg,small,summary),.award-row>b{color:#ffdb89}
-.award-row{display:grid;align-items:center;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;border-top:1px solid #ffffff22;padding:14px 0;font-size:14px;overflow-wrap:anywhere}
-.gold-award>div:first-child{margin-bottom:14px}.gold-award summary{cursor:pointer}
-.tera-shell .history-controls{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
-.history-numbers{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;color:#93ebdf;font-size:13px}.history-numbers>*{background:#123345;padding:6px 11px;border-radius:8px}
-.history-game{display:grid;width:100%;align-items:center;text-align:center;grid-template-columns:1fr auto 1fr;gap:8px 18px;padding:15px 8px;border-bottom:1px solid #304564;transition:background .15s}
-.history-game:hover{background:#1c3353}.history-game>small,.history-game>span{grid-column:1/-1;color:#b7cbe0;font-size:12px}
-.history-game>div,.history-game>span{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.history-game>div:first-of-type{justify-content:flex-end}.history-game>span{justify-content:center;color:#67e4dc}
-.history-game strong{color:#ffdc8c;background:#071326;padding:6px 13px;border-radius:11px;font-weight:900;font-size:21px}.history-game strong small{display:block;font-size:11px}
-.athlete-view{display:grid;gap:14px}.athlete-view>*{min-width:0}
-.tera-shell .athlete-view .player-pass{width:100%;max-width:405px;border-radius:26px 26px 46px 46px;border-color:#ffd87e;padding:22px;background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--club) 84%,#284486),transparent 65%),repeating-linear-gradient(130deg,transparent 0 16px,#ffffff0a 16px 17px),linear-gradient(155deg,#17396b,#061226 85%);box-shadow:0 10px 25px #02081866,inset 0 0 0 5px #04081866;text-align:center}
-.card-ribbon,.growth-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.09em;font-weight:800;color:#ffe4a0;margin-bottom:14px;text-transform:uppercase}
-.kit-mark{position:absolute;left:50%;transform:translateX(-50%) rotate(-8deg);width:27%;filter:drop-shadow(0 5px 7px #0007)}
-.player-pass .text-5xl{font-size:clamp(40px,7vw,58px);line-height:1}.player-pass .text-2xl{letter-spacing:-.035em;overflow-wrap:anywhere}
-.player-pass .grid>div{border-radius:10px;background:#041027a8;border:1px solid #ffffff14;padding:6px}
-.player-pass progress{display:block;width:82%;height:4px;margin:4px auto}
-.growth-strip{padding:10px;background:#0a1c34;margin:0;border-radius:10px;letter-spacing:0;color:#b6c8dc}.growth-strip strong{color:#5af7d7;font-size:16px}
-.break-screen,.replay-label{position:absolute;z-index:5;pointer-events:none;font-weight:900}
-.break-screen{inset:0;background:#071325df;display:grid;place-items:center;color:#ffe095;text-align:center;font-size:clamp(14px,2vw,24px)}
-.replay-label:not(:empty){top:5%;left:4%;color:#062039;background:#60f6d8;padding:5px 12px;font-size:12px;border-radius:6px}
-@media(min-width:761px) and (max-width:1480px){.tera-shell .tera-header .tera-nav button{flex-direction:column;padding-block:8px}}
-@media(max-width:760px){
- .tera-shell .exchange{grid-template-columns:minmax(0,1fr)}.tera-shell .rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:11px;padding-inline:2px}
- .tera-shell .tera-main .flex.flex-wrap>*{max-width:100%}
- .history-game{gap:8px;font-size:12px;padding-inline:0}.history-game>div{flex-direction:column;justify-content:center}.history-game>div:first-of-type{flex-direction:column-reverse}
- .history-game strong{padding:6px;font-size:17px}.award-row{font-size:12px;gap:7px}
- .tera-main .tera-panel .overflow-x-auto,.tera-main .tera-panel .overflow-auto{max-width:100%;overscroll-behavior-x:contain}
- .athlete-view .grid-cols-2{font-size:12px}.tera-shell .athlete-view .player-pass{padding:17px}.player-pass .tera-crest{max-width:26%;height:auto!important}
-}
 
-.home-ground{border-radius:14px;isolation:isolate;position:relative;margin:12px 0;min-height:112px;display:flex;align-items:center;overflow:hidden;border:1px solid #ffffff2c;background:#09182e}
-.home-ground svg,.home-ground:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.home-ground:before{content:"";z-index:-1;background:linear-gradient(95deg,#040d20fa 0%,#071228df 23%,#08142a78 51%,transparent 78%)}
-.home-ground>div{padding:15px 20px;border-left:4px solid var(--stands);max-width:75%}
-.home-ground small{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#d4edff;font-weight:800}
-.home-ground h3{font-weight:900;font-size:clamp(19px,2.2vw,29px);letter-spacing:-.035em;text-shadow:0 2px 8px #000}
-.home-ground p{font-size:12px;color:#fff}
-.tv-panel .home-ground{min-height:82px}
-.tv-panel .home-ground>div{padding:9px 16px}
-.tv-panel .home-ground h3{font-size:20px}
-.tv-panel .home-ground p{display:none}
-.voice-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.voice-controls .tera-input{flex:1 1 215px;max-width:340px}
-.voice-controls label{font-size:12px;display:flex;align-items:center;gap:8px;color:#c4d8ef;white-space:nowrap}
-.voice-controls input{accent-color:#4df1d6;max-width:115px}
-.voice-controls small{width:100%;color:#b8cbe6}
-@media(max-width:640px){.voice-controls>button,.voice-controls .tera-input,.voice-controls label{width:100%;max-width:none;justify-content:center}.voice-controls input{flex:1;max-width:65%;min-height:32px}.home-ground>div{padding:12px;max-width:89%}.home-ground:before{background:linear-gradient(90deg,#04132bf7,#04132b90 75%,#04132b30)}}
-
-@media(prefers-reduced-motion:reduce){.tera-main,.player-pass:before,.podium>svg:first-of-type,.goal-party>div:last-child{animation:none}.rain{display:none}}
-
-.tera-shell{--accent:var(--division,#54f1db)}
-.tera-shell[data-tab=market],.tera-shell[data-tab=bets]{--accent:#6bf7af}
-.tera-shell[data-tab=records],.tera-shell[data-tab=hall]{--accent:#ffd575}
-.tera-shell[data-tab=press],.tera-shell[data-tab=history]{--accent:#9ecaff}
-.tera-shell[data-tab=players],.tera-shell[data-tab=teams]{--accent:#bea8ff}
-.tera-shell .tera-header .tera-nav{justify-content:space-between;gap:1px;scrollbar-width:thin}
-.tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:12px;padding-inline:6px}
-.tera-shell .tera-header .tera-nav [aria-current]{color:var(--accent);border-color:var(--accent)}
-.section-intro{background:linear-gradient(105deg,#0d2143,#0c1c35 66%,color-mix(in srgb,var(--accent) 19%,#0c1d35));padding:18px clamp(15px,2vw,26px);border:1px solid #2b4162;border-left:4px solid var(--accent);border-radius:16px}
-.section-intro svg{color:var(--accent)!important}.section-intro p{font-size:13px}
-.tera-main .tera-panel :is(h3,h4){line-height:1.35}.tera-main .tera-panel .border-zinc-800{border-color:#263c59}
-.tera-main .tera-panel table tr:nth-child(even){background:#67b6fa06}
-.tera-main .tera-panel table th{padding-block:11px}.tera-shell .tera-panel .bg-zinc-950{background:#081931}
-.tera-main .tera-panel input:not([type=checkbox]):not([type=range]),.tera-main .tera-panel select{min-height:40px}
-.tera-shell :is(.exchange,.history-controls,.rec-grid){display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.tera-shell .exchange>section:not(.tera-panel),.rec-grid section{background:linear-gradient(127deg,#132c4e,#091a32);padding:clamp(12px,1.8vw,22px);border-radius:15px;border:1px solid #294563;overflow-wrap:anywhere}
-.exchange p,.archive-line small,.gold-award p,.gold-award details{font-size:12px;color:#b7cbe0}
-.archive-line{padding:12px 0;border-top:1px solid #304764;display:grid;gap:4px;font-size:14px;overflow-wrap:anywhere}
-.tera-shell .rec-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.rec-grid section{display:grid;gap:6px;font-size:14px}.rec-grid strong{font-size:28px;color:var(--accent)}
-.gold-award{background:radial-gradient(ellipse at top left,#6f4326,#2b2030 60%,#111931);border:1px solid #997244;border-radius:16px;padding:18px}
-.gold-award h3{font-size:25px;font-weight:900}.gold-award :is(svg,small,summary),.award-row>b{color:#ffdb89}
-.award-row{display:grid;align-items:center;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;border-top:1px solid #ffffff22;padding:14px 0;font-size:14px;overflow-wrap:anywhere}
-.gold-award>div:first-child{margin-bottom:14px}.gold-award summary{cursor:pointer}
-.tera-shell .history-controls{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
-.history-numbers{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;color:#93ebdf;font-size:13px}.history-numbers>*{background:#123345;padding:6px 11px;border-radius:8px}
-.history-game{display:grid;width:100%;align-items:center;text-align:center;grid-template-columns:1fr auto 1fr;gap:8px 18px;padding:15px 8px;border-bottom:1px solid #304564;transition:background .15s}
-.history-game:hover{background:#1c3353}.history-game>small,.history-game>span{grid-column:1/-1;color:#b7cbe0;font-size:12px}
-.history-game>div,.history-game>span{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.history-game>div:first-of-type{justify-content:flex-end}.history-game>span{justify-content:center;color:#67e4dc}
-.history-game strong{color:#ffdc8c;background:#071326;padding:6px 13px;border-radius:11px;font-weight:900;font-size:21px}.history-game strong small{display:block;font-size:11px}
-.athlete-view{display:grid;gap:14px}.athlete-view>*{min-width:0}
-.tera-shell .athlete-view .player-pass{width:100%;max-width:405px;border-radius:26px 26px 46px 46px;border-color:#ffd87e;padding:22px;background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--club) 84%,#284486),transparent 65%),repeating-linear-gradient(130deg,transparent 0 16px,#ffffff0a 16px 17px),linear-gradient(155deg,#17396b,#061226 85%);box-shadow:0 10px 25px #02081866,inset 0 0 0 5px #04081866;text-align:center}
-.card-ribbon,.growth-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.09em;font-weight:800;color:#ffe4a0;margin-bottom:14px;text-transform:uppercase}
-.kit-mark{position:absolute;left:50%;transform:translateX(-50%) rotate(-8deg);width:27%;filter:drop-shadow(0 5px 7px #0007)}
-.player-pass .text-5xl{font-size:clamp(40px,7vw,58px);line-height:1}.player-pass .text-2xl{letter-spacing:-.035em;overflow-wrap:anywhere}
-.player-pass .grid>div{border-radius:10px;background:#041027a8;border:1px solid #ffffff14;padding:6px}
-.player-pass progress{display:block;width:82%;height:4px;margin:4px auto}
-.growth-strip{padding:10px;background:#0a1c34;margin:0;border-radius:10px;letter-spacing:0;color:#b6c8dc}.growth-strip strong{color:#5af7d7;font-size:16px}
-.break-screen,.replay-label{position:absolute;z-index:5;pointer-events:none;font-weight:900}
-.break-screen{inset:0;background:#071325df;display:grid;place-items:center;color:#ffe095;text-align:center;font-size:clamp(14px,2vw,24px)}
-.replay-label:not(:empty){top:5%;left:4%;color:#062039;background:#60f6d8;padding:5px 12px;font-size:12px;border-radius:6px}
-@media(min-width:761px) and (max-width:1480px){.tera-shell .tera-header .tera-nav button{flex-direction:column;padding-block:8px}}
-@media(max-width:760px){
- .tera-shell .exchange{grid-template-columns:minmax(0,1fr)}.tera-shell .rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:11px;padding-inline:2px}
- .tera-shell .tera-main .flex.flex-wrap>*{max-width:100%}
- .history-game{gap:8px;font-size:12px;padding-inline:0}.history-game>div{flex-direction:column;justify-content:center}.history-game>div:first-of-type{flex-direction:column-reverse}
- .history-game strong{padding:6px;font-size:17px}.award-row{font-size:12px;gap:7px}
- .tera-main .tera-panel .overflow-x-auto,.tera-main .tera-panel .overflow-auto{max-width:100%;overscroll-behavior-x:contain}
- .athlete-view .grid-cols-2{font-size:12px}.tera-shell .athlete-view .player-pass{padding:17px}.player-pass .tera-crest{max-width:26%;height:auto!important}
-}
-
-.home-ground{border-radius:14px;isolation:isolate;position:relative;margin:12px 0;min-height:112px;display:flex;align-items:center;overflow:hidden;border:1px solid #ffffff2c;background:#09182e}
-.home-ground svg,.home-ground:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.home-ground:before{content:"";z-index:-1;background:linear-gradient(95deg,#040d20fa 0%,#071228df 23%,#08142a78 51%,transparent 78%)}
-.home-ground>div{padding:15px 20px;border-left:4px solid var(--stands);max-width:75%}
-.home-ground small{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#d4edff;font-weight:800}
-.home-ground h3{font-weight:900;font-size:clamp(19px,2.2vw,29px);letter-spacing:-.035em;text-shadow:0 2px 8px #000}
-.home-ground p{font-size:12px;color:#fff}
-.tv-panel .home-ground{min-height:82px}
-.tv-panel .home-ground>div{padding:9px 16px}
-.tv-panel .home-ground h3{font-size:20px}
-.tv-panel .home-ground p{display:none}
-.voice-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.voice-controls .tera-input{flex:1 1 215px;max-width:340px}
-.voice-controls label{font-size:12px;display:flex;align-items:center;gap:8px;color:#c4d8ef;white-space:nowrap}
-.voice-controls input{accent-color:#4df1d6;max-width:115px}
-.voice-controls small{width:100%;color:#b8cbe6}
-@media(max-width:640px){.voice-controls>button,.voice-controls .tera-input,.voice-controls label{width:100%;max-width:none;justify-content:center}.voice-controls input{flex:1;max-width:65%;min-height:32px}.home-ground>div{padding:12px;max-width:89%}.home-ground:before{background:linear-gradient(90deg,#04132bf7,#04132b90 75%,#04132b30)}}
-
-@media(prefers-reduced-motion:reduce){.match-ball{animation:none}}
-
-.tera-shell[data-series=A]{--division:#ffd461;--tone:#755021}
-.tera-shell[data-series=B]{--division:#7ecbff;--tone:#1449ad}
-.tera-shell[data-series=C]{--division:#c5a5ff;--tone:#632993}
-.tera-shell[data-series=D]{--division:#56f7ce;--tone:#05665f}
-.tera-shell[data-series] .match-banner.league{background:linear-gradient(109deg,#0a203e,var(--tone) 65%,#111e49);border-color:var(--division)}
-.tera-shell[data-series] :is(.match-banner em,.ball-art,.season-tag){color:var(--division)}
-.tera-shell[data-series] .series .tera-gold{background:var(--division);color:#091626}
-.tera-main{animation:tab-in .24s ease-out}
-@keyframes tab-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
-.plan-box{--accent:#5af7de;border-radius:14px;padding:15px;margin-top:12px;background:#09192f;border:1px solid #294762;font-size:13px}
-.plan-box[data-plan="1"]{--accent:#ff997e}.plan-box[data-plan="-1"]{--accent:#70c5ff}
-.plan-box strong,.plan-box summary{color:var(--accent)}.plan-box p{margin:9px 0;color:#c1cfe3;line-height:1.55}.plan-box summary{cursor:pointer;margin-top:12px}
-.plan-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:12px}
-.plan-bars>div>div{display:flex;gap:3px;margin-top:6px}.plan-bars i{height:5px;border-radius:2px;flex:1;background:#253b59}.plan-bars .fill{background:var(--accent)}
-.tera-shell .tv-panel{background:linear-gradient(105deg,#11294d,#081526 68%);overflow:hidden}
-.tv-bar,.tv-bar strong,.tv-plans{display:flex;align-items:center;gap:9px;justify-content:space-between}
-.tv-bar{flex-wrap:wrap;text-transform:uppercase;font-size:13px;letter-spacing:.04em}
-.tv-bar strong{background:#52f7de;color:#04152e;padding:6px 18px 6px 12px;clip-path:polygon(0 0,100% 0,89% 100%,0 100%);font-style:italic;font-weight:1000}
-.tv-bar span:last-child{background:#042039;padding:5px 12px;border-radius:8px;font-weight:800}
-.tv-plans{font-size:12px;color:#c8ddfa;margin-top:15px}.tv-plans span:last-child{text-align:right}
-.tv-panel .tera-score{margin-top:6px}
-.tera-shell .player-pass{max-width:415px;margin:auto;border:2px solid #ebc474;border-radius:28px 7px 28px 7px;isolation:isolate;background:repeating-linear-gradient(125deg,transparent 0 12px,#ffffff08 12px 13px),radial-gradient(circle at 75% 0%,var(--club),transparent 68%),linear-gradient(125deg,#19395a,#071125);box-shadow:inset 0 0 0 5px #09142699}
-.player-pass:before{content:"";position:absolute;inset:-160% -70%;z-index:-1;transform:translateX(-65%);background:linear-gradient(115deg,transparent 45%,#ffffff26,transparent 55%);animation:shine 1.5s ease-out}
-@keyframes shine{to{transform:translateX(65%)}}
-.podium{position:relative;overflow:hidden;text-align:center;display:flex;align-items:center;flex-direction:column;padding:30px 12px;border-radius:16px;background:radial-gradient(ellipse at 50% 5%,#986930,transparent 55%),repeating-conic-gradient(from 3deg at 50% 25%,#1b2b45 0 10deg,#12243c 10deg 20deg)}
-.podium>svg:first-of-type{color:#ffde83;filter:drop-shadow(0 5px 18px #ffce5a88);animation:lift .95s cubic-bezier(.2,.85,.4,1.3)}
-@keyframes lift{from{transform:translateY(60px) scale(.55);opacity:0}}
-.podium strong{margin:14px 0;font-size:clamp(25px,6vw,44px);font-weight:1000;letter-spacing:.1em;color:#ffe399;font-style:italic}
-.podium h2{font-size:24px;font-weight:900;margin-top:12px}.podium p{margin-bottom:18px;color:#a6f4f2}
-.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.rain i{position:absolute;width:6px;height:12px;top:-15px;animation:confetti linear both}
-@keyframes confetti{from{transform:translate(0,0) rotate(0)}to{transform:translate(38px,590px) rotate(660deg)}}
-.goal-party>div:last-child{background:linear-gradient(120deg,#0f408a,#047566);border-color:#7dfff1;transform:skew(-6deg);animation:goal-pop .4s ease-out}
-@keyframes goal-pop{from{transform:translateX(-30%) scale(.75);opacity:0}}
-@media(max-width:580px){.plan-bars{font-size:10px;gap:6px}.plan-box{padding:10px}.tv-bar{font-size:11px}.tv-bar span:nth-child(2){order:3;width:100%}.tv-plans{font-size:11px}.podium{padding:18px 6px}}
-.tera-shell{--accent:var(--division,#54f1db)}
-.tera-shell[data-tab=market],.tera-shell[data-tab=bets]{--accent:#6bf7af}
-.tera-shell[data-tab=records],.tera-shell[data-tab=hall]{--accent:#ffd575}
-.tera-shell[data-tab=press],.tera-shell[data-tab=history]{--accent:#9ecaff}
-.tera-shell[data-tab=players],.tera-shell[data-tab=teams]{--accent:#bea8ff}
-.tera-shell .tera-header .tera-nav{justify-content:space-between;gap:1px;scrollbar-width:thin}
-.tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:12px;padding-inline:6px}
-.tera-shell .tera-header .tera-nav [aria-current]{color:var(--accent);border-color:var(--accent)}
-.section-intro{background:linear-gradient(105deg,#0d2143,#0c1c35 66%,color-mix(in srgb,var(--accent) 19%,#0c1d35));padding:18px clamp(15px,2vw,26px);border:1px solid #2b4162;border-left:4px solid var(--accent);border-radius:16px}
-.section-intro svg{color:var(--accent)!important}.section-intro p{font-size:13px}
-.tera-main .tera-panel :is(h3,h4){line-height:1.35}.tera-main .tera-panel .border-zinc-800{border-color:#263c59}
-.tera-main .tera-panel table tr:nth-child(even){background:#67b6fa06}
-.tera-main .tera-panel table th{padding-block:11px}.tera-shell .tera-panel .bg-zinc-950{background:#081931}
-.tera-main .tera-panel input:not([type=checkbox]):not([type=range]),.tera-main .tera-panel select{min-height:40px}
-.tera-shell :is(.exchange,.history-controls,.rec-grid){display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.tera-shell .exchange>section:not(.tera-panel),.rec-grid section{background:linear-gradient(127deg,#132c4e,#091a32);padding:clamp(12px,1.8vw,22px);border-radius:15px;border:1px solid #294563;overflow-wrap:anywhere}
-.exchange p,.archive-line small,.gold-award p,.gold-award details{font-size:12px;color:#b7cbe0}
-.archive-line{padding:12px 0;border-top:1px solid #304764;display:grid;gap:4px;font-size:14px;overflow-wrap:anywhere}
-.tera-shell .rec-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.rec-grid section{display:grid;gap:6px;font-size:14px}.rec-grid strong{font-size:28px;color:var(--accent)}
-.gold-award{background:radial-gradient(ellipse at top left,#6f4326,#2b2030 60%,#111931);border:1px solid #997244;border-radius:16px;padding:18px}
-.gold-award h3{font-size:25px;font-weight:900}.gold-award :is(svg,small,summary),.award-row>b{color:#ffdb89}
-.award-row{display:grid;align-items:center;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;border-top:1px solid #ffffff22;padding:14px 0;font-size:14px;overflow-wrap:anywhere}
-.gold-award>div:first-child{margin-bottom:14px}.gold-award summary{cursor:pointer}
-.tera-shell .history-controls{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
-.history-numbers{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;color:#93ebdf;font-size:13px}.history-numbers>*{background:#123345;padding:6px 11px;border-radius:8px}
-.history-game{display:grid;width:100%;align-items:center;text-align:center;grid-template-columns:1fr auto 1fr;gap:8px 18px;padding:15px 8px;border-bottom:1px solid #304564;transition:background .15s}
-.history-game:hover{background:#1c3353}.history-game>small,.history-game>span{grid-column:1/-1;color:#b7cbe0;font-size:12px}
-.history-game>div,.history-game>span{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.history-game>div:first-of-type{justify-content:flex-end}.history-game>span{justify-content:center;color:#67e4dc}
-.history-game strong{color:#ffdc8c;background:#071326;padding:6px 13px;border-radius:11px;font-weight:900;font-size:21px}.history-game strong small{display:block;font-size:11px}
-.athlete-view{display:grid;gap:14px}.athlete-view>*{min-width:0}
-.tera-shell .athlete-view .player-pass{width:100%;max-width:405px;border-radius:26px 26px 46px 46px;border-color:#ffd87e;padding:22px;background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--club) 84%,#284486),transparent 65%),repeating-linear-gradient(130deg,transparent 0 16px,#ffffff0a 16px 17px),linear-gradient(155deg,#17396b,#061226 85%);box-shadow:0 10px 25px #02081866,inset 0 0 0 5px #04081866;text-align:center}
-.card-ribbon,.growth-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.09em;font-weight:800;color:#ffe4a0;margin-bottom:14px;text-transform:uppercase}
-.kit-mark{position:absolute;left:50%;transform:translateX(-50%) rotate(-8deg);width:27%;filter:drop-shadow(0 5px 7px #0007)}
-.player-pass .text-5xl{font-size:clamp(40px,7vw,58px);line-height:1}.player-pass .text-2xl{letter-spacing:-.035em;overflow-wrap:anywhere}
-.player-pass .grid>div{border-radius:10px;background:#041027a8;border:1px solid #ffffff14;padding:6px}
-.player-pass progress{display:block;width:82%;height:4px;margin:4px auto}
-.growth-strip{padding:10px;background:#0a1c34;margin:0;border-radius:10px;letter-spacing:0;color:#b6c8dc}.growth-strip strong{color:#5af7d7;font-size:16px}
-.break-screen,.replay-label{position:absolute;z-index:5;pointer-events:none;font-weight:900}
-.break-screen{inset:0;background:#071325df;display:grid;place-items:center;color:#ffe095;text-align:center;font-size:clamp(14px,2vw,24px)}
-.replay-label:not(:empty){top:5%;left:4%;color:#062039;background:#60f6d8;padding:5px 12px;font-size:12px;border-radius:6px}
-@media(min-width:761px) and (max-width:1480px){.tera-shell .tera-header .tera-nav button{flex-direction:column;padding-block:8px}}
-@media(max-width:760px){
- .tera-shell .exchange{grid-template-columns:minmax(0,1fr)}.tera-shell .rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:11px;padding-inline:2px}
- .tera-shell .tera-main .flex.flex-wrap>*{max-width:100%}
- .history-game{gap:8px;font-size:12px;padding-inline:0}.history-game>div{flex-direction:column;justify-content:center}.history-game>div:first-of-type{flex-direction:column-reverse}
- .history-game strong{padding:6px;font-size:17px}.award-row{font-size:12px;gap:7px}
- .tera-main .tera-panel .overflow-x-auto,.tera-main .tera-panel .overflow-auto{max-width:100%;overscroll-behavior-x:contain}
- .athlete-view .grid-cols-2{font-size:12px}.tera-shell .athlete-view .player-pass{padding:17px}.player-pass .tera-crest{max-width:26%;height:auto!important}
-}
-
-.home-ground{border-radius:14px;isolation:isolate;position:relative;margin:12px 0;min-height:112px;display:flex;align-items:center;overflow:hidden;border:1px solid #ffffff2c;background:#09182e}
-.home-ground svg,.home-ground:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.home-ground:before{content:"";z-index:-1;background:linear-gradient(95deg,#040d20fa 0%,#071228df 23%,#08142a78 51%,transparent 78%)}
-.home-ground>div{padding:15px 20px;border-left:4px solid var(--stands);max-width:75%}
-.home-ground small{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#d4edff;font-weight:800}
-.home-ground h3{font-weight:900;font-size:clamp(19px,2.2vw,29px);letter-spacing:-.035em;text-shadow:0 2px 8px #000}
-.home-ground p{font-size:12px;color:#fff}
-.tv-panel .home-ground{min-height:82px}
-.tv-panel .home-ground>div{padding:9px 16px}
-.tv-panel .home-ground h3{font-size:20px}
-.tv-panel .home-ground p{display:none}
-.voice-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.voice-controls .tera-input{flex:1 1 215px;max-width:340px}
-.voice-controls label{font-size:12px;display:flex;align-items:center;gap:8px;color:#c4d8ef;white-space:nowrap}
-.voice-controls input{accent-color:#4df1d6;max-width:115px}
-.voice-controls small{width:100%;color:#b8cbe6}
-@media(max-width:640px){.voice-controls>button,.voice-controls .tera-input,.voice-controls label{width:100%;max-width:none;justify-content:center}.voice-controls input{flex:1;max-width:65%;min-height:32px}.home-ground>div{padding:12px;max-width:89%}.home-ground:before{background:linear-gradient(90deg,#04132bf7,#04132b90 75%,#04132b30)}}
-
-@media(prefers-reduced-motion:reduce){.tera-main,.player-pass:before,.podium>svg:first-of-type,.goal-party>div:last-child{animation:none}.rain{display:none}}
-
-.tera-shell{--accent:var(--division,#54f1db)}
-.tera-shell[data-tab=market],.tera-shell[data-tab=bets]{--accent:#6bf7af}
-.tera-shell[data-tab=records],.tera-shell[data-tab=hall]{--accent:#ffd575}
-.tera-shell[data-tab=press],.tera-shell[data-tab=history]{--accent:#9ecaff}
-.tera-shell[data-tab=players],.tera-shell[data-tab=teams]{--accent:#bea8ff}
-.tera-shell .tera-header .tera-nav{justify-content:space-between;gap:1px;scrollbar-width:thin}
-.tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:12px;padding-inline:6px}
-.tera-shell .tera-header .tera-nav [aria-current]{color:var(--accent);border-color:var(--accent)}
-.section-intro{background:linear-gradient(105deg,#0d2143,#0c1c35 66%,color-mix(in srgb,var(--accent) 19%,#0c1d35));padding:18px clamp(15px,2vw,26px);border:1px solid #2b4162;border-left:4px solid var(--accent);border-radius:16px}
-.section-intro svg{color:var(--accent)!important}.section-intro p{font-size:13px}
-.tera-main .tera-panel :is(h3,h4){line-height:1.35}.tera-main .tera-panel .border-zinc-800{border-color:#263c59}
-.tera-main .tera-panel table tr:nth-child(even){background:#67b6fa06}
-.tera-main .tera-panel table th{padding-block:11px}.tera-shell .tera-panel .bg-zinc-950{background:#081931}
-.tera-main .tera-panel input:not([type=checkbox]):not([type=range]),.tera-main .tera-panel select{min-height:40px}
-.tera-shell :is(.exchange,.history-controls,.rec-grid){display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.tera-shell .exchange>section:not(.tera-panel),.rec-grid section{background:linear-gradient(127deg,#132c4e,#091a32);padding:clamp(12px,1.8vw,22px);border-radius:15px;border:1px solid #294563;overflow-wrap:anywhere}
-.exchange p,.archive-line small,.gold-award p,.gold-award details{font-size:12px;color:#b7cbe0}
-.archive-line{padding:12px 0;border-top:1px solid #304764;display:grid;gap:4px;font-size:14px;overflow-wrap:anywhere}
-.tera-shell .rec-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.rec-grid section{display:grid;gap:6px;font-size:14px}.rec-grid strong{font-size:28px;color:var(--accent)}
-.gold-award{background:radial-gradient(ellipse at top left,#6f4326,#2b2030 60%,#111931);border:1px solid #997244;border-radius:16px;padding:18px}
-.gold-award h3{font-size:25px;font-weight:900}.gold-award :is(svg,small,summary),.award-row>b{color:#ffdb89}
-.award-row{display:grid;align-items:center;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;border-top:1px solid #ffffff22;padding:14px 0;font-size:14px;overflow-wrap:anywhere}
-.gold-award>div:first-child{margin-bottom:14px}.gold-award summary{cursor:pointer}
-.tera-shell .history-controls{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
-.history-numbers{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;color:#93ebdf;font-size:13px}.history-numbers>*{background:#123345;padding:6px 11px;border-radius:8px}
-.history-game{display:grid;width:100%;align-items:center;text-align:center;grid-template-columns:1fr auto 1fr;gap:8px 18px;padding:15px 8px;border-bottom:1px solid #304564;transition:background .15s}
-.history-game:hover{background:#1c3353}.history-game>small,.history-game>span{grid-column:1/-1;color:#b7cbe0;font-size:12px}
-.history-game>div,.history-game>span{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
-.history-game>div:first-of-type{justify-content:flex-end}.history-game>span{justify-content:center;color:#67e4dc}
-.history-game strong{color:#ffdc8c;background:#071326;padding:6px 13px;border-radius:11px;font-weight:900;font-size:21px}.history-game strong small{display:block;font-size:11px}
-.athlete-view{display:grid;gap:14px}.athlete-view>*{min-width:0}
-.tera-shell .athlete-view .player-pass{width:100%;max-width:405px;border-radius:26px 26px 46px 46px;border-color:#ffd87e;padding:22px;background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--club) 84%,#284486),transparent 65%),repeating-linear-gradient(130deg,transparent 0 16px,#ffffff0a 16px 17px),linear-gradient(155deg,#17396b,#061226 85%);box-shadow:0 10px 25px #02081866,inset 0 0 0 5px #04081866;text-align:center}
-.card-ribbon,.growth-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.09em;font-weight:800;color:#ffe4a0;margin-bottom:14px;text-transform:uppercase}
-.kit-mark{position:absolute;left:50%;transform:translateX(-50%) rotate(-8deg);width:27%;filter:drop-shadow(0 5px 7px #0007)}
-.player-pass .text-5xl{font-size:clamp(40px,7vw,58px);line-height:1}.player-pass .text-2xl{letter-spacing:-.035em;overflow-wrap:anywhere}
-.player-pass .grid>div{border-radius:10px;background:#041027a8;border:1px solid #ffffff14;padding:6px}
-.player-pass progress{display:block;width:82%;height:4px;margin:4px auto}
-.growth-strip{padding:10px;background:#0a1c34;margin:0;border-radius:10px;letter-spacing:0;color:#b6c8dc}.growth-strip strong{color:#5af7d7;font-size:16px}
-.break-screen,.replay-label{position:absolute;z-index:5;pointer-events:none;font-weight:900}
-.break-screen{inset:0;background:#071325df;display:grid;place-items:center;color:#ffe095;text-align:center;font-size:clamp(14px,2vw,24px)}
-.replay-label:not(:empty){top:5%;left:4%;color:#062039;background:#60f6d8;padding:5px 12px;font-size:12px;border-radius:6px}
-@media(min-width:761px) and (max-width:1480px){.tera-shell .tera-header .tera-nav button{flex-direction:column;padding-block:8px}}
-@media(max-width:760px){
- .tera-shell .exchange{grid-template-columns:minmax(0,1fr)}.tera-shell .rec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tera-shell .tera-header .tera-nav button:not(.menu-more){font-size:11px;padding-inline:2px}
- .tera-shell .tera-main .flex.flex-wrap>*{max-width:100%}
- .history-game{gap:8px;font-size:12px;padding-inline:0}.history-game>div{flex-direction:column;justify-content:center}.history-game>div:first-of-type{flex-direction:column-reverse}
- .history-game strong{padding:6px;font-size:17px}.award-row{font-size:12px;gap:7px}
- .tera-main .tera-panel .overflow-x-auto,.tera-main .tera-panel .overflow-auto{max-width:100%;overscroll-behavior-x:contain}
- .athlete-view .grid-cols-2{font-size:12px}.tera-shell .athlete-view .player-pass{padding:17px}.player-pass .tera-crest{max-width:26%;height:auto!important}
-}
-
-.home-ground{border-radius:14px;isolation:isolate;position:relative;margin:12px 0;min-height:112px;display:flex;align-items:center;overflow:hidden;border:1px solid #ffffff2c;background:#09182e}
-.home-ground svg,.home-ground:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.home-ground:before{content:"";z-index:-1;background:linear-gradient(95deg,#040d20fa 0%,#071228df 23%,#08142a78 51%,transparent 78%)}
-.home-ground>div{padding:15px 20px;border-left:4px solid var(--stands);max-width:75%}
-.home-ground small{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#d4edff;font-weight:800}
-.home-ground h3{font-weight:900;font-size:clamp(19px,2.2vw,29px);letter-spacing:-.035em;text-shadow:0 2px 8px #000}
-.home-ground p{font-size:12px;color:#fff}
-.tv-panel .home-ground{min-height:82px}
-.tv-panel .home-ground>div{padding:9px 16px}
-.tv-panel .home-ground h3{font-size:20px}
-.tv-panel .home-ground p{display:none}
-.voice-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.voice-controls .tera-input{flex:1 1 215px;max-width:340px}
-.voice-controls label{font-size:12px;display:flex;align-items:center;gap:8px;color:#c4d8ef;white-space:nowrap}
-.voice-controls input{accent-color:#4df1d6;max-width:115px}
-.voice-controls small{width:100%;color:#b8cbe6}
-@media(max-width:640px){.voice-controls>button,.voice-controls .tera-input,.voice-controls label{width:100%;max-width:none;justify-content:center}.voice-controls input{flex:1;max-width:65%;min-height:32px}.home-ground>div{padding:12px;max-width:89%}.home-ground:before{background:linear-gradient(90deg,#04132bf7,#04132b90 75%,#04132b30)}}
-
-.voice-controls .voice-options{border:1px solid #415877;color:#cde1f5;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:42px;font-weight:700;font-size:13px}
-.voice-controls .voice-options[aria-expanded=true]{border-color:#4df1d6;color:#4df1d6}
-.voice-controls input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:none}
-@media(max-width:640px){.live-buttons>button{flex:1}.tera-shell .speed-options{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}.tera-shell .speed-options .tera-btn{font-size:11px;padding:4px 1px;white-space:normal;min-height:42px}.voice-controls>button:first-of-type{width:auto;flex:1;padding:0 4px;font-size:12px;min-height:42px}.voice-controls .voice-options{width:auto}.tv-panel .home-ground{min-height:68px;margin:7px 0}.tv-panel .home-ground>div{padding:6px 12px}.tv-panel .home-ground h3{font-size:17px}}
-.tera-main:has([role=dialog]){isolation:auto;animation:none}
-body:has(.tera-shell [role=dialog]){overflow:hidden}
-@media(max-width:767px){
- .squad-table,.squad-table tbody{display:block;min-width:0;width:100%}
- .squad-table thead{display:none}
- .squad-table tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #314869}
- .squad-table td{padding:0;min-width:0;width:auto}
- .squad-table td:first-child{display:none}
- .squad-table td:nth-child(2),.squad-table td:last-child{grid-column:1/-1}
- .squad-table td:nth-child(4)>div:first-child:before{content:"OVR "}
- .squad-table td:nth-child(4)>div:last-child{display:none}
- .squad-table td:last-child>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- .tera-shell .squad-table button{font-size:12px;padding:4px 0;gap:0}
- .squad-table button svg{display:none}
-}
-.bank-create{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
-.bank-create>*{min-width:0}
-.hall-cards>section:first-child{background:radial-gradient(ellipse at 90% 5%,#f5af2924,transparent 65%),linear-gradient(115deg,#2f2330,#111d34);border-color:#957540}
-.hall-cards>section:only-child{grid-column:1/-1}
-.hall-cards>section:only-child h3{font-size:clamp(20px,3vw,35px);line-height:1.18}
-.market-name,.fixture-head,.impact-row,.tera-score{overflow-wrap:anywhere}
-.modal-bar{position:sticky;top:-20px;z-index:12;margin:-20px -20px 16px;padding:14px 18px;background:#0f203a;border-bottom:1px solid #324969}
-.tera-shell :is(button,select,input,textarea):focus-visible{outline:2px solid #55ead8;outline-offset:2px}
-@media(max-width:767px){
- .bank-create{grid-template-columns:minmax(0,1fr)}
- .fixture-head{display:grid;grid-template-columns:30px 30px minmax(0,1fr)}
- .fixture-head>button{grid-column:1/-1}
- .impact-row{padding:12px 2px;font-size:14px;border-bottom:1px solid #31435a}
- .impact-row dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#08172a;padding:8px 0;border-radius:9px;text-align:center;margin-top:10px;font-size:11px;color:#b9cee2}
- .impact-row dd{font-weight:750;color:white;font-size:13px}
- .tera-shell .roster-menu button{width:100%}
- .tera-shell .tera-input{font-size:16px}
- .tera-shell .tera-btn,.tera-shell .tera-gold,.tera-shell .tera-input{min-height:42px}
- .tera-shell .tera-nav button{overflow-wrap:anywhere}
-}
-@media(max-width:359px){.radar-clock span{font-size:12px;padding-inline:2px}.tera-shell .live-buttons>button{padding-inline:4px}}
-/* Navigation, controls and match coverage */
-.tera-shell{--ice:#55e7d3;--soft:#b5c8df;--rail:#2b4663}
-.tera-shell .tera-main .text-zinc-500,.tera-shell [role=dialog] .text-zinc-500{color:#a6bad1}
-.tera-shell .tera-input::placeholder{color:#a6bad1}
-.tera-shell .tera-main .section-intro{border:1px solid #294263;border-left:4px solid var(--ice);background:radial-gradient(ellipse at top right,#22578166,transparent 60%),linear-gradient(110deg,#102441,#0c1b32);padding:18px 22px}
-.tera-shell .section-intro h2{letter-spacing:-.035em}
-.tera-shell [data-screen=hall] .section-intro,.tera-shell [data-screen=records] .section-intro{border-left-color:#efbc53}
-.tera-shell [data-screen=teams] .section-intro,.tera-shell [data-screen=market] .section-intro{border-left-color:#93a7ff}
-.tera-shell .section-intro p{color:#bacde3;max-width:68ch}
-.tera-shell .tera-btn,.tera-shell .tera-gold,.tera-shell .tera-input{min-height:42px}
-.tera-shell .tera-nav button{position:relative}
-.tera-nav .menu-more small{display:block;font-size:10px;max-width:75px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tera-main summary,.save-hub summary{cursor:pointer;min-height:44px;padding:12px 2px;color:#d6e6fb;font-weight:700;font-size:14px}
-.tera-main summary:focus-visible,.tera-shell [role=dialog] summary:focus-visible{outline:2px solid #45dcca}
-.tera-shell [role=dialog]{overscroll-behavior:contain;scroll-padding-top:72px}
-.setup-submit{position:sticky;bottom:-20px;background:linear-gradient(0deg,#0f2039 84%,transparent);padding:18px 0}
-.save-hub h3,.season-title{font-weight:850;font-size:18px;margin:15px 0 8px}
-.save-hub p,.plot-empty,.record-empty p{font-size:14px;color:var(--soft);line-height:1.55;margin:10px 0}
-.save-hub details,.round-note{border-top:1px solid var(--rail);padding:3px 0;font-size:14px}
-.save-hub details:last-child summary,.save-hub details:last-child button{color:#ffafae}
-.backup-row,.fixture-filter,.eleven,.attr-shortcuts{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
-.backup-row label{cursor:pointer}
-.backup-row label:focus-within{outline:2px solid var(--ice)}
-.match-intro>button,.rank-toggle,.ticket-jump,.return-score,.attr-shortcuts button,.field-tools button{display:flex;align-items:center;justify-content:center;gap:8px;background:#112a46;color:#d6edff;border-radius:10px;border:1px solid #345472;min-height:42px;padding:7px 12px;font-weight:720;font-size:13px}
-.match-intro>button{width:100%;margin-bottom:12px;background:#09192e}
-.match-intro>button b{color:var(--ice);flex:1;font-variant-numeric:tabular-nums}
-.match-intro>button[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
-.eleven section,.skill-plot,.trade-graph,.trophy-room,.stages section{background:#0a1a30;border:1px solid var(--rail);padding:16px;border-radius:15px}
-.eleven small,.skill-plot small,.trophy-room span{color:var(--soft);font-size:13px}
-.line-player{display:grid;grid-template-columns:36px 1fr auto;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #1b334d;font-size:13px}
-.line-player span{font-weight:800;color:var(--ice);font-size:11px}.line-player strong{color:#ffd069}
-.tera-shell .start-match button{flex:1}
-.tera-shell .start-match .tera-gold{box-shadow:0 4px 16px #ffbf3620}
-.sound-deck,.field-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sound-deck{justify-content:space-between;margin:8px 0}
-.sound-deck .voice-controls{margin:0}
-.field-tools button[aria-pressed=true]{border-color:var(--ice);color:var(--ice)}
-.tera-shell .tv-panel .tera-score{padding-block:10px;margin:8px 0 14px}
-.tera-shell .tv-panel .tera-score>div>:is(img,svg){width:52px!important;height:52px!important}
-.tera-shell .tv-panel .tera-digits{font-size:clamp(30px,4vw,52px)}
-.tera-shell .tv-panel .home-ground{min-height:54px;margin:8px 0}
-.tera-shell .tv-panel .home-ground>div{display:flex;align-items:center;gap:14px;max-width:88%}
-.tera-shell .tv-panel .home-ground h3{font-size:17px}
-.tera-main:has(.stadium-view){animation:none;isolation:auto}
-body:has(.stadium-view){overflow:hidden}
-.broadcast.stadium-view{position:fixed;inset:0;z-index:1000;padding:8px;background:#040f1e;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
-.broadcast.stadium-view .tv-panel{padding:6px 10px;max-width:1640px;margin:auto}
-.broadcast.stadium-view .home-ground,.broadcast.stadium-view .tv-plans,.broadcast.stadium-view .tv-bar,.broadcast.stadium-view .tera-score>div>span{display:none}
-.broadcast.stadium-view .sound-deck{position:sticky;top:-8px;z-index:30;background:#09182d;padding-block:5px}
-.broadcast.stadium-view .tera-score{padding:4px;margin-block:4px}
-.broadcast.stadium-view .tera-score>div{flex-direction:row;justify-content:center}
-.broadcast.stadium-view .tera-score>div>div.text-xs{display:none}
-.broadcast.stadium-view .match-grid{grid-template-columns:minmax(0,1fr) minmax(260px,27%)}
-.broadcast.stadium-view .match-grid>div:last-child{position:relative}
-.broadcast.stadium-view .match-grid>div:last-child>div{position:absolute;inset:0}
-.broadcast.stadium-view canvas{width:100%;max-height:calc(100dvh - 294px);min-height:160px;object-fit:contain}
-.broadcast.stadium-view .live-buttons{margin:6px 0}
-.goal-stamp{display:flex;gap:16px;align-items:center;text-align:left;background:linear-gradient(var(--tilt),var(--stands),#071225 66%);border:2px solid var(--edge);border-radius:18px;padding:14px 26px;max-width:94%;box-shadow:0 0 0 8px #05132480;animation:crest-enter .32s ease-out both}
-.goal-stamp strong,.goal-stamp span,.goal-stamp small{display:block;line-height:1.2;color:#fff;text-shadow:0 1px 5px #000}
-.goal-stamp small{letter-spacing:.1em;text-transform:uppercase;font-size:11px;font-weight:800}
-.goal-stamp strong{font-size:clamp(17px,2vw,32px);font-style:italic;overflow-wrap:anywhere}
-.goal-stamp span{font-size:13px;color:var(--edge);font-weight:800}
-.goal-stamp.theme-1{border-radius:36px 5px;animation-name:slide-goal}
-.goal-stamp.theme-2{border-radius:4px;border-block-width:5px;animation-name:rise-goal}
-@keyframes crest-enter{from{transform:scale(.72) rotate(-4deg);opacity:0}}
-@keyframes slide-goal{from{transform:translateX(-35%);opacity:0}}
-@keyframes rise-goal{from{transform:translateY(44%);opacity:0}}
-.stat-track{grid-column:1/-1;margin:4px 4% 2px;height:3px;background:linear-gradient(90deg,#4cc0ff var(--split),#ff859d var(--split));border-radius:8px}
-.report-grid td,.report-grid th{padding:8px;font-variant-numeric:tabular-nums}
-.report-grid td:first-child,.report-grid th:first-child{position:sticky;left:0;background:#102440;min-width:100px}
-.return-score{margin:12px auto}
-.stages,.rank-toggle,.ticket-jump,.squad-jump{display:none}
-.tera-shell .tera-fixture{transition:border-color .14s,background .14s}
-.tera-shell .tera-fixture:hover,.tera-shell .cards-grid button:hover,.tera-shell .history-game:hover{border-color:#51ddcd;background:#163655}
-.cards-grid>button{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;overflow-wrap:anywhere;gap:4px}
-.cards-grid>button>div:nth-child(2){flex-grow:1}
-.skill-plot,.trade-graph{margin:14px 0;background:linear-gradient(120deg,#102c44,#08162b)}
-.skill-plot svg{width:100%;max-height:144px}
-.skill-plot span{color:var(--ice);font-weight:800}
-.trade-graph{max-width:930px;margin:18px auto}
-.bars{display:grid;grid-template-columns:26px 1fr 60px 1fr 26px;align-items:center;text-align:center;gap:8px;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums}
-.bars i{height:7px;background:#263a53;border-radius:10px}
-.bars i span{height:100%;display:block;background:#5dc3f7;margin-left:auto;border-radius:10px}
-.bars i:last-of-type span{background:#f3c55e;margin-left:0}
-.bars small{font-weight:700;color:var(--soft)}
-.trophy-room{background:radial-gradient(circle at top right,#79582344,transparent 55%),linear-gradient(145deg,#172842,#0b1729);border-color:#776443;padding:22px}
-.trophy-top{display:grid;grid-template-columns:auto 1fr minmax(170px,28%);align-items:center;gap:18px}
-.trophy-top small,.story-title,.lead-story small{font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:#ffd579;font-size:11px}
-.trophy-top h3{font-size:clamp(20px,2.1vw,32px);font-weight:900;letter-spacing:-.03em}
-.shelf{display:flex;gap:10px;overflow-x:auto;margin-top:20px;box-shadow:0 3px 0 #856637;padding-bottom:5px}
-.shelf>div{min-width:115px;text-align:center;border:1px solid #91734655;background:linear-gradient(#f9ba431a,#10182b);font-size:13px;font-weight:800;border-radius:12px 12px 0 0;padding:15px 7px}
-.shelf svg{width:34px;height:34px;margin:0 auto 6px;color:#ffcb55;filter:drop-shadow(0 5px 8px #fdc85452)}
-.shelf small{padding:8px 0;color:#c4d7e9}
-.tera-shell .lead-story{background:radial-gradient(ellipse at 50% 100%,#17505f,#0f203b 70%);text-align:center}
-.story-title{display:block;letter-spacing:0;text-transform:none;color:white;font-size:clamp(19px,2.2vw,30px);margin:9px 0}
-.news-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:10px;max-height:370px;overflow-y:auto}
-.news-feed>div{border-radius:10px;background:#081a31;padding:14px;border-left:3px solid #42d2be}
-.round-note p{margin:6px 0;line-height:1.5}
-.round-note summary{list-style-position:inside}
-.tera-shell .record-empty{text-align:center;padding:44px 15px;background:radial-gradient(ellipse at top,#62472e66,#0e2038 70%)}
-.record-empty h3{font-size:22px;font-weight:850}
-.record-empty svg:first-child{color:#ffce6a;margin:0 auto 12px}
-.record-empty p{max-width:50ch;margin:12px auto 20px}
-.filter-drawer{padding:0 14px;background:#0f233e;border:1px solid var(--rail);border-radius:12px}
-.filter-drawer[open]{padding-bottom:14px}
-.register-label{display:grid;gap:6px;font-size:14px;font-weight:700;color:#c6d9ef}
-.register-preview{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#13355b,#133344);border-radius:12px;padding:12px;overflow-wrap:anywhere}
-.register-preview span{flex:1;color:white}.register-preview b{color:var(--ice);font-size:12px;max-width:43%}
-.attr-shortcuts{display:flex;flex-wrap:wrap;gap:6px}
-.attr-shortcuts button{font-size:12px;flex:1;white-space:nowrap}
-.tera-shell .rankings h3{scroll-margin-top:158px}
-.rankings section:first-child>div:first-of-type,.rankings section:last-child>div:first-of-type{padding-inline:9px;background:#f8bd3912;border-radius:12px}
-.tera-shell .rank-table tbody tr:hover{background:#153755}
-@media(max-width:1199px){
- .ticket-jump{display:flex;margin:12px 0;width:100%;position:sticky;top:5px;z-index:4;box-shadow:0 6px 10px #0004}
- .wide-tree{display:none}.stages{display:grid;gap:12px}
- .stages h3{font-weight:850;color:var(--ice);font-size:16px;margin-bottom:10px}
- .stages details{padding:5px 0;border-top:1px solid var(--rail)}
- .stages summary small{float:right;color:#a8bad2}
- .stages .tera-fixture{margin-bottom:6px}
- .broadcast.stadium-view .match-grid{grid-template-columns:minmax(0,1fr)}
- .broadcast.stadium-view .match-grid>div:last-child>div{position:static}
- .broadcast.stadium-view canvas{max-height:none}
-}
-@media(max-width:767px){
- .tera-shell .section-intro{margin-bottom:12px}
- .tera-shell .tera-main .section-intro{padding:13px 14px}
- .backup-row,.fixture-filter,.eleven{grid-template-columns:minmax(0,1fr);gap:8px}
- .tera-shell .start-match button{flex:1 1 100%;min-height:46px}
- .tera-shell .start-match{gap:7px}
- .match-intro>button{gap:5px;font-size:12px;padding-inline:6px}
- .sound-deck,.field-tools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
- .sound-deck{grid-template-columns:minmax(0,1fr)}
- .field-tools button{font-size:12px;padding:5px 4px}
- .voice-controls .voice-options{min-height:42px}
- .tera-shell .tv-panel .home-ground small{display:none}
- .tera-shell .tv-panel .home-ground h3{font-size:15px}
- .tera-shell .tv-panel .tera-score>div>:is(img,svg){width:38px!important;height:38px!important}
- .tera-shell .tv-panel .tera-score>div>div.text-xs:not(.uppercase){display:none}
- .tera-shell .tv-panel .tera-score>div>span{display:none}
- .tera-shell .tv-panel .tera-score{padding:7px 4px}
- .broadcast.stadium-view .tera-score>div{flex-direction:column}
- .broadcast.stadium-view .tera-score>div>:is(img,svg){display:none}
- .broadcast.stadium-view .sound-deck{position:static}
- .goal-stamp{padding:8px;gap:8px}.goal-stamp img{max-width:38px}.goal-stamp small{font-size:10px}.goal-stamp span{font-size:11px}
- .rank-toggle{display:flex;width:100%;margin:8px 0}
- .rank-mini :is(td,th):not(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(11)){display:none}
- .tera-shell .rank-mini table{min-width:0!important;width:100%;table-layout:fixed}
- .tera-shell .rank-mini :is(td,th){width:30px!important;padding:7px 2px!important;font-size:11px!important}
- .tera-shell .rank-mini :is(td,th):nth-child(2){width:auto!important;min-width:0!important;white-space:normal;overflow-wrap:anywhere}
- .rank-mini td:nth-child(2)>div{gap:4px}.rank-mini td:nth-child(2) img{width:22px!important;height:22px!important}
- .squad-jump{display:block;margin:12px 0;font-size:13px;color:#cbd9e9}
- .trophy-room{padding:14px}.trophy-top{grid-template-columns:auto 1fr;gap:10px}.trophy-top select{grid-column:1/-1}
- .bars{gap:3px;grid-template-columns:22px 1fr 48px 1fr 22px}
- .trade-graph{padding:10px}.lead-story .gap-6{gap:12px}
- .rankings h3{margin:0}.tera-shell .rankings h3{scroll-margin-top:8px}
- .lineup-field svg g[role=button] text{font-size:17px}
- .lineup-field svg g[role=button] text:last-of-type{font-size:13px}
- .tera-shell .menu-more small{line-height:1}
- .tera-shell .history-game{padding:12px 5px}
-}
-@media(max-height:550px) and (orientation:landscape){
- .broadcast.stadium-view .sound-deck{display:flex;position:static;padding:0;margin:0}
- .broadcast.stadium-view .field-tools{display:flex;width:auto}
- .broadcast.stadium-view .voice-controls{display:none}
- .broadcast.stadium-view .tera-score>div>:is(img,svg),.broadcast.stadium-view .tera-score>div>span{display:none}
- .broadcast.stadium-view .tera-score{position:absolute;right:18px;top:12px;max-width:47%;z-index:3;padding:2px}
- .broadcast.stadium-view .tera-score .tera-digits{font-size:20px}
- .broadcast.stadium-view .tera-score>div>div{font-size:11px}
- .broadcast.stadium-view canvas{max-height:calc(100dvh - 174px);min-height:110px}
- .broadcast.stadium-view .live-buttons .speed-options{width:auto}
- .broadcast.stadium-view .live-buttons button{min-height:32px}
-}
-@media(prefers-reduced-motion:reduce){.goal-stamp,.rain,.rain *{animation:none!important}}
-
-@media(prefers-reduced-motion:reduce){.tera-shell *{transition:none!important;scroll-behavior:auto!important}}
-.intro-actions{display:flex;align-items:center;gap:6px;padding:8px 0;flex-wrap:wrap}
-.intro-actions strong{font-size:clamp(11px,2vw,15px);margin-right:auto;color:#f4faff}
-.intro-actions strong span{color:#64e2ca}
-.intro-actions button{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#112a46;border:1px solid #355472;padding:6px 12px;font-weight:750;font-size:13px}
-.intro-actions button:last-child{background:#72efcf;color:#061c26}
-.match-intro{max-width:1080px;margin-inline:auto}
-.squad-sides button,.squad-id>div{min-width:0}
-.squad-deck{list-style:none;padding:0;margin:0}
-.squad-stage{container-type:inline-size;border:1px solid #36516b;border-radius:18px;padding:clamp(7px,1.4vw,18px);background:radial-gradient(ellipse at top,color-mix(in srgb,var(--strip) 22%,transparent),transparent 75%),#061324;margin-bottom:16px;overflow-wrap:anywhere}
-.squad-sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.squad-sides button,.squad-next{background:#101f35;display:flex;align-items:center;gap:8px;border:1px solid #364d69;border-radius:10px;font-size:13px;font-weight:750;text-align:left;line-height:1.2;padding:10px}
-.squad-sides button[aria-pressed=true]{background:#e4f6ff;color:#061a30}
-.squad-stage small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:750;opacity:.85}
-.squad-id{display:flex;align-items:center;gap:12px;padding:18px 4px;line-height:1.25}
-.squad-id h3{font-size:clamp(16px,4cqw,24px);font-weight:900}
-.squad-id p{font-size:13px;color:#d3e4fb}.squad-id>b{margin-left:auto;color:#ffdd92;white-space:nowrap}
-.squad-deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1cqw,14px)}
-.squad-deck li{background:linear-gradient(135deg,#ffffff1a,transparent 42%),linear-gradient(165deg,color-mix(in srgb,var(--strip) 32%,#102038),#0c1b33 70%);border:1px solid #d6b977;border-radius:15px 5px 15px 5px;position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 4px;animation:deal .34s var(--delay) both}
-.squad-deck li>div{position:absolute;left:7%;top:5%;text-align:center;font-weight:800;line-height:1.1}
-.squad-deck strong{font-size:clamp(17px,3cqw,25px);color:#ffe3a4}.squad-deck span{display:block;font-size:10px}
-.squad-deck li:not(.squad-club)>svg{width:62%;margin:6% 0 8% 23%;filter:drop-shadow(0 3px 4px #0007)}
-.squad-deck b{margin:auto 0;text-align:center;font-size:clamp(11px,2cqw,14px);line-height:1.15}
-.squad-deck .squad-club{justify-content:center;background:#081323;text-align:center;gap:4px}
-.squad-next{margin-top:12px;justify-content:center;width:100%;min-height:44px}
-@keyframes deal{from{opacity:0;transform:translateY(10px) rotateY(45deg)}to{opacity:1;transform:none}}
-@container(max-width:630px){.squad-deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container(max-width:355px){.squad-sides button{padding:6px 3px;font-size:11px;gap:3px}.squad-stage small{font-size:9px;letter-spacing:0}.squad-id{gap:5px}.squad-id>b{font-size:12px}.squad-deck li:not(.squad-club)>svg{margin-top:20%}.squad-deck li{padding-inline:2px}}
-@media(prefers-reduced-motion:reduce){.squad-deck li{animation:none}}
-@media(max-height:550px) and (orientation:landscape) and (min-width:550px){
- .broadcast.stadium-view{padding:0}
- .broadcast.stadium-view .tv-panel{padding:4px 8px}
- .broadcast.stadium-view .tera-score{top:2px;right:8px;gap:4px;max-width:45%}
- .broadcast.stadium-view .field-tools button{font-size:12px;min-height:38px;padding:4px 6px}
- .broadcast.stadium-view .match-grid>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:6px;align-items:center}
- .broadcast.stadium-view .match-grid>div:first-child>*:nth-child(n+3){grid-column:1/-1}
- .broadcast.stadium-view .pitch-wrap{margin-block:4px;max-width:calc((100dvh - 95px)*1.818)!important}
- .broadcast.stadium-view .pitch-wrap>div:last-child{display:none}
- .broadcast.stadium-view .pitch-wrap>div:first-child{height:34px;padding:1px;line-height:1.1;font-size:10px}
- .broadcast.stadium-view .pitch-wrap>div:first-child>span:last-child{overflow:hidden;max-height:32px}
- .broadcast.stadium-view canvas{max-height:none}
- .broadcast.stadium-view .live-buttons,.broadcast.stadium-view .live-buttons .speed-options{display:grid;grid-template-columns:1fr;width:100%;gap:4px}
- .broadcast.stadium-view .live-buttons .tera-btn{width:100%;min-height:clamp(32px,10dvh,44px);padding:3px 1px;font-size:12px}
-}
-/* Central de competição */
-.ct-box,.ct-paper{background:linear-gradient(120deg,#112746,#0a182e);border:1px solid #294969;border-radius:16px;margin:12px 0;padding:clamp(10px,1.5vw,20px);color:#d9ebfc;overflow-wrap:anywhere;min-width:0}
-.ct-box summary,.squad-stage summary{font-weight:760;font-size:14px;cursor:pointer;padding:5px 1px;line-height:1.45;color:#dbf4ff}
-.ct-box[open]>summary,.ct-box details[open]>summary{color:#6bf4d7;margin-bottom:9px}
-.ct-box small,.ct-box p,.ct-hint,.ct-compact,.ct-board small{display:block;font-size:13px;color:#bfd2e8;margin:7px 0}
-.ct-box progress{display:block;width:100%;height:6px;accent-color:#6bf4d7;margin:10px 0}
-.ct-row,.ct-split,.ct-stat,.ct-bar{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:wrap;margin:10px 0}
-.ct-split{justify-content:space-between}
-.ct-row>*{flex:1 1 85px;text-align:center;min-width:0;overflow-wrap:anywhere}
-.ct-row>div,.ct-row button,.ct-link,.ct-close{padding:10px;background:#0a1a30;border-radius:10px;border:1px solid #345478;font-size:13px;color:#d4e3f7}
-.ct-row button,.ct-link,.ct-close{min-height:42px;font-weight:750}
-.ct-link{margin:8px 0;color:#69edd9;display:block;width:100%}
-.ct-row b{display:block;font-size:16px;color:#ffe098}
-.ct-row button[aria-pressed=true],.ct-row button:hover,.ct-link:hover{color:#08192b;background:#7cebd9}
-.ct-bar{text-align:center;font-size:12px}.ct-bar>div{flex:1}.ct-bar i,.ct-bar>div>div{height:7px;border-radius:5px;display:block}.ct-bar>div>div{border:1px solid #fff4;box-sizing:content-box}
-.ct-stat>*{flex:1 1 64px;min-width:0}.ct-stat b{flex:0 0 45px;color:#ffda77}.ct-stat{font-size:13px}
-.ct-form{display:flex;gap:3px;font-size:10px}.ct-form i{font-style:normal;font-weight:800}
-.rank-table{max-height:72vh}.rank-table th{position:sticky;top:0;background:#112541;z-index:1}
-.ct-paper{background:radial-gradient(ellipse at right,#174964,transparent 70%),#101e34;position:relative;overflow:hidden;border-left:4px solid #60ebd2}
-.ct-paper h2,.ct-paper h3{font-weight:900;font-size:clamp(20px,2.7vw,36px);line-height:1.12;margin:12px 0;letter-spacing:-.03em}
-.ct-paper small{color:#64ead5;letter-spacing:.08em;font-weight:800}
-.ct-board{max-width:680px;margin:auto}.ct-grass{position:relative;aspect-ratio:1.87;background:repeating-linear-gradient(90deg,#116352 0 10%,#0b5749 10% 20%);box-shadow:inset 0 0 0 2px #edffff61;border-radius:10px;overflow:hidden}
-.ct-grass:before{content:"";position:absolute;left:50%;height:100%;border-left:2px solid #fff6}
-.ct-grass:after{content:"";position:absolute;inset:34% 41%;border:2px solid #fff6;border-radius:50%}
-.ct-grass>div{position:absolute;transform:translate(-50%,-50%);width:clamp(19px,3vw,34px);aspect-ratio:1;display:grid;place-items:center;border-radius:100%;border:2px solid #fff;color:white;font-size:clamp(10px,1.25vw,15px);text-shadow:0 1px 3px #000,0 0 4px #000;font-weight:850;z-index:1;transition:top .65s,left .65s;animation:deal .38s}
-.ct-grass span{position:absolute;top:97%;font-size:10px;line-height:1.2;background:#001d21;border-radius:4px;padding:1px 4px}
-.squad-deck .ct-star{border:2px solid #ffe099;box-shadow:inset 0 0 26px #ffba3444}
-.squad-deck li>small{color:#ffdb76;text-align:center;font-size:10px;letter-spacing:0}
-.ct-mini{font-size:12px;color:#c2d7ec}.ct-mini small,.ct-mini b{flex-basis:100%;font-size:13px}
-.ct-pulse{animation:ctpulse .85s infinite alternate}.ct-move{animation:ctmove .52s both}
-@keyframes ctpulse{to{opacity:.65;transform:scale(.98)}}
-@keyframes ctmove{from{opacity:0;translate:0 12px}}
-.ct-stands rect:nth-child(3n){animation:ctcrowd .86s alternate infinite}.ct-stands rect:nth-child(4n){animation:ctcrowd .64s -.4s alternate infinite}
-@keyframes ctcrowd{to{transform:translateY(-2px);opacity:.5}}
-.ct-trophies svg{width:52px;height:54px;margin:auto}.podium>svg{width:108px;height:108px}
-.ct-float{position:fixed!important;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,740px);background:#09172cfa;box-shadow:0 4px 35px #0009;z-index:90;padding:10px;border-radius:17px;justify-content:center}
-.ct-hide,.ct-close{display:none!important}
-.tera-shell .squad-table tr.ct-hide{display:none!important}
-.history-game{position:relative}.history-game:before{content:"";width:4px;height:52%;position:absolute;left:0;top:24%;background:#57d9ca;border-radius:6px}
-.tera-shell .kit-mark svg{max-height:105px}
-.tera-shell .ct-box select{margin-block:6px}
-@media(max-width:800px){
- .ct-row{gap:5px}.ct-row>button{flex-basis:45px;padding:5px}
- .ct-form{display:none}.ct-box{border-radius:12px}
- .tera-shell .ticket-jump{display:flex;position:fixed;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));left:5%;width:90%;z-index:34;background:#80ebd5;color:#071b27}
- .tera-shell[data-tab=bets] main{padding-bottom:88px}
- .tera-shell .bet-ticket:not(.ct-open){display:none}
- .tera-shell .bet-ticket.ct-open{position:fixed;inset:auto 0 0;z-index:80;max-height:76dvh;overflow-y:auto;border-radius:20px 20px 0 0;background:#091932;box-shadow:0 -16px 0 100vh #02081799}
- .ct-close{display:block!important;margin:0 0 10px auto;color:#7effe3}
- .lineup-field>svg{min-width:660px}
- .ct-row>select{flex-basis:100%}.ct-stat small{flex-basis:100%;margin:0}
- .ct-board .ct-row>button{font-size:12px}
- .ct-bar{font-size:11px}
-}
-@media(max-height:560px) and (orientation:landscape){
- .broadcast.stadium-view .ct-mini{display:none}
- .broadcast.stadium-view .tv-bar{font-size:10px}
- .broadcast.stadium-view .match-grid{gap:4px}
- .broadcast.stadium-view .live-buttons{margin:2px!important}
- .broadcast.stadium-view .tv-panel{overflow:auto;max-height:100dvh}
-}
-@media(prefers-reduced-motion:reduce){.ct-stands rect,.ct-grass>div,.ct-move,.ct-pulse{animation:none!important;transition:none}}
-
-`;
 
 const TABS=[['cup','Campeonato',Trophy],['friendly','Amistoso',Swords],['live','Ao Vivo',Radio],['players','Jogadores',Users],['teams','Times',Shield],['market','Mercado',Shuffle],['history','Histórico',Clock],['records','Almanaque',Trophy],['impact','Impacto & Dados',Activity],['press','Imprensa',Newspaper],['hall','Hall da Fama',Medal],['roster','Artilharia & Elencos',Goal]];
-function Setup({teams,format,onCreate,onClose}){const eligible=teams.filter(validTeam);const need=cupSize(format),count=Math.max(0,2*(need-8));const [ids,I]=useState(eligible.slice(0,need||eligible.length).map(t=>t.id));const [pre,P]=useState(()=>need===12&&ids.length===need?shuffle([...ids]).slice(0,count):Array(count).fill(''));const toggle=id=>{if(ids.includes(id)){I(old=>old.filter(x=>x!==id));P(old=>old.map(x=>x===id?'':x));}else if(!need||ids.length<need){I(old=>[...old,id]);}};const valid=need?ids.length===need:ids.length>=2;const prelim=pre.every(x=>ids.includes(x))&&new Set(pre).size===count;return <Modal title={FORMATS[format]} onClose={onClose}><div className="ct-box">{format==='league'?'Todos contra todos • classificação por pontos':(hasPrelim(format)?'Preliminar → ':'')+'Quartas → Semis → Final'+(hasLower(format)?' • Com repescagem':'')}</div><p className="mb-3 text-sm text-zinc-400">Selecione {need||'pelo menos 2'} clubes completos ({ids.length} selecionados).</p><div className="grid gap-2 sm:grid-cols-2">{eligible.map(t=><button key={t.id} onClick={()=>toggle(t.id)} className={`flex items-center gap-2 rounded border p-2 text-left text-sm ${ids.includes(t.id)?'border-amber-500 bg-amber-500/10':'border-zinc-700'}`}><TeamCrest team={t} size={32}/><span className="flex-1">{t.name}</span>{ids.includes(t.id)&&<Check size={16}/>}</button>)}</div>{hasPrelim(format)&&<div className="mt-4 space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"><div className="flex items-center gap-2 font-bold text-amber-300"><GitBranch size={18}/> Escolha manual da fase preliminar</div><p className="text-sm text-zinc-400">Escolha {count} clubes diferentes para {count/2} confrontos. Os outros {need-count} vão diretamente às quartas de final. {hasLower(format)&&'Os derrotados da preliminar são eliminados; a repescagem começa nas quartas.'}</p><Btn disabled={!valid} onClick={()=>P(shuffle([...ids]).slice(0,count))}>Sortear preliminar</Btn> <Btn onClick={()=>P(Array(count).fill(''))}>Limpar confrontos</Btn>{Array.from({length:count/2},(_,i)=><div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-2"><div className="col-span-full text-xs font-bold uppercase tracking-wide text-zinc-400">Preliminar • Jogo {i+1}</div>{[i*2,i*2+1].map(j=><label key={j} className="space-y-1"><span className="text-xs text-zinc-400">{j%2===0?'Mandante':'Visitante'}</span><select className={cls.input} value={pre[j]} onChange={e=>P(old=>old.map((x,k)=>k===j?e.target.value:x))}><option value="">Escolha o clube</option>{ids.filter(x=>x===pre[j]||!pre.includes(x)).map(x=><option key={x} value={x}>{teamOf(teams,x).name}</option>)}</select></label>)}</div>)}<div className="text-xs text-zinc-400">{pre.filter(Boolean).length}/{count} clubes definidos{prelim?' • Preliminar pronta':''}</div></div>}<div className="setup-submit mt-4 flex justify-end"><Btn gold disabled={!valid||(hasPrelim(format)&&!prelim)} onClick={()=>onCreate(makeTournament(format,ids,pre))}>Criar campeonato</Btn></div></Modal>}
+function Setup({teams,format,onCreate,onClose}){const eligible=teams.filter(validTeam);const need=cupSize(format),count=Math.max(0,2*(need-8));const [ids,I]=useState(eligible.slice(0,need||eligible.length).map(t=>t.id));const [pre,P]=useState(()=>need===12&&ids.length===need?shuffle([...ids]).slice(0,count):Array(count).fill(''));const toggle=id=>{if(ids.includes(id)){I(old=>old.filter(x=>x!==id));P(old=>old.map(x=>x===id?'':x));}else if(!need||ids.length<need){I(old=>[...old,id]);}};const valid=need?ids.length===need:ids.length>=2;const prelim=pre.every(x=>ids.includes(x))&&new Set(pre).size===count;return <Modal title={FORMATS[format]} onClose={onClose}><div className="ct-box">{format==='league'?'Todos contra todos • classificação por pontos':(hasPrelim(format)?'Preliminar → ':'')+'Quartas → Semis → Final'+(hasLower(format)?' • Com repescagem':'')}</div><p className="selection-count mb-3 text-sm text-zinc-400">Selecione {need||'pelo menos 2'} clubes completos ({ids.length} selecionados).</p><div className="grid gap-2 sm:grid-cols-2">{eligible.map(t=><button key={t.id} onClick={()=>toggle(t.id)} className={`flex items-center gap-2 rounded border p-2 text-left text-sm ${ids.includes(t.id)?'border-amber-500 bg-amber-500/10':'border-zinc-700'}`}><TeamCrest team={t} size={32}/><span className="flex-1">{t.name}</span>{ids.includes(t.id)&&<Check size={16}/>}</button>)}</div>{hasPrelim(format)&&<div className="mt-4 space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"><div className="flex items-center gap-2 font-bold text-amber-300"><GitBranch size={18}/> Escolha manual da fase preliminar</div><p className="text-sm text-zinc-400">Escolha {count} clubes diferentes para {count/2} confrontos. Os outros {need-count} vão diretamente às quartas de final. {hasLower(format)&&'Os derrotados da preliminar são eliminados; a repescagem começa nas quartas.'}</p><Btn disabled={!valid} onClick={()=>P(shuffle([...ids]).slice(0,count))}>Sortear preliminar</Btn> <Btn onClick={()=>P(Array(count).fill(''))}>Limpar confrontos</Btn>{Array.from({length:count/2},(_,i)=><div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-2"><div className="col-span-full text-xs font-bold uppercase tracking-wide text-zinc-400">Preliminar • Jogo {i+1}</div>{[i*2,i*2+1].map(j=><label key={j} className="space-y-1"><span className="text-xs text-zinc-400">{j%2===0?'Mandante':'Visitante'}</span><select className={cls.input} value={pre[j]} onChange={e=>P(old=>old.map((x,k)=>k===j?e.target.value:x))}><option value="">Escolha o clube</option>{ids.filter(x=>x===pre[j]||!pre.includes(x)).map(x=><option key={x} value={x}>{teamOf(teams,x).name}</option>)}</select></label>)}</div>)}<div className="text-xs text-zinc-400">{pre.filter(Boolean).length}/{count} clubes definidos{prelim?' • Preliminar pronta':''}</div></div>}<div className="setup-submit mt-4 flex justify-end"><Btn gold disabled={!valid||(hasPrelim(format)&&!prelim)} onClick={()=>onCreate(makeTournament(format,ids,pre))}>Criar campeonato</Btn></div></Modal>}
 // Optional cloud persistence via Firebase modular SDK loaded only when configured.
 async function connectCloud(config){const base='https://www.gstatic.com/firebasejs/11.10.0/';const [app,auth,db]=await Promise.all([import(/* @vite-ignore */ (base+'firebase-app.js')),import(/* @vite-ignore */ (base+'firebase-auth.js')),import(/* @vite-ignore */ (base+'firebase-firestore.js'))]);const name='copa-tera';
  const old=app.getApps().find(a=>a.name===name);
@@ -3458,6 +2743,10 @@ function editionAwards(t){
   const max=Math.max(0,...players.map(p=>p[key]))
   return max?players.filter(p=>p[key]===max).map(p=>({label,name:p.name,team:p.team,value:max})):[]
  })
+}
+function goalLog(t){
+ return t.games.flatMap(({result:r},i)=>(r?.events||[]).filter(e=>e.type==='goal').map(e=>
+  'Jogo '+(i+1)+' · '+minuteLabel(e.minute)+' · '+e.name+' · '+e.score.join(' × ')))
 }
 function editionHighlights(t){
  const games=t.games.filter(g=>g.result),scorers=new Map();
@@ -3509,7 +2798,7 @@ function studioCup(t,teams,edition,session){
   const x=rank.get(p.id)||{name:p.name,team:p.team,g:0,a:0,j:0};
   x.j++;x.g+=p.g;x.a+=p.a;rank.set(p.id,x)
  }
- return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name})=>[id,name]),awards:champion?editionAwards(t):[],highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};
+ return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name})=>[id,name]),awards:champion?editionAwards(t):[],goals:champion?goalLog(t).slice(-120):[],highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};
 }
 function publicStats(players){
  return (players||[]).map(({team,name,pos,g,a,saves,shots,yellow,red,rating})=>({team,name,pos,g,a,saves,shots,yellow,red,rating}))
@@ -3527,7 +2816,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
  }));
  const stats=collectiveStats(visible);
 
- return {type:'info',match:r.id,stage:r.stage,score:done?r.score:visible.at(-1)?.score||[0,0],pen:done?r.pen:null,
+ return {type:'info',trends:actionTrends(visible),match:r.id,stage:r.stage,score:done?r.score:visible.at(-1)?.score||[0,0],pen:done?r.pen:null,
   classic:classic(home.id,away.id),final:r.final,mvp:done?r.mvp?.name:null,star:done&&r.mvp?publicStats([r.mvp])[0]:null,individual:done?publicStats(r.stats):clubs.flatMap(t=>tacticalLineup(t).filter(z=>z.player).map(({player:p,pos})=>({
    name:p.name,pos,team:t.id,g:visible.filter(e=>e.player===p.id&&e.type==='goal').length,a:visible.filter(e=>e.assist===p.id).length,
    saves:visible.filter(e=>e.other===p.id&&e.type==='save').length,shots:visible.filter(e=>e.player===p.id&&['goal','save','post','shot','block','var','penaltyMiss'].includes(e.type)).length
@@ -3575,7 +2864,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  const official=session?.mode==='cup'&&session.kind==='friendly'&&session.timeline?session:session?.mode==='cup'&&session.kind==='cup'&&t?.games.some(g=>g.id===session.matchId&&(!session.done||g.result?.id===session.result.id))?session:null;
 
  const [open,Open]=useState(false),[secret,Key]=useState(()=>{try{return sessionStorage.getItem('tera-studio')||''}catch{return ''}}),[link,Link]=useState(''),[status,Status]=useState(''),[count,Count]=useState(0),[copied,Copied]=useState(false);
- const current=useRef(null),connection=useRef(null);
+ const current=useRef(null),connection=useRef(null),allowDirect=useRef(false);
  const [audience,Audience]=useState(null);
  const [health,Health]=useState('Medindo conexão…'),[timer,Timer]=useState(0),[seconds,Seconds]=useState(30);
  const schedule=useRef(null);
@@ -3593,14 +2882,26 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  useEffect(()=>{
   if(!secret)return;
   let closed=false,retry,ticker,ws,attempt=0,hostRtt=null;
+  const peers=new Map()
+  function disconnectPeers(){for(const peer of peers.values())peer.close();peers.clear()}
   function connect(){
    if(closed)return;
+   let seq=0;
    hostRtt=null;Audience(null);Status('Conectando ao canal…');
    ws=new WebSocket(TV_ORIGIN.replace(/^http/,'ws')+'/live');
    connection.current=ws;
    ws.onopen=()=>sendStudio(ws,{type:'host',secret});
    ws.onmessage=e=>{
     const d=JSON.parse(e.data);
+    if(d.type==='leave'){peers.get(d.peer)?.close();peers.delete(d.peer);return}
+    if(d.type==='peer'&&allowDirect.current&&peers.size<8&&window.RTCPeerConnection){
+     try{
+      const link=directLink(signal=>sendStudio(ws,{type:'rtc',peer:d.peer,signal}))
+      peers.set(d.peer,link)
+     }catch{/* The room socket remains the fallback. */}
+     return
+    }
+    if(d.type==='rtc'){peers.get(d.peer)?.accept(d.signal);return}
     if(d.type==='count'){Count(d.count);return}
     if(d.type==='pong'){
      Audience(d.audience||null);const rtt=Math.round(performance.now()-d.at);
@@ -3650,18 +2951,23 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
      if(review&&frame)Object.assign(frame,{replay:true,banner:'REPLAY',action:'Melhores lances'});
      if(!frame)return;
      const packet=JSON.stringify(frame);
-     if(packet!==lastFrame){ws.send(packet);lastFrame=packet}
+     if(packet!==lastFrame){
+      frame.seq=++seq
+      const payload=JSON.stringify(frame)
+      for(const peer of peers.values())peer.send(payload)
+      ws.send(payload);lastFrame=packet
+     }
     }
-    update();ticker=setInterval(update,25)
+    update();ticker=setInterval(update,17)
    };
    ws.onclose=event=>{
-    clearInterval(ticker);
+    disconnectPeers();clearInterval(ticker);
     if(event.code===4001){Key('');Link('');Status('Canal em outra aba');return}
     if(!closed){Audience(null);Status('Reconectando…');retry=setTimeout(connect,Math.min(8000,500*2**attempt++))}
    };
   }
   connect();
-  return ()=>{closed=true;clearTimeout(retry);clearInterval(ticker);ws?.close();connection.current=null}
+  return ()=>{closed=true;disconnectPeers();clearTimeout(retry);clearInterval(ticker);ws?.close();connection.current=null}
  },[secret]);
  function start(){
   const bytes=crypto.getRandomValues(new Uint8Array(32));
@@ -3692,6 +2998,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  <p>Os saldos em TeraCoins ficam neste navegador. O espectador pode salvar uma cópia protegida do perfil em Apostas.</p></>}
  {link&&<><label>Link do espectador<input className={cls.input} readOnly value={link} onFocus={e=>e.target.select()}/></label>
  <Btn gold onClick={async()=>{try{await navigator.clipboard.writeText(link);Copied(true)}catch{document.querySelector('.studio-card input')?.select()}}}>{copied?'Link copiado':'Copiar link'}</Btn></>}
+ {!secret&&<label className="direct-toggle"><input type="checkbox" defaultChecked={allowDirect.current} onChange={e=>allowDirect.current=e.target.checked}/> Modo direto (WebRTC) · até 8 espectadores. Compartilha seu IP com participantes diretos e usa STUN do Google.</label>}
  {secret?<Btn onClick={stop}>Encerrar canal</Btn>:<Btn gold onClick={start}>Criar transmissão</Btn>}
  </section>
  <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Pode fechar este painel. Mantenha a aba do navegador aberta em Ao Vivo. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>
@@ -3800,7 +3107,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   const next=finishEdition(data),entry=next.history.find(h=>Number(h.edition)===Number(data.edition))
   if(!entry)return Notice('Confira o resultado da final antes de coroar.')
   if(!title)setData(next)
-  Award({label:'Copa Tera • Edição #'+entry.edition,team:teamOf(next.teams,entry.championId),awards:editionAwards(t),highlights:editionHighlights(t)})
+  Award({label:'Copa Tera • Edição #'+entry.edition,team:teamOf(next.teams,entry.championId),awards:editionAwards(t),goals:goalLog(t),highlights:editionHighlights(t)})
  }
  function endCurrentCup(){if(batch||isLeague||!data.tournament||completed||(busy&&(session?.kind!=='cup'||session.mode!=='cup')))return;if(!window.confirm('Encerrar a edição #'+data.edition+' sem campeão e iniciar uma nova? A chave atual será descartada. Os palpites pendentes serão reembolsados, e o progresso dos atletas e o Hall da Fama serão preservados.'))return;if(session?.mode==='cup'&&session.kind==='cup'){completeRef.current=session.result.id;session.stream?.dispose();Session(null);Paused(false);Step(0);}setData(cancelCup);Selected('');Tab('cup');SetupOpen(false);Notice('Campeonato encerrado sem campeão. Escolha o formato e clique em Criar campeonato para iniciar a próxima edição.');}
  function add(item){if(busy)return;setData(d=>saveClubs(d,false,item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)));Notice('Inscrição concluída.');}
@@ -3811,8 +3118,8 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  useEffect(()=>{
   if(ready!==true)return;
   const cup=data.history[0],previous=lastTitle.current;
-  if(previous&&cup&&cup.edition>previous.cup&&data.tournament?.games.every(g=>g.result))Award({label:'Copa Tera • Edição #'+cup.edition,team:teamOf(data.teams,cup.championId),awards:editionAwards(data.tournament),highlights:editionHighlights(data.tournament)});
-  if(previous&&leagueDone&&!previous.done&&league.season===previous.season)Award({label:'Série '+div+' • Temporada '+league.season,team:teamOf(league.clubs,standings(league.fixtures[div])[0].id),awards:editionAwards(league.fixtures[div]),highlights:editionHighlights(league.fixtures[div])});
+  if(previous&&cup&&cup.edition>previous.cup&&data.tournament?.games.every(g=>g.result))Award({label:'Copa Tera • Edição #'+cup.edition,team:teamOf(data.teams,cup.championId),awards:editionAwards(data.tournament),goals:goalLog(data.tournament),highlights:editionHighlights(data.tournament)});
+  if(previous&&leagueDone&&!previous.done&&league.season===previous.season)Award({label:'Série '+div+' • Temporada '+league.season,team:teamOf(league.clubs,standings(league.fixtures[div])[0].id),awards:editionAwards(league.fixtures[div]),goals:goalLog(league.fixtures[div]),highlights:editionHighlights(league.fixtures[div])});
   lastTitle.current={cup:cup?.edition||0,season:league?.season,done:leagueDone};
  },[ready,data,leagueDone]);
  const [pins,Pins]=useState(()=>{try{const p=JSON.parse(localStorage.getItem('tera-pins'));if(Array.isArray(p)&&p.length===2&&new Set(p).size===2&&p.every(k=>TABS.slice(1).some(x=>x[0]===k)))return p}catch{}return ['friendly','live']});
@@ -3832,7 +3139,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  }
  const onPlayer=(p,t)=>Card({p,t});
  if(!ready)return <div className="min-h-screen bg-zinc-950 p-10 text-amber-400">Carregando competições…</div>;
- return <div data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased">{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<style>{layoutCSS}</style><style>{upgradeCSS}</style><style>{desktopCSS}</style><header className="tera-header sticky top-0 z-30">
+ return <div data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased">{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<header className="tera-header sticky top-0 z-30">
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><div className="tera-brand text-xl italic">COPA <span>TERA</span></div></div>
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
  <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Studio cupMode={!isLeague} onNext={playNext} canStart={!!next&&!busy&&!isLeague} session={isLeague?null:session} {...{step,paused,speed,radarState,tab}} teams={data.teams} t={data.tournament} edition={data.edition}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
@@ -3909,19 +3216,23 @@ function TableTrend({div,t,teams}){
 }
 
 function Highlights({r,home,away,radarState,timeline}){
- const [selected,Pick]=useState(null),[run,Run]=useState(0);
- const clips=r.events.map((e,i)=>({...e,i})).filter(e=>['goal','post','save','penaltyMiss','var','yellow','red'].includes(e.type)||e.card);
+ const [selected,Pick]=useState(null),[run,Run]=useState(0),[filter,Filter]=useState('all'),[rate,Rate]=useState(1);
+ const all=r.events.map((e,i)=>({...e,i})).filter(e=>['goal','post','save','penaltyMiss','var','yellow','red'].includes(e.type)||e.card);
+ const clips=all.filter(e=>filter==='all'||(filter==='card'?e.card||['yellow','red'].includes(e.type):e.type===filter))
  const strip=useRef(null),index=clips.findIndex(e=>e.i===selected)
  useEffect(()=>{const n=strip.current,btn=n?.children[index];if(btn)n.scrollLeft=btn.offsetLeft-(n.clientWidth-btn.clientWidth)/2},[index])
- if(!clips.length)return null;
+ if(!all.length)return null;
  return <section className="ct-box"><strong>Replay · melhores lances</strong>
+ <div className="replay-tools"><label>Tipo de lance<select value={filter} onChange={e=>{Filter(e.target.value);Pick(null)}}>{Object.entries({all:'Todos',goal:'Gols',post:'Traves',save:'Defesas',card:'Cartões',var:'VAR',penaltyMiss:'Pênaltis perdidos'}).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
+ <label>Velocidade do replay<select value={rate} onChange={e=>Rate(Number(e.target.value))}>{[.5,.75,1,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}</select></label></div>
+ {!clips.length&&<p>Nenhum lance deste tipo.</p>}
  <div className="clip-nav"><Btn disabled={index<=0} onClick={()=>Pick(clips[index-1].i)}>‹ Anterior</Btn><b>{index+1} / {clips.length}</b><Btn disabled={index===clips.length-1} onClick={()=>Pick(clips[index+1].i)}>Próximo ›</Btn></div>
  <div ref={strip} className="moment-strip" aria-label="Linha do tempo dos lances">{clips.map(e=><button key={e.i} type="button" aria-pressed={selected===e.i} onClick={()=>Pick(e.i)} title={e.text}>{minuteLabel(e.minute)} · {e.type==='red'?'🟥 Vermelho':e.type==='yellow'?'🟨 Amarelo':({goal:'⚽ Gol',save:'Defesa',post:'Trave',var:'VAR',penaltyMiss:'Pênalti perdido'})[e.type]||'Cartão'}{e.card&&!['yellow','red'].includes(e.type)?' · Cartão':''}</button>)}</div>
  <select className={cls.input} aria-label="Rever lance" value={selected??''} onChange={e=>Pick(e.target.value===''?null:+e.target.value)}>
  <option value="">Escolha um lance</option>{clips.map(e=><option value={e.i} key={e.i}>{minuteLabel(e.minute)} · {({goal:'Gol',post:'Trave',save:'Defesa',penaltyMiss:'Pênalti perdido',var:'VAR',yellow:'Amarelo',red:'Vermelho'})[e.type]||'Cartão'} · {e.name}</option>)}</select>
- {selected!=null&&<><ReplayPitch key={selected+'-'+run} {...{r,home,away,selected,radarState,timeline}}/><Btn onClick={()=>Run(run+1)}>Repetir lance</Btn> <Btn onClick={()=>Pick(null)}>Fechar replay</Btn></>}</section>
+ {selected!=null&&<><ReplayPitch rate={rate} key={selected+'-'+run+'-'+rate} {...{r,home,away,selected,radarState,timeline}}/><Btn onClick={()=>Run(run+1)}>Repetir lance</Btn> <Btn onClick={()=>Pick(null)}>Fechar replay</Btn></>}</section>
 }
-function ReplayPitch({r,home,away,selected,radarState,timeline}){
+function ReplayPitch({rate=1,r,home,away,selected,radarState,timeline}){
  const review=useRef(null);
  useEffect(()=>{
   if(!radarState)return;
@@ -3930,7 +3241,7 @@ function ReplayPitch({r,home,away,selected,radarState,timeline}){
  },[radarState]);
  const frames=useMemo(()=>timeline||buildRadarTimeline({...r,interval:true},home,away),[timeline,r,home,away]);
  const [phase,Phase]=useState(0),clock=useRef({}),id='replay-'+r.id,step=selected*4+phase;
- const budgets=useMemo(()=>frames.map((f,i)=>[900,1400,1900,950][i%4]),[frames]);
+ const budgets=useMemo(()=>frames.map((f,i)=>[900,1400,1900,950][i%4]/rate),[frames,rate]);
  useEffect(()=>{
   const ms=budgets[step];
   clock.current={key:id+':'+step,remaining:ms+extraBroadcast(step,r.events[selected].type),running:true,startedAt:performance.now(),rate:1};
@@ -4060,79 +3371,7 @@ function TitleTimeline({history,league,teams}){
  <div className="quick-path"><Btn disabled={index>=rows.length-1} onClick={()=>Select(index+1)}>← Anterior</Btn><Btn disabled={!index} onClick={()=>Select(index-1)}>Mais recente →</Btn></div></>:<p>Aguardando o primeiro campeão desta competição.</p>}</details>
 }
 
-const upgradeCSS=`
-.quick-path,.bank-line,.field-strip,.front-score,.medals,.save-dock{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
-.quick-path button,.page-pick,.pick-card button+button{border:1px solid #345477;border-radius:10px;background:#10243d;color:#d5e9ff;min-height:42px;padding:8px;font-size:13px;font-weight:700}
-.quick-path button{flex:1}
-.quick-path button[aria-pressed=true],.pick-card button[aria-pressed=true],.quick-path button:hover{background:#66edd1;color:#061e2b}
-.page-pick{max-width:105px;min-width:0}
-.pick-card{display:flex;flex-direction:column;min-width:0}
-.pick-card button:first-child{flex:1;overflow-wrap:anywhere}
-.pick-card button+button{font-size:11px;color:#81ecd4}
-.save-dock{position:sticky;bottom:0;z-index:5;background:#08192df7;border-top:1px solid #407aaa;padding:10px}
-.history-group,.bank-line,.trade-note{color:#87ead9;font-size:12px;font-weight:700;padding:10px 0}
-.tera-shell .history-game>strong small{display:block;font-size:10px;color:#f7c34a}
-.tera-shell .history-game{grid-template-areas:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;padding:9px 0}
-.tera-shell .history-game>span{display:none}
-.tera-shell .history-game>div,.tera-shell .history-game>strong{grid-area:auto;overflow-wrap:anywhere;min-width:0}
-.front-score,.big-night{color:#ffdc7b;font-weight:900;letter-spacing:.05em;font-size:24px}
-.big-night{background:linear-gradient(95deg,#663e13,#172339);padding:14px;border-radius:12px;font-size:15px;text-align:center}
-.news-layout{display:grid;gap:14px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-.medals{justify-content:flex-start;border-bottom:1px solid #354763;padding:8px}
-.medals div{flex:1}.medals strong{color:#ffda73;font-size:24px}
-.medals p{font-size:12px;color:#bcd6ec}
-#table-area,#round-area,#cup-rank,#cup-path,#match-area{scroll-margin-top:148px}
-.field-strip{background:#06182e;border-top:2px solid #57d9cc;padding:6px 9px;border-radius:10px;font-size:12px;display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:4px}
-.field-strip b:last-child{text-align:right}.field-strip strong{color:#ffdf89;font-size:17px}
-@media(max-width:850px){
- .news-layout{grid-template-columns:minmax(0,1fr)}
- .tera-shell .ticket-jump{position:static;width:100%;margin:8px 0;transform:none}
- .tera-shell .ticket-jump.has-pick{position:sticky;top:4px;bottom:auto;z-index:6}
- .tera-shell .history-game>div{font-size:12px;flex-direction:column;align-items:center;text-align:center;gap:4px}
- .tera-shell .history-game>div img,.tera-shell .history-game>div svg{width:25px;height:25px;order:-1}
- .tera-shell .history-game>strong{font-size:16px}
- .tera-shell .history-game{min-height:0}
- .tera-shell .playing-tv{padding:8px}
- .playing-tv .tv-plans,.playing-tv .tera-score{display:none}
- .tera-shell .playing-tv .live-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
- .playing-tv .live-buttons>div{grid-column:1/-1}
- .tera-shell .league-grid .fixtures{max-height:55dvh;overflow:auto}
- .tera-shell .page-pick{max-width:82px;padding:5px}
- .quick-path{gap:4px}.quick-path button{padding:7px 4px;font-size:12px}
- .tera-shell .save-dock button{font-size:12px;padding:8px}
- .tera-shell .squad-deck li{animation-delay:0s}
-}
 
-.finished-tv .finished-feed{max-height:320px;overflow:auto}
-.finished-tv .finished-feed>div{position:static!important}
-.stadium-view .field-strip,.column-choice,.sm-stat{display:none}
-.tera-nav .menu-more small{white-space:normal;max-width:100%;font-size:9px}
-.edit-rating{position:sticky;top:58px;background:#0b182e;z-index:2;padding:6px}
-.crest-burst{position:relative;flex-shrink:0}
-.crest-burst:before,.crest-burst:after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--edge);animation:crest-pulse 1.1s ease-out infinite;pointer-events:none}
-.crest-burst:after{animation-delay:.35s}
-@keyframes crest-pulse{from{transform:scale(.7);opacity:.95}to{transform:scale(1.65);opacity:0}}
-@media(prefers-reduced-motion:reduce){.crest-burst:before,.crest-burst:after{animation:none;display:none}}
-@media(max-width:760px){
-.column-choice{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:12px}
-.column-choice select{background:#112746;padding:10px;border-radius:8px}
-.sm-stat{display:inline}.wide-stat{display:none}
-.short-stage .tera-fixture{padding:6px 10px}
-.short-stage .tera-fixture>div:first-child span:first-child{display:none}
-.short-stage .tera-fixture>div:first-child{justify-content:flex-end;margin:0}
-.short-stage .tera-fixture>div:not(:first-child){padding:2px}
-.tera-shell .history-game>strong{max-width:74px}
-.tera-shell .bank-line{justify-content:space-between;font-size:11px}
-.tera-shell .ct-box.short-stage{padding:6px 10px;margin:5px 0}
-.tera-shell .ct-box.short-stage summary{min-height:40px;padding:8px 0}
-.tera-shell .news-feed{max-height:38dvh;overflow:auto}
-.tera-shell .quick-path+.ct-hint{margin:6px 0}
-}
-
-.desk p{font-size:14px;color:#d5e5f6;margin-top:10px}.desk b{display:block;color:#77e5dc;font-size:12px}
-.desk p:nth-child(2) b{color:#ffdf87}.desk p:nth-child(3) b{color:#eda7bc}
-.quick-path button:disabled{opacity:.4}
-`;
 
 function useDesktop(){
  const [wide,resize]=useState(()=>window.innerWidth>=1024);
@@ -4215,232 +3454,7 @@ function ArchiveReplay({r,names}){
  </section>
 }
 
-const desktopCSS=`
-.moment-strip{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
-.moment-strip button,.jump-next{white-space:nowrap;font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;background:#13314d;border:1px solid #416584}
-.moment-strip button[aria-pressed=true],.jump-next{background:#66efd6;color:#052239}
-.jump-next{position:fixed;z-index:23;bottom:16px;right:20px;max-width:65vw;white-space:normal;box-shadow:0 6px 24px #0008}
-body:has([role=dialog]) .jump-next{display:none}
-.tera-shell .sector-focus{background:#27517555;outline:1px solid #60c2dd77;border-radius:6px;padding-inline:7px}
-.duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin-block:12px}
-.duel>div{min-width:0;padding:12px;border:1px solid #30506c;border-radius:14px;background:#0b223d}
-.duel strong{color:#72ebd5}
-.duel p{margin-top:5px;font-size:13px}
 
-.tera-shell .studio-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(672px,94vw);max-width:none;max-height:92vh;max-height:92dvh;color:#f4f7ff;border-radius:16px;overflow:hidden;text-align:left;white-space:normal}
-.studio-dialog[open]{display:flex;flex-direction:column}
-.studio-dialog::backdrop{background:#010614cf}
-.studio-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #324969;font-size:18px;font-weight:800}
-.studio-scroll{overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,20px);min-height:0;overflow-wrap:anywhere}
-.studio-card input{width:100%;min-width:0}
-.studio-trigger{display:flex;align-items:center;gap:5px;color:#70ead3;border:1px solid #385371;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:800;min-height:40px}
-.studio-trigger[aria-pressed=true]{color:#ffb6c7;background:#481933;border-color:#ff769c}
-.studio-card{padding:16px;background:linear-gradient(120deg,#12294c,#0f3941);border-radius:16px}
-.studio-card>b{font-size:22px;color:#71f2d2}
-.studio-card p{margin:10px 0}
-.studio-card label{display:block;width:100%;font-size:13px}
-.studio-card input{display:block;margin-top:6px}
-.studio-card button{margin:12px 8px 0 0}
-@media(max-width:630px){.topline .save-state{display:none}}
-
-.report-link{color:#74eed9;text-align:left;font-weight:700;min-height:35px;text-decoration:underline;text-underline-offset:3px}
-.race-line,.skill-field{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #28415e;padding:8px 0;font-size:14px}
-.race-line span{text-align:right;color:#a6ebdc}
-.skill-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px 0}
-.skill-tabs button,.skill-field button,.skill-field input{border:1px solid #385577;background:#102540;border-radius:10px;text-align:center;min-height:44px;min-width:42px;font-weight:700}
-.skill-tabs button{flex:1;padding:6px 9px;font-size:13px}
-.skill-tabs [aria-pressed=true]{background:#67efcf;color:#062034}
-.skill-field span{flex:1;min-width:0;overflow-wrap:anywhere}
-.skill-field small{color:#ffd474}
-.skill-field input{width:48px;font-size:16px}
-.skill-field button{font-size:20px;color:#66e3cc}
-@media(max-width:520px){
- [role=dialog]:has(.skill-tabs){padding:12px;max-height:94dvh}
- [role=dialog]:has(.skill-tabs) .modal-bar{position:static;margin:-12px -12px 8px}
- [role=dialog]:has(.skill-tabs) .edit-rating{top:-12px}
- .skill-field{font-size:13px;gap:3px}
- .tera-main .data-filters{display:grid;grid-template-columns:1fr 1fr}
- .tera-main .data-filters>*{min-width:0}
-}
-
-.league-status{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:13px;color:#c0d3ea}
-.league-status strong{color:#69ebd3}
-@media(max-width:510px){
- .tera-shell[data-series] .series{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:4px}
- .tera-shell[data-series] .series button{padding:5px 2px;font-size:12px}
- .tera-shell[data-series] .league-status+.quick-path{margin:8px 0}
-}
-.tv-grass{position:relative;margin:auto;width:min(100%,clamp(312px,48vh,475px));aspect-ratio:4/5;border-radius:14px;background:radial-gradient(ellipse,#24967744,#041f2c60),repeating-linear-gradient(#12614e 0 10%,#155945 10% 20%);box-shadow:inset 0 0 45px #041f2c88,0 8px 22px #0004;container-type:inline-size}
-.tv-grass>svg{position:absolute;width:100%;height:100%;opacity:.5}
-.tv-shirt{position:absolute;transform:translate(-50%,-50%);width:20%;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;animation:shirt-entry .34s ease-out backwards}
-.tv-shirt svg{width:12cqw;filter:drop-shadow(0 3px 3px #001b24aa)}
-.tv-shirt b{font-size:clamp(9px,2.75cqw,13px);background:#061627eb;color:white;border-radius:5px;padding:2px 4px;max-width:100%;overflow:hidden;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.1}
-.tv-toggle{display:block;margin:0 auto 9px}
-@keyframes shirt-entry{from{opacity:0;transform:translate(-50%,-30%)}}
-@media(prefers-reduced-motion:reduce){.tv-shirt{animation:none}}
-.tera-shell .desktop-league .rank-table .league-badge{width:44px!important;height:44px!important;max-width:none!important}
-@media(max-width:640px){
- .tera-shell .desktop-league .rank-table .league-badge{width:35px!important;height:35px!important}
- .tera-shell .desktop-league .rank-table td:nth-child(2) span{white-space:normal;overflow-wrap:anywhere}
- .tera-shell[data-series] .quick-path{display:grid;grid-template-columns:1fr 1fr}
-}
-@media(max-width:899px){
- .tera-shell:has(.intro-actions) .tera-header .tera-nav button{min-height:38px;padding:4px}
- .tera-shell:has(.intro-actions) .tera-header .tera-nav svg,.match-intro:has(.intro-actions) .big-night,.match-intro:has(.intro-actions) .squad-id small,.match-intro:has(.intro-actions) .squad-id>img{display:none}
- .tera-shell .match-intro .squad-id{padding:5px;margin:0}
- .match-intro .tv-grass{width:min(100%,max(240px,calc((100dvh - 360px)*.8)))}
- .match-intro .tv-toggle{margin-bottom:4px;font-size:13px}
- .match-intro .intro-actions{padding:2px 0 6px}
- .match-intro .squad-sides button{padding:4px}
-}
-@media(min-width:900px){
- .squad-stage:has(.tv-grass){display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:8px}
- .squad-stage:has(.tv-grass)>:not(.tv-grass){grid-column:1}
- .squad-stage>.tv-grass{grid-column:2;grid-row:1/8}
- .squad-stage:has(details[open]){display:block}
- .squad-stage:has(.tv-grass) .squad-id{padding:5px 4px}
-}
-
-@media(min-width:1024px){
- .tera-shell[data-series] .quick-path button[aria-pressed=true]{color:#062430;background:#67efdf;border-color:#67efdf;font-weight:800}
- .tera-shell[data-series] .match-banner{min-height:0;padding:12px 22px;margin-bottom:10px}
- .tera-shell[data-series] .match-banner h1{font-size:32px;margin:0}
- .tera-shell[data-series] .match-banner p{margin:0}
- .tera-shell[data-series] .quick-path+.tera-panel{padding-block:10px}
-}
-
-.archive-box{margin:14px 0;border:1px solid #32637a;background:#081932;padding:12px;border-radius:14px}
-.replay-board,.recap-actions,.desk-size,.match-pulse>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.replay-board{display:grid;grid-template-columns:1fr auto 1fr;margin:10px 0}
-.replay-board b:last-child{text-align:right}.replay-board strong{font-size:22px;text-align:center;color:#ffda7b}
-.replay-board small{display:block;font-size:12px}
-.replay-caption{min-height:52px;padding:12px;background:#15314c;border-radius:10px;font-size:14px}
-.replay-caption strong{color:#65ecd9;margin-right:6px}
-.recap-actions{flex-wrap:wrap;justify-content:center;margin-bottom:12px}
-.recap input{width:100%;accent-color:#5ce7ce;margin:12px 0}
-.recap small{display:block;color:#abc2d8;margin:8px 0}
-.shot-map{background:repeating-linear-gradient(90deg,#114930 0 10%,#144f36 10% 20%);width:100%;max-height:156px;fill:none;stroke:#ffffff85;margin-top:10px;border-radius:8px}
-.recap-actions select,.desk-size select{background:#142e48;border-radius:8px;color:#e3f1ff;padding:9px;margin-left:6px}
-.match-pulse,.ground-caption,.field-strip b>svg,.field-strip b>img{display:none}
-@media(min-width:1024px){
- .desk-size{font-size:13px;color:#c6d9ee;margin:10px 0}
- .data-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
- .tera-shell .cards-grid,.impact-view{max-height:55vh;overflow:auto;overscroll-behavior:contain;scrollbar-color:#3e6882 #0c1d35;padding-right:8px}
- .tera-shell .cards-grid{grid-template-columns:repeat(auto-fill,minmax(184px,1fr))}
- .cards-grid .pick-card{content-visibility:auto;contain-intrinsic-size:auto 153px}
- .impact-view thead{position:sticky;top:0;background:#102744;z-index:2}
- .impact-view tr:hover{background:#1e3f5c}
- .desktop-league .fixtures-compact{max-height:58vh;overflow:auto;display:grid;grid-template-columns:1fr;gap:7px}
- .desktop-league .fixtures-compact .tera-fixture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:9px;gap:4px}
- .desktop-league .tera-fixture>div:first-child,.desktop-league .tera-fixture>div.text-red-400{grid-column:1/-1;margin-bottom:1px}
- .desktop-league .tera-fixture>div{font-size:12px;gap:4px;min-width:0}
- .desktop-league .tera-fixture>div span{overflow-wrap:anywhere}
- .desktop-league .rank-table{max-height:58vh}
- .desktop-league{grid-template-columns:minmax(0,1.65fr) minmax(355px,1fr)}
- .tera-shell[data-series] .match-fold+.tera-panel{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center}
- .tera-shell[data-series] .match-fold+.tera-panel>*{grid-column:1/-1;min-width:0}
- .tera-shell[data-series] .match-fold+.tera-panel>.home-ground{grid-column:1;grid-row:2;margin:0;height:100%}
- .tera-shell[data-series] .match-fold+.tera-panel>.tera-score{grid-column:2;grid-row:2;margin:0}
- .tera-shell[data-series] .match-fold+.tera-panel>.ct-box,.tera-shell[data-series] .match-fold+.tera-panel>.match-intro{margin:0}
- .trade-review{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:22px;align-items:start}
- .trade-review>div:last-child{position:sticky;top:145px;margin-top:12px;padding:16px;background:#0a213a;border-radius:14px;border:1px solid #275372}
- .trade-review button{width:100%}
- .tera-shell .match-intro .squad-stage{padding:12px}
- .tera-shell .squad-stage .squad-deck{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
- .tera-shell .squad-stage .squad-deck li{padding:6px;min-height:0;animation-duration:.23s}
- .tera-shell .squad-stage .squad-deck li:not(.squad-club)>svg{margin:0 0 2px 18%;width:auto;height:clamp(48px,8vh,86px)}
- .tera-shell .squad-stage .squad-deck b{line-height:1.12;overflow-wrap:anywhere}
- .tera-shell .squad-id{margin:7px 0}
- .tera-shell .big-night{padding:6px 12px;font-size:13px}
- .tera-shell .playing-tv{padding:12px 16px}
- .playing-tv .venue-live,.playing-tv .score-live,.playing-tv .tv-plans,.playing-tv .feed-line{display:none}
- .playing-tv .ground-caption{display:block;color:#c1d4ef;font-size:12px;margin-right:auto}
- .playing-tv .sound-deck{gap:10px;margin:6px 0}
- .playing-tv .field-strip{margin:0 0 5px;padding:6px 14px;background:linear-gradient(90deg,#123b5a,#08172d 48%,#442035)}
- .playing-tv .field-strip b{display:flex;gap:10px;align-items:center;font-size:15px}
- .playing-tv .field-strip b>svg,.playing-tv .field-strip b>img{display:block}
- .playing-tv .field-strip b:last-child{justify-content:end}
- .playing-tv .field-strip strong{font-size:22px;font-variant-numeric:tabular-nums}
- .playing-tv .pitch-wrap{margin-block:4px;max-width:min(920px,calc((100vh - 392px)*1.81 + 96px))!important;min-width:min(100%,480px)}
- .playing-tv .live-buttons{margin-block:7px;justify-content:center;gap:6px}
- .playing-tv .live-buttons button{font-size:12px;padding:7px 9px}
- .broadcast:not(.stadium-view) .playing-tv .match-grid{grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:14px}
- .playing-tv .match-grid>div:nth-child(2){position:relative;min-height:0}
- .playing-tv .tv-rail{display:flex;flex-direction:column;gap:8px;position:absolute;inset:0}
- .playing-tv .tv-rail>.tera-panel{flex:1;min-height:0;padding:11px}
- .match-pulse{display:block;padding:10px 14px;background:#07192e;border:1px solid #264860;border-radius:14px;font-size:12px;color:#aac0d9}
- .match-pulse b{color:#ebf5ff;font-size:13px}.match-pulse strong{color:#7de8d3;text-align:right}
- .match-pulse .pulse-chart{position:relative;height:42px;gap:5px;margin:3px 0;justify-content:start;background:linear-gradient(transparent 49%,#436179 49% 51%,transparent 51%)}
- .pulse-chart i{width:calc(10% - 4.5px);position:relative;align-self:flex-end;bottom:50%;background:#54c8f4;border-radius:3px 3px 0 0}
- .pulse-chart .visitor{align-self:flex-start;top:50%;background:#fb8195;border-radius:0 0 3px 3px}
- .broadcast.stadium-view .playing-tv .pitch-wrap{max-width:min(100%,calc((100vh - 245px)*1.81))!important}
- .tera-shell[data-series] .match-banner.league{padding:14px 24px;margin-bottom:10px}
- .match-banner.league h1{font-size:34px;margin:3px 0}
- .match-banner.league+.ct-box{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:12px 18px;margin-block:8px;align-items:center}
- .match-banner.league+.ct-box progress{grid-column:1;margin:0}
- .match-banner.league+.ct-box .ct-link{grid-column:2;grid-row:1/3;margin:0}
- .match-banner.league+.ct-box details{grid-column:1/-1;margin:0}
- .tera-shell:has(.playing-tv,.intro-actions) .tera-header .tera-nav button{flex-direction:row;padding-block:7px;min-height:34px;gap:4px}
- .tera-shell:has(.playing-tv,.intro-actions) .tera-nav button svg{display:none}
- .tera-shell:has(.playing-tv,.intro-actions) main{padding-top:8px}
- .tera-shell .broadcast:not(.stadium-view) .playing-tv .live-buttons button{font-size:12px;padding:6px 7px;min-height:32px}
- .tera-shell .broadcast:not(.stadium-view) .playing-tv .pitch-wrap{max-width:min(920px,calc((100vh - 381px)*1.81))!important}
- .playing-tv .pitch-wrap>div:last-child{display:none}
- .broadcast.stadium-view .playing-tv .field-strip{display:grid}
- .tera-shell .playing-tv .pitch-wrap>div:first-child{padding-block:3px}
- .tera-shell .playing-tv .field-strip{padding-block:3px}
- .tera-shell .playing-tv .tv-bar{margin:0}
- .playing-tv .pulse-chart:empty:after{content:"Aguardando o primeiro lance";font-size:11px;background:#07192e;padding-right:8px}
- @media(max-width:1199px){.playing-tv .ground-caption{display:none}.broadcast:not(.stadium-view) .playing-tv .match-grid{grid-template-columns:minmax(0,2fr) minmax(285px,1fr)}}
-
- .tera-shell .match-intro .intro-actions{padding-block:3px;margin-bottom:4px}
-}
-.club-search{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
-.club-search label{flex:1 1 240px}
-.club-search label>*{display:block;margin-top:5px;width:100%}
-.swap-preview{margin-top:12px;padding:15px;background:#091b31;border-radius:14px}
-.swap-preview>div{display:grid;grid-template-columns:minmax(100px,1fr) minmax(60px,1fr) auto;align-items:center;gap:14px;margin:12px 0;font-size:14px}
-.swap-preview meter{width:100%}
-.swap-preview small{color:#afc7df}
-@media(min-width:1024px){
- .tera-shell[data-tab="bets"] .section-intro,.tera-shell[data-tab="friendly"] .section-intro{margin-bottom:10px;padding:12px 18px}
- .tera-shell[data-tab="bets"] .section-intro p{max-width:none}
- .tera-shell .bank-compact details[open]{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
- .tera-shell .bank-compact summary,.tera-shell .bank-compact .bank-create{margin:0}
- .tera-shell .bank-compact .bank-line{grid-column:1/-1}
- .tera-shell[data-tab="bets"] .fixture-head+div{margin-top:4px}
- .tera-shell[data-tab="bets"] .tera-panel:has(>.fixture-head){padding-block:8px}
- .tera-shell .bet-games{max-height:clamp(350px,54vh,760px);overflow:auto;padding-right:6px;scrollbar-color:#3e6882 #0c1d35}
- .tera-shell .bet-games .market-name{overflow-wrap:anywhere}
- .tera-shell .bet-games .fixture-head+div button{display:flex;align-items:center;justify-content:space-between;gap:6px}
- .tera-shell[data-tab="friendly"] .match-intro{width:100%;grid-column:1/-1!important}
- .tera-shell .match-intro>button b{white-space:nowrap}
- .tera-shell .friendly-choice{grid-template-columns:1fr 1fr auto;align-items:center}
- .friendly-choice>button:last-child{grid-column:2/4}
- .tera-shell[data-tab="friendly"] .tera-panel:has(>.home-ground){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px 16px;padding:14px}
- .tera-shell[data-tab="friendly"] .tera-panel:has(>.home-ground)>*{grid-column:1/-1;min-width:0}
- .tera-shell[data-tab="friendly"] .tera-panel>.home-ground,.tera-shell[data-tab="friendly"] .tera-panel>.tera-score{grid-column:auto;margin:0}
- .tera-shell .catalog-search{display:grid;grid-template-columns:minmax(240px,1fr) auto;align-items:center;gap:12px;margin-bottom:6px}
- .catalog-search .ct-box{margin:0}
- .catalog-search:has(details[open]){grid-template-columns:1fr}
- .tera-shell .catalog-search:not(:has(details[open])){position:sticky;top:140px;z-index:5;background:#08172b;padding:6px 0}
- .impact-view th[aria-sort]{color:#6bffe0;background:#143b4c}
- .impact-view[data-sort="j"] td:nth-child(3),.impact-view[data-sort="g"] td:nth-child(4),.impact-view[data-sort="a"] td:nth-child(5),.impact-view[data-sort="aura"] td:nth-child(6),.impact-view[data-sort="rating"] td:nth-child(7),.impact-view[data-sort="influence"] td:nth-child(8){color:#6bffe0;background:#0e64552b;font-weight:800}
-}
-@media(min-width:1024px) and (max-height:820px){
- .tera-shell .match-banner{padding:14px 24px;min-height:0;margin-bottom:10px}
- .tera-shell .match-banner h1{font-size:36px;margin-block:3px}
- .tera-shell .match-banner p{margin:0}
-}
-@media(prefers-reduced-motion:no-preference){
- .goal-stamp .crest-burst{animation:club-salute .65s ease-out both;filter:drop-shadow(0 0 9px var(--edge))}
- .goal-stamp.theme-1 .crest-burst{animation-name:club-wave}
- .goal-stamp.theme-2 .crest-burst{animation-name:club-leap}
-}
-@keyframes club-salute{from{transform:scale(.6)}55%{transform:scale(1.16)}to{transform:scale(1)}}
-@keyframes club-wave{from{transform:translateX(-20px) rotate(-14deg)}60%{transform:rotate(8deg)}to{transform:none}}
-@keyframes club-leap{from{transform:translateY(15px)}55%{transform:translateY(-8px)}to{transform:none}}
-`;
 
 function localOption(key,fallback){
  try{return JSON.parse(localStorage.getItem('tera-ui-'+key))??fallback}catch{return fallback}
@@ -4466,7 +3480,7 @@ function NextShortcut({nextGame,playNext}){
   sync();window.addEventListener('scroll',sync,{passive:true})
   return()=>window.removeEventListener('scroll',sync)
  },[])
- return visible?<button type="button" className="jump-next" onClick={playNext}>▶ Jogar próximo · {nextGame.label}</button>:null
+ return visible?<button type="button" className="jump-next" onClick={playNext}>▶ {nextGame.stage} · {nextGame.label}</button>:null
 }
 function groupNews(news){
  const groups=new Map()
