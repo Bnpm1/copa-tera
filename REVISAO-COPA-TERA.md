@@ -350,3 +350,28 @@ Build local aprovado com aviso de tamanho do JS principal (1.169 kB antes de gzi
 node scripts/balance.mjs 1000 0 1 2 3 4 5 10 27 --formations=12 cobriu 8 mil jogos por faixas e 3.072 duelos entre formações. Diferença de 5 resultou em 347 vitórias do time A, 229 empates e 424 vitórias do B. Sem cotas fixas. node scripts/radar-regression.mjs 0 32 72291 true verificou 12.320 fases e 361 contatos em 32 partidas sem falhas detectadas.
 
 node scripts/single-save.cjs 200 gerou um registro current em IndexedDB com 520.246.588 bytes de conteúdo. Teste isolado no Chromium, mesma temporada simulada replicada com IDs diferentes, blocos montados progressivamente e leitura de cada temporada após recarga. Os 200 hashes conferiram, cobrindo 304.000 súmulas compactadas. O teste não avalia 200 carreiras independentes ou o custo de abrir o conjunto inteiro na interface. O formato de salvamento permaneceu igual.
+
+
+## 17/12/2026 — Revisão após integração do código d00a0e6 à main
+
+Assistente — Integrei as melhorias à main. Na Liga a 1366 × 768 medi 1.852 px na visão completa, 1.215 em Jogo e 1.265 em Tabela e rodada. O build separou dez escudos WebP e gerou 447 kB de JS principal e 158 kB de bibliotecas. Passaram 104 verificações de desktop, 48 jogos do radar e a decodificação de 111 clipes. Conferi os quatro exemplos novos e a seleção das chamadas. Ainda falta avaliar a naturalidade da voz com ouvintes.
+O teste scripts/archive-ui.cjs abriu a interface em 77,7 s com 200 temporadas replicadas de uma simulação, IDs distintos e 519.683.116 bytes no save. O Histórico exibiu 304.000 jogos em mais 2,3 s e abriu uma súmula da primeira temporada. Abertura inicial e fluidez dos movimentos ainda podem melhorar. As notas são avaliações subjetivas, com foco no desktop. Mantive as notas dos menus sem mudança relevante.
+
+Menu | Geral | Visual | Responsividade | Observação
+--- | --- | --- | --- | ---
+Copa tradicional | 9,7 | 9,8 | 9,7 | Banner menor em telas baixas, com destaque para o campeão.
+Liga Tera | 9,7 | 9,7 | 9,7 | Jogo e tabela separados, com visão completa opcional.
+Amistoso | 9,6 | 9,6 | 9,5 | Estádio e confronto lado a lado, início junto dos seletores.
+Ao Vivo | 9,8 | 9,8 | 9,6 | 18 novas chamadas e mudanças de direção mais suaves. Falta escuta humana.
+Apostas | 9,5 | 9,4 | 9,5 | Filtro por série e salto de página. Ainda há rolagem interna.
+Jogadores | 9,5 | 9,5 | 9,5 | Busca permanece à vista com filtros fechados.
+Times | 9,6 | 9,5 | 9,6 | Busca por nome sem exigir acentos na Liga.
+Mercado | 9,6 | 9,5 | 9,6 | OVR dos titulares visível antes da seleção.
+Histórico | 9,7 | 9,4 | 9,5 | Abriu 304.000 jogos e uma súmula antiga. A carga inicial ainda demora.
+Almanaque | 9,4 | 9,4 | 9,4 | Destaca nova maior goleada entre edições salvas.
+Impacto & Dados | 9,5 | 9,5 | 9,4 | Coluna de ordenação destacada.
+Imprensa | 9,5 | 9,5 | 9,4 | Menos repetição e retrospecto recente do mandante.
+Hall da Fama | 9,7 | 9,7 | 9,5 | Sequências de títulos identificadas na linha do tempo.
+Artilharia & Elencos | 9,4 | 9,4 | 9,4 | Inscrição separada visualmente dos rankings.
+
+Médias na mesma ordem — 9,59 / 9,55 / 9,52.
