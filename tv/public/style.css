@@ -335,3 +335,7 @@ nav:not([hidden]){flex-wrap:wrap}
  .has-chat .grid:not(.opening){grid-template-columns:1fr}
  .has-chat .grid aside ol{max-height:210px}
 }
+#stats .individual-zones,.goal-stage:not(:empty){grid-column:1/-1;width:min(540px,100%);margin:12px auto}
+#stats .individual-zones select{display:block;width:100%;padding:10px;background:#152e48;border:1px solid #315171;border-radius:9px;margin:9px 0}
+.goal-stage canvas,.individual-zones canvas{width:100%;border-radius:12px;margin:8px auto}
+.goal-log button{margin-left:10px;padding:5px 10px;font-size:13px}
