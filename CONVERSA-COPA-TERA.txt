@@ -1282,3 +1282,15 @@ A recuperação do perfil passou em dois contextos isolados do navegador. A senh
 
 Assistente:
 As mudanças da Copa e da TV já estão na branch. Conferi que a main continua intacta. Vou fazer uma última checagem com a partida em andamento para validar o indicador de atraso e os volumes independentes.
+
+
+Assistente:
+Implementei os **24 itens selecionados** na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia). **A main e o Render continuam sem alterações.** Registrei seu pedido, minhas atualizações e esta resposta no [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/CONVERSA-COPA-TERA.txt).
+
+**TERA TV** — A súmula ganhou abas de Estatísticas, Acontecimentos e Notas. Também entraram a ordenação de jogadores, o caminho por clube, a comparação entre tempos, a média por jogo, os volumes independentes, o atraso estimado e orientações para sinal ruim. O bilhete separa retorno, lucro e saldo projetado.
+
+**Copa e Liga** — Incluí o atalho para o próximo jogo, ranking antes dos filtros avançados, favoritos de amistosos, filtros persistentes no Histórico, notícias por rodada, conquistas por clube e comparações de edições e formações. A Liga resume as quatro séries, e o Mercado destaca o setor mais afetado pela troca. Também ajustei o replay, o retrospecto dos clássicos, a prévia da camisa e a visibilidade da bola na chuva.
+
+**Para recuperar o perfil em outro navegador**, abra Apostas no navegador original e escolha “Salvar perfil para outro navegador”. Guarde o arquivo e a senha. A cópia recupera a identidade. O saldo e os bilhetes dependem dos dados mantidos pelo organizador.
+
+O build, as **168 verificações de layout** e os testes locais de transmissão e recuperação passaram. Em 1366 × 768, a aba inicial da súmula mediu 897 px de altura, contra 3.409 px na página anterior. O atraso é uma estimativa. Ainda falta validar a experiência em uma transmissão real pela internet.

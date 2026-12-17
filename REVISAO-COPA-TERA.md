@@ -456,3 +456,17 @@ As notas são subjetivas. Cada média considera apenas os menus principais. Aval
 | TV · Bilhete e histórico | 9,2 | 9,2 | 9,2 | Separar pendentes e liquidados |
 
 **Eu priorizaria Súmulas da TV, Campeonato e Impacto & Dados.** Em 1366 × 768, uma súmula chegou a 3.409 px de altura e o Campeonato da Copa a 2.578 px. Atalhos para os lances e para o próximo jogo reduziriam a rolagem. Em Impacto, deixaria o ranking visível logo na abertura.
+
+
+## 17/12/2026 — Melhorias antes da publicação
+
+Implementação em b6077df (TV) e 3831d18 (Copa). A main permanece em 5f0d50a. As notas anteriores são da versão anterior a esta rodada.
+
+- 1, 4, 8, 9, 23 — Abas na súmula, ordenação dentro de cada equipe, acompanhamento por clube, estatísticas por tempo e médias por participação.
+- 5, 13, 26, 27 — Estimativa com metade dos tempos de ida e volta nas duas conexões e o intervalo de interpolação em jogo, controles separados de torcida e voz, contorno na bola com chuva ou garoa e orientação ao organizador.
+- 11, 12 — Projeções de ganho e perda, cópia local do perfil protegida por senha. Exportar antes de apagar dados do navegador. A restauração não substitui outro perfil confirmado. Saldos e bilhetes ficam sob controle do organizador.
+- 2, 3, 10, 19, 28 — Acesso ao próximo jogo durante rolagem, ranking e filtros, destaques nos replays, confrontos favoritos por modo e filtros locais do histórico.
+- 15, 16, 17, 24, 25 — Destaque de maior variação setorial, comparação tática, resumo das rodadas completas nas quatro séries, prévia com escudo e últimos cinco clássicos oficiais em tempo normal.
+- 20, 21, 22 — Imprensa por rodada ou fase quando registrada, conquistas por clube e comparação de duas edições oficiais com partidas salvas.
+
+Passaram npm run build, scripts/desktop.cjs completo e --broadcast, scripts/studio.cjs e tv/test.js. O Vite manteve o aviso de pacote acima de 500 kB. No Chromium local, a abertura de Estatísticas na súmula ficou em 897 px a 1366 × 768. A página antiga chegou a 3.409 px em outra simulação. A cópia protegida foi testada em contextos isolados com senha errada e correta. Conferidos indicador e volumes durante jogo local, sem avaliação acústica humana ou transmissão de longa duração pela internet.
