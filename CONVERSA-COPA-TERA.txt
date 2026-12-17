@@ -1302,3 +1302,65 @@ certo então agora pode mandar tudo pra main e publicar no render, confere se at
 
 Assistente:
 Vou registrar nossas falas no TXT antes de integrar a branch. Depois vou conferir os dois sites e dar as notas por menu. No print, a formatação do gráfico apareceu como texto. Vou usar tabelas simples desta vez.
+
+
+Assistente:
+A main já recebeu as melhorias e está igual à branch. Na primeira conferência, os dois endereços do Render ainda entregavam a versão anterior. Vou acompanhar a atualização e comparar os arquivos públicos com a versão que compilei.
+
+Assistente:
+Os dois sites já entregam os arquivos novos. Abri um canal de teste no Render, conectei um espectador e confirmei que a janela corrigida cabe nas cinco resoluções testadas, inclusive a do print. Vou conferir a partida ao vivo e terminar a revisão dos menus.
+
+Assistente:
+A partida ao vivo funcionou no Render. Ajustei os dois volumes de forma independente e confirmei que o espectador recebeu o aviso de encerramento. A primeira tentativa de abrir a TV em outro navegador para restaurar o perfil excedeu o tempo de espera. Estou repetindo essa etapa.
+
+Assistente:
+**Publiquei as 24 melhorias e a correção da janela de transmissão na main.** Conferi a [Copa Tera](https://copa-tera.onrender.com/) e a [TERA TV](https://tera-tv.onrender.com/) no Render. Os 142 arquivos da Copa e os 7 da TV conferidos em produção são idênticos aos da versão testada.
+
+- **Copa Tera** — Os 12 menus passaram por 168 verificações de layout nos dois modos. Na resolução do seu print, consegui rolar o painel, copiar o link e reabrir a janela sem perder o canal.
+- **TERA TV** — Conferi as 7 abas em 5 resoluções. Testei uma partida ao vivo, os volumes independentes e o encerramento pelo organizador. A primeira abertura para restaurar o perfil demorou além do limite do teste. Na repetição, a senha errada foi recusada e a correta recuperou o perfil.
+
+O teste ao vivo foi curto, com um espectador. Registrei nossas falas no [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/main/CONVERSA-COPA-TERA.txt) e as notas no [REVISAO-COPA-TERA.md](https://github.com/Bnpm1/copa-tera/blob/main/REVISAO-COPA-TERA.md).
+
+## Notas por menu
+
+| Produto | Geral | Visual | Responsividade |
+|---|---:|---:|---:|
+| Copa Tera e Liga | **9,54** | 9,51 | 9,43 |
+| TERA TV | **9,53** | 9,46 | 9,39 |
+
+São notas subjetivas, com foco no computador. Cada coluna é a média simples dos menus abaixo. Em responsividade, considerei também a rolagem necessária para acessar os controles.
+
+### Copa Tera e Liga
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Campeonato | 9,6 | 9,6 | 9,4 | Encurtar o caminho até a chave |
+| Amistoso | 9,6 | 9,5 | 9,4 | Aproximar favoritos e seletores |
+| Ao Vivo | 9,7 | 9,7 | 9,5 | Juntar placar e replay no pós-jogo |
+| Jogadores | 9,4 | 9,5 | 9,3 | Exibir mais cartas ao abrir a Liga |
+| Times | 9,6 | 9,6 | 9,4 | Destacar diferenças entre formações |
+| Mercado | 9,6 | 9,5 | 9,5 | Mostrar o motivo de cada mudança de OVR |
+| Histórico | 9,6 | 9,4 | 9,5 | Resumir os filtros ativos |
+| Almanaque | 9,5 | 9,4 | 9,4 | Destacar a maior evolução entre edições |
+| Impacto & Dados | 9,5 | 9,4 | 9,4 | Fixar o nome ao rolar a tabela |
+| Imprensa | 9,5 | 9,5 | 9,4 | Adicionar busca por clube |
+| Hall da Fama | 9,6 | 9,7 | 9,5 | Comparar conquistas de dois clubes |
+| Artilharia & Elencos | 9,3 | 9,3 | 9,4 | Separar cadastro e consulta |
+
+### TERA TV
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Transmissão | 9,6 | 9,6 | 9,4 | Dar mais altura ao campo |
+| Chaveamento | 9,6 | 9,5 | 9,4 | Centralizar o próximo confronto do clube |
+| Estatísticas | 9,5 | 9,5 | 9,3 | Manter o placar à vista ao comparar tempos |
+| Jogadores | 9,5 | 9,3 | 9,3 | Destacar o líder de cada indicador |
+| Súmulas | 9,6 | 9,5 | 9,5 | Filtrar os acontecimentos por tipo |
+| Artilharia | 9,5 | 9,4 | 9,5 | Evidenciar empates na liderança |
+| Apostas | 9,4 | 9,4 | 9,3 | Separar bilhetes abertos e encerrados |
+
+**A maior melhora foi em Súmulas.** A nota de responsividade passou de 8,7 para 9,5. Em 1366 × 768, a abertura da aba Estatísticas ocupou 897 px de altura. Antes, uma súmula com tudo junto chegou a 3.409 px em outra partida. Eu priorizaria agora o Campeonato da Copa, que ainda chegou a 2.578 px, e a comparação entre tempos na TV.
+
+## Sobre o print
+
+Eu tentei mostrar a redução da rolagem com um gráfico, mas a marcação apareceu como texto na minha resposta. Foi um erro de apresentação aqui no chat. O jogo não foi afetado. O gráfico queria dizer que a altura inicial caiu cerca de **74%** nas duas medições. Vou manter as comparações em tabelas simples.

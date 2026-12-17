@@ -470,3 +470,55 @@ Implementação em b6077df (TV) e 3831d18 (Copa). A main permanece em 5f0d50a. A
 - 20, 21, 22 — Imprensa por rodada ou fase quando registrada, conquistas por clube e comparação de duas edições oficiais com partidas salvas.
 
 Passaram npm run build, scripts/desktop.cjs completo e --broadcast, scripts/studio.cjs e tv/test.js. O Vite manteve o aviso de pacote acima de 500 kB. No Chromium local, a abertura de Estatísticas na súmula ficou em 897 px a 1366 × 768. A página antiga chegou a 3.409 px em outra simulação. A cópia protegida foi testada em contextos isolados com senha errada e correta. Conferidos indicador e volumes durante jogo local, sem avaliação acústica humana ou transmissão de longa duração pela internet.
+
+
+## 17/12/2026 — Publicação confirmada nos dois serviços do Render
+
+Versão 0b6e813. Testes em perfis descartáveis do Chromium.
+
+**Publiquei as 24 melhorias e a correção da janela de transmissão na main.** Conferi a [Copa Tera](https://copa-tera.onrender.com/) e a [TERA TV](https://tera-tv.onrender.com/) no Render. Os 142 arquivos da Copa e os 7 da TV conferidos em produção são idênticos aos da versão testada.
+
+- **Copa Tera** — Os 12 menus passaram por 168 verificações de layout nos dois modos. Na resolução do seu print, consegui rolar o painel, copiar o link e reabrir a janela sem perder o canal.
+- **TERA TV** — Conferi as 7 abas em 5 resoluções. Testei uma partida ao vivo, os volumes independentes e o encerramento pelo organizador. A primeira abertura para restaurar o perfil demorou além do limite do teste. Na repetição, a senha errada foi recusada e a correta recuperou o perfil.
+
+O teste ao vivo foi curto, com um espectador.
+
+## Notas por menu
+
+| Produto | Geral | Visual | Responsividade |
+|---|---:|---:|---:|
+| Copa Tera e Liga | **9,54** | 9,51 | 9,43 |
+| TERA TV | **9,53** | 9,46 | 9,39 |
+
+São notas subjetivas, com foco no computador. Cada coluna é a média simples dos menus abaixo. Em responsividade, considerei também a rolagem necessária para acessar os controles.
+
+### Copa Tera e Liga
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Campeonato | 9,6 | 9,6 | 9,4 | Encurtar o caminho até a chave |
+| Amistoso | 9,6 | 9,5 | 9,4 | Aproximar favoritos e seletores |
+| Ao Vivo | 9,7 | 9,7 | 9,5 | Juntar placar e replay no pós-jogo |
+| Jogadores | 9,4 | 9,5 | 9,3 | Exibir mais cartas ao abrir a Liga |
+| Times | 9,6 | 9,6 | 9,4 | Destacar diferenças entre formações |
+| Mercado | 9,6 | 9,5 | 9,5 | Mostrar o motivo de cada mudança de OVR |
+| Histórico | 9,6 | 9,4 | 9,5 | Resumir os filtros ativos |
+| Almanaque | 9,5 | 9,4 | 9,4 | Destacar a maior evolução entre edições |
+| Impacto & Dados | 9,5 | 9,4 | 9,4 | Fixar o nome ao rolar a tabela |
+| Imprensa | 9,5 | 9,5 | 9,4 | Adicionar busca por clube |
+| Hall da Fama | 9,6 | 9,7 | 9,5 | Comparar conquistas de dois clubes |
+| Artilharia & Elencos | 9,3 | 9,3 | 9,4 | Separar cadastro e consulta |
+
+### TERA TV
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Transmissão | 9,6 | 9,6 | 9,4 | Dar mais altura ao campo |
+| Chaveamento | 9,6 | 9,5 | 9,4 | Centralizar o próximo confronto do clube |
+| Estatísticas | 9,5 | 9,5 | 9,3 | Manter o placar à vista ao comparar tempos |
+| Jogadores | 9,5 | 9,3 | 9,3 | Destacar o líder de cada indicador |
+| Súmulas | 9,6 | 9,5 | 9,5 | Filtrar os acontecimentos por tipo |
+| Artilharia | 9,5 | 9,4 | 9,5 | Evidenciar empates na liderança |
+| Apostas | 9,4 | 9,4 | 9,3 | Separar bilhetes abertos e encerrados |
+
+**A maior melhora foi em Súmulas.** A nota de responsividade passou de 8,7 para 9,5. Em 1366 × 768, a abertura da aba Estatísticas ocupou 897 px de altura. Antes, uma súmula com tudo junto chegou a 3.409 px em outra partida. Eu priorizaria agora o Campeonato da Copa, que ainda chegou a 2.578 px, e a comparação entre tempos na TV.
