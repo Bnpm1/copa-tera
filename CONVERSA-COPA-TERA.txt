@@ -1432,3 +1432,7 @@ ai também mude o nome do time xupaypau para Zoios Azuis e o escudo(para o da 3 
 
 Assistente:
 Vou registrar seu pedido no TXT e conferir como a Copa, a Liga e a TV identificam os clubes. Vou usar os três escudos na ordem enviada e preservar o histórico do Xupaypau na mudança para Zoios Azuis.
+
+
+Assistente:
+Vou manter os formatos de 8 e 10 clubes e acrescentar dois de 12, com e sem repescagem. Oito times disputarão quatro preliminares e quatro entrarão direto nas quartas. Para o Injustice, vou usar os apelidos adaptados que você enviou e o nome Alexandre Luthor para o técnico. Copas e Ligas em andamento manterão os confrontos já definidos.
