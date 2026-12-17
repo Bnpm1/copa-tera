@@ -984,3 +984,29 @@ veja as melhorias ai  e faça as que ainda faltam
 
 Assistente:
 Vou registrar sua mensagem e minhas respostas no TXT como conversa, com as falas de cada um. Depois vou conferir os itens da lista no código e nos testes para identificar o que ainda falta.
+
+Assistente:
+Achei duas lacunas na TV. No celular, a abertura escondia o escudo animado. No pós-jogo, o destaque do craque mostrava só o nome. Vou corrigir a abertura, dar uma apresentação própria à final e incluir os números do craque. Também encontrei um problema de iluminação nos gramados com faixas diagonais.
+
+Assistente:
+A Copa de 14 partidas passou no teste com a nova abertura e o cartão do craque. As 30 temporadas também terminaram com o save restaurado. No Mercado, encontrei um aviso antigo dizendo que toda troca valia só para um modo. Vou corrigir o aviso e mostrar onde o reforço entra na escalação antes de confirmar a troca.
+
+Assistente:
+A versão final passou nas 168 verificações de interface e no teste de 14 jogos da TV. Conferi a abertura da final em uma tela de 320 px. Os dois escudos e a taça aparecem juntos, sem rolagem horizontal. Vou salvar as falas desta rodada no TXT e sincronizar a `main`.
+
+Assistente:
+Brunno, revisei os 31 itens da sua lista e enviei as mudanças para a `main`. O [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/main/CONVERSA-COPA-TERA.txt) agora registra sua mensagem, minhas atualizações e esta resposta como diálogo. Mantive os resumos antigos.
+
+**O que mudou nesta rodada**
+
+- **Copa Tera** — Corrigi a iluminação nos gramados diagonais e diferenciei os setores das arquibancadas. O Mercado mostra se o reforço será titular, reserva ou improvisado e avisa quais elencos mudam. O Almanaque compara vitórias, empates e jogos equilibrados entre rivais.
+- **TERA TV** — Os escudos animados aparecem no celular. A final apresenta os dois clubes com a taça. O craque recebe um cartão com clube, posição, nota e estatísticas. A transmissão continua exclusiva da Copa.
+
+**Testes locais aprovados**
+
+- 20.480 jogos entre 16 formações. Com empate valendo meio ponto, o aproveitamento variou de 46,02% a 52,11%.
+- 30 temporadas, 45.600 partidas e restauração de um save de 92,1 MB em Node. A capacidade de armazenamento do navegador ainda precisa ser validada nessa escala.
+- 32 partidas de teste da movimentação, 168 verificações de interface e 127 áudios verificados.
+- Copa completa de 14 jogos com dois espectadores, incluindo a final em 320 px.
+
+Os demais recursos da lista já estavam implementados. O deploy em produção ainda não foi confirmado.
