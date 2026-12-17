@@ -194,7 +194,7 @@ function admitNew(l,teams){
   return id.startsWith('GEN-')&&c?.players.length===11&&c.players.every(p=>p.id.startsWith(id+'-'))&&!c.inactivePlayers?.length;
  }).reverse();
  if(available.length<newcomers.length)return l;
- const replacements=new Map(newcomers.map((t,i)=>[available[i],{...t,players:t.players.map(p=>athlete(p.id,p.name,p.pos,55))}]));
+ const replacements=new Map(newcomers.map((t,i)=>[available[i],{...t,players:t.players.map(p=>({...athlete(p.id,p.name,p.pos,55),foot:p.foot}))}]));
  const swap=id=>replacements.get(id)?.id??id;
  const d=l.fixtures.D;
  return {...l,clubs:l.clubs.map(t=>replacements.get(t.id)||t),groups:{...l.groups,D:l.groups.D.map(swap)},
@@ -249,7 +249,7 @@ function migrateIdentity(d){
 const HISTORY=[{edition:7,champion:'Kamikaze FC',championId:'KMK',creator:'STARK'}];
 function restartCompetitions(d){
  const saved=d.history.find(h=>Number(h.edition)===7);
- const teams=d.teams.map(t=>({...t,players:t.players.map(p=>athlete(p.id,p.name,p.pos,p.initialOvr??p.ovr,p.story))}));
+ const teams=d.teams.map(t=>({...t,players:t.players.map(p=>({...athlete(p.id,p.name,p.pos,p.initialOvr??p.ovr,p.story),foot:p.foot}))}));
  const cupArchive=(Number(d.edition)===7?saveCupArchive(d):d.cupArchive||[]).filter(x=>Number(x.edition)===7&&x.gameId!=='RESET');
  const removed=k=>k?.startsWith('league:')||k?.startsWith('cup:')&&!k.startsWith('cup:7:');
  const pool=resolveBetTickets(d.pool||emptyPool(),removed);
@@ -1875,7 +1875,7 @@ const FIRST=['Rafael','Lucas','Gabriel','Mateus','Pedro','Bruno','André','Diego
 const LAST=['Silva','Costa','Rocha','Lima','Mendes','Ramos','Alves','Souza','Cardoso','Nunes','Pereira','Barros','Vieira','Santos','Moura','Dias','Teixeira','Martins','Moreira','Duarte'];
 const genPos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MEI','PE','CA','PD'];
 function genTeam(div,i,n){const id=`GEN-${div}-${i}`;const [lo,hi]=BANDS[div];const colors=['#38bdf8','#fb7185','#a3e635','#fbbf24','#a78bfa','#2dd4bf'];return {id,name:`${GEN_PREFIX[n%10]} ${GEN_SUFFIX[Math.floor(n/10)]} FC`,creator:'CPU • Clube fictício',coach:`${FIRST[n%20]} ${LAST[(n*3)%20]}`,formation:'4-3-3',motto:'Futebol, trabalho e união.',color:colors[n%colors.length],bg:'#17202c',players:genPos.map((pos,j)=>athlete(`${id}-${j}`,`${FIRST[(n+j*3)%20]} ${LAST[(n*7+j*7)%20]}`,pos,lo+Math.floor(Math.random()*(hi-lo+1))))};}
-function newLeague(official){const clubs=official.filter(t=>RAW.some(r=>r[0]===t.id)).map(t=>{const players=t.players;let values=players.map(()=>55);for(let i=0;i<100&&players.length;i++){const trial=players.map(()=>50+Math.floor(Math.random()*11));if(Math.abs(avg(trial)-55)<=.5){values=trial;break;}}return {...t,players:players.map((p,i)=>athlete(p.id,p.name,p.pos,values[i]))};});const officialIds=clubs.map(t=>t.id);const groups={};let n=0;for(const div of DIVS){groups[div]=div==='D'?[...officialIds]:[];while(groups[div].length<20){const t=genTeam(div,groups[div].length,n++);clubs.push(t);groups[div].push(t.id);}}return {season:1,clubs,groups,fixtures:Object.fromEntries(DIVS.map(d=>[d,returnLeg(makeTournament('league',groups[d]))])),archive:[],round:1};}
+function newLeague(official){const clubs=official.filter(t=>RAW.some(r=>r[0]===t.id)).map(t=>{const players=t.players;let values=players.map(()=>55);for(let i=0;i<100&&players.length;i++){const trial=players.map(()=>50+Math.floor(Math.random()*11));if(Math.abs(avg(trial)-55)<=.5){values=trial;break;}}return {...t,players:players.map((p,i)=>({...athlete(p.id,p.name,p.pos,values[i]),foot:p.foot}))};});const officialIds=clubs.map(t=>t.id);const groups={};let n=0;for(const div of DIVS){groups[div]=div==='D'?[...officialIds]:[];while(groups[div].length<20){const t=genTeam(div,groups[div].length,n++);clubs.push(t);groups[div].push(t.id);}}return {season:1,clubs,groups,fixtures:Object.fromEntries(DIVS.map(d=>[d,returnLeg(makeTournament('league',groups[d]))])),archive:[],round:1};}
 // Keep batch results compact; individual live matches keep full replay while the current season runs.
 function compactResult(r){if(r.compact)return r;return {...r,compact:true,events:r.events.filter(e=>['goal','red','yellow','penaltyMiss','offside','injury','var','foul','corner','throw','goalkick','shot','save','post','block','clearance'].includes(e.type)||e.delivery).map(({minute,type,side,name,assistName,card,penaltyKick,penaltyPlan,directFreeKick,delivery,restartInfo,offsidePlan,text,to,target})=>({minute,type,side,name,assistName,card,penaltyKick,penaltyPlan,directFreeKick,delivery,restartInfo,offsidePlan,text,...(["goal","post","save","shot","var","penaltyMiss"].includes(type)&&to&&target?{path:[to.x,to.y,target.x,target.y].map(Math.round)}:{})})),teamSnapshot:r.teamSnapshot,penalties:r.penalties||[],stats:r.stats.map(({id,name,pos,team,ovr,g,a,aura,rating,influence,yellow,red,knocks,saves,key,shots,minutes,fouls})=>({id,name,pos,team,ovr,g,a,aura,rating,influence,yellow,red,knocks,saves,key,shots,minutes,fouls}))};}
 // Initial division ranges are not progression targets. Each avatar develops independently.
