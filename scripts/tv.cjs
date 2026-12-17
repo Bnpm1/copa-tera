@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
   p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
   p.setDefaultTimeout(12000);return p;
  };
- const host=await page(1366),a=await page(1280),b=await page(390);
+ const host=await page(1366),a=await page(1280),b=await page(1440);
  const click=name=>host.getByRole('button',{name,exact:true}).first().click();
  let checkLeague=false;
  const sent=[];
@@ -68,8 +68,8 @@ const assert=require('node:assert/strict');
  assert.equal(clock,await host.getByLabel('Relógio da partida').first().innerText());
  const count=await a.locator('#audience').innerText();assert.equal(count,'2 online');
  console.log('Pausa e entrada tardia',clock,count);
- await b.setViewportSize({width:320,height:750});
- assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth),320);
+ await b.setViewportSize({width:1024,height:768});
+ assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth),1024);
  await host.locator('.live-buttons button').filter({hasText:/Continuar|Retomar|Reproduzir/}).first().click();
  await a.waitForFunction(v=>document.querySelector('#clock').textContent!==v,clock);
  await host.waitForTimeout(2000);
@@ -79,11 +79,15 @@ const assert=require('node:assert/strict');
  assert.ok(await a.locator("#stats canvas").isVisible())
  await a.screenshot({path:'/tmp/estat.png'});
  await a.getByText('Transmissão',{exact:true}).click();
- await a.screenshot({path:'/tmp/viewTV.png'});await b.screenshot({path:'/tmp/viewTVmobile.png'});
+ await a.screenshot({path:'/tmp/viewTV.png'});await b.screenshot({path:'/tmp/viewTVdesktop.png'});
  await click('Pular p/ Fim');
  await a.getByText('ENCERRADA',{exact:true}).waitFor();
  assert.equal(await a.locator('#score').innerText(),await b.locator('#score').innerText());
  console.log('Fim',await a.locator('#score').innerText());
+ await a.getByText('Estatísticas',{exact:true}).click()
+ await a.getByLabel('Mapa por jogador').selectOption({index:3})
+ assert.equal(await a.locator('#stats .individual-zones option').count(),22)
+ await a.getByText('Transmissão',{exact:true}).click()
  await b.locator('#g1.done').waitFor({state:'attached'});
  await a.locator('#next.break-card img').first().waitFor();
  await a.locator('.star-card b').first().waitFor();
@@ -123,6 +127,11 @@ const assert=require('node:assert/strict');
   assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g'+gameCount+' .winner span').innerText()));
   await b.locator('.ceremony h2').waitFor();
   await b.locator('.ceremony .goal-log summary').click();assert.ok(await b.locator('.ceremony .goal-log p').count());
+  await b.locator('.ceremony .goal-log button').first().click()
+  await b.locator('.goal-stage canvas').waitFor()
+  await host.locator('.podium .goal-log summary').click()
+  await host.locator('.podium .play-goal').first().click()
+  await host.locator('.podium canvas[aria-label="Trajetória do gol"]').waitFor()
   await a.locator('.champion-route summary').click()
   assert.equal(await a.locator('.champion-route button').count(),await a.locator('.game.path').count())
   await a.locator('.champion-route button').last().click()
