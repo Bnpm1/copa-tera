@@ -23,6 +23,31 @@ function baseRadarSample(seg,u){
  return {players,ball,owner,flight:flying&&u<.999999?{from:seg.start.ball,kind:seg.kind}:null,visualAction:seg.label};
 }
 // Collision-aware movement, not a render-time teleport: every candidate is checked against teammates.
+// Scan both moving paths, including between physics ticks, before committing possession.
+function intercept(seg,endpoint){
+ const a=seg.ballStart,b=seg.ballEnd,length=radarDistance(a,b)
+ if(length<45)return
+ const exponent=seg.kind==='pass'?1.21+.28*clamp(length/320,0,1):1.38
+ const n=seg.ids.length,steps=seg.samplesCount
+ for(let k=1;k<=steps*2;k++){
+  const u=k/(steps*2),t=1-(1-u)**exponent
+  const x=lerpRadar(a.x,b.x,t),y=lerpRadar(a.y,b.y,t)
+  const row=Math.floor(k/2)*2*n,next=Math.ceil(k/2)*2*n
+  for(let j=0;j<n;j++){
+   const id=seg.ids[j],radius=seg.reach[id]
+   if(!radius)continue
+   const i=j*2,px=(seg.samples[row+i]+seg.samples[next+i])/2,py=(seg.samples[row+i+1]+seg.samples[next+i+1])/2
+   const gap=Math.hypot(px-x,py-y)
+   if(gap>radius)continue
+   const deflected=gap>radius*.74
+   seg.cut={id,u,x,y,exponent,original:b,deflected}
+   seg.kind='intercept'
+   seg.end.owner=deflected?null:id
+   seg.ballEnd=deflected?{x:clamp(x+(b.x-a.x)*.08,32,968),y:clamp(y+(py>y?-24:24),25,525)}:endpoint(id,1)
+   return
+  }
+ }
+}
 function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null){
  const current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||wanted[id])}]));
  const order=[...ids].sort((a,b)=>Number(anchors.includes(b))-Number(anchors.includes(a)));
@@ -35,9 +60,10 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    // cutting sideways at full speed when a passing option changes.
    const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
    const turn=clamp((1-alignment)*.5,0,1);
-   const speed=Math.min((momentum ? .018 : .175)*(1-.55*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
+   const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
+   const speed=Math.min((momentum ? .018 : .175)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*(momentum ? .000085+.000065*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*(momentum ? (braking?.00012:.000073)+.000076*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -155,7 +181,7 @@ function* bakeRadarPaths(frames){
    }
   }const buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=holdSteps;seg.duration+=holdSteps*dt;frame.duration+=holdSteps*dt;seg.challengeAt=before/seg.duration;}
   if(seg.offside){const q=seg.offside,depth=p=>q.side===0?p.x:1000-p.x,ball=prevBall||seg.start.ball,line=ids.filter(id=>seg.sides[id]!==q.side).map(id=>depth(origin[id])).sort((a,b)=>b-a)[1];seg.offsideLine=line;seg.offsideConfirmed=depth(origin[q.receiver])>Math.max(500,depth(ball),line)+.01;seg.offsideLabel=seg.label.replace('Passe em profundidade de ','');}
-  const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}seg.looseContact=false;prevBall=seg.ballEnd;}
+  const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}if(seg.reach)intercept(seg,endpoint);seg.looseContact=false;prevBall=seg.ballEnd;}
   yield frameIndex;
  }
  return frames;
