@@ -1274,3 +1274,7 @@ O Mercado já calcula o efeito da troca no ataque, meio e defesa. Vou destacar o
 
 Assistente:
 A TV já tem abas na súmula, ordenação por jogador e comparação entre os tempos. O atraso exibido será uma estimativa baseada na conexão do organizador, na do espectador e no intervalo entre quadros. Vou testar esses fluxos junto com a recuperação do perfil.
+
+
+Assistente:
+A recuperação do perfil passou em dois contextos isolados do navegador. A senha errada foi recusada e a correta recuperou o perfil. Em 1366 × 768, a súmula abriu com 897 px de altura na aba Estatísticas. Na revisão anterior, a página que reunia tudo chegou a 3.409 px. Também passaram as 168 verificações de layout da Copa.
