@@ -473,3 +473,11 @@ Deixei as melhorias na [branch de desenvolvimento](https://github.com/Bnpm1/copa
 Passaram o build, **104 verificações de layout** e **64 partidas de teste com as 16 formações**. As 304 mil súmulas foram recuperadas sem divergência em 200 registros separados, usando uma temporada como base.
 
 Ainda falta avaliar a narração com ouvintes e testar 200 temporadas em um único save. Por isso, ainda não cravaria 10/10.
+
+
+=== 16/12/2026 — Publicação ===
+Usuário:
+certo então pode mandar tudo pra main e publicar no render, depois confere se atualizou certinho
+
+Assistente:
+Vou registrar sua solicitação no TXT, integrar a branch à main e conferir a versão publicada no Render.
