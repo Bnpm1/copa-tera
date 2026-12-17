@@ -1540,3 +1540,7 @@ Confirmei que o Banhaball ainda jogava na La Bombonerinha e o Zoios Azuis na Are
 
 Assistente:
 Os quatro clubes já têm estádio, faixa, grito de gol e camisas próprias, inclusive para os goleiros. A Copa e a TV agora usam o mesmo desenho de uniforme. Vou testar os quatro como mandantes e conferir se os saves mantêm as cores e os nomes de estádio que alguém já personalizou.
+
+
+Assistente:
+Conferi os quatro estádios na tela de amistosos e testei a migração com cores e nome de estádio personalizados. Também encontrei um problema de contraste no radar quando o Zoios joga fora contra outro time azul. Ajustei o radar para usar a cor alternativa do visitante nesse caso.
