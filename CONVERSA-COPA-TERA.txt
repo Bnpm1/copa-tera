@@ -1444,3 +1444,7 @@ Encontrei o clube como Xupaypal FC, com o código XPP. Vou manter esse código p
 
 Assistente:
 A primeira compilação passou com os três escudos. Agora vou testar as chaves até a final, conferir a numeração e a faixa de capitão e abrir um save de 10 clubes para verificar a migração.
+
+
+Assistente:
+Os testes completaram os seis formatos. Com 12 clubes, foram 12 jogos no mata-mata com disputa de bronze, 18 com repescagem e 66 nos pontos corridos. A migração manteve os confrontos em andamento, e os testes de navegador da Copa e da Tera TV passaram.
