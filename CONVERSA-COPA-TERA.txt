@@ -1565,3 +1565,10 @@ A torcida usa percussão sintetizada. Os gritos aparecem na comemoração e pode
 Conferi os quatro mandantes no navegador. A compilação e os testes da Copa, da TV e da migração passaram. Cores e nomes de estádio personalizados foram preservados.
 
 Atualizei o TXT com a conversa. Tudo ficou na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia), sem publicação na main ou no Render.
+
+
+Usuário:
+certo então agora pode mandar tudo pra main e publicar no render, depois confere se atualizou certinho tanto a copa tera quanto a tera tv, não esquece de atualizar o txt com nossos balão
+
+Assistente:
+Vou registrar nossos dois balões no TXT, conferir a diferença entre as branches e enviar as mudanças para a `main`. Depois vou verificar a Copa Tera e a Tera TV separadamente no Render.
