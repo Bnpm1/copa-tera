@@ -491,3 +491,20 @@ Assistente:
 Vou abrir a branch indicada, ler o histórico completo e registrar esta retomada no TXT antes de alterar o projeto. Depois vou conferir o que ficou pendente, implementar e testar as mudanças.
 
 Assistente — O último pedido registrado autoriza integrar as melhorias à main e publicar no Render, verificando o resultado. Vou conferir a situação real das branches e do deploy antes de fazer qualquer publicação, preservar os saves e não repetir alterações já entregues. Permanecem as exclusões combinadas e o foco no computador.
+
+Assistente:
+Encontrei o ponto exato: as últimas melhorias já estavam prontas e testadas na branch, mas ainda faltava integrá-las à main e conferir a publicação. Não há divergência na main. O Render solicitou reconexão; enquanto isso, vou avançar com o GitHub.
+
+Assistente:
+A main recebeu os 13 commits e a comparação confirmou que estava idêntica à branch de melhorias. A página pública abriu, mas ainda exibia a versão anterior. Vou conferir se o Render terminou a publicação antes de dar a tarefa como concluída.
+
+Assistente:
+Brunno, o GitHub já está atualizado. Reconecta o Render quando aparecer a solicitação aqui no chat, por favor. Assim consigo confirmar o deploy pelo painel; também estou verificando a versão pública.
+
+Assistente:
+A atualização já apareceu no site! Confirmei o novo build tanto na raiz quanto em /index.html, e os 13 menus da Copa abriram corretamente. Não será necessário forçar outro deploy.
+
+Assistente — Resultado desta retomada:
+Main avançada de 12bff0e para 90cbfd2 (13 commits, sem force push); comparação confirmou igualdade com a branch. A nova versão pública carrega index-Co_ZQh65.js e index-BlcoVkPI.css na raiz e em /index.html. Em Chrome de 1363 px, as 13 abas da Copa abriram com conteúdo e sem transbordamento horizontal; Jogadores e Impacto & Dados agora mostram paginação padrão de 100. O relatório REVISAO-COPA-TERA.md foi complementado. Não alterei partidas, elencos ou a curva de OVR. Não repeti a simulação nem o teste de restauração. O Render pediu reconexão, então o ID/status do deploy não pôde ser verificado pelo painel, mas a versão nova foi efetivamente verificada no site. Não forcei nova publicação. A partir de 90cbfd2, os commits adicionais na branch são exclusivamente documentação; a main permanece no código publicado.
+
+Pendências para próxima etapa: escuta humana da narração e teste de um único save de 200 temporadas com súmulas completas (distinto do teste anterior de 200 arquivos separados). Mantêm-se as exclusões e o foco no computador. Não há novo pedido de notas nesta retomada.
