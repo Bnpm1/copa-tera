@@ -458,3 +458,18 @@ Na revisão em 1280 × 720, vi que os 11 titulares já cabiam na tela, mas os bo
 
 Assistente:
 Agora o placar, o campo e os controles cabem juntos nas quatro resoluções testadas, de 1280 × 720 a 1920 × 1080. O navegador também reproduziu a amostra de narração e decodificou os 93 áudios. A avaliação de naturalidade com ouvintes continua pendente.
+
+
+Assistente:
+Agora o [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/CONVERSA-COPA-TERA.txt) registra **suas mensagens e minhas respostas**, inclusive as atualizações de progresso e esta resposta final. Também recuperei as notas e os 17 pontos da revisão anterior.
+
+Deixei as melhorias na [branch de desenvolvimento](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia). A main e o Render continuam na versão anterior.
+
+- **Transmissão** — placar, campo e controles juntos na tela, gráfico dos últimos 10 lances e mais variações de comentários.
+- **Jogadores** — ajustes nos passes sob pressão, corridas para receber, cobertura defensiva e desaceleração nas mudanças de direção.
+- **Menus** — Liga mais compacta, 11 titulares visíveis juntos, paginação ajustável e confirmação ao lado da comparação de troca.
+- **Histórico** — replay dos lances salvos. O mapa de chute só aparece quando a súmula tem as coordenadas.
+
+Passaram o build, **104 verificações de layout** e **64 partidas de teste com as 16 formações**. As 304 mil súmulas foram recuperadas sem divergência em 200 registros separados, usando uma temporada como base.
+
+Ainda falta avaliar a narração com ouvintes e testar 200 temporadas em um único save. Por isso, ainda não cravaria 10/10.
