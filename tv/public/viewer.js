@@ -300,6 +300,9 @@ function show(d){
   put('#message',d.finished?'FIM DE JOGO'+(d.pen?'\nPênaltis '+d.pen.join(' × '):'')+(winner?'\nVitória · '+winner.name:''):'')
  }else if(!current){$('#message').hidden=true;put('#phase','Em campo');put('#action','Sincronizando…')}
 }
+// Buffer a small amount of jitter without extrapolating tackles or possession.
+const poses=[]
+let cadence=40
 function frame(d){
  if(!info||d.match!==info.match||info.finished||info.intro)return
  const now=performance.now()
@@ -308,7 +311,11 @@ function frame(d){
   if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
- delay=Math.min(95,Math.max(30,now-received));received=now;current=d
+ if(previous===d)poses.length=0
+ else cadence=.84*cadence+.16*Math.min(95,Math.max(20,now-received))
+ delay=Math.min(110,Math.max(48,cadence*1.48));received=now;current=d
+ poses.push({at:now,d})
+ if(poses.length>7)poses.shift()
  frames++
  updateClock(now)
  put('#phase',d.pen?'Pênaltis':d.replay?'Replay':d.half+'º tempo')
@@ -322,16 +329,21 @@ function frame(d){
 }
 function paint(now){
  if(!info||!current||view!=='live')return
- const k=Math.min(1,Math.max(0,(now-received)/delay)),mix=(a,b)=>a+(b-a)*k
+ const at=info.paused?now:now-delay
+ while(poses.length>2&&poses[1].at<=at)poses.shift()
+ const a=poses[0],b=poses[1]||a
+ if(!a)return
+ const previous=a.d,pose=b.d
+ const k=Math.min(1,Math.max(0,(at-a.at)/Math.max(1,b.at-a.at))),mix=(x,y)=>x+(y-x)*k
  const players={},byId={}
  for(const z of specs){
   const j=(z.id-1)*2
-  if(current.xy[j]<0)continue
-  const from=previous.xy[j]<0?current:previous
-  players[z.id]={x:mix(from.xy[j],current.xy[j]),y:mix(from.xy[j+1],current.xy[j+1])};byId[z.id]=z
+  if(pose.xy[j]<0)continue
+  const from=previous.xy[j]<0?pose:previous
+  players[z.id]={x:mix(from.xy[j],pose.xy[j]),y:mix(from.xy[j+1],pose.xy[j+1])};byId[z.id]=z
  }
- const {contact,flight,rotation,owner,ball}=current
- const m={players,rotation:rotation||0,owner:owner+1,tv:{...current,replayZoom:current.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
+ const {contact,flight,rotation,owner,ball}=pose
+ const m={players,rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
   flight:flight&&{from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
@@ -355,7 +367,7 @@ function updateClock(now){
 }
 function tick(now){
  if(current&&info&&now-received<350){
-  if(now-received<delay+40)paint(now)
+  if(now-received<delay+45)paint(now)
   updateClock(now)
  }
  requestAnimationFrame(tick)

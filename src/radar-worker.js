@@ -35,9 +35,9 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    // cutting sideways at full speed when a passing option changes.
    const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
    const turn=clamp((1-alignment)*.5,0,1);
-   const speed=Math.min((momentum ? .047 : .175)*(1-.55*turn),Math.sqrt((momentum ? .00018 : .00094)*len),len/dt);
+   const speed=Math.min((momentum ? .018 : .175)*(1-.55*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*(momentum ? .00016+.00014*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*(momentum ? .000085+.000065*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -102,6 +102,18 @@ function* bakeRadarPaths(frames){
   }
   // Do not kick a set piece until the actual athletes have occupied their assigned zones.
   if(ready){const depth=p=>ready.side===0?p.x:1000-p.x,inside=p=>p&&depth(p)>=835&&depth(p)<=968.01&&p.y>=128&&p.y<=422;const isReady=()=>ready.kind==='support'?radarDistance(previous[ready.receiver],ready.targets[ready.receiver])<35:ready.kind==='shootout'?ready.waiting.every(id=>radarDistance(previous[id],{x:500,y:275})<=71.5)&&Object.entries(ready.targets).filter(([id])=>!ready.waiting.includes(id)).every(([id,p])=>radarDistance(previous[id],p)<=4):ready.kind==='offside'?depth(previous[ready.receiver])>Math.max(500,depth(prevBall||seg.start.ball),ids.filter(id=>seg.sides[id]!==ready.side).map(id=>depth(previous[id])).sort((a,b)=>b-a)[1])+1:ready.runners.every(id=>inside(previous[id]))&&ready.markers.every(id=>inside(previous[id]))&&depth(previous[ready.receiver])>=850&&depth(previous[ready.marker])>=850&&radarDistance(previous[ready.receiver],previous[ready.marker])<=43;const extra=[],waypoints={};for(let k=0;k<900&&!isReady();k++){const wanted=Object.fromEntries(ids.map(id=>[id,{...previous[id]}]));// When defenders crowd the line, continue the run instead of waiting at the same spot.
+ // If a scripted route is sealed, move the duel to a free neighbouring lane.
+ if(ready.marker&&ready.runners&&[60,120,210].includes(k)){
+  const a=ready.receiver,b=ready.marker,options=[];
+  for(const x of [865,885,904])for(let y=155;y<=395;y+=20){
+   const u={x:ready.side?1000-x:x,y},v={x:u.x+(ready.side?-26:26),y:y+8};
+   const free=(p,id)=>ids.every(j=>j===id||seg.sides[j]!==seg.sides[id]||
+    (radarDistance(p,previous[j])>41&&(!ready.targets[j]||radarDistance(p,ready.targets[j])>41)));
+   if(free(u,a)&&free(v,b))options.push({u,v,cost:radarDistance(previous[a],u)+radarDistance(previous[b],v)});
+  }
+  const best=options.sort((a,b)=>a.cost-b.cost)[0];
+  if(best){ready.targets[a]=best.u;ready.targets[b]=best.v;delete waypoints[a];delete waypoints[b]}
+ }
  // A blocked receiver can offer a passing lane a few metres to either side.
  if((k===16||k===40||k===72)&&ready.kind==='support'){
   const id=ready.receiver,p=previous[id],t=ready.targets[id];

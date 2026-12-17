@@ -8,13 +8,33 @@ const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURA
 let seed=Number(process.env.SEED||1234);
 const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const {TACTICS,athlete,simulate,strength,shootout,INITIAL_TEAMS}=Function('Math',cut("const RAW =", "const POS=")+line("const playerPrefix=")+line("function balancedRoster")+line("const INITIAL_TEAMS=")+"\n"+source+'\nreturn {TACTICS,athlete,simulate,strength,shootout,INITIAL_TEAMS}')(rng);
+const live=process.argv.includes("--live");
+const pitch=["const screenPos=","const LIVE_PHASE_MS=","const radarDistance=","const radarFoot=","const attackDepth="].map(line).join("\n")+"\n"+cut("const lerpRadar=","function LivePitch(");
+const {simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS}=Function('Math',cut("const RAW =", "const POS=")+line("const playerPrefix=")+line("function balancedRoster")+line("const INITIAL_TEAMS=")+"\n"+source+'\n'+pitch+'\nreturn {simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS}')(rng);
 const clubs=INITIAL_TEAMS(),counts={},inc=k=>counts[k]=(counts[k]||0)+1;
 const n=+(process.argv[2]||2000);
 for(let i=0;i<n;i++){
  const a=clubs[i%12],b=clubs[(i+1+Math.floor(i/12)%11)%12];
- const r=simulate(a,b,{draw:false,drama:true});
+ const radar=live?radarPlanner(a,b):null;
+ const r=simulate(a,b,{radar,draw:false,drama:true});
+ if(radar){
+  const frames=radar.finish(r.penalties),budget=makePlaybackBudget(frames,r.events);
+  for(const start of [0,180])assert.equal(budget.slice(start,start+180).reduce((x,y)=>x+y,0),90000);
+  assert.equal(frames.length,4*r.events.length+3*r.penalties.length);
+  for(const e of r.events){
+   const shot=frames[(e.minute-1)*4+2].segments,after=frames[(e.minute-1)*4+3].segments.at(-1);
+   if(e.finishStyle)assert.ok(shot.some(seg=>seg.finishStyle===e.finishStyle));
+   if(e.loose)assert.equal(after.end.owner,e.loose.id);
+   if(e.type==='goal')assert.equal(shot.at(-1).start.owner,e.player);
+  }
+ }
+ assert.equal(r.score[0]+r.score[1],r.stats.reduce((sum,p)=>sum+p.g,0));
  for(const e of r.events){
+ if(e.rush)inc('rush');
+ if(e.loose)inc(e.type==='save'?'rebounds':'secondBalls');
+ if(e.finishStyle)inc(e.finishStyle);
+ if(e.delivery?.routine)inc(e.delivery.routine);
+ if(e.choice)inc('choice_'+e.choice);
  if(e.directFreeKick)assert.ok(!e.delivery&&!e.assist&&e.restartInfo.kind==="freeKick");
  const kind=e.directFreeKick?'direct':e.delivery?.kind|| (e.penaltyKick?'penalty':null);
  if(kind){inc(kind);if(e.type==='goal')inc(kind+'Goals')}

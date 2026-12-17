@@ -1706,3 +1706,21 @@ também quero que voce  deixe um pouco mais fluido a transmissão do jogo e um p
 
 Assistente:
 Vou registrar primeiro sua mensagem e minha resposta no TXT. Depois vou ajustar a IA e a transmissão, mantendo os 90 minutos do placar em 3 minutos reais no 1×. Também vou testar os menus da Copa e da TV em diferentes tamanhos de tela.
+
+Assistente:
+O TXT já está atualizado na branch. Encontrei um ponto importante para a IA e o ritmo do jogo. Hoje o motor decide os lances antes de montar o radar. Vou fazer o modo ao vivo consultar as posições do lance anterior e reduzir corridas desnecessárias para que a partida mais curta não pareça acelerada.
+
+Assistente:
+A primeira medição mostrou que encurtar a partida ainda deixava os jogadores mais rápidos, mesmo com menos passes intermediários. Ajustei a aceleração e o deslocamento sem bola e vou comparar de novo com a versão de cinco minutos. Também encontrei um teste que confundia o autor da falta com o goleiro quando o pênalti era defendido. Corrigi essa verificação.
+
+Assistente:
+Já conferi as telas principais em 320, 390, 768 e 1366 px. No tablet, os últimos itens da navegação exigem rolagem lateral. No celular, a tabela de jogadores da TV esconde parte das colunas. Vou abrir também as abas secundárias e conferir a Liga depois de uma rodada, com dados preenchidos.
+
+Assistente:
+A nova versão completou 32 jogos de teste do radar sem falhas detectadas. O tempo regulamentar ficou em 180 segundos. Na comparação de oito partidas, o deslocamento médio por quadro caiu cerca de 17%, embora algumas corridas curtas ainda tenham picos de velocidade. Vou registrar essa limitação nas notas e conferir a final e a cerimônia da Copa na TV.
+
+Assistente:
+A Copa de 18 jogos chegou à cerimônia com o mesmo campeão para o organizador e os espectadores. Também confirmei que a Liga ficou fora do canal e que dois amistosos seguidos funcionaram no mesmo convite. Vou salvar o código, os testes e o relatório com as notas por tela na branch de melhorias.
+
+Assistente:
+Implementei as dez frentes de IA e reduzi o tempo regulamentar para 3 minutos no 1×. Intervalo, acréscimos, replays, comemorações e pênaltis continuam separados. A IA e a gameplay ficaram em 8,32/10 na minha avaliação. A versão ao vivo usa as posições planejadas do radar entre lances. O resultado ainda é calculado antes da transmissão. A simulação rápida usa posições estimadas. As notas de cada tela, as limitações e os próximos passos estão no arquivo AVALIACAO-IA-MENUS.md na branch melhorias/transmissao-estadios-ia. Sem publicação na main ou no Render nesta etapa.
