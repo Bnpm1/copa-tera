@@ -31,9 +31,13 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
   // Smooth unmarked runs, without delaying the player who must make contact.
   if(!anchors.includes(id)&&spacing===34){
    const prior=momentum[id]||{x:0,y:0};
-   const speed=Math.min(.175,Math.sqrt(.00094*len),len/dt);
+   // Brake before a reversal. Project velocity onto the new run to avoid
+   // cutting sideways at full speed when a passing option changes.
+   const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
+   const turn=clamp((1-alignment)*.5,0,1);
+   const speed=Math.min(.175*(1-.38*turn),Math.sqrt(.00094*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*.00066/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*(.00066+.00016*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
