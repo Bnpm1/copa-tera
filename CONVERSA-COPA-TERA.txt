@@ -876,3 +876,6 @@ Testes — node scripts/balance.mjs 500 0 5 --formations=40 executou 20.480 conf
 
 Brunno — Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos.
 Assistente — Encontrei as duas branches em be5da53e. Vou usar a versão do GitHub e procurar o resultado do teste longo da TERA TV com dez espectadores.
+
+Assistente — Testes locais a partir de be5da53e em 17/12/2026. Verifiquei servidor, carteira, formatos double, ten, tenDouble e league. Dois perfis receberam 200 TeraCoins cada, com saldo separado, recuperação em novo convite e bloqueio de nick repetido. Copa acelerada concluída em 14 jogos no mesmo canal, campeão confirmado e Liga excluída. O teste de 2h começou às 09h03 de Brasília, em dez páginas independentes do Chromium na mesma máquina. Registro local em soak2.log. Aos 368 s todos já recebiam o segundo jogo, com dez conexões e sem erros de página. Aguardando fim e validação, não declarar aprovado ainda.
+A versão do teste em 83ef8891 também exige uma única conexão por tela, intervalo inferior a 30 s entre quadros e mais de uma partida em ensaio longo. Validada separadamente em 65 s. A execução longa usa o script anterior, então conferir os indicadores no relatório e o código de saída, além da última linha.
