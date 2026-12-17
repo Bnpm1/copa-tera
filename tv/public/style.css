@@ -194,3 +194,26 @@ nav:not([hidden]){flex-wrap:wrap}
 .champion-route b{color:#ffdb79;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.champion-route button{grid-template-columns:auto 26px minmax(0,1fr);font-size:13px}.champion-route small{grid-column:1/-1}.champion-route img{width:26px;height:26px}}
 @media(prefers-reduced-motion:reduce){#intro:not([hidden]) img,.ceremony *{animation:none!important}}
+
+#intro .final-duel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 0 18px;margin-bottom:16px;border-bottom:1px solid #e9bc683d;background:radial-gradient(ellipse at center,#eab64726,transparent 70%);color:#ffe5ae;overflow:hidden}
+.final-duel>div{display:grid;justify-items:center;gap:6px;overflow-wrap:anywhere}
+.final-duel svg{width:clamp(48px,6vw,76px);height:auto;animation:raise 1s both}
+#intro .final-duel>div:last-child img{animation-name:arrive-right}
+@keyframes arrive-right{from{transform:translateX(50px) scale(.7) rotate(10deg);opacity:.1}}
+#intro:has(.final-duel)>div:nth-child(2)>img{display:none}
+#next .star-card{box-sizing:border-box;width:min(100%,560px);display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;border-radius:14px;border:1px solid #eac26c66;background:linear-gradient(115deg,#372c19,#0e1928 58%);text-align:left}
+#next .star-card img{width:54px;height:54px;object-fit:contain}
+#next .star-card div{width:auto;min-width:0;overflow-wrap:anywhere}
+.star-card small,.star-card b{color:#ffda85;letter-spacing:.05em}
+.star-card h3{margin:4px 0;font-size:20px;color:white}
+.star-card p,.star-card span{margin:4px 0;font-size:13px;color:#b7d1e6}
+.star-card b{flex:none;font-size:15px}
+@media(max-width:710px){
+ #intro:not([hidden]) img{display:block;width:52px;height:52px;margin:0 auto 7px}
+ #intro:not([hidden]):has(.final-duel)>div:nth-child(2)>img{display:none}
+ .final-duel b{font-size:12px}
+ #next .star-card{flex-wrap:wrap;gap:8px;text-align:center;padding:12px}
+ #next .star-card div{width:100%}
+ #next .star-card img{height:40px;width:40px}
+}
+#match.final-night:not(.stats-only):has(#intro:not([hidden])) .score{display:none}
