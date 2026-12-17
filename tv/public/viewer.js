@@ -1,8 +1,17 @@
 import {desk} from './desk.js'
-import crests from './crests.js'
-import {drawRadar,shirtDesign,matchKits} from './pitch.js'
+import {directLink} from './direct.js'
+import {drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
-const logos={...crests}
+let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
+const logos={}
+const fold=document.querySelector('#fold')
+function collapse(value){
+ document.querySelector('#screen').classList.toggle('compact',value)
+ fold.setAttribute('aria-expanded',String(!value))
+ fold.textContent=value?'Mostrar controles':'Ocultar controles'
+}
+fold.onclick=()=>collapse(fold.getAttribute('aria-expanded')==='true')
+collapse(matchMedia('(max-width:600px)').matches)
 let cup,view='live',specs=[],texture,attempt=0,retry,ambient=false,lastPacket=0
 function badge(id,name){
  if(!Object.hasOwn(logos,id)){
@@ -54,6 +63,12 @@ function intermission(el){
   const team=cup.championId?{id:cup.championId,name:cup.champion}:teamByName(cup.champion)
   el.className='ceremony'
   el.append(node('small','COPA TERA   /   EDIÇÃO '+cup.edition),trophy(),node('strong','CAMPEÃO'),badge(team.id,team.name),node('h2',team.name),node('b',(cup.highlights||[]).slice(0,cup.awards?.length?2:undefined).join('   ·   ')))
+  if(cup.goals?.length){
+   const log=node('details','');log.className='goal-log'
+   log.append(node('summary','Retrospectiva dos gols ('+cup.goals.length+')'))
+   for(const goal of cup.goals)log.append(node('p',goal))
+   el.append(log)
+  }
   if(cup.awards?.length){
    const box=node('section',''),prev=node('button','‹'),next=node('button','›'),item=node('div','')
    box.className='laureate'
@@ -164,6 +179,13 @@ function stats(d){
   })
   rows.unshift(chart)
  }
+ if(d.trends){
+  const chart=node('section',''),canvas=node('canvas','')
+  canvas.width=600;canvas.height=310
+  drawTrends(canvas,d.trends)
+  chart.append(node('b','Mapa de ações e pressão'),canvas,node('small','Quanto mais intensa a cor, mais ações registradas na zona.'))
+  rows.unshift(chart)
+ }
  grid.replaceChildren(...rows)
 }
 const $=s=>document.querySelector(s),put=(s,t)=>{const el=$(s);if(el.textContent!==String(t))el.textContent=t}
@@ -200,8 +222,8 @@ function savedNick(name){
  $('#restore').hidden=true
 }
 panel.prepare().then(saved=>{
- if(saved?.confirmed)savedNick(saved.nick)
- else if(saved)nick.value=saved.nick
+ nick.value=''
+ if(saved?.confirmed)put('#credit','Perfil salvo. Digite seu nick novamente para acessar seu saldo e seus bilhetes.')
  join.disabled=false
 }).catch(()=>put('#notice','Ative o armazenamento deste site e recarregue para entrar.'))
 $('#join').onsubmit=async e=>{
@@ -215,7 +237,12 @@ $('#join').onsubmit=async e=>{
  }
  join.disabled=true
  try{
-  nick.value=await panel.identify(name,nick.readOnly)
+  const actual=await panel.identify(name,false)
+  if(actual.toLowerCase()!==name.toLowerCase()){
+   put('#notice','Digite o nick do perfil salvo neste navegador.');nick.select();join.disabled=false;return
+  }
+  crests=(await import('./crests.js')).default
+  Object.assign(logos,crests)
   if(stopped&&cup){
    history.replaceState(null,'','#'+id)
    location.reload()
@@ -327,21 +354,31 @@ function show(d){
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
 let cadence=25,jitter=0
-function frame(d){
+function frame(d,fast=false){
+ if(d.seq!=null&&d.seq<=sequence)return
  if(!info||d.match!==info.match||info.finished||info.intro)return
  const now=performance.now()
+ if(d.seq!=null)sequence=d.seq
+ if(fast){
+  lastDirect=now
+  if(now-lastAck>900&&socket.readyState===1){
+   socket.send(JSON.stringify({type:'direct',active:true}));lastAck=now
+  }
+ }else if(now-lastDirect<2000&&socket.readyState===1){
+  socket.send(JSON.stringify({type:'direct',active:false}));lastDirect=-Infinity
+ }
  if(!info.paused){
   if((d.party&&!current?.party)||(d.banner?.startsWith('GOL')&&!current?.banner?.startsWith('GOL')))cue(d.party?.level||true,info?.teams[d.party?.side??0]?.id)
   if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
- if(previous===d){poses.length=0;cadence=25;jitter=0}
+ if(previous===d){poses.length=0;cadence=17;jitter=0}
  else{
   const interval=Math.min(110,Math.max(8,now-received))
   jitter=.85*jitter+.15*Math.abs(interval-cadence)
   cadence=.84*cadence+.16*interval
  }
- delay=Math.min(108,Math.max(24,cadence+1.35*jitter));received=now;current=d
+ delay=Math.min(108,Math.max(12,.75*cadence+1.35*jitter));received=now;current=d
  poses.push({at:now,d})
  if(poses.length>7)poses.shift()
  frames++
@@ -523,18 +560,29 @@ function connect(){
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
  lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
- socket.onopen=()=>socket.send(JSON.stringify(panel.watch(channel)))
+ const optIn=$('#direct').checked&&!!window.RTCPeerConnection
+ sequence=0;lastAck=lastDirect=-Infinity;peerRtt=null
+ socket.onopen=()=>socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
  socket.onmessage=e=>{
   try{
    const d=JSON.parse(e.data)
    if(d.type!=='pong')lastPacket=Date.now()
    if(d.type==='frame'||d.type==='info')attempt=0
+   if(d.type==='rtc'&&optIn){
+    if(d.signal?.description?.type==='offer'||!direct){
+     direct?.close()
+     direct=directLink(signal=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'rtc',signal}))},f=>frame(f,true),ms=>peerRtt=ms)
+    }
+    direct.accept(d.signal)
+    return
+   }
    if(d.type==='pong'){
     lastRtt=Math.max(0,performance.now()-d.at)
     const sample=Math.min(120,lastRtt/2)
     lag=lag?lag*.75+sample*.25:sample
     const host=info?.hostRtt
-    put('#signal',host==null?'Rede até a TV ≈ '+Math.round(lastRtt/2)+' ms':'Atraso estimado ≈ '+Math.round(host/2+lastRtt/2+(info.finished||info.paused?0:delay))+' ms')
+    if(peerRtt!=null&&performance.now()-lastDirect<1000)put('#signal','Direto ≈ '+Math.round(peerRtt/2+delay)+' ms')
+    else put('#signal',host==null?'Rede até a TV ≈ '+Math.round(lastRtt/2)+' ms':'Atraso estimado ≈ '+Math.round(host/2+lastRtt/2+(info.finished||info.paused?0:delay))+' ms')
     return
    }
    if(d.type==='badge'){
@@ -558,11 +606,12 @@ function connect(){
    if(d.type==='cup')bracket(d)
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
-   if(d.type==='offline'){if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
+   if(d.type==='offline'){sequence=0;direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
    if(d.type==='end'){for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{
+  direct?.close();direct=null
   if(!stopped){if(!$('#lobby').hidden)join.disabled=false;panel.reset();if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','Canal indisponível. Confira o convite ou aguarde a reconexão.');retry=setTimeout(connect,Math.min(9000,600*2**attempt++)+Math.random()*500)}
  }
 }
