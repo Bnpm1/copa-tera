@@ -5,9 +5,56 @@ function el(tag,text='',cls=''){
 function button(label,fn){const b=el('button',label);b.onclick=fn;return b}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')}
 const names={won:'Ganho',lost:'Perdido',pending:'Em aberto',void:'Anulado'}
+// A single read/write transaction serializes first sign-up across tabs.
+// Preserve legacy localStorage tokens. Never store balances on the viewer.
+const validProfile=p=>typeof p?.nick==='string'&&/^[0-9a-f]{64}$/.test(p.token)
+function localProfile(){
+ try{const p=JSON.parse(localStorage.getItem('tera-profile'));return validProfile(p)?p:null}catch{return null}
+}
+async function identity(nick,confirmed=false){
+ const db=await new Promise((resolve,reject)=>{
+  const request=indexedDB.open('tera-tv-profile',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('identity')
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+ })
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('identity','readwrite'),store=tx.objectStore('identity')
+   const get=store.get('viewer')
+   let record
+   get.onsuccess=()=>{
+    record=get.result||localProfile()
+    if(record&&!validProfile(record)){tx.abort();return}
+    if(!record&&nick)record={token:token(),nick}
+    if(!record)return
+    if(nick&&(confirmed||!record.confirmed))record.nick=nick
+    if(confirmed)record.confirmed=true
+    store.put(record,'viewer')
+   }
+   tx.oncomplete=()=>{
+    if(record)try{localStorage.setItem('tera-profile',JSON.stringify(record))}catch{}
+    resolve(record)
+   }
+   tx.onabort=()=>reject(tx.error)
+  })
+ }finally{db.close()}
+}
 export function desk(send,badge){
  let cup,user,profile,selected='',report,stake=10,legs=[],pending,tab='',gameKey='',message='',ack
- try{profile=JSON.parse(localStorage.getItem('tera-profile'))}catch{}
+ let connected=false,loading=true,blocked=false
+ function enter(){
+  if(!profile||!connected||pending||user)return
+  pending='login'
+  send({type:'profile',nick:profile.nick,token:profile.token})
+ }
+ identity().then(saved=>{
+  profile=saved;loading=false;enter()
+  if(tab==='bets')render()
+ }).catch(()=>{
+  profile=localProfile();blocked=!profile;loading=false;enter()
+  if(tab==='bets')render()
+ })
  const root=$('#desk')
  const active=()=>['players','archive','ranking','bets'].includes(tab)
  const club=id=>cup?.clubs.find(x=>x[0]===id)?.[1]||''
@@ -55,22 +102,30 @@ export function desk(send,badge){
  }
  function login(){
   title('Seu perfil de torcedor')
+  if(blocked){root.append(el('p','Ative o armazenamento do site e recarregue para acessar sua conta.'));return}
+  if(loading||pending||!connected||profile?.confirmed){
+   root.append(el('p',message||(!connected?'Conectando…':'Recuperando seu perfil…')))
+   if(profile&&connected&&!pending)root.append(button('Recuperar perfil',()=>{message='';enter();render()}))
+   return
+  }
   const form=el('form'),input=el('input')
   input.placeholder='Seu nick';input.setAttribute('aria-label','Nick');input.maxLength=22;input.required=true
   form.append(input,el('button','Entrar'))
   root.append(el('p','Escolha um nick para receber 200 TeraCoins. Volte pelo mesmo navegador para manter o saldo. Moedas virtuais sem valor real.'),form,el('p',message))
-  form.onsubmit=e=>{
+  form.onsubmit=async e=>{
    e.preventDefault()
-   profile={nick:input.value.trim(),token:profile?.token||token()}
-   try{localStorage.setItem('tera-profile',JSON.stringify(profile))}catch{message='Permita o armazenamento local para manter seu perfil.';render();return}
-   send({type:'profile',...profile})
+   const nick=input.value.trim()
+   if(!nick||loading||pending)return
+   loading=true;message='';render()
+   try{profile=await identity(nick);enter()}catch{blocked=true}
+   finally{loading=false;render()}
   }
  }
  function betting(){
   if(!user)return login()
   title('Apostas da Copa')
   root.append(el('div',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins','balance'))
-  root.append(el('small','Moedas virtuais sem valor real. Resultado em 90 min inclui acréscimos. Só a classificação considera pênaltis.'))
+  root.append(el('small','Perfil salvo neste navegador. Recarregar mantém o saldo. Moedas virtuais sem valor real. Resultado em 90 min inclui acréscimos. Só a classificação considera pênaltis.'))
   const grid=el('div','','boards');root.append(grid)
   const board=el('section'),ticket=el('section');grid.append(board,ticket)
   const games=cup.games.filter(g=>g.markets?.length)
@@ -131,8 +186,18 @@ export function desk(send,badge){
  return {
   select(t){if(t!==tab){tab=t;render()}return active()},
   receive(d){
-   if(d.type==='count'&&profile&&!user&&!pending){pending='login';send({type:'profile',...profile})}
+   if(d.type==='count'){
+    const first=!connected
+    connected=true;enter()
+    if(first&&tab==='bets')render()
+    return
+   }
    if(d.type==='wallet'){
+    if(pending==='login'&&profile){
+     message=''
+     profile.nick=d.user.nick;profile.confirmed=true
+     identity(d.user.nick,true).catch(()=>{message='Perfil local indisponível. Verifique o armazenamento.'})
+    }
     user=d.user;$('#profile').textContent=user.nick+' · '+user.balance+' TC'
     if(user.tickets.some(t=>t.id===pending)){legs=[];message='Aposta registrada.'}
     pending=null
@@ -143,6 +208,6 @@ export function desk(send,badge){
    else return
    render()
   },
-  reset(){pending=null;user=null;report=null;$('#profile').textContent='Meu perfil';if(tab==='bets')render()}
+  reset(){connected=false;pending=null;user=null;report=null;$('#profile').textContent='Meu perfil';if(tab==='bets')render()}
  }
 }
