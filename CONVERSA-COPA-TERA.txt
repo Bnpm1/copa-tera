@@ -437,3 +437,10 @@ O que ainda falta para chegar a 10
 Minha próxima prioridade seria concentrar esforços na transmissão, inteligência individual dos jogadores, naturalidade da movimentação e desempenho, além dos ajustes restantes da interface.
 
 Fim do complemento. Os pontos 5, 7, 13 e 14 foram dispensados por Brunno nesta etapa. Os registros antigos resumidos foram preservados.
+
+
+Assistente:
+Conferi o TXT no GitHub. Ele já mostra suas mensagens e minhas respostas, com as notas e os 17 pontos anteriores. No código, confirmei que as súmulas antigas guardam os lances, mas nem sempre as posições dos jogadores. Vou permitir rever o que ficou registrado e identificar claramente quando não houver trajetória disponível.
+
+Assistente:
+Já ajustei a escolha de passes sob pressão, a cobertura defensiva e a desaceleração nas mudanças de direção. Também corrigi a estrela de líder antes da primeira rodada e a série repetida na súmula. O teste de armazenamento está gravando 200 temporadas com súmulas completas, usando uma temporada simulada como base de carga para todas as edições.
