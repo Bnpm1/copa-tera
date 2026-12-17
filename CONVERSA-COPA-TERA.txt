@@ -1452,3 +1452,29 @@ Os testes completaram os seis formatos. Com 12 clubes, foram 12 jogos no mata-ma
 
 Assistente:
 Também rodei 136 partidas com o simulador do jogo e confirmei que os seis formatos registram um campeão. Os três escudos gerados na compilação são idênticos aos arquivos que você enviou. Vou concluir a gravação na branch de melhorias, sem publicar na `main` nem no Render.
+
+
+Assistente:
+A Copa Tera agora tem **12 clubes oficiais** na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia). A main e o Render continuam na versão anterior.
+
+| Clube | Alteração |
+|---|---|
+| Injustice United | 3-5-2, com Palhaço do Caos como camisa 10 e capitão |
+| Green Devils F.C. | 4-1-2-3, com Pep Laricola como técnico |
+| Zoios Azuis | Novo nome e terceiro escudo, mantendo o código XPP, o elenco e o histórico |
+
+Usei os três escudos enviados na Copa e na Tera TV. Para evitar recriar personagens protegidos no jogo, usei os apelidos adaptados que você sugeriu e adaptei o nome do técnico para Alexandre Luthor. Os responsáveis pelos dois clubes novos ficaram como “A definir”.
+
+**Campeonatos com 12 clubes**
+
+| Formato | Jogos |
+|---|---:|
+| Mata-mata com disputa de bronze | 12 |
+| Mata-mata com repescagem a partir das quartas | 18 |
+| Pontos corridos em turno único | 66 |
+
+O formato padrão agora é o de 12 com repescagem. Você pode sortear ou escolher os oito clubes da preliminar. Os outros quatro entram direto nas quartas. Mantive as opções de 8 e 10 clubes.
+
+Copas em andamento mantêm os confrontos. Na Liga, os novos clubes entram na Série D em vagas de times automáticos. Se a temporada já começou, a entrada fica para a virada de temporada, desde que haja duas vagas sem transferências.
+
+A compilação, as 136 partidas simuladas e os testes de navegador da Copa e da TV passaram. Atualizei o TXT com seu pedido e minhas respostas.
