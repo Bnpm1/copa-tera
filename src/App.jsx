@@ -1,3 +1,4 @@
+import {gunzipSync} from 'fflate';
 import { createRadarPlayback } from './radar-worker.js';
 import React, {useState,useEffect,useMemo,useRef,useId} from 'react';
 import {Trophy, Swords, Radio, Users, ChartNoAxesCombined, Newspaper, Medal, Goal, Settings, Play, Pause, FastForward, Shuffle, ChevronRight, X, Search, Plus, Shield, Flame, Clock, Activity, Cloud, CircleAlert, Star, Check, ArrowUpRight, List, GitBranch, WifiOff, RotateCcw} from 'lucide-react';
@@ -119,10 +120,32 @@ async function encodeGames(rows){
  }
  return result;
 }
-async function decodeGames(chunks){
+// Keep only one expanded archive block for the currently inspected report.
+// Blob references stay in blocks so a subsequent save needs no re-encoding.
+let lastArchiveBlock=null;
+function shrinkReports(rows,bytes){
+ const key={};
+ const read=()=>{
+  if(lastArchiveBlock?.key!==key){
+   const decoded=JSON.parse(new TextDecoder().decode(gunzipSync(bytes)));
+   lastArchiveBlock={key,decoded};
+  }
+  return lastArchiveBlock.decoded;
+ };
+ for(const [i,row] of rows.entries()){
+  if(!row.result)continue;
+  for(const field of ['events','stats']){
+   if(!Array.isArray(row.result[field]))continue;
+   Object.defineProperty(row.result,field,{enumerable:true,configurable:true,get(){return read()[i].result[field]}});
+  }
+ }
+}
+async function decodeGames(chunks,compact=false){
  const rows=[];
  for(const {blob,gzip} of chunks){
-  const part=JSON.parse(await (gzip?new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))):blob).text());
+  const bytes=compact&&gzip&&typeof gunzipSync==='function'?new Uint8Array(await blob.arrayBuffer()):null;
+  const part=bytes?JSON.parse(new TextDecoder().decode(gunzipSync(bytes))):JSON.parse(await (gzip?new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))):blob).text());
+  if(bytes)shrinkReports(part,bytes);
   blocks.set(part[0],{part,blob,gzip});rows.push(...part);
  }
  return rows;
@@ -174,7 +197,7 @@ async function unpackSave(d,current){
  if(parts.length!==d.pages.length)throw Error('Arquivo incompleto');
  for(let i=0;i<parts.length;i++){
   const blocks=d.pages[i].map((v,j)=>v??current?.pages[i]?.[j]);
-  const games=await decodeGames(blocks);
+  const games=await decodeGames(blocks,i>=4&&parts.length>14);
   for(const g of games)parts[i].push(g)
  }
  return migrateRatings(data)
@@ -1131,7 +1154,8 @@ function settlePool(pool,key,result){return key?resolveBetTickets(pool,k=>k===ke
 function archiveMatches(t,meta){return (t?.games||[]).filter(g=>g.result).map(g=>({...meta,gameId:g.id,result:compactResult(g.result)}));}
 function saveCupArchive(d){return d.tournament?[...(d.cupArchive||[]),...archiveMatches(d.tournament,{mode:'cup',edition:d.edition})]:d.cupArchive||[];}
 const matchIndex=new WeakMap();
-function historyMatches(d){if(matchIndex.has(d))return matchIndex.get(d);const entries=[...(d.cupArchive||[]),...archiveMatches(d.tournament,{mode:'cup',edition:d.edition}),...(d.league?.archive||[]).flatMap(a=>a.matches||[]),...DIVS.flatMap(div=>archiveMatches(d.league?.fixtures?.[div],{mode:'league',edition:d.league?.season,div})),...d.friendlies.map(result=>({mode:'friendly',edition:result.edition,sourceMode:result.mode,result}))];const sorted=[...new Map(entries.map(e=>[e.result.id,e])).values()].sort((a,b)=>String(b.result.date||'').localeCompare(String(a.result.date||'')));matchIndex.set(d,sorted);return sorted;}
+function historyMatches(d){if(matchIndex.has(d))return matchIndex.get(d);const entries=[...(d.cupArchive||[]),...archiveMatches(d.tournament,{mode:'cup',edition:d.edition}),...(d.league?.archive||[]).flatMap(a=>a.matches||[]),...DIVS.flatMap(div=>archiveMatches(d.league?.fixtures?.[div],{mode:'league',edition:d.league?.season,div})),...d.friendlies.map(result=>({mode:'friendly',edition:result.edition,sourceMode:result.mode,result}))];const unique=new Map();for(const entry of entries)unique.set(entry.result.id,entry);
+ const sorted=Array.from(unique.values()).sort((a,b)=>String(b.result.date||'').localeCompare(String(a.result.date||'')));matchIndex.set(d,sorted);return sorted;}
 function nextReady(t,teams){return (t?.games||[]).find(g=>!g.result&&sides(g,t).length===2&&sides(g,t).every(id=>id&&validTeam(teamOf(teams,id))));}
 function editRoster(clubs,clubId,rows,formation,coach){if(formation&&!TACTICS[formation])throw Error('Formação inválida.');const club=teamOf(clubs,clubId);if(!club)return clubs;const existing=new Map(club.players.map(p=>[p.id,p]));const players=rows.map(row=>{const old=existing.get(row.id),name=row.name.trim(),pos=row.pos;if(!name||!POS.includes(pos))throw Error('Preencha nome e posição.');const detail=row.detail||detailProfile(pos,Number(row.ovr)||55,row.id);if(detail.length!==DETAIL_KEYS.length||detail.some(v=>!Number.isFinite(v)||v<10||v>99))throw Error('Atributos devem estar entre 10 e 99.');const value=calculateOverall(pos,detail);const base=old||athlete(row.id,name,pos,value);return {...base,name,pos,detail:[...detail],ovr:value,attrs:derivedAttrs(detail),skill:overallExact(pos,detail),aura:AURAS[SECTOR(pos)]};});if(new Set(players.map(p=>p.id)).size!==players.length)throw Error('Não é possível salvar atletas duplicados.');return clubs.map(t=>t.id===clubId?{...t,players,formation:formation||t.formation,coach:typeof coach==='string'?coach.trim().slice(0,100):t.coach}:t);}
 function cancelCup(data){const t=data.tournament;if(!t||t.games.every(g=>g.result))return data;const pool=resolveBetTickets(data.pool||emptyPool(),k=>k.startsWith('cup:'+data.edition+':'));return {...data,cupArchive:saveCupArchive(data),tournament:null,edition:data.edition+1,pool,cancelledCups:[{edition:data.edition,format:t.format,date:new Date().toISOString(),played:t.games.filter(g=>g.result).length,total:t.games.length},...(data.cancelledCups||[])]};}
@@ -1243,8 +1267,15 @@ function commentaryLine(e,clubs,fast){
  if(phrases[e.type])return phrases[e.type][(e.minute+e.side)%3];
  return lines[e.type]||(e.minute%4===0&&['pass','build'].includes(e.type)?who+' com a bola.':'');
 }
-const voiceVariants={pass:3,save:4,build:3,shot:3,cross:2,corner:2,post:2,foul:2,block:2,dribble:2,tackle:2,pen:3,miss:3,passMiss:2,clearance:2,yellow:2,goalkick:2};
+const voiceVariants={offside:3,pass:3,save:5,build:3,shot:4,cross:3,corner:3,post:2,foul:2,block:2,dribble:2,tackle:3,pen:3,miss:3,passMiss:3,clearance:3,yellow:2,goalkick:2};
 function voiceClip(key,event,r,home,away,counters){
+ if(key==='pass'&&event.intent){
+  const call={switch:'switchBall',reset:'resetBall',run:'runBall',escape:'exitBall'}[event.intent];
+  if(call&&counters.lastPass!==call){counters.lastPass=call;return call}
+  counters.lastPass=null;
+ }
+ if(key==='post'&&event.minute>=85)return 'postLate';
+ if(key==='save'&&event.minute>=85&&event.score[0]===event.score[1])return 'lateStop';
  if(r.final&&key==='start')return 'finalStart';
  if(r.final&&key==='end')return 'finalEnd';
  if(r.final&&key==='miss')return 'finalMiss';
@@ -1258,11 +1289,12 @@ function voiceClip(key,event,r,home,away,counters){
   if(r.final)return !d?'finalEqual':'finalGoal';
   
   if(d===0)return 'equal';
-  if(d===1&&r.events.slice(0,event.minute-1).some(e=>e.score[event.side]<e.score[1-event.side]))return 'turn';
+  if(d===1&&r.events.slice(0,event.minute-1).some(e=>e.score[event.side]<e.score[1-event.side]))return event.minute>=85?'turnLate':'turn';
   if(d===1&&event.minute>=85)return event.minute>=90?'leadLate':'late';
   if(event.delivery)return 'header';
   if(Object.hasOwn(GROUNDS,club.id)&&event.minute%2)return 'goal-'+club.id;
-  return d===1?'winner':event.minute%2?'goal':'goal2';
+  if(event.score[0]+event.score[1]===1)return 'goalFirst';
+  return d===1?'winner':event.minute%3===0?'goalBurst':event.minute%2?'goal':'goal2';
  }
  const n=voiceVariants[key]||1;
  const index=(counters[key]??((r.added||0)+(event?.minute||0)+(home.name?.length||0)))%n;
@@ -1274,7 +1306,7 @@ function VoicePanel({home,away,r,step,event,phase,penalty,pp,paused,done,speed})
  const counts=useRef({}),pending=useRef(null);
  const [voices,Voices]=useState([]),[enabled,Enable]=useState(false),[warning,Warn]=useState(''),[volume,Volume]=useState(.8),[choice,Choice]=useState('builtin');
  const [sample,Sample]=useState('finalStart');
- const samples={finalStart:['Final','Vai começar a grande final!'],goal2:['Gol','É gol! Balançou a rede!'],turn:['Virada','Virou o jogo!'],save2:['Defesa','Que defesa do goleiro!'],lateEqual:['Empate','Tudo igual nos minutos finais!'],penWin:['Pênaltis','Vitória nos pênaltis!']};
+ const samples={turnLate:['Virada no fim','Virou o jogo no fim!'],lateStop:['Defesa no fim','Defendeu! Continua tudo igual!'],runBall:['Passe em profundidade','Olha o passe nas costas da defesa!'],goalFirst:['Primeiro gol','Gol! Tá aberto o placar!'],finalStart:['Final','Vai começar a grande final!'],goal2:['Gol','É gol! Balançou a rede!'],turn:['Virada','Virou o jogo!'],save2:['Defesa','Que defesa do goleiro!'],lateEqual:['Empate','Tudo igual nos minutos finais!'],penWin:['Pênaltis','Vitória nos pênaltis!']};
  const [duration,Duration]=useState(0);const [playing,Playing]=useState(false);
  const [highlights,Highlights]=useState(false),[expanded,Expand]=useState(false);const last=useRef(''),current=useRef(null),player=useRef(null);
  function stop(){pending.current=null;player.current?.pause();if(current.current){current.current=null;synth?.cancel();}}
@@ -1740,11 +1772,11 @@ function HeadToHead({entries}){
  const out=new Map();
  for(const {result:r} of entries){
  const ids=[...r.teams].sort(),k=ids.join('|');
- if(!out.has(k))out.set(k,{title:ids.map(id=>r.teamSnapshot?.find(c=>c.id===id)?.name||id).join(' × '),wins:[0,0,0],recent:[]});
+ if(!out.has(k))out.set(k,{title:ids.map(id=>r.teamSnapshot?.find(c=>c.id===id)?.name||id).join(' × '),wins:[0,0,0],recent:[],count:0});
  const d=out.get(k),w=winner(r);d.wins[w===ids[0]?0:w===ids[1]?2:1]++;
- d.recent.push({score:(r.teams[0]===ids[0]?r.score:[...r.score].reverse()).join('–')+(r.pen?' pen.':''),stage:r.stage,date:r.date})
+ d.count++;if(d.recent.length<8)d.recent.push({score:(r.teams[0]===ids[0]?r.score:[...r.score].reverse()).join('–')+(r.pen?' pen.':''),stage:r.stage,date:r.date})
  }
- return [...out.entries()].sort((a,b)=>b[1].recent.length-a[1].recent.length)
+ return [...out.entries()].sort((a,b)=>b[1].count-a[1].count)
  },[entries]);
  const pair=pairs.find(x=>x[0]===key)||pairs[0];if(!pair)return null;
  const d=pair[1];
@@ -2727,15 +2759,16 @@ export default function CopaTera(){const [ready,Ready]=useState(false),[data,raw
  }
  const round=all?38:Math.min(38,first+1);
  if(dataRef.current!==data)throw Error('Dados alterados durante a simulação. Tente novamente.');
- setData({...data,pool,league:{...league,clubs,news,fixtures,round}});Round(round);Selected('');
+ setData({...data,pool,league:{...league,clubs,news,fixtures,round}});Round(round);Selected('');showLeague('table');
  }catch(err){Notice(err.message);}finally{Batch('');}
  }
  const next=nextReady(t,teams);const nextGame=next?{stage:next.stage,label:sides(next,t).map(id=>teamOf(teams,id)?.name).join(' × ')}:null;function playNext(){if(busy||!next)return;const [a,b]=sides(next,t).map(id=>teamOf(teams,id));Selected(next.id);if(isLeague&&next.round)Round(next.round);launch(a,b,next,false,false);}function saveRoster(id,rows,formation,coach,groundName,uniform){if(busy)throw Error('Encerre a partida primeiro.');const updated=editRoster(teams,id,rows,formation,coach).map(t=>t.id===id?{...t,...uniform,groundName:groundName.trim().slice(0,55)}:t);setData(d=>isLeague?{...d,league:{...d.league,clubs:updated}}:{...d,teams:updated});}
- const choose=id=>{Selected(id);if(isLeague&&window.innerWidth>=1024)requestAnimationFrame(()=>document.getElementById("match-area")?.scrollIntoView({block:'start',behavior:'smooth'}))};const completed=!!t&&t.games.every(g=>g.result);const leagueDone=!!league&&DIVS.every(k=>league.fixtures[k].games.every(g=>g.result));const h=teamOf(teams,homeId),a=teamOf(teams,awayId);const friendlyMatch={stage:'Amistoso',result:friendlyResult&&friendlyResult.teams[0]===homeId&&friendlyResult.teams[1]===awayId?friendlyResult:null};
+ const choose=id=>{Selected(id);if(isLeague)showLeague('match');if(isLeague&&window.innerWidth>=1024)requestAnimationFrame(()=>document.getElementById("match-area")?.scrollIntoView({block:'start',behavior:'smooth'}))};const completed=!!t&&t.games.every(g=>g.result);const leagueDone=!!league&&DIVS.every(k=>league.fixtures[k].games.every(g=>g.result));const h=teamOf(teams,homeId),a=teamOf(teams,awayId);const friendlyMatch={stage:'Amistoso',result:friendlyResult&&friendlyResult.teams[0]===homeId&&friendlyResult.teams[1]===awayId?friendlyResult:null};
  function endCurrentCup(){if(isLeague||!data.tournament||completed||(busy&&(session.kind!=='cup'||session.mode!=='cup')))return;if(!window.confirm('Encerrar a edição #'+data.edition+' sem campeão e iniciar uma nova? A chave atual será descartada. Os palpites pendentes serão reembolsados, e o progresso dos atletas e o Hall da Fama serão preservados.'))return;if(session?.mode==='cup'&&session.kind==='cup'){completeRef.current=session.result.id;session.stream?.dispose();Session(null);Paused(false);Step(0);}setData(cancelCup);Selected('');Tab('cup');SetupOpen(false);Notice('Campeonato encerrado sem campeão. Escolha o formato e clique em Criar campeonato para iniciar a próxima edição.');}
  function add(item){if(busy)return;setData(d=>({...d,teams:item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)}));Notice('Inscrição concluída.');}
  async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>({...d,teams:patch(d.teams),league:d.league?{...d.league,clubs:patch(d.league.clubs)}:null}));Notice(crestData?"Escudo original atualizado nos dois modos.":"Escudo vetorial restaurado.");}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
  function backup(){const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='copa-tera-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ const [leagueView,showLeague]=useState('match');
  const [award,Award]=useState(null),lastTitle=useRef(null);
  useEffect(()=>{
   if(ready!==true)return;
@@ -2766,8 +2799,8 @@ export default function CopaTera(){const [ready,Ready]=useState(false),[data,raw
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
  <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
  <nav aria-label="Seções" className={more?"tera-nav more-open":"tera-nav"}>{nav.map(([v,l,Icon])=><button key={v} aria-current={tab===v?"page":undefined} onClick={e=>{Tab(v);More(false);e.currentTarget.scrollIntoView({block:"nearest",inline:"center"});window.scrollTo(0,0);}} className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${tab===v?'border-amber-400 text-amber-400':'border-transparent text-zinc-400 hover:text-white'}`}><Icon size={16}/>{l}{v==='live'&&busy&&<span className="h-2 w-2 animate-pulse rounded-full bg-red-500"/>}</button>)}<button className="menu-more" title={TABS.find(x=>x[0]===tab)?.[1]} aria-expanded={more} onClick={()=>More(!more)}>{more?<X size={16}/>:<List size={16}/>}{more?'Fechar':'Mais'}{!more&&nav.slice(3).some(x=>x[0]===tab)&&<small aria-hidden="true">{TABS.find(x=>x[0]===tab)[1]}</small>}</button></nav></header><main key={tab==='live'&&session?.kind==='demo'?'teams':tab} data-screen={tab} className="tera-main mx-auto max-w-[1500px] p-4 sm:p-6">{notice&&<div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"><span>{notice}</span><Btn onClick={()=>Notice('')}><X size={14}/></Btn></div>}
- {tab==='cup'&&<><MatchBanner league={isLeague} number={isLeague?league?.season||1:data.edition} detail={isLeague?'4 séries  ·  80 clubes  ·  38 rodadas':t?FORMATS[t.format]:teams.length+' clubes inscritos  ·  Escolha o formato da competição'}/>{t&&<Campaign t={t} teams={teams} league={isLeague?league:null} div={div} go={g=>{Selected(g.id);if(isLeague)Round(g.round);document.querySelector('.home-ground')?.scrollIntoView({block:'center'})}}/>}
- {t&&<div className="quick-path">{(isLeague?[['Jogo','match-area'],['Tabela','table-area'],['Rodada','round-area']]:[['Jogo','match-area'],[t.format==='league'?'Tabela':'Chave',t.format==='league'?'cup-rank':'cup-path','bracket'],['Lista','cup-path','list']]).map(([label,id,v])=><button key={id+label} onClick={()=>{if(v)View(v);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start'}))}}>{label}</button>)}</div>}{!isLeague&&<details className="ct-hint"><summary>Copa equilibrada · evolução coletiva</summary>O desempenho individual conta e a força média dos titulares fica próxima entre os clubes.</details>}{isLeague&&league?<><Panel className="mb-4 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div className="series flex gap-2">{DIVS.map(d=><Btn key={d} gold={div===d} onClick={()=>{Div(d);Selected('');}}>Série {d}</Btn>)}</div><div className="flex flex-wrap gap-2"><Btn gold disabled={busy||leagueDone} onClick={()=>batchLeague(false)}><FastForward size={15}/>Simular rodada (4 séries)</Btn><Btn className="border-red-400/50 text-red-200" disabled={busy||leagueDone} onClick={()=>{if(window.confirm('Simular todas as partidas restantes da temporada?'))batchLeague(true);}}>Simular temporada</Btn><Btn gold disabled={busy||!leagueDone} onClick={()=>{setData(d=>({...d,league:leagueNext(d.league)}));Selected('');Round(1);}}>Próxima temporada</Btn></div></div><details className="mt-3 text-xs text-zinc-400"><summary className="cursor-pointer">Acesso, rebaixamento e OVR</summary><p className="mt-2">Quatro clubes sobem e quatro descem entre séries vizinhas. OVR inicial de 50–60 na D, 60–69 na C, 70–79 na B e 80–90 na A. A evolução depende dos jogos e treinos.</p></details>{league.archive[0]&&<div className="mt-3 text-xs text-emerald-300">Último acesso dos clubes oficiais: {Object.entries(league.archive[0].changes).filter(([id,c])=>RAW.some(r=>r[0]===id)&&c.from!==c.to).map(([id,c])=>`${id} ${c.from}→${c.to}`).join(' • ')||'Sem alterações'}</div>}</Panel><div id="match-area" className="match-fold"/><Arena home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/><div id="table-area" className="league-grid desktop-league"><Panel className="mb-4 p-4"><h3 className="mb-3 text-lg font-black">Classificação • Série {div}</h3><Standings t={t} teams={teams} div={div}/><Forecast key={div+league.season+":"+t.games.filter(g=>g.result).length} {...{t,teams,div}}/></Panel><Panel className="p-4"><div className="mb-3 flex items-center justify-between gap-3"><h3 id="round-area" className="font-black shrink-0">Jogos</h3><select aria-label="Rodada da liga" style={{maxWidth:"min(65%, 11rem)"}} className={cls.input} value={round} onChange={e=>Round(+e.target.value)}>{Array.from({length:38},(_,i)=><option key={i} value={i+1}>Rodada {i+1}</option>)}</select></div><div className="ct-row"><Btn disabled={round<=1} onClick={()=>Round(round-1)}>← Anterior</Btn><Btn disabled={round>=38} onClick={()=>Round(round+1)}>Próxima →</Btn></div><div className="fixtures fixtures-compact">{t.games.filter(g=>g.round===round).map(g=><MatchCard key={g.id} {...{g,t,teams,selected:current?.id,onSelect:choose}}/>)}</div></Panel></div></>:<><Panel className="cup-tools mb-4 p-4"><div className="flex flex-wrap gap-2"><label htmlFor="format"><GitBranch size={18}/>Formato</label><select id="format" className={cls.input+' max-w-lg'} value={format} onChange={e=>Format(e.target.value)}>{Object.entries(FORMATS).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><Btn gold disabled={busy||!!t&&!completed} onClick={()=>SetupOpen(true)}><Play size={16} fill="currentColor"/>{completed?'Nova edição':'Criar campeonato'}</Btn>{t&&!completed&&<><Btn className="border-red-500/50 text-red-300 hover:bg-red-950" disabled={busy&&(session.kind!=='cup'||session.mode!=='cup')} onClick={endCurrentCup}><X size={16}/> Encerrar campeonato atual</Btn><span className="self-center text-xs text-zinc-400">Formato em andamento: {FORMATS[t.format]}</span></>}</div></Panel>{t&&<><div id="match-area"/><Arena home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/>{t.format==='league'&&<Panel className="mb-4 p-4"><div id="cup-rank"><Standings t={t} teams={teams}/></div></Panel>}<div id="cup-path" className="mb-3 flex gap-2"><Btn gold={view==='bracket'} onClick={()=>View('bracket')}><GitBranch size={16}/> Chave</Btn><Btn gold={view==='list'} onClick={()=>View('list')}><List size={16}/> Lista de jogos</Btn></div>{t.format!=='league'&&<Road t={t} teams={teams}/>}<Bracket t={t} teams={teams} selected={current?.id} onSelect={choose} view={view}/></>}{!t&&<div className="overview">
+ {tab==='cup'&&<><MatchBanner league={isLeague} number={isLeague?league?.season||1:data.edition} detail={isLeague?'4 séries  ·  80 clubes  ·  38 rodadas':t?FORMATS[t.format]:teams.length+' clubes inscritos  ·  Escolha o formato da competição'}/>{t&&<Campaign t={t} teams={teams} league={isLeague?league:null} div={div} go={g=>{Selected(g.id);if(isLeague){showLeague('match');Round(g.round)}requestAnimationFrame(()=>document.querySelector('.home-ground')?.scrollIntoView({block:'center'}))}}/>}
+ {t&&<div className="quick-path">{(isLeague?[['Jogo','match-area'],['Tabela e rodada','table-area'],['Visão completa','both']]:[['Jogo','match-area'],[t.format==='league'?'Tabela':'Chave',t.format==='league'?'cup-rank':'cup-path','bracket'],['Lista','cup-path','list']]).map(([label,id,v])=><button key={id+label} aria-pressed={isLeague?leagueView===({'match-area':'match','table-area':'table',both:'both'})[id]:undefined} onClick={()=>{if(isLeague){showLeague(id==='both'?'both':id==='match-area'?'match':'table');return}if(v)View(v);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start'}))}}>{label}</button>)}</div>}{!isLeague&&<details className="ct-hint"><summary>Copa equilibrada · evolução coletiva</summary>O desempenho individual conta e a força média dos titulares fica próxima entre os clubes.</details>}{isLeague&&league?<><Panel className="mb-4 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div className="series flex gap-2">{DIVS.map(d=><Btn key={d} gold={div===d} onClick={()=>{Div(d);Selected('');}}>Série {d}</Btn>)}</div><div className="flex flex-wrap gap-2"><Btn gold disabled={busy||leagueDone} onClick={()=>batchLeague(false)}><FastForward size={15}/>Simular rodada (4 séries)</Btn><Btn className="border-red-400/50 text-red-200" disabled={busy||leagueDone} onClick={()=>{if(window.confirm('Simular todas as partidas restantes da temporada?'))batchLeague(true);}}>Simular temporada</Btn><Btn gold disabled={busy||!leagueDone} onClick={()=>{setData(d=>({...d,league:leagueNext(d.league)}));Selected('');Round(1);showLeague('match');}}>Próxima temporada</Btn></div></div><details className="mt-3 text-xs text-zinc-400"><summary className="cursor-pointer">Acesso, rebaixamento e OVR</summary><p className="mt-2">Quatro clubes sobem e quatro descem entre séries vizinhas. OVR inicial de 50–60 na D, 60–69 na C, 70–79 na B e 80–90 na A. A evolução depende dos jogos e treinos.</p></details>{league.archive[0]&&<div className="mt-3 text-xs text-emerald-300">Último acesso dos clubes oficiais: {Object.entries(league.archive[0].changes).filter(([id,c])=>RAW.some(r=>r[0]===id)&&c.from!==c.to).map(([id,c])=>`${id} ${c.from}→${c.to}`).join(' • ')||'Sem alterações'}</div>}</Panel>{leagueView!=='table'&&<><div id="match-area" className="match-fold"/><Arena home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/></>}{leagueView!=='match'&&<div id="table-area" className="league-grid desktop-league"><Panel className="mb-4 p-4"><h3 className="mb-3 text-lg font-black">Classificação • Série {div}</h3><Standings t={t} teams={teams} div={div}/><Forecast key={div+league.season+":"+t.games.filter(g=>g.result).length} {...{t,teams,div}}/></Panel><Panel className="p-4"><div className="mb-3 flex items-center justify-between gap-3"><h3 id="round-area" className="font-black shrink-0">Jogos</h3><select aria-label="Rodada da liga" style={{maxWidth:"min(65%, 11rem)"}} className={cls.input} value={round} onChange={e=>Round(+e.target.value)}>{Array.from({length:38},(_,i)=><option key={i} value={i+1}>Rodada {i+1}</option>)}</select></div><div className="ct-row"><Btn disabled={round<=1} onClick={()=>Round(round-1)}>← Anterior</Btn><Btn disabled={round>=38} onClick={()=>Round(round+1)}>Próxima →</Btn></div><div className="fixtures fixtures-compact">{t.games.filter(g=>g.round===round).map(g=><MatchCard key={g.id} {...{g,t,teams,selected:current?.id,onSelect:choose}}/>)}</div></Panel></div>}</>:<><Panel className="cup-tools mb-4 p-4"><div className="flex flex-wrap gap-2"><label htmlFor="format"><GitBranch size={18}/>Formato</label><select id="format" className={cls.input+' max-w-lg'} value={format} onChange={e=>Format(e.target.value)}>{Object.entries(FORMATS).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><Btn gold disabled={busy||!!t&&!completed} onClick={()=>SetupOpen(true)}><Play size={16} fill="currentColor"/>{completed?'Nova edição':'Criar campeonato'}</Btn>{t&&!completed&&<><Btn className="border-red-500/50 text-red-300 hover:bg-red-950" disabled={busy&&(session.kind!=='cup'||session.mode!=='cup')} onClick={endCurrentCup}><X size={16}/> Encerrar campeonato atual</Btn><span className="self-center text-xs text-zinc-400">Formato em andamento: {FORMATS[t.format]}</span></>}</div></Panel>{t&&<><div id="match-area"/><Arena home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/>{t.format==='league'&&<Panel className="mb-4 p-4"><div id="cup-rank"><Standings t={t} teams={teams}/></div></Panel>}<div id="cup-path" className="mb-3 flex gap-2"><Btn gold={view==='bracket'} onClick={()=>View('bracket')}><GitBranch size={16}/> Chave</Btn><Btn gold={view==='list'} onClick={()=>View('list')}><List size={16}/> Lista de jogos</Btn></div>{t.format!=='league'&&<Road t={t} teams={teams}/>}<Bracket t={t} teams={teams} selected={current?.id} onSelect={choose} view={view}/></>}{!t&&<div className="overview">
  {data.history[0]&&<section className="champion"><div><small><Medal size={18}/>Campeão • Edição #{data.history[0].edition}</small><h2>{data.history[0].champion}</h2><p>{data.history[0].creator}</p><button onClick={()=>Tab('hall')}>Hall da Fama <ArrowUpRight size={15}/></button></div><TeamCrest team={teamOf(teams,data.history[0].championId)} size={118}/></section>}
  <Panel className="p-5"><div className="flex items-center justify-between gap-2"><h3 className="font-bold">Clubes inscritos</h3><button className="text-sm text-amber-300" onClick={()=>Tab('teams')}>Ver elencos <ArrowUpRight size={15} className="inline"/></button></div><div className="clubs">{teams.map(team=><div key={team.id} style={{'--club':team.color}} title={team.name}><TeamCrest team={team} size={52}/><span>{team.name}</span><small>OVR {strength(team).ovr.toFixed(1)}</small></div>)}</div></Panel></div>}{data.cancelledCups?.length>0&&<Panel className="mt-4 p-4"><h3 className="mb-2 text-sm font-bold text-zinc-300">Edições encerradas sem campeão</h3>{data.cancelledCups.map(c=><div key={c.edition} className="border-t border-zinc-800 py-2 text-xs text-zinc-400">Edição #{c.edition} • {FORMATS[c.format]} • {c.played}/{c.total} partidas disputadas</div>)}</Panel>}</>}</>}
  {tab==='friendly'&&<><Heading icon={Swords} title="Amistosos"/><Panel className="friendly-choice mb-2 grid gap-3 p-3 sm:grid-cols-2"><select className={cls.input} value={homeId} onChange={e=>{Home(e.target.value);FriendlyResult(null)}}>{teams.filter(validTeam).map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select><select className={cls.input} value={awayId} onChange={e=>{Away(e.target.value);FriendlyResult(null)}}>{teams.filter(validTeam).map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select><Btn onClick={()=>{const [x,y]=shuffle(teams.filter(validTeam));Home(x.id);Away(y.id);FriendlyResult(null);}}><Shuffle size={16}/> Sortear confronto</Btn><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={friendlyPen} onChange={e=>FriendlyPen(e.target.checked)}/> Pênaltis em caso de empate</label>{h&&a&&h.id!==a.id&&!friendlyMatch.result&&<Btn gold disabled={busy} onClick={()=>launch(h,a,null,false,false,'friendly')}>Iniciar amistoso</Btn>}</Panel>{h&&a&&h.id!==a.id&&<FriendlyForm home={h} away={a} data={data} mode={mode}/>}{homeId===awayId?<p className="text-red-400">Escolha dois clubes diferentes.</p>:<Arena home={h} away={a} match={friendlyMatch} onStart={(q,m)=>launch(h,a,null,q,m,'friendly')} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/>}{friendlyMatch.result&&<Btn onClick={()=>FriendlyResult(null)}>Revanche / novo jogo</Btn>}<Panel className="mt-4 p-4"><h3 className="mb-3 font-black">Histórico de amistosos</h3>{data.friendlies.filter(r=>r.mode===mode).map(r=><button key={r.id} className="block w-full border-t border-zinc-800 py-2 text-left text-sm" onClick={()=>{if(busy)return;Home(r.teams[0]);Away(r.teams[1]);FriendlyResult(r)}}>{r.teamSnapshot.map(t=>t.name).join(' × ')} • <b>{r.score.join(' × ')}</b>{r.pen&&` (${r.pen.join(' × ')} pên.)`}</button>)}</Panel></>}
@@ -3106,6 +3139,14 @@ function ArchiveReplay({r,names}){
 }
 
 const desktopCSS=`
+@media(min-width:1024px){
+ .tera-shell[data-series] .quick-path button[aria-pressed=true]{color:#062430;background:#67efdf;border-color:#67efdf;font-weight:800}
+ .tera-shell[data-series] .match-banner{min-height:0;padding:12px 22px;margin-bottom:10px}
+ .tera-shell[data-series] .match-banner h1{font-size:32px;margin:0}
+ .tera-shell[data-series] .match-banner p{margin:0}
+ .tera-shell[data-series] .quick-path+.tera-panel{padding-block:10px}
+}
+
 .archive-box{margin:14px 0;border:1px solid #32637a;background:#081932;padding:12px;border-radius:14px}
 .replay-board,.recap-actions,.desk-size,.match-pulse>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .replay-board{display:grid;grid-template-columns:1fr auto 1fr;margin:10px 0}
