@@ -1974,3 +1974,6 @@ A IA já compara os cantos do gol com a posição do goleiro e considera o risco
 
 Assistente:
 O teste com dois navegadores no mesmo IP passou. Ana e Bia conversaram com o organizador, e uma segunda aba da Ana manteve a contagem em dois espectadores. Também encontrei uma arrancada acima do padrão nos acréscimos. Vou investigar esse lance antes de fechar a avaliação da IA.
+
+Assistente:
+O pico ocorreu na preparação de uma falta nos acréscimos. Ajustei a escolha dos jogadores que ocupam a área e vou integrar mapas individuais e a trajetória dos gols reais na retrospectiva de partidas acompanhadas ao vivo. O histórico de chat ficará somente no canal.
