@@ -522,3 +522,27 @@ no txt e pra ter sua fala também pra contextualizar
 
 Assistente:
 Já registrei sua mensagem e minha resposta antes da avaliação. Vou acrescentar esse lembrete agora e incluir também minhas observações, as notas e a justificativa de cada uma no TXT.
+
+
+Assistente:
+Conferi as 13 abas nos dois modos. Nenhuma das 26 telas teve rolagem horizontal na janela de 1363 × 936. A Liga ainda repete informações de progresso, e a lista de jogadores caiu de 44 para 9 páginas com os 880 atletas. Vou registrar esses achados junto das notas.
+
+Assistente — Avaliação da versão pública para computador
+Minha média dos menus ficou em 9,5 geral, 9,5 visual e 9,4 em responsividade no computador. Média simples das 14 linhas abaixo. Campeonato foi separado por modo, e as outras abas contam uma vez. Geral considera facilidade de concluir tarefas, visual considera hierarquia e leitura, responsividade considera adaptação, rolagem e acesso aos controles. A avaliação anterior incluía celular e não é diretamente comparável.
+Menu | Geral | Visual | Responsividade | Justificativa e ajuste sugerido
+Copa tradicional | 9,7 | 9,8 | 9,6 | Campeão e dez clubes visíveis juntos. Reduziria o banner em telas baixas.
+Liga Tera | 9,4 | 9,6 | 9,2 | Os atalhos ajudam, mas o progresso se repete e a página mede 1.998 px.
+Amistoso | 9,4 | 9,5 | 9,3 | Seleção clara. Aproximaria o resumo do confronto dos seletores para reduzir a rolagem de 1.408 px.
+Ao Vivo | 9,6 | 9,7 | 9,5 | Placar, campo e controles reunidos. Na Copa sem partida faltam atalhos diretos para jogar.
+Apostas | 9,2 | 9,2 | 9,3 | Bilhete lateral funciona bem. A banca aberta deixa apenas três confrontos visíveis na Liga.
+Jogadores | 9,5 | 9,4 | 9,4 | 880 atletas em nove páginas. Manteria busca e comparação à vista ao rolar.
+Times | 9,5 | 9,5 | 9,5 | Boa divisão entre identidade, tática e elenco. Facilitaria localizar clubes entre os 80 da Liga.
+Mercado | 9,5 | 9,4 | 9,6 | Comparação e confirmação próximas. Antes da escolha sobra espaço vazio à esquerda.
+Histórico | 9,5 | 9,4 | 9,5 | Replay valoriza as súmulas. Diferenciaria melhor histórico vazio de filtro sem resultado.
+Almanaque | 9,3 | 9,4 | 9,4 | Explica quando surgem os recordes. Destacaria quais foram quebrados na edição.
+Impacto & Dados | 9,4 | 9,3 | 9,4 | Busca e ordenação ajudam. Destacaria a métrica usada para ordenar.
+Imprensa | 9,4 | 9,5 | 9,4 | Agenda e manchete claras. Na Liga, temporada e série aparecem repetidas.
+Hall da Fama | 9,6 | 9,7 | 9,5 | Troféus e linha do tempo se complementam. Destacaria a sequência de títulos de cada clube.
+Artilharia & Elencos | 9,4 | 9,4 | 9,4 | Rankings fáceis de alternar. Separaria as inscrições das consultas.
+
+A abertura da Copa foi a mais bem resolvida. Minha primeira prioridade seria remover a repetição do progresso na Liga e compactar a banca em Apostas para mostrar mais confrontos. Na inspeção de hoje não simulei jogos, não confirmei trocas e voltei à Copa tradicional. Avaliei os estados disponíveis e complementei com o relatório de testes anteriores do computador em quatro resoluções. Transmissão em andamento, replays e telas com estatísticas completas dependem desses testes anteriores. Não alterei o código, a main ou o Render.
