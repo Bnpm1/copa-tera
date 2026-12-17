@@ -116,3 +116,77 @@ A restauração agora espera a gravação das duas versões na mesma transação
 Em Chromium com perfis descartáveis de 390 e 1.366 px, o teste comparou os JSON exportados, exceto updatedAt. Verificou cancelamento, alteração por outra aba, falha de cota simulada na transação, recuperação e reversão após recarregar. Para repetir, instale Playwright com `npm install --no-save playwright` e `npx playwright install chromium`. Inicie `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` e rode `node scripts/restore.cjs` em outro terminal. CHROMIUM_PATH permite selecionar um executável local.
 
 Passaram também a compilação direta com Vite, a verificação das formações com `node scripts/balance.mjs 100 0 5 --formations=6` e o radar com `npm run test:radar` (24 jogos, 9.270 fases). Não houve teste com disco realmente cheio, Firebase, aparelhos físicos ou áudio nesta rodada.
+
+
+## 16/12/2026 · nova avaliação da interface em 798bfa0
+
+**Geral 9,1 · Visual 9,3 · Responsividade 8,9.** Cada nota do conjunto é a média simples da respectiva coluna dos 14 menus abaixo, contando Campeonato uma vez por modo e os demais menus compartilhados uma vez. A nota geral de cada linha julga a facilidade de concluir a tarefa, a clareza e a consistência do resultado. Visual considera hierarquia, identidade e legibilidade. Responsividade considera adaptação, rolagem e acesso aos controles. Categorias e telas secundárias são avaliações complementares, sem peso extra. As notas são editoriais. A metodologia difere da avaliação anterior.
+
+Chromium local, dados descartáveis, Copa com mata-mata e repescagem e uma rodada das quatro séries da Liga. Foram 43 estados medidos em 320, 390, 768 e 1.366 px, incluindo as 13 abas em ambos os modos. Nenhuma das 172 medições apresentou transbordamento horizontal do documento. Isso não exclui cortes internos. Inspeção de capturas em 390 e 1.366 px e verificações adicionais de componentes, incluindo o bilhete e Mais no celular. As alturas citadas são do documento inteiro a 390 × 844 px. Sem validação física, escuta da narração ou nova calibração do motor.
+
+**Prioridade 1.** Após Resultado Rápido, a transmissão encerrada exibiu 1º tempo aos 90+1. Em Live, o minuto final usa r.end e o período usa event.minute, que depende do passo de reprodução. A partida da Copa continuou aparecendo em Ao Vivo ao trocar para Liga. Identificar a competição de origem ou separar a última transmissão por modo.
+
+**Prioridade 2.** Encurtar Histórico da Liga, lista da Copa e Campeonato da Liga (4.703, 4.164 e 3.936 px). A tela inicial de Histórico da Copa com um jogo coube em 844 px. O volume de dados muda a experiência.
+
+### Categorias
+
+| Área | Geral | Visual | Responsividade | O que melhorar |
+|---|---:|---:|---:|---|
+|Competições e navegação|9,3|9,5|9,0|Atalhos para o jogo, a tabela e a rodada.|
+|Transmissão e pré-jogo|9,2|9,6|8,9|Corrigir o período final e manter placar e campo juntos.|
+|Gestão de atletas e clubes|9,1|9,3|8,9|Editar sem percorrer o formulário inteiro.|
+|Estatísticas e retrospecto|9,1|9,2|8,8|Navegar diretamente por rodada e página.|
+|Imprensa e premiações|9,2|9,4|8,9|Diminuir repetição e valorizar trajetórias.|
+|Apostas fictícias|9,0|9,1|8,8|Liberar espaço para ver os confrontos.|
+|Configurações e recuperação|9,3|9,2|9,3|Identificar a cópia por competição e progresso.|
+
+### Menus principais
+
+| Área | Geral | Visual | Responsividade | O que melhorar |
+|---|---:|---:|---:|---|
+|Copa|9,5|9,7|9,2|Oferecer atalhos para partida, chave e lista no topo.|
+|Liga Tera|9,2|9,4|8,7|Dar acesso direto à tabela e à rodada. Separar melhor simular uma rodada de simular a temporada.|
+|Amistoso|9,2|9,4|9,0|Colocar o início do jogo junto aos seletores de clube.|
+|Ao Vivo|9,1|9,5|8,7|Corrigir o período no encerramento e reunir placar, campo e controles no celular.|
+|Apostas|9,0|9,1|8,8|Compactar a banca e evitar que o botão de bilhete cubra parte da próxima partida.|
+|Jogadores|9,1|9,2|8,9|Recolher filtros após a busca e permitir ir direto a uma página. A Liga chegou a 30 páginas.|
+|Times|9,1|9,3|8,7|Separar identidade, tática e elenco. Manter Salvar acessível durante a edição.|
+|Mercado|9,1|9,2|9,0|Resumir a mudança de OVR dos dois clubes junto ao botão de confirmação.|
+|Histórico|8,9|9,1|8,5|Agrupar por rodada e usar resultados compactos. Na Liga a página chegou a 4.703 px de altura.|
+|Almanaque|9,3|9,4|9,2|Destacar a mudança de recordes em relação à edição anterior.|
+|Impacto & Dados|9,0|9,1|8,8|Explicar a pontuação de influência e permitir saltar páginas. Na Liga foram 59.|
+|Imprensa|8,9|9,0|8,6|Evitar repetir o destaque no primeiro cartão e recolher palpites.|
+|Hall da Fama|9,2|9,4|9,1|Explicitar o alcance dos títulos da Copa e da Liga quando se troca de modo.|
+|Artilharia & Elencos|9,1|9,2|8,9|Alternar gols e assistências sem perder a posição na lista.|
+
+### Telas secundárias e estados específicos
+
+| Área | Geral | Visual | Responsividade | O que melhorar |
+|---|---:|---:|---:|---|
+|Copa antes de começar|9,5|9,7|9,3|Reduzir a explicação inicial no celular para mostrar mais escudos.|
+|Criar campeonato|9,3|9,4|9,2|Manter a contagem dos selecionados junto ao botão fixo.|
+|Chave eliminatória|9,2|9,4|9,0|Indicar o próximo destino do vencedor e do perdedor no cartão móvel.|
+|Lista de jogos da Copa|9,0|9,1|8,7|Abrir só a fase ativa por padrão. A lista chegou a 4.164 px.|
+|Classificação da Liga|9,2|9,3|9,1|Permitir escolher uma coluna extra na visão compacta.|
+|Jogos por rodada|9,0|9,1|8,8|Fixar o seletor enquanto se percorrem os confrontos.|
+|Almanaque sem jogos|9,1|9,0|9,3|Explicar quais recordes ficam disponíveis após a rodada.|
+|Imprensa da Liga|8,9|9,1|8,6|Resumir os dez jogos e destacar o próximo do clube escolhido.|
+|Apresentação dos titulares|9,4|9,7|9,0|Indicar que há mais cartas abaixo e oferecer visão dos 11 de uma vez.|
+|Radar e controles|9,2|9,5|8,9|Melhorar números e nomes quando os jogadores se aproximam.|
+|Áudio e amostra|9,2|9,2|9,1|Mostrar duração da amostra e disponibilidade da voz escolhida.|
+|Fim de partida|8,6|9,0|8,5|Corrigir o indicador de tempo e recolher estatísticas detalhadas.|
+|Súmula|9,2|9,4|8,9|Oferecer atalhos entre gols, estatísticas e notas.|
+|Mais mercados|9,0|9,1|8,9|Mostrar seleção e cotação no título do grupo fechado.|
+|Bilhete móvel|9,1|9,2|9,0|Destacar a próxima ação quando estiver vazio.|
+|Carta de atleta|9,5|9,7|9,2|Aproximar evolução e OVR atual na parte superior.|
+|Comparar atletas|9,0|9,1|8,9|Permitir escolher diretamente nos cartões do catálogo.|
+|Comparação de troca|9,1|9,2|8,9|Exibir as diferenças lado a lado mesmo em tela estreita.|
+|Laboratório de formações|9,0|9,0|9,0|Destacar o adversário e o esquema de referência juntos.|
+|Edição de elenco|8,9|9,0|8,6|Fixar ações de salvar e separar melhor Remover das alterações comuns.|
+|Edição de atributos|9,1|9,2|8,9|Manter a variação do OVR visível enquanto se rola.|
+|Clubes e campinho|9,1|9,3|8,8|Mostrar nome e função ao tocar em cada posição.|
+|Inscrição de atleta|9,0|9,1|8,9|Manter o rótulo do nome junto ao campo, sem a prévia no meio.|
+|Inscrição de clube|9,0|9,1|8,9|Usar rótulos permanentes para criador e técnico.|
+|Festa do título, prévia|9,6|9,8|9,4|Evitar confetes sobre a frase do clube.|
+|Configurações e backup|9,3|9,2|9,3|Informar o que mudou entre o save atual e a cópia anterior.|
+|Menu Mais|9,0|9,0|9,0|Mostrar o nome completo da seção ativa ao fechar a grade.|
