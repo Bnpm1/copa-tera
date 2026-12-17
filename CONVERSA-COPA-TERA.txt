@@ -1948,3 +1948,14 @@ Próximas prioridades sugeridas
 3. Ligar a retrospectiva aos replays e testar controles em celulares reais. Permitir editar o pé dominante e dividir o carregamento de telas pesadas.
 
 Ver AVALIACAO-IA-MENUS.md para o histórico. Código de referência 6abcac9, com documentação complementar após esse commit. Continuar pela main e registrar futuros pedidos neste TXT antes das alterações.
+
+17/12/2026 • Continuação após f54c880
+
+Assistente (complemento ao registro acima):
+Brunno, continuei o projeto de onde paramos, atualizei o TXT antes das alterações e integrei as melhorias na branch main, no commit f54c880. A mediana local caiu de 31,2 para 18,3 ms. Minha nota geral para o projeto é 8,8/10. Minha próxima prioridade seria resolver definitivamente a latência em produção e elevar o realismo das disputas físicas. A integração no GitHub foi confirmada. A publicação efetiva no Render ainda não foi confirmada, portanto não posso garantir que os convidados já estejam acessando a versão nova.
+
+Usuário:
+o ip de todos aqui é igual então seria interessante ter outro jeito de diferenciar as pessoas(pode ser por isso que não pediu nick talvez pq um criou e ai o resto identifico que era a mesma pessoa sla), também acho maneiro por um chat para se comunicarem na tera TV, alem disso pode focar nas melhorias que voce falou só que focando mais na evolução das IAs,  e tirando as partes q voce cita celular por que só jogamos no pc foda-se a responsividade pra celular, depois disso analisa novamente parte por parte e me de a nota detalhada de tudo, visual, geral, responsividade e das IAs e me diga o que da pra melhorar mais  não esquece de por suas falas e as minhas antes de toda alteração.
+
+Assistente:
+Vou conferir como a TV distingue pessoas na mesma rede e registrar nossas falas no TXT antes de editar o código. Depois vou priorizar a IA, adicionar o chat e avaliar a interface só em telas de PC.
