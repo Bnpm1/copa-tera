@@ -1515,3 +1515,13 @@ O Meia Boca tem um clássico cadastrado contra o Kamikaze. Vou manter essa rival
 
 Assistente:
 O Banhaball passou nos testes de escalação e migração da Copa e da Liga. Conferi também que o escudo compilado é idêntico ao anexo. No 4-3-3, coloquei Rock Balbanha como volante, Tetanic no meio e Zumbi dos Jantares na armação. Agora estou conferindo a Copa e a TV no navegador.
+
+
+Assistente:
+O **Banhaball Club** substituiu o Meia Boca Jr na Copa, na Liga e na Tera TV. O campeonato continua com 12 clubes.
+
+Cadastrei o escudo enviado e os 11 titulares com a numeração que você pediu. No **4-3-3**, defini Rock Balbanha como volante, Tetanic como meia central e Zumbi dos Jantares como armador. Mantive o técnico **Quem Aparecer**, o histórico do clube e o clássico contra o Kamikaze FC.
+
+Nos saves antigos, os novos titulares entram com estatísticas próprias. As súmulas anteriores continuam com os jogadores que disputaram as partidas.
+
+A compilação, a migração e os testes de navegador da Copa e da TV passaram. Atualizei o TXT com nossos dois lados da conversa. A mudança está na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia), ainda sem publicação na main ou no Render.
