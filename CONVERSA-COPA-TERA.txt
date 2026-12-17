@@ -342,3 +342,9 @@ Assistente — Registro antes de editar. Autorizado o conjunto das melhorias da 
 Assistente — Entrega na branch de melhorias. Código em a057140 e 3ccc246. Testes novos em 6c9624a e 115e40f. Consulte o fim de REVISAO-COPA-TERA.md para o detalhamento. Corrigido o tempo final e a troca de modos. Adicionados replays selecionáveis na última transmissão, placar móvel, radar adaptável, apresentações, evolução por rodada, navegação e filtros, divisão do editor, comparação, ranking e linha do tempo, imprensa com três comentaristas e recuperação otimizada. Preservadas as exclusões. A main e o Render não foram alterados.
 
 Testes concluídos no Chromium descartável, 104 verificações das abas principais, 93 áudios decodificados, restauração e reversão, simulação de cota e conflito entre abas. 200 temporadas com 304 mil resultados reduzidos recuperados. Com blocos idênticos a cópia adicional caiu de 6.492.087 para 620 bytes de conteúdo. No teste completo de equilíbrio foram 60 mil jogos por faixas de OVR e 12.288 de formações. Mantida a curva existente. Radar verificado em 48 partidas. Não houve teste físico em aparelhos antigos ou celulares, escuta humana nem 200 temporadas com súmulas completas. O replay depende da última sessão. Antes de editar novamente, registrar a nova mensagem e conferir o estado das branches.
+
+
+Brunno:
+certo então pode mandar tudo pra main e publicar no render, depois confere se atualizou certinho e me da as notas novamente de cada menu 1 a 1 geral visual e responsividade, não esquece de atualizar o txt antes
+
+Assistente — Autorização registrada antes da integração. Conferir divergências, integrar na main, verificar a versão pública no Render e reavaliar os menus individualmente. Preservar o progresso dos usuários.
