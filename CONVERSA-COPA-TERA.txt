@@ -1016,3 +1016,99 @@ de as novas notas entao e me fale oq falta pro 10
 
 Assistente:
 Vou registrar sua pergunta no TXT e conferir os menus, as telas secundárias e a TERA TV para dar notas separadas de geral, visual e responsividade, com o que falta para o 10 em cada tela.
+
+Assistente:
+Revisei as 12 abas nos dois modos, em 1366 e 320 px. No celular, a tela de Campeonato chegou a 3.235 px de altura e a de Impacto & Dados a 2.585 px. Vou considerar também quanto o usuário precisa rolar para encontrar uma ação ou comparar informações.
+
+Assistente:
+Brunno, minhas notas atuais são **9,43 para a Copa Tera e 9,40 para a TERA TV**. O maior obstáculo ao 10 é a navegação no celular. A partida e a abertura da final estão entre os pontos mais fortes.
+
+| Produto | Geral | Visual | Responsividade |
+|---|---:|---:|---:|
+| Copa Tera, incluindo a Liga | **9,43** | **9,33** | **9,21** |
+| TERA TV | **9,40** | **9,31** | **9,13** |
+
+São notas subjetivas. Cada coluna é a média simples das 12 abas do jogo ou das 7 abas da TV. As telas secundárias têm notas próprias e não entram de novo na média. Em **geral**, avaliei funcionalidade e facilidade de uso. Em **visual**, hierarquia e acabamento. Em **responsividade**, leitura, toque e rolagem.
+
+Revisei as 12 abas nos dois modos em 1366 e 320 px. Também considerei os testes anteriores em sete larguras. Algumas telas da Liga estavam sem partidas disputadas. A avaliação foi local, sem conferir o deploy ou testar em celulares físicos.
+
+## Copa Tera e Liga — 12 menus
+
+Cada coluna mostra a nota e o que falta para o 10.
+
+| Menu | Geral | Visual | Responsividade |
+|---|---|---|---|
+| Campeonato | 9,6 · Retomar o próximo confronto em um toque | 9,5 · Dar mais destaque ao jogo que ao formato | 9,0 · Manter “Jogar” acessível durante a rolagem |
+| Amistoso | 9,4 · Salvar confrontos favoritos | 9,3 · Mostrar as forças lado a lado antes do jogo | 9,3 · Aproximar seletores e botão de início |
+| Ao Vivo | 9,6 · Voltar direto a um lance pela narração | 9,6 · Separar melhor os nomes em disputas | 9,2 · Ampliar o campo e compactar controles |
+| Jogadores | 9,3 · Salvar combinações de filtros | 9,3 · Destacar evolução e posição nas cartas | 9,0 · Manter a dupla selecionada visível ao rolar |
+| Times | 9,5 · Mostrar o que mudou antes de salvar | 9,5 · Comparar a escalação atual com a proposta | 9,3 · Fixar Salvar e Cancelar durante a edição |
+| Mercado | 9,5 · Mostrar o impacto nos dois modos antes de confirmar | 9,5 · Destacar o setor que mais ganha ou perde | 9,1 · Exibir os dois atletas juntos no celular |
+| Histórico | 9,4 · Salvar buscas por clube e edição | 9,0 · Destacar decisões, clássicos e pênaltis | 9,3 · Manter filtros ativos visíveis |
+| Almanaque | 9,4 · Abrir os jogos que formaram cada recorde | 9,3 · Mostrar um recorde antes das seções fechadas | 9,2 · Criar atalhos para rivalidades, séries e prêmios |
+| Impacto & Dados | 9,3 · Explicar a nota de cada atleta com exemplos do jogo | 9,0 · Destacar líderes e diferenças por setor | 8,9 · Mostrar nome, nota e influência antes dos detalhes |
+| Imprensa | 9,3 · Acompanhar notícias de um clube favorito | 9,3 · Diferenciar manchete, análise e palpite | 9,4 · Resumir matérias longas com opção de expandir |
+| Hall da Fama | 9,4 · Abrir a campanha ao tocar na taça | 9,4 · Diferenciar troféus por competição e edição | 9,4 · Facilitar a navegação entre muitas temporadas |
+| Artilharia & Elencos | 9,4 · Comparar líderes por jogos disputados | 9,2 · Evidenciar empates e diferença para o líder | 9,4 · Manter os filtros ao trocar de ranking |
+
+## Telas secundárias do jogo
+
+| Tela | Geral | Visual | Resp. | Principal melhoria |
+|---|---:|---:|---:|---|
+| Criar campeonato e preliminares | 9,4 | 9,2 | 9,2 | Prévia da chave antes de confirmar |
+| Chave e repescagem | 9,5 | 9,4 | 8,9 | Seguir um clube sem percorrer a chave inteira |
+| Lista de jogos | 9,4 | 9,1 | 9,4 | Ir direto aos pendentes da fase |
+| Liga — Série A | 9,5 | 9,4 | 9,2 | Mostrar a distância para o título |
+| Liga — Série B | 9,4 | 9,3 | 9,2 | Destacar confrontos diretos pelo acesso |
+| Liga — Série C | 9,4 | 9,3 | 9,2 | Evidenciar a distância para as duas zonas de corte |
+| Liga — Série D | 9,4 | 9,3 | 9,2 | Destacar a evolução dos clubes na temporada |
+| Tabela e projeções | 9,5 | 9,3 | 9,0 | Fixar o clube ao consultar colunas à direita |
+| Rodadas e simulação | 9,4 | 9,2 | 9,2 | Resumir mudanças nas quatro séries após simular |
+| Notas do jogo e súmula | 9,4 | 9,3 | 9,1 | Ligar a nota aos lances que a explicam |
+| Abertura, escalações e clássicos | 9,6 | 9,7 | 9,3 | Mostrar o retrospecto recente antes do clássico |
+| Campo, estádios e clima | 9,5 | 9,6 | 9,2 | Melhorar contraste de bola e uniformes sob chuva |
+| Replay e melhores momentos | 9,5 | 9,5 | 9,1 | Marcar gols, defesas e cartões na linha do tempo |
+| Carta e evolução do atleta | 9,5 | 9,6 | 9,2 | Comparar atributos entre duas datas |
+| Comparador de atletas | 9,4 | 9,3 | 9,0 | Manter nomes visíveis até o último atributo |
+| Identidade, estádio e uniforme | 9,5 | 9,5 | 9,3 | Prévia conjunta do escudo na camisa e no placar |
+| Tática e laboratório | 9,5 | 9,4 | 9,0 | Comparar duas formações com o mesmo elenco |
+| Elenco e atributos | 9,4 | 9,2 | 9,0 | Mostrar o efeito no OVR enquanto edita |
+| Inscrição de atleta ou clube | 9,2 | 9,0 | 9,1 | Indicar o que falta para o clube poder jogar |
+| Bola de Ouro e cerimônia | 9,5 | 9,6 | 9,3 | Mostrar os números dos finalistas na revelação |
+| Configurações e atalhos | 9,2 | 9,0 | 9,2 | Separar preferências, dados e ações de risco |
+| Backup, nuvem e reinício | 9,0 | 8,9 | 9,0 | Validar restauração de saves grandes no navegador e mostrar espaço disponível |
+
+## TERA TV — 7 abas
+
+| Aba | Geral | Visual | Responsividade |
+|---|---|---|---|
+| Transmissão | 9,6 · Indicar atraso para o espectador | 9,6 · Dar prioridade ao campo | 9,2 · Recolher as três linhas de abas durante o jogo |
+| Chaveamento | 9,5 · Seguir qualquer clube | 9,5 · Destacar a próxima partida do clube escolhido | 9,0 · Centralizar o confronto selecionado |
+| Estatísticas | 9,3 · Separar por tempo | 9,2 · Destacar a maior vantagem | 9,3 · Manter o placar visível na rolagem |
+| Jogadores | 9,3 · Ordenar por nota, gols e defesas | 9,1 · Destacar o melhor por setor | 8,9 · Fixar nomes ou usar cartões compactos |
+| Súmulas | 9,4 · Filtrar por clube e fase | 9,2 · Separar gols, cartões e decisões | 9,1 · Voltar à posição anterior na lista |
+| Artilharia | 9,3 · Exibir jogos e média por partida | 9,2 · Evidenciar líderes empatados | 9,3 · Alternar gols e assistências sem perder a posição |
+| Apostas | 9,4 · Simular o saldo após cada resultado | 9,4 · Destacar valor, retorno e lucro separadamente | 9,1 · Manter o resumo do bilhete à vista |
+
+## Outras telas da TERA TV
+
+| Tela | Geral | Visual | Resp. | Principal melhoria |
+|---|---:|---:|---:|---|
+| Espera e contagem regressiva | 9,4 | 9,4 | 9,4 | Distinguir atraso, pausa e jogo sem horário |
+| Entrada dos escudos e grande final | 9,6 | 9,7 | 9,4 | Encaixar mais da escalação na primeira tela |
+| Placar compacto e relógio | 9,6 | 9,5 | 9,3 | Testar perda de pacotes e retomada em redes móveis |
+| Lance a lance, torcida e narração | 9,4 | 9,2 | 9,2 | Controles separados de volume da torcida e da voz |
+| Craque e pós-jogo | 9,5 | 9,5 | 9,4 | Abrir os melhores lances do premiado |
+| Caminho do campeão | 9,5 | 9,5 | 9,1 | Oferecer uma sequência vertical das partidas |
+| Perfil e saldo | 9,2 | 9,2 | 9,3 | Recuperação opcional se os dados do navegador forem apagados |
+| Bilhete e histórico de apostas | 9,3 | 9,3 | 9,1 | Separar pendentes, encerrados e anulados |
+| Painel do organizador | 9,4 | 9,2 | 9,1 | Mostrar a evolução da conexão e indicar quando agir |
+
+## O que eu faria primeiro
+
+1. **Reduzir a rolagem no celular.** Em 320 px de largura, medi 3.235 px de altura no Campeonato, 2.585 em Impacto & Dados e 2.311 no Mercado com dois atletas selecionados. Começaria pelas ações fixas e comparações lado a lado.
+2. **Dar mais espaço ao campo na TV.** Em 320 px, as sete abas ocupam três linhas. Recolher esse menu durante a partida liberaria espaço sem remover nenhuma função.
+3. **Validar o save grande no navegador.** As 30 temporadas geraram 92,1 MB e foram restauradas em Node. Falta testar gravação, fechamento, reabertura e recuperação no navegador com pouco espaço.
+4. **Testar a TV em redes instáveis.** O teste acelerado com dez espectadores passou. Ainda falta medir o comportamento em redes móveis diferentes e em uma sessão prolongada real.
+
+Minha prioridade seria **Impacto & Dados, Campeonato e Jogadores da TV**. São as telas em que facilitar a leitura e reduzir a rolagem traria o maior ganho imediato.
