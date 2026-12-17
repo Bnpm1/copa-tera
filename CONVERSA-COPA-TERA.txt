@@ -1962,3 +1962,9 @@ Vou conferir como a TV distingue pessoas na mesma rede e registrar nossas falas 
 
 Assistente:
 Confirmei que o IP não identifica ninguém na Tera TV. O perfil usa uma chave salva no navegador. Vou manter essa chave para preservar os saldos e incluir a opção de outro jogador entrar no mesmo PC. Na IA, vou começar pelos bloqueios de chute e pelas disputas aéreas.
+
+Usuário:
+não po sao computadores diferentes com ips fixos iguais, não precisa por opção de entrar no mesmo pc outro jogador, agora pode continuar o que voce tava fazendo
+
+Assistente:
+Entendi. Vou manter um perfil por navegador e não incluir a opção de trocar de jogador no mesmo PC. Em computadores diferentes, cada navegador já recebe uma chave própria, mesmo quando todos aparecem com o mesmo IP. Vou testar esse cenário com o chat e os saldos.
