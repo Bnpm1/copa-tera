@@ -1977,3 +1977,6 @@ O teste com dois navegadores no mesmo IP passou. Ana e Bia conversaram com o org
 
 Assistente:
 O pico ocorreu na preparação de uma falta nos acréscimos. Ajustei a escolha dos jogadores que ocupam a área e vou integrar mapas individuais e a trajetória dos gols reais na retrospectiva de partidas acompanhadas ao vivo. O histórico de chat ficará somente no canal.
+
+Assistente:
+O pico apareceu na preparação de uma falta. Ajustei a escolha de quem entra na área para reduzir corridas desnecessárias. Na repetição dos 32 jogos, o maior deslocamento caiu de 12,29 para 5,59 unidades por quadro, com os três minutos regulamentares preservados. Agora vou ligar os mapas individuais e a retrospectiva aos dados do radar. Na revisão final também vou conferir a sincronização do pé escolhido entre os modos, a leitura do chat e o desempenho em telas de PC.
