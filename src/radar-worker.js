@@ -27,11 +27,16 @@ function baseRadarSample(seg,u){
 function intercept(seg,endpoint){
  const a=seg.ballStart,b=seg.ballEnd,length=radarDistance(a,b)
  if(length<45)return
- const exponent=seg.kind==='pass'?1.21+.28*clamp(length/320,0,1):1.38
+ const shot=seg.kind==='shot'
+ const exponent=shot?(seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(length/320,0,1):1.38
  const n=seg.ids.length,steps=seg.samplesCount
  for(let k=1;k<=steps*2;k++){
   const u=k/(steps*2),t=1-(1-u)**exponent
   const x=lerpRadar(a.x,b.x,t),y=lerpRadar(a.y,b.y,t)
+  if(shot){
+   const height=4*u*(1-u)*(seg.finishStyle==='cavadinha'?27:seg.finishStyle==='rasteira'?1.4:5)
+   if(height>11||u>.94||u<.045)continue
+  }
   const row=Math.floor(k/2)*2*n,next=Math.ceil(k/2)*2*n
   for(let j=0;j<n;j++){
    const id=seg.ids[j],radius=seg.reach[id]
@@ -39,8 +44,8 @@ function intercept(seg,endpoint){
    const i=j*2,px=(seg.samples[row+i]+seg.samples[next+i])/2,py=(seg.samples[row+i+1]+seg.samples[next+i+1])/2
    const gap=Math.hypot(px-x,py-y)
    if(gap>radius)continue
-   const deflected=gap>radius*.74
-   seg.cut={id,u,x,y,exponent,original:b,deflected}
+   const deflected=shot||gap>radius*.74
+   seg.cut={shot,id,u,x,y,exponent,original:b,deflected}
    seg.kind='intercept'
    seg.end.owner=deflected?null:id
    seg.ballEnd=u===1?{x,y}:deflected?{x:clamp(x+(b.x-a.x)*.08,32,968),y:clamp(y+(py>y?-24:24),25,525)}:endpoint(id,1)
