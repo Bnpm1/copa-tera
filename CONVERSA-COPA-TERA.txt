@@ -1971,3 +1971,6 @@ Entendi. Vou manter um perfil por navegador e não incluir a opção de trocar d
 
 Assistente:
 A IA já compara os cantos do gol com a posição do goleiro e considera o risco de contra-ataque antes de avançar. Vou integrar o chat ao canal da partida, com o nick confirmado pelo servidor e contagem por perfil para que duas abas da mesma pessoa não virem dois espectadores.
+
+Assistente:
+O teste com dois navegadores no mesmo IP passou. Ana e Bia conversaram com o organizador, e uma segunda aba da Ana manteve a contagem em dois espectadores. Também encontrei uma arrancada acima do padrão nos acréscimos. Vou investigar esse lance antes de fechar a avaliação da IA.
