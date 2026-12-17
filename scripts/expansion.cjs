@@ -1,0 +1,69 @@
+// node scripts/expansion.cjs
+const assert=require('node:assert/strict');
+const src=require('node:fs').readFileSync(require.resolve('../src/App.jsx'),'utf8');
+function section(from,to){
+ const i=src.indexOf(from),j=src.indexOf(to,i+1);
+ assert.ok(i>=0&&j>i,from);
+ return src.slice(i,j);
+}
+const {INITIAL_TEAMS,validTeam,tacticalLineup,squadNo,captainSlot,makeTournament,sides,newLeague,expandClubs,admitNew,simulate,finishEdition}=Function([
+ section('const RAW =','const HISTORY='),
+ section('const TACTICS=','function fieldPositions('),
+ section('const GROUNDS=','const Stadium='),
+ section('function fieldPositions(','function simulate('),
+ section('function simulate(','// The same timeline'),
+ section('function balancedRoster','// Keep batch results'),
+ 'return {INITIAL_TEAMS,validTeam,tacticalLineup,squadNo,captainSlot,makeTournament,sides,newLeague,expandClubs,admitNew,simulate,finishEdition}'
+].join('\n'))();
+const teams=INITIAL_TEAMS(),ids=teams.map(t=>t.id);
+assert.equal(new Set(ids).size,12);
+assert.ok(teams.every(validTeam));
+for(const [id,numbers] of Object.entries({IJU:[1,13,4,3,6,5,8,2,10,11,9],GDF:[1,2,3,4,6,5,8,10,7,9,11]})){
+ const t=teams.find(c=>c.id===id),slots=tacticalLineup(t);
+ assert.ok(slots.every(z=>z.pos===z.player.pos));
+ assert.deepEqual(slots.map((z,i)=>squadNo(t,z.player,i)),numbers);
+ if(id==='IJU')assert.equal(captainSlot(t,slots).player.name,'Palhaço do Caos');
+}
+for(const [format,n,count] of [['double',8,14],['ten',10,10],['tenDouble',10,16],['twelve',12,12],['twelveDouble',12,18],['league',12,66]]){
+ const clubs=ids.slice(0,n),pre=clubs.slice(0,2*(n-8)),cup=makeTournament(format,clubs,pre);
+ assert.equal(cup.games.length,count);
+ if(n===12&&format!=='league')assert.throws(()=>makeTournament(format,clubs,Array(8).fill('IJU')));
+ const played=new Set();
+ for(const g of cup.games){
+  const pair=sides(g,cup);
+  assert.ok(pair.every(id=>clubs.includes(id))&&pair[0]!==pair[1]);
+  pair.forEach(id=>played.add(id));
+  g.result=simulate(...pair.map(id=>teams.find(c=>c.id===id)),{draw:!!g.draw,final:!!g.final});
+  assert.deepEqual(g.result.teams,pair);
+  assert.equal(g.result.stats.length,22);
+  assert.ok(g.result.score.every(Number.isFinite));
+ }
+ assert.equal(played.size,n);
+ if(format==='league')assert.equal(new Set(cup.games.map(g=>[...g.slots].sort().join('-'))).size,66);
+ const done=finishEdition({edition:8,history:[],teams,tournament:cup});
+ assert.ok(clubs.includes(done.history[0].championId));
+ console.log(format,count);
+}
+function checkLeague(l){
+ assert.equal(l.clubs.length,80);
+ assert.equal(new Set(Object.values(l.groups).flat()).size,80);
+ assert.ok(ids.every(id=>l.groups.D.includes(id)));
+ for(const [div,f] of Object.entries(l.fixtures)){
+  assert.equal(f.games.length,380);
+  for(const id of l.groups[div])assert.equal(f.games.filter(g=>g.slots.includes(id)).length,38);
+ }
+}
+checkLeague(newLeague(teams));
+const old=teams.slice(0,10).map(t=>t.id==='XPP'?{...t,name:'Xupaypal FC'}:t);
+const save={teams:old,history:[{championId:'XPP',champion:'Xupaypal FC'}],league:newLeague(old),tournament:makeTournament('ten',ids.slice(0,10),ids.slice(0,4))};
+const updated=expandClubs(save);
+checkLeague(updated.league);
+assert.equal(updated.history[0].champion,'Zoios Azuis');
+assert.equal(updated.teams.find(c=>c.id==='XPP').name,'Zoios Azuis');
+assert.equal(updated.tournament,save.tournament);
+assert.equal(expandClubs(updated),updated);
+save.league.fixtures.A.games[0].result={score:[0,0]};
+assert.equal(expandClubs(save).league.fixtures,save.league.fixtures);
+save.league.fixtures.A.games[0].result=null;
+checkLeague(admitNew(save.league,updated.teams));
+console.log('Escalações, migração e Liga OK');
