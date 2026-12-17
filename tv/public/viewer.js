@@ -70,6 +70,22 @@ function intermission(el){
  }
  const b=node('button','Ver chaveamento');b.onclick=()=>select('cup');el.append(b)
 }
+function playerOfMatch(d){
+ const card=node('section','')
+ card.className='star-card'
+ const p=d.star,team=d.teams.find(t=>t.id===p?.team)
+ const body=node('div','')
+ body.append(node('small','★ CRAQUE DA PARTIDA'),node('h3',d.mvp))
+ if(team){
+  card.append(badge(team.id,team.name))
+  body.append(node('span',team.name+' · '+p.pos))
+  const line=p.pos==='GOL'?[['Defesas',p.saves],['Assistências',p.a]]:[['Gols',p.g],['Assistências',p.a],['Chutes',p.shots]]
+  body.append(node('p',line.map(([title,value])=>title+' '+(value||0)).join('  ·  ')))
+ }
+ card.append(body)
+ if(Number.isFinite(p?.rating))card.append(node('b','Nota '+p.rating.toFixed(1).replace('.',',')))
+ return card
+}
 function opening(d){
  const intro=$('#intro'),team=d.teams[d.introSide||0]
  intro.hidden=!d.intro
@@ -94,6 +110,17 @@ function opening(d){
   slot.append(shirt,node('span',p.name));field.append(slot)
  })
  intro.replaceChildren(introText,field)
+ if(d.final){
+  const duel=node('div','')
+  duel.className='final-duel'
+  for(const [i,t] of d.teams.entries()){
+   if(i)duel.append($('#trophy').content.cloneNode(true))
+   const side=node('div','')
+   side.append(badge(t.id,t.name),node('b',t.name))
+   duel.append(side)
+  }
+  intro.prepend(duel)
+ }
 }
 function stats(d){
  $('#stats').replaceChildren(...(d.stats||[]).map(([label,[a,b]])=>{
@@ -181,7 +208,7 @@ function show(d){
  $('#next').hidden=!d.finished
  if(d.finished){
   intermission($('#next'))
-  if(d.mvp)$('#next').append(node('h3','★ Craque da partida · '+d.mvp))
+  if(d.mvp)$('#next').append(playerOfMatch(d))
  }
  club($('#home'),d.teams[0]);club($('#away'),d.teams[1]);put('#stage',d.stage)
  put('#score',d.score.join(' : '))
@@ -395,7 +422,7 @@ function connect(){
     if(d.src&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d.src))logos[d.club]=d.src
     else if(crests[d.club])logos[d.club]=crests[d.club]
     else delete logos[d.club]
-    for(const img of document.querySelectorAll('img[data-id]'))if(img.dataset.id===d.club)img.replaceWith(badge(d.club,img.alt))
+    for(const img of document.querySelectorAll('img[data-id]'))if(img.dataset.id===d.club)img.replaceWith(badge(d.club,img.alt.replace(/^Escudo /,'')))
    }
    if(d.type==='countdown')deadline=performance.now()+d.ms
    panel.receive(d)
