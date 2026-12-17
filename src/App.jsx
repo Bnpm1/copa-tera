@@ -65,8 +65,81 @@ function returnLeg(t){
  if(!t||t.ids.length!==20||t.games.length!==190)return t;
  return {...t,games:[...t.games,...t.games.map(g=>game('R'+(g.round+19)+'-'+g.id.split('-').at(-1),'Rodada '+(g.round+19),g.slots[1],g.slots[0],{round:g.round+19,draw:true}))]};
 }
+const isOfficial=id=>RAW.some(row=>row[0]===id);
+const clubFields=['name','coach','creator','formation','motto','color','bg','groundName','crestData'];
+// Match by athlete ID, including across transfers. The destination owns all training data.
+function mirrorClubs(source,target){
+ const incoming=new Map(source.filter(t=>isOfficial(t.id)).map(t=>[t.id,t]));
+ const active=new Set([...incoming.values()].flatMap(t=>t.players.map(p=>p.id)));
+ const local=new Map(target.flatMap(t=>t.players.map(p=>[p.id,p])));
+ const removed=target.filter(t=>incoming.has(t.id)).flatMap(t=>t.players.filter(p=>!active.has(p.id)));
+ const displaced=new Set();
+ for(const t of target)if(!incoming.has(t.id))for(const p of t.players)if(active.has(p.id)&&removed.length)displaced.add(removed.shift());
+ for(const t of target)for(const p of t.inactivePlayers||[])if(!local.has(p.id))local.set(p.id,p);
+ const replacements=[...displaced];
+ return target.map(t=>{
+  const club=incoming.get(t.id);
+  if(!club){
+   if(!t.players.some(p=>active.has(p.id)))return t;
+   return {...t,players:t.players.flatMap(p=>active.has(p.id)?(replacements.length?[replacements.shift()]:[]):[p])};
+  }
+  const next={...t,official:true};
+  for(const key of clubFields)next[key]=club[key];
+  next.inactivePlayers=[...(t.inactivePlayers||[]),...t.players].filter(p=>!active.has(p.id)&&!displaced.has(p));
+  next.players=club.players.map((p,i)=>{
+   const prev=local.get(p.id);
+   if(!prev){
+    const out=t.players[i];
+    return athlete(p.id,p.name,p.pos,out&&!active.has(out.id)?out.ovr:55,p.story);
+   }
+   if(prev.pos===p.pos&&prev.name===p.name)return prev;
+   const updated={...prev,name:p.name,pos:p.pos,aura:AURAS[SECTOR(p.pos)]};
+   if(prev.pos===p.pos)return updated;
+   const rated=withDetails(updated);
+   return {...rated,skill:overallExact(p.pos,rated.detail)};
+  });
+  return next;
+ });
+}
+function saveClubs(d,inLeague,clubs){
+ const previous=inLeague?d.league.clubs:d.teams;
+ const changed=clubs.some((t,i)=>t!==previous[i]&&isOfficial(t.id));
+ if(inLeague)return {...d,teams:changed?mirrorClubs(clubs,d.teams):d.teams,league:{...d.league,clubs}};
+ return {...d,teams:clubs,league:d.league&&changed?{...d.league,clubs:mirrorClubs(clubs,d.league.clubs)}:d.league};
+}
+function migrateClubs(d){
+ if(!d?.teams||d.sharedClubs)return d;
+ // Choose transfers as a group so a player cannot end up on two official teams.
+ const originalPlayers=new Map();
+ for(const [id,,,,,,,,roster] of RAW)roster.split('|').forEach((entry,i)=>{
+  const [name,pos]=entry.split(':');
+  originalPlayers.set(id+'-'+i,{name,pos});
+ });
+ const originalOrder=t=>t.players.length===RAW.find(row=>row[0]===t.id)[8].split('|').length&&t.players.every((p,i)=>p.id===t.id+'-'+i);
+ const useLeague=d.teams.filter(t=>isOfficial(t.id)).every(originalOrder);
+ const cupById=new Map(d.teams.flatMap(t=>t.players.map(p=>[p.id,p])));
+ const leagueById=new Map((d.league?.clubs||[]).flatMap(t=>t.players.map(p=>[p.id,p])));
+ const teams=d.teams.map(t=>{
+  const row=RAW.find(r=>r[0]===t.id);
+  if(!row)return t;
+  const next={...t,official:true},other=d.league?.clubs.find(c=>c.id===t.id);
+  if(!other)return next;
+  // Keep single-mode customizations. The Cup is authoritative for conflicting legacy edits.
+  const [,name,creator,coach,formation,motto,color,bg]=row;
+  const defaults={name,creator,coach,formation,motto,color,bg,groundName:'',crestData:null};
+  for(const key of clubFields)if((t[key]??defaults[key])===defaults[key]&&other[key]!=null)next[key]=other[key];
+  next.players=(useLeague?other:t).players.map(p=>{
+   const base=originalPlayers.get(p.id),cup=cupById.get(p.id),league=leagueById.get(p.id);
+   if(!cup||!league)return p;
+   return {...p,name:cup.name===base?.name?league.name:cup.name,pos:cup.pos===base?.pos?league.pos:cup.pos};
+  });
+  return next;
+ });
+ const cup=d.league?mirrorClubs(teams,d.teams):teams;
+ return {...d,sharedClubs:true,teams:cup,league:d.league?{...d.league,clubs:mirrorClubs(cup,d.league.clubs)}:d.league};
+}
 function migrateRatings(input){
- const d=upgradeAttributes(input);
+ const d=migrateClubs(upgradeAttributes(input));
  if(!d||d.rules38)return d;
  const tournament=d.tournament&&{...d.tournament,games:d.tournament.games.filter(g=>g.id!=='RESET')};
  const archive=d.cupArchive||[],cupArchive=archive.filter(g=>g.gameId!=='RESET');
@@ -92,7 +165,7 @@ function migrateRatings(input){
 }
 function upgradeAttributes(data){if(!data||data.ratingModel===1)return data;const clubs=ts=>(ts||[]).map(t=>({...t,players:t.players.map(withDetails)}));return {...data,ratingModel:1,teams:clubs(data.teams),league:data.league?{...data.league,clubs:clubs(data.league.clubs)}:data.league};}
 function athlete(id,name,pos,ovr,story=''){const s=SECTOR(pos);const offsets={GOL:[-22,-34,-7,3,0,5],ZAG:[-3,-15,-6,5,4,0],MEI:[0,-3,5,-12,-4,4],ATA:[4,5,-2,-27,0,1]}[s];return withDetails({id,name,pos,ovr,initialOvr:ovr,skill:ovr,morale:70,fitness:90,careerGames:0,aura:AURAS[s],attrs:offsets.map((n,i)=>clamp(ovr+n+((id.length*7+i*3)%5)-2,25,99)),story:story||`Atleta inscrito na Copa Tera. Atua como ${pos} e contribui com ${AURAS[s].toLowerCase()} em campo.`});}
-const INITIAL_TEAMS=()=>RAW.map(([id,name,creator,coach,formation,motto,color,bg,roster])=>({id,name,creator,coach,formation,motto,color,bg,players:balancedRoster(id,roster)}));
+const INITIAL_TEAMS=()=>RAW.map(([id,name,creator,coach,formation,motto,color,bg,roster])=>({id,name,creator,coach,formation,motto,color,bg,official:true,players:balancedRoster(id,roster)}));
 const HISTORY=[{edition:7,champion:'Kamikaze FC',championId:'KMK',creator:'STARK'}];
 function restartCompetitions(d){
  const saved=d.history.find(h=>Number(h.edition)===7);
@@ -104,7 +177,7 @@ function restartCompetitions(d){
  news:(d.news||[]).filter(n=>n.context==='Copa #7'),pool:{...pool,tickets:pool.tickets.filter(ticket=>!(ticket.legs||[ticket]).every(l=>removed(l.matchKey)))},updatedAt:Date.now()};
 }
 const FORMATS={double:'8 Times • Mata-Mata + Repescagem',ten:'10 Times • Escolha Manual da Preliminar',tenDouble:'10 Times • Preliminar + Repescagem',league:'Pontos Corridos'};
-const EMPTY=()=>({version:4,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
+const EMPTY=()=>({version:4,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
 const LOCAL='copa-tera-v4';const CLOUD='copa-tera-firebase-config';
 // Read legacy saves once. Immutable 10-game blocks are compressed only when changed.
 const blocks=new WeakMap();
@@ -401,7 +474,7 @@ Object.assign(TACTICS,{
  '5-4-1 defensivo':[...TACTICS['5-2-1-2'].slice(0,6),['ME',49,13],['VOL',43,36],['VOL',43,64],['MD',49,87],['CA',77,50]]
 });
 const mentality=t=>plans[t?.formation]?.[0]||0;
-function tacticalLineup(t){if(!t)return [];const slots=TACTICS[t.formation]||TACTICS['4-3-3'],pool=[...(t.players||[])].sort((a,b)=>b.ovr-a.ovr),assigned=slots.map(([pos,x,y])=>({pos,x,y,player:null}));const take=(z,predicate)=>{const i=pool.findIndex(predicate);if(i>=0)z.player=pool.splice(i,1)[0];};for(const z of assigned)take(z,p=>p.pos===z.pos);const similar={ME:['PE','LE'],MD:['PD','LD'],PE:['ME'],PD:['MD'],LD:['MD'],LE:['ME'],CA:['ATA'],ATA:['CA','MEI'],MEI:['MC','ATA'],MC:['VOL','MEI'],VOL:['MC','ZAG']};for(const z of assigned)if(!z.player&&similar[z.pos])for(const pos of similar[z.pos]){if(!z.player)take(z,p=>p.pos===pos);}for(const z of assigned)if(!z.player&&z.pos!=='GOL')take(z,p=>p.pos!=='GOL'&&SECTOR(p.pos)===SECTOR(z.pos));for(const z of assigned)if(!z.player&&z.pos!=='GOL'){const order=['ZAG','MEI','ATA'];const sector=order.indexOf(SECTOR(z.pos));const candidates=pool.filter(p=>p.pos!=='GOL').sort((a,b)=>Math.abs(order.indexOf(SECTOR(a.pos))-sector)-Math.abs(order.indexOf(SECTOR(b.pos))-sector)||b.ovr-a.ovr);if(candidates[0])take(z,p=>p.id===candidates[0].id);}return assigned;}
+function tacticalLineup(t){if(!t)return [];const slots=TACTICS[t.formation]||TACTICS['4-3-3'],pool=[...(t.players||[])].sort((a,b)=>t.official?0:b.ovr-a.ovr),assigned=slots.map(([pos,x,y])=>({pos,x,y,player:null}));const take=(z,predicate)=>{const i=pool.findIndex(predicate);if(i>=0)z.player=pool.splice(i,1)[0];};for(const z of assigned)take(z,p=>p.pos===z.pos);const similar={ME:['PE','LE'],MD:['PD','LD'],PE:['ME'],PD:['MD'],LD:['MD'],LE:['ME'],CA:['ATA'],ATA:['CA','MEI'],MEI:['MC','ATA'],MC:['VOL','MEI'],VOL:['MC','ZAG']};for(const z of assigned)if(!z.player&&similar[z.pos])for(const pos of similar[z.pos]){if(!z.player)take(z,p=>p.pos===pos);}for(const z of assigned)if(!z.player&&z.pos!=='GOL')take(z,p=>p.pos!=='GOL'&&SECTOR(p.pos)===SECTOR(z.pos));for(const z of assigned)if(!z.player&&z.pos!=='GOL'){const order=['ZAG','MEI','ATA'];const sector=order.indexOf(SECTOR(z.pos));const candidates=pool.filter(p=>p.pos!=='GOL').sort((a,b)=>Math.abs(order.indexOf(SECTOR(a.pos))-sector)-Math.abs(order.indexOf(SECTOR(b.pos))-sector)||(t.official?0:b.ovr-a.ovr));if(candidates[0])take(z,p=>p.id===candidates[0].id);}return assigned;}
 function lineup(t){return tacticalLineup(t).map(z=>z.player).filter(Boolean);}
 // Overall, relevant attributes, fitness and morale influence individual actions.
 function playerQuality(p,weights=[1,1,1,1,1,1]){const o=clamp(Number(p?.ovr)||50,25,99);const sum=weights.reduce((a,b)=>a+b,0);const attr=weights.reduce((n,w,i)=>n+w*(Number(p?.attrs?.[i])||o),0)/Math.max(1,sum);return clamp(o*.65+attr*.35+((p?.fitness??90)-90)*.12+((p?.morale??70)-70)*.06,25,99);}
@@ -1745,7 +1818,8 @@ function TeamsEditor({teams,busy,isLeague,onSave,test,showCard,showAward}){
  const [needle,findClub]=useState('');
  const normalize=name=>name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  const matches=teams.filter(team=>normalize(team.name).includes(normalize(needle)));
- const [skill,Skill]=useState(0);const [section,Section]=useState(0);const [group,Group]=useState(''),[uniform,Uniform]=useState(null);const [opponent,Opponent]=useState(''),[club,C]=useState(teams[0]?.id||''),[rows,R]=useState(null),[shape,S]=useState(null),[groundDraft,GroundDraft]=useState(null),[coachDraft,CoachDraft]=useState(null),[attributeId,AttrId]=useState(null),[message,M]=useState('');const t=teamOf(teams,club)||teams[0];const draft=rows||t?.players||[],formation=shape||t?.formation||'4-3-3',coach=coachDraft??t?.coach??'',groundName=groundDraft??t?.groundName??'',preview={...t,...uniform,players:draft,formation,coach,groundName};const rival=teams.find(x=>x.id===opponent&&x.id!==club)||teams.find(x=>x.id!==club);const dirty=!!uniform||!!rows||!!shape||coachDraft!==null||groundDraft!==null;const change=(id,k,v)=>{R(draft.map(p=>p.id===id?withDetails(k==='pos'&&p.inherited!=null?{id:p.id,name:p.name,pos:v,ovr:p.inherited,inherited:p.inherited}:{...p,[k]:v}):p));M('');};const editAttribute=(id,i,v)=>{R(draft.map(p=>{if(p.id!==id)return p;const d=[...withDetails(p).detail];d[i]=clamp(Number(v)||10,10,99);return withDetails({...p,inherited:null,detail:d});}));M('');};const editing=draft.find(p=>p.id===attributeId);const save=()=>{try{onSave(t.id,draft,formation,coach,groundName,uniform);R(null);S(null);CoachDraft(null);GroundDraft(null);Uniform(null);Group('');M(validTeam(preview)?'Elenco salvo. As próximas partidas usarão a nova escalação.':'Elenco salvo. Complete a escalação antes de jogar.');}catch(e){M(e.message);}};return <><Heading icon={Shield} title="Central de Times" sub={isLeague?'Elencos da Liga Tera • evolução independente':'Elencos da Copa tradicional'}/><Panel className="p-4 sm:p-6"><div className="club-search">{teams.length>12&&<label className="text-xs text-zinc-300">Buscar clube · {matches.length} encontrados<input className={cls.input} type="search" placeholder="Nome do clube" value={needle} onChange={e=>findClub(e.target.value)}/></label>}<label className="text-xs text-zinc-300">Clube em edição<select className={cls.input} value={t?.id||''} disabled={busy} onChange={e=>{if(dirty&&!window.confirm('Descartar alterações não salvas?'))return;C(e.target.value);findClub('');R(null);S(null);CoachDraft(null);GroundDraft(null);Uniform(null);Group('');AttrId(null);M('');}} >{teams.filter(team=>team.id===t?.id||matches.includes(team)).map(team=><option key={team.id} value={team.id}>{team.name}</option>)}</select></label></div>{t&&<><div className="quick-path">{['Identidade','Tática','Elenco'].map((x,i)=><button key={x} aria-pressed={section===i} onClick={()=>Section(i)}>{x}</button>)}</div>{section===0&&<><Stadium team={preview}/><details className="ct-box"><summary>Uniforme do clube</summary><div className="ct-row">
+ const [skill,Skill]=useState(0);const [section,Section]=useState(0);const [group,Group]=useState(''),[uniform,Uniform]=useState(null);const [opponent,Opponent]=useState(''),[club,C]=useState(teams[0]?.id||''),[rows,R]=useState(null),[shape,S]=useState(null),[groundDraft,GroundDraft]=useState(null),[coachDraft,CoachDraft]=useState(null),[attributeId,AttrId]=useState(null),[message,M]=useState('');const t=teamOf(teams,club)||teams[0];const draft=rows||t?.players||[],formation=shape||t?.formation||'4-3-3',coach=coachDraft??t?.coach??'',groundName=groundDraft??t?.groundName??'',preview={...t,...uniform,players:draft,formation,coach,groundName};const rival=teams.find(x=>x.id===opponent&&x.id!==club)||teams.find(x=>x.id!==club);const dirty=!!uniform||!!rows||!!shape||coachDraft!==null||groundDraft!==null;const change=(id,k,v)=>{R(draft.map(p=>p.id===id?withDetails(k==='pos'&&p.inherited!=null?{id:p.id,name:p.name,pos:v,ovr:p.inherited,inherited:p.inherited}:{...p,[k]:v}):p));M('');};const editAttribute=(id,i,v)=>{R(draft.map(p=>{if(p.id!==id)return p;const d=[...withDetails(p).detail];d[i]=clamp(Number(v)||10,10,99);return withDetails({...p,inherited:null,detail:d});}));M('');};const editing=draft.find(p=>p.id===attributeId);const save=()=>{try{const name=(preview.name||'').trim();if(!name)throw Error('Informe o nome do clube.');onSave(t.id,draft,formation,coach,groundName,{...uniform,name});R(null);S(null);CoachDraft(null);GroundDraft(null);Uniform(null);Group('');M(validTeam(preview)?'Elenco salvo. As próximas partidas usarão a nova escalação.':'Elenco salvo. Complete a escalação antes de jogar.');}catch(e){M(e.message);}};return <><Heading icon={Shield} title="Central de Times" sub={isLeague?'Elencos da Liga Tera • evolução independente':'Elencos da Copa tradicional'}/><Panel className="p-4 sm:p-6"><div className="club-search">{teams.length>12&&<label className="text-xs text-zinc-300">Buscar clube · {matches.length} encontrados<input className={cls.input} type="search" placeholder="Nome do clube" value={needle} onChange={e=>findClub(e.target.value)}/></label>}<label className="text-xs text-zinc-300">Clube em edição<select className={cls.input} value={t?.id||''} disabled={busy} onChange={e=>{if(dirty&&!window.confirm('Descartar alterações não salvas?'))return;C(e.target.value);findClub('');R(null);S(null);CoachDraft(null);GroundDraft(null);Uniform(null);Group('');AttrId(null);M('');}} >{teams.filter(team=>team.id===t?.id||matches.includes(team)).map(team=><option key={team.id} value={team.id}>{team.name}</option>)}</select></label></div>{t&&<><div className="quick-path">{['Identidade','Tática','Elenco'].map((x,i)=><button key={x} aria-pressed={section===i} onClick={()=>Section(i)}>{x}</button>)}</div>{section===0&&<><Stadium team={preview}/>{isOfficial(t.id)&&<p className="my-3 text-sm text-sky-200">Cadastro e escalação compartilhados entre Copa e Liga. OVR e evolução independentes.</p>}
+ <label className="block mb-3 text-sm font-bold">Nome do time<input className={cls.input+' mt-1'} maxLength={55} disabled={busy} value={preview.name} onChange={e=>{Uniform({...uniform,name:e.target.value});M('')}}/></label><details className="ct-box"><summary>Uniforme do clube</summary><div className="ct-row">
  <div style={{maxWidth:110}}><Kit club={preview}/></div>
  {['color','bg'].map((k,i)=><label key={k}>{i?'Detalhe':'Camisa'} <input type="color" disabled={busy} value={preview[k]||'#244876'} onChange={e=>Uniform({...uniform,[k]:e.target.value})}/></label>)}
  <div style={{maxWidth:110}}><Kit club={preview} keep number={1}/></div></div><small>As cores acompanham o time também no placar.</small></details>
@@ -3208,11 +3282,11 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  setData({...data,pool,league:{...league,clubs,news,fixtures,round}});Round(round);Selected('');showLeague('table');
  }catch(err){Notice(err.message);}finally{Batch('');}
  }
- const next=nextReady(t,teams);const nextGame=next?{stage:next.stage,label:sides(next,t).map(id=>teamOf(teams,id)?.name).join(' × ')}:null;function playNext(){if(busy||!next)return;const [a,b]=sides(next,t).map(id=>teamOf(teams,id));Selected(next.id);if(isLeague&&next.round)Round(next.round);launch(a,b,next,false,false);}function saveRoster(id,rows,formation,coach,groundName,uniform){if(busy)throw Error('Encerre a partida primeiro.');const updated=editRoster(teams,id,rows,formation,coach).map(t=>t.id===id?{...t,...uniform,groundName:groundName.trim().slice(0,55)}:t);setData(d=>isLeague?{...d,league:{...d.league,clubs:updated}}:{...d,teams:updated});}
+ const next=nextReady(t,teams);const nextGame=next?{stage:next.stage,label:sides(next,t).map(id=>teamOf(teams,id)?.name).join(' × ')}:null;function playNext(){if(busy||!next)return;const [a,b]=sides(next,t).map(id=>teamOf(teams,id));Selected(next.id);if(isLeague&&next.round)Round(next.round);launch(a,b,next,false,false);}function saveRoster(id,rows,formation,coach,groundName,uniform){if(busy)throw Error('Encerre a partida primeiro.');const updated=editRoster(teams,id,rows,formation,coach).map(t=>t.id===id?{...t,...uniform,groundName:groundName.trim().slice(0,55)}:t);setData(d=>saveClubs(d,isLeague,updated));}
  const choose=id=>{Selected(id);if(isLeague)showLeague('match');if(isLeague&&window.innerWidth>=1024)requestAnimationFrame(()=>document.getElementById("match-area")?.scrollIntoView({block:'start',behavior:'smooth'}))};const completed=!!t&&t.games.every(g=>g.result);const leagueDone=!!league&&DIVS.every(k=>league.fixtures[k].games.every(g=>g.result));const h=teamOf(teams,homeId),a=teamOf(teams,awayId);const friendlyMatch={stage:'Amistoso',result:friendlyResult&&friendlyResult.teams[0]===homeId&&friendlyResult.teams[1]===awayId?friendlyResult:null};
  function endCurrentCup(){if(isLeague||!data.tournament||completed||(busy&&(session.kind!=='cup'||session.mode!=='cup')))return;if(!window.confirm('Encerrar a edição #'+data.edition+' sem campeão e iniciar uma nova? A chave atual será descartada. Os palpites pendentes serão reembolsados, e o progresso dos atletas e o Hall da Fama serão preservados.'))return;if(session?.mode==='cup'&&session.kind==='cup'){completeRef.current=session.result.id;session.stream?.dispose();Session(null);Paused(false);Step(0);}setData(cancelCup);Selected('');Tab('cup');SetupOpen(false);Notice('Campeonato encerrado sem campeão. Escolha o formato e clique em Criar campeonato para iniciar a próxima edição.');}
- function add(item){if(busy)return;setData(d=>({...d,teams:item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)}));Notice('Inscrição concluída.');}
- async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>isLeague?(d.league?{...d,league:{...d.league,clubs:patch(d.league.clubs)}}:d):{...d,teams:patch(d.teams)});Notice((crestData?'Escudo atualizado':'Escudo restaurado')+(isLeague?' na Liga Tera.':' na Copa tradicional.'));}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
+ function add(item){if(busy)return;setData(d=>saveClubs(d,false,item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)));Notice('Inscrição concluída.');}
+ async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>saveClubs(d,isLeague,patch(isLeague?d.league.clubs:d.teams)));Notice((crestData?'Escudo atualizado':'Escudo restaurado')+(isOfficial(id)?' na Copa e na Liga.':isLeague?' na Liga Tera.':' na Copa tradicional.'));}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
  function backup(){const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='copa-tera-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  const [leagueView,showLeague]=useState('match');
  const [award,Award]=useState(null),lastTitle=useRef(null);
@@ -3254,7 +3328,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  {tab==='friendly'&&<><Heading icon={Swords} title="Amistosos"/><Panel className="friendly-choice mb-2 grid gap-3 p-3 sm:grid-cols-2"><select className={cls.input} value={homeId} onChange={e=>{Home(e.target.value);FriendlyResult(null)}}>{teams.filter(validTeam).map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select><select className={cls.input} value={awayId} onChange={e=>{Away(e.target.value);FriendlyResult(null)}}>{teams.filter(validTeam).map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select><Btn disabled={busy} onClick={()=>{Home(awayId);Away(homeId);FriendlyResult(null)}}>⇄ Inverter mando</Btn><Btn onClick={()=>{const [x,y]=shuffle(teams.filter(validTeam));Home(x.id);Away(y.id);FriendlyResult(null);}}><Shuffle size={16}/> Sortear confronto</Btn><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={friendlyPen} onChange={e=>FriendlyPen(e.target.checked)}/> Pênaltis em caso de empate</label>{h&&a&&h.id!==a.id&&!friendlyMatch.result&&<Btn gold disabled={busy} onClick={()=>launch(h,a,null,false,false,'friendly')}>Iniciar amistoso</Btn>}</Panel>{h&&a&&h.id!==a.id&&<FriendlyForm home={h} away={a} data={data} mode={mode}/>}{homeId===awayId?<p className="text-red-400">Escolha dois clubes diferentes.</p>:<Arena home={h} away={a} match={friendlyMatch} onStart={(q,m)=>launch(h,a,null,q,m,'friendly')} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/>}{friendlyMatch.result&&<Btn onClick={()=>FriendlyResult(null)}>Revanche / novo jogo</Btn>}<Panel className="mt-4 p-4"><h3 className="mb-3 font-black">Histórico de amistosos</h3>{data.friendlies.filter(r=>r.mode===mode).map(r=><button key={r.id} className="block w-full border-t border-zinc-800 py-2 text-left text-sm" onClick={()=>{if(busy)return;Home(r.teams[0]);Away(r.teams[1]);FriendlyResult(r)}}>{r.teamSnapshot.map(t=>t.name).join(' × ')} • <b>{r.score.join(' × ')}</b>{r.pen&&` (${r.pen.join(' × ')} pên.)`}</button>)}</Panel></>}
  {tab==='live'&&<Live navigate={Tab} session={session} onKickoff={()=>Session(prev=>prev===session?{...prev,opening:false}:prev)} teams={teams} speed={speed} setSpeed={SpeedSet} paused={paused} setPaused={Paused} onSkip={()=>finish(session)} liveStep={step} phaseClock={phaseClock} nextGame={session?.kind==='demo'?null:nextGame} onNext={playNext} radarState={radarState}/>}{tab==='live'&&session?.kind==='demo'&&<Btn onClick={()=>{if(!session.done)finish(session);Tab('teams');}}>Voltar às táticas</Btn>}{(tab==='teams'||session?.kind==='demo'&&tab==='live')&&<div hidden={tab!=='teams'}><TeamsEditor key={mode} teams={teams} busy={busy} isLeague={isLeague} onSave={saveRoster} showCard={onPlayer} showAward={Award} test={(a,b)=>launch(a,b,{stage:'Teste tático',draw:true},false,false,'demo')}/></div>} {tab==='history'&&<MatchHistory key={mode} data={data} initial={isLeague?'league':'cup'}/>}
  {tab==='records'&&<Records go={()=>Tab('cup')} data={data} leagueMode={isLeague} clubs={teams}/>}
- {tab==='market'&&<Market key={mode} mode={isLeague?'Liga • T'+league.season:'Copa #'+data.edition} clubs={teams} busy={busy} log={(isLeague?league:data).transfers||[]} trade={(clubs,entry)=>setData(d=>{const transfers=[entry,...((isLeague?d.league:d).transfers||[])];return isLeague?{...d,league:{...d.league,clubs,transfers}}:{...d,teams:clubs,transfers};})}/>} {tab==='players'&&<PlayerCatalog teams={teams} onPlayer={onPlayer} selection={catalog[mode]||{}} update={patch=>Catalog(c=>({...c,[mode]:{...c[mode],...patch}}))}/>} {tab==='impact'&&<Impact t={analytics} teams={teams}/>} {tab==='press'&&<Press division={isLeague?div:null} onDivision={k=>{Div(k);Selected('');}} scope={isLeague?'Temporada '+league.season+' • Série '+div:'Copa #'+data.edition} t={t} teams={teams} news={(isLeague?league?.news:data.news)||[]}/>} {tab==='hall'&&<Hall history={data.history} league={league} teams={data.teams}/>} {tab==='roster'&&<Roster teams={teams} t={analytics} onPlayer={onPlayer} onAdd={add} canAdd={!isLeague&&!busy} onCrest={updateCrest} busy={busy}/>}
+ {tab==='market'&&<Market key={mode} mode={isLeague?'Liga • T'+league.season:'Copa #'+data.edition} clubs={teams} busy={busy} log={(isLeague?league:data).transfers||[]} trade={(clubs,entry)=>setData(d=>{const transfers=[entry,...((isLeague?d.league:d).transfers||[])];const next=saveClubs(d,isLeague,clubs);return isLeague?{...next,league:{...next.league,transfers}}:{...next,transfers};})}/>} {tab==='players'&&<PlayerCatalog teams={teams} onPlayer={onPlayer} selection={catalog[mode]||{}} update={patch=>Catalog(c=>({...c,[mode]:{...c[mode],...patch}}))}/>} {tab==='impact'&&<Impact t={analytics} teams={teams}/>} {tab==='press'&&<Press division={isLeague?div:null} onDivision={k=>{Div(k);Selected('');}} scope={isLeague?'Temporada '+league.season+' • Série '+div:'Copa #'+data.edition} t={t} teams={teams} news={(isLeague?league?.news:data.news)||[]}/>} {tab==='hall'&&<Hall history={data.history} league={league} teams={data.teams}/>} {tab==='roster'&&<Roster teams={teams} t={analytics} onPlayer={onPlayer} onAdd={add} canAdd={!isLeague&&!busy} onCrest={updateCrest} busy={busy}/>}
  </main>{setup&&<Setup teams={teams} format={format} onClose={()=>SetupOpen(false)} onCreate={tt=>{setData(d=>({...d,edition:d.tournament?.games.every(g=>g.result)?d.edition+1:d.edition,cupArchive:saveCupArchive(d),tournament:tt}));Selected('');SetupOpen(false);}}/>}{card&&<Modal title="Carta oficial do atleta" onClose={()=>Card(null)}><PlayerCard {...card}/></Modal>} {award&&<Podium award={award} close={()=>Award(null)}/>}{resetOpen&&<Modal title="Reiniciar competições" onClose={closeReset}>
  <div className="space-y-4 text-sm text-zinc-300">
  <div className="flex items-center gap-4 rounded-xl bg-zinc-950 p-4"><TeamCrest team={teamOf(data.teams,'KMK')} size={58}/><div><div className="text-xs font-bold uppercase tracking-wider text-amber-300">Título preservado • #7</div><strong className="text-lg text-white">Kamikaze FC</strong></div></div>
