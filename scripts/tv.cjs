@@ -80,6 +80,9 @@ const assert=require('node:assert/strict');
   await a.locator('#champion').waitFor();
   assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g14 .winner span').innerText()));
   await b.locator('.ceremony h2').waitFor();
+  await a.locator('.champion-route summary').click()
+  assert.equal(await a.locator('.champion-route button').count(),await a.locator('.game.path').count())
+  await a.locator('.champion-route button').last().click()
   await a.locator('#cup').screenshot({path:'/tmp/finalbr.png'});
   await b.waitForTimeout(2100);await b.screenshot({path:'/tmp/festa.png'});
   await host.screenshot({path:'/tmp/hostfesta.png'});
