@@ -71,7 +71,21 @@ io.on('connection',(ws,req)=>{
     }
     count(room);return
    }
-   if(data.type==='ping')return send(ws,{type:'pong',at:data.at,queue:ws.bufferedAmount})
+   if(data.type==='ping'){
+    // Keep only the latest anonymous sample per socket. Never persist profiles in telemetry.
+    const now=Date.now()
+    if(!owner&&room.viewers.has(ws)&&Number.isFinite(data.rtt)&&Number.isFinite(data.frames)){
+     ws.sample={at:now,rtt:Math.min(60000,Math.max(0,data.rtt)),frames:Math.min(1000,Math.max(0,data.frames)),stall:data.stall===true}
+    }
+    const response={type:'pong',at:data.at,queue:ws.bufferedAmount}
+    if(owner&&room.owner===ws){
+     const viewers=[...room.viewers],recent=viewers.map(v=>v.sample).filter(s=>s&&now-s.at<12000)
+     const delays=recent.map(s=>s.rtt).sort((a,b)=>a-b)
+     response.audience={total:viewers.length,sampled:recent.length,p95:Math.round(delays[Math.ceil(delays.length*.95)-1]||0),
+      stalls:recent.filter(s=>s.stall).length,queued:viewers.reduce((sum,v)=>sum+v.bufferedAmount,0)}
+    }
+    return send(ws,response)
+   }
    if(!owner&&room.viewers.has(ws)){
     if(data.type==='profile'||data.type==='bet')return room.book.request(ws,data)
     if(data.type==='report')return send(ws,room.reports.get(data.key)||{type:'absent',key:data.key})
