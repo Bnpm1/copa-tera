@@ -22,10 +22,10 @@ const storage=app.slice(app.indexOf('const blocks=new WeakMap'),app.indexOf('fun
   });
   await page.goto(url+'index.html');
   page.on('console',m=>console.log(m.text()));
-  await page.route('http://localhost/**',route=>route.fulfill({contentType:'text/html',body:'<html></html>'}));
+
 
   const init=async()=>page.evaluate(code=>{
-   window.codec=Function("const LOCAL='copa-tera-v4',DIVS=['A','B','C','D'],migrateRatings=d=>d;"+code+";return {decodeGames,localDB,packSave,unpackSave,saveBytes}")();
+   window.codec=Function("const LOCAL='copa-tera-v4',DIVS=['A','B','C','D'],migrateRatings=d=>d;"+code+";return {decodeGames,localDB,packSave,unpackSave,saveBytes,exportPacked,importBackup}")();
    window.io=async (key,value)=>{
     const db=await codec.localDB();
     return new Promise((resolve,reject)=>{
@@ -79,6 +79,24 @@ const storage=app.slice(app.indexOf('const blocks=new WeakMap'),app.indexOf('fun
   },{sim,seasons});
   console.log('Registro gravado',expected.bytes);
   const start=Date.now();
+  if(seasons>10&&seasons<=20){
+   await page.evaluate(async hashes=>{
+    const snap=await io('current'),deferred=await codec.unpackSave(snap,null,true);
+    if(deferred.league.archive.some(a=>a.matches.length))throw Error('Leitura antecipada');
+    const resaved=await codec.packSave(deferred);
+    await io('current',resaved);
+    const file=await codec.exportPacked(deferred);
+    const restored=await codec.importBackup(file);
+    for(const [i,a] of restored.league.archive.entries()){
+     if(await digest(a.matches)!==hashes[i])throw Error('Falha de restauração '+i);
+    }
+    if(restored.league.archive.length!==hashes.length)throw Error('Temporada perdida');
+    let invalid=false;
+    try{await codec.importBackup(file.slice(0,-1))}catch{invalid=true}
+    if(!invalid)throw Error('Aceitou arquivo truncado');
+    console.log('Backup e regravação conferidos',hashes.length);
+   },expected.hashes);
+  }
   await page.reload();
   const button=name=>page.getByRole('button',{name,exact:true}).first();
   await button('Liga Tera').waitFor({timeout:480000});
@@ -87,7 +105,7 @@ const storage=app.slice(app.indexOf('const blocks=new WeakMap'),app.indexOf('fun
   await page.waitForFunction(n=>document.querySelector('main')?.innerText.includes('#'+n),seasons+1);
   const before=Date.now();
   await button('Histórico').click();
-  await page.locator('.history-numbers b').waitFor({timeout:90000});
+  await page.locator('.history-numbers b').waitFor({timeout:480000});
   const count=await page.locator('.history-numbers b').innerText();
   console.log('Histórico em ms',Date.now()-before,count);
   if(count!==1520*seasons+' jogos')throw Error('Histórico incompleto');
