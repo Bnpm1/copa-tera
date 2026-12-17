@@ -3016,7 +3016,7 @@ function studioFrame(s,step,m){
   flight:m.flight?.from?[x(m.flight.from.x),Math.round(m.flight.from.y),Math.round(m.flight.height||0),ids.indexOf(m.flight.header?.player),m.flight.header?.outcome,Math.round(m.flight.curve||0)]:null,
   ball:[x(m.ball.x),Math.round(m.ball.y)]};
 }
-function Studio({onNext,canStart,session,step,paused,speed,radarState,teams,t,edition,tab}){
+function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,teams,t,edition,tab}){
  const official=session?.mode==='cup'&&session.kind==='cup'&&t?.games.some(g=>g.id===session.matchId&&(!session.done||g.result?.id===session.result.id))?session:null;
 
  const [open,Open]=useState(false),[secret,Key]=useState(()=>{try{return sessionStorage.getItem('tera-studio')||''}catch{return ''}}),[link,Link]=useState(''),[status,Status]=useState(''),[count,Count]=useState(0),[copied,Copied]=useState(false);
@@ -3068,7 +3068,7 @@ function Studio({onNext,canStart,session,step,paused,speed,radarState,teams,t,ed
      const offAir=tab!=='live'&&!s?.done;
      const introSide=s?.opening?Number(document.querySelector('.match-intro')?.dataset.side)||0:0;
      const review=s?.done&&tab==='live'&&radarState.review?.current?.matchId==='replay-'+s.result.id?radarState.review.current:null;
-     const stamp=[!!review,introSide,s?.result.id,s?.opening,s?.done,Math.floor((i+1)/4),p,v,offAir].join('/');
+     const stamp=s?[!!review,introSide,s?.result.id,s?.opening,s?.done,Math.floor((i+1)/4),p,v,offAir].join('/'):'waiting-cup';
      if(ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>45000)return;
      if(performance.now()-probe>5000){probe=performance.now();sendStudio(ws,{type:'ping',at:probe})}
      const airing=offAir?null:s;
@@ -3086,7 +3086,7 @@ function Studio({onNext,canStart,session,step,paused,speed,radarState,teams,t,ed
      }
      if(last!==stamp){
       const next=t&&nextReady(t,teams),nextGame=next?{label:sides(next,t).map(id=>teamOf(teams,id)?.name).join(' × ')}:null;
-      const info=studioInfo(airing,i,p,v,nextGame,introSide);
+      const info=studioInfo(airing,airing?i:0,airing?p:false,airing?v:1,nextGame,introSide);
       if(review)Object.assign(info,{review:true,finished:false,paused:false,speed:1});
       ws.send(JSON.stringify(info));last=stamp;lastFrame='';
      }
@@ -3119,10 +3119,12 @@ function Studio({onNext,canStart,session,step,paused,speed,radarState,teams,t,ed
   try{sessionStorage.removeItem('tera-studio')}catch{}
   Key('');Link('');Count(0);Copied(false)
  }
+ // Keep an existing Cup channel manageable even while the organizer is away.
+ if(!cupMode&&!secret)return null;
  return <><button type="button" className="studio-trigger" aria-label="Transmitir na TERA TV" aria-pressed={!!secret} onClick={()=>Open(true)}><Radio size={16}/>{secret?count:'TV'}</button>
  {open&&<Modal title="TERA TV · Transmissão" onClose={()=>Open(false)}>
  <section className="studio-card"><b>{secret?status:'Canal do espectador'}</b>
- <p>{secret?count+' assistindo · '+(official?.done?'Partida encerrada':tab==='live'&&official?'Transmitindo o Ao Vivo':'Aguardando uma partida no Ao Vivo'):'Um convite para toda a Copa. A chave e os jogos mudam automaticamente. Liga, amistosos e testes táticos ficam de fora.'}</p>
+ <p>{secret?count+' assistindo · '+(official?.done?'Partida encerrada':tab==='live'&&official?'Transmitindo o Ao Vivo':'Aguardando partida oficial da Copa'):'Um convite para toda a Copa tradicional. Apenas partidas oficiais entram no canal. A chave e os jogos mudam automaticamente.'}</p>
  {secret&&<><small role="status">{health}</small>
  {count>0&&<div className="studio-reception rounded-lg border border-slate-700 p-3 text-sm">
  <b>Recepção dos espectadores</b>
@@ -3210,7 +3212,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  const choose=id=>{Selected(id);if(isLeague)showLeague('match');if(isLeague&&window.innerWidth>=1024)requestAnimationFrame(()=>document.getElementById("match-area")?.scrollIntoView({block:'start',behavior:'smooth'}))};const completed=!!t&&t.games.every(g=>g.result);const leagueDone=!!league&&DIVS.every(k=>league.fixtures[k].games.every(g=>g.result));const h=teamOf(teams,homeId),a=teamOf(teams,awayId);const friendlyMatch={stage:'Amistoso',result:friendlyResult&&friendlyResult.teams[0]===homeId&&friendlyResult.teams[1]===awayId?friendlyResult:null};
  function endCurrentCup(){if(isLeague||!data.tournament||completed||(busy&&(session.kind!=='cup'||session.mode!=='cup')))return;if(!window.confirm('Encerrar a edição #'+data.edition+' sem campeão e iniciar uma nova? A chave atual será descartada. Os palpites pendentes serão reembolsados, e o progresso dos atletas e o Hall da Fama serão preservados.'))return;if(session?.mode==='cup'&&session.kind==='cup'){completeRef.current=session.result.id;session.stream?.dispose();Session(null);Paused(false);Step(0);}setData(cancelCup);Selected('');Tab('cup');SetupOpen(false);Notice('Campeonato encerrado sem campeão. Escolha o formato e clique em Criar campeonato para iniciar a próxima edição.');}
  function add(item){if(busy)return;setData(d=>({...d,teams:item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)}));Notice('Inscrição concluída.');}
- async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>({...d,teams:patch(d.teams),league:d.league?{...d.league,clubs:patch(d.league.clubs)}:null}));Notice(crestData?"Escudo original atualizado nos dois modos.":"Escudo vetorial restaurado.");}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
+ async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>isLeague?(d.league?{...d,league:{...d.league,clubs:patch(d.league.clubs)}}:d):{...d,teams:patch(d.teams)});Notice((crestData?'Escudo atualizado':'Escudo restaurado')+(isLeague?' na Liga Tera.':' na Copa tradicional.'));}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
  function backup(){const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='copa-tera-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  const [leagueView,showLeague]=useState('match');
  const [award,Award]=useState(null),lastTitle=useRef(null);
@@ -3241,7 +3243,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  return <div data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased">{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<style>{layoutCSS}</style><style>{upgradeCSS}</style><style>{desktopCSS}</style><header className="tera-header sticky top-0 z-30">
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><div className="tera-brand text-xl italic">COPA <span>TERA</span></div></div>
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
- <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Studio onNext={playNext} canStart={!!next&&!busy&&!isLeague} {...{session,step,paused,speed,radarState,tab}} teams={data.teams} t={data.tournament} edition={data.edition}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
+ <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Studio cupMode={!isLeague} onNext={playNext} canStart={!!next&&!busy&&!isLeague} session={isLeague?null:session} {...{step,paused,speed,radarState,tab}} teams={data.teams} t={data.tournament} edition={data.edition}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
  <nav aria-label="Seções" className={more?"tera-nav more-open":"tera-nav"}>{nav.map(([v,l,Icon])=><button key={v} aria-current={tab===v?"page":undefined} onClick={e=>{Tab(v);More(false);e.currentTarget.scrollIntoView({block:"nearest",inline:"center"});window.scrollTo(0,0);}} className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${tab===v?'border-amber-400 text-amber-400':'border-transparent text-zinc-400 hover:text-white'}`}><Icon size={16}/>{l}{v==='live'&&busy&&<span className="h-2 w-2 animate-pulse rounded-full bg-red-500"/>}</button>)}<button className="menu-more" title={TABS.find(x=>x[0]===tab)?.[1]} aria-expanded={more} onClick={()=>More(!more)}>{more?<X size={16}/>:<List size={16}/>}{more?'Fechar':'Mais'}{!more&&nav.slice(3).some(x=>x[0]===tab)&&<small aria-hidden="true">{TABS.find(x=>x[0]===tab)[1]}</small>}</button></nav></header><main key={tab==='live'&&session?.kind==='demo'?'teams':tab} data-screen={tab} className="tera-main mx-auto max-w-[1500px] p-4 sm:p-6">{notice&&<div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"><span>{notice}</span><Btn onClick={()=>Notice('')}><X size={14}/></Btn></div>}
  {tab==='cup'&&<>{(!isLeague||!league||!t||leagueView==='match')?<><MatchBanner league={isLeague} number={isLeague?league?.season||1:data.edition} detail={isLeague?'4 séries  ·  80 clubes  ·  38 rodadas':t?FORMATS[t.format]:teams.length+' clubes inscritos  ·  Escolha o formato da competição'}/>{t&&<Campaign t={t} teams={teams} league={isLeague?league:null} div={div} go={g=>{Selected(g.id);if(isLeague){showLeague('match');Round(g.round)}requestAnimationFrame(()=>document.querySelector('.home-ground')?.scrollIntoView({block:'center'}))}}/>}</>:<div className="league-status">
  <strong>Temporada {league.season} · Série {div}</strong>
