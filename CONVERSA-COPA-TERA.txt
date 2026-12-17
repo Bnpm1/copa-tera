@@ -663,3 +663,7 @@ Extras — testar restauração, exportação e regravação de carreira extensa
 
 Brunno — só tem esses menus ou voce ta com dó de citar todos?
 Assistente — A resposta exibida parou no oitavo menu. Vou completar os outros seis e separar as abas principais das telas secundárias, editores e painéis.
+
+
+Brunno — Agora mete marcha e faz tudo isso ai que voce falou pra chegar em 10 em todos os menus  telas e etc
+Assistente — Vou começar pelas mudanças compartilhadas, passar pelos 14 menus e painéis secundários, testar e integrar à main. A meta de 10 depende de validação, inclusive de escuta humana.
