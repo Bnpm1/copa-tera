@@ -306,3 +306,32 @@ nav:not([hidden]){flex-wrap:wrap}
 .goal-log summary{position:sticky;top:0;background:#08172e;color:#79f2d2;cursor:pointer;padding:10px}
 .goal-log p{border-top:1px solid #243d56;padding:6px;overflow-wrap:anywhere}
 .rank.leader{background:linear-gradient(90deg,#674c2555,transparent);border-left:3px solid #ffc876}.rank.leader small{color:#ffc876}
+
+/* The pitch and the discussion share the desktop without covering the ball. */
+#toggleChat,#closeChat{background:#17384b;color:#7ef3d9;padding:9px 14px}
+#toggleChat[aria-expanded=true]{background:var(--mint);color:#072627}
+#roomChat:not([hidden]){position:fixed;inset:12px 12px 12px auto;z-index:12;width:clamp(304px,23vw,390px);display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #304969;border-radius:20px;background:linear-gradient(150deg,#142f4c,#091628 34%);box-shadow:0 12px 40px #01071d55}
+.chat-title{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+#closeChat{font-size:22px;line-height:1}
+#roomChat small{font-size:12px;line-height:1.5;color:#a8bdd5;overflow-wrap:anywhere}
+#messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#messages:empty:before{content:"Abra o placar da conversa. Quem ganha hoje?";display:block;color:#a8bdd5;font-size:15px;padding:24px 4px}
+#messages article{padding:12px 4px;border-top:1px solid #243955;overflow-wrap:anywhere}
+#messages b{font-size:14px;color:#74eed5}
+#messages time{font-size:11px;margin-left:10px;color:#99afca}
+#messages .host-line b{color:#ffda88}
+#messages p{color:#f1f6ff;font-size:15px;margin:4px 0 0;white-space:pre-wrap}
+#compose{margin:0;gap:6px}
+#compose input{width:0;color:white;font-size:15px;padding:12px 9px}
+#compose button{padding:12px}
+#chatStatus{color:#ffcf8b;font-size:13px}
+@media(min-width:1024px){
+ body.has-chat{padding-right:calc(clamp(304px,23vw,390px) + 18px)}
+ .has-chat :is(header,main,footer){width:min(1280px,96%)}
+ .has-chat .grid:not(.opening){grid-template-columns:minmax(0,1fr) minmax(220px,26%)}
+ .has-chat .mixer,.has-chat .tools,.has-chat header{flex-wrap:wrap}
+}
+@media(min-width:1024px) and (max-width:1365px){
+ .has-chat .grid:not(.opening){grid-template-columns:1fr}
+ .has-chat .grid aside ol{max-height:210px}
+}
