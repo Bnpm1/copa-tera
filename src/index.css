@@ -129,3 +129,12 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .big-stage span{font-size:13px;color:white}
 .cup-final .big-stage,.cup-final .opening-card{background:radial-gradient(ellipse at top,#875724,#172238 70%);border:1px solid #ffce6d}
 .cup-derby .big-stage{background:linear-gradient(110deg,#892935,#14377b)}
+
+.tera-shell .trade-diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.trade-diff>div{background:linear-gradient(120deg,#102a40,#081829);border:1px solid #285066;border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.trade-diff strong{display:block;color:#f5cf82;margin-bottom:8px}
+.trade-diff p{display:grid;grid-template-columns:1fr auto 4em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #244055;font-size:14px;font-variant-numeric:tabular-nums}
+.trade-diff b{text-align:right}
+.studio-reception{background:#0a2030;line-height:1.5;overflow-wrap:anywhere}
+.studio-reception b{color:#8bedd8}
+@media(max-width:760px){.tera-shell .trade-diff{grid-template-columns:minmax(0,1fr)}}
