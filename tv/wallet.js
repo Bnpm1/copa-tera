@@ -57,6 +57,7 @@ export function createBook(room,send){
    const key=keyOf(d.token),nick=d.nick.normalize('NFKC').trim().replace(/\s+/g,' ')
    if(!/^[\p{L}\p{N}_. -]{1,22}$/u.test(nick))return fail('Use de 1 a 22 letras ou números, com espaço, ponto, traço ou _.')
    if(ws.account&&ws.account!==key)return fail('Esta conexão já tem um perfil.')
+   if(users.has(key)&&norm(users.get(key).nick)!==norm(nick))return fail('Digite o nick deste perfil.')
    if(!users.has(key)){
     if(users.size>=100)return fail('Limite de perfis atingido.')
     if([...users.values()].some(u=>norm(u.nick)===norm(nick)))return fail('Nick em uso. Tente outro ou volte pelo navegador original.')
