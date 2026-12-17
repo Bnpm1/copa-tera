@@ -598,3 +598,11 @@ node scripts/balance.mjs 1000 0 1 2 3 4 5 10 27 --formations=12 cobriu 8 mil jog
 
 node scripts/single-save.cjs 200 gerou um registro current em IndexedDB com 520.246.588 bytes de conteúdo. Teste isolado no Chromium, mesma temporada simulada replicada com IDs diferentes, blocos montados progressivamente e leitura de cada temporada após recarga. Os 200 hashes conferiram, cobrindo 304.000 súmulas compactadas. O teste não avalia 200 carreiras independentes ou o custo de abrir o conjunto inteiro na interface. O formato de salvamento permaneceu igual.
 
+
+
+17/12/2026
+Brunno:
+então mete marcha novamente no que falta pra chegar a 10 pra nois ai e depois já manda pra main e manda a nota novamente
+
+Assistente:
+Vou registrar nossas falas no TXT antes de editar. Depois vou focar nas pendências da última revisão, testar a versão no computador, integrar à main e refazer as notas por menu.
