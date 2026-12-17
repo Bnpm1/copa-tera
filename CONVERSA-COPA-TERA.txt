@@ -640,3 +640,22 @@ Médias na mesma ordem — 9,59 / 9,55 / 9,52.
 
 Brunno — e oq falta pra chegar a 10 em tudo ? detalhado de cada menu e etc separado por visual geral e responsividade
 Assistente — Vou conferir os componentes e detalhar as três dimensões por menu com critérios para verificar cada melhoria.
+
+
+Assistente — Diagnóstico para chegar a 10 em 17/12/2026. Propostas para a próxima rodada, ainda sem alterações na interface. Repeti 104 verificações de largura no Chromium. Nenhuma página excedeu a largura da janela nos quatro tamanhos de desktop. A altura varia conforme a seleção e os dados. G = geral, V = visual, R = responsividade.
+
+Copa tradicional — G acompanhar o caminho da equipe e cenários de avanço. V ligar visualmente origem, vencedor e destino. R manter fase e jogo selecionado ao trocar chave e lista.
+Liga Tera — G explicar cenários de acesso e queda com desempates. V evidenciar mudanças e distância para as zonas. R manter série e rodada acessíveis e preservar posição ao voltar da partida.
+Amistoso — G inverter mando em um clique e comparar com o último duelo. V alinhar forças por setor e resumir retrospecto. R reunir seletores e início na primeira tela.
+Ao Vivo — G variar a cadência, validar áudio com ouvintes e refinar frenagem. V tornar posse, desvio e defesa distinguíveis em velocidade normal. R testar opções abertas, zoom, prorrogação e pênaltis.
+Apostas — G explicar liquidação de cada palpite fictício. V diferenciar seleções pendentes, certas e erradas com texto e ícones. R manter total e confirmação acessíveis com bilhete longo.
+Jogadores — G preservar filtros e comparação ao navegar. V destacar diferenças por atributo. R manter os comparados visíveis durante busca e paginação.
+Times — G prévia das alterações e descarte seguro. V ligar setor da lista a jogador no campo. R edição e prévia simultâneas com ações acessíveis.
+Mercado — G explicar trocas inválidas e localizar negociações além das 30 recentes quando disponíveis. V mostrar ganho e perda por setor lado a lado. R alinhar os dois lados mesmo com nomes extensos.
+Histórico — G reduzir a abertura do save grande e preservar consulta ao sair do replay. V priorizar placar, fase e eventos. R compactar filtros e facilitar retorno ao jogo.
+Almanaque — G consultar mais de dez edições na comparação de gols e abrir a súmula do recorde. V identificar edição em curso e referência anterior. R simplificar gráficos sem perder valores.
+Impacto & Dados — G rastrear influência até as partidas e contextualizar amostras pequenas. V alinhar ranking e gráfico. R fixar identificação e ordenação em tabelas extensas.
+Imprensa — G ampliar contexto e continuidade das matérias com base em fatos. V hierarquizar manchete e notas. R priorizar manchete, série e filtro em tela baixa.
+Hall da Fama — G navegar do título à campanha e filtrar por clube. V distinguir competição e sequência de títulos. R facilitar salto entre edições distantes.
+Artilharia & Elencos — G explicitar empates, validar inscrições e facilitar correção. V distinguir gols e assistências. R manter clube, cabeçalhos e ações acessíveis.
+Extras — testar restauração, exportação e regravação de carreira extensa, teclado, zoom, nomes longos e outros navegadores. Priorizar Histórico, Ao Vivo, Almanaque e Artilharia & Elencos.
