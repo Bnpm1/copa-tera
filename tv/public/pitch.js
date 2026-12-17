@@ -237,7 +237,7 @@ export function goalPath(canvas,clip){
  function draw(now){
   if(!canvas.isConnected)return
   const c=miniPitch(canvas)
-  const p=Math.min(1,(now-start)/3200)*(clip.length-1)
+  const p=Math.max(0,Math.min(1,(now-start)/3200))*(clip.length-1)
   const i=Math.floor(p),a=clip[i],b=clip[i+1]||a
   const point=j=>a[j]+(b[j]-a[j])*(p-i)
   c.beginPath()
