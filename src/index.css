@@ -1323,3 +1323,17 @@ body:has([role=dialog]) .jump-next{display:none}
  [aria-label^="Classificação, deslize"]:not(.rank-mini) :is(td,th):first-child{width:42px;min-width:42px;max-width:42px;white-space:normal}
  [aria-label^="Classificação, deslize"]:not(.rank-mini) :is(td,th):nth-child(2){left:42px;max-width:40vw;white-space:normal;overflow-wrap:anywhere;box-shadow:3px 0 6px #02081944}
 }
+
+.studio-chat{margin:12px 0;padding:12px;background:#0b1a30;border-radius:14px;border:1px solid #31516e}
+.studio-chat summary{color:#8bf6db;cursor:pointer;font-weight:800}
+.studio-chat [role=log]{max-height:218px;overflow:auto;font-size:14px;overflow-wrap:anywhere}
+.studio-chat [role=log] b,.studio-chat small{color:#92d9ec}
+.studio-chat form{display:flex;align-items:center;gap:10px}
+.tera-shell .studio-chat button{padding:8px 12px;border-radius:9px;background:#1c3a57;color:white}
+.tera-shell .studio-chat form button{background:#78efd0;color:#0b1830;font-weight:bold}
+.tera-shell .studio-chat form input{margin:0;color:white;background:#122843;padding:10px;border-radius:8px}
+.foot-choice{display:flex;gap:20px;align-items:center;font-size:14px;margin:14px 0}
+.foot-choice select{max-width:260px}
+.individual-zones{max-width:540px;width:100%;margin:12px auto;padding:12px;border-radius:16px;background:#0a1a2c}
+.individual-zones canvas{width:100%;border-radius:12px;margin:9px auto}
+.play-goal{background:#70ebce;color:#062536;border-radius:8px;margin-left:10px;padding:6px 10px;font-weight:800}
