@@ -134,8 +134,10 @@ export function desk(send,badge){
    const board=el('section');board.append(el('h3',k==='g'?'Gols':'Assistências'));grid.append(board)
    const ranked=(cup.ranking||[]).filter(p=>p[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name))
    if(!ranked.length)board.append(el('p','Aguardando os primeiros resultados.'))
+   let place=0
    ranked.forEach((p,i)=>{
-    const row=el('div','','rank');row.append(el('small',i+1),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]),el('small',p.j?p.j+' J · '+(p[k]/p.j).toFixed(2).replace('.',',')+'/jogo':''));board.append(row)
+    if(!i||ranked[i-1][k]!==p[k])place=i+1
+    const row=el('div','',place===1?'rank leader':'rank');row.append(el('small',place),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]),el('small',p.j?p.j+' J · '+(p[k]/p.j).toFixed(2).replace('.',',')+'/jogo':''));board.append(row)
    })
   }
  }
