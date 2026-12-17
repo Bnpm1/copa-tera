@@ -24,16 +24,20 @@ export function directLink(signal, receive, latency){
     try{const frame=JSON.parse(e.data);if(frame.type==='frame')receive(frame)}catch{}
    }
   }
-  if(receive)c.onopen=()=>{
-   if(closed)return
-   const probe=()=>send('?'+performance.now())
-   probe();timer=setInterval(probe,2000)
+  if(receive){
+   const start=()=>{
+    if(closed||timer)return
+    const probe=()=>send('?'+performance.now())
+    probe();timer=setInterval(probe,2000)
+   }
+   c.onopen=start
+   if(c.readyState==='open')start()
   }
  }
  pc.onicecandidate=e=>{if(!closed&&e.candidate)signal({ice:e.candidate})}
  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')close()}
  async function describe(){
-  await pc.setLocalDescription()
+  await pc.setLocalDescription(receive?await pc.createAnswer():await pc.createOffer())
   if(!closed)signal({description:pc.localDescription})
  }
  if(receive)pc.ondatachannel=e=>attach(e.channel)
