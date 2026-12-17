@@ -63,6 +63,8 @@ const assert=require('node:assert/strict');
  console.log('Fim',await a.locator('#score').innerText());
  await b.locator('#g1.done').waitFor({state:'attached'});
  await a.locator('#next.break-card img').first().waitFor();
+ await a.locator('.star-card b').first().waitFor();
+ assert.match(await a.locator('.star-card').innerText(),/Nota [0-9]+,[0-9]/);
  if(await host.getByLabel('Rever lance').count()){
   await host.getByLabel('Rever lance').selectOption({index:1});
   await a.locator('#phase').getByText('Replay',{exact:true}).waitFor();
@@ -71,6 +73,7 @@ const assert=require('node:assert/strict');
  await click('Iniciar próximo jogo');
  await a.locator('#g2.live').waitFor({state:'attached'});
  await b.getByText('Titulares em campo').waitFor();
+ await b.locator('#intro img').first().waitFor();
  assert.equal(a.url(),url);assert.equal(b.url(),url);
  await click('Pular');await click('Pular p/ Fim');
  await a.locator('#g2.done').waitFor({state:'attached'});
@@ -81,6 +84,12 @@ const assert=require('node:assert/strict');
  for(let n=3;n<=total;n++){
   await click('Iniciar próximo jogo');
   await a.locator('#g'+n+'.live').waitFor();
+  if(n===14){
+   await b.locator('#intro .final-duel svg').waitFor();
+   assert.equal(await b.locator('.final-duel img:visible').count(),2);
+   assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await b.waitForTimeout(1050);await b.screenshot({path:'/tmp/duel.png'});
+  }
   await click('Pular');await click('Pular p/ Fim');
   await b.locator('#g'+n+'.done').waitFor({state:'attached'});
   assert.equal(a.url(),url);assert.equal(b.url(),url);
