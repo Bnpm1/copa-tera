@@ -1773,21 +1773,125 @@ Assistente:
 O pacote compilado também passou pela Copa de 18 jogos com o servidor local. A tentativa pelo endereço de produção não abriu o convite, então não consegui medir os 300 ms que você vê aí. Na última rodada de testes, depois do ajuste de passes, o pico de movimento ficou em 5,97. Vou registrar esse valor final e as notas no repositório.
 
 Assistente:
-Implementei as 15 frentes na [branch de melhorias](https://github.com/Bnpm1/copa-tera/commit/a0212cabe98b7b3f152d3fe2b7f061fed6e40d9f). A main e o Render ficaram como estavam.
+Implementei as **15 melhorias** na [branch de desenvolvimento](https://github.com/Bnpm1/copa-tera/commit/a0212cabe98b7b3f152d3fe2b7f061fed6e40d9f). A `main` e o Render permanecem inalterados nesta rodada.
 
-**Edição 8** — Em Campeonato, use **Finalizar e coroar campeão** depois de concluir os jogos. Se já houver título, o botão reabre a cerimônia sem duplicar o registro ou a evolução dos atletas. Se a edição foi arquivada, procure **Recuperar título da edição #8** no Hall da Fama. A opção depende de uma decisão válida salva. Testei com dados fictícios e não tive acesso ao seu save para recuperar o título real.
+## 🏆 Correção do Hall da Fama
 
-**IA e fluidez** — Em 60 partidas, o motor conferiu 1.184 contatos de finalização e mudou 71 desfechos. Em outros 32 jogos, o pico de deslocamento caiu de 18,80 para 5,97 unidades por quadro, cerca de 68%. Ainda há arrancadas rápidas. O tempo regulamentar continuou em 3 minutos. A leitura do contato usa a trajetória simulada antes da exibição. O modo rápido usa estimativas e as animações continuam em 2D.
+Agora existe o botão **Finalizar e coroar campeão**, que permite registrar o título ou rever a cerimônia sem duplicar premiações.
 
-**Tera TV** — O envio passou de 40 para 25 ms. O indicador local marcou 62 ms antes e 54 ms depois, em condições de carga diferentes. O convite de produção não abriu no teste. O canal ainda passa pelo servidor, então não consigo confirmar quanto caiu dos 300 ms na sua rede.
+Também implementei a recuperação de títulos arquivados.
+
+Para a edição 8, entre no **Hall da Fama** e procure a opção **Recuperar título da edição #8**. Ela aparecerá se a decisão estiver salva. Validei a recuperação com dados fictícios, mas não tive acesso ao seu save para confirmar a situação real.
+
+## 🧠 Resultados da nova IA
+
+| Indicador | Resultado |
+|---|---:|
+| Partidas simuladas com movimentação completa | 60 |
+| Contatos de finalização analisados | 1.184 |
+| Desfechos alterados pela posição real | 71 |
+| Gols | 167 |
+| Saídas de goleiro | 106 |
+| Rebotes | 86 |
+| Gols de cabeça em jogadas aéreas | 16 |
+| Gols de falta direta | 2 |
+| Duração regulamentar | 3 minutos |
+
+Em outros 32 jogos de regressão, o pico de deslocamento dos jogadores caiu de **18,80 para 5,97 unidades por quadro**, redução de aproximadamente 68%.
+
+Ainda existem arrancadas rápidas. A análise do contato acontece durante o cálculo da trajetória simulada, antes da exibição da partida.
+
+### Notas da IA
+
+| Componente | Anterior | Atual | Falta para 10 |
+|---|---:|---:|---|
+| Posicionamento e desfechos | 8,4 | **9,0** | Interceptações durante o trajeto |
+| Goleiros | 8,5 | **8,9** | Antecipação em cruzamentos |
+| Movimentação coletiva | 8,5 | **8,6** | Coberturas e ultrapassagens |
+| Tomada de decisão | 8,4 | **8,8** | Avaliar risco de contra-ataque |
+| Personalidade | 8,1 | **8,3** | Pé dominante e preferências individuais |
+| Bolas paradas | 8,3 | **8,5** | Mais jogadas ensaiadas |
+| Adaptação tática | 8,2 | **8,9** | Identificar vulnerabilidades laterais |
+| Disputas e sobras | 8,3 | **8,6** | Desvios durante as disputas |
+| Pressão psicológica | 8,0 | **8,6** | Recuperação emocional mais progressiva |
+| Finalizações e animações | 8,5 | **8,6** | Movimentos corporais mais completos |
+| Fluidez | — | **8,8** | Eliminar os picos restantes |
+
+**Nota geral da IA — 8,69/10.**
+
+## 📡 Latência da Tera TV
+
+| Configuração | Antes | Agora |
+|---|---:|---:|
+| Intervalo de envio | 40 ms | 25 ms |
+| Frequência máxima | 25 FPS | 40 FPS |
+| Espera mínima de interpolação | 48 ms | 24 ms |
+| Atraso estimado em teste local | 62 ms | 54 ms |
+
+Também implementei adaptação à instabilidade da rede e descarte de quadros atrasados.
+
+O canal continua passando pelo servidor. O convite de produção não abriu no ambiente de testes, portanto ainda não consigo confirmar quanto diminuíram aqueles 300 ms que você relatou.
+
+## 🎨 Nova avaliação dos menus
+
+Revisei 52 telas e estados em quatro larguras diferentes, totalizando 208 verificações no Chromium.
 
 | Área | Visual | Responsiva | Geral |
 |---|---:|---:|---:|
-| Copa Tera | 8,74 | 8,51 | 8,64 |
-| Liga Tera | 8,59 | 8,27 | 8,41 |
-| Tera TV | 8,82 | 8,64 | 8,73 |
-| IA e gameplay | — | — | 8,69 |
+| Copa Tera | 8,74 | 8,51 | **8,64** |
+| Liga Tera | 8,59 | 8,27 | **8,41** |
+| Tera TV | 8,82 | 8,64 | **8,73** |
 
-A [AVALIACAO-IA-MENUS.md](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/AVALIACAO-IA-MENUS.md) traz as notas por menu e por componente da IA, com o que falta para chegar a 10. Revisei 52 telas e estados em quatro larguras no Chromium. A Copa de 18 jogos passou com dois espectadores locais. As próximas prioridades são interceptações durante o passe, mais espaço para o campo no celular e medição do atraso entre aparelhos reais.
+### Principais telas modificadas
 
-Registrei os balões no [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/CONVERSA-COPA-TERA.txt).
+| Menu | Visual | Responsiva | Geral |
+|---|---:|---:|---:|
+| Campeonato | 8,9 | 8,9 | 9,0 |
+| Transmissão do organizador | 9,1 | 8,7 | 8,9 |
+| Apresentação | 9,2 | 8,7 | 9,0 |
+| Replay | 8,7 | 8,7 | 8,8 |
+| Editar elenco | 8,6 | 8,6 | 8,6 |
+| Inscrições | 8,6 | 8,5 | 8,6 |
+| Imprensa | 9,0 | 8,7 | 8,9 |
+| Hall da Fama | 9,0 | 8,9 | 9,1 |
+| Cerimônia | 9,3 | 8,8 | 9,1 |
+| Transmissão da TV | 9,2 | 8,9 | 9,0 |
+| Chaveamento | 9,0 | 8,8 | 8,9 |
+| Estatísticas da TV | 8,9 | 8,8 | 8,9 |
+| Jogadores da TV | 8,8 | 8,9 | 8,9 |
+| Súmulas e notas da TV | 8,8 | 8,9 | 8,9 |
+| Final e premiação da TV | 9,4 | 9,0 | 9,2 |
+
+O teste completo de uma Copa de 18 partidas com dois espectadores locais passou, incluindo final, coroação, premiações individuais e reabertura da cerimônia.
+
+## 🚀 Próximas prioridades para chegar ao 10
+
+| Nº | Melhoria | Prioridade |
+|---|---|---|
+| 1 | Permitir interceptações e desvios durante toda a trajetória da bola | 🔴 Máxima |
+| 2 | Implementar transmissão direta entre dispositivos via WebRTC | 🔴 Máxima |
+| 3 | Refinar aceleração, frenagem e mudanças de direção | 🔴 Máxima |
+| 4 | Criar movimentações de terceiro homem e cobertura defensiva | 🔴 Alta |
+| 5 | Melhorar a antecipação dos goleiros em cruzamentos | 🔴 Alta |
+| 6 | Criar modo de transmissão mobile com controles recolhíveis | 🔴 Alta |
+| 7 | Adicionar pé dominante e características individuais | 🟠 Alta |
+| 8 | Implementar mapas de calor e gráficos de pressão | 🟠 Alta |
+| 9 | Criar retrospectiva dos gols na cerimônia | 🟠 Alta |
+| 10 | Reduzir o tamanho do pacote inicial da aplicação | 🟡 Média |
+
+## 📂 Arquivos atualizados
+
+- [AVALIACAO-IA-MENUS.md](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/AVALIACAO-IA-MENUS.md) — avaliação completa, menu por menu, com recomendações individuais.
+- [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/CONVERSA-COPA-TERA.txt) — histórico da conversa atualizado.
+- [Branch com as melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia).
+
+As alterações foram gravadas e verificadas no GitHub.
+
+Usuário:
+ta então pode atualizar isso pra main e atualize o txt com tua ultima resposta ai pra mim continuar com o business
+
+Assistente:
+Vou registrar minha última resposta completa no TXT e conferir as diferenças entre a branch de melhorias e a `main` antes de integrar.
+
+Continuidade para o Business • 17/12/2026
+A autorização acima substitui a indicação anterior de manter a main inalterada. A referência para continuar é Bnpm1/copa-tera na branch main. As dez próximas prioridades são sugestões ainda pendentes. A publicação em produção e a latência na rede do usuário precisam de verificação independente.
