@@ -214,7 +214,7 @@ export function desk(send,badge){
   },
   async identify(nick,locked){
    if(!profile?.confirmed)profile=await identity(nick)
-   else if(!locked)profile={...profile,nick}
+
    return profile.nick
   },
   watch(id){
