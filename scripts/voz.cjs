@@ -2,7 +2,7 @@
 // Modelo e ficha técnica: https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium
 // Cada MP3 é carregado separadamente pelo navegador, apenas quando usado.
 const fs = require('node:fs');
-const clips = {...require('./voz0.json'), ...require('./voz1.json'), ...require('./voz2.json'), ...require('./voz3.json')};
+const clips = {...require('./voz0.json'), ...require('./voz1.json'), ...require('./voz2.json'), ...require('./voz3.json'), ...require('./voz4.json')};
 fs.mkdirSync('public/voz',{recursive:true});
 for(const [name,data] of Object.entries(clips)){
  const mp3=Buffer.from(data,'base64');
