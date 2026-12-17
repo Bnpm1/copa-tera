@@ -15,7 +15,18 @@ export function cue(goal=false){
  if(audio?.state!=='running')return
  const t=audio.currentTime
  if(goal){
-  const peak=goal==='chance'?.15:.44,duration=goal==='chance'?.48:1.8
+  const finalPush=goal==='GOL DECISIVO'||goal==='EMPATE NO FIM'
+  const peak=goal==='chance'?.15:finalPush?.52:.38,duration=goal==='chance'?.48:finalPush?2.6:1.55
+  if(finalPush){
+   // Short drum pulses beneath the stands, only on a late equaliser or lead.
+   for(const beat of [0,.26,.52,1.04,1.3,1.56]){
+    const drum=audio.createOscillator(),gain=audio.createGain(),at=t+beat
+    drum.frequency.setValueAtTime(105,at);drum.frequency.exponentialRampToValueAtTime(50,at+.15)
+    gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.10,at+.015)
+    gain.gain.exponentialRampToValueAtTime(.001,at+.19)
+    drum.connect(gain).connect(audio.destination);drum.start(at);drum.stop(at+.2)
+   }
+  }
   filter.frequency.setTargetAtTime(850+Math.random()*480,t,.2)
   stands.gain.cancelScheduledValues(t);stands.gain.setTargetAtTime(peak,t,.13)
   for(let i=1;i<=4;i++)stands.gain.setTargetAtTime(peak*(i%2?.62:1),t+i*duration/5,.06)
