@@ -34,6 +34,7 @@ try{
  })
  send(host,{type:'host',secret:randomBytes(32).toString('hex')})
  await until(()=>id)
+ send(host,{type:'cup',games:[]})
  const rows=await Promise.all(Array.from({length:10},async(_,i)=>{
   const s=await connect(),row={next:0,games:0,ended:false}
   s.on('message',b=>{
@@ -45,7 +46,7 @@ try{
    }
    if(d.type==='end')row.ended=true
   })
-  send(s,{type:'watch',id})
+  send(s,{type:'watch',id,nick:'Teste'+i,token:randomBytes(32).toString('hex')})
   send(s,{type:'ping',at:0,rtt:10+i,frames:0,stall:i===0})
   return row
  }))

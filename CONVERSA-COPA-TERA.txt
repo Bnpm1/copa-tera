@@ -1610,3 +1610,42 @@ publica no main e no render
 
 Assistente:
 Vou conferir se houve mudanças na `main`, integrar os escudos e acompanhar a publicação da Copa Tera e da Tera TV no Render.
+
+Assistente:
+A `main` e a branch de melhorias estão idênticas. O Render iniciou a publicação nos dois serviços com o mesmo commit. Vou aguardar a conclusão e conferir os sites públicos.
+
+Assistente:
+Conferi os dois sites publicados.
+
+Assistente:
+✅ **Publicado na main e no Render!**
+
+- [Copa Tera](https://copa-tera.onrender.com) — atualizada e funcionando.
+- [Tera TV](https://tera-tv.onrender.com) — atualizada e funcionando.
+- Quatro escudos com fundo transparente publicados.
+- Branch de melhorias e `main` sincronizadas.
+- TXT atualizado.
+
+Ambos os serviços estão com status **Live** no Render.
+
+Usuário:
+quero que aumente as teracoin iniciais pra 1000 e que seja necessário ná pagina inicial de por o link para entrar na transmissão ja pedir o nick
+
+Assistente:
+Vou conferir como a Tera TV cria os perfis e abre os convites. Vou exigir o nick antes da entrada, inclusive pelo link direto, e aplicar as 1.000 TeraCoins aos novos perfis, preservando os saldos existentes.
+
+Assistente:
+Hoje a TV deixa o espectador assistir antes de validar o nick. Vou mover essa validação para a entrada e conferir o nick também no servidor. Quem já tiver perfil verá o nome preenchido e poderá entrar com um clique.
+
+Assistente:
+Testei o convite direto e o link colado na página inicial. O servidor recusou a entrada sem nick e bloqueou o nome repetido. Dois perfis novos receberam 1.000 TeraCoins cada. Depois de uma aposta de 25, o saldo de 975 continuou igual em outra aba e após recarregar a página.
+
+Assistente:
+A restauração do perfil em outro navegador e a troca de convite passaram nos testes. Também confirmei que uma conta antiga com 143 TeraCoins manteve o saldo. Vou salvar as mudanças e o registro da conversa na branch de melhorias.
+
+Assistente:
+Na Tera TV, novos perfis começam com **1.000 TeraCoins**. Os saldos existentes foram preservados.
+
+O **nick é obrigatório antes de assistir**, junto com o link da transmissão. Convites diretos já preenchem o link. Quem tem perfil salvo só precisa confirmar o nick e clicar em **Assistir**.
+
+Testei os dois caminhos de entrada e a recuperação do saldo. Atualizei o TXT e salvei tudo na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia). Esta mudança ainda não foi publicada na main nem no Render.

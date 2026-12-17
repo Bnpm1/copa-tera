@@ -15,11 +15,15 @@ try{
  await once(server.stdout,'data')
  const host=await open();send(host,{type:'host',secret:'a'.repeat(64)})
  const {id}=await get(host,'ready');assert.notEqual(id,'a'.repeat(64))
+ send(host,{type:'cup',games:[]})
+ const anonymous=await open()
+ send(anonymous,{type:'watch',id})
+ assert.equal((await once(anonymous,'close'))[0],4003)
  send(host,{type:'info',match:'sample',score:[2,1]})
  send(host,{type:'frame',match:'sample',clock:'67:24'})
  const a=await open(),b=await open()
  const join=async s=>{
-  send(s,{type:'watch',id})
+  send(s,{type:'watch',id,nick:s===a?'Ana':'Bia',token:(s===a?'b':'c').repeat(64)})
   const [info,f]=await Promise.all([get(s,'info'),get(s,'frame')])
   assert.deepEqual(info.score,[2,1]);assert.equal(f.clock,'67:24')
  }

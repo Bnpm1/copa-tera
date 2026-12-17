@@ -24,14 +24,20 @@
 <section id="lobby">
 <small>COPA TERA &nbsp; / &nbsp; CENTRAL DE TRANSMISSÕES</small>
 <h1>Dia de <em>jogo.</em></h1>
-<p id="notice">Abra o link de transmissão enviado pelo organizador ou cole o convite abaixo.</p>
-<form><input type="text" required aria-label="Link da transmissão" placeholder="Cole o link da TERA TV" autocomplete="off"><button>Assistir →</button></form>
+<p id="notice" role="status">Cole o convite e informe seu nick para assistir.</p>
+<form id="join">
+<label>Link da transmissão<input id="invite" required placeholder="Cole o link da TERA TV" autocomplete="off" spellcheck="false"></label>
+<label>Nick<input id="nick" required maxlength="22" placeholder="Seu nick" autocomplete="nickname" spellcheck="false" autocapitalize="none"></label>
+<button disabled>Assistir →</button>
+</form>
+<p id="credit">Novos perfis começam com <strong>1.000 TeraCoins</strong> para apostas virtuais, sem valor real.</p>
+<div id="restore"></div>
 <svg class="art" viewBox="0 0 360 440" fill="none" stroke="currentColor" stroke-width="2"><rect x="15" y="10" width="330" height="420"/><path d="M15 220H345M70 10V95H290V10M130 10V44H230V10M70 430V345H290V430M130 430V396H230V430"/><circle cx="180" cy="220" r="56"/><circle cx="180" cy="220" r="6" fill="currentColor"/></svg>
 </section>
 <nav hidden><button data-view="live">Transmissão</button><button data-view="cup">Chaveamento</button><button data-view="stats">Estatísticas</button><button data-view="players">Jogadores</button><button data-view="archive">Súmulas</button><button data-view="ranking">Artilharia</button><button data-view="bets">Apostas</button></nav>
 <div hidden id="countdown"></div>
 <section id="desk" hidden></section>
-<section id="pre" hidden><small>COPA TERA   /   PRÉ-JOGO</small><h1>Na espera do <em>apito.</em></h1><p>A organização está preparando a Copa. A chave e a primeira partida vão aparecer aqui automaticamente.</p><div class="pre-rail"><b>Canal conectado</b><span>Definição dos jogos</span><span>Entrada dos times</span></div><small>Você pode assistir sem cadastro. O nick só é necessário para usar TeraCoins.</small></section>
+<section id="pre" hidden><small>COPA TERA   /   PRÉ-JOGO</small><h1>Na espera do <em>apito.</em></h1><p>A organização está preparando a Copa. A chave e a primeira partida vão aparecer aqui automaticamente.</p><div class="pre-rail"><b>Canal conectado</b><span>Definição dos jogos</span><span>Entrada dos times</span></div><small>Seu perfil e saldo estão disponíveis na aba Apostas.</small></section>
 <section id="waiting" hidden></section>
 <section id="match" hidden>
 <div id="venue"></div>

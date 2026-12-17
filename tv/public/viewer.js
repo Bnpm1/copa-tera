@@ -165,10 +165,47 @@ let kits
 let channel=location.hash.slice(1),info,previous,current,received=0,delay=100,voice=false,latest='',socket,stopped=false
 function status(text){put('#status',text);$('#status').classList.toggle('live',text==='● AO VIVO')}
 function notice(text){put('#notice',text);$('#lobby').hidden=false;$('#match').hidden=true}
-$('form').onsubmit=e=>{
+const invite=$('#invite'),nick=$('#nick'),join=$('#join button')
+if(valid(channel)){
+ invite.value=location.href
+ put('#notice','Convite preenchido. Confirme seu nick para assistir.')
+}
+function savedNick(name){
+ nick.value=name;nick.readOnly=true
+ put('#credit','Perfil salvo neste navegador. Seu saldo e seus bilhetes acompanham o perfil.')
+ $('#restore').hidden=true
+}
+panel.prepare().then(saved=>{
+ if(saved?.confirmed)savedNick(saved.nick)
+ else if(saved)nick.value=saved.nick
+ join.disabled=false
+}).catch(()=>put('#notice','Ative o armazenamento deste site e recarregue para entrar.'))
+$('#join').onsubmit=async e=>{
  e.preventDefault()
- const id=$('input').value.trim().split('#').at(-1)
- if(valid(id)){location.hash=id;location.reload()}else put('#notice','Confira o link completo enviado pelo organizador.')
+ if(join.disabled)return
+ const id=invite.value.trim().split('#').at(-1)
+ if(!valid(id)){put('#notice','Confira o link completo enviado pelo organizador.');invite.focus();return}
+ const name=nick.value.normalize('NFKC').trim().replace(/\s+/g,' ')
+ if(!/^[\p{L}\p{N}_. -]{1,22}$/u.test(name)){
+  put('#notice','Use de 1 a 22 letras ou números, com espaço, ponto, traço ou _.');nick.focus();return
+ }
+ join.disabled=true
+ try{
+  nick.value=await panel.identify(name,nick.readOnly)
+  if(stopped&&cup){
+   history.replaceState(null,'','#'+id)
+   location.reload()
+   return
+  }
+  if(socket){
+   socket.onclose=socket.onmessage=socket.onopen=null
+   socket.close()
+  }
+  stopped=false;attempt=0
+  channel=id
+  history.replaceState(null,'','#'+id)
+  connect()
+ }catch{put('#notice','Não foi possível salvar o perfil. Confira o armazenamento do navegador.');join.disabled=false}
 }
 window.onhashchange=()=>location.reload()
 $('#zoom').onclick=async()=>{
@@ -436,7 +473,7 @@ function connect(){
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
  lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
- socket.onopen=()=>socket.send(JSON.stringify({type:'watch',id:channel}))
+ socket.onopen=()=>socket.send(JSON.stringify(panel.watch(channel)))
  socket.onmessage=e=>{
   try{
    const d=JSON.parse(e.data)
@@ -457,21 +494,29 @@ function connect(){
     for(const img of document.querySelectorAll('img[data-id]'))if(img.dataset.id===d.club)img.replaceWith(badge(d.club,img.alt.replace(/^Escudo /,'')))
    }
    if(d.type==='countdown')deadline=performance.now()+d.ms
+   if(d.type==='walletError'&&!$('#lobby').hidden){
+    stopped=true;status('NO AGUARDO');put('#notice',d.message)
+    join.disabled=false;nick.readOnly=false;nick.focus();nick.select()
+    return
+   }
+   if(d.type==='wallet'){
+    savedNick(d.user.nick)
+    $('#restore').replaceChildren()
+   }
    panel.receive(d)
    if(d.type==='count')put('#audience',d.count+' online')
    if(d.type==='cup')bracket(d)
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
-   if(d.type==='end'){for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
+   if(d.type==='end'){for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{
-  if(!stopped){panel.reset();if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','Canal indisponível. Confira o convite ou aguarde a reconexão.');retry=setTimeout(connect,Math.min(9000,600*2**attempt++)+Math.random()*500)}
+  if(!stopped){if(!$('#lobby').hidden)join.disabled=false;panel.reset();if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','Canal indisponível. Confira o convite ou aguarde a reconexão.');retry=setTimeout(connect,Math.min(9000,600*2**attempt++)+Math.random()*500)}
  }
 }
 window.addEventListener('online',()=>{if(socket?.readyState===WebSocket.CLOSED)connect()})
 setInterval(()=>{
  if(!stopped&&info&&!info.review&&!info.intro&&!info.paused&&!info.finished&&Date.now()-lastPacket>10000&&socket?.readyState===WebSocket.OPEN)socket.close()
 },2500)
-connect()

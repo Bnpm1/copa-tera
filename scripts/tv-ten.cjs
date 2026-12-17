@@ -40,6 +40,8 @@ const assert=require('node:assert/strict')
     })
    })
    await p.goto(url)
+   await p.getByLabel('Nick',{exact:true}).fill('Torcedor'+i)
+   await p.locator('#join button').click()
    await p.locator('#waiting img').first().waitFor()
    return p
   }))

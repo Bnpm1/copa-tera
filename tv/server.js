@@ -61,13 +61,19 @@ io.on('connection',(ws,req)=>{
      const prior=room.owner;room.owner=ws;prior?.close(4001)
      send(ws,{type:'ready',id})
     }else{
+     // Wait for the organizer's saved balances before admitting a viewer.
+     if(!room.owner||!room.cup){send(ws,{type:'offline'});return ws.close(4004)}
      room.viewers.add(ws)
+     room.book.request(ws,{type:'profile',nick:data.nick,token:data.token})
+     if(!ws.account){
+      room.viewers.delete(ws)
+      return ws.close(4003)
+     }
      for(const badge of room.badges.values())send(ws,badge)
      if(room.cup)send(ws,room.cup)
      if(room.countdown)send(ws,{type:'countdown',ms:Math.max(0,room.countdown-Date.now())})
      if(room.info)send(ws,room.info)
      if(room.frame)send(ws,room.frame)
-     if(!room.owner)send(ws,{type:'offline'})
     }
     count(room);return
    }
@@ -87,7 +93,7 @@ io.on('connection',(ws,req)=>{
     return send(ws,response)
    }
    if(!owner&&room.viewers.has(ws)){
-    if(data.type==='profile'||data.type==='bet')return room.book.request(ws,data)
+    if(data.type==='bet')return room.book.request(ws,data)
     if(data.type==='report')return send(ws,room.reports.get(data.key)||{type:'absent',key:data.key})
    }
    if(!owner||room.owner!==ws)return ws.close(1008)

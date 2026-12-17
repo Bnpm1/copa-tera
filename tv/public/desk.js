@@ -78,18 +78,10 @@ function transfer(root,record){
 }
 export function desk(send,badge){
  let cup,user,profile,selected='',report,stake=10,legs=[],pending,tab='',gameKey='',message='',ack
- let connected=false,loading=true,blocked=false
- function enter(){
-  if(!profile||!connected||pending||user)return
-  pending='login'
-  send({type:'profile',nick:profile.nick,token:profile.token})
- }
- identity().then(saved=>{
-  profile=saved;loading=false;enter()
-  if(tab==='bets')render()
- }).catch(()=>{
-  profile=localProfile();blocked=!profile;loading=false;enter()
-  if(tab==='bets')render()
+ const ready=identity().catch(()=>{
+  const saved=localProfile()
+  if(!saved)throw Error('Armazenamento indisponível')
+  return saved
  })
  const root=$('#desk')
  const active=()=>['players','archive','ranking','bets'].includes(tab)
@@ -147,30 +139,8 @@ export function desk(send,badge){
    })
   }
  }
- function login(){
-  title('Seu perfil de torcedor')
-  if(blocked){root.append(el('p','Ative o armazenamento do site e recarregue para acessar sua conta.'));return}
-  if(loading||pending||!connected||profile?.confirmed){
-   root.append(el('p',message||(!connected?'Conectando…':'Recuperando seu perfil…')))
-   if(profile&&connected&&!pending)root.append(button('Recuperar perfil',()=>{message='';enter();render()}))
-   return
-  }
-  const form=el('form'),input=el('input')
-  input.placeholder='Seu nick';input.setAttribute('aria-label','Nick');input.maxLength=22;input.required=true
-  form.append(input,el('button','Entrar'))
-  root.append(el('p','Escolha um nick para receber 200 TeraCoins. Volte pelo mesmo navegador para manter o saldo. Moedas virtuais sem valor real.'),form,el('p',message))
-  transfer(root,null)
-  form.onsubmit=async e=>{
-   e.preventDefault()
-   const nick=input.value.trim()
-   if(!nick||loading||pending)return
-   loading=true;message='';render()
-   try{profile=await identity(nick);enter()}catch{blocked=true}
-   finally{loading=false;render()}
-  }
- }
  function betting(){
-  if(!user)return login()
+  if(!user){title('Reconectando ao perfil…');return}
   title('Apostas da Copa');transfer(root,profile)
   root.append(el('div',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins','balance'))
   root.append(el('small','Perfil salvo neste navegador. Recarregar mantém o saldo. Moedas virtuais sem valor real. Resultado em 90 min inclui acréscimos. Só a classificação considera pênaltis.'))
@@ -237,14 +207,22 @@ export function desk(send,badge){
   }
  }
  return {
+  async prepare(){
+   profile=await ready
+   if(!profile?.confirmed)transfer($('#restore'),null)
+   return profile
+  },
+  async identify(nick,locked){
+   if(!profile?.confirmed)profile=await identity(nick)
+   else if(!locked)profile={...profile,nick}
+   return profile.nick
+  },
+  watch(id){
+   pending='login'
+   return {type:'watch',id,nick:profile.nick,token:profile.token}
+  },
   select(t){if(t!==tab){tab=t;render()}return active()},
   receive(d){
-   if(d.type==='count'){
-    const first=!connected
-    connected=true;enter()
-    if(first&&tab==='bets')render()
-    return
-   }
    if(d.type==='wallet'){
     if(pending==='login'&&profile){
      message=''
@@ -261,6 +239,6 @@ export function desk(send,badge){
    else return
    render()
   },
-  reset(){connected=false;pending=null;user=null;report=null;$('#profile').textContent='Meu perfil';if(tab==='bets')render()}
+  reset(){pending=null;user=null;report=null;$('#profile').textContent='Meu perfil';if(tab==='bets')render()}
  }
 }

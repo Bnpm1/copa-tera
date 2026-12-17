@@ -232,3 +232,16 @@ nav:not([hidden]){flex-wrap:wrap}
 #desk .table-scroll{max-height:58vh}
 #desk th{position:sticky;top:0;background:#132d4c}
 .rank small:last-child{width:auto}
+
+#join{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:16px}
+#join label{display:grid;gap:7px;font-size:14px;font-weight:700;color:#e1edf9}
+#join label:first-child{grid-column:1/-1}
+#join input,#restore input{color:white;width:100%;font-size:16px;font-weight:400}
+#join input:read-only{color:var(--mint);cursor:default}
+#join button{min-height:47px}
+#lobby #credit,#restore{max-width:510px;font-size:14px;line-height:1.5;color:#bfd2e6}
+#credit strong,#restore summary{color:var(--mint)}
+#restore summary{padding:0;background:transparent}
+#restore input{margin-bottom:10px}
+#restore p{font-size:14px}
+@media(max-width:520px){#lobby{margin:4vh auto;padding:24px 20px}#join{grid-template-columns:1fr}}
