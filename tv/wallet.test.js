@@ -12,6 +12,10 @@ const buy=(id,stake,odds=2,keys=['game'])=>book.request(a,{type:'bet',id:id.repe
 for(const v of [-1,0,201,1.2]){buy('1',v);assert.equal(a.last.type,'walletError')}
 buy('1',5,99);assert.equal(a.last.type,'walletError')
 buy('1',50);assert.equal(a.last.user.balance,150)
+login(a,'Outra conta','d');assert.equal(a.last.type,'walletError')
+login(a,'Novo apelido','a');assert.equal(a.last.user.nick,'Bruno');assert.equal(a.last.user.balance,150)
+const reloaded={};room.viewers.add(reloaded)
+login(reloaded,'Bruno','a');assert.equal(reloaded.last.user.balance,150)
 buy('1',50);assert.equal(a.last.type,'walletError')
 game.state='live';book.update({games:[game]});buy('2',10);assert.equal(a.last.type,'walletError')
 Object.assign(game,{state:'done',score:[1,1],win:1})
