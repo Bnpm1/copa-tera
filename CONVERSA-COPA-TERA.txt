@@ -1440,3 +1440,7 @@ Vou manter os formatos de 8 e 10 clubes e acrescentar dois de 12, com e sem repe
 
 Assistente:
 Encontrei o clube como Xupaypal FC, com o código XPP. Vou manter esse código para preservar os títulos e o elenco. A Liga já aceita 12 clubes oficiais na Série D, então os dois novos ocuparão vagas de times automáticos sem aumentar o calendário.
+
+
+Assistente:
+A primeira compilação passou com os três escudos. Agora vou testar as chaves até a final, conferir a numeração e a faixa de capitão e abrir um save de 10 clubes para verificar a migração.
