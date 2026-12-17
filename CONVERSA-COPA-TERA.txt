@@ -659,3 +659,7 @@ Imprensa — G ampliar contexto e continuidade das matérias com base em fatos. 
 Hall da Fama — G navegar do título à campanha e filtrar por clube. V distinguir competição e sequência de títulos. R facilitar salto entre edições distantes.
 Artilharia & Elencos — G explicitar empates, validar inscrições e facilitar correção. V distinguir gols e assistências. R manter clube, cabeçalhos e ações acessíveis.
 Extras — testar restauração, exportação e regravação de carreira extensa, teclado, zoom, nomes longos e outros navegadores. Priorizar Histórico, Ao Vivo, Almanaque e Artilharia & Elencos.
+
+
+Brunno — só tem esses menus ou voce ta com dó de citar todos?
+Assistente — A resposta exibida parou no oitavo menu. Vou completar os outros seis e separar as abas principais das telas secundárias, editores e painéis.
