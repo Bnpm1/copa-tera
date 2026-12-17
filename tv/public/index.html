@@ -27,9 +27,10 @@
 <p id="notice" role="status">Cole o convite e informe seu nick para assistir.</p>
 <form id="join">
 <label>Link da transmissão<input id="invite" required placeholder="Cole o link da TERA TV" autocomplete="off" spellcheck="false"></label>
-<label>Nick<input id="nick" required maxlength="22" placeholder="Seu nick" autocomplete="nickname" spellcheck="false" autocapitalize="none"></label>
+<label>Nick<input id="nick" required maxlength="22" placeholder="Seu nick" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
 <button disabled>Assistir →</button>
 </form>
+<label class="direct-choice"><input type="checkbox" id="direct"> Modo direto (WebRTC) · compartilha seu IP com o organizador e usa STUN do Google. Se indisponível, usa o servidor.</label>
 <p id="credit">Novos perfis começam com <strong>1.000 TeraCoins</strong> para apostas virtuais, sem valor real.</p>
 <div id="restore"></div>
 <svg class="art" viewBox="0 0 360 440" fill="none" stroke="currentColor" stroke-width="2"><rect x="15" y="10" width="330" height="420"/><path d="M15 220H345M70 10V95H290V10M130 10V44H230V10M70 430V345H290V430M130 430V396H230V430"/><circle cx="180" cy="220" r="56"/><circle cx="180" cy="220" r="6" fill="currentColor"/></svg>
@@ -45,7 +46,7 @@
 <section id="intro" hidden></section><div class="grid"><section class="pitch" id="screen">
 <div class="bar"><b id="phase">Pré-jogo</b><small id="speed"></small></div>
 <div class="field"><canvas width="1200" height="660" aria-label="Campo da partida"></canvas><div id="bug" hidden></div><div id="message" hidden></div></div>
-<div class="mixer"><small id="signal" title="Estimativa do percurso pela rede e intervalo entre quadros">Medindo sinal…</small><label>Torcida <input type="range" id="standsVolume" min="0" max="100" value="75"></label><label>Narração <input type="range" id="voiceVolume" min="0" max="100" value="90"></label></div><div class="tools"><span id="action"></span><button id="crowd" aria-pressed="false">Torcida</button><button id="sound" aria-pressed="false">Narração</button><button id="zoom">Tela cheia</button></div>
+<button id="fold" aria-expanded="true">Ocultar controles</button><div class="mixer"><small id="signal" title="Estimativa do percurso pela rede e intervalo entre quadros">Medindo sinal…</small><label>Torcida <input type="range" id="standsVolume" min="0" max="100" value="75"></label><label>Narração <input type="range" id="voiceVolume" min="0" max="100" value="90"></label></div><div class="tools"><span id="action"></span><button id="crowd" aria-pressed="false">Torcida</button><button id="sound" aria-pressed="false">Narração</button><button id="zoom">Tela cheia</button></div>
 </section>
 <aside><div class="bar"><b>Lance a lance</b><small id="shots"></small></div><ol></ol></aside></div>
 <details><summary>Escalações</summary><div class="squads"></div></details>
