@@ -1,6 +1,40 @@
 # Copa Tera e Tera TV | 17 de dezembro de 2026
 
-## Como ler as notas
+## Revisão de 17/12/2026 após a integração de c67b4ed
+
+Notas de produto de 0 a 10. Considero legibilidade, acesso às ações, consistência do futebol, estabilidade no navegador e o que falta validar em produção. São avaliações subjetivas. As tabelas posteriores registram a revisão anterior.
+
+| Área | Visual | Responsividade | Uso geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,9 | 8,8 | 8,9 |
+| Liga Tera | 8,7 | 8,5 | 8,6 |
+| Tera TV | 9,0 | 8,9 | 8,9 |
+
+| Categoria | Nota | Resultado e próximo passo |
+|---|---:|---|
+| IA coletiva | 8,9 | Segundo apoio rompe a linha e zagueiros cobrem o primeiro marcador. Medir se o time protege os dois corredores. |
+| Disputas | 8,8 | Checagem ao longo de passes e erros de passe em jogo aberto no radar completo. Estender a chutes, passes auxiliares e bolas altas com disputa por altura. |
+| Goleiros | 9,0 | Antecipação em cruzamentos pela ponta. Avaliar a decisão entre encaixar e espalmar. |
+| Finalização e personalidade | 8,6 | Pé preferido estável estimado por posição e identificação do atleta, com efeito no chute angulado. Permitir edição manual. |
+| Fluidez | 8,9 | Frenagem e troca de direção ajustadas. Medir as mudanças de velocidade mais bruscas em aparelhos intermediários. |
+| Estatísticas e replay | 8,9 | Filtro por lance, velocidade independente, mapa por destino das ações e pressão por cinco minutos. O gráfico conta ações no terço final, sem rastreamento contínuo dos jogadores. |
+| Cerimônia | 9,0 | Lista com jogo, minuto, autor e placar dos gols disponíveis. A TV recebe até 120 gols. Próxima etapa seria reproduzir os vídeos dos lances. |
+| Entrada e perfis | 9,0 | O convite preenche só o canal. Nick digitado em cada abertura, com recuperação automática após perda de rede. O nick não comprova identidade nem torna o canal privado. |
+| Transmissão | 8,3 | Ganho local pelo servidor. Falta comparar redes reais e validar o modo direto em navegadores de redes distintas. |
+| Carregamento | 8,2 | O JS principal caiu de 520,48 para 423,45 kB. Com gzip, JS principal e CSS juntos passaram de 179,92 para 179,21 kB. Ainda vale carregar telas pouco usadas sob demanda. A TV adia os escudos até o envio do formulário e comprime os arquivos. |
+
+### Evidências e limites
+
+- No Chromium local com um espectador, a mediana do envio por WebSocket ao desenho interpolado caiu de 31,2 para 18,3 ms. O p95 caiu de 47,5 para 36,1 ms. Uma janela de oito segundos por versão, 791 e 917 desenhos. Inclui chamadas repetidas de desenho, sem medir o tempo até a exibição física da tela. Para repetir, execute `node scripts/tv-latency.cjs` com Vite na porta 5173 e a TV local na 8899 em modo de teste. Mantenha o script ao comparar com a versão antiga. O indicador anterior de 54 ms usava outro método.
+- O modo direto é opcional nos dois lados e envia apenas os quadros. O organizador marca a opção antes de criar o canal e o espectador antes de assistir. Até oito conexões diretas por organizador, com exposição de IP entre pares e uso do STUN do Google. O canal de dados transferiu um quadro e mediu ida e volta em teste local isolado com Werift. O Chromium deste ambiente negociou oferta e resposta, sem rota direta. A transmissão pelo servidor funcionou nesse cenário.
+- `node scripts/radar-regression.mjs 0 32 72291 true` percorreu 12.316 fases sem falhas detectadas. Foram 80 contatos novos, 69 desvios e 11 interceptações com domínio. Tempo regulamentar de 180 segundos em 1×. Estresse com equipes desiguais, sem inferir média de gols para o campeonato.
+- `scripts/tv-profile.cjs` verificou recarga, outra aba, nick incorreto, saldo e novo convite. `DIRECT=1 ALL_GAMES=1 node scripts/tv.cjs` percorreu 18 partidas com dois espectadores, pausa, replay, campeão, reabertura da cerimônia e isolamento da Liga. O teste mais curto foi repetido após os ajustes finais do canal direto.
+- Outras mudanças incluem busca por edição ou temporada no Hall, contador fixo de clubes na criação, posição e clube fixos na tabela completa, comparação compacta no Mercado, controles recolhíveis, destaque de líderes e empates na TV.
+- O teste de interface percorreu 52 estados distintos em 320, 390, 768 e 1366 px. Nenhum excedeu a largura da janela. As faixas de lances no encerramento e no replay têm rolagem horizontal interna e seletor alternativo. A validação foi feita em Chromium, sem Safari ou celulares físicos. O build Vite e os testes do servidor passaram. A publicação no Render e a latência real dos convidados continuam sem confirmação.
+
+## Revisão anterior
+
+### Como ler as notas
 
 Notas de 0 a 10 atribuídas após inspecionar a interface no Chromium e testar os fluxos principais. Visual considera legibilidade, hierarquia e consistência. Responsividade considera acesso aos controles, espaço ocupado e rolagem. Geral inclui a facilidade de concluir a tarefa, por isso pode diferir da média das outras duas. As notas são julgamentos de produto. Os testes automáticos não geram notas.
 
