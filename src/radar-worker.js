@@ -43,7 +43,7 @@ function intercept(seg,endpoint){
    seg.cut={id,u,x,y,exponent,original:b,deflected}
    seg.kind='intercept'
    seg.end.owner=deflected?null:id
-   seg.ballEnd=deflected?{x:clamp(x+(b.x-a.x)*.08,32,968),y:clamp(y+(py>y?-24:24),25,525)}:endpoint(id,1)
+   seg.ballEnd=u===1?{x,y}:deflected?{x:clamp(x+(b.x-a.x)*.08,32,968),y:clamp(y+(py>y?-24:24),25,525)}:endpoint(id,1)
    return
   }
  }
