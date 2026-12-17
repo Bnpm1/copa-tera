@@ -4,7 +4,7 @@ function stadiumPitch(p,ground){
  p.save();p.beginPath();p.rect(25,20,950,510);p.clip();p.fillStyle='#e5ffea0c';
  if(style%4===0){for(let r=65;r<610;r+=110){p.beginPath();p.arc(500,275,r,0,Math.PI*2);p.lineWidth=52;p.strokeStyle='#e5ffea0c';p.stroke();}}
  else if(style%4===1){for(let j=0;j<8;j+=2)p.fillRect(0,j*69,1000,69);}
- else if(style%4===2){p.rotate(-.38);for(let x=-400;x<1150;x+=130)p.fillRect(x,0,65,1000);}
+ else if(style%4===2){p.save();p.rotate(-.38);for(let x=-400;x<1150;x+=130)p.fillRect(x,0,65,1000);p.restore();}
  else for(let y=0;y<6;y++)for(let x=y%2;x<10;x+=2)p.fillRect(20+x*96,18+y*86,96,86);
  for(const x of [0,1000])for(const y of [0,550]){
   const light=p.createRadialGradient(x,y,5,x,y,315);
@@ -28,7 +28,16 @@ function stadiumPitch(p,ground){
   }
  }
  for(const y of [0,534]){p.fillStyle='#071428';p.fillRect(0,y,1000,16);
- for(let i=0;i<200;i++){for(let j=0;j<3;j++){p.fillStyle=[color,trim,'#ffffff',color,'#182639'][(i*7+j*11+Math.floor(i/9)+style)%5];p.fillRect(i*5,y+j*5,4,3);}}
+ const block=6+style%7;
+ for(let i=0;i<200;i++){
+  const sector=Math.floor(i/block);
+  if(i%block===0)continue;
+  for(let j=0;j<3;j++){
+   const band=(sector+(style%3===0?j:0)+(y?1:0))%2;
+   p.fillStyle=(i*7+j*11+style)%9===0?'#f0f6ff':band?color:trim;
+   p.fillRect(i*5,y+j*5,4,3);
+  }
+ }
  p.fillStyle=color;p.fillRect(0,y?531:16,1000,3);}
 }
 
