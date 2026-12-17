@@ -451,3 +451,10 @@ O teste de movimentação passou em 64 partidas com as 16 formações, sem falha
 
 Assistente:
 As 304 mil súmulas foram gravadas e recuperadas sem divergência. Usei 200 arquivos separados, cada um com uma cópia da temporada simulada. Esse teste verifica a integridade dos dados. Ainda falta medir o desempenho de 200 temporadas reunidas num único save.
+
+
+Assistente:
+Na revisão em 1280 × 720, vi que os 11 titulares já cabiam na tela, mas os botões da transmissão ainda ficavam abaixo do campo. Vou ajustar esse espaço e incluir uma verificação automática para garantir que os controles fiquem visíveis.
+
+Assistente:
+Agora o placar, o campo e os controles cabem juntos nas quatro resoluções testadas, de 1280 × 720 a 1920 × 1080. O navegador também reproduziu a amostra de narração e decodificou os 93 áudios. A avaliação de naturalidade com ouvintes continua pendente.
