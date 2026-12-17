@@ -1270,3 +1270,7 @@ Vou registrar seu pedido e minha resposta no TXT antes de editar. Vou trabalhar 
 
 Assistente:
 O Mercado já calcula o efeito da troca no ataque, meio e defesa. Vou destacar o setor que mais muda. Para recuperar o perfil da TV em outro navegador, vou usar uma cópia protegida por senha. O saldo e os bilhetes continuarão sob controle do organizador.
+
+
+Assistente:
+A TV já tem abas na súmula, ordenação por jogador e comparação entre os tempos. O atraso exibido será uma estimativa baseada na conexão do organizador, na do espectador e no intervalo entre quadros. Vou testar esses fluxos junto com a recuperação do perfil.
