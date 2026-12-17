@@ -1649,3 +1649,39 @@ Na Tera TV, novos perfis começam com **1.000 TeraCoins**. Os saldos existentes 
 O **nick é obrigatório antes de assistir**, junto com o link da transmissão. Convites diretos já preenchem o link. Quem tem perfil salvo só precisa confirmar o nick e clicar em **Assistir**.
 
 Testei os dois caminhos de entrada e a recuperação do saldo. Atualizei o TXT e salvei tudo na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia). Esta mudança ainda não foi publicada na main nem no Render.
+
+17/12/2026
+
+Usuário:
+Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e se atualize sobre o projeto
+
+em sequencia quero que voce faça simulação e corrija as seguintes coisas
+quero que voce ajeite as cobranaçs de falta pq simulei 1 campeonato todo e n teve 1 golzinho de cabeça ou de falta(deixe um tiquinho mais facil pelo menos, NÃO MUITO) quero que voce também ajeite a etapa de penalti pq o jogador só chuta de 1 lado dentro do gol pra ser gol e quando chuta do outro lado é pra fora deixe mais normal com ele podendo errar pros 2 lados e também acertar pros 2 lados e que o goleiro tenha chance de defender também, quero também que ajeite uma jogada especifica as vezes 1 jogador vai cruzar ai do nada o resto vai pra area sendo que nem é falta  isso é ilogico, também quero que depois que voce fazer todas essas atualizações me passe as notas da IA detalhadamente da gameplay e o que podemos melhorar , também quero que voce implemente pra eu poder transmitir amistosos pro pessoal assistir enquanto nao tem copa na tera TV.
+
+Assistente:
+Vou ler o histórico da branch, conferir como a Copa Tera conversa com a Tera TV e simular partidas para medir os problemas antes de ajustar a IA.
+
+Assistente:
+Encontrei três causas no código. Toda falta ofensiva virava levantamento, o radar usava coordenadas fixas para gols e erros nos pênaltis, e os cruzamentos em jogo corrido esperavam quatro atacantes e quatro marcadores se posicionarem. Vou separar esses lances e medir o efeito no placar.
+
+Usuário:
+também quero que ajuste na main sobre os teracoin ser 1000 invés de 200 pq meu amigo aqui cadastrou o nick e so ganhou 200, mas continue as tuas alterações que pedi antes ai primeiro
+
+Assistente:
+Vou terminar a gameplay e os amistosos primeiro. Depois vou conferir a main e publicar nela o ajuste de 1.000 TeraCoins para novos perfis. Também vou verificar como tratar o caso de quem já recebeu 200 sem apagar o saldo ou as apostas.
+
+Assistente:
+Em 5.000 jogos antes e 5.000 depois, os gols de cabeça passaram de 2.125 para 2.181. Também saíram 501 gols de falta direta, que antes era impossível. Nos pênaltis, houve gols, defesas e chutes para fora dos dois lados. Confirmei também que a main ainda dava 200 TeraCoins.
+
+Assistente:
+Testei dois amistosos seguidos sem criar Copa, com dois espectadores no mesmo link. A entrada durante a pausa, o relógio e o placar final ficaram sincronizados. O radar também passou nas 9.220 fases testadas. Vou enviar à main só a mudança de saldo inicial e os testes correspondentes.
+
+Assistente:
+O Render confirmou que a Tera TV já está no ar com 1.000 TeraCoins para novos perfis. Quem recebeu 200 continua com o saldo atual, inclusive seu amigo. Vou salvar a gameplay, os amistosos e o histórico na branch de melhorias.
+
+Assistente:
+A main recebeu o ajuste das moedas no commit c6dc9e7. Mantive a gameplay e os amistosos na branch de melhorias. No modo Copa, crie o link em TV e use Amistoso → Iniciar amistoso. Os espectadores podem continuar no canal para a revanche.
+
+Em 5.000 partidas com os 12 clubes, a média de gols passou de 2,92 para 3,03. Houve 501 gols em 5.955 faltas diretas. Em 13.081 cobranças de desempate foram 9.968 gols, 2.000 defesas e 1.113 erros para fora. Testes em scripts/kicks.mjs, scripts/radar-regression.mjs e scripts/tv-friendly.cjs.
+
+Minha avaliação subjetiva da IA é 8,2/10. Pênaltis 8,7, faltas 8,2, jogo aéreo 8,1, cruzamentos 8,3, movimentação sem bola 8,0, goleiros 7,9, decisões táticas 8,0. Próximas prioridades são decidir cruzamentos pela ocupação real da área, dar aos goleiros mais opções de saída e rebote e ligar o resultado dos lances à posição dos jogadores durante a jogada.
