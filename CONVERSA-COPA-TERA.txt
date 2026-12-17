@@ -508,3 +508,10 @@ Assistente — Resultado desta retomada:
 Main avançada de 12bff0e para 90cbfd2 (13 commits, sem force push); comparação confirmou igualdade com a branch. A nova versão pública carrega index-Co_ZQh65.js e index-BlcoVkPI.css na raiz e em /index.html. Em Chrome de 1363 px, as 13 abas da Copa abriram com conteúdo e sem transbordamento horizontal; Jogadores e Impacto & Dados agora mostram paginação padrão de 100. O relatório REVISAO-COPA-TERA.md foi complementado. Não alterei partidas, elencos ou a curva de OVR. Não repeti a simulação nem o teste de restauração. O Render pediu reconexão, então o ID/status do deploy não pôde ser verificado pelo painel, mas a versão nova foi efetivamente verificada no site. Não forcei nova publicação. A partir de 90cbfd2, os commits adicionais na branch são exclusivamente documentação; a main permanece no código publicado.
 
 Pendências para próxima etapa: escuta humana da narração e teste de um único save de 200 temporadas com súmulas completas (distinto do teste anterior de 200 arquivos separados). Mantêm-se as exclusões e o foco no computador. Não há novo pedido de notas nesta retomada.
+
+
+Brunno:
+me da as notas novamente de cada menu 1 a 1 geral visual e responsividade, não esquece de atualizar o txt antes
+
+Assistente:
+Vou registrar seu pedido no TXT primeiro. Depois vou conferir a versão publicada e dar as três notas de cada menu, com foco no uso em computador.
