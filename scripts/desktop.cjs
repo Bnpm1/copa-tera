@@ -55,12 +55,24 @@ const path=require('node:path');
   await click('Ouvir amostra');
   await page.waitForFunction(()=>document.querySelector('.voice-controls audio').currentTime>0);
   assert.match(await page.locator('.voice-controls audio').getAttribute('src'),/\/voz\/turn\.mp3$/);
+  for(const key of ['turnLate','lateStop','runBall','goalFirst']){
+   await page.getByLabel('Amostra da narração').selectOption(key);
+   await click('Ouvir amostra');
+   await page.waitForFunction(k=>{
+    const audio=document.querySelector('.voice-controls audio');
+    return audio.src.endsWith('/voz/'+k+'.mp3')&&audio.currentTime>0;
+   },key);
+  }
   await click('Pular p/ Fim');
   await click('Liga Tera');
   await click('Ao Vivo');
   assert.equal(await page.locator('.tv-bar').count(),0);
   await size(1366);
   await click('Campeonato');
+  for(const view of ['Visão completa','Jogo','Tabela e rodada']){
+   await click(view);
+   console.log(view,await page.evaluate(()=>document.documentElement.scrollHeight));
+  }
   assert.equal(await page.locator('[title="Líder"]').count(),0);
   await click('Apostas');
   await page.getByLabel('Filtrar série').selectOption('D');
