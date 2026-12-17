@@ -1756,3 +1756,6 @@ Encontrei dois caminhos diferentes no código. A última partida já deveria reg
 
 Assistente:
 A simulação já usa as posições no contato com a bola. Vou conferir os resultados dos testes de velocidade e equilíbrio e seguir com a cerimônia, o Hall e a transmissão.
+
+Assistente:
+Nas 32 partidas de teste, o tempo regulamentar ficou em 180 segundos e o maior salto medido caiu de 18,8 para 5,21 unidades do campo. O botão de coroação já está no código. Vou testar se rever a cerimônia mantém um único título no Hall e se a recuperação funciona com uma final arquivada.
