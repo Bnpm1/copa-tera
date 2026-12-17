@@ -63,7 +63,7 @@ export function createBook(room,send){
     if([...users.values()].some(u=>norm(u.nick)===norm(nick)))return fail('Nick em uso. Tente outro ou volte pelo navegador original.')
     users.set(key,{nick,balance:1000,tickets:[]})
    }
-   ws.account=key;sync(key);return
+   ws.account=key;ws.nick=users.get(key).nick;sync(key);return
   }
   const u=users.get(ws.account)
   if(!ready||!u)return fail('Entre com seu nick antes de apostar.')
