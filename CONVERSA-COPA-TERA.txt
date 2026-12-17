@@ -1448,3 +1448,7 @@ A primeira compilação passou com os três escudos. Agora vou testar as chaves 
 
 Assistente:
 Os testes completaram os seis formatos. Com 12 clubes, foram 12 jogos no mata-mata com disputa de bronze, 18 com repescagem e 66 nos pontos corridos. A migração manteve os confrontos em andamento, e os testes de navegador da Copa e da Tera TV passaram.
+
+
+Assistente:
+Também rodei 136 partidas com o simulador do jogo e confirmei que os seis formatos registram um campeão. Os três escudos gerados na compilação são idênticos aos arquivos que você enviou. Vou concluir a gravação na branch de melhorias, sem publicar na `main` nem no Render.
