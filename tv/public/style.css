@@ -291,7 +291,7 @@ nav:not([hidden]){flex-wrap:wrap}
 
 .direct-choice{display:block;max-width:54ch;font-size:.82rem;line-height:1.5;color:#bad5ed;margin-top:16px}
 .direct-choice input{accent-color:#55efc4;width:auto}
-#fold{margin:6px 10px;color:#7df2d4}
+#fold{margin:6px 10px;color:#072331;background:#7df2d4;font-weight:750}
 #screen.compact .mixer label,#screen.compact .tools button{display:none}
 #screen.compact .mixer{padding-block:4px}
 :focus-visible{outline:3px solid #7df2d4;outline-offset:2px}
