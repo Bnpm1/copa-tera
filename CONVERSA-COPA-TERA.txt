@@ -1278,3 +1278,7 @@ A TV já tem abas na súmula, ordenação por jogador e comparação entre os te
 
 Assistente:
 A recuperação do perfil passou em dois contextos isolados do navegador. A senha errada foi recusada e a correta recuperou o perfil. Em 1366 × 768, a súmula abriu com 897 px de altura na aba Estatísticas. Na revisão anterior, a página que reunia tudo chegou a 3.409 px. Também passaram as 168 verificações de layout da Copa.
+
+
+Assistente:
+As mudanças da Copa e da TV já estão na branch. Conferi que a main continua intacta. Vou fazer uma última checagem com a partida em andamento para validar o indicador de atraso e os volumes independentes.
