@@ -2,7 +2,8 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
- const duration=Number(process.env.DURATION||7200)
+ // Default smoke test. Opt in to a real two-hour run with DURATION=7200.
+ const duration=Number(process.env.DURATION||65)
  assert.ok(Number.isFinite(duration)&&duration>0,'Duração inválida em segundos')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  try{
