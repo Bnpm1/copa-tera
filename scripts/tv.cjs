@@ -22,10 +22,11 @@ const assert=require('node:assert/strict');
   }
  }));
  await host.goto(process.env.COPA_URL||'http://127.0.0.1:5173/');
- await click('Transmitir na TERA TV');await click('Criar transmissão');
+ await click('Transmitir na TERA TV');if(process.env.DIRECT)await host.locator('.direct-toggle input').check();await click('Criar transmissão');
  const url=await host.getByLabel('Link do espectador').inputValue({timeout:55000});
  assert.match(url,/#\w{64}$/);await host.keyboard.press('Escape');
  console.log('Canal aberto');await a.goto(url);
+ if(process.env.DIRECT)await a.locator('#direct').check();
  await a.getByLabel('Nick',{exact:true}).fill('Testea');
  await a.locator('#join button').click();
  await click('Criar campeonato');
@@ -51,6 +52,10 @@ const assert=require('node:assert/strict');
  await a.waitForTimeout(1100);assert.equal(await a.locator('.grass div').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
  await click('Pular');
  await a.waitForFunction(()=>document.querySelector('#clock').textContent!=='00:00'&&document.querySelector('#phase').textContent==='1º tempo');
+ if(process.env.DIRECT==='required'){
+  await a.locator('#signal').filter({hasText:/Direto/}).waitFor()
+  console.log(await a.locator('#signal').textContent())
+ }
  await host.waitForTimeout(2500);
  await click('Pausar');
  await a.getByText('PAUSADO',{exact:true}).waitFor();
@@ -71,6 +76,7 @@ const assert=require('node:assert/strict');
  assert.equal(await a.locator('.score img').count(),2);
  await a.getByText('Estatísticas',{exact:true}).click();
  assert.equal(await a.locator('#stats>div').count(),9);
+ assert.ok(await a.locator("#stats canvas").isVisible())
  await a.screenshot({path:'/tmp/estat.png'});
  await a.getByText('Transmissão',{exact:true}).click();
  await a.screenshot({path:'/tmp/viewTV.png'});await b.screenshot({path:'/tmp/viewTVmobile.png'});
@@ -116,6 +122,7 @@ const assert=require('node:assert/strict');
   await a.locator('#champion').waitFor();
   assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g'+gameCount+' .winner span').innerText()));
   await b.locator('.ceremony h2').waitFor();
+  await b.locator('.ceremony .goal-log summary').click();assert.ok(await b.locator('.ceremony .goal-log p').count());
   await a.locator('.champion-route summary').click()
   assert.equal(await a.locator('.champion-route button').count(),await a.locator('.game.path').count())
   await a.locator('.champion-route button').last().click()
