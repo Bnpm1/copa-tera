@@ -226,3 +226,8 @@ Compilação com `npm run build` aprovada. O Vite ainda alerta para o tamanho do
 | 55 × 82 | 263 | 469 | 4268 |
 
 Pendências de validação incluem celulares físicos, rede lenta, acessibilidade com leitor de tela, máquinas antigas, avaliação da locução por ouvintes e histórico extenso com todas as súmulas. Melhorias editoriais como maior variedade de comentaristas e uma linha do tempo interativa de títulos ainda têm espaço para evolução.
+
+
+### Complemento · 3ccc246
+
+As duas melhorias editoriais citadas no fim da seção anterior foram implementadas. O Hall da Fama permite navegar pelos campeões da Copa e de cada série, comparar com o campeão anterior e carregar mais edições em lotes. A Imprensa inclui três comentaristas fictícios com leituras de probabilidade, marcação e retrospecto. A linha do tempo foi aberta nas quatro larguras e o painel de palpites foi inspecionado na Liga. A compilação direta do Vite, os 104 testes de largura, a validação dos 93 clipes e o fluxo de restauração passaram novamente.
