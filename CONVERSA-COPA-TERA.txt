@@ -1525,3 +1525,10 @@ Cadastrei o escudo enviado e os 11 titulares com a numeração que você pediu. 
 Nos saves antigos, os novos titulares entram com estatísticas próprias. As súmulas anteriores continuam com os jogadores que disputaram as partidas.
 
 A compilação, a migração e os testes de navegador da Copa e da TV passaram. Atualizei o TXT com nossos dois lados da conversa. A mudança está na [branch de melhorias](https://github.com/Bnpm1/copa-tera/tree/melhorias/transmissao-estadios-ia), ainda sem publicação na main ou no Render.
+
+
+Usuário:
+verifique se os estadios e etc continuam os mesmos dos times mudados, já que eram pra ser baseado na identidade dos times e como mudou a identidade deles tem que mudar isso também estadio torcida uniforme e zas
+
+Assistente:
+Vou registrar seu pedido no TXT e conferir estádio, torcida, uniforme e narração dos quatro clubes na Copa e na Tera TV. Depois vou ajustar o que ainda estiver ligado à identidade antiga ou usando um padrão genérico.
