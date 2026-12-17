@@ -313,3 +313,12 @@ Branch `melhorias/transmissao-estadios-ia`, código em `ba75fdf`. A avaliação 
 - Com Playwright e Chromium disponíveis, iniciar `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` e executar `node scripts/desktop.cjs`. Foram 104 verificações de layout nos 13 menus dos dois modos em 1280×720, 1366×768, 1440×900 e 1920×1080. Passaram também os controles, a amostra de voz, os 93 clipes, a paginação, os titulares, a estrela e o replay. Restauração e reversão verificadas em 1280 e 1366.
 - `node scripts/full-archive.cjs 200` usa uma base de teste isolada. Para os testes em navegador, CHROMIUM_PATH pode apontar para o executável local.
 
+
+
+## 16/12/2026 — Publicação da etapa de computador
+
+Nesta retomada, a main foi avançada sem reescrita de histórico de `12bff0eddf768d0a2d41a873b0070f65556add57` para `90cbfd2c568f43f1c85b2e5e8e731df8e27ab77d` (13 commits). O comparador do GitHub confirmou ambas as branches idênticas nesse momento. Nenhum código adicional foi alterado.
+
+O site público abriu inicialmente com `index-B3_ts1Yp.js` e `index-CNUebUng.css`. Após a atualização, tanto https://copa-tera.onrender.com/ quanto /index.html carregaram `index-Co_ZQh65.js` e `index-BlcoVkPI.css`. A paginação nova exibiu 100 cartões e as opções 25, 50, 100, 200 e Todos; Impacto & Dados também apresentou 100 como valor padrão. Em Chrome de 1363 px, todas as 13 abas da Copa abriram com conteúdo e sem transbordamento horizontal do documento. As mensagens de erro encontradas no log eram da extensão do navegador, não da aplicação. A conferência foi de leitura e navegação: não criei jogos nem alterei elencos, não fiz novos testes de simulação ou de restauração e não atribuí novas notas. O replay histórico não pôde ser verificado nessa sessão, que não tinha súmulas no filtro padrão.
+
+O conector do Render pediu reconexão; o Dashboard também estava sem sessão autenticada. A atualização pública foi constatada diretamente pelo navegador, mas o ID/status administrativo do deploy não foi confirmado nesta retomada. Não foi disparado um deploy manual redundante. As pendências da etapa anterior (escuta por ouvintes e um save único com 200 temporadas de súmulas completas) continuam.
