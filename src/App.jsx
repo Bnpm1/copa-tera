@@ -3112,6 +3112,19 @@ function studioFrame(s,step,m){
   flight:m.flight?.from?[x(m.flight.from.x),Math.round(m.flight.from.y),Math.round(m.flight.height||0),ids.indexOf(m.flight.header?.player),m.flight.header?.outcome,Math.round(m.flight.curve||0)]:null,
   ball:[x(m.ball.x),Math.round(m.ball.y)]};
 }
+// The blurred sticky header contains fixed descendants. Use the browser's top layer.
+function StudioDialog({children,onClose}){
+ const ref=useRef(null);
+ React.useLayoutEffect(()=>{
+  const dialog=ref.current;
+  dialog.showModal();
+  return ()=>dialog.close();
+ },[]);
+ return <dialog ref={ref} className="studio-dialog" role="dialog" aria-label="TERA TV · Transmissão" aria-modal="true" onCancel={e=>{e.preventDefault();onClose()}}>
+  <div className="studio-title"><h3>TERA TV · Transmissão</h3><Btn onClick={onClose} aria-label="Fechar"><X size={18}/> Fechar</Btn></div>
+  <div className="studio-scroll" tabIndex={0}>{children}</div>
+ </dialog>
+}
 function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,teams,t,edition,tab}){
  const official=session?.mode==='cup'&&session.kind==='cup'&&t?.games.some(g=>g.id===session.matchId&&(!session.done||g.result?.id===session.result.id))?session:null;
 
@@ -3218,7 +3231,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  // Keep an existing Cup channel manageable even while the organizer is away.
  if(!cupMode&&!secret)return null;
  return <><button type="button" className="studio-trigger" aria-label="Transmitir na TERA TV" aria-pressed={!!secret} onClick={()=>Open(true)}><Radio size={16}/>{secret?count:'TV'}</button>
- {open&&<Modal title="TERA TV · Transmissão" onClose={()=>Open(false)}>
+ {open&&<StudioDialog onClose={()=>Open(false)}>
  <section className="studio-card"><b>{secret?status:'Canal do espectador'}</b>
  <p>{secret?count+' assistindo · '+(official?.done?'Partida encerrada':tab==='live'&&official?'Transmitindo o Ao Vivo':'Aguardando partida oficial da Copa'):'Um convite para toda a Copa tradicional. Apenas partidas oficiais entram no canal. A chave e os jogos mudam automaticamente.'}</p>
  {secret&&<><small role="status">{health}</small>
@@ -3234,8 +3247,8 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  <Btn gold onClick={async()=>{try{await navigator.clipboard.writeText(link);Copied(true)}catch{document.querySelector('.studio-card input')?.select()}}}>{copied?'Link copiado':'Copiar link'}</Btn></>}
  {secret?<Btn onClick={stop}>Encerrar canal</Btn>:<Btn gold onClick={start}>Criar transmissão</Btn>}
  </section>
- <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Mantenha esta janela aberta em Ao Vivo. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>
- </Modal>}</>
+ <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Pode fechar este painel. Mantenha a aba do navegador aberta em Ao Vivo. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>
+ </StudioDialog>}</>
 }
 
 export default function CopaTera(){
@@ -3709,6 +3722,12 @@ function ArchiveReplay({r,names}){
 }
 
 const desktopCSS=`
+.tera-shell .studio-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(672px,94vw);max-width:none;max-height:92vh;max-height:92dvh;color:#f4f7ff;border-radius:16px;overflow:hidden;text-align:left;white-space:normal}
+.studio-dialog[open]{display:flex;flex-direction:column}
+.studio-dialog::backdrop{background:#010614cf}
+.studio-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #324969;font-size:18px;font-weight:800}
+.studio-scroll{overflow:auto;overscroll-behavior:contain;padding:clamp(10px,2vw,20px);min-height:0;overflow-wrap:anywhere}
+.studio-card input{width:100%;min-width:0}
 .studio-trigger{display:flex;align-items:center;gap:5px;color:#70ead3;border:1px solid #385371;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:800;min-height:40px}
 .studio-trigger[aria-pressed=true]{color:#ffb6c7;background:#481933;border-color:#ff769c}
 .studio-card{padding:16px;background:linear-gradient(120deg,#12294c,#0f3941);border-radius:16px}
