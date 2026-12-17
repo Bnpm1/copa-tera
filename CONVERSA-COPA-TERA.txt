@@ -1750,3 +1750,9 @@ depois disso quero que voce melhore ainda mais a IA, quero também que voce colo
 
 Assistente:
 Vou registrar primeiro sua mensagem e minha resposta no TXT. Depois vou investigar a edição 8 e a latência da TV, implementar as melhorias e repetir os testes de gameplay e de cada menu.
+
+Assistente:
+Encontrei dois caminhos diferentes no código. A última partida já deveria registrar o campeão automaticamente, mas “Encerrar campeonato atual” arquiva a edição sem título. Vou separar melhor essas ações e criar uma recuperação para edições com final salva. Ainda não tenho acesso ao save do seu navegador para confirmar o que aconteceu com a edição 8.
+
+Assistente:
+A simulação já usa as posições no contato com a bola. Vou conferir os resultados dos testes de velocidade e equilíbrio e seguir com a cerimônia, o Hall e a transmissão.
