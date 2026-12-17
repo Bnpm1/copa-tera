@@ -882,3 +882,6 @@ A versão do teste em 83ef8891 também exige uma única conexão por tela, inter
 
 Brunno — espero que esse teste de 2 horas não seja na vida real por que eu nao vou esperar 2 horas de teste
 Assistente — Era em tempo real e interrompi a execução. Última amostra analisada aos 428,7 s (7 min 09 s), segunda partida, 6.318 quadros por tela, 10 conexões e zero erros de página nas 15 amostras. Não houve validação de duas horas. Usar testes curtos e acelerados por padrão. Deixei a execução prolongada como opção explícita via DURATION=7200, sem exigir espera para a entrega.
+
+Brunno — [Resumo do pedido reiterado] Conferir e fazer as melhorias pendentes dos 17 itens da Copa e itens 2 a 16 da TERA TV da lista acima. Apostas na TV, só nick e 200 TeraCoins iniciais por perfil.
+Assistente — Vou revisar a main, complementar o que falta e fazer testes acelerados, respeitando o pedido de não esperar duas horas reais. Vou distinguir volume de quadros de duração efetiva.
