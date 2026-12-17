@@ -290,3 +290,26 @@ Dois perfis descartáveis de Chromium acessaram a produção. Foram 51 estados e
 |Menu Mais|9,3|9,3|9,2|
 
 A 390 px, o Histórico da Liga com 40 jogos mediu 1.413 px, a Imprensa da Liga 1.486 px, a lista da Copa 2.970 px e a página da Liga 3.406 px. A classificação mostrou a estrela de líder antes do primeiro jogo, mesmo com todos os clubes zerados. A súmula exibiu a série duas vezes no título. Esses detalhes ficaram registrados para correção futura.
+
+
+## 16/12/2026 — Desenvolvimento para computador
+
+Branch `melhorias/transmissao-estadios-ia`, código em `ba75fdf`. A avaliação anterior continua sendo a da versão publicada. Esta etapa não altera a main nem o Render. Por pedido do usuário, os pontos 5, 7, 13 e 14 ficaram fora.
+
+- 1 e 2. A estrela de líder depende de ao menos um jogo disputado pelo primeiro colocado. A série aparece só uma vez no título da súmula da Liga.
+- 3 e 4. Impacto & Dados e Jogadores abrem com 100 atletas por página no computador. Há opções de 25, 50, 100, 200 e todos. Impacto ganhou busca e ordenação.
+- 6 e 8. Cabeçalho e campanha da Liga mais compactos, jogos da rodada em área rolável e comparação da troca ao lado da confirmação.
+- 9 e 10. As onze cartas aparecem juntas em duas linhas. No Histórico, abrir a súmula e escolher Rever partida. É possível pausar, mudar a velocidade, avançar e escolher lances. A reconstrução usa os eventos registrados. O mapa de finalização depende das coordenadas salvas. Não há reconstrução completa dos 22 atletas em jogos antigos.
+- 11. A transmissão reúne placar, radar, controles, ritmo dos últimos dez lances e comentários. A resolução interna do campo diminui quando mais da metade de uma janela de 80 quadros leva mais de 26 ms. Não foi medido ganho de FPS em máquinas físicas.
+- 12 e 15. Variações de comentários e de seleção dos clipes existentes. Para comparar as vozes, pausar o jogo, abrir Áudio, selecionar uma das seis situações e clicar em Ouvir amostra. Ainda falta avaliar clareza, emoção e pronúncia com ouvintes. Nenhuma nova gravação foi produzida.
+- 16. Em Chromium isolado, 200 registros separados com 1.520 súmulas cada, 520.284.677 bytes no total. Uma temporada simulada foi replicada com identificadores próprios. Após recarga, os 200 resumos SHA-256 coincidiram. Não comprova a abertura de um save único de 200 temporadas nem a evolução de 200 temporadas distintas.
+- 17. A escolha de passe considera pressão, risco de interceptação, fadiga, placar e tempo restante. Ajustados a recomposição, a cobertura, as corridas para receber e o freio em mudanças de direção. A regressão cobre todas as formações.
+
+### Reprodução dos testes
+
+- `npm run build` passou com aviso do Vite sobre o tamanho do pacote principal.
+- `npm run test:balance` avaliou 60.000 partidas por diferença de força e 12.288 confrontos táticos. Com a mesma força, vitória valendo 1 e empate 0,5, as formações ficaram entre 45,9% e 52,1%. Acompanhar o 3-4-3 e sua variante ofensivo nos próximos testes.
+- `node scripts/radar-regression.mjs 0 64 72291 true` passou em 64 jogos, 16 formações, quatro velocidades e 4.693.479 amostras de renderização. Os 729 eventos físicos avaliados tiveram contato confirmado.
+- Com Playwright e Chromium disponíveis, iniciar `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` e executar `node scripts/desktop.cjs`. Foram 104 verificações de layout nos 13 menus dos dois modos em 1280×720, 1366×768, 1440×900 e 1920×1080. Passaram também os controles, a amostra de voz, os 93 clipes, a paginação, os titulares, a estrela e o replay. Restauração e reversão verificadas em 1280 e 1366.
+- `node scripts/full-archive.cjs 200` usa uma base de teste isolada. Para os testes em navegador, CHROMIUM_PATH pode apontar para o executável local.
+
