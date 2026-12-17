@@ -181,3 +181,30 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const nameX=clamp(active.v.x,radius,1000-radius),nameY=active.v.y<(compact?66:48)?active.v.y+34:active.v.y-(compact?32:24);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#142a19';ctx.lineWidth=4;ctx.strokeText(name,nameX,nameY,440);ctx.fillStyle='#fff';ctx.fillText(name,nameX,nameY,440);}
  const ball=m.ball,lift=m.flight?.height||0;ctx.save();ctx.translate(ball.x,ball.y+(m.flight?.curve||0));ctx.beginPath();ctx.ellipse(0,7,8,3.5,0,0,Math.PI*2);ctx.fillStyle='#00000050';ctx.fill();ctx.translate(0,-lift);ctx.scale(1+lift/85,1+lift/85);ctx.rotate(m.rotation*Math.PI/180);if(['Chuva','Garoa'].includes(c.ground?.weather)){circle(0,0,11,'#07162a','#ffef6a',2)}circle(0,0,8,'#f8fafc','#17221c',.9);ctx.fillStyle='#20252b';ctx.beginPath();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;const x=Math.cos(t)*3.2,y=Math.sin(t)*3.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;ctx.save();ctx.rotate(t);ctx.beginPath();ctx.moveTo(5.2,-1.8);ctx.lineTo(7.7,-1.3);ctx.lineTo(7.7,1.3);ctx.lineTo(5.2,1.8);ctx.lineTo(4.4,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();ctx.restore();
 }
+
+// Only action locations are counted. Each column of pressure covers five minutes.
+export function drawTrends(canvas,{heat,pressure}){
+ const c=canvas.getContext('2d'),colors=['#62ead0','#ffc876']
+ c.fillStyle='#0a192b';c.fillRect(0,0,600,310)
+ c.font='bold 20px system-ui'
+ const peak=Math.max(1,...heat.flat()),scale=Math.max(1,...pressure.flat())
+ const summary=[]
+ heat.forEach((cells,i)=>{
+  const x=14+294*i,team=i?'Visitante ←':'Mandante →'
+  c.fillStyle=colors[i];c.fillText(team,x,28)
+  for(let j=0;j<cells.length;j++){
+   c.globalAlpha=.07+.9*cells[j]/peak
+   c.fillRect(x+j%8*35,41+Math.floor(j/8)*26,34,25)
+  }
+  c.globalAlpha=1;c.strokeStyle='#ffffff70';c.strokeRect(x,41,280,130)
+  c.strokeRect(x,73,40,66);c.strokeRect(x+240,73,40,66)
+  c.beginPath();c.arc(x+140,106,22,0,2*Math.PI);c.moveTo(x+140,41);c.lineTo(x+140,171);c.stroke()
+  const width=570/pressure.length
+  pressure.forEach((pair,j)=>c.fillRect(15+j*width,244,width-3,(i?1:-1)*42*pair[i]/scale))
+  summary.push(team+' · '+cells.reduce((a,b)=>a+b,0)+' ações, '+pressure.reduce((a,b)=>a+b[i],0)+' no terço final')
+ })
+ c.fillStyle='#d4e4f4';c.font='17px system-ui';c.fillText('Pressão por 5 min  ·  ações no terço final',14,195)
+ c.fillRect(14,244,570,1);c.fillText('0′',14,305);c.fillText('45′',14+570*9/pressure.length,305);c.fillText(pressure.length>18?'90+′':'90′',544,305)
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label',summary.join('. '))
+ canvas.style.width='100%';canvas.style.borderRadius='12px'
+}
