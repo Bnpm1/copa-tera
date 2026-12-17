@@ -515,3 +515,10 @@ me da as notas novamente de cada menu 1 a 1 geral visual e responsividade, não 
 
 Assistente:
 Vou registrar seu pedido no TXT primeiro. Depois vou conferir a versão publicada e dar as três notas de cada menu, com foco no uso em computador.
+
+
+Brunno:
+no txt e pra ter sua fala também pra contextualizar
+
+Assistente:
+Já registrei sua mensagem e minha resposta antes da avaliação. Vou acrescentar esse lembrete agora e incluir também minhas observações, as notas e a justificativa de cada uma no TXT.
