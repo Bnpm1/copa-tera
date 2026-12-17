@@ -35,9 +35,9 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    // cutting sideways at full speed when a passing option changes.
    const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
    const turn=clamp((1-alignment)*.5,0,1);
-   const speed=Math.min((momentum ? .047 : .175)*(1-.46*turn),Math.sqrt((momentum ? .00018 : .00094)*len),len/dt);
+   const speed=Math.min((momentum ? .047 : .175)*(1-.55*turn),Math.sqrt((momentum ? .00018 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*(momentum ? .00019+.00009*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*(momentum ? .00016+.00014*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -88,7 +88,7 @@ function* bakeRadarPaths(frames){
   if(ready?.kind==='shootout')assignShootoutSlots(ready,origin,seg.sides);
   seg.samples=new Float32Array((steps+1)*ids.length*2);seg.samplesCount=steps;
   for(let k=0;k<=steps;k++){
-   const u=k/steps,base=baseRadarSample(seg,u).players;if(contactId&&base[contactId]){const a=origin[contactId],dir=seg.sides[contactId]===0?1:-1,target={x:clamp(contactBall.x-dir*16,32,968),y:clamp(contactBall.y-4,25,525)},t=approachTouch(u);base[contactId]={x:lerpRadar(a.x,target.x,t),y:lerpRadar(a.y,target.y,t)};}if(carrier&&base[carrier]&&seg.kind==='carry'){const a=seg.start.players[carrier],b=seg.end.players[carrier],p=origin[carrier],dir=seg.sides[carrier]===0?1:-1;const dx=seg.allowRetreat?b.x-p.x:dir*Math.max(0,dir*(b.x-a.x)),dy=seg.allowRetreat?b.y-p.y:b.y-a.y,t=u*.7+.3*u*u*(3-2*u);base[carrier]={x:clamp(p.x+dx*t,32,968),y:clamp(p.y+dy*t,25,525)};}if(stationary&&base[stationary])base[stationary]={...origin[stationary]};if(duel&&base[duel.opponent]){const p=origin[duel.opponent],t=approachTouch(u);base[duel.opponent]={x:lerpRadar(p.x,duelTarget.x,t),y:lerpRadar(p.y,duelTarget.y,t)};}if(aftermath&&base[aftermath.opponent])base[aftermath.opponent]={...origin[aftermath.opponent]};if(ready){const t=u*u*(3-2*u);for(const [id,target] of Object.entries(ready.targets)){const p=origin[id];base[id]={x:lerpRadar(p.x,target.x,t),y:lerpRadar(p.y,target.y,t)};}}if(locked)for(const id of locked)base[id]={...origin[id]};
+   const u=k/steps,base=baseRadarSample(seg,u).players;if(contactId&&base[contactId]){const a=origin[contactId],dir=seg.sides[contactId]===0?1:-1,target={x:clamp(contactBall.x-dir*16,32,968),y:clamp(contactBall.y-4,25,525)},t=approachTouch(u);base[contactId]={x:lerpRadar(a.x,target.x,t),y:lerpRadar(a.y,target.y,t)};}if(carrier&&base[carrier]&&seg.kind==='carry'){const a=seg.start.players[carrier],b=seg.end.players[carrier],p=origin[carrier],dir=seg.sides[carrier]===0?1:-1;const dx=seg.allowRetreat?b.x-p.x:dir*Math.max(0,dir*(b.x-a.x)),dy=seg.allowRetreat?b.y-p.y:b.y-a.y,t=u*.52+.48*u*u*(3-2*u);base[carrier]={x:clamp(p.x+dx*t,32,968),y:clamp(p.y+dy*t,25,525)};}if(stationary&&base[stationary])base[stationary]={...origin[stationary]};if(duel&&base[duel.opponent]){const p=origin[duel.opponent],t=approachTouch(u);base[duel.opponent]={x:lerpRadar(p.x,duelTarget.x,t),y:lerpRadar(p.y,duelTarget.y,t)};}if(aftermath&&base[aftermath.opponent])base[aftermath.opponent]={...origin[aftermath.opponent]};if(ready){const t=u*u*(3-2*u);for(const [id,target] of Object.entries(ready.targets)){const p=origin[id];base[id]={x:lerpRadar(p.x,target.x,t),y:lerpRadar(p.y,target.y,t)};}}if(locked)for(const id of locked)base[id]={...origin[id]};
    for(const id of ids)if(!offsets[id])offsets[id]={x:0,y:0,vx:0,vy:0};
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
    let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
@@ -132,7 +132,16 @@ function* bakeRadarPaths(frames){
   }
  }
  previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,arrivalId,seg.start.owner],null,duel,ready?.kind==='shootout'?20:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}if(extra.length){const n=extra.length/(ids.length*2),old=seg.samples,buf=new Float32Array(old.length+extra.length);buf.set(old);buf.set(extra,old.length);seg.samples=buf;seg.samplesCount+=n;seg.duration+=n*dt;frame.duration+=n*dt;}}
-  if(duel){const d=radarDistance(previous[duel.victim],previous[duel.opponent]);seg.challengeDistance=d;seg.challengeConfirmed=d>=19.9&&d<=27.01;const before=seg.duration,holdSteps=Math.max(4,Math.ceil(300/dt)),extra=new Float32Array(holdSteps*ids.length*2),last=seg.samples.slice(-ids.length*2);for(let k=0;k<holdSteps;k++)extra.set(last,k*last.length);const buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=holdSteps;seg.duration+=holdSteps*dt;frame.duration+=holdSteps*dt;seg.challengeAt=before/seg.duration;}
+  if(duel){const d=radarDistance(previous[duel.victim],previous[duel.opponent]);seg.challengeDistance=d;seg.challengeConfirmed=d>=19.9&&d<=27.01;const before=seg.duration,holdSteps=Math.max(4,Math.ceil(300/dt)),extra=new Float32Array(holdSteps*ids.length*2),last=seg.samples.slice(-ids.length*2);for(let k=0;k<holdSteps;k++){
+   extra.set(last,k*last.length);
+   // Cushion the tackle along the contact normal without changing the final pose.
+   const j=ids.indexOf(duel.opponent)*2,v=ids.indexOf(duel.victim)*2;
+   const recoil=Math.min(2,Math.max(0,27-d))*Math.sin(Math.PI*(k+1)/holdSteps);
+   const x=last[j]+(last[j]-last[v])*recoil/(d||1),y=last[j+1]+(last[j+1]-last[v+1])*recoil/(d||1);
+   if(ids.every((id,i)=>id===duel.opponent||seg.sides[id]!==seg.sides[duel.opponent]||Math.hypot(last[2*i]-x,last[2*i+1]-y)>=34)){
+    extra[k*last.length+j]=clamp(x,32,968);extra[k*last.length+j+1]=clamp(y,25,525);
+   }
+  }const buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=holdSteps;seg.duration+=holdSteps*dt;frame.duration+=holdSteps*dt;seg.challengeAt=before/seg.duration;}
   if(seg.offside){const q=seg.offside,depth=p=>q.side===0?p.x:1000-p.x,ball=prevBall||seg.start.ball,line=ids.filter(id=>seg.sides[id]!==q.side).map(id=>depth(origin[id])).sort((a,b)=>b-a)[1];seg.offsideLine=line;seg.offsideConfirmed=depth(origin[q.receiver])>Math.max(500,depth(ball),line)+.01;seg.offsideLabel=seg.label.replace('Passe em profundidade de ','');}
   const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}seg.looseContact=false;prevBall=seg.ballEnd;}
   yield frameIndex;

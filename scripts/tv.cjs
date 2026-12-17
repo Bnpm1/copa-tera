@@ -18,11 +18,12 @@ const assert=require('node:assert/strict');
  console.log('Canal aberto');await a.goto(url);
  await click('Criar campeonato');
  await host.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click();
- await a.locator('#g1').waitFor();
+ await a.locator('#g1').waitFor({state:'attached'});await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#g1 img').first().waitFor();await a.getByText('Transmissão',{exact:true}).click();
  assert.equal(await a.locator('.game').count(),14);
  await click('Rodar Jogo Ao Vivo');
  await a.getByText('Titulares em campo').waitFor();
  assert.equal(await a.locator('.squads p').count(),22);
+ await a.waitForTimeout(1100);assert.equal(await a.locator('.grass div').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
  await click('Pular');
  await a.waitForFunction(()=>document.querySelector('#clock').textContent!=='00:00'&&document.querySelector('#phase').textContent==='1º tempo');
  await host.waitForTimeout(2500);
@@ -40,33 +41,48 @@ const assert=require('node:assert/strict');
  await host.locator('.live-buttons button').filter({hasText:/Continuar|Retomar|Reproduzir/}).first().click();
  await a.waitForFunction(v=>document.querySelector('#clock').textContent!==v,clock);
  await host.waitForTimeout(2000);
+ assert.equal(await a.locator('.score img').count(),2);
+ await a.getByText('Estatísticas',{exact:true}).click();
+ assert.equal(await a.locator('#stats>div').count(),9);
+ await a.screenshot({path:'/tmp/estat.png'});
+ await a.getByText('Transmissão',{exact:true}).click();
  await a.screenshot({path:'/tmp/viewTV.png'});await b.screenshot({path:'/tmp/viewTVmobile.png'});
  await click('Pular p/ Fim');
  await a.getByText('ENCERRADA',{exact:true}).waitFor();
  assert.equal(await a.locator('#score').innerText(),await b.locator('#score').innerText());
  console.log('Fim',await a.locator('#score').innerText());
- await b.locator('#g1.done').waitFor();
+ await b.locator('#g1.done').waitFor({state:'attached'});
+ await a.locator('#next.break-card img').first().waitFor();
+ if(await host.getByLabel('Rever lance').count()){
+  await host.getByLabel('Rever lance').selectOption({index:1});
+  await a.locator('#phase').getByText('Replay',{exact:true}).waitFor();
+  await click('Fechar replay');await a.locator('#next.break-card').waitFor();
+ }
  await click('Iniciar próximo jogo');
- await a.locator('#g2.live').waitFor();
+ await a.locator('#g2.live').waitFor({state:'attached'});
  await b.getByText('Titulares em campo').waitFor();
  assert.equal(a.url(),url);assert.equal(b.url(),url);
  await click('Pular');await click('Pular p/ Fim');
- await a.locator('#g2.done').waitFor();
- await b.locator('#g2.done').waitFor();
- await a.locator('#cup').screenshot({path:'/tmp/chave.png'});
+ await a.locator('#g2.done').waitFor({state:'attached'});
+ await b.locator('#g2.done').waitFor({state:'attached'});
+ await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#cup').screenshot({path:'/tmp/chave.png'});
  console.log('Dois jogos no mesmo canal');
  const total=process.env.ALL_GAMES?14:2;
  for(let n=3;n<=total;n++){
   await click('Iniciar próximo jogo');
   await a.locator('#g'+n+'.live').waitFor();
   await click('Pular');await click('Pular p/ Fim');
-  await b.locator('#g'+n+'.done').waitFor();
+  await b.locator('#g'+n+'.done').waitFor({state:'attached'});
   assert.equal(a.url(),url);assert.equal(b.url(),url);
   console.log('Jogo',n,'encerrado');
  }
  if(total===14){
   await a.locator('#champion').waitFor();
   assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g14 .winner span').innerText()));
+  await b.locator('.ceremony h2').waitFor();
+  await a.locator('#cup').screenshot({path:'/tmp/finalbr.png'});
+  await b.waitForTimeout(2100);await b.screenshot({path:'/tmp/festa.png'});
+  await host.screenshot({path:'/tmp/hostfesta.png'});
   console.log('Campeão confirmado');
   await host.keyboard.press('Escape');
  }

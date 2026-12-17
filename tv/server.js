@@ -5,16 +5,16 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // This service has no credentials or connection to the competition database.
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','style.css','viewer.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','style.css','viewer.js','pitch.js','crests.js','atmosphere.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Cache-Control','no-store')
- res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
  if(path==='/healthz')return res.end('ok')
  if(!assets.has(file)){res.writeHead(404);return res.end()}
- res.setHeader('Content-Type',({'/index.html':'text/html','/viewer.js':'text/javascript','/style.css':'text/css'})[file]+'; charset=utf-8')
+ res.setHeader('Content-Type',(file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8')
  res.end(assets.get(file))
 })
 const io=new WebSocketServer({server,path:'/live',maxPayload:65536,perMessageDeflate:false})

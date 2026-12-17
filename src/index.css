@@ -80,3 +80,33 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 @media(max-width:640px){.tera-score{padding:16px 6px}.tera-nav button{padding:10px 10px;font-size:12px}.tera-main .tera-panel.p-6{padding:16px}.tera-btn,.tera-gold{min-height:34px}}
 @media(pointer:coarse){.tera-btn,.tera-gold,.tera-input{min-height:38px}}
 @media(prefers-reduced-motion:reduce){.tera-gold:hover:not(:disabled){transform:none}}
+
+/* Broadcast and cup */
+.tera-shell .tera-main[data-screen]{animation:screen-in .2s ease-out}
+@keyframes screen-in{from{opacity:.6;transform:translateY(5px)}}
+.tera-nav button{transition:color .18s,background-color .18s,border-color .18s}
+.tera-shell .tera-main .match-banner:not(.league){padding:10px 20px;margin-bottom:8px;min-height:0;border-radius:14px}
+.tera-shell .tera-main .match-banner:not(.league) h1{font-size:clamp(23px,3vw,34px);margin:0}
+.tera-shell .tera-main .cup-strip{padding:9px 14px;margin:6px 0}
+.tera-main .cup-strip progress{height:4px;margin-block:4px;display:block}
+.tera-main .cup-strip .ct-link{padding:5px;margin:0}
+.live-buttons .air-speed,.live-buttons .air-options summary{background:#10223c;color:#cef6ff;border:1px solid #36506b;border-radius:9px;font-size:13px;font-weight:700;padding:8px;cursor:pointer}
+.live-buttons .air-options{order:5;position:relative}
+.live-buttons .air-options[open]{flex-basis:100%}
+.live-buttons .air-options[open] button{margin:6px 4px 0 0}
+.opening-card{text-align:center;padding:14px;background:linear-gradient(105deg,#0a192d,#163552);border-radius:12px;animation:screen-in .45s ease-out}
+.opening-card>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto}
+.opening-card>div>div{display:grid;justify-items:center;align-content:start;gap:5px;overflow-wrap:anywhere}
+.opening-card strong,.opening-card small{color:#72f8dc;font-size:12px}
+.opening-card p{font-size:13px}
+.tera-main .pitch-wrap .goal-lower{align-items:end;padding-bottom:2%;background:linear-gradient(transparent 60%,#041322a8)}
+.tera-main .goal-lower .goal-stamp{padding:5px 12px;max-width:98%;gap:8px}
+.tera-main .goal-lower .goal-stamp strong{font-size:clamp(18px,3vw,32px)}
+.lift-cup{display:grid;place-items:center;animation:lift 2.1s ease-out both;filter:drop-shadow(0 0 28px #ffbe3277)}
+.lift-cup svg{width:118px;height:118px}
+@keyframes lift{0%{transform:translateY(76px) scale(.55);opacity:0}65%{transform:translateY(-12px) rotate(-6deg) scale(1.1)}80%{transform:rotate(6deg)}}
+.tera-shell .podium:has(.lift-cup){background:radial-gradient(ellipse at top,#77591d,#12243d 47%,#061120)!important}
+.trophy-record{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto}
+.trophy-record b{padding:7px 12px;border-radius:10px;background:#071426cf;color:#ffe3a3;font-size:13px}
+@media(max-width:740px){.opening-card{padding:5px}.opening-card>div,.opening-card p{display:none}}
+@media(prefers-reduced-motion:reduce){.tera-shell .tera-main[data-screen],.opening-card,.lift-cup{animation:none}}

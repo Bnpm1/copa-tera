@@ -61,3 +61,78 @@ h4{margin:12px 0 2px;font-size:13px;color:#bed2ee}
 .lane{position:relative}
 .lane svg{position:absolute;top:0;left:0;pointer-events:none;fill:none;stroke-width:2}
 #champion{background:#362e18;color:#ffda74;font-size:22px;font-weight:850;padding:16px;border-radius:14px}
+[hidden]{display:none!important}
+nav:not([hidden]){display:flex;justify-content:center;gap:6px;padding:12px 0}
+nav button{padding:10px 14px;background:#112540;color:#b7d1e6;font-size:14px}
+nav button[aria-pressed=true]{background:var(--mint);color:#061020}
+nav button:disabled{opacity:.45}
+#venue{text-align:center;color:#97b5ce;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#home,#away,.break-card>div>div{display:flex;align-items:center;justify-content:center;gap:14px}
+#away{flex-direction:row-reverse}
+#home img,#away img,.break-card img{width:clamp(45px,5vw,78px);height:clamp(45px,5vw,78px);object-fit:contain;filter:drop-shadow(0 3px 6px #0019)}
+.score{padding:10px 0 16px}
+.game>div{align-items:center;justify-content:start;gap:6px}
+.game img,.unknown{width:36px;height:36px;object-fit:contain;flex-shrink:0}
+.unknown{border-radius:50%;display:grid;place-items:center;background:#233856;color:#aac0d4;font-size:12px}
+.game span{flex:1}
+.game .winner{background:#11413e;border-radius:8px;padding:4px;margin-inline:-4px}
+.round{flex-basis:250px}
+.game.done:has(.winner){border-color:#225355}
+#stats,.break-card,.ceremony,#intro{border:1px solid #284561;padding:clamp(12px,2vw,24px);border-radius:18px;text-align:center;background:radial-gradient(ellipse at top,#13365a,#09172d)}
+#stats{max-width:800px;margin:auto}
+#stats>div{display:grid;grid-template-columns:1fr 3fr 1fr;gap:7px;padding:10px;font-weight:650}
+#stats i{grid-column:1/-1;height:6px;border-radius:5px;background:linear-gradient(90deg,#63caff var(--a),#ff8aa9 var(--a))}
+.stats-only>:not(.score,#stats,#venue){display:none!important}
+.break-card,.ceremony{margin:14px auto;display:grid;justify-items:center;gap:12px}
+.break-card>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;font-size:clamp(16px,2vw,28px);font-weight:850}
+.break-card>span{font-size:14px;color:#b1cde4}
+.ceremony{background:radial-gradient(ellipse at top,#815722,#18243b 55%,#0c182c);color:#ffda82}
+.ceremony{overflow:hidden}
+.ceremony div{width:100%;position:relative}
+.ceremony svg{animation:raise 2s both}
+.ceremony i{position:absolute;top:-40px;width:6px;height:12px;background:#ffcf57;animation:paper 2.7s linear both}
+.ceremony i:nth-child(odd){background:#51ffdc;animation-duration:3.3s}
+@keyframes paper{to{transform:translate(20px,580px) rotate(620deg)}}
+.ceremony strong{font-size:clamp(25px,4vw,46px);font-weight:950;font-style:italic}
+.ceremony img,#intro img{width:92px;height:92px;object-fit:contain}
+.ceremony h2,#intro h2{color:white}
+.ceremony b{color:#fbe3b8}
+@keyframes raise{from{transform:translateY(75px) scale(.5);opacity:0}70%{transform:translateY(-8px) rotate(-8deg) scale(1.15)}}
+#match:has(.ceremony:not([hidden])):not(.stats-only){display:flex;flex-direction:column}
+#next.ceremony{order:-1;width:100%}
+#message.replay:not([hidden]),#message.celebrating:not([hidden]){inset:12px auto auto 12px;border-radius:9px;padding:6px 12px;background:#091a30d9;font-size:clamp(13px,2vw,23px);color:#7ffad5}
+#message.celebrating:not([hidden]){inset:auto 10% 5%;padding:9px;color:#ffe694;border:1px solid #ffda82}
+#intro:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-items:center;background:radial-gradient(ellipse at top left,#114969,#071329 75%)}
+#intro small{display:block;margin:10px;color:var(--mint)}
+#intro strong{font-size:28px;letter-spacing:.14em;color:var(--mint)}
+#intro p{margin:10px auto}
+.grid.opening{display:block}
+.opening aside,.opening .field,.opening .bar{display:none}
+.grass{position:relative;width:min(100%,400px);margin:auto;aspect-ratio:4/5;border-radius:12px;background:linear-gradient(transparent 49.8%,#ffffff70 50%,transparent 50.3%),radial-gradient(circle,transparent 14%,#ffffff80 14.2%,transparent 14.9%),repeating-linear-gradient(#12614e 0 10%,#155945 10% 20%);outline:1px solid #ffffff77;outline-offset:-7px;container-type:inline-size}
+.grass:before,.grass:after{content:'';position:absolute;left:22%;width:56%;height:14%;border:1px solid #ffffff70;top:7px}
+.grass:after{top:auto;bottom:7px}
+.grass div{position:absolute;transform:translate(-50%,-50%);z-index:1;display:grid;justify-items:center;width:22%;animation:kit .4s backwards}
+@keyframes kit{from{opacity:0;transform:translate(-50%,-20%)}}
+.grass svg{width:13cqw;height:10.4cqw}
+.grass span{overflow-wrap:anywhere;font-size:clamp(9px,2.7cqw,12px);line-height:1.08;padding:2px;background:#051328e8;border-radius:4px;font-weight:750}
+@media(max-width:710px){
+ #home,#away,.break-card>div>div{flex-direction:column;gap:5px;font-size:14px}
+ .score{grid-template-columns:1fr 26% 1fr}
+ .score strong{overflow-wrap:anywhere}
+ nav button{font-size:clamp(11px,3vw,14px);padding:10px 6px}
+ #intro:not([hidden]){display:block}
+ #intro img,#intro small{display:none}
+ #intro h2,#intro strong{display:inline;font-size:16px;margin:5px}
+ #intro p{font-size:12px}
+ .tools{padding:9px}
+ .tools button{padding:7px;font-size:11px}
+ .round{flex-basis:82%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+@media(min-width:901px) and (max-height:900px){
+ header{height:54px}nav:not([hidden]){padding:6px 0}
+ .score{padding:3px 0 8px}#score{font-size:36px}
+ #home img,#away img{width:54px;height:54px}
+ .grid{grid-template-columns:minmax(0,min(70%,calc((100dvh - 320px)*1.818))) minmax(240px,1fr)}
+}
