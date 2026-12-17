@@ -34,8 +34,44 @@ function send(ws,msg){
  ws.send(typeof msg==='string'?msg:JSON.stringify(msg))
 }
 const publish=(room,msg)=>room.viewers.forEach(ws=>send(ws,msg))
+// Each profile can open several tabs. Never use network addresses as user IDs.
+function profiles(room){
+ const byAccount=new Map()
+ for(const ws of room.viewers){
+  const old=byAccount.get(ws.account)
+  if(!old||(ws.sample?.at||0)>(old.sample?.at||0))byAccount.set(ws.account,ws)
+ }
+ return [...byAccount.values()]
+}
+const chatState=room=>({type:'chatState',lines:room.lines,paused:room.quiet})
+function chatBroadcast(room,data){
+ send(room.owner,data);publish(room,JSON.stringify(data))
+}
+function chat(room,ws,d){
+ const host=room.owner===ws
+ if(!host&&(!ws.account||!room.viewers.has(ws)))return
+ if(host&&d.type==='moderate'){
+  if(d.action==='clear')room.lines=[]
+  if(d.action==='pause')room.quiet=true
+  if(d.action==='resume')room.quiet=false
+  chatBroadcast(room,chatState(room))
+  return
+ }
+ if(d.type!=='chat'||typeof d.text!=='string')return
+ const fail=message=>send(ws,{type:'chatError',message})
+ if(!room.owner||room.quiet&&!host)return fail('Chat pausado pelo organizador.')
+ const text=d.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()
+ if(!text||text.length>240)return fail('Escreva de 1 a 240 caracteres.')
+ const key=host?'owner':ws.account,at=Date.now()
+ if(at-(room.lastPost.get(key)||0)<900)return fail('Aguarde um instante antes de enviar outra mensagem.')
+ room.lastPost.set(key,at)
+ const line={id:++room.lineNumber,at,host,nick:host?'Organizador':ws.nick,text}
+ room.lines.push(line)
+ if(room.lines.length>50)room.lines.shift()
+ chatBroadcast(room,{type:'chatLine',line})
+}
 function count(room){
- const msg={type:'count',count:room.viewers.size}
+ const msg={type:'count',count:profiles(room).length}
  send(room.owner,msg);publish(room,msg)
 }
 io.on('connection',(ws,req)=>{
@@ -64,11 +100,11 @@ io.on('connection',(ws,req)=>{
     if(!room){
      if(!owner){send(ws,{type:'offline'});return ws.close(4004)}
      if(rooms.size>=50)return ws.close(1013)
-     room={viewers:new Set(),reports:new Map(),badges:new Map()};room.book=createBook(room,send);rooms.set(id,room)
+     room={lines:[],lineNumber:0,quiet:false,lastPost:new Map(),viewers:new Set(),reports:new Map(),badges:new Map()};room.book=createBook(room,send);rooms.set(id,room)
     }
     if(owner){
      const prior=room.owner;room.owner=ws;prior?.close(4001)
-     send(ws,{type:'ready',id,rtc:true})
+     send(ws,{type:'ready',id,rtc:true});send(ws,chatState(room))
      for(const v of room.viewers)if(v.peer)send(ws,{type:'peer',peer:v.peer})
     }else{
      // Wait for the organizer's saved balances before admitting a viewer.
@@ -79,6 +115,7 @@ io.on('connection',(ws,req)=>{
       room.viewers.delete(ws)
       return ws.close(4003)
      }
+     send(ws,chatState(room))
      if(data.direct===true){
       ws.peer=++serial
       send(room.owner,{type:'peer',peer:ws.peer})
@@ -91,6 +128,7 @@ io.on('connection',(ws,req)=>{
     }
     count(room);return
    }
+   if(data.type==='chat'||data.type==='moderate')return chat(room,ws,data)
    if(data.type==='rtc'){
     if(bytes.length>8192)return
     if(owner&&room.owner===ws&&Number.isSafeInteger(data.peer)){
@@ -113,7 +151,7 @@ io.on('connection',(ws,req)=>{
     }
     const response={type:'pong',at:data.at,queue:ws.bufferedAmount}
     if(owner&&room.owner===ws){
-     const viewers=[...room.viewers],recent=viewers.map(v=>v.sample).filter(s=>s&&now-s.at<12000)
+     const viewers=profiles(room),recent=viewers.map(v=>v.sample).filter(s=>s&&now-s.at<12000)
      const delays=recent.map(s=>s.rtt).sort((a,b)=>a-b)
      response.audience={total:viewers.length,sampled:recent.length,p95:Math.round(delays[Math.ceil(delays.length*.95)-1]||0),
       stalls:recent.filter(s=>s.stall).length,queued:viewers.reduce((sum,v)=>sum+v.bufferedAmount,0)}
