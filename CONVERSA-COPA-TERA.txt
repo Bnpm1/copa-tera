@@ -1436,3 +1436,7 @@ Vou registrar seu pedido no TXT e conferir como a Copa, a Liga e a TV identifica
 
 Assistente:
 Vou manter os formatos de 8 e 10 clubes e acrescentar dois de 12, com e sem repescagem. Oito times disputarão quatro preliminares e quatro entrarão direto nas quartas. Para o Injustice, vou usar os apelidos adaptados que você enviou e o nome Alexandre Luthor para o técnico. Copas e Ligas em andamento manterão os confrontos já definidos.
+
+
+Assistente:
+Encontrei o clube como Xupaypal FC, com o código XPP. Vou manter esse código para preservar os títulos e o elenco. A Liga já aceita 12 clubes oficiais na Série D, então os dois novos ocuparão vagas de times automáticos sem aumentar o calendário.
