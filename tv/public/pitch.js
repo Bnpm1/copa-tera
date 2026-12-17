@@ -208,3 +208,48 @@ export function drawTrends(canvas,{heat,pressure}){
  canvas.setAttribute('role','img');canvas.setAttribute('aria-label',summary.join('. '))
  canvas.style.width='100%';canvas.style.borderRadius='12px'
 }
+
+// Mini-pitches use the radar's fixed coordinates, with the home side on the left.
+function miniPitch(canvas){
+ const c=canvas.getContext('2d')
+ c.fillStyle='#0e443e';c.fillRect(0,0,1000,550)
+ c.lineWidth=3;c.strokeStyle='#c3ffed88'
+ c.strokeRect(25,25,950,500);c.strokeRect(25,140,160,270);c.strokeRect(815,140,160,270)
+ c.beginPath();c.moveTo(500,25);c.lineTo(500,525);c.stroke()
+ c.beginPath();c.arc(500,275,70,0,2*Math.PI);c.stroke()
+ return c
+}
+export function zoneMap(canvas,cells){
+ const c=miniPitch(canvas),peak=Math.max(1,...cells)
+ cells.forEach((n,i)=>{
+  if(!n)return
+  const x=62.5+125*(i%8),y=55+110*Math.floor(i/8)
+  const g=c.createRadialGradient(x,y,4,x,y,122)
+  g.addColorStop(0,n/peak>.6?'#ff9b44':'#fbea62');g.addColorStop(1,'#c4f15f00')
+  c.globalAlpha=Math.sqrt(n/peak);c.fillStyle=g;c.fillRect(x-122,y-122,244,244)
+ })
+ c.globalAlpha=1
+ canvas.setAttribute('aria-label','Mapa de ocupação com '+cells.reduce((a,b)=>a+b,0)+' amostras')
+}
+export function goalPath(canvas,clip){
+ const start=performance.now()
+ let job
+ function draw(now){
+  if(!canvas.isConnected)return
+  const c=miniPitch(canvas)
+  const p=Math.min(1,(now-start)/3200)*(clip.length-1)
+  const i=Math.floor(p),a=clip[i],b=clip[i+1]||a
+  const point=j=>a[j]+(b[j]-a[j])*(p-i)
+  c.beginPath()
+  for(let k=0;k<=i;k++)c.lineTo(clip[k][0],clip[k][1])
+  c.lineTo(point(0),point(1));c.strokeStyle='#ffc453';c.lineWidth=6;c.stroke()
+  for(const [j,color] of [[2,'#66f1cf'],[4,'#ff759c'],[0,'white']]){
+   c.fillStyle=color;c.beginPath();c.arc(point(j),point(j+1),j?17:10,0,Math.PI*2);c.fill()
+   c.strokeStyle='#061c30';c.lineWidth=3;c.stroke()
+  }
+  if(i<clip.length-1)job=requestAnimationFrame(draw)
+ }
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw(start+3200)
+ else job=requestAnimationFrame(draw)
+ return ()=>cancelAnimationFrame(job)
+}
