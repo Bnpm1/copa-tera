@@ -288,3 +288,21 @@ nav:not([hidden]){flex-wrap:wrap}
 }
 #intro .final-duel>div small{display:block!important;letter-spacing:0}
 #desk .table-scroll tr td:nth-child(2){font-variant-numeric:tabular-nums}
+
+.direct-choice{display:block;max-width:54ch;font-size:.82rem;line-height:1.5;color:#bad5ed;margin-top:16px}
+.direct-choice input{accent-color:#55efc4;width:auto}
+#fold{margin:6px 10px;color:#7df2d4}
+#screen.compact .mixer label,#screen.compact .tools button{display:none}
+#screen.compact .mixer{padding-block:4px}
+:focus-visible{outline:3px solid #7df2d4;outline-offset:2px}
+@media(max-width:600px){
+ #nick,#invite{font-size:16px}
+ #fold,.tools button,nav button{min-height:44px}
+ .tools{flex-wrap:wrap}
+ #action{flex-basis:100%;overflow-wrap:anywhere}
+}
+
+.goal-log{max-height:12rem;overflow:auto;background:#08172ee6;border-radius:12px;margin:10px auto;font-size:14px;color:#daeaff;padding:0 12px;width:min(100%,480px)}
+.goal-log summary{position:sticky;top:0;background:#08172e;color:#79f2d2;cursor:pointer;padding:10px}
+.goal-log p{border-top:1px solid #243d56;padding:6px;overflow-wrap:anywhere}
+.rank.leader{background:linear-gradient(90deg,#674c2555,transparent);border-left:3px solid #ffc876}.rank.leader small{color:#ffc876}
