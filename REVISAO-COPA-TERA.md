@@ -322,3 +322,31 @@ Nesta retomada, a main foi avançada sem reescrita de histórico de `12bff0eddf7
 O site público abriu inicialmente com `index-B3_ts1Yp.js` e `index-CNUebUng.css`. Após a atualização, tanto https://copa-tera.onrender.com/ quanto /index.html carregaram `index-Co_ZQh65.js` e `index-BlcoVkPI.css`. A paginação nova exibiu 100 cartões e as opções 25, 50, 100, 200 e Todos; Impacto & Dados também apresentou 100 como valor padrão. Em Chrome de 1363 px, todas as 13 abas da Copa abriram com conteúdo e sem transbordamento horizontal do documento. As mensagens de erro encontradas no log eram da extensão do navegador, não da aplicação. A conferência foi de leitura e navegação: não criei jogos nem alterei elencos, não fiz novos testes de simulação ou de restauração e não atribuí novas notas. O replay histórico não pôde ser verificado nessa sessão, que não tinha súmulas no filtro padrão.
 
 O conector do Render pediu reconexão; o Dashboard também estava sem sessão autenticada. A atualização pública foi constatada diretamente pelo navegador, mas o ID/status administrativo do deploy não foi confirmado nesta retomada. Não foi disparado um deploy manual redundante. As pendências da etapa anterior (escuta por ouvintes e um save único com 200 temporadas de súmulas completas) continuam.
+
+
+## Reavaliação em computador · main ae37d2d
+
+Média editorial de 14 linhas com pesos iguais. Geral 9,56, visual 9,54 e responsividade 9,49. Comparação com as notas da revisão de computador registradas no TXT. A escala avalia facilidade de uso, design e acesso aos controles. Não mede a taxa de aprovação dos testes.
+
+|Menu|Geral|Visual|Responsividade|Observação|
+|---|---:|---:|---:|---|
+|Copa tradicional|9,7|9,8|9,7|Banner menor em telas baixas, com destaque para o campeão.|
+|Liga Tera|9,5|9,6|9,3|Progresso unificado. A página continua longa.|
+|Amistoso|9,6|9,6|9,5|Estádio e confronto lado a lado, início junto dos seletores.|
+|Ao Vivo|9,7|9,7|9,6|Amostras corrigidas, câmera adaptada e novos atalhos. Falta escuta humana.|
+|Apostas|9,5|9,4|9,5|Filtro por série e salto de página. Ainda há rolagem interna.|
+|Jogadores|9,5|9,5|9,5|Busca permanece à vista com filtros fechados.|
+|Times|9,6|9,5|9,6|Busca por nome sem exigir acentos na Liga.|
+|Mercado|9,6|9,5|9,6|OVR dos titulares visível antes da seleção.|
+|Histórico|9,6|9,4|9,5|Filtros sem resultado agora têm saída direta.|
+|Almanaque|9,4|9,4|9,4|Destaca nova maior goleada entre edições salvas.|
+|Impacto & Dados|9,5|9,5|9,4|Coluna de ordenação destacada.|
+|Imprensa|9,5|9,5|9,4|Menos repetição e retrospecto recente do mandante.|
+|Hall da Fama|9,7|9,7|9,5|Sequências de títulos identificadas na linha do tempo.|
+|Artilharia & Elencos|9,4|9,4|9,4|Inscrição separada visualmente dos rankings.|
+
+Build local aprovado com aviso de tamanho do JS principal (1.169 kB antes de gzip). scripts/desktop.cjs no preview do Vite passou nas 104 medições em quatro resoluções de 1280×720 a 1920×1080, incluindo ainda busca, seleção da amostra turn.mp3, filtro por série, tabela, replay e decodificação de 93 áudios. Inspeção adicional em 1363×936 durante o desenvolvimento. Apostas com 1.521 confrontos passou de 507 para 77 páginas. Sem novas gravações, escuta humana ou medição de FPS em máquinas antigas.
+
+node scripts/balance.mjs 1000 0 1 2 3 4 5 10 27 --formations=12 cobriu 8 mil jogos por faixas e 3.072 duelos entre formações. Diferença de 5 resultou em 347 vitórias do time A, 229 empates e 424 vitórias do B. Sem cotas fixas. node scripts/radar-regression.mjs 0 32 72291 true verificou 12.320 fases e 361 contatos em 32 partidas sem falhas detectadas.
+
+node scripts/single-save.cjs 200 gerou um registro current em IndexedDB com 520.246.588 bytes de conteúdo. Teste isolado no Chromium, mesma temporada simulada replicada com IDs diferentes, blocos montados progressivamente e leitura de cada temporada após recarga. Os 200 hashes conferiram, cobrindo 304.000 súmulas compactadas. O teste não avalia 200 carreiras independentes ou o custo de abrir o conjunto inteiro na interface. O formato de salvamento permaneceu igual.
