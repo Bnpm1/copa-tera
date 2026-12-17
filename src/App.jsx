@@ -1535,7 +1535,7 @@ function MatchPreview({home,away,onKickoff,stage}){
  },[auto,hold,side]);
  const derby=classic(home.id,away.id),final=/grande final|^final$/i.test(stage||''),semi=/semi/i.test(stage||'');
  return <div className={'match-intro '+(final?'cup-final':semi?'cup-semi':derby?'cup-derby':'')} data-side={side}>
- {(derby||final||semi)&&<div className="big-stage"><Trophy size={23}/><b>{final?'GRANDE FINAL':semi?'SEMIFINAL':'CLÁSSICO'}</b><span>{derby?'Kamikaze × Meia Boca':final?'Uma partida pela taça':'Vale uma vaga na decisão'}</span></div>}
+ {(derby||final||semi)&&<div className="big-stage"><Trophy size={23}/><b>{final?'GRANDE FINAL':semi?'SEMIFINAL':'CLÁSSICO'}</b><span>{derby?home.name+' × '+away.name:final?'Uma partida pela taça':'Vale uma vaga na decisão'}</span></div>}
  {auto?<div className="intro-actions">
   <strong>TERA TV <span>• {side+1}/2</span></strong>
   <button type="button" onClick={()=>setHold(v=>!v)}>{hold?'Continuar':'Pausar'}</button>
@@ -2932,9 +2932,14 @@ function editionHighlights(t){
  const people=new Map();
  for(const {result:r} of games)for(const p of r.stats||[]){
   const a=people.get(p.id)||{name:p.name,g:0,a:0,saves:0,points:0};
-  a.g+=p.g;a.a+=p.a;a.saves+=p.saves;a.points+=p.influence||0;people.set(p.id,a)
+  a.g+=p.g||0;a.a+=p.a||0;a.saves+=p.saves||0;a.points+=p.influence||0;people.set(p.id,a)
  }
- const award=(label,k)=>{const p=[...people.values()].sort((a,b)=>b[k]-a[k])[0];return p?.[k]?label+' · '+p.name+' ('+p[k]+')':null};
+ const award=(label,k)=>{
+  const leaders=[...people.values()].sort((a,b)=>b[k]-a[k]);
+  const max=leaders[0]?.[k];if(!max)return null;
+  const names=leaders.filter(p=>p[k]===max).map(p=>p.name);
+  return label+' · '+names.slice(0,3).join(', ')+(names.length>3?' e mais '+(names.length-3):'')+' ('+max+')';
+ };
  return [games.length+' jogos',goals+' gols',award('Artilharia','g')||(top&&'Artilharia · '+top.name+' ('+top.total+')'),award('Assistências','a'),award('Defesas','saves'),award('Craque por influência','points')].filter(Boolean);
 
 }
@@ -2954,15 +2959,16 @@ function studioCup(t,teams,edition,session){
    score:r?.score,pen:r?.pen,win:r?clubs.indexOf(winner(r)):-1,
    state:r?'done':g.id===session?.matchId?'live':g.id===next?.id?'next':'waiting'};
  });
- const table=t?.format==='league'?standings(t).map(row=>[name(row.id),row.P]):[];
+ const ranked=t?.format==='league'?standings(t):[],table=ranked.map(row=>[name(row.id),row.P]);
  const final=games.find(g=>g.id==='GF'||g.id==='F');
- const champion=games.length&&games.every(g=>g.result)?(table[0]?.[0]||name(winner(final?.result))):null;
+ const championId=games.length&&games.every(g=>g.result)?(ranked[0]?.id||winner(final?.result)):null;
+ const champion=championId?name(championId):null;
  const rank=new Map();
  for(const g of games)for(const p of g.result?.stats||[]){
   const x=rank.get(p.id)||{name:p.name,team:p.team,g:0,a:0};
   x.g+=p.g;x.a+=p.a;rank.set(p.id,x)
  }
- return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name})=>[id,name]),highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion};
+ return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name})=>[id,name]),highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};
 }
 function publicStats(players){
  return (players||[]).map(({team,name,pos,g,a,saves,shots,yellow,red,rating})=>({team,name,pos,g,a,saves,shots,yellow,red,rating}))
@@ -3212,7 +3218,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   if(ready!==true)return;
   const cup=data.history[0],previous=lastTitle.current;
   if(previous&&cup&&cup.edition>previous.cup&&data.tournament?.games.every(g=>g.result))Award({label:'Copa Tera • Edição #'+cup.edition,team:teamOf(data.teams,cup.championId),highlights:editionHighlights(data.tournament)});
-  if(previous&&leagueDone&&!previous.done&&league.season===previous.season)Award({label:'Série '+div+' • Temporada '+league.season,team:teamOf(league.clubs,standings(league.fixtures[div])[0].id)});
+  if(previous&&leagueDone&&!previous.done&&league.season===previous.season)Award({label:'Série '+div+' • Temporada '+league.season,team:teamOf(league.clubs,standings(league.fixtures[div])[0].id),highlights:editionHighlights(league.fixtures[div])});
   lastTitle.current={cup:cup?.edition||0,season:league?.season,done:leagueDone};
  },[ready,data,leagueDone]);
  const [pins,Pins]=useState(()=>{try{const p=JSON.parse(localStorage.getItem('tera-pins'));if(Array.isArray(p)&&p.length===2&&new Set(p).size===2&&p.every(k=>TABS.slice(1).some(x=>x[0]===k)))return p}catch{}return ['friendly','live']});
