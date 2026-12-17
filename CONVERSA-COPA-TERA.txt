@@ -1127,3 +1127,7 @@ Vou conferir as duas branches e registrar a conversa antes de editar. Pelo print
 
 Assistente:
 A main e a branch estavam iguais. Encontrei a causa do corte no efeito de desfoque do cabeçalho, que limitava a janela à altura da barra. Vou mover o painel para fora dela e testar com um canal local e um espectador conectado.
+
+
+Assistente:
+Reproduzi o corte na resolução do print. Antes, o topo da janela ficava 125 pixels acima da tela. Com a correção, consegui rolar, copiar o link, fechar e reabrir o painel sem perder o canal. Também confirmei que o espectador recebeu o aviso ao encerrar a transmissão.
