@@ -67,7 +67,7 @@ const path=require('node:path');
   await click('Ouvir amostra');
   await page.waitForFunction(()=>document.querySelector('.voice-controls audio').currentTime>0);
   assert.match(await page.locator('.voice-controls audio').getAttribute('src'),/\/voz\/turn\.mp3$/);
-  for(const key of ['turnLate','lateStop','runBall','goalFirst']){
+  for(const key of ['turnLate','lateStop','runBall','goalFirst','goalStoppage','derbyStart','saveHeader','semiStart']){
    await page.getByLabel('Amostra da narração').selectOption(key);
    await click('Ouvir amostra');
    await page.waitForFunction(k=>{
@@ -194,8 +194,10 @@ const path=require('node:path');
   let checks=0;
   for(const mode of ['Copa tradicional','Liga Tera']){
    await click(mode);
-   for(let i=0;i<13;i++){
-    await page.locator('nav button').nth(i).click();
+   const tabs=page.locator('nav.tera-nav > button:not(.menu-more)')
+   assert.equal(await tabs.count(),12)
+   for(let i=0;i<await tabs.count();i++){
+    await tabs.nth(i).click();
     for(const w of [1280,1366,1440,1920,768,390,320]){await size(w);checks++}await size(1280);
     assert.ok((await page.locator('main').innerText()).trim());
    }
