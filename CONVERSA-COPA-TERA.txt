@@ -328,3 +328,6 @@ Brunno:
 de as notas novamente geral, visual e responsividade separada por categorias e menus 1 a 1 e veja o que falta melhorar
 
 Assistente — Registro prévio. Avaliar a branch em 798bfa0 com dados descartáveis. Separar notas e melhorias por categoria, menu e tela secundária. Sem alterar o jogo.
+
+
+Assistente — Reavaliação em REVISAO-COPA-TERA.md (6698c73). Média dos menus de interface 9,1 geral, 9,3 visual e 8,9 responsividade. Avaliação de 7 categorias, 14 menus (Campeonato separado por modo) e 27 telas e estados secundários. Chromium local, 43 estados em 4 larguras, sem transbordamento horizontal da página nas 172 medições. Sem teste físico ou nova avaliação sonora. Priorizar indicador de tempo incorreto após Resultado Rápido, identificação da competição no Ao Vivo ao alternar modos, Histórico da Liga, lista de jogos da Copa e acesso aos controles móveis. A pedido de avaliação, somente documentação alterada.
