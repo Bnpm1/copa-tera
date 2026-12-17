@@ -481,3 +481,13 @@ certo então pode mandar tudo pra main e publicar no render, depois confere se a
 
 Assistente:
 Vou registrar sua solicitação no TXT, integrar a branch à main e conferir a versão publicada no Render.
+
+
+=== 16/12/2026 — Nova retomada ===
+Usuário:
+Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia, e continue o projeto de onde paramos.
+
+Assistente:
+Vou abrir a branch indicada, ler o histórico completo e registrar esta retomada no TXT antes de alterar o projeto. Depois vou conferir o que ficou pendente, implementar e testar as mudanças.
+
+Assistente — O último pedido registrado autoriza integrar as melhorias à main e publicar no Render, verificando o resultado. Vou conferir a situação real das branches e do deploy antes de fazer qualquer publicação, preservar os saves e não repetir alterações já entregues. Permanecem as exclusões combinadas e o foco no computador.
