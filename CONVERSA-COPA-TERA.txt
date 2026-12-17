@@ -636,3 +636,7 @@ Hall da Fama | 9,7 | 9,7 | 9,5 | Sequências de títulos identificadas na linha 
 Artilharia & Elencos | 9,4 | 9,4 | 9,4 | Inscrição separada visualmente dos rankings.
 
 Médias na mesma ordem — 9,59 / 9,55 / 9,52.
+
+
+Brunno — e oq falta pra chegar a 10 em tudo ? detalhado de cada menu e etc separado por visual geral e responsividade
+Assistente — Vou conferir os componentes e detalhar as três dimensões por menu com critérios para verificar cada melhoria.
