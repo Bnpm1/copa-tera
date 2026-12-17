@@ -606,3 +606,8 @@ então mete marcha novamente no que falta pra chegar a 10 pra nois ai e depois j
 
 Assistente:
 Vou registrar nossas falas no TXT antes de editar. Depois vou focar nas pendências da última revisão, testar a versão no computador, integrar à main e refazer as notas por menu.
+
+
+Assistente — Separei Jogo, Tabela e rodada e Visão completa na Liga. O teste de carga abriu 200 temporadas e 304.000 jogos em 77,7 s, com o Histórico em mais 2,3 s. Usei uma temporada simulada replicada com IDs próprios. Esta foi uma resposta parcial.
+Usuário — ta e cade o resto que eu pedi?
+Assistente — Faltam a integração na main e a tabela com as três notas de cada menu. Vou concluir a entrega.
