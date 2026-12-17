@@ -158,7 +158,7 @@ export function desk(send,badge){
   const form=el('form'),input=el('input')
   input.placeholder='Seu nick';input.setAttribute('aria-label','Nick');input.maxLength=22;input.required=true
   form.append(input,el('button','Entrar'))
-  root.append(el('p','Escolha um nick para receber 200 TeraCoins. Volte pelo mesmo navegador para manter o saldo. Moedas virtuais sem valor real.'),form,el('p',message))
+  root.append(el('p','Escolha um nick para receber 1000 TeraCoins. Volte pelo mesmo navegador para manter o saldo. Moedas virtuais sem valor real.'),form,el('p',message))
   transfer(root,null)
   form.onsubmit=async e=>{
    e.preventDefault()
