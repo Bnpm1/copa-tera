@@ -13,8 +13,29 @@ export function crowd(on){
  stands=audio.createGain();stands.gain.value=.065
  noise.buffer=buffer;noise.loop=true;noise.connect(filter).connect(stands).connect(master);noise.start()
 }
-export function cue(goal=false){
+const rhythms={
+ MBJ:[128,.16,[0,1,3,4,6,7]],
+ XPP:[160,.135,[0,2,3,5,6,7]],
+ IJU:[92,.23,[0,1,4,5,6]],
+ GDF:[111,.18,[0,1,2,4,5,6,8]]
+}
+export function supportBeat(ctx,out,club){
+ const profile=rhythms[club]
+ if(!profile)return
+ const [pitch,step,beats]=profile,start=ctx.currentTime
+ for(const beat of beats){
+  const at=start+step*beat,drum=ctx.createOscillator(),gain=ctx.createGain()
+  drum.frequency.setValueAtTime(pitch*(beat%2?1.26:1),at)
+  drum.frequency.exponentialRampToValueAtTime(pitch*.5,at+.11)
+  gain.gain.setValueAtTime(.001,at)
+  gain.gain.linearRampToValueAtTime(beat%2?.045:.08,at+.01)
+  gain.gain.exponentialRampToValueAtTime(.001,at+.15)
+  drum.connect(gain).connect(out);drum.start(at);drum.stop(at+.16)
+ }
+}
+export function cue(goal=false,club){
  if(audio?.state!=='running')return
+ supportBeat(audio,master,club)
  const t=audio.currentTime
  if(goal){
   const finalPush=goal==='GOL DECISIVO'||goal==='EMPATE NO FIM'

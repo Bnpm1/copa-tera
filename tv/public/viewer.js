@@ -1,6 +1,6 @@
 import {desk} from './desk.js'
 import crests from './crests.js'
-import {drawRadar} from './pitch.js'
+import {drawRadar,shirtDesign,matchKits} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 const logos={...crests}
 let cup,view='live',specs=[],texture,attempt=0,retry,ambient=false,lastPacket=0
@@ -98,15 +98,14 @@ function opening(d){
  field.className='grass'
  team.players.forEach((p,i)=>{
   const slot=node('div',''),shirt=$('#kit').content.firstElementChild.cloneNode(true)
-  const style=Array.from(team.id||'').reduce((a,c)=>a+c.charCodeAt(0),0)%4
-  const pattern=['M25 8L64 50V63L24 21Z','M26 12H34V64H26ZM54 12H62V64H54Z','M24 25H64V36H24ZM24 48H64V58H24Z','M44 12L61 9 64 16V64H44Z'][style]
+  const {pattern,tint,trim}=shirtDesign(team,p.pos==='GOL')
   shirt.querySelector('text').textContent=p.number??i+1
-  shirt.querySelector('.pattern').setAttribute('d',p.pos==='GOL'?'M24 19L44 27 64 19V27L44 35 24 27Z':pattern)
+  shirt.querySelector('.pattern').setAttribute('d',pattern)
   if(i!==Math.max(0,team.players.findIndex(p=>team.players.some(q=>q.captain)?p.captain:p.pos==='ZAG')))shirt.querySelector('.captain').remove()
   slot.style.left=p.y+'%';slot.style.top=Math.min(91,Math.max(8,100-p.x))+'%'
   slot.style.animationDelay=i*40+'ms'
-  shirt.style.setProperty('--primary',p.pos==='GOL'?'#0f9473':team.color||'#295a86')
-  shirt.style.setProperty('--trim',p.pos==='GOL'?'#adffd4':team.bg||'#112542')
+  shirt.style.setProperty('--primary',tint)
+  shirt.style.setProperty('--trim',trim)
   slot.append(shirt,node('span',p.name));field.append(slot)
  })
  intro.replaceChildren(introText,field)
@@ -162,6 +161,7 @@ setInterval(()=>{
  frames=0
 },4000)
 const valid=id=>/^[a-f0-9]{64}$/.test(id)
+let kits
 let channel=location.hash.slice(1),info,previous,current,received=0,delay=100,voice=false,latest='',socket,stopped=false
 function status(text){put('#status',text);$('#status').classList.toggle('live',text==='● AO VIVO')}
 function notice(text){put('#notice',text);$('#lobby').hidden=false;$('#match').hidden=true}
@@ -190,7 +190,7 @@ function say(text){
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
 for(const btn of document.querySelectorAll('nav button'))btn.onclick=()=>select(btn.dataset.view)
 $('#crowd').onclick=()=>{
- try{crowd(!ambient);ambient=!ambient;$('#crowd').setAttribute('aria-pressed',ambient);if(ambient)cue()}
+ try{crowd(!ambient);ambient=!ambient;$('#crowd').setAttribute('aria-pressed',ambient);if(ambient)cue(false,info?.teams[0]?.id)}
  catch{put('#crowd','Áudio indisponível')}
 }
 function show(d){
@@ -203,6 +203,7 @@ function show(d){
  }
  if(!info||info.match!==d.match||!!info.review!==!!d.review){
   latest='';previous=current=null;texture=null;clockFloor=0
+  kits=matchKits(d.teams)
   specs=d.teams.flatMap((t,i)=>t.players.map((p,j)=>({p,i,j,id:i*11+j+1})))
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)
@@ -211,10 +212,10 @@ function show(d){
   $('#bug').append(node('time',''))
   if(!d.finished)window.scrollTo({top:0,behavior:'smooth'})
  }
- if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue()
+ if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
  info=d;$('#lobby').hidden=true;select(view)
  opening(d);stats(d)
- put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
+ put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
  put('#bug b',d.score.join(' × '))
@@ -266,7 +267,7 @@ function frame(d){
  if(!info||d.match!==info.match||info.finished||info.intro)return
  const now=performance.now()
  if(!info.paused){
-  if((d.party&&!current?.party)||(d.banner?.startsWith('GOL')&&!current?.banner?.startsWith('GOL')))cue(d.party?.level||true)
+  if((d.party&&!current?.party)||(d.banner?.startsWith('GOL')&&!current?.banner?.startsWith('GOL')))cue(d.party?.level||true,info?.teams[d.party?.side??0]?.id)
   if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
@@ -297,7 +298,7 @@ function paint(now){
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
   flight:flight&&{from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
- drawRadar($('canvas'),m,{specs,byId,timeline:true,ground:info.ground})
+ drawRadar($('canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
  texture=m.pitchTexture
 }
 function updateClock(now){

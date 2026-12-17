@@ -86,3 +86,14 @@ for(const clubs of [migrated.teams,migrated.league.clubs]){
  assert.deepEqual(t.players.map(p=>p.name),['Zeca Salgadinho','Peso Álvares Cabral','Charlie Brownie','Kong Fu Banha','Mano Brownie','Rock Balbanha','Tetanic','Zumbi dos Jantares','Cordilheira dos Grandes','Bola 8','Inchado de Assis']);
 }
 console.log('Banhaball OK');
+const oldIdentity=t=>t.id==='XPP'?{...t,color:'#46dafa',bg:'#43218a',groundName:'Arena Pix na Conta'}:
+ t.id==='IJU'?{...t,color:'#ff88aa',bg:'#111111',groundName:'Estádio da Vila'}:t;
+const refreshed=migrateRatings({...migrated,identityV2:false,teams:migrated.teams.map(oldIdentity),league:{...migrated.league,clubs:migrated.league.clubs.map(oldIdentity)}});
+for(const clubs of [refreshed.teams,refreshed.league.clubs]){
+ const zoios=clubs.find(t=>t.id==='XPP'),custom=clubs.find(t=>t.id==='IJU');
+ assert.equal(zoios.groundName,'');
+ assert.equal(zoios.bg,'#061632');
+ assert.deepEqual([custom.groundName,custom.color,custom.bg],['Estádio da Vila','#ff88aa','#111111']);
+}
+assert.equal(migrateRatings(refreshed),refreshed);
+console.log('Personalizações preservadas');
