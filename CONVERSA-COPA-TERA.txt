@@ -1989,3 +1989,9 @@ Ao trocar de convite, o teste consultou o novo campo do chat em vez do link. Vou
 
 Assistente:
 O replay corrigido passou pela final. Também encontrei uma diferença entre os modos. O pé escolhido ficava salvo na Copa, mas se perdia ao criar a Liga pela primeira vez. Vou corrigir essa transferência e conferir se a escolha continua salva ao recarregar.
+
+Assistente:
+A Copa completa de 18 partidas passou após a correção do replay. Confirmei também que o pé escolhido continua salvo na Liga e que o saldo voltou ao trocar de convite. Vou finalizar o relatório com as notas por tela, os resultados dos testes e o que ainda falta validar na rede de vocês.
+
+Resultado da revisão em 17/12/2026 • código 0e19a8b
+O mesmo IP não une as contas. A TV utiliza a chave armazenada por perfil do navegador, pede nick ao abrir e agora conta perfis distintos. Não foi adicionada troca de usuário no mesmo navegador. Chat lateral da torcida, mensagens da organização e controles de pausa e limpeza no estúdio. Novas leituras de chute, marcação, risco, jogo aéreo e confiança, pé dominante editável, mapas individuais e trajetórias de gols durante a sessão. Notas de PC em AVALIACAO-IA-MENUS.md. Copa 8,83, Liga 8,67, Tera TV 8,91, IA 8,93. Testes em Chromium local com perfis independentes. 32 jogos de estresse sem falhas, 89 bloqueios no trajeto, 69 contatos de passe e 13 mudanças de vencedor em 152 disputas aéreas. Ensaio local com uma TV em PC mediu 16,5 ms de mediana e 25,5 ms no p95. A publicação no Render e o resultado na rede da turma não foram verificados. Próximas prioridades são saídas do goleiro, contato em mais tipos de lance e calibração das simulações rápidas. Continuar na main. Registrar nossas falas antes de realizar novas alterações.
