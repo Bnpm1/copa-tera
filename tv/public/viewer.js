@@ -53,7 +53,21 @@ function intermission(el){
  if(cup?.champion){
   const team=cup.championId?{id:cup.championId,name:cup.champion}:teamByName(cup.champion)
   el.className='ceremony'
-  el.append(node('small','COPA TERA   /   EDIÇÃO '+cup.edition),trophy(),node('strong','CAMPEÃO'),badge(team.id,team.name),node('h2',team.name),node('b',(cup.highlights||[]).join('   ·   ')))
+  el.append(node('small','COPA TERA   /   EDIÇÃO '+cup.edition),trophy(),node('strong','CAMPEÃO'),badge(team.id,team.name),node('h2',team.name),node('b',(cup.highlights||[]).slice(0,cup.awards?.length?2:undefined).join('   ·   ')))
+  if(cup.awards?.length){
+   const box=node('section',''),prev=node('button','‹'),next=node('button','›'),item=node('div','')
+   box.className='laureate'
+   item.setAttribute('aria-live','polite')
+   let index=0
+   function show(i){
+    index=(i+cup.awards.length)%cup.awards.length
+    const p=cup.awards[index]
+    item.replaceChildren(node('small',p.label+' · '+(index+1)+'/'+cup.awards.length),node('b',p.name),node('span',p.team+' · '+p.value))
+   }
+   prev.setAttribute('aria-label','Premiado anterior');next.setAttribute('aria-label','Próximo premiado')
+   prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1)
+   show(0);box.append(prev,item,next);el.append(box)
+  }
  }else{
   const game=cup?.games.find(g=>g.state==='next'||g.state==='live')
   el.className='break-card'
@@ -109,13 +123,13 @@ function opening(d){
   slot.append(shirt,node('span',p.name));field.append(slot)
  })
  intro.replaceChildren(introText,field)
- if(d.final){
+ if(d.final||d.classic||/semi/i.test(d.stage)){
   const duel=node('div','')
   duel.className='final-duel'
   for(const [i,t] of d.teams.entries()){
-   if(i)duel.append($('#trophy').content.cloneNode(true))
+   if(i)duel.append(d.final?$('#trophy').content.cloneNode(true):node('strong','×'))
    const side=node('div','')
-   side.append(badge(t.id,t.name),node('b',t.name))
+   side.style.borderBottom='3px solid '+t.color;side.append(badge(t.id,t.name),node('b',t.name),node('small',t.formation))
    duel.append(side)
   }
   intro.prepend(duel)
@@ -140,9 +154,19 @@ function stats(d){
    rows.push(line)
   })
  }
+ if(d.shots){
+  const chart=node('section','')
+  chart.className='conversion';chart.append(node('b','Conversão de finalizações'))
+  d.shots.forEach((total,i)=>{
+   const pct=total?Math.round(100*d.score[i]/total):0
+   const meter=node('meter',''),line=node('label',i?'Visitante':'Mandante')
+   meter.max=100;meter.value=pct;line.append(meter,node('span',total?pct+'%':'—'));chart.append(line)
+  })
+  rows.unshift(chart)
+ }
  grid.replaceChildren(...rows)
 }
-const $=s=>document.querySelector(s),put=(s,t)=>{$(s).textContent=t}
+const $=s=>document.querySelector(s),put=(s,t)=>{const el=$(s);if(el.textContent!==String(t))el.textContent=t}
 $('#standsVolume').oninput=e=>crowdVolume(+e.target.value/100)
 const panel=desk(d=>{if(socket?.readyState===1)socket.send(JSON.stringify(d))},badge)
 $('#profile').onclick=()=>select('bets')
@@ -302,7 +326,7 @@ function show(d){
 }
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
-let cadence=40
+let cadence=25,jitter=0
 function frame(d){
  if(!info||d.match!==info.match||info.finished||info.intro)return
  const now=performance.now()
@@ -311,9 +335,13 @@ function frame(d){
   if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
- if(previous===d)poses.length=0
- else cadence=.84*cadence+.16*Math.min(95,Math.max(20,now-received))
- delay=Math.min(110,Math.max(48,cadence*1.48));received=now;current=d
+ if(previous===d){poses.length=0;cadence=25;jitter=0}
+ else{
+  const interval=Math.min(110,Math.max(8,now-received))
+  jitter=.85*jitter+.15*Math.abs(interval-cadence)
+  cadence=.84*cadence+.16*interval
+ }
+ delay=Math.min(108,Math.max(24,cadence+1.35*jitter));received=now;current=d
  poses.push({at:now,d})
  if(poses.length>7)poses.shift()
  frames++
@@ -345,7 +373,7 @@ function paint(now){
  const {contact,flight,rotation,owner,ball}=pose
  const m={players,rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
-  flight:flight&&{from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
+  flight:flight&&{from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
  drawRadar($('canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
  texture=m.pitchTexture
@@ -456,7 +484,17 @@ function bracket(d){
    if(g.pen)card.append(node('small','Pênaltis '+g.pen.join(' × ')))
    groups.get(g.col).append(card)
   }
-  lane.scrollLeft=oldScroll[index]||0;observe.observe(lane)
+  if(groups.size>1){
+   const nav=node('nav','')
+   nav.className='round-nav';nav.setAttribute('aria-label',name)
+   for(const col of groups.values()){
+    const jump=node('button',col.querySelector('h4').textContent)
+    jump.onclick=()=>lane.scrollTo({left:col.offsetLeft-lane.firstElementChild.offsetLeft})
+    nav.append(jump)
+   }
+   root.insertBefore(nav,lane)
+  }
+  lane.scrollLeft=oldScroll[index]??((lane.querySelector('.next,.live')?.parentElement.offsetLeft||0)-lane.firstElementChild.offsetLeft);observe.observe(lane)
  })
  const follow=$('#follow'),old=follow.value
  follow.replaceChildren(new Option('Todos os clubes',''))

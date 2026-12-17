@@ -1,3 +1,4 @@
+import {createRadarStream} from "../src/radar-worker.js";
 // node scripts/kicks.mjs 5000 — seeded fresh rosters and rotating fixtures.
 import assert from "node:assert/strict";
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ const clubs=INITIAL_TEAMS(),counts={},inc=k=>counts[k]=(counts[k]||0)+1;
 const n=+(process.argv[2]||2000);
 for(let i=0;i<n;i++){
  const a=clubs[i%12],b=clubs[(i+1+Math.floor(i/12)%11)%12];
- const radar=live?radarPlanner(a,b):null;
+ const radar=live?radarPlanner(a,b,true,createRadarStream):null;
  const r=simulate(a,b,{radar,draw:false,drama:true});
  if(radar){
   const frames=radar.finish(r.penalties),budget=makePlaybackBudget(frames,r.events);
@@ -23,6 +24,12 @@ for(let i=0;i<n;i++){
   assert.equal(frames.length,4*r.events.length+3*r.penalties.length);
   for(const e of r.events){
    const shot=frames[(e.minute-1)*4+2].segments,after=frames[(e.minute-1)*4+3].segments.at(-1);
+   if(e.contactRead){
+    const seg=shot.find(x=>x.kind==='shot');
+    assert.ok(seg&&Math.hypot(seg.ballStart.x-e.contactRead.x,seg.ballStart.y-e.contactRead.y)<.01,'Contato divergente');
+    inc('contact');if(e.contactRead.before!==e.type)inc('recalculated');
+   }
+   if(e.formations?.some((f,j)=>f!==(j?b:a).formation))inc('formationMinutes');
    if(e.finishStyle)assert.ok(shot.some(seg=>seg.finishStyle===e.finishStyle));
    if(e.loose)assert.equal(after.end.owner,e.loose.id);
    if(e.type==='goal')assert.equal(shot.at(-1).start.owner,e.player);

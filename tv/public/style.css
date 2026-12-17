@@ -245,3 +245,46 @@ nav:not([hidden]){flex-wrap:wrap}
 #restore input{margin-bottom:10px}
 #restore p{font-size:14px}
 @media(max-width:520px){#lobby{margin:4vh auto;padding:24px 20px}#join{grid-template-columns:1fr}}
+
+.laureate,.conversion{background:#0b1c31;border:1px solid #37526a;border-radius:15px;padding:12px;color:#dbeafe;margin:10px auto;min-width:0}
+.laureate{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;width:min(100%,430px);gap:6px}
+.laureate button{background:#244461;color:#fff;border-radius:11px;font-size:22px;padding:6px}
+.laureate b,.laureate small{display:block!important;color:#ffd685;overflow-wrap:anywhere}
+.laureate b{font-size:19px}
+@media(prefers-reduced-motion:no-preference){.laureate b{animation:reveal-name .28s ease-out}@keyframes reveal-name{from{opacity:.25;transform:translateY(6px)}}}
+.conversion{font-size:12px;text-align:left}
+.conversion label{display:grid;grid-template-columns:74px 1fr 42px;align-items:center;gap:6px;margin-top:6px;font-variant-numeric:tabular-nums}
+.conversion meter{width:100%;min-width:0;height:16px}
+.conversion label:first-of-type meter::-webkit-meter-optimum-value{background:#79cfff}
+.conversion label:last-child meter::-webkit-meter-optimum-value{background:#fb94a7}
+@media(max-width:680px){
+ #desk .table-scroll table,#desk .table-scroll tbody{display:block;width:100%;min-width:0!important}
+ #desk .table-scroll thead,#desk .table-scroll tr:has(th){position:absolute!important;clip-path:inset(100%);height:1px;overflow:hidden;width:1px}
+ #desk .table-scroll tr:has(td){display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:3px;padding:8px;background:#102440;border:1px solid #28435f;border-radius:12px;margin:6px 0;align-items:center;line-height:1.25}
+ #desk .table-scroll tr td:nth-child(n){position:static!important;min-width:0!important;padding:3px;border:0;font-size:13px;text-align:center;background:transparent;overflow-wrap:anywhere}
+ #desk .table-scroll tr td:first-child{grid-column:1/4;text-align:left;font-weight:750;font-size:14px}
+ #desk .table-scroll tr td:nth-child(2){color:#9bc7ec}
+ #desk .table-scroll tr td:last-child{grid-column:5;grid-row:1/3;font-weight:900;font-size:16px;color:#67f4cd;border-left:1px solid #294364}
+ #desk .table-scroll td:nth-child(n+3):before{display:block;color:#afc3d6;font-weight:500;font-size:10px}
+ #desk .table-scroll td:nth-child(3):before{content:"Gols"}
+ #desk .table-scroll td:nth-child(4):before{content:"Assist."}
+ #desk .table-scroll td:nth-child(5):before{content:"Chutes"}
+ #desk .table-scroll td:nth-child(6):before{content:"Defesas"}
+ #desk .table-scroll td:nth-child(7):before{content:"Nota"}
+}
+#rounds .round-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#rounds .round-nav button{padding:9px 12px;background:#1b3855;color:#aeeadf;font-size:12px}
+#rounds .round-nav button:focus{outline:2px solid var(--mint)}
+.final-duel small{display:block;letter-spacing:0}
+@media(max-width:680px){
+ main{width:96%}
+ #match .score{padding:6px 0;gap:4px;grid-template-columns:minmax(0,1fr) 98px minmax(0,1fr)}
+ #match .score img{height:36px;width:36px}
+ #match #screen:not(:fullscreen){margin-inline:-2vw;border-inline:0;border-radius:0}
+ #screen .mixer,#screen .bar,#screen .tools{padding:6px 8px;gap:5px}
+ #rounds .round{flex-basis:min(81vw,310px)}
+ #rounds .lane{scroll-snap-type:x mandatory}
+ #rounds .game{padding:8px}
+}
+#intro .final-duel>div small{display:block!important;letter-spacing:0}
+#desk .table-scroll tr td:nth-child(2){font-variant-numeric:tabular-nums}

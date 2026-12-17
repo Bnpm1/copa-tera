@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
  const errors=[];
  const page=async width=>{
   const p=await browser.newPage({viewport:{width,height:820}});
-  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
+  p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
   p.setDefaultTimeout(12000);return p;
  };
  const host=await page(1366),a=await page(1280),b=await page(390);
@@ -123,7 +123,14 @@ const assert=require('node:assert/strict');
   await b.waitForTimeout(2100);await b.screenshot({path:'/tmp/festa.png'});
   await host.screenshot({path:'/tmp/hostfesta.png'});
   console.log('Campeão confirmado');
+  await b.getByLabel('Próximo premiado').click();
+  await host.getByLabel('Próximo premiado').click();
   await host.keyboard.press('Escape');
+  await click('Campeonato');
+  await click('Finalizar e coroar campeão');
+  await host.getByLabel('Premiado anterior').click();
+  await host.keyboard.press('Escape');
+  await host.getByText(/No Hall da Fama/).first().waitFor();
  }
  await click('Liga Tera');
  await host.waitForTimeout(500);

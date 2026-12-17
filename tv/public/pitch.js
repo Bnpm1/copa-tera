@@ -146,7 +146,32 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  const circle=(x,y,r,fill,stroke,line=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}};
  if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
- let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL';circle(v.x,v.y,r,keeper?kit.keeper:kit.tint,kit.trim,1.8);ctx.fillStyle=keeper?kit.keeperInk:kit.ink;ctx.font='bold '+(waiting?8:r*1.32)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(z.number??z.p?.number??z.j+1),v.x,v.y+.8);if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2;ctx.stroke();active={z,v};}}
+ let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
+ const f=m.flight,u=f?.progress
+ const jump=f?.header?.player===z.id,dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
+ const moving=(jump||kick||dive)&&Number.isFinite(u)
+ if(moving){
+  const stretch=Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
+  const aim=Math.atan2(m.ball.y-v.y,m.ball.x-v.x)
+  ctx.save();ctx.translate(v.x,v.y-(jump?12*stretch:0));ctx.rotate(aim)
+  ctx.lineCap='round'
+  const limb=(x,y,jx,jy,ex,ey,ink)=>{
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(jx,jy);ctx.lineTo(ex,ey)
+   ctx.lineWidth=6;ctx.strokeStyle=ink;ctx.stroke();circle(ex,ey,3.8,dive?'#fff':kit.trim,'#132137')
+  }
+  for(const sign of [-1,1]){
+   const reach=dive?23*stretch:4
+   limb(0,sign*7,reach*.5-3,sign*14,reach+3,sign*(18+(jump?5:-10)*stretch),keeper?kit.keeper:kit.tint)
+  }
+  if(kick){
+   const angle=1.9-1.7*stretch
+   limb(4,5,11,6,11+13*Math.cos(angle),6+13*Math.sin(angle),kit.ink)
+   limb(-5,-4,-11,-6,-15,-8,kit.ink)
+  }
+  if(jump)circle(11,0,6,kit.trim,'#0b1425')
+  ctx.rotate(-aim);ctx.rotate((dive?.75:jump?.18:-.26)*stretch);ctx.translate(-v.x,-v.y)
+ }
+ circle(v.x,v.y,r,keeper?kit.keeper:kit.tint,kit.trim,1.8);ctx.fillStyle=keeper?kit.keeperInk:kit.ink;ctx.font='bold '+(waiting?8:r*1.32)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(z.number??z.p?.number??z.j+1),v.x,v.y+.8);if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2;ctx.stroke();active={z,v};}if(moving)ctx.restore()}
  if(m.contact){for(const id of [m.contact.victim,m.contact.opponent]){const p=positions[id];if(p&&c.byId[id]){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();}}}
  if(active&&!party){const compact=canvas.clientWidth<520;
  const touch=m.flight?.header;

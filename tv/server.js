@@ -31,6 +31,7 @@ function count(room){
  send(room.owner,msg);publish(room,msg)
 }
 io.on('connection',(ws,req)=>{
+ req.socket.setNoDelay(true)
  const origin=req.headers.origin
  const local=process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
  const viewerOrigin=(local||origin==='https://'+req.headers.host)
@@ -118,7 +119,11 @@ io.on('connection',(ws,req)=>{
    const msg=JSON.stringify(data)
    if(data.type==='info'&&room.match!==data.match){room.countdown=null;room.frame=null;room.match=data.match}
    if(data.type==='frame'&&room.match!==data.match)return
-   room[data.type]=msg;publish(room,msg)
+   if(data.type==='info')room.paused=data.paused
+   room[data.type]=msg
+   if(data.type==='frame'&&!room.paused){
+    for(const client of room.viewers)if(client.bufferedAmount<12288)send(client,msg)
+   }else publish(room,msg)
   }catch{ws.close(1008)}
  })
  ws.on('close',()=>{
