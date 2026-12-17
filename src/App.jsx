@@ -192,7 +192,7 @@ function recoveryCopy(prev,now){
  if(!prev?.packed)return prev;
  return {...prev,pages:prev.pages.map((part,i)=>part.map((v,j)=>v.blob===now.pages[i]?.[j]?.blob?null:v))}
 }
-async function persist(d){
+async function persist(d,{restoreFrom}={}){
  const db=await localDB(),snapshot=await packSave(d);
  const commit=withBackup=>new Promise((resolve,reject)=>{
   const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
@@ -200,6 +200,7 @@ async function persist(d){
   const read=store.get('current');
   read.onsuccess=()=>{
    const old=read.result;
+   if(restoreFrom && old?.updatedAt!==restoreFrom.updatedAt){tx.abort();return}
    if(old?.packed&&old.updatedAt===snapshot.updatedAt&&withBackup)return;
    if(old&&withBackup){
     const prev=priorPack&&priorPack.updatedAt===old.updatedAt?priorPack:old;
@@ -210,7 +211,7 @@ async function persist(d){
  });
  let backup=true;
  try{await commit(true)}catch(e){
-  if(e?.name!=='QuotaExceededError')throw e;
+  if(restoreFrom||e?.name!=='QuotaExceededError')throw e;
   // Only discard the automatic copy if the replacement commits atomically.
   await commit(false);backup=false;
  }
@@ -1676,6 +1677,7 @@ function AwardReveal({podium}){
  {count>0&&<div className="ct-paper">{count===podium.length&&<Confetti/>}{[...podium].reverse().slice(0,count).map((p,i)=><h3 key={p.id} className="ct-move">{podium.length-i}º · {p.name}</h3>)}</div>}</div>
 }
 function SavePanel({restore,busy}){
+ const progress=useRef(null);
  const [quota,Quota]=useState(null);
  useEffect(()=>{navigator.storage?.estimate?.().then(Quota).catch(()=>{})},[]);
  const [info,Info]=useState({}),[err,Err]=useState('');
@@ -1684,14 +1686,33 @@ function SavePanel({restore,busy}){
  const get=k=>new Promise((resolve,reject)=>{const req=db.transaction('saves').objectStore('saves').get(k);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
  const [d,backup]=await Promise.all([get('current'),get('backup')]);
  const size=saveBytes;
- Info({size:size(d),backup:backup?.updatedAt,bytes:size(backup)})
+ Info({size:size(d),current:d?.updatedAt,backup:backup?.updatedAt,bytes:size(backup)})
  }).catch(()=>Err('Armazenamento indisponível. Exporte uma cópia.'))},[]);
  return <div className="ct-box"><b>Save local · {info.size==null?'Calculando…':(info.size/1048576).toFixed(2)+' MB'}</b>{quota?.quota>0&&<><progress aria-label="Uso do armazenamento do site" max={quota.quota} value={quota.usage||0}/><small>Este site usa {pct((quota.usage||0)/quota.quota)} da cota estimada do navegador. {quota.usage>quota.quota*.8?'Pouco espaço. Exporte um backup.':''}</small></>}
  <p>{info.backup!=null?'Cópia anterior · '+new Date(info.backup).toLocaleString('pt-BR')+' · '+(info.bytes/1048576).toFixed(2)+' MB':'A próxima alteração preservará a versão anterior.'}</p>
  <button disabled={info.backup==null||busy} className="ct-link" onClick={async()=>{
  if(!window.confirm('Restaurar a cópia anterior? O progresso atual será salvo como cópia de recuperação.'))return;
- try{await writes;const d=await readSave('backup');if(!d?.teams?.length||d.version!==4)throw Error();restore(d)}catch{Err('Cópia inválida ou indisponível.')}
- }}>Restaurar cópia automática</button>{err&&<p role="alert">{err}</p>}</div>
+ const dialog=progress.current;
+ const warn=e=>{e.preventDefault();e.returnValue=''};
+ dialog.showModal();
+ window.addEventListener('beforeunload',warn);
+ Err('');
+ try{
+  await writes;
+  const d=await readSave('backup');
+  if(!d?.teams?.length||d.version!==4||d.updatedAt!==info.backup)throw Error();
+  const next={...syncedCup(d),updatedAt:Math.max(Date.now(),(info.current||0)+1)};
+  await persist(next,{restoreFrom:{updatedAt:info.current}});
+  restore(next);
+ }catch(e){
+  Err(e?.name==='QuotaExceededError'
+   ?'Sem espaço para manter as duas versões. Nada foi alterado. Exporte o backup e libere espaço antes de tentar novamente.'
+   :'Não foi possível restaurar a cópia. Confira os dados e reabra as configurações.');
+ }finally{
+  dialog.close();
+  window.removeEventListener('beforeunload',warn);
+ }
+ }}>Restaurar cópia automática</button><dialog ref={progress} className="m-auto rounded-xl bg-zinc-900 p-5 text-amber-300 backdrop:bg-black/80" onCancel={e=>e.preventDefault()} onKeyDown={e=>e.stopPropagation()}>Restaurando cópia…</dialog>{err&&<p role="alert">{err}</p>}</div>
 }
 function IntroFormation({team,play}){
  const [field,Show]=useState(false);
@@ -2512,6 +2533,7 @@ function Setup({teams,format,onCreate,onClose}){const eligible=teams.filter(vali
 // Optional cloud persistence via Firebase modular SDK loaded only when configured.
 async function connectCloud(config){const base='https://www.gstatic.com/firebasejs/11.10.0/';const [app,auth,db]=await Promise.all([import(/* @vite-ignore */ (base+'firebase-app.js')),import(/* @vite-ignore */ (base+'firebase-auth.js')),import(/* @vite-ignore */ (base+'firebase-firestore.js'))]);const instance=app.getApps().find(a=>a.name==='copa-tera')||app.initializeApp(config,'copa-tera');const au=auth.getAuth(instance);if(au.authStateReady)await au.authStateReady();const user=au.currentUser||(await auth.signInAnonymously(au)).user;const fs=db.getFirestore(instance);const root=db.doc(fs,'copaTeraUsers',user.uid);return {async read(){const doc=await db.getDoc(root);if(!doc.exists())return null;const m=doc.data();const parts=await Promise.all(Array.from({length:m.parts},(_,i)=>db.getDoc(db.doc(fs,'copaTeraUsers',user.uid,'chunks',`${m.generation}-${i}`))));return JSON.parse(parts.map(p=>p.data()?.value||'').join(''));},async write(data){const raw=JSON.stringify(data),generation=uid(),parts=raw.match(/[\s\S]{1,180000}/g)||[];const batch=db.writeBatch(fs);const old=await db.getDoc(root);parts.forEach((value,i)=>batch.set(db.doc(fs,'copaTeraUsers',user.uid,'chunks',`${generation}-${i}`),{value}));batch.set(root,{parts:parts.length,generation,updatedAt:data.updatedAt});if(old.exists()){const m=old.data();for(let i=0;i<m.parts;i++)batch.delete(db.doc(fs,'copaTeraUsers',user.uid,'chunks',`${m.generation}-${i}`));}await batch.commit();}};}
 export default function CopaTera(){const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('double'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[config,Config]=useState(()=>{try{return localStorage.getItem(CLOUD)||''}catch{return ''}}),[status,Status]=useState('Modo local'),[notice,Notice]=useState('');const cloud=useRef(null),dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
+ const restored=useRef(null);
  const setData=fn=>rawSet(old=>{const next=typeof fn==='function'?fn(old):fn;return next===old?old:{...(next.teams===old.teams?next:syncedCup(next)),updatedAt:Date.now()};});
  useEffect(()=>{
   let alive=true;
@@ -2525,6 +2547,7 @@ export default function CopaTera(){const [ready,Ready]=useState(false),[data,raw
  },[]);
  useEffect(()=>{
   if(ready!==true)return;
+  if(restored.current===data){restored.current=null;Status('Salvo neste navegador');return}
   let alive=true;
   const warn=e=>{e.preventDefault();e.returnValue='';};
   window.addEventListener('beforeunload',warn);
@@ -2623,7 +2646,7 @@ export default function CopaTera(){const [ready,Ready]=useState(false),[data,raw
  <p>Os jogos, as notícias e as apostas das competições removidas serão apagados. Antes disso, o navegador vai baixar um backup. Os amistosos ficam salvos.</p>
  {resetError&&<p role="alert" className="text-red-300">{resetError}</p>}
  <div className="flex flex-wrap gap-2"><Btn gold disabled={busy||ready!==true||status==='Conectando Firebase...'} onClick={restart}><RotateCcw size={16}/>Baixar backup e reiniciar</Btn><Btn onClick={closeReset}>Cancelar</Btn></div></div></Modal>}
- {settings&&<Modal title="Configurações e persistência" onClose={()=>SettingsOpen(false)}><div className="save-hub"><h3>Dados e cópias de segurança</h3><p>O progresso fica salvo neste navegador. Exporte uma cópia antes de mudar de dispositivo.</p><SavePanel busy={busy||!!cloud.current} restore={d=>{rawSet({...syncedCup(d),updatedAt:Date.now()});Ready(true);Mode('cup');Tab('cup');Selected('');Session(null);FriendlyResult(null);SettingsOpen(false);Notice('Cópia recuperada neste navegador.')}}/>
+ {settings&&<Modal title="Configurações e persistência" onClose={()=>SettingsOpen(false)}><div className="save-hub"><h3>Dados e cópias de segurança</h3><p>O progresso fica salvo neste navegador. Exporte uma cópia antes de mudar de dispositivo.</p><SavePanel busy={busy||!!cloud.current} restore={d=>{restored.current=d;rawSet(d);Ready(true);Mode('cup');Tab('cup');Selected('');Session(null);FriendlyResult(null);SettingsOpen(false);Notice('Cópia recuperada neste navegador.')}}/>
  <button className="ct-link" onClick={async()=>{try{Status(await navigator.storage.persist()?'Armazenamento persistente concedido.':'O navegador manteve o armazenamento padrão.')}catch{Status('Persistência indisponível neste navegador.')}}}>Pedir proteção contra limpeza automática</button>
  <details><summary>Atalhos do celular</summary><small>Depois de Campeonato, escolha as duas abas fixas.</small>{pins.map((v,i)=><select key={i} className={cls.input} aria-label={'Atalho '+(i+1)} value={v} onChange={e=>{const a=pins.map((x,j)=>i===j?e.target.value:x);Pins(a);try{localStorage.setItem('tera-pins',JSON.stringify(a))}catch{}}}>{TABS.slice(1).map(([k,l])=><option key={k} disabled={pins[1-i]===k} value={k}>{l}</option>)}</select>)}</details><div className="backup-row"><Btn onClick={backup}>Exportar backup</Btn><label className={cls.btn}>Importar backup<input className="sr-only" type="file" accept="application/json" onChange={async e=>{try{if(busy)throw Error('Encerre a partida antes de importar.');const d=JSON.parse(await e.target.files[0].text());if(d.version!==4||!Array.isArray(d.teams))throw Error('Backup incompatível');if(window.confirm('Substituir os dados atuais?')){setData(migrateRatings(d));Session(null);Selected('');Notice('Backup importado.');SettingsOpen(false);}}catch(err){Notice(err.message);}}}/></label></div><details><summary>Sincronização avançada • Firebase</summary><p className="mb-3 text-sm text-zinc-400">Modo local automático. Para sincronizar, configure Firebase Auth anônimo e Firestore com regras privadas por UID.</p><p>Copie somente o objeto de configuração do app web. Não cole chaves privadas.</p><label>Configuração do app</label><textarea aria-label="Configuração do Firebase" className={cls.input+' min-h-40 font-mono'} placeholder={'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'} value={config} onChange={e=>Config(e.target.value)}/><div className="mt-3 flex flex-wrap gap-2"><Btn gold onClick={()=>enableCloud(config)}><Cloud size={16}/> Conectar Firebase</Btn><Btn onClick={()=>{cloud.current=null;localStorage.removeItem(CLOUD);Config('');Status('Modo local');}}>Usar somente local</Btn></div></details><details><summary>Reiniciar competições</summary><p>Revise as opções antes de confirmar.</p><Btn disabled={busy} onClick={()=>{SettingsOpen(false);ResetOpen(true);}}><RotateCcw size={15}/>Reiniciar competições</Btn></details></div><p className="mt-3 text-xs text-zinc-400">{status}</p></Modal> }</div>;
 }
