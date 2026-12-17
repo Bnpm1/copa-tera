@@ -1010,3 +1010,9 @@ Brunno, revisei os 31 itens da sua lista e enviei as mudanças para a `main`. O 
 - Copa completa de 14 jogos com dois espectadores, incluindo a final em 320 px.
 
 Os demais recursos da lista já estavam implementados. O deploy em produção ainda não foi confirmado.
+
+Brunno:
+de as novas notas entao e me fale oq falta pro 10
+
+Assistente:
+Vou registrar sua pergunta no TXT e conferir os menus, as telas secundárias e a TERA TV para dar notas separadas de geral, visual e responsividade, com o que falta para o 10 em cada tela.
