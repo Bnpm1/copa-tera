@@ -1,3 +1,4 @@
+import {gzipSync} from 'node:zlib'
 import {createBook} from './wallet.js'
 import {createServer} from 'node:http'
 import {createHash} from 'node:crypto'
@@ -6,7 +7,8 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // This service has no credentials or connection to the competition database.
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
  res.setHeader('Referrer-Policy','no-referrer')
@@ -16,9 +18,15 @@ const server=createServer((req,res)=>{
  if(path==='/healthz')return res.end('ok')
  if(!assets.has(file)){res.writeHead(404);return res.end()}
  res.setHeader('Content-Type',(file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8')
+ res.setHeader('Vary','Accept-Encoding')
+ if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){
+  res.setHeader('Content-Encoding','gzip')
+  return res.end(compressed.get(file))
+ }
  res.end(assets.get(file))
 })
 const io=new WebSocketServer({server,path:'/live',maxPayload:180224,perMessageDeflate:false})
+let serial=0
 const rooms=new Map(),valid=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)
 function send(ws,msg){
  if(ws?.readyState!==WebSocket.OPEN)return
@@ -60,7 +68,8 @@ io.on('connection',(ws,req)=>{
     }
     if(owner){
      const prior=room.owner;room.owner=ws;prior?.close(4001)
-     send(ws,{type:'ready',id})
+     send(ws,{type:'ready',id,rtc:true})
+     for(const v of room.viewers)if(v.peer)send(ws,{type:'peer',peer:v.peer})
     }else{
      // Wait for the organizer's saved balances before admitting a viewer.
      if(!room.owner||!room.cup){send(ws,{type:'offline'});return ws.close(4004)}
@@ -70,6 +79,10 @@ io.on('connection',(ws,req)=>{
       room.viewers.delete(ws)
       return ws.close(4003)
      }
+     if(data.direct===true){
+      ws.peer=++serial
+      send(room.owner,{type:'peer',peer:ws.peer})
+     }
      for(const badge of room.badges.values())send(ws,badge)
      if(room.cup)send(ws,room.cup)
      if(room.countdown)send(ws,{type:'countdown',ms:Math.max(0,room.countdown-Date.now())})
@@ -77,6 +90,20 @@ io.on('connection',(ws,req)=>{
      if(room.frame)send(ws,room.frame)
     }
     count(room);return
+   }
+   if(data.type==='rtc'){
+    if(bytes.length>8192)return
+    if(owner&&room.owner===ws&&Number.isSafeInteger(data.peer)){
+     const client=[...room.viewers].find(v=>v.peer===data.peer)
+     if(client)send(client,{type:'rtc',signal:data.signal})
+    }else if(!owner&&ws.peer&&room.viewers.has(ws)){
+     send(room.owner,{type:'rtc',peer:ws.peer,signal:data.signal})
+    }
+    return
+   }
+   if(!owner&&ws.peer&&data.type==='direct'){
+    ws.directUntil=data.active?Date.now()+2000:0
+    return
    }
    if(data.type==='ping'){
     // Keep only the latest anonymous sample per socket. Never persist profiles in telemetry.
@@ -122,14 +149,19 @@ io.on('connection',(ws,req)=>{
    if(data.type==='info')room.paused=data.paused
    room[data.type]=msg
    if(data.type==='frame'&&!room.paused){
-    for(const client of room.viewers)if(client.bufferedAmount<12288)send(client,msg)
+    for(const client of room.viewers)if(client.bufferedAmount<4096){
+     const now=Date.now()
+     if(client.directUntil>now&&now-client.backup<160)continue
+     client.backup=now
+     send(client,msg)
+    }
    }else publish(room,msg)
   }catch{ws.close(1008)}
  })
  ws.on('close',()=>{
   clearTimeout(timer)
   if(!room||rooms.get(id)!==room)return
-  if(!owner){room.viewers.delete(ws);count(room);return}
+  if(!owner){if(ws.peer)send(room.owner,{type:"leave",peer:ws.peer});room.viewers.delete(ws);count(room);return}
   if(room.owner!==ws)return
   room.owner=null;publish(room,{type:'offline'})
   setTimeout(()=>{
