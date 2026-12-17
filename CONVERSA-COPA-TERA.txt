@@ -1112,3 +1112,14 @@ Cada coluna mostra a nota e o que falta para o 10.
 4. **Testar a TV em redes instáveis.** O teste acelerado com dez espectadores passou. Ainda falta medir o comportamento em redes móveis diferentes e em uma sessão prolongada real.
 
 Minha prioridade seria **Impacto & Dados, Campeonato e Jogadores da TV**. São as telas em que facilitar a leitura e reduzir a rolagem traria o maior ganho imediato.
+
+
+17/12/2026
+Usuário:
+Leia o CONVERSA-COPA-TERA.txt e o REVISAO-COPA-TERA.md no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia. Confira a main, recupere o contexto completo e continue o desenvolvimento. Mantenha o TXT atualizado antes de realizar novas alterações com nossa conversa ou seja oq eu falar e oq voce falar.
+
+verifique e corrija esse bug ai de clicar la em cima na parte d etransmissão e abrir bugado igaul no print o e nao da pra usar a rolagem pq ele fecha ou seja nao consigo fechar a tranmissao e nem pegar o link, depois disso analise tanto a tera tv tanto a copa tera e de novas isoladas de cada menu e aba tanto visual tanto responsividade tanto geral e me fale oq falta
+[Print da janela cortada pelo cabeçalho]
+
+Assistente:
+Vou conferir as duas branches e registrar a conversa antes de editar. Pelo print, a janela parece presa ao cabeçalho. Vou testar a rolagem, a cópia do link e o encerramento da transmissão.
