@@ -375,3 +375,84 @@ Hall da Fama | 9,7 | 9,7 | 9,5 | Sequências de títulos identificadas na linha 
 Artilharia & Elencos | 9,4 | 9,4 | 9,4 | Inscrição separada visualmente dos rankings.
 
 Médias na mesma ordem — 9,59 / 9,55 / 9,52.
+
+
+## 17/12/2026 — Painel do organizador e auditoria desktop
+
+**Corrigi o painel da transmissão na [branch de melhorias](https://github.com/Bnpm1/copa-tera/commit/3b2830fdbe1393a271b31751f75670692b883d9f). A correção ainda não está na main nem no Render.**
+
+Na resolução do print, a janela começava 125 px acima da tela. Agora ela abre centralizada, com rolagem interna e o botão **Fechar** sempre visível. Fechar ou apertar Esc mantém o canal ativo. **Encerrar canal** encerra a transmissão para os espectadores.
+
+Testei com um organizador e um espectador locais. Copiei o link, reabri o painel, conferi que o convite continuava igual e confirmei o encerramento do lado do espectador. O build e as 168 verificações de layout da Copa passaram. Registrei nossas falas no [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/melhorias/transmissao-estadios-ia/CONVERSA-COPA-TERA.txt).
+
+## Notas no computador
+
+| Produto | Geral | Visual | Responsividade |
+|---|---:|---:|---:|
+| Copa Tera e Liga | **9,43** | 9,48 | 9,34 |
+| TERA TV | **9,29** | 9,34 | 9,21 |
+
+As notas são subjetivas. Cada média considera apenas os menus principais. Avaliei leitura, acesso aos controles e rolagem. Algumas telas da Liga estavam sem jogos, e a avaliação das telas secundárias também usa o código e os testes anteriores. Não testei apostas liquidadas nem uma transmissão prolongada em produção nesta rodada.
+
+## Copa Tera
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Campeonato | 9,4 | 9,6 | 9,1 | Deixar o próximo jogo acessível ao rolar |
+| Amistoso | 9,5 | 9,6 | 9,4 | Salvar duelos favoritos |
+| Ao Vivo | 9,6 | 9,7 | 9,4 | Reunir placar, replay e melhores lances no pós-jogo |
+| Jogadores | 9,4 | 9,5 | 9,3 | Aproximar a busca das primeiras cartas |
+| Times | 9,5 | 9,6 | 9,4 | Prévia do uniforme com o escudo aplicado |
+| Mercado | 9,5 | 9,4 | 9,4 | Destacar o efeito da troca por posição |
+| Histórico | 9,4 | 9,3 | 9,4 | Preservar filtros entre sessões |
+| Almanaque | 9,4 | 9,4 | 9,3 | Comparar duas edições lado a lado |
+| Impacto & Dados | 9,2 | 9,2 | 9,1 | Mostrar o ranking antes dos filtros avançados |
+| Imprensa | 9,4 | 9,5 | 9,4 | Agrupar notícias por rodada |
+| Hall da Fama | 9,6 | 9,7 | 9,5 | Filtrar conquistas por clube |
+| Artilharia & Elencos | 9,3 | 9,3 | 9,4 | Separar inscrição e consulta de rankings |
+
+## TERA TV
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Transmissão | 9,5 | 9,6 | 9,3 | Mostrar o atraso do sinal ao espectador |
+| Chaveamento | 9,4 | 9,5 | 9,2 | Seguir o caminho de um clube |
+| Estatísticas | 9,4 | 9,4 | 9,5 | Comparar primeiro e segundo tempos |
+| Jogadores | 9,2 | 9,2 | 9,0 | Ordenar por nota e fixar o cabeçalho |
+| Súmulas | 9,0 | 9,1 | 8,7 | Criar atalhos para gols, cartões e notas |
+| Artilharia | 9,3 | 9,3 | 9,5 | Incluir jogos e média de gols |
+| Apostas | 9,2 | 9,3 | 9,3 | Mostrar saldo projetado e lucro separado do retorno |
+
+## Abas e painéis internos
+
+| Menu | Geral | Visual | Resp. | O que falta |
+|---|---:|---:|---:|---|
+| Criar campeonato | 9,4 | 9,4 | 9,4 | Prévia da chave antes de confirmar |
+| Chave e repescagem | 9,4 | 9,5 | 9,1 | Destacar um clube em todas as fases |
+| Lista de jogos | 9,4 | 9,3 | 9,5 | Filtro de pendentes |
+| Liga · Jogo | 9,6 | 9,6 | 9,4 | Atalho para o próximo confronto |
+| Liga · Tabela | 9,5 | 9,5 | 9,3 | Fixar o clube ao rolar colunas |
+| Liga · Rodadas | 9,5 | 9,4 | 9,4 | Resumir mudanças nas quatro séries |
+| Liga · Notas do jogo | 9,4 | 9,4 | 9,5 | Ligar a nota aos lances |
+| Liga · Série A | 9,5 | 9,5 | 9,4 | Mostrar distância para o título |
+| Liga · Série B | 9,4 | 9,4 | 9,4 | Marcar confrontos pelo acesso |
+| Liga · Série C | 9,4 | 9,4 | 9,4 | Exibir distância para as zonas de corte |
+| Liga · Série D | 9,4 | 9,4 | 9,4 | Mostrar evolução por rodada |
+| Escalações | 9,6 | 9,7 | 9,5 | Incluir retrospecto do clássico |
+| Campo e radar | 9,6 | 9,7 | 9,4 | Reforçar contraste da bola sob chuva |
+| Replay | 9,5 | 9,5 | 9,3 | Marcar gols e defesas na linha do tempo |
+| Carta do atleta | 9,5 | 9,6 | 9,4 | Comparar evolução entre datas |
+| Comparador | 9,4 | 9,4 | 9,2 | Manter nomes visíveis até o fim |
+| Tática | 9,5 | 9,5 | 9,3 | Comparar duas formações |
+| Elenco e atributos | 9,4 | 9,3 | 9,3 | Destacar atributos alterados |
+| Inscrições | 9,2 | 9,1 | 9,3 | Mostrar requisitos pendentes |
+| Configurações | 9,3 | 9,2 | 9,3 | Separar preferências e ações de risco |
+| Backup e nuvem | 9,0 | 9,0 | 9,2 | Estimar espaço necessário antes de restaurar |
+| TV · Painel do organizador | 9,6 | 9,4 | 9,7 | Explicar como agir quando o sinal piora |
+| TV · Entrada e espera | 9,3 | 9,4 | 9,4 | Destacar o próximo duelo |
+| TV · Lance a lance e áudio | 9,4 | 9,4 | 9,3 | Separar volumes de torcida e voz |
+| TV · Craque e pós-jogo | 9,5 | 9,6 | 9,3 | Vincular o craque aos melhores lances |
+| TV · Perfil e saldo | 9,1 | 9,2 | 9,3 | Recuperar perfil em outro navegador |
+| TV · Bilhete e histórico | 9,2 | 9,2 | 9,2 | Separar pendentes e liquidados |
+
+**Eu priorizaria Súmulas da TV, Campeonato e Impacto & Dados.** Em 1366 × 768, uma súmula chegou a 3.409 px de altura e o Campeonato da Copa a 2.578 px. Atalhos para os lances e para o próximo jogo reduziriam a rolagem. Em Impacto, deixaria o ranking visível logo na abertura.
