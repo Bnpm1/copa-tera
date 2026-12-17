@@ -317,3 +317,8 @@ Brunno:
 Leia o CONVERSA-COPA-TERA.txt e o REVISAO-COPA-TERA.md no repositório Bnpm1/copa-tera, na branch melhorias/transmissao-estadios-ia. Confira a main, recupere o contexto completo e continue o desenvolvimento. Mantenha o TXT atualizado antes de realizar novas alterações.
 
 Assistente — Registro antes das alterações. Main e branch idênticas em 7d54d46. Prioridade imediata do último registro é validar a restauração pelo botão em perfil descartável, incluindo a persistência após recarregar. Manter as exclusões e a curva mais recente. Trabalhar na branch sem publicar.
+
+
+Assistente — Continuidade em 16/12/2026. Registro prévio em 08201a4. Corrigi a restauração local em eb43692. Antes, a mensagem de sucesso podia aparecer antes da gravação e a falta de espaço podia eliminar a cópia de retorno. Agora o botão aguarda a transação com as duas versões ou cancela sem gravar. Também recusa versões desatualizadas. O salvamento normal continua com a política anterior.
+
+Teste scripts/restore.cjs em dbd9a09 e relatório em 3c3dc30. Em Chromium descartável a 390 e 1366 px, passaram cancelamento, conflito entre duas abas, falta de espaço simulada, restauração e reversão com recarga e comparação dos backups exportados. Vite, teste de formações e radar (24 jogos, 9.270 fases, zero falhas detectadas) passaram. Não testei aparelhos físicos, Firebase ou disco realmente cheio. Não alterei o equilíbrio, a main nem o Render. Próxima validação sugerida é repetir o fluxo com histórico grande da Liga e conferir as telas móveis na versão atual. Sempre conferir a main e registrar novos pedidos aqui antes de editar.
