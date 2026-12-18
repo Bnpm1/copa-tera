@@ -2237,3 +2237,7 @@ Em 16 partidas progressivas, registrei 109 mudanças de rota de passe e 63 decis
 
 Assistente:
 As 32 partidas passaram sem falhas nas verificações automatizadas. O maior deslocamento caiu de 7,95 para 6,65 unidades por quadro, mas a contagem acima de três unidades aumentou cerca de 3%. Também confirmei que o perfil tático fica salvo e que o replay acompanha o jogador selecionado.
+
+
+Assistente:
+No ensaio local da TV, descartei 62 de 498 quadros e variei o atraso de entrega. A imagem se recuperou, com mediana de 44,5 ms durante o teste. Também descartei uma regulagem de movimento que encurtou dois contatos físicos abaixo do mínimo previsto. Vou manter a versão que passou em todas as verificações.
