@@ -2927,3 +2927,17 @@ Assistente:
 O motor e a Tera TV já estão na main. Nas quatro temporadas, o uso de memória subiu de 32 para 97 MiB enquanto o histórico crescia. Vou verificar o que fica armazenado e seguir com os ajustes de interface.
 
 Próximo bloco (antes das alterações) — Central de Times, Mercado, Amistoso, Configurações, navegação, filtros, validação em seis larguras, testes de TV e temporadas e relatório das 55. Preservar saves e arquivos históricos.
+
+
+18/12/2026 • Retomada a partir de 1ff3efa
+Usuário (pedido reiterado):
+Continue o FutTera no repositório Bnpm1/copa-tera. Leia primeiro CONVERSA-COPA-TERA.txt na main, confira os últimos commits, branches e PRs e localize o registro das 55 melhorias. Antes de cada bloco de alterações, registre no TXT minhas mensagens, suas respostas e o próximo passo. Confira o que já foi integrado e retome do último ponto verificado, sem sobrescrever trabalho novo. Priorize os itens 1 a 25 de IA e física, depois complete os demais, incluindo visual e responsividade. A meta é 9,50 em cada critério. Compare antes e depois, execute os testes, detalhe as notas visuais, de responsividade e gerais por tela e as notas de IA. Identifique o que ficou parcial ou sem validação e confirme o que chegou à main.
+
+Assistente:
+Vou começar pelo CONVERSA-COPA-TERA.txt na main e conferir o histórico do repositório antes de editar. Vou separar o que já chegou à main do que estiver em branches ou PRs.
+O GitHub retornou 404 para o TXT e para o repositório na consulta pública. Não encontrei uma cópia local. Vou conferir se o navegador tem acesso à main.
+Solicitei conectar o GitHub para retomar o TXT, histórico, melhorias, testes e notas. Nenhum arquivo foi alterado nessa tentativa.
+O GitHub está conectado. Vou buscar o TXT na main e verificar o ponto de retomada.
+Os PRs #1 e #2 foram integrados. As dez branches secundárias estavam atrás da main. Encontrei os 55 itens no TXT e confirmei que a main já recebeu alterações no motor, na TV e nas telas. Vou medir essa versão antes de mexer nos picos de velocidade.
+
+Próximo bloco — comparar o ritmo da reprodução integral e progressiva, revisar IA e contatos 1–25 e testar com sementes fixas. Preservar o histórico e as alterações concorrentes.
