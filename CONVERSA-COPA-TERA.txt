@@ -3260,3 +3260,28 @@ Próximo passo — Preparar AVALIACAO-PC-25.md, evidências, capturas e a árvor
 Usuário: Mesmo pedido acima.
 Assistente: A Copa de 18 jogos terminou com o campeão confirmado na TV. O teste também verificou a cerimônia, o replay do gol e o isolamento da Liga. Vou publicar o código, o relatório e as evidências na `main`, depois comparar os arquivos remotos com as versões testadas.
 Próximo passo — Publicar código, testes, notas e capturas por avanço seguro da main a partir da base já conferida. Verificar cada arquivo no GitHub e registrar o resumo final.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente • Resposta final
+Integrei as **25 melhorias à main** no commit [415b60d](https://github.com/Bnpm1/copa-tera/commit/415b60d425c72580b9f05ca40c3adb1b2ac4fe69) e conferi os **19 arquivos** publicados. Preservei as escalações, os 132 retratos e os escudos de e8704ad.
+
+**Nos acréscimos, o pico caiu de 6,41 para 2,72** unidades de campo por quadro equivalente a 1×. Os passos acima de 3 caíram de 3.423 para zero em 36 simulações por versão. A exibição ganhou em média 4,2 segundos por partida a 1×. O relógio lógico foi mantido.
+
+|Área|Visual|Responsividade no PC|Geral ou IA|
+|---|---:|---:|---:|
+|Copa Tera|9,36 → 9,39 (+0,03)|9,38 → 9,41 (+0,03)|9,37 → 9,41 (+0,04)|
+|Liga Tera|9,37 → 9,41 (+0,04)|9,38 → 9,42 (+0,04)|9,36 → 9,43 (+0,07)|
+|Tera TV|9,33 → 9,38 (+0,05)|9,33 → 9,36 (+0,03)|9,34 → 9,42 (+0,08)|
+|IA e física|—|—|9,48 → 9,51 (+0,03)|
+|**Projeto**|—|—|**9,39 → 9,44 (+0,05)**|
+
+[AVALIACAO-PC-25.md](https://github.com/Bnpm1/copa-tera/blob/main/AVALIACAO-PC-25.md) contém as notas das 55 telas e dos 21 critérios de IA, variações, capturas, 25 entregas e pendências. A meta de 10 continua aberta.
+
+Passaram os testes de 0,5×, 1×, 2× e 4× com e sem Drama, 222 verificações de layout no PC, 85 combinações de formação e largura, a Copa de 18 jogos com avanço e o restauro de dez temporadas. A primeira consulta de teste em 15.200 jogos caiu de 2.432,2 para 18,8 ms, com 380 resultados. O heap final subiu de 23 para 24 MiB.
+
+Próximas prioridades — reduzir o tempo adicional de exibição, corrigir picos da bola em alguns grupos, recalibrar o xG (104,82 estimados para 123 gols), validar defesas consecutivas naturais e melhorar artilharia da Liga, configurações e chat. Build com alerta de tamanho. Render, geração de voz e FPS em monitor físico não verificados.
+
+Prompt de continuidade
+Continue o FutTera em Bnpm1/copa-tera na main. Leia primeiro CONVERSA-COPA-TERA.txt e AVALIACAO-PC-25.md. Confira commits, branches e PRs e preserve saves, escalações, retratos, escudos e trabalho novo. Antes de cada bloco, registre no TXT minhas falas, suas respostas e o próximo passo. Use avaliacao-pc/testes.json como referência. Priorize reduzir o tempo visual extra sem voltar a passar de 3 unidades por quadro equivalente de 1×, estabilizar a bola em 0,5×, calibrar xG e validar defesas consecutivas naturais. Depois melhore as telas com menores notas no PC. Teste Ao Vivo completo e progressivo em 0,5×, 1×, 2× e 4× com e sem Drama. Compare as 55 telas e 21 critérios com notas anteriores, atuais e variações, meta 10. Exclua celular e redes físicas diferentes. Integre só alterações testadas à main, confira os arquivos por SHA e informe pendências e novo prompt de continuidade.
+Próximo passo — Na retomada, ler AVALIACAO-PC-25.md e comparar a main com 415b60d. Nenhuma outra modificação de código prevista neste bloco.
