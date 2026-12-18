@@ -2291,3 +2291,7 @@ pode fazer as 15 melhorias que voce falou focando mais na evolução das IAs, pr
 
 Assistente:
 Vou conferir a `main` e registrar sua mensagem e as 15 propostas no TXT antes de editar. Depois vou priorizar a autonomia dos jogadores e testar se as novas decisões aparecem no campo, no replay e na súmula.
+
+
+Assistente:
+Encontrei a limitação dos passes. Quando a defesa fechava a linha, o jogador buscava apoio, mas o motor ainda obrigava a bola a voltar ao destino original. Vou permitir que o apoio escolha outro alvo e fazer essa decisão valer também na súmula.
