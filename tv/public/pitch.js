@@ -146,7 +146,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  const circle=(x,y,r,fill,stroke,line=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}};
  if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
- let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
+ let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
  const jump=f?.header?.player===z.id,dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
  const slide=f?.kind==='slide'&&f.kicker===z.id
@@ -180,7 +180,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  circle(v.x,v.y,r,keeper?kit.keeper:kit.tint,kit.trim,1.8);ctx.fillStyle=keeper?kit.keeperInk:kit.ink;ctx.font='bold '+(waiting?8:r*1.32)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(z.number??z.p?.number??z.j+1),v.x,v.y+.8);if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2;ctx.stroke();active={z,v};}if(moving)ctx.restore()}
  if(m.contact){for(const id of [m.contact.victim,m.contact.opponent]){const p=positions[id];if(p&&c.byId[id]){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();}}}
  if(active&&!party){const compact=canvas.clientWidth<520;
- const touch=m.flight?.header;
+ const touch=c.highlight?null:m.flight?.header;
  const name=(touch?(touch.outcome==='clearance'?'CORTE · ':'CABEÇADA · '):'')+active.z.p.name;
  ctx.font=compact?'bold 26px system-ui, sans-serif':'bold 16px system-ui, sans-serif';
  const radius=Math.min(220,ctx.measureText(name).width/2)+6;
