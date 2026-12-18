@@ -2255,3 +2255,12 @@ Perfil personalizável em Times → Tática. A câmera do replay segue o atleta 
 | Motor de jogo | — | — | 9,10 |
 
 Notas por tela e 21 componentes do motor em AVALIACAO-IA-MENUS.md. Priorizar a liberdade do apoio, a frequência dos deslocamentos rápidos e a resposta do atacante à adaptação defensiva.
+
+
+Assistente:
+Você autoriza integrar as 15 melhorias na `main` de Bnpm1/copa-tera? A revisão automática bloqueou a atualização da branch principal porque o pedido desta rodada não autorizou explicitamente essa integração. Os nove arquivos já estão conferidos na branch `evolucao/leitura-de-campo-18`.
+Usuário:
+Sim, integrar na main
+Assistente:
+Recebi sua autorização para integrar na `main`. Vou registrar a confirmação no TXT e conferir a versão final no GitHub. Mais quatro partidas com outra sequência aleatória também passaram nos testes.
+Teste complementar com semente 182026, quatro jogos, 384 eventos e 1.560 fases. Pico de 7,91 unidades por quadro. Os resultados do relatório são da amostra principal de 32 jogos.
