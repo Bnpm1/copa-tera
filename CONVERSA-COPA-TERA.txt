@@ -2318,3 +2318,17 @@ Assistente:
 O GitHub confirmou a integração do PR #1. Conferi que o código e o teste na `main` são os mesmos da versão testada. Vou atualizar o relatório com as 55 telas e os 21 critérios do motor, mantendo as notas visuais anteriores porque esta rodada não alterou os layouts.
 
 Integração 30623cd8d1ce409906cd8f0c4c751f8b9c035649. Próxima alteração em AVALIACAO-IA-MENUS.md.
+
+Assistente • Fechamento de 18/12/2026
+Integrei o PR #1 na main e conferi o código e os testes no GitHub. Nota geral no PC — 8,98/10. A avaliação detalhada das 55 telas e dos 21 critérios do motor está em AVALIACAO-IA-MENUS.md, com uma sugestão por item.
+
+| Área | Visual | Responsividade no PC | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,98 | 8,97 | 8,98 |
+| Liga Tera | 8,81 | 8,84 | 8,79 |
+| Tera TV | 9,01 | 9,01 | 9,04 |
+| Motor de jogo | — | — | 9,11 |
+
+O motor passou de 9,10 para 9,11. Dribles subiram de 9,30 para 9,40, construção coletiva de 9,20 para 9,30 e memória dos duelos de 9,10 para 9,20. Mantive inércia em 8,70. As 32 partidas passaram, mas o teste isolado do relógio teve 1,7% mais deslocamentos rápidos. As notas de interface vêm da avaliação anterior no PC. Não refiz o teste visual nem confirmei o deploy no Render.
+
+Eu começaria pelas reposições e pelos acréscimos, depois daria liberdade ao apoio para trocar o destino da jogada. Nas telas, priorizaria Configurações e Amistoso da Liga (8,50), depois Rodadas da Liga, Amistoso da Copa e Apostas da TV (8,60).
