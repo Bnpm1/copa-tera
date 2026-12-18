@@ -2120,3 +2120,7 @@ O gráfico por espectador e o replay com identificação de jogador passaram nos
 
 Assistente:
 A Copa com 18 partidas terminou com campeão confirmado. No teste específico do cálculo progressivo, dois contatos ficaram visíveis por menos de 180 ms. Vou garantir esse tempo mínimo e repetir os testes dos dois modos.
+
+
+Assistente:
+As 16 partidas progressivas passaram em 517 trechos. Também acompanhei uma partida no navegador até o fim, sem pular. A pausa interrompeu o avanço, e a retomada chegou ao minuto 95. Em 24 confrontos novos, a Liga em lote marcou 57 gols e o motor completo, 56. Vou registrar essa comparação como uma amostra pequena.
