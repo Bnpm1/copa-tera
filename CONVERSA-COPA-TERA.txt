@@ -2025,3 +2025,7 @@ Vou ler o histórico na `main`, registrar seu pedido e minha resposta no TXT e c
 
 Assistente:
 Encontrei duas diferenças importantes. A simulação rápida pulava a física do Ao Vivo, e o teste de interceptação só cobria o passe final em jogo aberto. Vou usar o mesmo motor nas partidas individuais e fazer um corte na construção cancelar a finalização prevista.
+
+
+Assistente:
+Nos dois primeiros jogos de teste, 20 cortes interromperam a construção e dois cabeceios foram bloqueados. Também apareceu uma falta curta cobrada perto demais do gol. Vou corrigir a escolha da cobrança usando a posição real da bola e ampliar o teste.
