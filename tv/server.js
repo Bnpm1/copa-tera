@@ -7,7 +7,7 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // This service has no credentials or connection to the competition database.
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path

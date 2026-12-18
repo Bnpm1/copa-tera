@@ -52,7 +52,7 @@ const assert=require('node:assert/strict');
  await capture(a,'espera');await click('Criar campeonato');
  await host.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click();
  await a.locator('#g1').waitFor({state:'attached'});await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#g1 img').first().waitFor();await a.getByText('Transmissão',{exact:true}).click();
- const gameCount=18; // Copa com 12 clubes e repescagem
+ const gameCount=19; // Copa com 13 clubes e repescagem
  assert.equal(await a.locator('.game').count(),gameCount);
  for(const id of ['MBJ','XPP','CFC','IJU','GDF']){
   const alpha=await a.locator(`.game img[data-id="${id}"]`).first().evaluate(async img=>{

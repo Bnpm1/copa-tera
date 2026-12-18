@@ -1,3 +1,4 @@
+import {limBadge,portraitStyle} from './limoeiro.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
@@ -18,7 +19,7 @@ function badge(id,name){
   const fallback=node('b',id?String(name).slice(0,2).toUpperCase():'?')
   fallback.className='unknown';return fallback
  }
- const img=new Image();img.alt='Escudo '+name;img.src=logos[id];img.dataset.id=id;return img
+ const img=new Image();img.alt='Escudo '+name;img.src=logos[id];if(img.src===limBadge)img.classList.add('lim-badge');img.dataset.id=id;return img
 }
 function club(el,team){
  if(el.dataset.club===team.id&&el.dataset.name===team.name)return
@@ -165,7 +166,7 @@ function opening(d){
   slot.className='wave-ticket';slot.dataset.wave=p.wave??0
   if(p.cx!=null){slot.style.left=p.cx+'%';slot.style.top=p.cy+'%'}
   const face=node('i','')
-  if(p.photo){face.className='wave-face';face.style.backgroundPosition=p.photo[0]*10+'% '+p.photo[1]*100/11+'%'}
+  if(p.photo){face.className='wave-face';Object.assign(face.style,portraitStyle(...p.photo))}
   const foil=node('span','')
   foil.className='player-foil';foil.dataset.club=team.id;foil.dataset.long=p.name.length>16
   foil.append(p.photo?face:shirt,node('small',(p.ovr??p.number)+' · '+p.pos+(p.captain?' ★':'')),node('b',p.name))
@@ -414,7 +415,7 @@ $('#join').onsubmit=async e=>{
   if(actual.toLowerCase()!==name.toLowerCase()){
    put('#notice','Digite o nick do perfil salvo neste navegador.');nick.select();join.disabled=false;return
   }
-  crests=(await import('./crests.js')).default
+  crests={...(await import('./crests.js')).default,LIM:limBadge}
   Object.assign(logos,crests)
   if(stopped&&cup){
    history.replaceState(null,'','#'+id)
