@@ -2515,3 +2515,19 @@ Notas da versão 3a7dd47 antes da atualização do relatório:
 | Tera TV | 9,01 → 9,03 (+0,02) | 9,01 → 9,01 (0,00) | 9,04 → 9,07 (+0,03) |
 | Inteligência artificial | — | — | 9,11 → 9,23 (+0,12) |
 | **Projeto** | — | — | **8,98 → 9,06 (+0,08)** |
+
+Assistente:
+Conferi que os arquivos enviados ao GitHub são idênticos aos testados. O relatório compara as 55 telas e os 21 critérios do motor. Dos 40 pedidos, marquei 30 como implementados, três com validação parcial e sete com trabalho restante. Vou abrir o PR com essas pendências destacadas.
+
+Assistente • Fechamento de 18/12/2026
+A nota técnica do projeto passou de 8,98 para 9,06. A IA passou de 9,11 para 9,23. As notas são subjetivas e as comparações detalhadas estão em AVALIACAO-IA-MENUS.md. Branch evolucao/ia-40 com o código 3a7dd47, sem integração deste pacote na main ou confirmação de deploy.
+| Área | Visual | Responsividade no PC | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,98 → 9,06 (+0,08) | 8,97 → 9,00 (+0,03) | 8,98 → 9,06 (+0,08) |
+| Liga Tera | 8,81 → 8,89 (+0,08) | 8,84 → 8,88 (+0,04) | 8,79 → 8,89 (+0,10) |
+| Tera TV | 9,01 → 9,03 (+0,02) | 9,01 → 9,01 (0,00) | 9,04 → 9,07 (+0,03) |
+| Inteligência artificial | — | — | 9,11 → 9,23 (+0,12) |
+| **Projeto** | — | — | **8,98 → 9,06 (+0,08)** |
+
+A versão final passou em 32 jogos principais e quatro extras, 27 verificações de layout, testes locais de TV, restauração e compilação Vite. O pico do modo ao vivo caiu de 6,55 para 5,39. A contagem acima de três unidades caiu de 45.173 para 41.682. No cálculo completo, o pico subiu de 4,66 para 5,13 e a contagem subiu de 10.225 para 13.677. A prioridade é corrigir os contatos nesse modo, reavaliar o vencedor da bola aérea até o toque e recalibrar os empates. Em 20.000 simulações sem radar, 5.000 por faixa, a diferença de 27 registrou 5,88% de vitórias do azarão, 14,76% de empates e 79,36% de derrotas.
+Ainda faltam os itens parciais 1, 2, 9, 29, 31, 32 e 35. Os itens 5, 28 e 37 precisam de validação adicional. O teste com dois espectadores usou atrasos simulados. A última repetição terminou com os relógios sincronizados em 01:07 após reconexão.
