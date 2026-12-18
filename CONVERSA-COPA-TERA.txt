@@ -2096,3 +2096,7 @@ O Ao Vivo calculava o placar inteiro antes do apito inicial. Vou dividir o proce
 
 Assistente:
 O primeiro teste já conseguiu transmitir, pausar, admitir um segundo espectador e concluir a partida com o cálculo progressivo. Agora vou ligar a disputa das sobras às posições dos atletas e fazer as equipes reagirem aos padrões recentes do adversário.
+
+
+Assistente:
+A primeira partida de teste passou com a nova disputa de sobras. Vou ampliar a amostra e verificar se os dois times conseguem recuperar a bola. Também vou usar a mesma trajetória para calcular os contatos e desenhar a bola, para que uma curva visível no replay influencie o bloqueio.
