@@ -2974,3 +2974,18 @@ Confirmei o commit 781ff26 na main com as mudanças de motor, filtros e interfac
 A nova captura em 320 px mostra os três indicadores legíveis, e as 259 verificações passaram novamente. A média técnica de IA ficou em 9,39, com 6 dos 21 critérios na meta. Vou publicar a avaliação com as 55 telas, marcando as 21 que ficaram sem nova nota.
 
 Próximo bloco — anexar AVALIACAO-IA-55.md e os resultados brutos de regressão à correção de Impacto & Dados. Verificar os hashes no GitHub. A validação em redes físicas, a cobertura visual restante, ajustes de ritmo e a calibração continuam pendentes. Sem outra mensagem do usuário.
+
+18/12/2026 • Conferência da publicação e meta de 9,50
+
+Assistente (fechamento anterior):
+O relatório e os resultados brutos chegaram à main no commit cbb542c. Os dez arquivos conferem com os testados. A meta de 9,50 permanece aberta. A avaliação cobre 34 telas e 21 critérios de IA. A implantação em produção e o teste entre redes físicas continuam sem confirmação.
+
+Usuário:
+ta entao pode upar tudo na main e me falar o que falta pra gente chegar no 9.50 em todos os aspectos
+
+Assistente:
+Vou conferir a main, as branches e os PRs de novo, verificar se ficou algo para subir e usar a avaliação mais recente para listar o que falta para 9,50.
+Os dez arquivos do pacote conferem com a main. Nenhuma das dez branches secundárias tem commits pendentes, e os dois PRs foram integrados. Vou registrar sua mensagem e as prioridades para chegar a 9,50 no TXT.
+
+Resposta e próximo passo:
+Não há código pendente de integração. Faltam 15 dos 21 critérios de IA. Priorizar inércia e reposições, finalizações decididas no contato, defesas consecutivas, rebotes, jogo aéreo e calibração do xG. Rodar a bateria longa de equilíbrio e medir memória com histórico controlado. Das 34 telas reavaliadas, nenhuma alcançou 9,50 simultaneamente em visual, responsividade e geral. Revisar Notas do jogo, Histórico, Almanaque, Imprensa e Inscrições com dados reais de uma competição simulada. Avaliar as 21 restantes, principalmente TV, finais e replay, e testar Wi-Fi e 4G em aparelhos separados. Comparar cada critério com AVALIACAO-IA-55.md. Antes de editar novamente, conferir a ponta da main e registrar a conversa.
