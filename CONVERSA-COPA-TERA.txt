@@ -3177,3 +3177,8 @@ Usuário: Mesmo pedido dos 12 times, sem nova mensagem.
 Assistente: A Tera TV passou no teste com os dois novos escudos, inclusive na verificação de transparência. As seis partidas de regressão terminaram sem falhas. Vou conferir os arquivos contra a main e reunir as capturas das 12 escalações para você revisar.
 Conclusão — e8704add integrado na main e sete arquivos conferidos por SHA. 132 retratos em cartas interativas, dados das 12 escalações, Cartoon FC no lugar de Zoios Azuis e Assassins City FC no lugar de Cancelados. Mantidos IDs, evolução e campos personalizados na migração testada. Injustice United mantido como no pedido. No Tung Tung atribuí a camisa 6 ao Cachorro Orelha, sem número legível. Assassins com técnico a definir. Vite build passou com aviso de tamanho do pacote. Capturas em FutTera-12-escalacoes.zip. Render não verificado.
 Próximo passo — conferir os times no ambiente publicado e depois retomar as melhorias gerais pendentes, conforme prioridade do usuário.
+
+
+18/12/2026 • Continuação
+Usuário: agora publica no render e confere se atualizou certinho no FutTera e na Tera TV, depois pode retomar as 25 melhorias focando no visual, responsividade, IA e física, não esquece de atualizar o txt antes de cada bloco
+Assistente: Vou conferir a main e o TXT, verificar a publicação dos dois serviços no Render e testar se os times novos aparecem no FutTera e na Tera TV. Depois retomo as melhorias, registrando cada bloco antes de alterar o código. Próximo passo — verificar o deploy da main nos endereços públicos e o acesso ao Render.
