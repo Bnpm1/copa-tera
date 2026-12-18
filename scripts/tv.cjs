@@ -105,6 +105,14 @@ const assert=require('node:assert/strict');
   assert.equal(await host.getByLabel('Quadro do replay').inputValue(),'21')
   await click('Quadro anterior')
   await host.getByLabel('Identificar jogador').selectOption({index:2})
+  const pitch=host.locator('canvas[title*="identificá-lo"]').last()
+  await pitch.scrollIntoViewIfNeeded()
+  const hit=await pitch.evaluate(node=>{
+   const [id,p]=Object.entries(node.targets)[0]
+   return {id,x:p.x*node.clientWidth/1000,y:p.y*node.clientHeight/550}
+  })
+  await pitch.click({position:{x:hit.x,y:hit.y}})
+  assert.equal(await host.getByLabel('Identificar jogador').inputValue(),hit.id)
   assert.equal(await host.getByLabel('Quadro do replay').inputValue(),'20')
   await click('Fechar replay');await a.locator('#next.break-card').waitFor();
  }
