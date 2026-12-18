@@ -33,6 +33,12 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  const stream={ensure(i){if(!frames[i].segments.every(s=>s.samples))throw Error("Fase incompleta "+i)}};for(const f of [fa,fb])q.formations[f]=(q.formations[f]||0)+1;for(const ev of r.events){
   if(ev.combo&&ev.type==='pass')q[ev.combo]=(q[ev.combo]||0)+1
   for(const [key,hit] of Object.entries({turnarounds:ev.loose?.favorite&&ev.loose.favorite!==ev.loose.id,poorTouches:ev.badTouch,readDribble:ev.reactions,returns:ev.keeperDelay>0,rematches:ev.familiarity>0}))if(hit)q[key]=(q[key]||0)+1
+  if(ev.duelChoice)q['duel_'+ev.duelChoice]=(q['duel_'+ev.duelChoice]||0)+1
+  for(const action of ev.responses||[]){
+   q[action.mode]=(q[action.mode]||0)+1
+   if(action.read)q.habitReads=(q.habitReads||0)+1
+  }
+  if(ev.delivery?.badTouch)q.aerialErrors=(q.aerialErrors||0)+1
   if(ev.skill)q[ev.skill]=(q[ev.skill]||0)+1
   if(ev.reading?.contain>.5)q.contain=(q.contain||0)+1
  }
@@ -44,6 +50,15 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  }
  const frame=frames[i],event=r.events[Math.floor(i/4)],isMain=i<r.events.length*4,budget=budgets[i]??frame.duration,first=sampleRadarPlayback(frame,0,budget),last=sampleRadarPlayback(frame,budget,budget);if(!close(first.ball,sampleRadar(frame,0).ball)||!close(last.ball,sampleRadar(frame,frame.duration).ball))error('playbackEndpoint',n,i,{});if(lastDisplay&&!frame.sceneCut&&!close(lastDisplay.ball,first.ball))error('playbackBoundary',n,i,radarDistance(lastDisplay.ball,first.ball));lastDisplay=last;
  for(const seg of frame.segments){q.segments++;const f={segments:[seg],duration:seg.duration},a=sampleRadar(f,0),b=sampleRadar(f,seg.duration),id=seg.end.owner,carrying=['carry','hold','challenge'].includes(seg.kind)&&id,duel=seg.challenge,dir=seg.sides[id]===0?1:-1,stopped=seg.kind==='contact'&&seg.start.owner&&seg.start.owner!==id;
+ if(seg.rising)q.rising=(q.rising||0)+1
+ if(seg.redirect)q.redirects=(q.redirects||0)+1
+ if(seg.reviewed)q.reviews=(q.reviews||0)+1
+ if(seg.kind==='roll'){
+  const mid=sampleRadar(f,seg.duration/2)
+  if(mid.owner||mid.ball.z<0||!Number.isFinite(mid.ball.z))error('rollingBall',n,i,{})
+  if(radarDistance(a.ball,b.ball)>1)q.rolling=(q.rolling||0)+1
+ }
+ for(const angle of Object.values(seg.angles||{}))if(!Number.isFinite(angle.torso+angle.head+angle.run))error('angles',n,i,{})
  if(seg.contest){
   q.secondBalls=(q.secondBalls||0)+1
   if(event.side===seg.sides[id])q.attackWins=(q.attackWins||0)+1
