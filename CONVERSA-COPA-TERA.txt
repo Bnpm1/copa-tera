@@ -2108,3 +2108,7 @@ Em quatro jogos, o ataque recuperou 31 das 84 sobras disputadas. Também aparece
 
 Assistente:
 O teste maior revelou uma falta em que um jogador ficou preso perto da lateral. Também comparei 48 confrontos com os mesmos times e sementes. A Liga em lote teve média de 3,13 gols por jogo, contra 1,94 no motor completo. Vou corrigir a movimentação e ajustar a simulação em lote, depois testar com outras sementes.
+
+
+Assistente:
+A falta travada foi corrigida, e as 32 partidas passaram. Em outros 48 confrontos, a diferença média entre os modos caiu para 0,48 gol por jogo. Ainda encontrei dois pontos para ajustar. Um contato nos acréscimos acelerou demais, e o teste do replay procurou o botão sem a seta que aparece no rótulo.
