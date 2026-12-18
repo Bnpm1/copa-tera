@@ -3056,3 +3056,9 @@ Assistente:
 As cartas passaram nos testes de sobreposição das 17 formações em 320, 768 e 1366 px. Também passaram 280 verificações de layout, incluindo a tela de notas com uma rodada simulada. O teste da TV parou porque encontrou dois menus com o mesmo seletor. Corrigi o teste e iniciei outra Copa completa.
 A nova Copa chegou ao jogo 18, campeão, taça, replay e verificação da separação entre Liga e Copa. A bateria inicial do motor identificou uma tentativa de alterar um destino constante na desistência de chute. Corrigida na cópia de teste.
 Próximo bloco — levar os retratos às fichas e ao catálogo, revisar estados vazios, focar câmera e navegação, corrigir regressões identificadas no motor e repetir testes. Pedido e exclusões mantidos.
+
+
+Assistente:
+A Copa de teste terminou os 18 jogos e confirmou campeão, taça e replay. Revisei as capturas da TV e vou levar os retratos das cartas à ficha individual e ao catálogo. No motor, estou testando a decisão de recuar a bola quando a linha de chute fecha.
+24 jogos passaram. Os passos rápidos caíram nos dois modos, mas o pico da bola no completo subiu para 68,47 numa interceptação. A bateria de equilíbrio de 17 formações ficou entre 47,92% e 54,29% de pontos normalizados.
+Próximo bloco — reservar tempo para a saída da interceptação, compactar súmulas históricas sem mudar o resultado salvo, validar recuperação e rever as telas com os dados simulados. Conferir o pacote antes de publicar. Mesmo pedido do usuário.
