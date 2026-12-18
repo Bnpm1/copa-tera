@@ -86,7 +86,9 @@ const assert=require('node:assert/strict');
  console.log('Fim',await a.locator('#score').innerText());
  await a.getByText('Estatísticas',{exact:true}).click()
  await a.getByLabel('Mapa por jogador').selectOption({index:3})
- assert.equal(await a.locator('#stats .individual-zones option').count(),22)
+ await a.getByLabel('Comparar com',{exact:true}).selectOption({index:15})
+ assert.equal(await a.locator('#stats .individual-zones option').count(),44)
+ assert.equal(await a.locator('#stats .zone-pair canvas').count(),2)
  await a.getByText('Transmissão',{exact:true}).click()
  await b.locator('#g1.done').waitFor({state:'attached'});
  await a.locator('#next.break-card img').first().waitFor();
