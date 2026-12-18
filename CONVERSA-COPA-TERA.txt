@@ -2954,3 +2954,10 @@ Assistente:
 A segunda rodada passou nas 24 partidas e registrou seis desarmes nos primeiros 120 ms de drible no modo progressivo. Os picos dos jogadores caíram, mas o da bola ainda ficou acima da referência no modo completo. Vou ajustar o tempo dos cruzamentos e testar as telas com dois atletas selecionados no Mercado.
 
 Próximo bloco — usar a velocidade amostrada da bola na distribuição do relógio. Concluir estilos e regressão dos filtros e rodar as baterias de TV, Liga e build. Mesmo pedido original.
+
+
+Assistente:
+As 84 verificações de layout passaram, incluindo a comparação do Mercado em 320 px. A compilação falhou e dois testes da TV expiraram ao esperar a escalação. Vou investigar esses erros e repetir os testes separadamente.
+A cópia local estava sem src/live-engine.js. Depois de buscar esse arquivo na mesma revisão da main, a compilação e os testes da TV passaram. Com atrasos simulados de 15 e 185 ms, os dois espectadores mostraram 04:52 após a reconexão. Vou ampliar a cobertura das telas da Copa e da Liga.
+
+Próximo bloco — cobrir demais menus, revisar abas compactas, consolidar resultados do motor, conferir integridade com a main e publicar avaliação com as limitações de cada item. Mesmo pedido, sem mensagem nova do usuário.
