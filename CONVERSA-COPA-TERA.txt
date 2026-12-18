@@ -2531,3 +2531,151 @@ A nota técnica do projeto passou de 8,98 para 9,06. A IA passou de 9,11 para 9,
 
 A versão final passou em 32 jogos principais e quatro extras, 27 verificações de layout, testes locais de TV, restauração e compilação Vite. O pico do modo ao vivo caiu de 6,55 para 5,39. A contagem acima de três unidades caiu de 45.173 para 41.682. No cálculo completo, o pico subiu de 4,66 para 5,13 e a contagem subiu de 10.225 para 13.677. A prioridade é corrigir os contatos nesse modo, reavaliar o vencedor da bola aérea até o toque e recalibrar os empates. Em 20.000 simulações sem radar, 5.000 por faixa, a diferença de 27 registrou 5,88% de vitórias do azarão, 14,76% de empates e 79,36% de derrotas.
 Ainda faltam os itens parciais 1, 2, 9, 29, 31, 32 e 35. Os itens 5, 28 e 37 precisam de validação adicional. O teste com dois espectadores usou atrasos simulados. A última repetição terminou com os relógios sincronizados em 01:07 após reconexão.
+
+Assistente • Complemento da resposta anterior
+Trabalhei nos 40 itens, priorizando a inteligência artificial e a física das partidas, conforme você pediu. Foram 30 implementados, três com validação parcial e sete parcialmente concluídos. PR #2 aberto. Segue o comparativo anterior e a lista de sugestões.
+| Área | Visual | Responsividade no PC | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,98 → 9,06 (+0,08) | 8,97 → 9,00 (+0,03) | 8,98 → 9,06 (+0,08) |
+| Liga Tera | 8,81 → 8,89 (+0,08) | 8,84 → 8,88 (+0,04) | 8,79 → 8,89 (+0,10) |
+| Tera TV | 9,01 → 9,03 (+0,02) | 9,01 → 9,01 (0,00) | 9,04 → 9,07 (+0,03) |
+| Inteligência artificial | — | — | 9,11 → 9,23 (+0,12) |
+| **Projeto** | — | — | **8,98 → 9,06 (+0,08)** |
+## Copa Tera
+
+| Tela | Visual antes → agora (Δ) | PC antes → agora (Δ) | Geral antes → agora (Δ) | Próxima melhoria |
+|---|---:|---:|---:|---|
+| Início | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | Dar mais espaço à edição atual. |
+| Campeonato | 9,00 → 9,10 (+0,10) | 9,10 → 9,10 (0,00) | 9,10 → 9,20 (+0,10) | Marcar fases futuras possíveis, inclusive a repescagem. |
+| Criar campeonato | 8,70 → 8,70 (0,00) | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | Explicar as vagas preliminares junto à seleção. |
+| Amistoso | 8,60 → 8,90 (+0,30) | 8,90 → 9,00 (+0,10) | 8,60 → 9,00 (+0,40) | Sinalizar a disponibilidade do canal antes de iniciar. |
+| Ao Vivo | 9,30 → 9,30 (0,00) | 9,10 → 9,10 (0,00) | 9,40 → 9,40 (0,00) | Explicar a mudança de cobertura com um indicador temporário. |
+| Apresentação | 9,20 → 9,20 (0,00) | 9,10 → 9,10 (0,00) | 9,10 → 9,10 (0,00) | Acomodar nomes compridos sem diminuir todas as camisas. |
+| Fim de jogo | 9,20 → 9,20 (0,00) | 9,10 → 9,10 (0,00) | 9,30 → 9,30 (0,00) | Comparar intensidade absoluta dos dois mapas. |
+| Replay | 9,30 → 9,30 (0,00) | 9,50 → 9,50 (0,00) | 9,50 → 9,50 (0,00) | Oferecer um controle de intensidade do zoom. |
+| Jogadores | 8,70 → 8,90 (+0,20) | 8,90 → 9,00 (+0,10) | 8,80 → 9,00 (+0,20) | Comparar atributos por função com percentis da divisão. |
+| Carta do atleta | 9,20 → 9,30 (+0,10) | 9,00 → 9,00 (0,00) | 9,10 → 9,20 (+0,10) | Acrescentar datas e contexto dos jogos ao gráfico. |
+| Times e identidade | 8,80 → 9,10 (+0,30) | 8,80 → 8,90 (+0,10) | 8,70 → 9,00 (+0,30) | Simular uniformes sob iluminação diurna e noturna. |
+| Tática | 9,00 → 9,20 (+0,20) | 8,90 → 9,00 (+0,10) | 9,10 → 9,30 (+0,20) | Mostrar os espaços vulneráveis de cada plano. |
+| Editar elenco | 8,80 → 8,90 (+0,10) | 8,80 → 8,90 (+0,10) | 8,90 → 9,00 (+0,10) | Validar limites com mensagens antes de salvar. |
+| Mercado | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | Explicar a mudança de força por setor. |
+| Histórico | 9,10 → 9,10 (0,00) | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | Filtrar as partidas com replay salvo. |
+| Almanaque | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | Adicionar o momento em que cada recorde foi batido. |
+| Impacto e Dados | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | 8,90 → 9,00 (+0,10) | Adicionar um comando para limpar filtros. |
+| Imprensa | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | Gerar uma capa específica para clássicos. |
+| Hall da Fama | 9,10 → 9,10 (0,00) | 9,00 → 9,00 (0,00) | 9,10 → 9,10 (0,00) | Mostrar filtros ativos na navegação. |
+| Artilharia e Elencos | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | Adicionar filtro por fase. |
+| Clubes e campinho | 8,80 → 8,80 (0,00) | 8,80 → 8,80 (0,00) | 8,70 → 8,70 (0,00) | Permitir comparar duas formações lado a lado. |
+| Inscrições | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | Mostrar todas as pendências antes do envio. |
+| Configurações | 8,40 → 8,90 (+0,50) | 8,70 → 8,90 (+0,20) | 8,50 → 9,00 (+0,50) | Mostrar tamanho e integridade de cada versão. |
+| Estúdio da TV | 9,20 → 9,20 (0,00) | 9,00 → 9,00 (0,00) | 9,30 → 9,30 (0,00) | Comparar trajetos e sinalizar perdas por perfil. |
+| Cerimônia | 9,40 → 9,40 (0,00) | 9,00 → 9,00 (0,00) | 9,30 → 9,30 (0,00) | Mostrar nomes e números ao pausar o replay. |
+
+## Liga Tera
+
+| Tela | Visual antes → agora (Δ) | PC antes → agora (Δ) | Geral antes → agora (Δ) | Próxima melhoria |
+|---|---:|---:|---:|---|
+| Campeonato | 8,80 → 8,80 (0,00) | 8,80 → 8,80 (0,00) | 8,70 → 8,70 (0,00) | Reduzir a altura do resumo de rodada. |
+| Tabela | 8,80 → 8,80 (0,00) | 9,00 → 9,00 (0,00) | 8,90 → 9,00 (+0,10) | Separar preferências entre divisões. |
+| Rodadas | 8,60 → 9,00 (+0,40) | 8,80 → 9,00 (+0,20) | 8,60 → 9,00 (+0,40) | Manter a rodada em foco quando a série mudar. |
+| Notas do jogo | 8,80 → 8,80 (0,00) | 8,80 → 8,80 (0,00) | 8,80 → 8,80 (0,00) | Abrir a ficha do atleta ao clicar na nota. |
+| Amistoso | 8,60 → 8,90 (+0,30) | 8,70 → 8,90 (+0,20) | 8,50 → 9,00 (+0,50) | Filtrar também por série e formação. |
+| Ao Vivo | 9,10 → 9,10 (0,00) | 8,90 → 8,90 (0,00) | 9,20 → 9,20 (0,00) | Mostrar a mudança de formação durante a partida. |
+| Jogadores | 8,60 → 8,80 (+0,20) | 8,80 → 8,90 (+0,10) | 8,70 → 8,90 (+0,20) | Mostrar o histórico por temporada. |
+| Times | 8,70 → 9,00 (+0,30) | 8,80 → 8,90 (+0,10) | 8,80 → 9,00 (+0,20) | Comparar o desempenho dos planos por adversário. |
+| Mercado | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | 8,80 → 8,80 (0,00) | Comparar o impacto na tabela de forças. |
+| Histórico | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | Distinguir lances com animação e registros das simulações em lote. |
+| Almanaque | 8,80 → 8,80 (0,00) | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | Alternar recordes gerais e da série. |
+| Impacto e Dados | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | 8,80 → 8,90 (+0,10) | Permitir salvar conjuntos de filtros. |
+| Imprensa | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | 8,80 → 8,80 (0,00) | Acompanhar mudanças na zona de rebaixamento. |
+| Hall da Fama | 8,80 → 8,80 (0,00) | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | Filtrar por série. |
+| Artilharia e Elencos | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | 8,80 → 8,80 (0,00) | Distinguir visualmente a divisão de cada líder. |
+
+## Tera TV
+
+| Tela | Visual antes → agora (Δ) | PC antes → agora (Δ) | Geral antes → agora (Δ) | Próxima melhoria |
+|---|---:|---:|---:|---|
+| Convite e nick | 9,10 → 9,10 (0,00) | 9,20 → 9,20 (0,00) | 9,10 → 9,10 (0,00) | Orientar recuperação de perfil quando o nick não confere. |
+| Espera | 8,80 → 8,80 (0,00) | 9,00 → 9,00 (0,00) | 8,80 → 8,80 (0,00) | Mostrar o próximo confronto assim que for definido. |
+| Apresentação | 9,20 → 9,20 (0,00) | 9,10 → 9,10 (0,00) | 9,10 → 9,10 (0,00) | Ajustar nomes longos no painel lateral. |
+| Transmissão | 9,30 → 9,30 (0,00) | 9,20 → 9,20 (0,00) | 9,40 → 9,50 (+0,10) | Medir a retomada em redes físicas e com o Render. |
+| Chat | 9,10 → 9,10 (0,00) | 9,00 → 9,00 (0,00) | 9,30 → 9,30 (0,00) | Permitir reativar um nick de cada vez. |
+| Chaveamento | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | Preservar foco na fase escolhida após atualização. |
+| Estatísticas | 9,20 → 9,20 (0,00) | 9,10 → 9,10 (0,00) | 9,30 → 9,30 (0,00) | Comparar dois tempos na mesma escala absoluta. |
+| Jogadores | 8,80 → 8,80 (0,00) | 8,90 → 8,90 (0,00) | 8,80 → 8,90 (+0,10) | Permitir comparar jogadores de setores diferentes. |
+| Súmula e estatísticas | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | Mostrar o histórico do indicador por tempo. |
+| Súmula e acontecimentos | 8,90 → 8,90 (0,00) | 9,00 → 9,00 (0,00) | 9,00 → 9,00 (0,00) | Permitir filtrar gols e decisões da arbitragem. |
+| Súmula e notas | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | 9,00 → 9,00 (0,00) | Destacar quem superou a média da posição. |
+| Artilharia | 8,80 → 8,80 (0,00) | 9,00 → 9,00 (0,00) | 8,90 → 8,90 (0,00) | Filtrar gols por fase. |
+| Apostas | 8,60 → 8,80 (+0,20) | 8,70 → 8,70 (0,00) | 8,60 → 8,80 (+0,20) | Testar o bilhete com cinco jogos no menor viewport e preservar o rascunho após F5. |
+| Encerramento | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | 8,90 → 8,90 (0,00) | Integrar o placar à prévia do próximo jogo. |
+| Final e taça | 9,50 → 9,50 (0,00) | 9,10 → 9,10 (0,00) | 9,40 → 9,40 (0,00) | Navegar pelos gols por jogador e equipe. |
+
+## Inteligência artificial
+
+| Componente | Anterior | Atual | Δ | Evidência e próximo passo |
+|---|---:|---:|---:|---|
+| Escolha de passe | 9,30 | 9,50 | +0,20 | O portador pode trocar o alvo do passe em jogo aberto. Ampliar essa liberdade em jogadas de finalização. |
+| Memória dos duelos | 9,20 | 9,30 | +0,10 | A lembrança do duelo cai à metade a cada 22 minutos. Medir com mais reencontros do mesmo par. |
+| Recuperação do goleiro | 9,00 | 9,20 | +0,20 | Reflexos e tempo de recuperação afetam a corrida até o rebote. Medir defesas consecutivas. |
+| Segunda bola | 9,30 | 9,40 | +0,10 | A sobra pode desviar em pernas e perder energia. Usar a posição dos pés durante o passo. |
+| Inércia | 8,70 | 8,90 | +0,20 | Tempo distribuído em blocos de até nove minutos. Reduzir picos nos contatos curtos e nos acréscimos. |
+| Corrida falsa | 9,00 | 9,20 | +0,20 | O segundo atacante ocupa o espaço aberto pela finta do primeiro. Medir quantas rupturas viram chances. |
+| Domínio de bola | 9,00 | 9,20 | +0,20 | Altura e atributo de recepção influenciam o erro. Animar o amortecimento com cada parte do corpo. |
+| Orientação corporal | 8,90 | 8,90 | 0,00 | Interpolar olhar e tronco entre duas decisões. |
+| Decisão defensiva | 9,20 | 9,30 | +0,10 | O defensor fecha o pé dominante e pode perder o equilíbrio após um bote. Medir a reação do segundo defensor. |
+| Cara a cara | 9,10 | 9,10 | 0,00 | Medir gols e perdas por chute, passe ou contorno. |
+| Personalidade dos técnicos | 9,10 | 9,30 | +0,20 | Há planos salvos para cada rival. Comparar com o plano padrão em partidas pareadas. |
+| Contato físico | 8,80 | 9,00 | +0,20 | Peso afeta impulso e aceleração. Altura entra no alcance aéreo. Calibrar extremos físicos. |
+| Dribles | 9,40 | 9,50 | +0,10 | Três padrões de condução combinam pressão e velocidade. Melhorar a animação de troca de pé. |
+| Interceptações | 9,30 | 9,30 | 0,00 | Medir cortes em passes altos por corredor. |
+| Construção coletiva | 9,30 | 9,40 | +0,10 | Laterais e atacantes exploram corredores livres. Medir o custo defensivo das ultrapassagens. |
+| Bloqueios | 9,20 | 9,30 | +0,10 | Barreira dinâmica e cobertura rasteira. Sincronizar o salto com a distância do chute. |
+| Bola aérea | 9,10 | 9,30 | +0,20 | Previsão do salto e amostras da trajetória na descida afetam a finalização. Permitir mudança de vencedor até o contato. |
+| Bolas paradas | 9,10 | 9,30 | +0,20 | Escanteio curto com devolução, além das rotinas nos postes. Criar opção de chute de fora. |
+| Torcida e pressão | 9,10 | 9,20 | +0,10 | Lotação configurável e rivalidade afetam a pressão. Validar vantagem de mando em amostra maior. |
+| Equilíbrio da Liga | 9,00 | 9,00 | 0,00 | Há comparação entre modos, mas a taxa de empates com diferença de 27 ainda supera a referência. |
+| Adaptação coletiva | 9,20 | 9,30 | +0,10 | Plano por rival e movimentação em dupla. Exibir no replay o motivo dos ajustes. |
+Minha recomendação é priorizar a correção das regressões de velocidade e depois investir principalmente nos itens 1 a 15 da nova lista.
+1. Fazer o jogador reconsiderar qualquer decisão até o instante de tocar na bola
+2. Implementar campo de visão individual, limitando o conhecimento de jogadores atrás do atleta
+3. Fazer os jogadores olharem ao redor antes de receber a bola
+4. Implementar interceptações com extensão das pernas
+5. Criar movimentos independentes dos pés durante conduções
+6. Permitir roubadas de bola durante qualquer fase do drible
+7. Fazer goleiros defenderem com mãos, pés e corpo conforme a trajetória
+8. Diferenciar defesas espalmadas, encaixadas e desviadas pela ponta dos dedos
+9. Implementar erros técnicos causados por desequilíbrio corporal
+10. Calcular a qualidade real da oportunidade de gol por meio de xG
+11. Fazer jogadores reconhecerem superioridade numérica em contra-ataques
+12. Implementar cobertura automática quando um lateral abandona sua posição
+13. Permitir que zagueiros orientem a subida da linha defensiva
+14. Criar armadilhas coordenadas de impedimento
+15. Fazer atacantes curvarem a corrida para evitar impedimentos
+16. Técnicos identificando o jogador mais perigoso do adversário
+17. Marcação individual específica contra estrelas adversárias
+18. Equipes fazendo pressão coordenada após perder a posse
+19. Jogadores protegendo a bola perto da bandeirinha quando estão vencendo
+20. Equipes perdendo tempo de maneira contextual nos minutos finais
+21. Goleiros escolhendo reposições rápidas para iniciar contra-ataques
+22. Jogadores evitando divididas arriscadas quando estão amarelados
+23. Diferenciar gramado seco, molhado e pesado na física da bola
+24. Implementar influência do vento em lançamentos e cruzamentos
+25. Criar química entre jogadores baseada no histórico de partidas juntos
+26. Mapas de calor individuais e coletivos durante a transmissão
+27. Mapa de passes e conexões entre jogadores
+28. Estatísticas de xG e qualidade das finalizações
+29. Replay com explicações das decisões da IA
+30. Indicadores visuais de mudança tática durante a partida
+31. Comparativo de desempenho entre temporadas
+32. Histórico de confrontos diretos mais detalhado
+33. Barra cronológica interativa dos acontecimentos
+34. Melhorar animações de comemoração e reação da torcida
+35. Redesenhar os menus que permanecem abaixo de 9,0
+O campo de visão individual, as decisões até o último instante, a movimentação independente dos pés e as coberturas defensivas são, na minha avaliação, os recursos com maior potencial para tornar o futebol da Copa Tera mais natural e imprevisível.
+
+Usuário:
+pode fazer as 35 melhorias que voce falou focando mais na evolução das IAs, principalmente da 1 a 15, tenta focar em por tudo no minimo 9,5 pq ta osso cada vez tu só consegue subir 0,10+- de cada item e o visual caiu muito não sei se é pq voce enxerga diferente do chat anterior mas antes tava beirando 9,5 e agora a maioria dos visuais q vc deu nota ta em 8,9 depois me de as notas detalhadas de tudo(e o aumento que teve mostrando a nota anterior e a atual) e me diga o que da pra melhorar mais, não esquece de por nossas falas no txt antes de toda alteração
+
+Assistente:
+Vou registrar sua mensagem e as 35 melhorias no TXT antes de editar. Também vou comparar as telas com a versão anterior usando os mesmos critérios, para separar mudanças reais no visual de diferenças na avaliação.
