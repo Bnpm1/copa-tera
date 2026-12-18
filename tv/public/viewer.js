@@ -203,6 +203,15 @@ function stats(d){
  }
  if(d.maps?.length){
   const pair=node('div','');pair.className='zone-pair'
+  const panels=[]
+  function redraw(){
+   const grids=panels.map(({choice,period})=>{
+    const p=d.maps[choice.selectedIndex]
+    return p.periods?.[period.selectedIndex-1]||p.cells
+   })
+   const peak=Math.max(1,...grids.flat())
+   panels.forEach(({canvas},i)=>zoneMap(canvas,grids[i],peak))
+  }
   for(const second of [false,true]){
   const box=node('section',''),choice=node('select',''),canvas=node('canvas','')
   choice.setAttribute('aria-label',second?'Comparar com':'Mapa por jogador')
@@ -219,15 +228,16 @@ function stats(d){
    if(index>=0)choice.selectedIndex=index
    if([0,1,2].includes(saved?.period))period.selectedIndex=saved.period
   }catch{}
+  panels.push({choice,period,canvas})
   period.onchange=choice.onchange=()=>{
    const player=d.maps[choice.selectedIndex]
    canvas.setAttribute('aria-label',player.name+' · '+period.value)
    try{localStorage.setItem(key,JSON.stringify({name:player.name,period:period.selectedIndex}))}catch{}
-   zoneMap(canvas,player.periods?.[period.selectedIndex-1]||player.cells)
+   redraw()
   }
   choice.onchange()
   box.className='individual-zones'
-  box.append(node('b',second?'Comparar com':'Ocupação por jogador'),choice,period,canvas,node('small','Uma posição por fase. Mandante ataca para a direita.'))
+  box.append(node('b',second?'Comparar com':'Ocupação por jogador'),choice,period,canvas,node('small','Escala comum aos dois mapas. Mandante ataca para a direita.'))
   pair.append(box)
   }
   rows.push(pair)
@@ -707,7 +717,7 @@ function bracket(d){
  follow.replaceChildren(new Option('Todos os clubes',''))
  for(const [id,name] of d.clubs||[])if(d.games.some(g=>g.clubIds?.includes(id)))follow.append(new Option(name,id))
  follow.value=[...follow.options].some(o=>o.value===old)?old:''
- follow.onchange=()=>{
+ follow.onchange=event=>{
   const route=$('#journey');route.replaceChildren()
   for(const g of d.games){
    const hit=!!follow.value&&g.clubIds?.includes(follow.value),card=$('#g'+g.num)
@@ -717,13 +727,29 @@ function bracket(d){
    jump.onclick=()=>card?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
    route.append(jump)
   }
+  if(event&&follow.value){
+   const target=root.querySelector('.tracked.live,.tracked.next')||[...root.querySelectorAll('.tracked')].at(-1)
+   target?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+  }
  }
  follow.onchange()
  $('#find').onclick=()=>$('#g'+(pending||d.games.find(g=>g.col==='gf'||g.col==='f')||d.games.at(-1)).num)?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
  $('#standings').hidden=!d.table.length
- $('.table').replaceChildren(...d.table.map(([club,pts],i)=>{
-  const row=node('div',(i+1)+' · '+club);row.append(node('b',pts+' pts'));return row
- }))
+ const standings=$('.table')
+ const build=(cells,cls)=>{
+  const row=node('div','')
+  row.className=cls
+  cells.forEach((x,j)=>row.append(node(j===1||j===2?'b':'span',String(x??'–'))))
+  return row
+ }
+ standings.replaceChildren(build(['#','Clube','PTS','J','V','E','D','SG'],'board-head'),
+  ...d.table.map(([name,pts,j,w,e,l,sg,id],i)=>{
+   const row=build([i+1,name,pts,j,w,e,l,sg>0?'+'+sg:sg],'board-row')
+   if(id)row.children[1].prepend(badge(id,name))
+   if(i===0&&j>0)row.classList.add('first')
+   return row
+  }))
+
 }
 function connect(){
  if(stopped||!valid(channel)||socket?.readyState===WebSocket.CONNECTING||socket?.readyState===WebSocket.OPEN)return

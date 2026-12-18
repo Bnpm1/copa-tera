@@ -409,3 +409,23 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
 .tera-ticket .projection{font-variant-numeric:tabular-nums}
 .boards .rank span{overflow-wrap:anywhere}
 @media(min-width:1050px){.tera-ticket{position:sticky;top:12px;align-self:start;max-height:85vh;overflow:auto}.boards .rank{padding-block:12px}}
+
+/* Comparação por clube, atleta e tempo */
+#standings .table{border:1px solid #2a4c69;background:#0d2137;border-radius:14px;overflow:hidden}
+#standings .table>div{display:grid;grid-template-columns:3ch minmax(140px,1fr) repeat(6,minmax(4ch,6%));align-items:center;gap:10px;font-variant-numeric:tabular-nums;text-align:right}
+#standings .table>div>:nth-child(2){display:flex;align-items:center;text-align:left;gap:12px;overflow-wrap:anywhere}
+#standings .table img,#standings .table svg{width:36px;height:36px;object-fit:contain}
+#standings .table .board-head{background:#193b59;color:#c7e4ff;font-size:13px;letter-spacing:.04em}
+#standings .table .first{background:#144444;border-left:3px solid #70f8da}
+#standings .table>div>:nth-child(3){color:#ffce65}
+#desk .table-scroll td button{color:inherit;background:transparent;padding:5px 0;text-align:left;font-size:inherit}
+#desk .table-scroll tr.pinned td{background:#125358;color:#a8ffe9}
+#desk .table-scroll .match-mvp td:first-child{color:#ffda80}
+#desk .table-scroll th{background:#153855;color:#d5eeff}
+#desk .report-event.scored{background:linear-gradient(100deg,#104940,#0c2634);border-left:3px solid #53edcf}
+#desk .half-heading{padding:10px 16px;background:#152f46;color:#b9e6ff;border-radius:10px}
+#desk .report-stat{font-variant-numeric:tabular-nums;background:#0d233a}
+#desk .report-stat:nth-child(even){background:#102b44}
+#desk select{max-width:100%;margin-right:8px}
+#desk .rank small{color:#cce0f2}
+#rounds .tracked{outline-offset:-3px}

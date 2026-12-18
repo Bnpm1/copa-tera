@@ -94,7 +94,17 @@ export function desk(send,badge){
  try{const saved=localStorage.getItem('tera-tv-sort');if(['rating','g','a','saves'].includes(saved))order=saved}catch{}
  const previous=read('report')
  if(['Estatísticas','Acontecimentos','Notas'].includes(previous))reportTab=previous
- function players(list){
+ let position='',pinned='',goalsOnly=false
+ function players(list,mvp=''){
+  const role=el('select')
+  role.setAttribute('aria-label','Filtrar por posição')
+  role.add(new Option('Todas as posições',''))
+  for(const value of new Set(list.map(p=>p.pos).filter(Boolean)))role.add(new Option(value,value))
+  if(![...role.options].some(o=>o.value===position))position=''
+  role.value=position
+  role.onchange=()=>{position=role.value;render()}
+  root.append(role)
+  if(position)list=list.filter(p=>p.pos===position)
   const sort=el('select');sort.setAttribute('aria-label','Ordenar jogadores')
   for(const [id,label] of Object.entries({rating:'Nota',g:'Gols',a:'Assistências',saves:'Defesas'}))sort.append(new Option(label,id))
   sort.value=order;sort.onchange=()=>{order=sort.value;try{localStorage.setItem('tera-tv-sort',order)}catch{}render()};root.append(sort)
@@ -102,9 +112,18 @@ export function desk(send,badge){
   for(const team of teams){
    const top=el('h3',club(team),'team-heading');top.prepend(badge(team,club(team)));root.append(top)
    const wrap=el('div','','table-scroll'),table=el('table')
-   const row=(tag,cells)=>{const r=el('tr');for(const x of cells)r.append(el(tag,x));table.append(r)}
+   const row=(tag,cells)=>{const r=el('tr');for(const x of cells)r.append(el(tag,x));table.append(r);return r}
    row('th',['Jogador','Pos.','Gols','Assist.','Chutes','Defesas','Nota'])
-   for(const p of list.filter(p=>p.team===team).sort((a,b)=>(b[order]??-1)-(a[order]??-1)||a.name.localeCompare(b.name)))row('td',[p.name,p.pos,p.g,p.a,p.shots,p.saves,p.rating?.toFixed(1)??'–'])
+   for(const p of list.filter(p=>p.team===team).sort((a,b)=>(b[order]??-1)-(a[order]??-1)||a.name.localeCompare(b.name))){
+    const tr=row('td',[p.name,p.pos,p.g,p.a,p.shots,p.saves,p.rating?.toFixed(1)??'–'])
+    const key=JSON.stringify([team,p.name,p.pos])
+    const pin=button((mvp===p.name?'★ ':'')+p.name,()=>{pinned=pinned===key?'':key;render()})
+    pin.setAttribute('aria-pressed',String(pinned===key))
+    pin.title='Destacar jogador'
+    tr.classList.toggle('pinned',pinned===key)
+    tr.classList.toggle('match-mvp',mvp===p.name)
+    tr.firstChild.replaceChildren(pin)
+   }
    wrap.append(table);root.append(wrap)
   }
  }
@@ -133,15 +152,28 @@ export function desk(send,badge){
    const x=parseFloat(a)||0,y=parseFloat(b)||0
    meter.max=x+y||1;meter.value=x+y?x:.5
    meter.setAttribute('aria-label',label)
-   row.append(el('strong',a),el('span',label),el('strong',b),meter);root.append(row)
+   row.append(el('strong',a),el('span',label+' · Δ '+Number(Math.abs(x-y).toFixed(2)).toLocaleString('pt-BR')),el('strong',b),meter);root.append(row)
   }
-  if(reportTab==='Acontecimentos'&&!report.lines.length)root.append(el('p','Sem acontecimentos registrados.'))
-  if(reportTab==='Acontecimentos')for(const line of report.lines){
-   const row=el('div','','report-event'),split=line.indexOf(' ')
-   row.append(el('b',line.slice(0,split)),el('span',line.slice(split+1)))
-   root.append(row)
+  if(reportTab==='Acontecimentos'){
+   if(report.marks){
+    const toggle=button(goalsOnly?'Todos os lances':'Só gols',()=>{goalsOnly=!goalsOnly;render()})
+    toggle.setAttribute('aria-pressed',String(goalsOnly));root.append(toggle)
+   }
+   let last=0
+   report.lines.forEach((line,i)=>{
+    const [minute,type]=report.marks?.[i]||[parseInt(line,10)]
+    if(goalsOnly&&report.marks&&type!=='goal')return
+    const half=minute<=45?1:2
+    if(half!==last)root.append(el('h3',half+'º tempo','half-heading'))
+    last=half
+    const row=el('div','','report-event'),split=line.indexOf(' ')
+    if(type==='goal')row.classList.add('scored')
+    row.append(el('b',line.slice(0,split)),el('span',line.slice(split+1)))
+    root.append(row)
+   })
+   if(!last)root.append(el('p',goalsOnly?'Sem gols neste jogo.':'Sem acontecimentos registrados.'))
   }
-  if(reportTab==='Notas')players(report.players)
+  if(reportTab==='Notas')players(report.players,report.mvp)
  }
  function ranking(){
   title('Artilharia e assistências')

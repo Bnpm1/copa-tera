@@ -81,7 +81,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(!close(kickoff.ball,{x:500,y:275}))error('halfKickoff',n,i,kickoff.ball)
   prior=null;lastDisplay=null
  }
- const frame=frames[i],event=r.events[Math.floor(i/4)],isMain=i<r.events.length*4,budget=budgets[i]??frame.duration,first=sampleRadarPlayback(frame,0,budget),last=sampleRadarPlayback(frame,budget,budget);if(!close(first.ball,sampleRadar(frame,0).ball)||!close(last.ball,sampleRadar(frame,frame.duration).ball))error('playbackEndpoint',n,i,{});if(lastDisplay&&!frame.sceneCut&&!close(lastDisplay.ball,first.ball))error('playbackBoundary',n,i,radarDistance(lastDisplay.ball,first.ball));lastDisplay=last;
+ const frame=frames[i],event=r.events[Math.floor(i/4)],isMain=i<r.events.length*4,budget=frame.displayMs??budgets[i]??frame.duration,first=sampleRadarPlayback(frame,0,budget),last=sampleRadarPlayback(frame,budget,budget);if(!close(first.ball,sampleRadar(frame,0).ball)||!close(last.ball,sampleRadar(frame,frame.duration).ball))error('playbackEndpoint',n,i,{});if(lastDisplay&&!frame.sceneCut&&!close(lastDisplay.ball,first.ball))error('playbackBoundary',n,i,radarDistance(lastDisplay.ball,first.ball));lastDisplay=last;
  for(const seg of frame.segments){q.segments++;const f={segments:[seg],duration:seg.duration},a=sampleRadar(f,0),b=sampleRadar(f,seg.duration),id=seg.end.owner,carrying=['carry','hold','challenge'].includes(seg.kind)&&id,duel=seg.challenge,dir=seg.sides[id]===0?1:-1,stopped=seg.kind==='contact'&&seg.start.owner&&seg.start.owner!==id;
  if(seg.rising)q.rising=(q.rising||0)+1
  if(seg.wall)q.walls=(q.walls||0)+1
@@ -160,6 +160,13 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  if(isMain&&i%4===2){if(event.delivery?.keeperForward){const before=r.events[Math.floor(i/4)-1]?.score||[0,0];q.keeperAttacks=(q.keeperAttacks||0)+1;if(event.delivery.kind!=='corner'||event.minute<Math.max(88,r.end-2)||before[event.side]+1!==before[1-event.side])error('illegalKeeperAttack',n,i,event.delivery);}if(event.restartInfo?.kind==='indirect'){const before=r.events[Math.floor(i/4)-1];if(before?.type!=='offside'||before.side===event.side||event.restartInfo.awarded!==event.side)error('wrongIndirectKick',n,i,event.restartInfo);}if(['freeKick','shortFreeKick'].includes(event.restartInfo?.kind)){const before=r.events[Math.floor(i/4)-1];if(!before||!['foul','yellow','red'].includes(before.type)||before.side!==event.side||event.restartInfo.foulMinute!==before.minute)error('unearnedFreeKick',n,i,event.restartInfo);}if(event.type==='offside'){const p=event.offsidePlan;if(!p||!refereeOffside(event.side,p.ball,p.receiver,p.defenders))error('invalidRefereeOffside',n,i,p);}if(event.restartInfo){const z=event.restartInfo;if(z.exit){const decision=refereeBoundary(z.exit,z.lastTouchSide);if(!decision||decision.kind!==z.kind||decision.awarded!==event.side)error('invalidRefereeRestart',n,i,z);}q.restarts=(q.restarts||0)+1;if(z.lastTouchSide===event.side||z.kind==='corner'&&z.goalSide===event.side||z.kind==='goalkick'&&z.goalSide!==event.side)error('wrongRestartAward',n,i,z);if(z.kind==='goalkick'){q.goalKicks=(q.goalKicks||0)+1;const last=r.events[Math.floor(i/4)-1];if(!last||!['shot','penaltyMiss'].includes(last.type)||last.side!==z.lastTouchSide)error('unearnedGoalKick',n,i,z);}}const expected=types.includes(event.type)?1:0,actual=frame.segments.filter(s=>s.challenge).length;if(expected!==actual)error('missingPhysicalEvent',n,i,{expected,actual,type:event.type});if(event.type==='red')q.reds++;if(event.type==='goal'){q.goals++;const scorer=(event.side===0?h:v).players.find(x=>x.id===event.player),sector=SECTOR(scorer.pos);q.scorerPositions=q.scorerPositions||{};q.scorerPositions[sector]=(q.scorerPositions[sector]||0)+1;q.scorerKinds=q.scorerKinds||{};const origin=event.directFreeKick?'direct':event.delivery?.kind||(event.penaltyKick?'penalty':'openPlay');q.scorerKinds[origin]=(q.scorerKinds[origin]||0)+1;if(scorer.pos==='GOL'&&(event.delivery?.kind!=='corner'||event.minute<Math.max(88,r.end-2)||score[event.side]+1!==score[1-event.side]||event.delivery.keeperForward!==scorer.id))error('illegalKeeperGoal',n,i,{event,score});if(scorer.pos==='ZAG'&&!event.delivery&&!event.directFreeKick&&!event.penaltyKick)error('centreBackSoloGoal',n,i,scorer.id);score[event.side]++;if(event.side===0?last.ball.x<975:last.ball.x>25)error('goal',n,i,last.ball);const shot=frame.segments.findLast(s=>s.kind==='shot');if(shot?.start.owner!==event.player)error('wrongScorer',n,i,{});if(event.assist){const p=event.delivery?frame.segments.find(s=>s.aerial):frames[i-1].segments.findLast(s=>s.kind==='pass');if(p?.start.owner!==event.assist||p?.end.owner!==event.player)error('assist',n,i,{});}stream.ensure(i+1);const reset=sampleRadarPlayback(frames[i+1],budgets[i+1],budgets[i+1]);if(!close(reset.ball,{x:500,y:275})||reset.owner?.[0]!==String(1-event.side))error('goalRestart',n,i,{});}if(score.join()!==event.score.join())error('score',n,i,{});}
  if(isMain&&i%4===1&&event.penaltyKick&&frame.segments.filter(s=>s.challenge?.type==='penalty').length!==1)error('missingPenaltyFoul',n,i,{});
  if(!isMain&&(i-r.events.length*4)%3===1){const p=r.penalties[Math.floor((i-r.events.length*4)/3)],inside=last.ball.y>=230&&last.ball.y<=320;if(inside!==(p.outcome!=='wide')||(last.ball.x>=975)!==(p.outcome!=='save')||(p.outcome==='save'&&last.owner!==frame.segments[0].shootout.keeper)||frame.segments[0].start.owner!==p.player)error('penalty',n,i,{});}
+ if(isMain){
+  const extraMs=budget-budgets[i]
+  if(!Number.isFinite(extraMs)||extraMs<0)error('invalidPresentation',n,i,{extraMs})
+  if(i>=360)q.padding=(q.padding||0)+extraMs
+  else q.regPadding=(q.regPadding||0)+extraMs
+  if(extraMs>0)q.extended=(q.extended||0)+1
+ }
  for(const speed of SPEEDS){let prev=first;const velocity={};for(let t=0;t<budget;t+=1000/60*speed){const c=sampleRadarPlayback(frame,t,budget);q.renderSamples++;if(!Number.isFinite(c.ball.x+c.ball.y))error('renderBall',n,i,{});if(c.owner&&c.players[c.owner]&&radarDistance(c.ball,c.players[c.owner])>23.01)error('renderPossession',n,i,{});if(c.contact&&radarDistance(c.players[c.contact.victim],c.players[c.contact.opponent])>27.1)error('renderGhostContact',n,i,{});const mode=(options.drama?'drama':'normal')+'-'+speed
  const sample=((q.rates??={})[mode]??={frames:0,ballPeak:0,playerPeak:0})
  sample.frames++
@@ -168,6 +175,11 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   const step=radarDistance(p,prev.players[id])/speed
   if(!Number.isFinite(step))error('invalidSpeedPose',n,i,{mode,id})
   sample.playerPeak=Math.max(sample.playerPeak,step)
+  if(isMain&&i>=360){
+   sample.addedPeak=Math.max(sample.addedPeak||0,step)
+   if(step>3.01)error('stoppageSpeed',n,i,{mode,id,step})
+   if(step>3)sample.aboveThree=(sample.aboveThree||0)+1
+  }
  }
  if(speed===1){const ballStep=radarDistance(c.ball,prev.ball)
  if(ballStep>q.maxBallStep1x){

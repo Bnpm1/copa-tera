@@ -1637,3 +1637,72 @@ button.ft-feature:hover{border-color:#77efdc}
 .ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-photo{border-radius:4px}
 .ft-lineup:is([data-club="SLF"],[data-club="GDF"]) .ft-ticket{border-radius:36px 36px 9px 9px}
 .ft-lineup .ft-ticket:is(:hover,:focus-visible){border-color:white;box-shadow:0 0 20px var(--edge)}
+
+/* Painéis de competição para monitores e notebooks */
+.identity-pin,.leader-pin,.market-line>div{
+ display:flex;align-items:center;gap:12px;min-width:0;background:linear-gradient(110deg,#123853,#0d1c34);
+ border:1px solid #345573;border-left:3px solid #59ebcd;border-radius:13px;padding:10px 15px;color:#ecf6ff;
+}
+.identity-pin>strong,.leader-pin>span,.market-line strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.identity-pin>span,.leader-pin>b,.market-line b{color:#ffdb80;font-variant-numeric:tabular-nums}
+.identity-pin,.market-line,.leader-pin{margin-bottom:12px}
+.market-line,.round-state{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.market-line>div:last-child{border-left-color:#ffcf65}
+.sg-pin{display:block;white-space:nowrap;font-size:11px;color:#b4cedb}
+.round-state{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+.round-state>div{padding:12px 14px;border-radius:12px;background:#10253d;border:1px solid #29485e;color:#cce2f6;display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px}
+.round-state [data-active=true]{border-color:#58eccc;background:#10343f;color:#8dfae7}
+.round-state progress{width:100%;height:8px;accent-color:#5ae7ce}
+@media(min-width:960px){
+ .tera-shell [role=dialog]:has(.ft-eligible){max-width:min(1100px,95vw);max-height:94dvh;padding:16px 20px}
+ .tera-shell .ft-eligible{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .tera-shell .ft-eligible button{padding:5px 8px;background:#142a43}
+ .tera-shell .ft-eligible button[aria-pressed=true]{background:linear-gradient(120deg,#12414a,#112e39);border-color:#3d978a}
+ .tera-shell .prelim-desk{padding:12px 16px;margin-top:12px}
+ .prelim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .prelim-grid>div{background:#0b1b30;border-radius:10px;padding:8px 12px;min-width:0}
+ .prelim-grid select,.prelim-grid label{width:100%;min-width:0}
+ .prelim-grid select{padding:6px 10px;font-size:14px}
+ .tera-shell .registration{display:grid;grid-template-columns:minmax(230px,1fr) 1fr 1fr;gap:10px 16px}
+ .tera-shell .registration .register-status{display:flex;align-items:center;gap:12px;padding:10px 14px;position:sticky;top:var(--header-height,0);z-index:2;background:#102940}
+ .register-status button{order:5;margin-left:auto;min-width:130px}
+ .registration>.ft-preview{padding:12px;grid-row:3/7;min-width:0;overflow-wrap:anywhere}
+ .registration>.ft-preview .ft-face{width:98px}
+ .registration>.ft-preview p{max-height:6em;overflow:auto}
+ .registration textarea{height:64px;min-height:56px}
+ .tera-shell .registration>label{min-width:0}
+ .identity-pin{position:sticky;top:0;z-index:3;grid-column:1/-1}
+ .tera-shell .studio-title{position:sticky;top:0;z-index:5;background:#0f233d}
+ .tera-shell .data-leaders article{background:linear-gradient(120deg,#113650,#101e38);border:1px solid #32506e;border-top:3px solid #6ff2d1;padding:14px}
+ .tera-shell .data-leaders article:nth-child(2){border-top-color:#70b6fa}
+ .tera-shell .data-leaders article:nth-child(3){border-top-color:#ffcf67}
+ .tera-shell .history-controls>*{min-width:0}
+ .tera-shell .market-line{position:sticky;top:128px;z-index:3}
+ .tera-shell .market-line>div{box-shadow:0 5px 16px #040c1c77}
+ .tera-shell .trade-diff>div{background:#0c2037;border-radius:12px}
+ .tera-shell .trade-diff .sector-focus{background:#11403e;border-radius:8px}
+ .tera-shell .section-intro h2{line-height:1.22}
+}
+@media(min-width:960px) and (max-height:800px){
+ .tera-shell .tera-main .section-intro{padding:10px 16px;margin-bottom:10px}
+ .tera-shell .registration>p{display:none}
+ .tera-shell .registration>.ft-preview{grid-row:2/6}
+ .tera-shell .registration .register-status{grid-column:1/-1}
+ .tera-shell .prelim-grid>div{gap:4px;padding:6px 10px}
+ .tera-shell .ft-eligible button img{max-height:26px}
+ .tera-shell .setup-submit{margin-top:5px;padding:6px 0}
+ .tera-shell .round-state>div{padding:6px 10px}
+}
+@media(min-width:960px) and (max-height:800px){
+ .tera-shell [role=dialog]:has(.ft-eligible) .modal-bar{margin-bottom:6px}
+ .tera-shell [role=dialog]:has(.ft-eligible) .ct-box{padding:6px 12px}
+ .tera-shell .prelim-desk{padding:6px 12px}
+ .tera-shell .prelim-desk>*+*{margin-top:5px}
+ .tera-shell .prelim-desk p{font-size:13px;margin-block:4px}
+ .tera-shell .prelim-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .tera-shell .prelim-grid>div{display:flex;flex-direction:column}
+ .tera-shell .prelim-grid label{display:flex;align-items:center;gap:3px}
+ .tera-shell .prelim-grid label span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+ .tera-shell .prelim-grid label select{margin-top:0;min-height:32px;height:32px;padding:2px 6px}
+ .tera-shell .selection-count{margin:6px 0}
+}

@@ -89,7 +89,9 @@ function intercept(seg,endpoint){
    const i=j*2,px=(seg.samples[row+i]+seg.samples[next+i])/2,py=(seg.samples[row+i+1]+seg.samples[next+i+1])/2
    const gap=Math.hypot(px-x,py-y)
    const reaction=clamp((u*seg.duration-110-55*(seg.bodies?.[id]?.fatigue||0))/210,0,1)
-   const reach=height<7&&!shot?Math.min(22,radius+reaction*(seg.bodies?.[id]?.agility||55)*.082):radius
+   const fatigue=clamp(seg.bodies?.[id]?.fatigue||0,0,1)
+   const extension=reaction*(seg.bodies?.[id]?.agility||55)*.082*(1-.32*fatigue)
+   const reach=height<7&&!shot?Math.min(22,radius+extension):radius
    if(gap>reach)continue
    const deflected=shot||gap>radius*.74
    seg.cut={extension:Math.max(0,gap-radius),shot,id,u,x,y,exponent,original:b,deflected}
@@ -125,7 +127,9 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
    const speed=Math.min((momentum ? .013 : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const stability=1-turn*.32*(1-(body?.balance??65)/120)
+   // Brake earlier on a tired outside leg, particularly in a sharp turn.
+   const fatigue=clamp(body?.fatigue||0,0,1)
+   const stability=(1-turn*.32*(1-(body?.balance??65)/120))*(1-fatigue*turn*.2)
    const mix=Math.min(1,dt*stability*(momentum ? (braking?.00012*agility:.000073*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
@@ -177,7 +181,7 @@ function bootContact(seg,ps,carrier,elapsed,prior){
   const shield=seg.shield&&along>0&&along<1?(4+seg.bodies[carrier].balance*.035)*clamp(1-offset/10,0,1):0
   for(const sign of [-1,1]){
    const swing=Math.sin(elapsed/(74+body.mass*.17)+sign*1.57)
-   const reach=11+arrival*(4+body.tackle*.055)+swing*2.3-shield-(body.left===(sign<0)?0:1.8)
+   const reach=11+arrival*(4+body.tackle*.055)*(1-.18*(body.fatigue||0))+swing*2.3-shield-(body.left===(sign<0)?0:1.8)
    const lateral=sign*(4-arrival*2)
    const foot={x:p.x+(dx*reach-dy*lateral)/d,y:p.y+(dy*reach+dx*lateral)/d}
    // Sweep each boot relative to the moving ball, solving the entry into its radius.
@@ -342,7 +346,9 @@ function* bakeRadarPaths(frames){
   if(seg.diver&&!seg.cut&&!seg.shootout){
    const total=(seg.keeperAction?.reversal?125:0)+180*(seg.bodies?.[seg.diver]?.fatigue||0)+(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
    const prior=recovery[seg.diver],chain=Math.min(3,(prior?.chain||0)+1)
-   const time=total+(prior?.ms||0)*.65+(chain-1)*85
+   const stretch=seg.keeperAction?.reach
+   const effort=stretch?clamp((Math.min(...stretch)-13)/10,0,1):0
+   const time=total+(prior?.ms||0)*.65+(chain-1)*85+effort*145
    recovery[seg.diver]={total:time,ms:time,chain}
    if(seg.keeperAction)seg.keeperAction.chain=chain
   }

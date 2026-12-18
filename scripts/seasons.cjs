@@ -8,7 +8,7 @@ const assert=require('node:assert/strict')
   await page.route('**/src/main.jsx*',r=>r.fulfill({contentType:'application/javascript',body:'window.testReady=true'}))
   await page.route('**/src/App.jsx*',async route=>{
    const response=await route.fetch()
-   await route.fulfill({response,body:await response.text()+'\nexport {EMPTY,newLeague,leagueNext,simulate,develop,compactResult,DIVS,packSave,unpackSave};'})
+   await route.fulfill({response,body:await response.text()+'\nexport {EMPTY,newLeague,leagueNext,simulate,develop,compactResult,DIVS,packSave,unpackSave,historyMatches,reportNames};'})
   })
   await page.goto('http://127.0.0.1:5173/')
   const seasons=Number(process.argv[2]||4)
@@ -45,6 +45,7 @@ const assert=require('node:assert/strict')
    const {packSave,unpackSave,EMPTY}=await import('/src/App.jsx')
    const saved=await packSave({...EMPTY(),league:window.league})
    const restored=await unpackSave(saved)
+   window.restored=restored
    for(const [i,a] of restored.league.archive.entries()){
     for(const j of [0,9,10,761,1519]){
      const original=window.league.archive[i].matches[j]
@@ -53,5 +54,25 @@ const assert=require('node:assert/strict')
    }
   })
   console.log('Restauração OK')
+  const search=await page.evaluate(async()=>{
+   const {historyMatches,reportNames,EMPTY}=await import('/src/App.jsx')
+   const data={...EMPTY(),league:window.league}
+   const start=performance.now(),rows=historyMatches(data),indexed=performance.now()
+   const needle=reportNames(rows.at(-1).result)?.[0]||rows.at(-1).result.stage
+   const cache=new WeakMap()
+   const scan=()=>rows.filter(e=>{
+    if(!cache.has(e))cache.set(e,[e.result.stage,...(reportNames(e.result)||[])].join(' ').toLowerCase())
+    return cache.get(e).includes(needle.toLowerCase())
+   }).length
+   const hits=scan(),cold=performance.now(),repeat=scan(),warm=performance.now()
+   if(!hits||hits!==repeat)throw Error('Busca inconsistente')
+   const restored=historyMatches(window.restored)
+   const check=performance.now()
+   const restoredHits=restored.filter(e=>[e.result.stage,...(reportNames(e.result)||[])].join(' ').toLowerCase().includes(needle.toLowerCase())).length
+   if(restoredHits!==hits)throw Error('Busca divergiu após restauração')
+   console.log(restoredHits)
+   return {size:rows.length,hits,restoredHits,restoredMs:performance.now()-check,indexMs:indexed-start,firstMs:cold-indexed,repeatMs:warm-cold}
+  })
+  console.log(search)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

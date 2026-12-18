@@ -20,7 +20,7 @@ const assert=require('node:assert/strict')
   let tests=0
   async function check(name){
    console.log(name)
-   for(const width of [320,360,390,768,1024,1366,1920]){
+   for(const width of (process.env.PC_ONLY?[1024,1152,1280,1366,1536,1920]:[320,360,390,768,1024,1366,1920])){
     await page.setViewportSize({width,height:768})
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForTimeout(120)

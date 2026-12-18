@@ -299,8 +299,8 @@ function miniPitch(canvas){
  c.beginPath();c.arc(500,275,70,0,2*Math.PI);c.stroke()
  return c
 }
-export function zoneMap(canvas,cells){
- const c=miniPitch(canvas),peak=Math.max(1,...cells)
+export function zoneMap(canvas,cells,sharedPeak=0){
+ const c=miniPitch(canvas),peak=Math.max(1,sharedPeak,...cells)
  cells.forEach((n,i)=>{
   if(!n)return
   const x=62.5+125*(i%8),y=55+110*Math.floor(i/8)

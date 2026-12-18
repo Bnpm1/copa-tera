@@ -120,6 +120,21 @@ const assert=require('node:assert/strict');
     for(const [i,label] of ['Estatísticas','Acontecimentos','Notas'].entries()){
      await a.locator('#desk').getByRole('button',{name:label,exact:true}).click()
      await capture(a,'sumula'+i)
+     if(i===1){
+      await a.getByRole('button',{name:'Só gols',exact:true}).click()
+      assert.equal(await a.locator('.report-event:not(.scored)').count(),0)
+      await a.getByRole('button',{name:'Todos os lances',exact:true}).click()
+     }
+     if(i===2){
+      const pin=a.locator('#desk tbody td button, #desk tr td button').first()
+      const text=await pin.innerText()
+      await pin.click()
+      await a.getByLabel('Ordenar jogadores').selectOption('g')
+      assert.equal(await a.locator('#desk .pinned button').innerText(),text)
+      await a.getByLabel('Filtrar por posição').selectOption('GOL')
+      assert.equal(await a.locator('#desk td:nth-child(2)').count(),2)
+      await a.getByLabel('Filtrar por posição').selectOption('')
+     }
     }
    }else await capture(a,tab)
   }
