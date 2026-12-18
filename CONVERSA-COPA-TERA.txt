@@ -2911,3 +2911,8 @@ Assistente:
 O PR #2 foi integrado à main no commit 212012c. Também consegui executar o Chromium localmente e a versão de referência passou nas 27 verificações de layout para PC. Vou usar essas telas na comparação e ampliar os testes para larguras menores.
 A primeira versão do motor já está em teste. Agora o simulador verifica o alcance de cada pé durante o drible, mede a altura da bola na defesa e permite que três jogadores disputem uma sobra. Vou conferir se esses lances aparecem nas partidas e se a súmula continua coerente.
 Próximo bloco — correções de regressão do motor, análises de passe, xA e movimento, mapas da TV, câmera e exibição de linhas no radar. Depois validar os dados e as telas.
+
+Assistente:
+Encontrei uma assistência que não correspondia ao último passe e um viés nas defesas. A trajetória levava a bola ao chão mesmo em alguns chutes altos, então o motor classificava defesas demais como feitas com os pés. Vou corrigir os dois pontos e repetir a bateria.
+
+Após o ajuste, 42 jogos passaram. Pico progressivo 6,14, completo 5,50 e adicional 5,21. A frequência ainda requer trabalho. Próximo bloco — validar o código em Git, ajustar xG e tempo de jogo conforme a bateria, testar a TV, refinar Copa, Liga, Mercado, filtros, configurações, escalações, tabela e responsividade. Salvar scripts reprodutíveis de verificação e avaliação após os testes.
