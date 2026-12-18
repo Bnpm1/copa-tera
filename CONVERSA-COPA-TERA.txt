@@ -2092,3 +2092,7 @@ Vou conferir a `main` e registrar nossas falas no TXT antes de editar o código.
 
 Assistente:
 O Ao Vivo calculava o placar inteiro antes do apito inicial. Vou dividir o processamento em trechos curtos, para o motor decidir os próximos lances enquanto a partida avança. Também vou testar pausa, retomada e “Pular p/ Fim”, porque esses controles precisam funcionar mesmo com parte do jogo ainda por calcular.
+
+
+Assistente:
+O primeiro teste já conseguiu transmitir, pausar, admitir um segundo espectador e concluir a partida com o cálculo progressivo. Agora vou ligar a disputa das sobras às posições dos atletas e fazer as equipes reagirem aos padrões recentes do adversário.
