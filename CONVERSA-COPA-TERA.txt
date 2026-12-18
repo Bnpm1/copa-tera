@@ -3050,3 +3050,9 @@ Vou usar a escalação real de cada clube nas cartas. A ideia é poder mudar a f
 A primeira versão das cartas já abre em Times. Ao conferir as capturas, vi nomes cortados em algumas cartas e texto pequeno no campo estreito. Vou ajustar a tipografia e testar as 17 formações, inclusive as linhas com cinco jogadores.
 Mesmo pedido do usuário, sem nova mensagem.
 Próximo bloco — motor e física, leitura no último toque, goleiro, coletivo, ritmo e memória. Comparar com resultados de 9abcded e investigar falhas dos testes de layout e transmissão. Manter as exclusões 36 e 39.
+
+
+Assistente:
+As cartas passaram nos testes de sobreposição das 17 formações em 320, 768 e 1366 px. Também passaram 280 verificações de layout, incluindo a tela de notas com uma rodada simulada. O teste da TV parou porque encontrou dois menus com o mesmo seletor. Corrigi o teste e iniciei outra Copa completa.
+A nova Copa chegou ao jogo 18, campeão, taça, replay e verificação da separação entre Liga e Copa. A bateria inicial do motor identificou uma tentativa de alterar um destino constante na desistência de chute. Corrigida na cópia de teste.
+Próximo bloco — levar os retratos às fichas e ao catálogo, revisar estados vazios, focar câmera e navegação, corrigir regressões identificadas no motor e repetir testes. Pedido e exclusões mantidos.
