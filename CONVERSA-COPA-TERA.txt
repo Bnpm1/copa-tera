@@ -2684,3 +2684,8 @@ Assistente:
 Confirmei que a versão anterior já tinha mapas individuais no fim do jogo e uma decisão de passe em campo. Vou ampliar isso para a transmissão ao vivo e fazer a IA considerar o que o jogador consegue ver, o equilíbrio do corpo e a pressão no momento do toque.
 
 Primeiro bloco — motor, física e verificações de campo.
+
+Assistente:
+Os primeiros jogos passaram sem falhas nos testes de posse e contato. Adicionei verificações para roubadas durante o drible, alcance da perna e xG por chute. O xG será uma estimativa do simulador, calculada pela posição, pelo ângulo e pela pressão defensiva. Ainda precisa de calibração com mais partidas.
+
+Próximo bloco — mapas ao vivo, transmissão, análises, replay, animações e refinamento visual.
