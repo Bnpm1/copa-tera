@@ -339,3 +339,11 @@ nav:not([hidden]){flex-wrap:wrap}
 #stats .individual-zones select{display:block;width:100%;padding:10px;background:#152e48;border:1px solid #315171;border-radius:9px;margin:9px 0}
 .goal-stage canvas,.individual-zones canvas{width:100%;border-radius:12px;margin:8px auto}
 .goal-log button{margin-left:10px;padding:5px 10px;font-size:13px}
+#messages article>small{display:block;border-left:2px solid #62d3c2;padding-left:8px;margin:5px 0}
+#messages article>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#messages button,#roomChat>button{padding:5px 6px;font-size:12px;border-radius:8px}
+#messages button:hover{background:#16463f;color:#8bfde0}
+#stats .zone-pair{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#stats .zone-pair .individual-zones{grid-column:auto;min-width:0}
+#realRtt{color:#8bfde0;white-space:nowrap}
+.mixer{flex-wrap:wrap}
