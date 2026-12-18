@@ -3163,3 +3163,10 @@ Usuário: Mesmo pedido dos 12 times, sem nova mensagem.
 Assistente: O cadastro já bate com boa parte dos cartazes de Banhaball, Paranauê e Green Devils. Encontrei diferenças importantes no Injustice, no Milan B e no Super Loucos. Vou usar a grafia Assassins City FC do escudo e manter os identificadores dos clubes para preservar os confrontos salvos.
 Separei os 132 retratos e conferi os dois escudos. No Tung Tung, o cartaz traz Elgato Sahur, Sharex e Tralalero Tralala onde o cadastro tinha outros nomes ou grafias. Vou seguir o cartaz para que cada retrato corresponda à ficha.
 Próximo passo — integrar os dados, formações e cartas interativas, migrar saves, validar no navegador e corrigir os problemas encontrados nos testes.
+
+
+18/12/2026 • Escalações
+Usuário: Mesmo pedido dos 12 times, sem nova mensagem.
+Assistente: Os elencos e as formações já estão no código local. O Milan B e o Tung Tung usam dois volantes atrás do armador, e o Red Eyes tem dois atacantes por dentro atrás do Mago Negro. Agora vou conferir o campo no navegador e testar a migração de um save antigo.
+O primeiro teste encontrou duas cartas encostando no Injustice e no Kamikaze. Corrigi o espaçamento e os testes passaram nas 85 combinações de formação e largura. Também conferi os 132 retratos em quatro larguras e abri uma ficha por clube. A migração manteve a evolução e as edições manuais do save de teste.
+Próximo passo — revisar a apresentação final, validar escudos na TV, build e simulação e conferir a integração sem sobrescrever alterações novas.
