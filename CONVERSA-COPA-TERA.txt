@@ -2172,3 +2172,7 @@ Testei 7.000 partidas em lote e revisei 52 telas em cinco larguras de PC. O test
 
 Assistente:
 No ensaio local da Tera TV, a mediana entre o envio e o desenho da imagem caiu de 17,5 para 12 ms. O percentil 95 caiu de 30,2 para 24,8 ms. Vou registrar essas medidas como locais, porque a conexão dos computadores de vocês ainda não foi medida.
+
+
+Assistente:
+O pico caiu de 9,41 para 7,95 unidades por quadro, mas houve mais deslocamentos acima de três unidades. Vou testar uma última distribuição de tempo para reduzir também a frequência desses movimentos e registrar os dois indicadores.
