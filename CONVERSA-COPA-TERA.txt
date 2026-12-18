@@ -2948,3 +2948,9 @@ Na versão inicial, as 24 partidas passaram nos testes de consistência. Em 12 j
 A primeira tentativa reduziu o pico dos jogadores, mas piorou o da bola e aumentou os passos rápidos no modo progressivo. Vou corrigir essa regressão antes de publicar. Também encontrei uma falha na memória dos passes que permitia reaproveitar uma posição do primeiro tempo após o intervalo.
 
 Próximo bloco — manter a correção da memória, ajustar reserva de tempo da bola e rotação no quique, testar pés, goleiro e ritmo. Em seguida revisar percurso, filtros, comparação do Mercado, TV, interface e larguras incluindo 320 px. Mesmo pedido do usuário, sem novas mensagens.
+
+
+Assistente:
+A segunda rodada passou nas 24 partidas e registrou seis desarmes nos primeiros 120 ms de drible no modo progressivo. Os picos dos jogadores caíram, mas o da bola ainda ficou acima da referência no modo completo. Vou ajustar o tempo dos cruzamentos e testar as telas com dois atletas selecionados no Mercado.
+
+Próximo bloco — usar a velocidade amostrada da bola na distribuição do relógio. Concluir estilos e regressão dos filtros e rodar as baterias de TV, Liga e build. Mesmo pedido original.
