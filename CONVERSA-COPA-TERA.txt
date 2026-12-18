@@ -2160,3 +2160,7 @@ A primeira medição mostrou um problema com a janela de um lance. Espremer cada
 
 Assistente:
 Nos primeiros 12 jogos progressivos, houve 10 mudanças de favorito na disputa da sobra e cinco desarmes durante fintas. O teste com dois espectadores também passou pelo replay com clique no campo. Ainda encontrei picos nas reposições e vou ajustar essa parte.
+
+
+Assistente:
+A rodada de 16 jogos fechou com 1.529 lances e 6.176 fases, sem falhas nas verificações de posse, contato e relógio. Os deslocamentos rápidos caíram de 60.352 para 43.305, mas o pior pico ainda supera o da versão anterior. Vou revisar os escanteios, onde apareceu o maior salto.
