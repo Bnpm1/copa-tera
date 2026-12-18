@@ -2279,3 +2279,37 @@ Retomei as três prioridades do motor de jogo. O apoio pode escolher outro compa
 Na amostra principal de 16 jogos progressivos e 16 completos, semente 72291, não houve falhas automatizadas. No progressivo, foram 751 revisões de passe, 138 desvios de rota, três escolhas de apoio extra e duas mudanças de corte em seis leituras. Os deslocamentos acima de três unidades por quadro a 1x caíram de 53.894 para 45.173 e o pico de 6,65 para 6,55. No completo, de 15.500 para 10.225 e pico de 4,66. As sequências mudaram. Mais quatro jogos progressivos com a semente 182026 passaram, com pico de 6,26.
 Em oito jogos pareados com a semente 48171 e trajetórias idênticas, a mudança de tempo isolada reduziu o pico de 6,72 para 6,64, mas aumentou os deslocamentos rápidos de 21.947 para 22.314. A fluidez ainda precisa de ajustes. Próximo passo sugerido — revisar reposições e sequências longas nos acréscimos e conferir visualmente a TV.
 Código e testes na branch evolucao/apoio-drible-ritmo-18, commit 716fae2, PR https://github.com/Bnpm1/copa-tera/pull/1 aberto para a main. Nesta rodada a main recebeu apenas o histórico. Sem validação visual, build da aplicação ou publicação no Render.
+
+Assistente • Resposta anterior
+Li o histórico completo e dei continuidade ao **Copa Tera**, retomando as três prioridades anteriores.
+
+| Melhoria | Status |
+|---|---|
+| Liberdade de decisão do jogador de apoio | ✅ Implementada com limite de um passe extra |
+| Atacante adaptando o drible à marcação | ✅ Implementada |
+| Redução dos picos de velocidade | 🟡 Parcial |
+
+### Resultados dos testes
+
+| Indicador ao vivo | Antes | Agora |
+|---|---:|---:|
+| Deslocamentos rápidos | 53.894 | 45.173 |
+| Pico de velocidade por quadro | 6,65 | 6,55 |
+| Falhas automatizadas | 0 | 0 |
+
+As 32 partidas principais passaram nos testes. A fluidez ainda precisa de refinamento, pois um teste complementar isolando a temporização apresentou aumento de 1,7% nos deslocamentos rápidos.
+
+### GitHub
+
+- [Histórico atualizado na main](https://github.com/Bnpm1/copa-tera/blob/main/CONVERSA-COPA-TERA.txt)
+- [Novas melhorias — Pull Request #1](https://github.com/Bnpm1/copa-tera/pull/1)
+
+**O TXT foi atualizado antes das alterações e novamente ao término dos testes.** Vou manter esse procedimento nas próximas mensagens.
+
+As melhorias estão na branch de desenvolvimento, aguardando integração à `main`. Ainda não foram publicadas no Render.
+
+Usuário • 18/12/2026
+pode upar na main e me de as notas detalhadas de tudo e me diga o que da pra melhorar mais, não esquece de por nossas falas no txt antes de toda alteração
+
+Assistente:
+Vou registrar sua autorização e minha resposta anterior no TXT antes de integrar o PR. Depois vou conferir a `main` e revisar as notas por tela e por componente do motor.
