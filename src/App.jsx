@@ -10,19 +10,20 @@ import {Trophy, Swords, Radio, Users, ChartNoAxesCombined, Newspaper, Medal, Goa
 /* COPA TERA — single-file React application. Tailwind CSS v3/v4 + lucide-react.
    Firebase is optional: anonymous Auth + private Firestore document per user. */
 const RAW = [
- ['KMK','Kamikaze FC','STARK','Zico (ジーコ)','4-3-3','FUTEBOL • HONRA • SUPERAÇÃO','#c92539','#f4e5be','Muralha San:GOL:90|Kazu Lateru:LD:87|Ryu Antepipa:ZAG:89|Taka Carrinho:ZAG:90|Ken Quebra Galho:LE:87|Ken Desarmu:VOL:89|Shiro Passe:MC:94|Kazu Assistenzu:MEI:92|Naka Rede:PE:91|Sujiro Kimark:CA:93|Ryu Dribaru:PD:90'],
- ['MBJ','Banhaball Club','FERNANDÃO','Quem Aparecer','4-3-3','Fome de vitória','#f8bb52','#692711','Zeca Salgadinho:GOL|Peso Álvares Cabral:LD|Charlie Brownie:ZAG|Kong Fu Banha:ZAG|Mano Brownie:LE|Rock Balbanha:VOL|Tetanic:MC|Zumbi dos Jantares:MEI|Cordilheira dos Grandes:PD|Bola 8:CA|Inchado de Assis:PE'],
- ['REU','Red Eyes United','ARTHUR e ADRIEL','Maximillion Pegasus','4-3-2-1','The Shadow Dragon System • Pressão e destruição.','#eab949','#961a2d','Dark Hole:GOL:90|Magic Cylinder:LD:88|Trap Hole:ZAG:88|Mirror Force:ZAG:90|Sakuretsu Armor:LE:88|Pote da Ganância:VOL:91|Zinedine Zidane (C):MC:94|Guerreiro Elfo:MC:87|Dragão Negro:PE:92|Mago Negro:CA:93|Dragão Branco:PD:94'],
- ['CFC','Cancelados F.C.','LEONARDO','Ninguém (Todos Banidos)','4-3-3','O BAN É TEMPORÁRIO, A GLÓRIA É ETERNA','#d6ad50','#18181b','4lan Mãozinha:GOL:89|Kake Pede Foto:LD:86|Montanha Caloteiro:ZAG:89|paiTT Cadeirada:ZAG:90|Element Mãos de Pedra:LE:87|brTT Dono das Câmeras:MC:90|MiT Calças Largas:MC:88|Toboco do Osso:MEI:92|Daenerys Fresco:PE:89|Rakin:CA:93|Kami Nordestino:PD:91'],
- ['PAR','Paranauê Clube','RAMLOW','Mestre Bimba','4-3-3','O BERIMBAU TOCOU, A RODA FECHOU! 🤸','#f5f5f4','#12325f','Cata Vento:GOL:89|Mestre de Obra:LD:87|Zangão:ZAG:89|Moisés dos Palmares:ZAG:91|Saulo:LE:86|Chicote:VOL:89|Zum Zum Zum:MC:89|Berimbau:MEI:92|Dinelson:PE:89|Rabo de Arraia:CA:93|Meia Lua Pra Frente:PD:91'],
- ['JRF','Jalimrabei F.C.','FRANCISCO','Mister Caos','4-4-2','Imprevisível e letal em qualquer arena.','#d4a84e','#18181b','Cachorro do Goleiro Bruno:GOL:89|Elize Matsunaga:LD:86|Doca Urso:ZAG:88|Castor de Andrade:ZAG:88|Suzane von Richthofen:LE:86|Eric Harris:MC:87|Osama Bin Laden:MC:90|Greenwood:PD:89|Robinho:PE:90|Adriano da Nóbrega:CA:91|Ronnie Lessa:CA:92'],
- ['MLB','Milan B F.C.','GIOVANNI','Carlo Lanchelotti','4-2-3-1','Mais ou menos desde 2024 • Tradição Rossonera.','#e5bd57','#171717','Van der Saco:GOL:88|Castrado Junior:LD:85|Sérgio Rombo:ZAG:89|Virgem Viu Dick:ZAG:90|Ioio Estragado:LE:84|Pitbull Banguela:VOL:87|Casemilho:VOL:89|Luka Podríc:MEI:91|Triatleta de Paula:PE:87|Alexandre Quack:CA:91|Foden Doku:PD:89'],
- ['XPP','Zoios Azuis','MAYCON','Seu Madruga','4-3-3','Olhar de gelo, coração de fogo','#119ce4','#061632','Irmão do Giovanni:GOL:89|Pica Longa:LD:88|Pica Cor de Rosa:ZAG:89|Negão da Piroca:ZAG:91|Enzo Savi:LE:87|Victor Ramlow:VOL:88|Pantera Cor de Pau:MC:89|Pica-Sônica:MEI:92|Curupira:PE:90|Saci:CA:93|Enzo Amaral:PD:90'],
- ['SLF','Super Loucos F.C.','FERNANDO','Casimiro','4-3-3','Resenha máxima, receba e caixa!','#a3e635','#202026','Alanzoka:GOL:89|Luva de Pedreiro:LD:87|Balestrin:ZAG:89|Cariani:ZAG:88|Cocielo:LE:86|Igão:VOL:87|Felipe Neto:MEI:89|Coringa:MEI:90|Whindersson:PE:90|Fred Bruno:CA:91|Enaldinho:PD:88'],
- ['TTS','Tung Tung Sahurr FC','BRUNO','Luxemburgo','4-3-3','O pofexô mandou: ninguém segura o Sahurr!','#e9c45b','#065f46','Bolinha de Golfe:GOL:89|Claude:LD:89|Pablo Escobar:ZAG:92|Fubuki:ZAG:94|Sherex:LE:87|Fortune Dragon:VOL:88|Pantera Cor-de-Rosa:MEI:91|Spike Spiegel:VOL:89|Tung Tung Sahurr:PE:92|Cachorro Orelha:CA:93|Tralarero Tralala:PD:90'],
- ['IJU','Injustice United','A definir','Alexandre Luthor','3-5-2','O poder da união','#841e37','#f4d58a','Devorador:GOL|Doutor Perdição:ZAG|Apocalíptico:ZAG|Imparável:ZAG|Doutor Tentáculo:ME|Colosso Veneno:VOL|Mestre Magnético:VOL|Velocista Sombrio:MD|Palhaço do Caos:MEI|Senhor Ômega:ATA|Titã Cósmico:CA'],
- ['GDF','Green Devils F.C.','A definir','Pep Laricola','4-1-2-3','A equipe que viaja no jogo','#087048','#f7d474','São Marola:GOL|Cafumaça:LD|Thiago Seda:ZAG|Beckhambauer:ZAG|Roberto Carburador:LE|Dichavinho:VOL|Toni Kush:MC|Zinedine Zaza:MC|Garrincha de Prensado:PD|Ronaldo Laricômeno:CA|Neymarola:PE']
+ ['KMK', 'Kamikaze FC', 'STARK', 'Zico (ジーコ)', '4-3-3', 'FUTEBOL • HONRA • SUPERAÇÃO', '#c92539', '#f4e5be', 'Muralha San:GOL:90|Kazu Lateru:LD:87|Ryu Antepipa:ZAG:89|Taka Carrinho:ZAG:90|Ken Quebra Galho:LE:87|Ken Desarmu:VOL:89|Shiro Passe:MC:94|Kazu Assistenzu:MEI:92|Naka Rede:PE:91|Sujiro Kimark:CA:93|Ryu Dribaru:PD:90'],
+ ['MBJ', 'Banhaball Club', 'FERNANDÃO', 'Quem Aparecer', '4-3-3', 'Fome de vitória', '#f8bb52', '#692711', 'Zeca Salgadinho:GOL|Peso Álvares Cabral:LD|Charlie Brownie:ZAG|Kong Fu Banha:ZAG|Mano Brownie:LE|Rock Balbanha:MC|Tetanic:MC|Zumbi dos Jantares:MC|Cordilheira dos Grandes:PD|Bola 8:CA|Inchado de Assis:PE'],
+ ['REU', 'Red Eyes United FC', 'ARTHUR e ADRIEL', 'Maximillion Pegasus', '4-3-2-1', 'The Shadow Dragon System • Pressão e destruição.', '#eab949', '#961a2d', 'Dark Hole:GOL:90|Magic Cylinder:LD:88|Trap Hole:ZAG:88|Mirror Force:ZAG:90|Sakuretsu Armor:LE:88|Pote da Ganância:VOL:91|Zinedine Zidane:MC:94|Guerreiro Elfo:MC:87|Dragão Negro:ATA:92|Mago Negro:CA:93|Dragão Branco:ATA:94'],
+ ['CFC', 'Assassins City FC', 'LEONARDO', 'A definir', '4-3-3', 'Ninguém escapa dos 90 minutos', '#61befa', '#071d37', 'Caça Detento:GOL|Mata Gordo:LD|Fuma Charrados:ZAG|Caça Cancelado:ZAG|Matador de Desenho:LE|Caça Zequinha:MC|Mata Paranista:MC|Brainrot Killer:MC|Mata Japa:PE|Caça Dragão:CA|Pega Ladrão:PD'],
+ ['PAR', 'Paranauê Clube', 'RAMLOW', 'Mestre Bimba', '4-3-3', 'O BERIMBAU TOCOU, A RODA FECHOU! 🤸', '#f5f5f4', '#12325f', 'Cata Vento:GOL:89|Mestre de Obra:LD:87|Zangão:ZAG:89|Moisés dos Palmares:ZAG:91|Saulo:LE:86|Chicote:VOL:89|Zum Zum Zum:MC:89|Berimbau:MEI:92|Dinelson:PE:89|Rabo de Arraia:CA:93|Meia Lua Pra Frente:PD:91'],
+ ['JRF', 'Jalimrabei F.C.', 'FRANCISCO', 'Jeffrey Epstein', '4-4-2', 'Imprevisível e letal em qualquer arena.', '#d4a84e', '#18181b', 'Cachorro do Goleiro Bruno:GOL|Elize Matsunaga:LD|Doca Urso:ZAG|Caveirão do BOPE:ZAG|Daniel Alves:LE|Eric Harris:MC|Ronaldinho Gaúcho:MC|P. Diddy:MD|Robinho:ME|Adriano da Nóbrega:CA|Ronnie Lessa:CA'],
+ ['MLB', 'Milan B F.C.', 'GIOVANNI', 'Carlo Lanchelotti', '4-3-3', 'Mais ou menos desde 2024 • Tradição Rossonera.', '#e5bd57', '#171717', 'Peter Chester:GOL|Articuno Mendes:LD|William Salibunda:ZAG|Bagriel Gamalhães:ZAG|Achraf Hakitico:LE|Toni Krocs:VOL|Belligordo:VOL|Luka Podrić:MEI|Pastel Nedved:PE|Vitor Nhoque:CA|Foden Doku:PD'],
+ ['XPP', 'Cartoon FC', 'MAYCON', 'Professor Grossenfibber', '4-3-3', 'Resenha • Raça • Caos', '#f7f5eb', '#131527', 'Musculoso:GOL|Pairulito:LD|Coragem:ZAG|Johnny Bravo:ZAG|Enzo Savi do Infinito:LE|Pé de Pano:VOL|Pantera Cor de Pau:MC|Pica-Sônica:MEI|Mordecai:PE|Urso Polar:CA|Rigby:PD'],
+ ['SLF', 'Super Loucos F.C.', 'FERNANDO', 'Kakashi Hatake', '4-1-2-3', 'Toon Force e poder máximo', '#951937', '#f7ce83', 'Saitama:GOL|Zoro:LD|Vegeta:ZAG|All Might:ZAG|Ichigo:LE|Naruto Uzumaki:VOL|Gojo Satoru:MC|Goku:MC|Pica-Pau Biruta:PE|Luffy Gear 5:CA|Arale Norimaki:PD'],
+ ['TTS', 'Tung Tung Sahurr FC', 'BRUNO', 'Kido', '4-3-3', 'Amistoso dos memes', '#e9c45b', '#065f46', 'Bolinha de Golfe:GOL:89|Claude:LD:89|Pablo Escobar:ZAG:92|Fubuki:ZAG:94|Sharex:LE:87|Fortune Dragon:VOL:88|Pantera Cor-de-Rosa:MEI:91|Spike Spiegel:VOL:89|Elgato Sahur:PE:92|Cachorro Orelha:CA:93|Tralalero Tralala:PD:90'],
+ ['IJU', 'Injustice United', 'A definir', 'Lex Luthor', '4-3-3', 'O poder da união', '#841e37', '#f4d58a', 'Aracnídeo:GOL|Doutor Perdição:VOL|Golias Esmeralda:ZAG|Relâmpago Escarlate:LD|Garras de Aço:LE|Cavaleiro das Sombras:MC|Mestre Magnético:VOL|Velocista Sombrio:PD|Palhaço do Caos:PE|Homem de Aço:CA|Titã Cósmico:ZAG'],
+ ['GDF', 'Green Devils F.C.', 'A definir', 'Pep Laricola', '4-1-2-3', 'A equipe que viaja no jogo', '#087048', '#f7d474', 'São Marola:GOL|Cafumaça:LD|Thiago Seda:ZAG|Beckhambauer:ZAG|Roberto Carburador:LE|Dichavinho:VOL|Toni Kush:MC|Zinedine Zaza:MC|Garrincha de Prensado:PD|Ronaldo Laricômeno:CA|Neymarola:PE']
 ];
+
 const POS=['GOL','LD','ZAG','LE','VOL','MC','MEI','ME','MD','PE','PD','CA','ATA'];
 const SECTOR=p=>p==='GOL'?'GOL':['LD','LE','ZAG'].includes(p)?'ZAG':['VOL','MC','MEI','ME','MD'].includes(p)?'MEI':'ATA';
 const AURAS={GOL:'Muralha lendária',ZAG:'Corte salvador',MEI:'Visão de jogo',ATA:'Instinto de artilheiro'};
@@ -142,8 +143,52 @@ function migrateClubs(d){
  const cup=d.league?mirrorClubs(teams,d.teams):teams;
  return {...d,sharedClubs:true,teams:cup,league:d.league?{...d.league,clubs:mirrorClubs(cup,d.league.clubs)}:d.league};
 }
+// Only migrate known defaults once. Keep edited fields, IDs, transfers and progression.
+const previousSquads={
+ MBJ:{"players": "Zeca Salgadinho:GOL|Peso Álvares Cabral:LD|Charlie Brownie:ZAG|Kong Fu Banha:ZAG|Mano Brownie:LE|Rock Balbanha:VOL|Tetanic:MC|Zumbi dos Jantares:MEI|Cordilheira dos Grandes:PD|Bola 8:CA|Inchado de Assis:PE"},
+ REU:{"name": "Red Eyes United", "players": "Dark Hole:GOL|Magic Cylinder:LD|Trap Hole:ZAG|Mirror Force:ZAG|Sakuretsu Armor:LE|Pote da Ganância:VOL|Zinedine Zidane (C):MC|Guerreiro Elfo:MC|Dragão Negro:PE|Mago Negro:CA|Dragão Branco:PD"},
+ CFC:{"name": "Cancelados F.C.", "coach": "Ninguém (Todos Banidos)", "motto": "O BAN É TEMPORÁRIO, A GLÓRIA É ETERNA", "color": "#d6ad50", "bg": "#18181b", "players": "4lan Mãozinha:GOL|Kake Pede Foto:LD|Montanha Caloteiro:ZAG|paiTT Cadeirada:ZAG|Element Mãos de Pedra:LE|brTT Dono das Câmeras:MC|MiT Calças Largas:MC|Toboco do Osso:MEI|Daenerys Fresco:PE|Rakin:CA|Kami Nordestino:PD"},
+ JRF:{"coach": "Mister Caos", "players": "Cachorro do Goleiro Bruno:GOL|Elize Matsunaga:LD|Doca Urso:ZAG|Castor de Andrade:ZAG|Suzane von Richthofen:LE|Eric Harris:MC|Osama Bin Laden:MC|Greenwood:PD|Robinho:PE|Adriano da Nóbrega:CA|Ronnie Lessa:CA"},
+ MLB:{"formation": "4-2-3-1", "players": "Van der Saco:GOL|Castrado Junior:LD|Sérgio Rombo:ZAG|Virgem Viu Dick:ZAG|Ioio Estragado:LE|Pitbull Banguela:VOL|Casemilho:VOL|Luka Podríc:MEI|Triatleta de Paula:PE|Alexandre Quack:CA|Foden Doku:PD"},
+ XPP:{"name": "Zoios Azuis", "coach": "Seu Madruga", "motto": "Olhar de gelo, coração de fogo", "color": "#119ce4", "bg": "#061632", "players": "Irmão do Giovanni:GOL|Pica Longa:LD|Pica Cor de Rosa:ZAG|Negão da Piroca:ZAG|Enzo Savi:LE|Victor Ramlow:VOL|Pantera Cor de Pau:MC|Pica-Sônica:MEI|Curupira:PE|Saci:CA|Enzo Amaral:PD"},
+ SLF:{"coach": "Casimiro", "formation": "4-3-3", "motto": "Resenha máxima, receba e caixa!", "color": "#a3e635", "bg": "#202026", "players": "Alanzoka:GOL|Luva de Pedreiro:LD|Balestrin:ZAG|Cariani:ZAG|Cocielo:LE|Igão:VOL|Felipe Neto:MEI|Coringa:MEI|Whindersson:PE|Fred Bruno:CA|Enaldinho:PD"},
+ TTS:{"coach": "Luxemburgo", "motto": "O pofexô mandou: ninguém segura o Sahurr!", "players": "Bolinha de Golfe:GOL|Claude:LD|Pablo Escobar:ZAG|Fubuki:ZAG|Sherex:LE|Fortune Dragon:VOL|Pantera Cor-de-Rosa:MEI|Spike Spiegel:VOL|Tung Tung Sahurr:PE|Cachorro Orelha:CA|Tralarero Tralala:PD"},
+ IJU:{"coach": "Alexandre Luthor", "formation": "3-5-2", "players": "Devorador:GOL|Doutor Perdição:ZAG|Apocalíptico:ZAG|Imparável:ZAG|Doutor Tentáculo:ME|Colosso Veneno:VOL|Mestre Magnético:VOL|Velocista Sombrio:MD|Palhaço do Caos:MEI|Senhor Ômega:ATA|Titã Cósmico:CA"}
+};
+function migratePosters(d){
+ if(!d?.teams||d.postersV1)return d;
+ const refresh=t=>{
+  const before=previousSquads[t.id];
+  if(!before)return t;
+  const [,name,,coach,formation,motto,color,bg,roster]=RAW.find(r=>r[0]===t.id);
+  const next={...t};
+  for(const [key,value] of Object.entries({name,coach,formation,motto,color,bg})){
+   if(key in before&&t[key]===before[key])next[key]=value;
+  }
+  if(['XPP','CFC'].includes(t.id)&&next.name===name){
+   delete next.crestData;
+   if(['Estádio Olho do Dragão','Arena do Último Aviso'].includes(t.groundName))next.groundName='';
+  }
+  if(before.players){
+   const original=before.players.split('|'),updated=roster.split('|');
+   next.players=t.players.map(p=>{
+    const i=original.findIndex((_,j)=>p.id===playerPrefix(t.id)+j);
+    if(i<0)return p;
+    const [oldName,oldPos]=original[i].split(':');
+    if(p.name!==oldName)return p;
+    const [name,role]=updated[i].split(':'),pos=p.pos===oldPos?role:p.pos;
+    if(pos===p.pos)return {...p,name};
+    const base=athlete(p.id,p.name,p.pos,p.initialOvr??p.ovr);
+    const target=athlete(p.id,name,pos,p.initialOvr??p.ovr);
+    return {...p,name,pos,aura:target.aura,story:p.story===base.story?target.story:p.story};
+   });
+  }
+  return next;
+ };
+ return {...d,postersV1:true,teams:d.teams.map(refresh),league:d.league&&{...d.league,clubs:d.league.clubs.map(refresh)}};
+}
 function migrateRatings(input){
- const d=migrateIdentity(migrateBanhaball(expandClubs(migrateClubs(upgradeAttributes(input)))));
+ const d=migratePosters(migrateIdentity(migrateBanhaball(expandClubs(migrateClubs(upgradeAttributes(input))))));
  if(!d||d.rules38)return d;
  const tournament=d.tournament&&{...d.tournament,games:d.tournament.games.filter(g=>g.id!=='RESET')};
  const archive=d.cupArchive||[],cupArchive=archive.filter(g=>g.gameId!=='RESET');
@@ -172,7 +217,29 @@ function athlete(id,name,pos,ovr,story=''){const s=SECTOR(pos);const offsets={GO
 const INITIAL_TEAMS=()=>RAW.map(([id,name,creator,coach,formation,motto,color,bg,roster])=>({id,name,creator,coach,formation,motto,color,bg,official:true,players:balancedRoster(id,roster)}));
 // Keep the club ID for fixtures and give the replacement squad its own stats.
 const playerPrefix=id=>id==='MBJ'?'MBJ-b-':id+'-';
-const SHIRTS={MBJ:[1,2,3,4,6,5,8,10,7,9,11],IJU:[1,13,4,3,6,5,8,2,10,11,9],GDF:[1,2,3,4,6,5,8,10,7,9,11]};
+// Each row matches the source poster, independent of the order on the pitch.
+const POSTERS={
+ IJU:[0,[11,9,7,10,5,8,6,4,3,2,1],11],
+ XPP:[1,[11,9,7,10,8,5,6,4,3,2,1]],
+ CFC:[2,[7,9,11,8,5,10,2,3,4,6,1],9],
+ GDF:[3,[7,9,11,8,5,10,2,3,4,6,1]],
+ TTS:[4,[11,6,7,10,8,4,5,3,9,2,1]],
+ SLF:[5,[7,9,11,8,5,10,2,3,4,6,1],10],
+ MBJ:[6,[11,9,7,10,5,8,6,3,4,2,1]],
+ KMK:[7,[11,9,7,10,8,5,6,4,3,2,1]],
+ JRF:[8,[8,9,11,5,10,7,6,3,4,2,1],9],
+ PAR:[9,[11,9,7,10,8,5,6,4,3,2,1]],
+ MLB:[10,[7,9,11,5,10,8,2,3,4,6,1]],
+ REU:[11,[9,10,11,8,6,7,3,4,5,2,1],7]
+};
+const standardNumbers=[1,2,3,4,6,5,8,10,11,9,7];
+const SHIRTS={
+ KMK:standardNumbers,XPP:standardNumbers,PAR:standardNumbers,SLF:standardNumbers,
+ MBJ:[1,2,3,4,6,5,8,10,7,9,11],GDF:[1,2,3,4,6,5,8,10,7,9,11],
+ IJU:[1,5,3,2,6,10,8,7,11,9,4],CFC:[1,6,3,4,2,5,8,10,7,9,11],
+ JRF:[1,2,3,4,6,5,10,7,11,9,8],MLB:[1,6,3,4,2,5,8,10,7,9,11],
+ REU:[1,2,4,5,3,6,7,8,9,10,11],TTS:[1,2,3,9,5,10,8,4,11,6,7]
+};
 function squadNo(t,p,i){
  const numbers=SHIRTS[t.id];
  if(!numbers)return i+1;
@@ -183,7 +250,8 @@ function squadNo(t,p,i){
  return missing[t.players.filter(q=>!q.id.startsWith(playerPrefix(t.id))).indexOf(p)]??i+1;
 }
 function captainSlot(team,slots){
- return (team.id==='IJU'&&slots.find(z=>z.player?.id==='IJU-8'))||slots.find(z=>z.pos==='ZAG')||slots[0];
+ const number=POSTERS[team.id]?.[2];
+ return (number&&slots.find(z=>z.player&&squadNo(team,z.player,0)===number))||slots.find(z=>z.pos==='ZAG')||slots[0];
 }
 function admitNew(l,teams){
  if(!l||DIVS.some(d=>l.fixtures[d].games.some(g=>g.result)))return l;
@@ -257,7 +325,7 @@ function restartCompetitions(d){
  news:(d.news||[]).filter(n=>n.context==='Copa #7'),pool:{...pool,tickets:pool.tickets.filter(ticket=>!(ticket.legs||[ticket]).every(l=>removed(l.matchKey)))},updatedAt:Date.now()};
 }
 const FORMATS={double:'8 Times • Mata-Mata + Repescagem',ten:'10 Times • Escolha Manual da Preliminar',tenDouble:'10 Times • Preliminar + Repescagem',twelve:'12 Times • Preliminar + Mata-Mata',twelveDouble:'12 Times • Preliminar + Repescagem',league:'Pontos Corridos'};
-const EMPTY=()=>({version:4,identityV2:true,banhaball:true,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
+const EMPTY=()=>({version:4,postersV1:true,identityV2:true,banhaball:true,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
 const LOCAL='copa-tera-v4';const CLOUD='copa-tera-firebase-config';
 // Read legacy saves once. Immutable 10-game blocks are compressed only when changed.
 const blocks=new WeakMap();
@@ -445,11 +513,11 @@ export function TeamCrest({team,size=56,className=''}){const clip=useId().replac
 {id==='KMK'&&<><circle cx="60" cy="44" r="24" fill="#c92539"/>{[0,45,90,135,180,225,270,315].map(a=><path key={a} d="M60 44 L47 -8 L73 -8Z" fill="#c92539" opacity=".27" transform={`rotate(${a} 60 44)`}/>)}<path d="M14 80L58 34 105 80" fill="#202128"/><path d="M39 54L58 34 79 56 65 51 58 57 50 50Z" fill="#fff"/><path d="M31 47H89M39 54H81M45 47V82M75 47V82" stroke="#c92539" strokeWidth="5"/><path d="M33 47Q60 42 87 47M36 50Q60 47 84 50" fill="none" stroke="#65151b" strokeWidth="2.5"/><g fill="#171717" stroke="#f4e5be" strokeWidth=".65"><path d="M60 30l4 17 26 9 2 5-27-3-2 9-3 4-3-4-2-9-27 3 2-5 26-9z"/><path d="M60 40v21M53 52h14" stroke="#a5a5a5"/></g>{[25,96].map(x=><text key={x} x={x} y="43" fill="#e77b9e" fontSize="16">✿</text>)}<Ball y={96}/><g transform="rotate(-18 60 76)"><rect x="0" y="66" width="120" height="20" fill="#151515"/><CrestText y={80} size={12}>KAMIKAZE FC</CrestText></g></>}
 {id==='MBJ'&&<><path d="M0 20L120 83 120 107 0 44Z" fill="#eab308"/><Stars n={3} y={24}/><rect x="17" y="29" width="86" height="35" rx="3" fill="#172554"/><CrestText y={41} size={11}>BANHABALL</CrestText><CrestText y={51} size={6}>FOOTBALL CLUB</CrestText><CrestText y={60} size={7}>F.C.</CrestText><circle cx="60" cy="79" r="16" fill="#f7f5dd" stroke="#111" strokeWidth="2"/><path d="M57 64l6 0 4 7-7 4-7-4zM44 78l5-6 5 5-2 6-6 2zM76 78l-5-6-5 5 2 6 6 2zM53 92l7-4 7 4" fill="#26334c" opacity=".7"/><path d="M48 74l8 2m8 0 8-3m-20 12q10 6 16-2" stroke="#111" strokeWidth="2.5" fill="none"/><text x="26" y="77" fill="#fde047">★</text><text x="83" y="77" fill="#fde047">★</text><rect x="10" y="98" width="100" height="12" fill="#fff"/><CrestText y={106} size={5.8} fill="#172554">MAIS OU MENOS • EST. 2024</CrestText></>}
 {id==='REU'&&<><path d="M15 25Q60 9 105 25V40H15Z" fill="#eab949"/><CrestText y={30} size={13} fill="#781522">RED EYES</CrestText><path d="M40 52h40l-8 8H48zM60 35v17M48 38v14M72 38v14M49 39l9 10h-9zM61 35l10 14H61zM73 39l7 10h-7z" fill="#f4c95d" stroke="#f4c95d"/><g stroke="#e4ba59" strokeWidth="1.2" strokeLinejoin="round"><path d="M40 94Q30 82 39 72L48 61 44 47 59 59 70 55 81 49 77 63 88 63 95 70 86 76 72 77 88 82 79 90 62 84 55 89 67 97Z" fill="#171717"/><path d="M44 90L51 77 58 68 72 64 84 67 91 70 76 74 64 72 56 80 59 89" fill="none"/><path d="M40 83l-7-3 5-8-5-5 13-6-5-10 12 8" fill="#222"/><path d="M49 89l5-4 3 5-4 5M45 82l4-4 4 3-4 5M57 75l5-4 5 3-5 5" fill="#454545"/><path d="M72 77l9 0-5 5-4-3M81 79l6 3-7 4" fill="#fff" stroke="none"/></g><path d="M68 65l12 1-6 5z" fill="#ff173c" stroke="#ff8b9b" strokeWidth=".8"/><path d="M70 79l10-2-5 5z" fill="#fff"/><Ball x={22} y={72} r={8}/><Ball x={98} y={72} r={8}/><rect x="20" y="99" width="80" height="13" rx="6" fill="#eab949"/><CrestText y={108} size={10} fill="#781522">UNITED</CrestText></>}
-{id==='CFC'&&<><Laurels/><path d="M42 19l5 10h26l5-10-10 5-8-10-8 10z" fill={color}/><path d="M47 31H73" stroke="#fff2b3" strokeWidth="2"/><circle cx="42" cy="18" r="2.1" fill="#fff2b3"/><circle cx="60" cy="14" r="2.1" fill="#fff2b3"/><circle cx="78" cy="18" r="2.1" fill="#fff2b3"/><CrestText y={40} size={10} fill={color}>CANCELADOS</CrestText><circle cx="60" cy="65" r="23" fill="#991b1b" stroke={color} strokeWidth="2"/><CrestText y={78} size={36}>C</CrestText><g transform="rotate(-19 60 78)"><rect x="33" y="69" width="54" height="18" rx="2" fill="#18181b" stroke="#ef4444" strokeWidth="3"/><CrestText y={82} size={13} fill="#ef4444">BAN</CrestText></g><CrestText y={106} fill={color}>F.C.</CrestText></>}
+{id==='CFC'&&<><Laurels/><Stars/><CrestText y={42} size={12}>ASSASSINS</CrestText><CrestText y={73} size={22}>CITY</CrestText><CrestText y={94} size={14}>F.C.</CrestText></>}
 {id==='PAR'&&<><path d="M0 18H60V118H0Z" fill="#a81e37"/><path d="M15 19H105V38H15Z" fill="#fff"/><CrestText y={29} size={11} fill="#172554">PARANAUÊ</CrestText><CrestText y={38} size={8} fill="#172554">Clube</CrestText><circle cx="63" cy="49" r="7" fill="#e3ae72"/><path d="M63 57l-10 16 19 3 10-9M55 64L39 51M65 60l20-12" stroke="#e3ae72" strokeWidth="7" strokeLinecap="round" fill="none"/><path d="M54 72l-17 15-16-2M70 76l12 12 15 2" stroke="#facc15" strokeWidth="10" strokeLinecap="round" fill="none"/><path d="M54 72l-9 9M70 76l10 10" stroke="#16a34a" strokeWidth="9"/><CrestText y={107} size={9}>BRASIL</CrestText></>}
 {id==='JRF'&&<><path d="M14 67H106V120H14Z" fill="#a91d2d"/>{[31,61,91].map(x=><rect key={x} x={x} y="67" width="10" height="55" fill="#18181b"/>)}<path d="M22 19H98V64H22Z" fill="#111" stroke={color}/><g fill="none" stroke={color} strokeWidth="1.5"><path d="M24 23H96V62H24Z"/><path d="M30 26H90V59H30Z"/></g><text x="39" y="49" fill={color} fontSize="30" fontFamily="Georgia" fontWeight="bold" fontStyle="italic">JR</text><text x="55" y="55" fill={color} fontSize="25" fontFamily="Georgia" fontWeight="bold" fontStyle="italic">FC</text><path d="M60 69V110" stroke={color} strokeWidth="2"/></>}
 {id==='MLB'&&<><Stars/><Laurels/><rect x="15" y="22" width="90" height="17" fill="#141414"/><CrestText y={34} size={12} fill={color}>MILAN B F.C.</CrestText><path d="M28 44H60V92H28Z" fill="#fff"/><path d="M44 44V92M28 61H60" stroke="#b91c1c" strokeWidth="7"/><path d="M60 44H91V92H60Z" fill="#b91c1c"/>{[65,78,91].map(x=><path key={x} d={`M${x} 44V92`} stroke="#111" strokeWidth="7"/>)}<text x="76" y="79" textAnchor="middle" fontSize="28" fontWeight="900" fill={color}>B</text><path d="M34 75l6-9 7 9-2 10H36zM34 70l-3-8m17 9 3-9M52 72v17m-4-15 4 4 4-4" fill="#8b1010" stroke="#8b1010" strokeWidth="2"/><Ball y={100} r={9}/></>}
-{id==='XPP'&&<><Stars/><Laurels/><rect x="15" y="22" width="90" height="16" fill="#172554"/><CrestText y={34} size={12}>ZOIOS AZUIS</CrestText><Ball y={66} r={26}/><path d="M35 45l14-5 16 17 14-17 13 6-21 22 18 19-14 6-15-17-14 17-14-7 19-20z" fill="#36d5f2" stroke="#6d28d9" strokeWidth="2"/><CrestText y={79} size={36} fill="#172554">P</CrestText><CrestText y={96} size={9}>F.C.</CrestText><Ball y={103} r={5}/><CrestText y={113} size={5.5}>EST. 2026</CrestText></>}
+{id==='XPP'&&<><Stars/><Laurels/><rect x="15" y="22" width="90" height="16" fill="#172554"/><CrestText y={34} size={12}>CARTOON FC</CrestText><Ball y={66} r={26}/><path d="M35 45l14-5 16 17 14-17 13 6-21 22 18 19-14 6-15-17-14 17-14-7 19-20z" fill="#36d5f2" stroke="#6d28d9" strokeWidth="2"/><CrestText y={79} size={36} fill="#172554">P</CrestText><CrestText y={96} size={9}>F.C.</CrestText><Ball y={103} r={5}/><CrestText y={113} size={5.5}>EST. 2026</CrestText></>}
 {id==='SLF'&&<><Stars/><path d={shape} fill="none" stroke="#d4a84e" strokeWidth="8"/><rect x="13" y="25" width="94" height="16" fill="#101010"/><CrestText y={36} size={11} fill={color}>SUPER LOUCOS</CrestText><path d="M38 61q-4-20 15-17l7-6 9 7q19-5 15 17l-6 24-18 9-18-9z" fill="#77bd35"/><path d="M42 58q17-12 36 0l-4 22-14 12-14-12z" fill="#f5f2df"/><path d="M44 63l12 4-9 3zM76 63l-12 4 9 3z" fill="#18181b"/><path d="M43 59q5-5 13 1M64 60q8-6 13-1" fill="none" stroke="#263c1b" strokeWidth="2"/><path d="M60 64l-4 10 8-1" fill="none" stroke="#9a826f" strokeWidth="1.4"/><path d="M49 80q11 8 23-2" stroke="#fff" strokeWidth="2" fill="none"/><path d="M48 76q12 18 24-1-11 8-24 1" fill="#b91c36"/><Ball y={101} r={9}/><CrestText y={117} size={8} fill={color}>F.C.</CrestText></>}
 {id==='TTS'&&<><Stars/><path d="M45 65Q18 36 16 46L28 75 45 84M75 65Q102 36 104 46L92 75 75 84" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2"/><path d="M20 50l24 22M23 60l20 18M100 50L76 72M97 60L77 78" stroke="#94a3b8" strokeWidth="1.3"/><path d="M48 39q12-10 24 0l4 35q-16 13-32 0z" fill="#b47a44" stroke="#54321a" strokeWidth="2"/><path d="M51 42l1 29m15-28 1 28" stroke="#dca873" strokeWidth="2"/><circle cx="55" cy="53" r="3" fill="#111"/><circle cx="66" cy="53" r="3" fill="#111"/><path d="M55 64q6 4 11 0M48 76l-9 15m30-15 8 15M45 59l-12 9m41-9 11-7" stroke="#54321a" strokeWidth="4" strokeLinecap="round" fill="none"/><path d="M85 75l12-35" stroke="#c89456" strokeWidth="9" strokeLinecap="round"/><rect x="9" y="96" width="102" height="13" fill="#e9c45b"/><CrestText y={105} size={7.4} fill="#064e3b">TUNG TUNG SAHURR FC</CrestText></>}
 {!RAW.some(t=>t[0]===id)&&<><Stars n={3}/><path d="M25 35H95L60 92Z" fill={color} opacity=".3"/><CrestText y={63} size={24} fill={color}>{id.startsWith('GEN-')?id.slice(4):id.slice(0,5)}</CrestText><Ball y={87}/></>}
@@ -632,9 +700,27 @@ Object.assign(TACTICS,{
  '5-4-1 defensivo':[...TACTICS['5-2-1-2'].slice(0,6),['ME',49,13],['VOL',43,36],['VOL',43,64],['MD',49,87],['CA',77,50]]
 });
 const mentality=t=>plans[t?.formation]?.[0]||0;
-function tacticalLineup(t){if(!t)return [];const slots=t.id==='IJU'&&t.formation==='3-5-2'?
+function tacticalLineup(t){if(!t)return [];const base=TACTICS[t.formation]||TACTICS['4-3-3'];
+ // Match the midfield roles printed on the club sheets in their base 4-3-3.
+ const middle=t.formation==='4-3-3'&&({
+  IJU:[['VOL',41,42],['VOL',46,71],['MC',59,26]],
+  TTS:[['VOL',43,30],['VOL',43,70],['MEI',62,50]],
+  MLB:[['VOL',43,30],['VOL',43,70],['MEI',62,50]],
+  CFC:[['MC',44,50],['MC',56,30],['MC',56,70]],
+  MBJ:[['MC',44,50],['MC',56,70],['MC',56,30]],
+  KMK:[['VOL',43,70],['MC',54,50],['MEI',61,28]],
+  PAR:[['VOL',43,70],['MC',54,50],['MEI',61,28]],
+  XPP:[['VOL',43,70],['MC',54,50],['MEI',61,28]]
+ })[t.id];
+ const slots=middle?[...four,...middle,...wings]:t.id==='IJU'&&t.formation==='3-5-2'?
  [['GOL',7,50],['ZAG',23,24],['ZAG',20,50],['ZAG',23,76],['ME',48,12],['VOL',42,38],['VOL',42,62],['MD',48,88],['MEI',64,50],['ATA',77,30],['CA',85,61]]:
- TACTICS[t.formation]||TACTICS['4-3-3'],pool=[...(t.players||[])].sort((a,b)=>t.official?0:b.ovr-a.ovr),assigned=slots.map(([pos,x,y])=>({pos,x,y,player:null}));const take=(z,predicate)=>{const i=pool.findIndex(predicate);if(i>=0)z.player=pool.splice(i,1)[0];};for(const z of assigned)take(z,p=>p.pos===z.pos);const similar={ME:['PE','LE'],MD:['PD','LD'],PE:['ME'],PD:['MD'],LD:['MD'],LE:['ME'],CA:['ATA'],ATA:['CA','MEI'],MEI:['MC','ATA'],MC:['VOL','MEI'],VOL:['MC','ZAG']};for(const z of assigned)if(!z.player&&similar[z.pos])for(const pos of similar[z.pos]){if(!z.player)take(z,p=>p.pos===pos);}for(const z of assigned)if(!z.player&&z.pos!=='GOL')take(z,p=>p.pos!=='GOL'&&SECTOR(p.pos)===SECTOR(z.pos));for(const z of assigned)if(!z.player&&z.pos!=='GOL'){const order=['ZAG','MEI','ATA'];const sector=order.indexOf(SECTOR(z.pos));const candidates=pool.filter(p=>p.pos!=='GOL').sort((a,b)=>Math.abs(order.indexOf(SECTOR(a.pos))-sector)-Math.abs(order.indexOf(SECTOR(b.pos))-sector)||(t.official?0:b.ovr-a.ovr));if(candidates[0])take(z,p=>p.id===candidates[0].id);}return assigned;}
+ base,pool=[...(t.players||[])].sort((a,b)=>t.official?0:b.ovr-a.ovr),assigned=slots.map(([pos,x,y])=>({pos,x,y,player:null}));const take=(z,predicate)=>{const i=pool.findIndex(predicate);if(i>=0)z.player=pool.splice(i,1)[0];};// Keep the specified left/right order when two starters share a role.
+ const pairs={IJU:[10,2],KMK:[3,2],PAR:[3,2],XPP:[3,2],REU:[7,6],JRF:[10,9]};
+ if(t.official&&pairs[t.id]&&({IJU:'4-3-3',KMK:'4-3-3',PAR:'4-3-3',XPP:'4-3-3',REU:'4-3-2-1',JRF:'4-4-2'})[t.id]===t.formation){
+  const [l,r]=pairs[t.id],a=pool.findIndex(p=>p.id===t.id+'-'+l),b=pool.findIndex(p=>p.id===t.id+'-'+r);
+  if(a>b&&b>=0&&pool[a].pos===pool[b].pos)[pool[a],pool[b]]=[pool[b],pool[a]];
+ }
+ for(const z of assigned)take(z,p=>p.pos===z.pos);const similar={ME:['PE','LE'],MD:['PD','LD'],PE:['ME'],PD:['MD'],LD:['MD'],LE:['ME'],CA:['ATA'],ATA:['CA','MEI'],MEI:['MC','ATA'],MC:['VOL','MEI'],VOL:['MC','ZAG']};for(const z of assigned)if(!z.player&&similar[z.pos])for(const pos of similar[z.pos]){if(!z.player)take(z,p=>p.pos===pos);}for(const z of assigned)if(!z.player&&z.pos!=='GOL')take(z,p=>p.pos!=='GOL'&&SECTOR(p.pos)===SECTOR(z.pos));for(const z of assigned)if(!z.player&&z.pos!=='GOL'){const order=['ZAG','MEI','ATA'];const sector=order.indexOf(SECTOR(z.pos));const candidates=pool.filter(p=>p.pos!=='GOL').sort((a,b)=>Math.abs(order.indexOf(SECTOR(a.pos))-sector)-Math.abs(order.indexOf(SECTOR(b.pos))-sector)||(t.official?0:b.ovr-a.ovr));if(candidates[0])take(z,p=>p.id===candidates[0].id);}return assigned;}
 function lineup(t){return tacticalLineup(t).map(z=>z.player).filter(Boolean);}
 // Overall, relevant attributes, fitness and morale influence individual actions.
 function playerQuality(p,weights=[1,1,1,1,1,1]){const o=clamp(Number(p?.ovr)||50,25,99);const sum=weights.reduce((a,b)=>a+b,0);const attr=weights.reduce((n,w,i)=>n+w*(Number(p?.attrs?.[i])||o),0)/Math.max(1,sum);return clamp(o*.65+attr*.35+((p?.fitness??90)-90)*.12+((p?.morale??70)-70)*.06,25,99);}
@@ -2940,11 +3026,11 @@ const GROUNDS={
  KMK:['Arena do Sol Nascente','#e63646','#ffcd70',0],
  MBJ:['Arena Chapa Quente','#692711','#f8bb52',10,'Bonde da Chapa','Banhaball, fome de gol!'],
  REU:['Estádio do Olhar Rubro','#bc163b','#fc8377',2],
- CFC:['Arena do Último Aviso','#e88d18','#ffe889',3],
+ CFC:['Arena dos Assassins','#072544','#6bc9ff',3,'A Irmandade','Ninguém escapa dos 90 minutos!'],
  PAR:['Estádio Roda de Capoeira','#0d9c64','#ffd154',4],
  JRF:['Caldeirão do Jalimba','#8f2543','#c8edfa',5],
  MLB:['San Siro B','#c12635','#d9dce6',6],
- XPP:['Estádio Olho do Dragão','#061632','#35ceff',11,'Dragões Azuis','Abre o olho, o dragão acordou!'],
+ XPP:['Arena Cartoon','#101326','#fc4398',11,'Torcida Animada','Resenha, raça e caos!'],
  IJU:['Fortaleza Rubra','#68172c','#f4d58a',12,'Legião Rubra','A fortaleza treme, o United chegou!'],
  GDF:['Caldeirão Esmeralda','#06452e','#f7d474',13,'Inferno Verde','Ferve, ferve, caldeirão!'],
  SLF:['Hospício da Fiel Loucura','#6538cf','#b8ef57',8],
@@ -3215,7 +3301,7 @@ function MatchPreview({data,home,away,onKickoff,stage}){
  <button type="button" className="squad-next" onClick={()=>auto&&side===1?onKickoff():choose(1-side)}>{auto&&side===1?'Começar partida':'Ver '+clubs[1-side].name}<ChevronRight size={16}/></button>
  </div>}</div>
 }
-const chants={KMK:'Nasce o sol, balança a rede!',REU:'O dragão acordou!',CFC:'Esse gol ninguém cancela!',PAR:'A roda fechou!',JRF:'Explode o caldeirão!',MLB:'Forza, Milan B!',SLF:'É loucura na arquibancada!',TTS:'Bate o tambor!'};
+const chants={KMK:'Nasce o sol, balança a rede!',REU:'O dragão acordou!',CFC:'A City atacou!',PAR:'A roda fechou!',JRF:'Explode o caldeirão!',MLB:'Forza, Milan B!',SLF:'É loucura na arquibancada!',TTS:'Bate o tambor!'};
 function GoalStamp({club,scorer}){
  const {color,trim,style,chant}=venue(club);
  return <div className={'goal-stamp theme-'+style%3} style={{'--stands':color,'--edge':trim,'--tilt':(style*14-65)+'deg'}}>
@@ -3597,7 +3683,15 @@ function StrategyEditor({value,change,busy}){
  <small>{a}<span>{b}</span></small></label>)}
  </fieldset>
 }
+const cardArt=new Map(RAW.flatMap(([id,,,,,,,,roster])=>roster.split('|').map((entry,i)=>{
+ const [row,numbers]=POSTERS[id],column=numbers.indexOf(SHIRTS[id][i])
+ return [playerPrefix(id)+i,{id,name:entry.split(':')[0],row,column}]
+})))
 function Portrait({p,team}){
+ const art=cardArt.get(p.id)
+ if(art&&art.id===team?.id&&art.name===p.name&&art.column>=0)
+  return <i aria-hidden="true" className="ft-face ft-photo" data-portrait={art.row+'-'+art.column}
+   style={{backgroundPosition:art.column*10+'% '+art.row*100/11+'%'}}/>
  const n=Array.from(String(p.id)).reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7)
  const skin=['#995539','#edb28c','#c07b52','#714131','#e7a16f'][n%5]
  const hair=['#241d24','#463332','#161724','#865739'][(n>>>5)%4]
@@ -3640,12 +3734,17 @@ function FormationCards({team,onPlayer,onShape,busy}){
   '4-1-4-1':[...four,[50,51],[11,34],[33,32],[67,32],[89,34],[50,10]],
   '4-1-2-3':[four[0],four[1],four[3],four[2],four[4],[50,50],[72,36],[28,36],[87,15],[50,10],[13,15]]
  }
- const coords=team.id==='IJU'&&team.formation==='3-5-2'?[...three,[10,37],[36,49],[64,49],[90,37],[50,30],...duo]:shapes[team.formation]||shapes['4-3-3']
+ const layout=team.formation==='4-3-3'&&({
+  IJU:[[47,50],[71,43],[29,37]],MLB:[[34,49],[66,49],[50,30]],TTS:[[34,49],[66,49],[50,30]],
+  MBJ:[[50,50],[73,36],[27,36]],CFC:[[50,50],[27,36],[73,36]],
+  KMK:[[71,45],[50,38],[29,37]],PAR:[[71,45],[50,38],[29,37]],XPP:[[71,45],[50,38],[29,37]]
+ })[team.id]
+ const coords=layout?[...four,...layout,...front]:team.id==='IJU'&&team.formation==='3-5-2'?[...three,[10,37],[36,49],[64,49],[90,37],[50,30],...duo]:shapes[team.formation]||shapes['4-3-3']
  const eleven=slots.map((z,i)=>({...z,cx:coords[i][0],cy:coords[i][1]})).filter(z=>z.player)
  const links=eleven.flatMap(a=>eleven.filter(b=>a.cy-b.cy>8)
   .map(b=>({a,b,d:Math.hypot((a.cx-b.cx)*1.3,a.cy-b.cy),games:a.player.sharedGames?.[b.player.id]||0}))
   .sort((x,y)=>x.d-y.d).filter((x,i)=>i===0||i===1&&x.d<45))
- return <section className="ft-lineup" aria-label="Titulares">
+ return <section className="ft-lineup" data-club={team.id} aria-label="Titulares">
  <div className="ft-tools"><strong>Onze inicial · {eleven.length}/11</strong>
  {onShape?<label>Formação <select aria-label="Formação dos titulares" disabled={busy} value={team.formation} onChange={e=>onShape(e.target.value)}>{Object.keys(TACTICS).map(f=><option key={f}>{f}</option>)}</select></label>:<b>{team.formation}</b>}
  <small>Selecione uma carta para ver os atributos</small></div>
@@ -3655,8 +3754,8 @@ function FormationCards({team,onPlayer,onShape,busy}){
  <ellipse cx="50" cy="50" rx="7" ry="10" fill="none" stroke="#ffffff38" strokeWidth=".3"/>
  {links.map(({a,b,games},i)=><line key={i} x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy} stroke={games?'#8effd5':'#ffffff6b'} strokeDasharray={games?undefined:'5 6'} strokeWidth={games?3:2} vectorEffect="non-scaling-stroke"/>)}
  </svg>
- {eleven.map(({player:p,pos,cx,cy})=><button type="button" className="ft-ticket" data-slot={pos} key={p.id} style={{left:cx+'%',top:cy+'%','--ink':team.color}} onClick={()=>onPlayer(p,team)} title={p.name+' · '+pos+' · Origem '+p.pos}>
- <span><b>{p.ovr}</b>{pos}{pos!==p.pos&&<em>↺ {p.pos}</em>}</span><Portrait p={p} team={team}/><strong>{p.name}</strong></button>)}
+ {eleven.map(({player:p,pos,cx,cy},i)=><button type="button" className="ft-ticket" data-slot={pos} key={p.id} style={{left:cx+'%',top:cy+'%','--ink':team.color}} onClick={()=>onPlayer(p,team)} title={p.name+' · '+pos+' · Origem '+p.pos}>
+ <span><b>{p.ovr}</b>{pos}<small>#{squadNo(team,p,i)}{POSTERS[team.id]?.[2]===squadNo(team,p,i)?<abbr title="Capitão"> C</abbr>:null}</small>{pos!==p.pos&&<em>↺ {p.pos}</em>}</span><Portrait p={p} team={team}/><strong>{p.name}</strong></button>)}
  </div><small><span>Tracejado · sem histórico compartilhado　 Verde · minutos juntos　 </span>↺ posição de origem</small>
  </section>
 }

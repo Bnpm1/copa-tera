@@ -1,6 +1,7 @@
 // The organizer and the spectator draw the same home shirts and keeper kits.
 const designs={
  MBJ:['M24 20Q44 12 64 20V26Q44 18 24 26ZM24 52H64V56H24ZM24 59H64V63H24Z','#0b5361','#ffdf92'],
+ CFC:['M24 9L44 23 64 9V16L44 30 24 16Z','#f59439','#0f2135'],
  XPP:['M24 10L44 22 64 10V19L44 29 24 19ZM24 51L44 59 64 51V58L44 65 24 58Z','#e35c24','#101c36'],
  IJU:['M25 12L30 9V56L44 62 58 56V9L63 12V59L44 65 25 59ZM35 29L55 13 48 24 54 23 39 35 43 27Z','#5251a5','#ffe7a5'],
  GDF:['M25 12L33 25 41 25 44 11 47 25 55 25 63 12 60 24 54 30 34 30 28 24ZM41 51H47V65H41Z','#622890','#a1ffbe']
@@ -12,7 +13,7 @@ export function shirtDesign(team,keep=false){
  if(keep)return {tint:design?.[1]||'#0f9473',trim:design?.[2]||'#adffd4',pattern:design?pattern:'M24 19L44 27 64 19V27L44 35 24 27Z'}
  return {tint:team.color||'#295a86',trim:team.bg||'#112542',pattern}
 }
-const shorts={MBJ:'BAN',XPP:'ZOI'}
+const shorts={MBJ:'BAN',XPP:'CAR',CFC:'ASC'}
 const ink=color=>parseInt(color.slice(1,3),16)*.3+parseInt(color.slice(3,5),16)*.59+parseInt(color.slice(5),16)*.11>145?'#111827':'#fff'
 export function matchKits(teams){
  const kits=teams.map((team,i)=>{

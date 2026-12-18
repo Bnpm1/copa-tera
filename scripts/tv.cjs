@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');
  await a.locator('#g1').waitFor({state:'attached'});await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#g1 img').first().waitFor();await a.getByText('Transmissão',{exact:true}).click();
  const gameCount=18; // Copa com 12 clubes e repescagem
  assert.equal(await a.locator('.game').count(),gameCount);
- for(const id of ['MBJ','XPP','IJU','GDF']){
+ for(const id of ['MBJ','XPP','CFC','IJU','GDF']){
   const alpha=await a.locator(`.game img[data-id="${id}"]`).first().evaluate(async img=>{
    await img.decode();
    const canvas=document.createElement('canvas');

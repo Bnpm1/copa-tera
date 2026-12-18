@@ -1610,3 +1610,30 @@ button.ft-feature:hover{border-color:#77efdc}
  .ft-lineup .ft-ticket{scroll-margin-block:160px 20px}
 }
 .ft-rates small{font-size:11px;text-transform:uppercase;color:#9cf2df;margin-right:4px}
+
+/* Individual portraits share one cached sheet. Fit a square inside the free
+   space above the name so that changes to label height never stretch a face. */
+.ft-photo{display:block;aspect-ratio:1;background:url('./titulares.webp') no-repeat;background-size:1100% 1200%;border-radius:50%;box-shadow:0 0 0 1px #f9df95}
+.ft-lineup{--foil:#f4cc7a;--base:#401421;--edge:#bd3652}
+.ft-lineup[data-club="XPP"]{--base:#101220;--edge:#c82076;--foil:#6de6ff}
+.ft-lineup[data-club="CFC"]{--base:#071526;--edge:#2879bc}
+.ft-lineup[data-club="GDF"]{--base:#072c20;--edge:#168c56}
+.ft-lineup[data-club="TTS"]{--base:#082539;--edge:#0e7994;--foil:#80f5ff}
+.ft-lineup[data-club="SLF"]{--base:#350e21;--edge:#a43884}
+.ft-lineup[data-club="MBJ"]{--base:#0b1931;--edge:#a32c29}
+.ft-lineup[data-club="KMK"]{--base:#211315;--edge:#ba1821;--foil:#ffd9b2}
+.ft-lineup[data-club="JRF"]{--base:#140e11;--edge:#ae3118}
+.ft-lineup[data-club="PAR"]{--base:#12244d;--edge:#426198}
+.ft-lineup[data-club="MLB"]{--base:#481b1a;--edge:#992826;--foil:#ffe7b8}
+.ft-lineup[data-club="REU"]{--base:#200c17;--edge:#b10f25}
+.ft-lineup .ft-ticket{background:linear-gradient(125deg,var(--base) 22%,var(--edge) 85%,var(--base));border-color:var(--foil);grid-template-rows:minmax(0,1fr) auto;grid-template-columns:35% 65%;border-radius:12px 12px 18px 18px}
+.ft-lineup .ft-ticket{container-type:size}
+.ft-ticket .ft-photo{align-self:center;justify-self:center;width:min(59cqw,calc(100cqh - 40px));height:auto;box-shadow:0 0 0 1px var(--foil),0 4px 8px #0007}
+.ft-lineup .ft-ticket strong{background:var(--base);border-color:var(--foil);font-size:clamp(10px,10cqw,13px);padding:3px 4px;text-wrap:balance}
+.ft-lineup .ft-ticket b,.ft-lineup .ft-ticket small{color:var(--foil);display:block}
+.ft-lineup .ft-ticket small{font-size:10px;margin-top:2px}
+.ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-ticket{border-radius:5px}
+.ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-ticket strong{color:#151021;background:#ffedcf}
+.ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-photo{border-radius:4px}
+.ft-lineup:is([data-club="SLF"],[data-club="GDF"]) .ft-ticket{border-radius:36px 36px 9px 9px}
+.ft-lineup .ft-ticket:is(:hover,:focus-visible){border-color:white;box-shadow:0 0 20px var(--edge)}
