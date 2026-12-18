@@ -115,16 +115,26 @@ export function desk(send,badge){
   root.append(el('h3',g.stage+' · '+g.names[0]+' '+g.score.join(' × ')+' '+g.names[1]+(g.pen?' • Pênaltis '+g.pen.join(' × '):'')))
   if(!report){send({type:'report',key:selected});root.append(el('p','Buscando súmula…'));return}
   if(report.type==='absent'){root.append(button('Tentar novamente',()=>{report=null;render()}));return}
-  root.append(el('h3','★ Craque · '+report.mvp))
+  root.append(el('h3','★ Craque · '+report.mvp,'match-star'))
   const tabs=el('div','','reportTabs')
   for(const label of ['Estatísticas','Acontecimentos','Notas']){
    const choice=button(label,()=>{reportTab=label;render()})
    choice.setAttribute('aria-pressed',label===reportTab);tabs.append(choice)
   }
   root.append(tabs)
-  if(reportTab==='Estatísticas')for(const [label,[a,b]] of report.stats)root.append(el('div',a+'   ·   '+label+'   ·   '+b,'statline'))
+  if(reportTab==='Estatísticas')for(const [label,[a,b]] of report.stats){
+   const row=el('div','','report-stat'),meter=el('meter')
+   const x=parseFloat(a)||0,y=parseFloat(b)||0
+   meter.max=x+y||1;meter.value=x+y?x:.5
+   meter.setAttribute('aria-label',label)
+   row.append(el('strong',a),el('span',label),el('strong',b),meter);root.append(row)
+  }
   if(reportTab==='Acontecimentos'&&!report.lines.length)root.append(el('p','Sem acontecimentos registrados.'))
-  if(reportTab==='Acontecimentos')for(const line of report.lines)root.append(el('p',line))
+  if(reportTab==='Acontecimentos')for(const line of report.lines){
+   const row=el('div','','report-event'),split=line.indexOf(' ')
+   row.append(el('b',line.slice(0,split)),el('span',line.slice(split+1)))
+   root.append(row)
+  }
   if(reportTab==='Notas')players(report.players)
  }
  function ranking(){
