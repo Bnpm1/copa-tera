@@ -1070,7 +1070,7 @@ body:has(.stadium-view){overflow:hidden}
 .quick-path button:disabled{opacity:.4}
 
 
-.moment-strip{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.moment-strip{display:flex;gap:6px;flex-wrap:wrap;max-height:154px;overflow:auto;padding:10px 0;scrollbar-width:thin}
 .moment-strip button,.jump-next{white-space:nowrap;font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;background:#13314d;border:1px solid #416584}
 .moment-strip button[aria-pressed=true],.jump-next{background:#66efd6;color:#052239}
 .jump-next{position:fixed;z-index:23;bottom:16px;right:20px;max-width:65vw;white-space:normal;box-shadow:0 6px 24px #0008}
