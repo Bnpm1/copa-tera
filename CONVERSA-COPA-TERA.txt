@@ -3367,3 +3367,8 @@ Próximo passo — Refinar o equilíbrio estatístico a partir dos 3.000 jogos, 
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: O teste no navegador travou antes de mostrar “Pular”. Encontrei o estilo da abertura sendo carregado também pelo processo que simula a partida. Vou separar esse carregamento e repetir os testes. A recuperação de saves e o teste do servidor da TV já passaram.
 Próximo passo — Mover a importação de CSS para a folha da interface, remover repetição na espera, repetir testes e conferir imagens.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: O Ao Vivo voltou a abrir e passou nas oito combinações de velocidade e Drama no Chromium. O teste da apresentação perdeu a etapa do goleiro enquanto salvava as capturas. Vou fazê-lo pausar na primeira etapa e acompanhar as cinco fases de cada time nas duas telas.
+Próximo passo — Corrigir o momento da captura, exercitar também o replay da súmula quando disponível, validar a Copa completa com espectadores e preparar relatório.
