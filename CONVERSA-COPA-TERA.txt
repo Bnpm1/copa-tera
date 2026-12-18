@@ -2148,3 +2148,7 @@ Vou conferir a `main` e registrar seu pedido e minha resposta no TXT antes de ed
 
 Assistente:
 A `main` confirma que o Ao Vivo calculava três minutos por vez e escolhia o vencedor da sobra antes da corrida. Vou reduzir a janela para um lance e usar as posições reais durante a disputa para rever quem chega primeiro.
+
+
+Assistente:
+Já incluí orientação corporal, memória de duelos, recuperação dos goleiros e reação da torcida. Agora vou ligar as fintas e os domínios ruins às mudanças de posse e medir o equilíbrio entre times de forças diferentes.
