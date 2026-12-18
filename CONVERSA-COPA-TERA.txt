@@ -2088,3 +2088,7 @@ pode fazer as melhorias que voce falou só que focando mais na evolução das IA
 
 Assistente:
 Vou conferir a `main` e registrar nossas falas no TXT antes de editar o código. Vou começar pela disputa das sobras e pela forma como a IA toma decisões durante a partida.
+
+
+Assistente:
+O Ao Vivo calculava o placar inteiro antes do apito inicial. Vou dividir o processamento em trechos curtos, para o motor decidir os próximos lances enquanto a partida avança. Também vou testar pausa, retomada e “Pular p/ Fim”, porque esses controles precisam funcionar mesmo com parte do jogo ainda por calcular.
