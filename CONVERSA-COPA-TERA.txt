@@ -3392,3 +3392,46 @@ Próximo passo — Consolidar notas e comparação com 415b60d, rodar a matriz f
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: A Copa de teste chegou ao campeão após 18 jogos com dois espectadores. A matriz final confirmou o teto de velocidade, e os 45.600 jogos foram restaurados na versão alterada. Vou registrar também onde houve piora, incluindo a busca inicial mais lenta e a queda no número de gols.
 Próximo passo — Publicar a versão testada e a avaliação, conferir o conteúdo remoto, verificar versões do Render e registrar a entrega.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: O commit `b09c248` entrou na `main`. Vou comparar os 16 arquivos publicados com os que testei e conferir se os dois serviços do Render já estão servindo essa versão.
+Conferi as duas páginas publicadas.
+
+Resposta final
+**As 17 formações passaram no teste de apresentação do FutTera e da Tera TV.** A abertura respeita as linhas do esquema escolhido por cada time. Primeiro entra o goleiro, depois cada linha de jogadores. No fim, aparecem as ligações entre as cartas e o esquema, e a sequência recomeça para o visitante.
+
+| Esquema | Total de jogadores visíveis a cada etapa |
+|---|---|
+| 3-5-2 | 1 → 4 → 9 → 11 |
+| 4-3-3 | 1 → 5 → 8 → 11 |
+| 4-2-3-1 | 1 → 5 → 7 → 10 → 11 |
+| 5-2-1-2 | 1 → 6 → 8 → 9 → 11 |
+| 5-4-1 | 1 → 6 → 10 → 11 |
+
+**Publicado na main** no [commit b09c248](https://github.com/Bnpm1/copa-tera/commit/b09c248). Conferi os 16 arquivos e o Render marcou os dois serviços como ativos nessa versão. Abri o [FutTera](https://copa-tera.onrender.com) e a [Tera TV](https://tera-tv.onrender.com) e confirmei os novos filtros no jogo. A transmissão com dois espectadores foi testada localmente.
+
+## Resultados
+
+| Indicador | Antes | Agora |
+|---|---:|---:|
+| Pico da bola em 0,5× | 53,47 | 29,63 |
+| Pico geral dos jogadores | 2,90 | 2,966 |
+| Pico nos acréscimos | 2,72 | 2,72 |
+| Tempo extra médio de exibição | 4,20 s | 0,84 s |
+| Gols / xG em 36 partidas | 123 / 104,82 | 100 / 104,11 |
+| Nota geral | 9,44 | 9,46 (+0,02) |
+| IA e física | 9,51 | 9,53 (+0,02) |
+| Apresentação no FutTera | 9,25 | 9,45 (+0,20) |
+| Apresentação na TV | 9,35 | 9,55 (+0,20) |
+
+O motor passou nas 16 combinações de velocidade, Drama e modo de simulação. No Chromium, testei as oito combinações do progressivo, uma Copa de 18 jogos e 222 verificações de layout. As 30 temporadas de teste foram restauradas com 45.600 jogos. Mantive o formato dos saves, escalações, retratos e escudos. Não acessei saves privados.
+
+**Pendências principais.** O pico dos jogadores subiu um pouco, mas continuou abaixo de 3. O atraso ainda chegou a 3,77 s em média em dez partidas extras. A busca inicial ficou mais lenta. É preciso investigar a queda de 23 gols, o excesso de empates com 27 de diferença de OVR, defesas consecutivas em jogo real e decisões que ainda começam com resultado preliminar.
+
+[AVALIACAO-ESCALACOES-25.md](https://github.com/Bnpm1/copa-tera/blob/main/AVALIACAO-ESCALACOES-25.md) reúne as 25 frentes, as notas anteriores, atuais e variações das 55 telas e dos 21 critérios de IA, as pendências e as [próximas 25 melhorias](https://github.com/Bnpm1/copa-tera/blob/main/AVALIACAO-ESCALACOES-25.md#próximas-25-melhorias). As notas são avaliações técnicas. A cobertura de navegador varia por tela. Os resultados estão em [testes.json](https://github.com/Bnpm1/copa-tera/blob/main/avaliacao-escalacoes/testes.json).
+
+## Prompt de continuidade
+
+> Continue o FutTera em Bnpm1/copa-tera na main. Leia CONVERSA-COPA-TERA.txt e AVALIACAO-ESCALACOES-25.md e confira avaliacao-escalacoes/testes.json. Verifique commits, branches, PRs e Render. Preserve alterações novas, saves, retratos, escalações e escudos. Antes de cada bloco registre no TXT minhas falas, suas respostas e o próximo passo. Execute as próximas 25 melhorias do relatório. Mantenha as apresentações dos dois times por linha real nas 17 formações. Priorize tempo extra, picos abaixo de 3, xG, goleiros, física, IA e PC. Repita a matriz completo e progressivo em 0,5×, 1×, 2× e 4× com e sem Drama e use sementes extras. Reavalie 55 telas e 21 critérios de IA com notas anteriores, atuais e variações, sem inventar validações. Ignore celular e redes físicas diferentes. Integre à main o que passar, confira arquivos e deploys de FutTera e Tera TV no Render e entregue pendências, próximas 25 e novo prompt.
+Próximo passo — Na próxima sessão, começar pelo tempo adicional e pela calibração, seguindo AVALIACAO-ESCALACOES-25.md. O último commit de código é b09c248ee3f635505da837953939abdc903289fb. Este registro só altera o TXT.
