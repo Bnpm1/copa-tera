@@ -3223,3 +3223,8 @@ Próximo passo — Preparar cópia isolada de 6a9a19a, medir o motor antes das a
 Usuário: Mesmo pedido acima.
 Assistente: Reproduzi o pico de 5,32 unidades por quadro na amostra principal e encontrei outro de 6,41 na segunda. O problema aparece quando há mais deslocamento do que cabe no tempo disponível. Vou reduzir trajetos dispensáveis e, quando ainda faltar tempo, medir separadamente os milissegundos extras de exibição. O relógio da partida continuará marcando os mesmos minutos.
 Próximo passo — Ajustar orçamento visual dos acréscimos, reduzir tabelas redundantes, trabalhar giros, contato, goleiro e fadiga, instrumentar quatro velocidades e separar o tempo de exibição.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: A primeira partida com o ajuste passou, assim como o teste controlado de três defesas consecutivas. A comparação completa está rodando. Nas capturas de PC, a confirmação da inscrição ficou abaixo da área visível e a preliminar exigiu rolagem. Vou reorganizar esses fluxos e trabalhar também no Histórico, na Liga e na TV.
+Próximo passo — Ajustar formulários, consultas, rankings e súmulas em janelas de PC. Conferir o resultado contra as capturas anteriores e executar testes de navegador em perfis isolados.
