@@ -2053,3 +2053,12 @@ A Copa inteira passou com dois espectadores, e confirmei que um replay do Result
 
 Assistente:
 Com os passes curtos incluídos, a bateria final passou em 12.384 fases, com 280 cortes na construção e 124 bloqueios de finalização. A revisão de 52 telas e estados em cinco larguras também terminou sem detectar controles cortados. Vou registrar os resultados e as notas por categoria antes de atualizar a `main`.
+
+
+Assistente • Fechamento da rodada de 17/12/2026
+O motor completo atende ao Resultado Rápido individual e ao Ao Vivo. O lote da Liga continua estatístico. Goleiros podem antecipar cruzamentos. A defesa corta passes durante a construção e bloqueia cabeceios e faltas diretas. A IA considera até três ações, pé, equilíbrio, agilidade, zona de marcação e vulnerabilidade dos defensores. Foram ajustados chutes, carrinhos e defesas. Replays dos novos gols, defesas e bolas na trave ficam no save com todos em campo. A cerimônia usa os gols. A TV tem comparação de mapas, respostas, reações, silenciamento local, RTT por perfil e atalhos F, C, N, T e H. A Copa de 18 jogos, os testes de chat e perfil e o teste de replay após recarregar passaram. Na bateria final de 32 partidas, 12.384 fases sem falhas, 280 cortes na construção, 40 bloqueios de cabeceio, 4 de falta direta e 8 saídas antecipadas. Mediana local 16,4 ms e p95 29 ms, sem redução comprovada na internet. Notas de visual / responsividade no PC / geral
+| Copa Tera | 8,86 | 8,89 | 8,87 |
+| Liga Tera | 8,69 | 8,78 | 8,69 |
+| Tera TV | 8,93 | 8,97 | 8,96 |
+| Motor de jogo | — | — | 9,05 |
+Avaliação completa e sugestões em AVALIACAO-IA-MENUS.md. Próximo foco recomendado em rebotes, saídas malsucedidas, adaptação defensiva e calibração da Liga em lote. Render e rede dos PCs sem verificação. Manter o registro antes de novas alterações.
