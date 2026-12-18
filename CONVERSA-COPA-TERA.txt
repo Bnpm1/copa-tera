@@ -2758,3 +2758,6 @@ Próxima alteração — limitar o avanço adicional da pressão, preservar a co
 Assistente:
 Os testes de visão, xG, mapas e replay passaram. Também exercitei o desenho do campo em um teste isolado. O executável do Chromium está ausente, então não consegui conferir visualmente as telas. Vou manter as notas visuais anteriores onde falta essa validação.
 Primeiro pacote verificado no PR #2 em 024572c. Em 42 jogos, xG 153,21 para 153 gols. Pico ao vivo 6,64 e completo 5,15 na amostra de 16 por modo. Próxima alteração — distribuir o tempo pelas distâncias reais de cada fase em grupos sobrecarregados, melhorar os menus compartilhados da Copa, Liga e TV e testar novamente. Arquivos src/App.jsx, src/index.css e tv/public/style.css.
+
+Assistente:
+O ensaio de redistribuição global do tempo encurtou dois contatos para 171 ms. Descartei essa variante. Próxima alteração em src/App.jsx — manter o cálculo regulamentar estável e reservar tempo mínimo para contato e voo nos acréscimos. Em tv/public/pitch.js, animar a torcida com ondas nos gols e diferenciar a perna do goleiro nas defesas baixas. Os testes continuam com a exigência de 180 ms.
