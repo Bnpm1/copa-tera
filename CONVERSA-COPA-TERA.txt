@@ -2754,3 +2754,7 @@ Próxima alteração em src/App.jsx — ajustar estimativa de chance, distribui�
 Assistente:
 Na segunda rodada, o xG estimou 110,14 gols para 111 marcados nos 32 jogos principais. Na série separada, estimou 29,94 para 35 gols. A nova combinação de pressão e movimento também apresentou picos de 8,67 e 8,52 nos acréscimos. Ainda não é a versão escolhida.
 Próxima alteração — limitar o avanço adicional da pressão, preservar a cobertura e corrigir o tempo de reposições. Repetir as partidas. Verificar o painel e o desenho dos atletas em ambiente isolado.
+
+Assistente:
+Os testes de visão, xG, mapas e replay passaram. Também exercitei o desenho do campo em um teste isolado. O executável do Chromium está ausente, então não consegui conferir visualmente as telas. Vou manter as notas visuais anteriores onde falta essa validação.
+Primeiro pacote verificado no PR #2 em 024572c. Em 42 jogos, xG 153,21 para 153 gols. Pico ao vivo 6,64 e completo 5,15 na amostra de 16 por modo. Próxima alteração — distribuir o tempo pelas distâncias reais de cada fase em grupos sobrecarregados, melhorar os menus compartilhados da Copa, Liga e TV e testar novamente. Arquivos src/App.jsx, src/index.css e tv/public/style.css.
