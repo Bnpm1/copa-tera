@@ -209,10 +209,16 @@ function stats(d){
   canvas.width=1000;canvas.height=550;canvas.setAttribute('role','img')
   d.maps.forEach((p,i)=>choice.add(new Option(p.name,i)))
   if(second)choice.selectedIndex=Math.floor(d.maps.length/2)
-  choice.onchange=()=>zoneMap(canvas,d.maps[choice.selectedIndex].cells)
+  const period=node('select','')
+  period.setAttribute('aria-label',second?'Tempo do segundo mapa':'Tempo do primeiro mapa')
+  for(const label of ['Partida inteira','1º tempo','2º tempo'])period.add(new Option(label))
+  period.onchange=choice.onchange=()=>{
+   const player=d.maps[choice.selectedIndex]
+   zoneMap(canvas,player.periods?.[period.selectedIndex-1]||player.cells)
+  }
   choice.onchange()
   box.className='individual-zones'
-  box.append(node('b',second?'Comparar com':'Ocupação por jogador'),choice,canvas,node('small','Uma posição por fase. Mandante ataca para a direita.'))
+  box.append(node('b',second?'Comparar com':'Ocupação por jogador'),choice,period,canvas,node('small','Uma posição por fase. Mandante ataca para a direita.'))
   pair.append(box)
   }
   rows.push(pair)
