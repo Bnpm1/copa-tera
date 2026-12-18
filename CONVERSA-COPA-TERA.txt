@@ -2112,3 +2112,7 @@ O teste maior revelou uma falta em que um jogador ficou preso perto da lateral. 
 
 Assistente:
 A falta travada foi corrigida, e as 32 partidas passaram. Em outros 48 confrontos, a diferença média entre os modos caiu para 0,48 gol por jogo. Ainda encontrei dois pontos para ajustar. Um contato nos acréscimos acelerou demais, e o teste do replay procurou o botão sem a seta que aparece no rótulo.
+
+
+Assistente:
+O gráfico por espectador e o replay com identificação de jogador passaram nos testes. A medição de movimento mostrou que dar mais tempo apenas aos contatos deixou alguns passes rápidos demais. Vou redistribuir o tempo entre as fases conforme a distância percorrida e conferir se os 90 minutos continuam durando 180 segundos em 1×.
