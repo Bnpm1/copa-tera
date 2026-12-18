@@ -178,7 +178,11 @@ export function desk(send,badge){
      canvas.setAttribute('aria-label','Replay do gol aos '+minute+' minutos')
      let stop
      row.append(button('Rever gol',()=>{stop?.();canvas.hidden=false;stop=goalPath(canvas,clip)}))
-     root.append(canvas)
+     const seek=el('input','')
+     seek.type='range';seek.min=0;seek.max=clip.data?25:clip.length-1;seek.value=0
+     seek.setAttribute('aria-label','Quadro do gol aos '+minute+' minutos')
+     seek.oninput=()=>{stop?.();canvas.hidden=false;stop=goalPath(canvas,clip,+seek.value)}
+     root.append(canvas,seek)
     }
    })
    if(!last)root.append(el('p',goalsOnly?'Sem gols neste jogo.':'Sem acontecimentos registrados.'))

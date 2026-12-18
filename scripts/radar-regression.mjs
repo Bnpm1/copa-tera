@@ -32,11 +32,38 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   budgets=makePlaybackBudget(frames,r.events)
  }
  const addedCounts=q.addedCounts??={}
+ const checks=q.scenarios??={}
+ for(const times of [[.21,.23,.26],[.25,.22,.23],[.22,.23,.21]]){
+  const players=times.map((time,i)=>({time,id:i,str:[40,60,95][i]}))
+  const chosen=recoveryWinner(players,p=>p.str*.0014)
+  ;(checks.three??=[]).push(chosen.id)
+  if(chosen.id!==2)error('race',n,0,{})
+ }
+ checks.reach=[aerialReach(165,70,1),aerialReach(195,70,1),aerialReach(165,99,1),aerialReach(195,70,0)]
+ if(checks.reach[0]>=checks.reach[1]||checks.reach[0]>=checks.reach[2]||checks.reach[3]>=checks.reach[1])error('header',n,0,{})
+ checks.press=[[9,11],[9,10],[10,9]].map(([a,b])=>[.55,.73,.88].map(t=>pressingCount(a,b,t,true,1)))
+ if(checks.press[0].join()!=='1,1,2')error('redPress',n,0,{})
+ const audit=q.audit??=[]
+ const saves=[[],[]],shots=[],rebounds=[]
+ for(const [i,e] of r.events.entries()){
+  if(e.xG){
+   const c=e.contactRead,dx=c?Math.max(1,e.side?c.x-25:975-c.x):null,dy=c?c.y-275:null
+   const range=c?Math.round(Math.hypot(dx,dy)):null
+   shots.push({pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
+   if(e.type==='save')saves[e.side].push({m:e.minute,range,chain:e.keeperAction?.chain})
+  }
+  if(e.loose){
+   const next=r.events[i+1]
+   rebounds.push({kind:e.type,m:e.minute,won:e.loose.id,attack:r.stats.find(p=>p.id===e.loose.id)?.team===r.teams[e.side],next:next?.side===e.side,shot:!!next?.xG&&next.side===e.side})
+  }
+ }
+ audit.push({n,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap(e=>e.lures||[])})
+ if(q.audit.at(-1).extra<0)error('shortClock',n,0,{})
  addedCounts[r.added]=(addedCounts[r.added]||0)+1
  if(budgets.length!==r.end*4||budgets.some(v=>!Number.isFinite(v)||v<=0))error('invalidBudget',n,0,{length:budgets.length})
  if(PROGRESSIVE&&r.added){
   // Rebuild from the very same trajectories, excluding penalties.
-  const expected=makePlaybackBudget(frames.slice(360,r.end*4),r.events.slice(90))
+  const expected=makePlaybackBudget(frames.slice(360,r.end*4).map(f=>({...f})),r.events.slice(90))
   const mismatch=expected.findIndex((ms,j)=>ms!==budgets[360+j])
   if(mismatch>=0)error('splitStoppageTime',n,360+mismatch,{added:r.added})
  }
@@ -162,7 +189,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  if(!isMain&&(i-r.events.length*4)%3===1){const p=r.penalties[Math.floor((i-r.events.length*4)/3)],inside=last.ball.y>=230&&last.ball.y<=320;if(inside!==(p.outcome!=='wide')||(last.ball.x>=975)!==(p.outcome!=='save')||(p.outcome==='save'&&last.owner!==frame.segments[0].shootout.keeper)||frame.segments[0].start.owner!==p.player)error('penalty',n,i,{});}
  if(isMain){
   const extraMs=budget-budgets[i]
-  if(!Number.isFinite(extraMs)||extraMs<0)error('invalidPresentation',n,i,{extraMs})
+  if(!Number.isFinite(extraMs)||budget<=0)error('invalidPresentation',n,i,{extraMs})
   if(i>=360)q.padding=(q.padding||0)+extraMs
   else q.regPadding=(q.regPadding||0)+extraMs
   if(extraMs>0)q.extended=(q.extended||0)+1
@@ -173,7 +200,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  sample.ballPeak=Math.max(sample.ballPeak,radarDistance(c.ball,prev.ball)/speed)
  for(const [id,p] of Object.entries(c.players))if(prev.players[id]){
   const step=radarDistance(p,prev.players[id])/speed
-  if(!Number.isFinite(step))error('invalidSpeedPose',n,i,{mode,id})
+  if(step>=3)error("peak",n,i,{mode,id,step});if(!Number.isFinite(step))error('invalidSpeedPose',n,i,{mode,id})
   sample.playerPeak=Math.max(sample.playerPeak,step)
   if(isMain&&i>=360){
    sample.addedPeak=Math.max(sample.addedPeak||0,step)

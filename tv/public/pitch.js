@@ -311,7 +311,7 @@ export function zoneMap(canvas,cells,sharedPeak=0){
  c.globalAlpha=1
  canvas.setAttribute('aria-label','Mapa de ocupação com '+cells.reduce((a,b)=>a+b,0)+' amostras')
 }
-export function goalPath(canvas,clip){
+export function goalPath(canvas,clip,frame=null){
  const meta=clip
  if(typeof meta?.data==='string'){
   let bytes
@@ -325,7 +325,7 @@ export function goalPath(canvas,clip){
  function draw(now){
   if(!canvas.isConnected)return
   const c=miniPitch(canvas)
-  const p=Math.max(0,Math.min(1,(now-start)/3200))*(clip.length-1)
+  const p=frame??Math.max(0,Math.min(1,(now-start)/3200))*(clip.length-1)
   const i=Math.floor(p),a=clip[i],b=clip[i+1]||a
   const point=j=>a[j]+(b[j]-a[j])*(p-i)
   c.beginPath()
@@ -337,9 +337,9 @@ export function goalPath(canvas,clip){
    c.fillStyle=color;c.beginPath();c.arc(point(j),point(j+1),j?(color==="#ff759c"||color==="#66f1cf"?16:12):9,0,Math.PI*2);c.fill()
    c.strokeStyle='#061c30';c.lineWidth=3;c.stroke()
   }
-  if(i<clip.length-1)job=requestAnimationFrame(draw)
+  if(frame==null&&i<clip.length-1)job=requestAnimationFrame(draw)
  }
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)draw(start+3200)
+ if(frame!=null||document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches)draw(start+3200)
  else job=requestAnimationFrame(draw)
  return ()=>cancelAnimationFrame(job)
 }
@@ -359,4 +359,33 @@ export function openingRows(formation){
  const sizes=[1,...lines]
  const labels=sizes.map((n,i)=>i===0?'Goleiro':i===1?'Defesa':i===lines.length?'Ataque':lines.length===3?'Meio':i===2?'Base do meio':'Meio ofensivo')
  return {labels,waves:sizes.flatMap((n,i)=>Array(n).fill(i))}
+}
+
+// Keep the enlarged edition outside clipped pitch and broadcast containers.
+export function inspectCard(element){
+ const source=element.querySelector('.player-foil')
+ if(!source)return
+ const dialog=document.createElement('dialog'),close=document.createElement('button')
+ dialog.className='foil-zoom'
+ dialog.setAttribute('aria-label',element.title||source.textContent)
+ close.type='button';close.textContent='Fechar carta'
+ close.onclick=()=>dialog.close()
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ dialog.onclose=()=>dialog.remove()
+ dialog.append(source.cloneNode(true),close)
+ document.body.append(dialog);dialog.showModal()
+}
+
+// Keep a compact side view during play so that the pitch remains visible.
+export function tacticalStrip(formation){
+ const strip=document.createElement('span')
+ strip.className='tactical-strip';strip.setAttribute('aria-label',formation)
+ const {waves,labels}=openingRows(formation)
+ labels.forEach((_,i)=>{
+  const column=document.createElement('i')
+  column.style.animationDelay=i*125+'ms'
+  for(const wave of waves)if(wave===i)column.append(document.createElement('u'))
+  strip.append(column)
+ })
+ return strip
 }

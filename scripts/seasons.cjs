@@ -8,9 +8,9 @@ const assert=require('node:assert/strict')
   await page.route('**/src/main.jsx*',r=>r.fulfill({contentType:'application/javascript',body:'window.testReady=true'}))
   await page.route('**/src/App.jsx*',async route=>{
    const response=await route.fetch()
-   await route.fulfill({response,body:await response.text()+'\nexport {EMPTY,newLeague,leagueNext,simulate,develop,compactResult,DIVS,packSave,unpackSave,historyMatches,reportNames};'})
+   await route.fulfill({response,body:await response.text()+'\nexport {EMPTY,newLeague,leagueNext,simulate,develop,compactResult,DIVS,packSave,unpackSave,historyMatches,reportNames,MatchHistory,React};'})
   })
-  await page.goto('http://127.0.0.1:5173/')
+  await page.goto(process.env.COPA_URL||'http://127.0.0.1:5173/')
   const seasons=Number(process.argv[2]||4)
   const dev=await page.context().newCDPSession(page)
   await page.evaluate(async()=>{
@@ -74,5 +74,28 @@ const assert=require('node:assert/strict')
    return {size:rows.length,hits,restoredHits,restoredMs:performance.now()-check,indexMs:indexed-start,firstMs:cold-indexed,repeatMs:warm-cold}
   })
   console.log(search)
+  const paint=await page.evaluate(async()=>{
+   const {EMPTY,MatchHistory,React}=await import('/src/App.jsx')
+   const {createRoot}=await import('/node_modules/.vite/deps/react-dom_client.js')
+   const after=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(performance.now()))))
+   const root=createRoot(document.querySelector('#root'))
+   root.render(React.createElement(MatchHistory,{data:{...EMPTY(),league:window.league},initial:'league'}))
+   await after()
+   document.querySelector('.filter-drawer').open=true
+   const input=document.querySelector('.history-controls input')
+   const times=[]
+   for(const query of ['s','sé','sér','séri','série','série a','','s']){
+    const start=performance.now()
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,query)
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+    times.push([query,Math.round(await after()-start),document.querySelector('.history-numbers b')?.textContent])
+   }
+   const start=performance.now()
+   document.querySelector('.history-game').click()
+   const openMs=await after()-start
+   if(!document.querySelector('.report-events'))throw Error('Súmula ausente')
+   return {times,openMs,heapMiB:performance.memory.usedJSHeapSize/1048576}
+  })
+  console.log(JSON.stringify(paint))
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

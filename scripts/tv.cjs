@@ -70,7 +70,7 @@ const assert=require('node:assert/strict');
  if(process.env.WAVES)await host.locator('.intro-actions').getByText('Pausar',{exact:true}).click()
  await a.getByText('Titulares em campo').waitFor();
  assert.equal(await a.locator('.squads p').count(),22);
- await a.waitForTimeout(1100);assert.equal(await a.locator('.grass div').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
+ await a.waitForTimeout(1100);assert.equal(await a.locator('.grass .wave-ticket').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
  if(process.env.WAVES){
   for(const side of [0,1]){
    let last=0

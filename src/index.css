@@ -1615,30 +1615,14 @@ button.ft-feature:hover{border-color:#77efdc}
 /* Individual portraits share one cached sheet. Fit a square inside the free
    space above the name so that changes to label height never stretch a face. */
 .ft-photo{display:block;aspect-ratio:1;background:url('./titulares.webp') no-repeat;background-size:1100% 1200%;border-radius:50%;box-shadow:0 0 0 1px #f9df95}
-.ft-lineup{--foil:#f4cc7a;--base:#401421;--edge:#bd3652}
-.ft-lineup[data-club="XPP"]{--base:#101220;--edge:#c82076;--foil:#6de6ff}
-.ft-lineup[data-club="CFC"]{--base:#071526;--edge:#2879bc}
-.ft-lineup[data-club="GDF"]{--base:#072c20;--edge:#168c56}
-.ft-lineup[data-club="TTS"]{--base:#082539;--edge:#0e7994;--foil:#80f5ff}
-.ft-lineup[data-club="SLF"]{--base:#350e21;--edge:#a43884}
-.ft-lineup[data-club="MBJ"]{--base:#0b1931;--edge:#a32c29}
-.ft-lineup[data-club="KMK"]{--base:#211315;--edge:#ba1821;--foil:#ffd9b2}
-.ft-lineup[data-club="JRF"]{--base:#140e11;--edge:#ae3118}
-.ft-lineup[data-club="PAR"]{--base:#12244d;--edge:#426198}
-.ft-lineup[data-club="MLB"]{--base:#481b1a;--edge:#992826;--foil:#ffe7b8}
-.ft-lineup[data-club="REU"]{--base:#200c17;--edge:#b10f25}
-.ft-lineup .ft-ticket{background:linear-gradient(125deg,var(--base) 22%,var(--edge) 85%,var(--base));border-color:var(--foil);grid-template-rows:minmax(0,1fr) auto;grid-template-columns:35% 65%;border-radius:12px 12px 18px 18px}
-.ft-lineup .ft-ticket{container-type:size}
-.ft-ticket .ft-photo{align-self:center;justify-self:center;width:min(59cqw,calc(100cqh - 40px));height:auto;box-shadow:0 0 0 1px var(--foil),0 4px 8px #0007}
-.ft-lineup .ft-ticket strong{background:var(--base);border-color:var(--foil);font-size:clamp(10px,10cqw,13px);padding:3px 4px;text-wrap:balance}
-.ft-lineup .ft-ticket b,.ft-lineup .ft-ticket small{color:var(--foil);display:block}
-.ft-lineup .ft-ticket small{font-size:10px;margin-top:2px}
-.ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-ticket{border-radius:5px}
-.ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-ticket strong{color:#151021;background:#ffedcf}
-.ft-lineup:is([data-club="XPP"],[data-club="MLB"],[data-club="KMK"]) .ft-photo{border-radius:4px}
-.ft-lineup:is([data-club="SLF"],[data-club="GDF"]) .ft-ticket{border-radius:36px 36px 9px 9px}
-.ft-lineup .ft-ticket:is(:hover,:focus-visible){border-color:white;box-shadow:0 0 20px var(--edge)}
-
+ .ft-lineup .ft-field button.ft-ticket{grid-template:100% / 100%;padding:0;justify-items:center}
+ .ft-field button.ft-ticket .player-foil{padding:0}
+ .ft-field button.ft-ticket .player-foil>small{color:#170e0c}
+ .ft-field button.ft-ticket .player-foil>b{color:#fff}
+ @media(min-width:1000px){
+  .ft-lineup .ft-field{height:clamp(632px,calc(100dvh - 185px),800px);max-width:1000px}
+  .ft-lineup .ft-field button.ft-ticket{height:18.5%}
+ }
 /* Painéis de competição para monitores e notebooks */
 .identity-pin,.leader-pin,.market-line>div{
  display:flex;align-items:center;gap:12px;min-width:0;background:linear-gradient(110deg,#123853,#0d1c34);
@@ -1721,3 +1705,14 @@ button.ft-feature:hover{border-color:#77efdc}
 .podium .laureate>div{background:linear-gradient(120deg,#332c21,#102137);border:1px solid #e5bd7488;border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}
 .podium .lift-cup{filter:drop-shadow(0 0 18px #ffcb585c)}
 @media(min-width:960px){.rankings .rank-line{padding:9px 12px;font-variant-numeric:tabular-nums}.rankings .rank-line:first-of-type{background-color:#47361944}}
+.ft-lineup .ft-field .ft-ticket .foil-number{position:absolute;right:0;top:46%;padding:1px 3px;font:bold 10cqw/1.2 system-ui;color:#ffe4a4;background:#10121e;border:1px solid #dfbb7c;border-radius:4px;white-space:nowrap}
+.final-pair{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:20px}
+.final-pair .tv-grass{max-width:100%}
+.final-pair .tv-toggle{display:none}
+.clip-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px;color:#f8da9a}
+.clip-nav input{flex:1;accent-color:#ffcf6c}
+.clip-nav button:disabled{opacity:.45}
+.rank-tools:has([aria-label="Série da artilharia"]){display:flex;flex-wrap:wrap;align-items:end}
+.page-jump{display:flex;gap:8px;align-items:center}
+.page-jump input,.page-jump button{background:#10223a;border:1px solid #57728b;border-radius:7px;padding:6px 10px}
+.page-jump input{width:86px}

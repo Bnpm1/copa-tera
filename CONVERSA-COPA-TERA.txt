@@ -3435,3 +3435,180 @@ O motor passou nas 16 combinações de velocidade, Drama e modo de simulação. 
 
 > Continue o FutTera em Bnpm1/copa-tera na main. Leia CONVERSA-COPA-TERA.txt e AVALIACAO-ESCALACOES-25.md e confira avaliacao-escalacoes/testes.json. Verifique commits, branches, PRs e Render. Preserve alterações novas, saves, retratos, escalações e escudos. Antes de cada bloco registre no TXT minhas falas, suas respostas e o próximo passo. Execute as próximas 25 melhorias do relatório. Mantenha as apresentações dos dois times por linha real nas 17 formações. Priorize tempo extra, picos abaixo de 3, xG, goleiros, física, IA e PC. Repita a matriz completo e progressivo em 0,5×, 1×, 2× e 4× com e sem Drama e use sementes extras. Reavalie 55 telas e 21 critérios de IA com notas anteriores, atuais e variações, sem inventar validações. Ignore celular e redes físicas diferentes. Integre à main o que passar, confira arquivos e deploys de FutTera e Tera TV no Render e entregue pendências, próximas 25 e novo prompt.
 Próximo passo — Na próxima sessão, começar pelo tempo adicional e pela calibração, seguindo AVALIACAO-ESCALACOES-25.md. O último commit de código é b09c248ee3f635505da837953939abdc903289fb. Este registro só altera o TXT.
+
+[18/12/2026 • FutTera • 12 prints anexados]
+Usuário — Continue o FutTera no repositório Bnpm1/copa-tera,
+na branch main.
+
+Leia primeiro CONVERSA-COPA-TERA.txt e
+AVALIACAO-ESCALACOES-25.md.
+
+Último commit de código: b09c248.
+Último registro da conversa: 00b938c.
+
+Confira commits, branches e PRs posteriores,
+preservando qualquer trabalho novo, saves,
+escalações, retratos e escudos.
+
+Use avaliacao-escalacoes/testes.json como referência.
+
+Execute as próximas 25 melhorias recomendadas
+no relatório, priorizando principalmente da 1 a 15.
+
+Mantenha as apresentações animadas dos dois times
+respeitando individualmente as linhas reais das
+17 formações disponíveis.
+
+Priorize inteligência artificial, autonomia,
+movimentação, física, goleiros, contato com a bola,
+visual e responsividade no PC.
+
+Mantenha os picos dos jogadores abaixo de 3 unidades
+por quadro equivalente de 1x.
+
+Tente eliminar o tempo adicional de exibição,
+atualmente em média de 0,84 segundo na referência,
+mas chegando a 3,77 segundos na amostra adicional.
+
+Investigue a queda de gols, calibre o xG
+
+Teste o Ao Vivo em 0,5x, 1x, 2x e 4x,
+com e sem Drama, nos modos completo e progressivo.
+
+Antes de cada bloco de alterações, registre no TXT
+minhas mensagens, suas respostas e o próximo passo.
+
+Reavalie as 55 telas e os 21 critérios de IA,
+com notas anteriores, atuais e variações.
+
+A meta é 10 em cada critério.
+Não invente notas ou validações.
+
+Ignore melhorias exclusivas de celular e testes
+em redes físicas diferentes.
+
+e verifiquei pessoalmente no menu de apresentação dos times na transmissão e na aba times que voce pegou e cortou os jogadores dos prints q te mandei e encaixou eles nas cartinhas q vc criou que são quadradas e feias, quero que voce pegue e literalmente deixe as tuas cartas que você criou genericamente que são quadradas do jeito que são os dos prints ou seja é para voce copiar as cartinhas com formato modelo imagem dos jogadores e etc só que deixando melhor(não é só pra dar um control c  control v, na verdade use de modelo o formato dos cards do injustice do tung tung do banhaball do rede eyes que são os padrões de cards do ultimate team+-) e ajuste o tamanho para caber ai no caso nem que tenha que redimensionar vou remandar novamente a lista do time e das escalações:
+
+Injustice United  FC
+Cartoon FC 
+Assasins City FC 
+Green Devils FC 
+Tung Tung Sahurr FC 
+Super Loucos FC 
+Banhaball Club 
+Kamikaze FC
+Jalimrabei FC 
+Paranaue Clube
+Milan B FC
+Red Eyes United FC
+
+Integre as alterações testadas à main.
+
+Informe todas as pendências, as próximas 25
+melhorias e um novo prompt de continuidade.
+Assistente — Vou ler o histórico e a avaliação primeiro, conferir o que mudou no GitHub e usar os 12 prints para revisar as cartas em Times e na transmissão. Vou registrar cada bloco no TXT antes de editar o projeto.
+
+[18/12/2026 • Medição]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A main está em 00b938c, e as outras dez branches têm commits mais antigos. Não encontrei PR posterior. O clone direto falhou, então estou usando o conector do GitHub e conferindo os arquivos pelo SHA.
+Próximo passo — Instrumentar amostra de controle, gols por posição, chances, defesas e tempo extra.
+
+[18/12/2026 • Motor]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Encontrei um problema na finalização. Em seis jogos de controle, 15 gols vieram de 21 lances já marcados como provável gol, enquanto nenhum dos 30 classificados como chute virou gol. Vou fazer a decisão depender da posição da bola, do bloqueio e do alcance do goleiro no contato. Também vou redistribuir o tempo entre os lances e medir o efeito por partida.
+Próximo passo — Recalcular chutes, apoio e sobras. Unificar o último bloco com os acréscimos, preservar o primeiro e medir a matriz.
+
+[18/12/2026 • Cartas]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Os 132 retratos já estão no repositório e os arquivos do jogo e da TV têm o mesmo SHA. Vou manter a associação de cada imagem ao jogador e redesenhar a carta inteira, com contorno de escudo, borda dupla, faixa de nome e cores por clube. Também vou conferir o resultado em capturas do navegador.
+Próximo passo — Construir cartas no campo, baralho e televisão. Testar ampliação, nomes e movimento.
+
+[18/12/2026 • Calibração]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A primeira rodada expôs dois problemas. Alguns cabeceios bloqueados voltavam para trás antes de tocar no defensor, e a conversão ficou alta, com 248 gols em 58 jogos. Vou corrigir a trajetória, recalibrar as chances e repetir os testes. O pico dos jogadores ficou abaixo de 3 nessa rodada.
+Próximo passo — Corrigir o bloqueio, testar folga entre blocos com o relógio nominal preservado e repetir a matriz.
+
+[18/12/2026 • Histórico]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A súmula já usa blocos compactados de dez jogos. Vou medir a abertura e a digitação diretamente na tela.
+Próximo passo — Instrumentar 30 temporadas em perfil descartável, comparar primeira busca e repetição, criar teste de cartas e conferir as capturas.
+
+[18/12/2026 • Validação]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A nova distribuição zerou o tempo extra nas 58 partidas, incluindo as dez da amostra adicional. Ainda apareceu um bloqueio com trajetória incorreta em uma semente nova. Também encontrei uma limitação do ambiente de teste. O Chromium local está sem o executável e o navegador separado não alcançou o servidor do jogo. Vou testar a interface por outras vias e separar o que foi medido do que ficou sem validação visual.
+Próximo passo — Resolver a disputa aérea pelo contato real do defensor, conferir dupla expulsão, defesas, OVR e validar os componentes compilados.
+
+[18/12/2026 • PC e TV]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Consegui abrir o jogo no WebKit com uma tela virtual de PC. Vou usar esse navegador para conferir as cartas, as formações e os controles. A simulação de 30 temporadas também está rodando em separado, com dados descartáveis.
+Próximo passo — Adicionar filtros, replay quadro a quadro, mudança de esquema e abertura dupla. Validar com WebKit e servidor local.
+
+[18/12/2026 • Ajustes após capturas]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — O WebKit mostrou os 132 retratos e as 17 sequências. A captura revelou número deslocado e contraste ruim na faixa dourada. Na nova amostra houve um jogo de 13,85 s extras.
+Próximo passo — Centralizar o escudo, integrar numeração e reservar folga nos dois primeiros blocos sem mudar a geração do primeiro lance.
+
+[18/12/2026 • Transmissão local]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Na captura do Tung Tung, o número ficou solto ao lado da carta e a posição quase sumiu na faixa dourada. Corrigi os dois pontos e conferi a nova captura. Agora vou medir o que chega à Tera TV em 0,5× e 4×, incluindo o efeito do arredondamento das coordenadas.
+Próximo passo — Usar o empacotamento real e o servidor WebSocket com partidas descartáveis. Ensaiar interfaces no WebKit.
+
+[18/12/2026 • Contato e ritmo]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A reserva da primeira metade eliminou um excesso de 143 ms, mas sobraram 5,93 s num jogo extremo.
+Próximo passo — Aproximar o ponto de disputa dos dois jogadores em vez de deslocá-los até uma falta distante. Repetir as seis amostras sem afrouxar os limites físicos.
+
+[18/12/2026 • WebKit, Liga e TV]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — O teste local da TV recebeu 2.642 quadros. Com coordenadas inteiras, o pico equivalente chegaria a 4,47 em 0,5× e 3,04 em 4×. Com três casas decimais, medi 2,93 e 2,92. O WebKit também abriu os 12 menus principais da Copa e os 12 da Liga. Vou conferir as telas internas e o histórico longo.
+Próximo passo — Exercitar o visual do espectador e as duas escalações. Validar 45.600 resultados com busca e abertura.
+
+[18/12/2026 • Correções de regressão]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — O WebKit mediu até 4,4 s ao reconstruir 4.560 opções de página. A captura também revelou que uma grade podia ocultar a arte. A matriz acusou duas faltas curtas avançando além da zona segura.
+Próximo passo — Limitar o destino do apoio, fixar as dimensões internas da carta e substituir a lista extensa por página numérica.
+
+[18/12/2026 • Esquemas e desempenho]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A TV passou por 182 etapas de apresentação, cobrindo os dois lados das 17 formações. No histórico de teste com 45.600 registros, trocar para a Série B caiu de 3.995 ms para 203 ms depois que substituí a lista de 4.560 páginas por um campo numérico. A abertura da súmula variou bastante, então vou registrar essa medição separadamente.
+Próximo passo — Complementar o aviso com as linhas animadas dos dois times e repetir no PC com medidas de pintura e navegação.
+
+[18/12/2026 • Amostra estatística]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A matriz de 58 partidas agora fechou sem falhas e com zero de excesso por jogo. Em +27 a primeira calibração rápida ainda deu 372 empates.
+Próximo passo — Testar uma curva alternativa no modo rápido, conferir o ganho em mais faixas e ensaiar o último código da TV.
+
+[18/12/2026 • Curva final e ensaios]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A terceira curva de equilíbrio chegou a 314 empates em 3.000 jogos com diferença de 27 OVR. A referência tinha 370 e a meta era 309. Vou manter essa curva na simulação rápida e conferir outras diferenças de força. A matriz do Ao Vivo terminou com 58 partidas sem falhas e sem tempo extra líquido.
+Próximo passo — Aplicar a curva só no caminho sem radar, confirmar todos os casos e testar expulsões no jogo inteiro.
+
+[18/12/2026 • Verificação do pacote]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A restauração da Liga chegou a 45.600 partidas e repetiu os 1.140 resultados de busca. As capturas confirmam o novo contorno no campo e na ampliação.
+Próximo passo — Compilar o pacote completo com as vozes da main, conferir os resultados brutos e preparar relatório, capturas e commit com verificação SHA.
+
+[18/12/2026 • Relatório]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A Liga completou as 30 temporadas e restaurou as 45.600 partidas. A busca encontrou os mesmos 1.140 resultados antes e depois da restauração. Também conferi a apresentação de final com os 22 jogadores. Estou fechando o relatório com as notas, os testes e as limitações de cada medição.
+Próximo passo — Consolidar os 58 jogos, quatro cenários de expulsões e medições de PC nas 55 telas e 21 critérios. Verificar novamente a main antes de publicar.
+
+[18/12/2026 • Prova independente]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Como a semente 498143 também apareceu durante o ajuste, vou separar uma nova amostra para evitar chamar dados de calibração de validação externa.
+Próximo passo — Executar 10 partidas completas e 10 progressivas inéditas, registrar eventuais desvios e concluir a comparação.
+
+[18/12/2026 • Final na TV]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Na revisão da abertura da final a faixa dos dois esquemas fez o goleiro sair da área visível em 1024 × 730.
+Próximo passo — Posicionar o duelo na coluna de identificação, testar novamente os dois lados, salvar capturas e verificar a compilação.
+
+[18/12/2026 • Relatório e evidências]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — Liga restaurada com 45.600 jogos e 1.140 resultados de busca. As 20 partidas com sementes inéditas terminaram sem tempo extra de exibição. O maior deslocamento ficou em 2,966 unidades por quadro equivalente de 1x, arredondando para cima.
+Próximo passo — Separar a amostra inédita, comparar as 55 telas e os 21 critérios e registrar limites.
+
+[18/12/2026 • Integração]
+Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
+Assistente — A referência passou de 100 para 122 gols em 36 jogos. O erro acumulado do xG piorou de 4,11 para 4,57 gols nessa amostra e melhorou de 6,90 para 1,65 na extra. Não apareceu defesa dupla espontânea e a abertura de relatórios ficou mais lenta no teste sintético. O relatório já traz as notas das 55 telas e dos 21 critérios de IA, com as variações e os limites dos testes. A main continua em 00b938c.
+Próximo passo — Integrar e conferir o conteúdo na main. Consultar AVALIACAO-CONTATO-25.md e avaliacao-contato/testes.json na próxima rodada. Foram 78 jogos com saldo zero e pico 2,965917. Média técnica 9,46 → 9,49. Faltam navegadores, resolução maior dos retratos, calibração por faixa e testes descritos no relatório.

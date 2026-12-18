@@ -1,6 +1,6 @@
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -153,7 +153,7 @@ function opening(d){
  links.setAttribute('class','wave-links');links.setAttribute('viewBox','0 0 100 100');links.setAttribute('preserveAspectRatio','none');links.setAttribute('aria-hidden','true')
  path.setAttribute('d',formationLinks(team.players));path.setAttribute('pathLength','1');links.append(path);field.append(links)
  team.players.forEach((p,i)=>{
-  const slot=node('div',''),shirt=$('#kit').content.firstElementChild.cloneNode(true)
+  const slot=node('button',''),shirt=$('#kit').content.firstElementChild.cloneNode(true)
   const {pattern,tint,trim}=shirtDesign(team,p.pos==='GOL')
   shirt.querySelector('text').textContent=p.number??i+1
   shirt.querySelector('.pattern').setAttribute('d',pattern)
@@ -166,7 +166,10 @@ function opening(d){
   if(p.cx!=null){slot.style.left=p.cx+'%';slot.style.top=p.cy+'%'}
   const face=node('i','')
   if(p.photo){face.className='wave-face';face.style.backgroundPosition=p.photo[0]*10+'% '+p.photo[1]*100/11+'%'}
-  slot.append(p.photo?face:shirt,node('small',(p.ovr??p.number)+' '+p.pos),node('b',(p.captain?'★ ':'')+p.name))
+  const foil=node('span','')
+  foil.className='player-foil';foil.dataset.club=team.id;foil.dataset.long=p.name.length>16
+  foil.append(p.photo?face:shirt,node('small',(p.ovr??p.number)+' · '+p.pos+(p.captain?' ★':'')),node('b',p.name))
+  slot.append(foil);slot.onclick=()=>inspectCard(slot)
   slot.title=p.name;field.append(slot)
  })
  intro.replaceChildren(introText,field);reveal()
@@ -177,6 +180,7 @@ function opening(d){
    if(i)duel.append(d.final?$('#trophy').content.cloneNode(true):node('strong','×'))
    const side=node('div','')
    side.style.borderBottom='3px solid '+t.color;side.append(badge(t.id,t.name),node('b',t.name),node('small',t.formation))
+   if(d.final)side.append(tacticalStrip(t.formation))
    duel.append(side)
   }
   intro.prepend(duel)
@@ -473,6 +477,11 @@ function show(d){
  if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
  info=d;$('#lobby').hidden=true;select(view)
  opening(d);stats(d)
+ if(d.changes?.length&&!d.finished&&!d.intro&&!document.querySelector('.shape-news')){
+  const bar=node('div',d.changes.join(' • '));bar.className='shape-news';bar.setAttribute('role','status')
+  bar.prepend(...d.teams.map(t=>tacticalStrip(t.formation)))
+  $('#match').append(bar);setTimeout(()=>bar.remove(),3400)
+ }
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
@@ -881,3 +890,14 @@ window.addEventListener('online',()=>{if(socket?.readyState===WebSocket.CLOSED)c
 setInterval(()=>{
  if(!stopped&&info&&!info.review&&!info.intro&&!info.paused&&!info.finished&&Date.now()-lastPacket>10000&&socket?.readyState===WebSocket.OPEN)socket.close()
 },2500)
+
+const motionControl=document.querySelector('#local-motion')
+function localMotion(reduce){
+ document.documentElement.classList.toggle('quiet-view',reduce)
+ motionControl.setAttribute('aria-pressed',String(reduce))
+}
+localMotion(localStorage.getItem('tv-motion')==='quiet')
+motionControl.onclick=()=>{
+ const reduce=!document.documentElement.classList.contains('quiet-view')
+ localMotion(reduce);localStorage.setItem('tv-motion',reduce?'quiet':'normal')
+}
