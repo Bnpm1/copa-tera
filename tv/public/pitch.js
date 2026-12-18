@@ -75,6 +75,8 @@ function stadiumPitch(p,ground){
 }
 
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);if(!m.pitchTexture){const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#356c2d');grad.addColorStop(1,'#1b4e2b');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);p.strokeStyle='#e9f6ddaa';p.lineWidth=2.5;p.strokeRect(25,20,950,510);p.beginPath();p.moveTo(500,20);p.lineTo(500,530);p.stroke();p.beginPath();p.arc(500,275,71,0,Math.PI*2);p.stroke();for(const x of [25,975]){const d=x===25?1:-1;p.strokeRect(Math.min(x,x+d*145),120,145,310);p.strokeRect(Math.min(x,x+d*55),210,55,130);p.strokeRect(Math.min(x,x-d*18),230,18,90);p.beginPath();p.arc(x+d*145,275,54,x===25?-Math.PI/2:Math.PI/2,x===25?Math.PI/2:Math.PI*1.5);p.stroke();}p.fillStyle='#e9f6ddaa';for(const x of [124,500,876]){p.beginPath();p.arc(x,275,3.5,0,Math.PI*2);p.fill();}m.pitchTexture=bg;}
+ const quiet=document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(quiet&&m.tv)m={...m,tv:{...m.tv,party:null,beat:0,replayZoom:false}}
  const party=m.tv?.party;
  const venue=c.ground;
  const names=['SOL NASCENTE','','RED EYES','SEM AVISO','A RODA GIRA','CALDEIRÃO','FORZA MILAN','','FIEL LOUCURA','TAMBORZÃO'];

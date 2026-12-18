@@ -96,3 +96,16 @@
 }
 .player-foil[data-club=LIM]{--dark:#042d21;--light:#0c8740;--gold:#ffda43}
 img.lim-badge{clip-path:polygon(50% 7%,54% 13%,58% 10%,61% 17%,79% 22%,79% 27%,86% 30%,83% 36%,86% 45%,77% 41%,78% 60%,75% 70%,69% 80%,60% 88%,50% 93%,40% 88%,31% 80%,25% 70%,22% 60%,23% 41%,14% 45%,17% 36%,14% 30%,21% 27%,21% 22%,39% 17%,42% 10%,46% 13%)}
+
+/* Keep the full name readable from a keyboard, including at desktop zoom. */
+.wave-field .wave-ticket:focus-visible,.ft-lineup .ft-ticket:focus-visible,.foil-deck button:focus-visible{
+ outline:3px solid #fff0a1;outline-offset:3px;z-index:5
+}
+.wave-field .wave-ticket:is(:focus-visible,:hover){z-index:6}
+.wave-field .wave-ticket:is(:focus-visible,:hover) .player-foil[data-long=true]>b{
+ inset:70% auto auto 50%;transform:translateX(-50%);width:max-content;max-width:min(210px,32vw);
+ padding:4px 10px;line-height:1.25;font-size:12px;clip-path:none;border-radius:4px
+}
+@media(prefers-reduced-motion:reduce){
+ .wave-field *,.foil-deck *,.shape-news,.opening-card,.wave-links path{animation:none!important;transition:none!important}
+}

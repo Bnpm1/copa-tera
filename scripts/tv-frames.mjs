@@ -6,7 +6,7 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {setTimeout as sleep} from 'node:timers/promises'
 const WS=createRequire(new URL('../tv/package.json',import.meta.url))('ws')
-const vite=await createServer({server:{middlewareMode:true,hmr:false},plugins:[{
+const vite=await createServer({server:{middlewareMode:true,hmr:false,ws:false},plugins:[{
  name:'tv-fixture',enforce:'pre',transform(code,id){
   if(id.endsWith('/src/App.jsx'))return code+'\nexport {EMPTY,studioFrame,sampleRadarPlayback}'
  }
@@ -27,10 +27,10 @@ try{
  const {EMPTY,studioFrame,sampleRadarPlayback,liveWindow}=await vite.ssrLoadModule('/src/App.jsx')
  let seed=41122
  Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
- const [home,away]=EMPTY().teams
+ const teams=EMPTY().teams,home=teams.find(t=>t.id==="LIM"),away=teams[0]
  const next=liveWindow(home,away,{id:'local',drama:true,draw:true})
- const session={home,away,...next(false)}
- for(let i=1;i<10;i++)session.timeline.push(...next(false).timeline)
+ const session={home,away,...next(true)}
+
  host=await open()
  send(host,{type:'host',secret:key()})
  const {id}=await wait(host,'ready')
@@ -40,18 +40,29 @@ try{
  send(client,{type:'watch',id,nick:'Teste',token:key()})
  await wait(client,'cup')
  let seq=0
- for(const speed of [.5,4]){
+ for(const speed of process.argv[2]?[Number(process.argv[2])]:[.5,1,2,4]){
   const result={speed,received:0,player:0,ball:0,roundedPlayer:0}
-  const frames=session.timeline.map((f,i)=>[i,f]).sort((a,b)=>b[1].displayMs-a[1].displayMs).slice(0,5)
+  const frames=session.timeline.map((f,i)=>[i,f])
+  const start=performance.now()
   for(const [step,f] of frames){
+   if(step===180){
+    client.close()
+    client=await open()
+    const resumed=wait(client,'frame')
+    send(client,{type:'watch',id,nick:'Retorno',token:key()})
+    const restored=await resumed
+    assert.equal(restored.seq,seq)
+    assert.deepEqual(restored.xy,result.last)
+    result.resumed=seq
+   }
    let prev
    for(let t=0;t<f.displayMs;t+=1000/60*speed){
     const pose=sampleRadarPlayback(f,t,f.displayMs)
-    const packet=studioFrame(session,step,{...pose,matchId:'local',tv:{step,half:1,beat:0},rotation:0})
+    const packet=studioFrame(session,step,{...pose,matchId:'local',tv:{step,half:step>=180?2:1,beat:0},rotation:0})
     send(host,{...packet,seq:++seq})
     const rx=await wait(client,'frame')
     assert.equal(rx.seq,seq)
-    result.received++
+    result.received++;result.last=rx.xy
     if(prev){
      for(const k of ['xy','ball'])for(let j=0;j<rx[k].length;j+=2){
       const delta=fn=>Math.hypot(...[j,j+1].map(i=>fn(rx[k][i])-fn(prev[k][i])))/speed
@@ -61,9 +72,10 @@ try{
      }
     }
     prev=rx
-    await sleep(7)
+    await sleep(5.5)
    }
   }
+  delete result.last;result.durationMs=Math.round(performance.now()-start);result.phases=frames.length
   console.log(JSON.stringify(result));assert(result.player<3&&result.received>20)
  }
 }finally{client?.close();host?.close();await vite.close()}

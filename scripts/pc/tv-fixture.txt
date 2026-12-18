@@ -1,0 +1,21 @@
+
+export async function prepare(){
+ crests={...(await import('./crests.js')).default,LIM:limBadge}
+ Object.assign(logos,crests)
+}
+export function testView(i,p){
+ const [games,start,other,live,end,report]=p
+ if(i===41){bracket(games);panel.receive(games);show({match:null})}
+ if(i===42){show({...start,introWave:5})}
+ if(i===43){show(live);panel.receive(live)}
+ if(i===44)openChat(true)
+ if(i===45){openChat(false);select('cup')}
+ if(i===46)select('stats')
+ if(i===47)select('players')
+ if(i===48){select('archive');panel.receive(report)}
+ if(i===49||i===50)document.querySelectorAll('.reportTabs button')[i-48]?.click()
+ if(i===51)select('ranking')
+ if(i===52){panel.receive({type:'wallet',user:{nick:'Local',balance:1000,tickets:[]}});select('bets')}
+ if(i===53){select('live');show(end)}
+ if(i===54){bracket({...games,champion:start.teams[0].name,championId:'LIM'});show({match:null})}
+}

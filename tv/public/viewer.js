@@ -143,8 +143,9 @@ function opening(d){
   intro.querySelectorAll('.wave-ticket').forEach(el=>el.setAttribute('aria-hidden',Number(el.dataset.wave)>wave))
   intro.querySelector('.wave-label').textContent=labels[wave]?'0'+(wave+1)+' · '+labels[wave]:team.formation
  }
- if(intro.dataset.token===d.match+team.id){reveal();return}
- intro.dataset.token=d.match+team.id
+ const token=JSON.stringify([d.match,team.id,team.formation])
+ if(intro.dataset.token===token){reveal();return}
+ intro.dataset.token=token
  const field=node('div',''),introText=node('div','')
  if(d.final||d.classic||/semi/i.test(d.stage))introText.append(node('h3',d.final?'★ A GRANDE FINAL':d.classic?'DIA DE CLÁSSICO':'SEMIFINAL • VALE A VAGA'))
  introText.append(badge(team.id,team.name),node('small',d.introSide?'VISITANTE':'MANDANTE'),node('h2',team.name),node('strong',team.formation),node('p','Técnico · '+(team.coach||'A definir')))
