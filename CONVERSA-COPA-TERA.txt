@@ -3122,3 +3122,10 @@ Próximo passo — corrigir a área útil do campo e trabalhar os itens 13 a 25,
 Usuário: Mesmo pedido das 25 melhorias, sem nova mensagem.
 Assistente: Os oito testes no navegador passaram ao alternar 0,5×, 1×, 2× e 4× com Drama ligado e desligado. A primeira versão do motor piorou os picos nos acréscimos. Vou revisar a duração das sequências de passes e reposições, mantendo os 180 segundos regulamentares em 1×.
 Próximo passo — corrigir recorte de 1,8 px em 1024, rótulo de Drama, contagem de cabeceios e movimento. Validar em nova bateria, comparar 10 temporadas e conferir a TV em uma Copa completa.
+
+
+18/12/2026 • Pacote de 25
+Usuário: Mesmo pedido das 25 melhorias, sem nova mensagem.
+Assistente: O 5-4-1 agora aparece inteiro nas três larguras de PC testadas. Também rodei uma sequência controlada de três defesas alternando os lados. O goleiro acumulou tempo de recuperação e voltou ao estado inicial após a pausa. Vou conferir a frequência dessas situações nas partidas simuladas.
+Na versão mais recente, os passos rápidos caíram de 18.449 para 13.966 no progressivo e de 1.156 para 695 no completo. Ainda há uma regressão no pico isolado do modo completo, nos acréscimos. Vou testar outra semente e separar esse resultado da média no relatório.
+Próximo passo — validação independente, comparativo das quatro velocidades, testes finais no navegador, notas por tela e IA, revisão e integração dos arquivos conferidos.
