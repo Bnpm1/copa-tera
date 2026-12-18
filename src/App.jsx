@@ -2067,10 +2067,10 @@ function makePlaybackBudget(timeline,events,clock){
   const work=weights.reduce((a,b)=>a+b,0)
   // Reserve time for consecutive long actions without borrowing heavily from the next one.
   const budget=REAL_MINUTE_MS+clock.credit
-  const reserve=Math.min(4200,left*1200)
-  const settling=Math.max(0,900+(clock.credit-reserve)*.32)
-  const target=work*.38+holds.reduce((a,b)=>a+b,0)+settling
-  const ms=Math.round(clamp(Math.max(840,target),budget-Math.min(5400,left*1250),budget+Math.min(2500,left*420)))
+  const reserve=Math.min(2400,left*1100)
+  const target=Math.min(work*.56,3000)+(clock.credit-reserve)*.25
+  const desired=Math.max(work*.28,target)+holds.reduce((a,b)=>a+b,0)
+  const ms=Math.round(clamp(Math.max(880,desired),budget-Math.min(5400,left*1250),budget+Math.min(2500,left*420)))
   clock.credit=budget-ms
   return spread(0,4,ms)
  }
