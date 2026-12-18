@@ -2745,3 +2745,8 @@ Os dois primeiros jogos passaram nos testes de posse, contato e relógio. Próxi
 
 Assistente:
 A bateria principal está em andamento. Próxima alteração — integrar os dados do radar à análise da partida e ao replay, adaptar tv/public/viewer.js às animações, incluir comparação de campanhas e confrontos e melhorar a leitura dos menus em src/App.jsx e src/index.css. A transmissão só deve mostrar eventos já exibidos.
+
+Assistente:
+Vou montar os mapas com as posições e os passes registrados no radar. Durante a transmissão, a análise vai usar apenas os minutos já exibidos. Nos arquivos antigos, vou ocultar os indicadores que dependem de dados que ainda não eram gravados.
+As 32 partidas principais passaram, mas encontrei dois problemas. O xG ficou abaixo dos gols marcados e o pico de movimento ao vivo subiu de 5,39 para 6,18. Vou ajustar os dois e reservar uma série com outra semente para conferir o resultado.
+Próxima alteração em src/App.jsx — ajustar estimativa de chance, distribuição de tempo e leitura do jogo, calibrar partidas rápidas e revisar erros apontados pela validação. Adicionar testes de integração e verificar animações.
