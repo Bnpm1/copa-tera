@@ -2731,3 +2731,10 @@ Resultados locais antes de enviar o código para evolucao/ia-40, PR #2
 - node scripts/radar-regression.mjs 0 16 72291 true — cálculo completo manteve 13.677 passos rápidos e pico de 5,13.
 - Relógio regulamentar de 180 segundos, mais 2 segundos por minuto adicional. Sem falhas de duração, posse ou contato. Sem novo build Vite, teste visual ou deploy.
 Próxima alteração — enviar src/App.jsx e scripts/radar-regression.mjs testados para o PR #2. A main recebe somente o histórico. Depois, verificar se existe cópia externa do pacote de 35 e retomar decisões de passe, visão e leitura ao receber a bola.
+
+Usuário:
+pode meter marcha nas 35 melhorias, foca principalmente nas IAs da 1 a 15, depois me de as notas detalhadas de tudo com o antes e depois e não esquece de atualizar o txt antes de cada alteração
+
+Assistente:
+Vou registrar seu pedido no TXT antes de editar o projeto. Começarei pelas IAs dos itens 1 a 15 e vou comparar a versão atual com a nova usando as mesmas partidas e os mesmos critérios.
+Primeira alteração — motor em src/App.jsx. Base 0ab9c7b. Leitura, contato, finalização, linhas defensivas, decisões coletivas e condições de jogo.
