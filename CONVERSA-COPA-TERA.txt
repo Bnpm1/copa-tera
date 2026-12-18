@@ -2689,3 +2689,5 @@ Assistente:
 Os primeiros jogos passaram sem falhas nos testes de posse e contato. Adicionei verificações para roubadas durante o drible, alcance da perna e xG por chute. O xG será uma estimativa do simulador, calculada pela posição, pelo ângulo e pela pressão defensiva. Ainda precisa de calibração com mais partidas.
 
 Próximo bloco — mapas ao vivo, transmissão, análises, replay, animações e refinamento visual.
+
+Assistente: Nos testes, encontrei uma falta em que o chute bloqueado saiu para trás. Também vi que o xG subestimou os gols e que houve um pico de velocidade. Vou corrigir a trajetória, ajustar a estimativa e repetir os testes com outras partidas.
