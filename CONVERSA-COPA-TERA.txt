@@ -2037,3 +2037,7 @@ Vou guardar os gols, as defesas e as bolas na trave junto com o resultado de cad
 
 Assistente:
 A bateria de 32 jogos registrou oito socos e uma defesa agarrada antes do cabeceio. O teste antigo classificou essas nove saídas como passes errados. Vou separar essa verificação e corrigir um recuo involuntário que apareceu durante a preparação de um cruzamento. Na TV, vou distinguir o tempo de ida e volta medido por espectador da estimativa de atraso da imagem.
+
+
+Assistente:
+O primeiro teste do chat passou com dois perfis no mesmo IP, uma aba duplicada e cinco larguras de tela. Já a nova rodada de partidas encontrou uma falha ao atualizar a confiança de um jogador. Vou conferir a sincronização das expulsões e incluir testes de resposta, reação, silenciamento e atalhos.
