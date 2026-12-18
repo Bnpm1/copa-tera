@@ -1382,3 +1382,66 @@ body:has([role=dialog]) .jump-next{display:none}
 .tera-shell .exchange.quoted>section{border-top:3px solid var(--team-tone);background:linear-gradient(150deg,color-mix(in srgb,var(--team-tone) 14%,#10243b),#091829 68%)}
 .exchange-change{margin-top:12px;padding:10px;border-radius:8px;background:#071425;color:#ffb6a9;font-weight:700;font-variant-numeric:tabular-nums}
 .exchange-change[data-up=true]{color:#7df4cf}
+
+/* Workspaces for squad, fixtures and local recovery. */
+.tera-duo,.tera-round,.tera-choice,.tera-settings {display:grid;gap:14px;min-width:0}
+.tera-duo {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:14px 0}
+.tera-duo>* {min-width:0;overflow-wrap:anywhere}
+.tera-choice,.tera-round,.tera-settings header {background:linear-gradient(125deg,#14212b,#101117 80%);padding:16px;border:1px solid #334454;border-radius:14px;align-content:start}
+.tera-choice strong,.tera-settings header small,.tera-duo h4 {color:#7dd3fc;font-size:12px;font-weight:750;letter-spacing:.05em}
+.tera-choice label,.tera-settings label {display:grid;gap:6px;font-size:13px}
+.tera-choice small,.tera-settings small {color:#b1bdcb}
+.tera-choice input[type=range],.tera-round progress {accent-color:#34d399;width:100%}
+.tera-results {display:grid;max-height:160px;overflow:auto}
+.tera-results button {text-align:left;padding:8px;border-bottom:1px solid #354354}
+.tera-results button:hover,.tera-results button:focus-visible {background:#124139}
+.tera-round {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:center;margin:12px 0;font-size:13px}
+.tera-fixture[data-path=true] {border-color:#34d399;background:#0c2926;box-shadow:inset 4px 0 #34d399}
+.tera-settings header {border-left:3px solid #fbbf24;gap:6px}
+.tera-settings header h3 {font-size:21px;color:#fafafa}
+.tera-settings details,.ct-box>summary,.quick-path button,.ct-row>button {border-radius:10px}
+.tera-settings details {padding:12px;border:1px solid #354354;background:#11151b}
+.tera-settings .danger-box {border-color:#713438;color:#fecaca}
+.tera-settings select,.tera-choice select,.tera-duo select {width:100%;min-width:0;max-width:100%}
+.tera-settings>* {min-width:0;overflow-wrap:anywhere}
+.quick-path button,.ct-row>button {min-height:36px}
+.quick-path button:focus-visible,.ct-row>button:focus-visible,.tera-choice button:focus-visible {outline:2px solid #7dd3fc;outline-offset:2px}
+
+/* Análise de campo e navegação secundária */
+.read-game,.read-tactic,.campaign-table{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.read-game{background:#0a171c;border:1px solid #244247;border-radius:14px;margin:10px 0;color:#cfe6ea;font-size:13px;padding:10px 14px}
+.read-game summary{font-weight:800;cursor:pointer;color:#f8fafc;padding:6px 0}
+.read-game summary span,.read-game small{display:block;font-weight:500;color:#99c8cc;margin-top:5px}
+.read-game svg{width:100%;max-width:720px;margin:8px auto;border-radius:8px}
+.read-game label,.read-game input{display:block;width:100%;accent-color:#45e5be;margin:10px 0}
+.read-game strong{color:#71ebcb}
+.read-tactic{border-left:3px solid #e7bc59;background:#292417;color:#f8dc98;padding:8px 12px;font-size:13px;margin:6px 0}
+.read-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:6px;margin-top:12px}
+.read-events,.campaign-table{display:flex;gap:6px;overflow:auto;padding:8px 0;scrollbar-width:thin}
+.read-events button,.read-filter select{min-width:0;flex:none;white-space:nowrap;border:1px solid #37565c;border-radius:8px;padding:8px;background:#132b33;color:#d6efed}
+.read-events [aria-pressed=true]{background:#aff6dc;color:#0b3434}
+.campaign-table table{width:100%;font-variant-numeric:tabular-nums}
+.campaign-table :is(td,th){padding:10px;text-align:right;border-bottom:1px solid #334155;white-space:nowrap}
+.campaign-table th{color:#a7f3d0}
+.tera-shell .quick-path{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border:1px solid #30414a;border-radius:14px;background:#0a131bee}
+.tera-shell .quick-path button{min-height:40px;padding-inline:13px;font-weight:700}
+.tera-shell .ct-box>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(105deg,#12262d,#111822);color:#daeeee;cursor:pointer;overflow-wrap:anywhere}
+.tera-shell .ct-box>summary:after{content:'+';color:#91ebce;font-size:17px}
+.tera-shell .ct-box[open]>summary:after{content:'−'}
+.tera-shell .ct-box[open]>summary{margin-bottom:12px;box-shadow:inset 3px 0 #53d4b4}
+.tera-shell :is(.quick-path button,.ct-box>summary,.read-game button,.read-game select):focus-visible{outline:2px solid #ffda84;outline-offset:2px}
+
+/* Navegação em listas e telas de gestão */
+.tera-shell .tera-header .tera-nav button[aria-current=page]{background:linear-gradient(0deg,#e3b34126,transparent);box-shadow:inset 0 -2px #ffda84}
+.tera-shell:is([data-tab=players],[data-tab=teams],[data-tab=market]){--section-accent:#bcbdff}
+.tera-shell:is([data-tab=history],[data-tab=records],[data-tab=impact],[data-tab=hall]){--section-accent:#74e7d3}
+.tera-shell:is([data-tab=cup],[data-tab=friendly],[data-tab=press],[data-tab=roster]){--section-accent:#fcd483}
+.tera-shell .tera-main .section-intro{border-inline-start:4px solid var(--section-accent,#56dec3);border-radius:8px 16px 16px 8px;background:linear-gradient(115deg,#172b40,#0c1625 78%)}
+.tera-shell .section-intro :is(h1,h2,h3){letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.tera-shell .catalog-search{border-bottom:1px solid #34516c;padding-bottom:10px}
+.tera-shell .catalog-search input{border-radius:12px;border:1px solid #50708b;background:#0b1829;min-height:42px}
+.tera-shell .tera-main :is(select,input,button):focus-visible{outline:2px solid var(--section-accent,#75ead6);outline-offset:2px}
+.tera-shell .tera-main table{font-variant-numeric:tabular-nums}
+.tera-shell .tera-main tbody tr:focus-within,.tera-shell .tera-main tbody tr:hover{box-shadow:inset 3px 0 var(--section-accent,#75ead6);background-color:#4a71972b}
+.tera-shell .tera-settings summary{border-inline-start:3px solid #85d7ce;padding-inline:12px;min-height:40px;align-content:center}
+@media(max-width:680px){.tera-shell .quick-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}.tera-shell .quick-path button{white-space:normal;overflow-wrap:anywhere}}

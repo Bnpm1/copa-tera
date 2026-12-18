@@ -540,9 +540,9 @@ function paint(now){
   players[z.id]={x:mix(from.xy[j],pose.xy[j]),y:mix(from.xy[j+1],pose.xy[j+1])};byId[z.id]=z
  }
  const {contact,flight,rotation,owner,ball}=pose
- const m={players,rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
+ const m={players,stride:pose.stride&&{...pose.stride,id:pose.stride.id+1},rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
-  flight:flight&&{from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
+  flight:flight&&{save:pose.save,from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
  drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
  texture=m.pitchTexture
@@ -688,13 +688,20 @@ function bracket(d){
  }))
 }
 function connect(){
- if(stopped||!valid(channel))return
+ if(stopped||!valid(channel)||socket?.readyState===WebSocket.CONNECTING||socket?.readyState===WebSocket.OPEN)return
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
+ const channelSocket=socket
+ const timeout=setTimeout(()=>{if(socket===channelSocket&&channelSocket.readyState===WebSocket.CONNECTING)channelSocket.close()},8000)
  lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
  const optIn=$('#direct').checked&&!!window.RTCPeerConnection
  sequence=0;lastAck=lastDirect=-Infinity;peerRtt=null
- socket.onopen=()=>socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
+ socket.onopen=()=>{
+  clearTimeout(timeout)
+  if(socket!==channelSocket)return channelSocket.close()
+  previous=current=null
+  socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
+ }
  socket.onmessage=e=>{
   try{
    const d=JSON.parse(e.data)
@@ -755,12 +762,19 @@ function connect(){
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{
+  clearTimeout(timeout)
+  if(socket!==channelSocket)return
   direct?.close();direct=null
   draft.disabled=compose.querySelector('button').disabled=true
   if(!stopped)put('#chatStatus','Reconectando…')
   if(!stopped){if(!$('#lobby').hidden)join.disabled=false;panel.reset();if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','Canal indisponível. Confira o convite ou aguarde a reconexão.');retry=setTimeout(connect,Math.min(9000,600*2**attempt++)+Math.random()*500)}
  }
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||stopped||!socket)return
+ if(socket.readyState===WebSocket.CLOSED)connect()
+ else if(socket.readyState===WebSocket.OPEN&&Date.now()-lastPacket>15000)socket.close()
+})
 window.addEventListener('online',()=>{if(socket?.readyState===WebSocket.CLOSED)connect()})
 setInterval(()=>{
  if(!stopped&&info&&!info.review&&!info.intro&&!info.paused&&!info.finished&&Date.now()-lastPacket>10000&&socket?.readyState===WebSocket.OPEN)socket.close()

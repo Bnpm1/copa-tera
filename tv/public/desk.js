@@ -88,10 +88,11 @@ export function desk(send,badge){
  const club=id=>cup?.clubs.find(x=>x[0]===id)?.[1]||''
  function title(t){root.append(el('h2',t))}
  let order='rating',reportTab='Estatísticas'
+ try{const saved=localStorage.getItem('tera-tv-sort');if(['rating','g','a','saves'].includes(saved))order=saved}catch{}
  function players(list){
   const sort=el('select');sort.setAttribute('aria-label','Ordenar jogadores')
   for(const [id,label] of Object.entries({rating:'Nota',g:'Gols',a:'Assistências',saves:'Defesas'}))sort.append(new Option(label,id))
-  sort.value=order;sort.onchange=()=>{order=sort.value;render()};root.append(sort)
+  sort.value=order;sort.onchange=()=>{order=sort.value;try{localStorage.setItem('tera-tv-sort',order)}catch{}render()};root.append(sort)
   const teams=[...new Set(list.map(p=>p.team))]
   for(const team of teams){
    const top=el('h3',club(team),'team-heading');top.prepend(badge(team,club(team)));root.append(top)
@@ -157,7 +158,7 @@ export function desk(send,badge){
   root.append(el('div',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins','balance'))
   root.append(el('small','Perfil salvo neste navegador. Recarregar mantém o saldo. Moedas virtuais sem valor real. Resultado em 90 min inclui acréscimos. Só a classificação considera pênaltis.'))
   const grid=el('div','','boards');root.append(grid)
-  const board=el('section'),ticket=el('section');grid.append(board,ticket)
+  const board=el('section'),ticket=el('section');ticket.className='tera-ticket';ticket.setAttribute('aria-label','Bilhete atual');grid.append(board,ticket)
   const games=cup.games.filter(g=>g.markets?.length)
   legs=legs.filter(l=>games.some(g=>g.key===l.game))
   if(!games.length)board.append(el('p','Aguardando confrontos abertos. As apostas fecham na apresentação.'))
@@ -181,6 +182,8 @@ export function desk(send,badge){
    }
   }
   ticket.append(el('h3','Bilhete · '+legs.length+'/5 jogos'))
+  if(legs.length)ticket.append(el('small','Cotação combinada · '+legs.reduce((v,l)=>v*l.odds,1).toFixed(2)+'×'))
+  else ticket.append(el('small','Escolha um resultado para adicionar ao bilhete.'))
   for(const l of legs)ticket.append(button('× '+l.label+' @ '+l.odds,()=>{legs=legs.filter(x=>x!==l);render()}))
   const input=el('input'),total=el('p'),submit=button('Confirmar aposta',()=>{
    pending=token();send({type:'bet',id:pending,stake,legs:legs.map(({game,market,pick,odds})=>({game,market,pick,odds}))});submit.disabled=true

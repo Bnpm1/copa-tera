@@ -86,6 +86,14 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  let positions=m.players;
  if(party){
+  ctx.save()
+  for(let i=0;i<76;i++){
+   const t=(party.progress*1.4+i/76)%1
+   ctx.fillStyle=i%2?'#fff':c.specs.find(z=>z.i===party.side)?.color||'#fcd34d'
+   ctx.globalAlpha=(1-t)*.85
+   ctx.fillRect((i*191+Math.sin(t*12+i)*21)%1000,i%2?6+t*74:542-t*74,4,3+i%6)
+  }
+  ctx.restore()
   const t=clamp(party.progress*1.6,0,1),ease=t*t*(3-2*t);
   const scorer=c.specs.find(z=>z.i===party.side&&z.j===party.number),origin=scorer&&positions[scorer.id];
   if(origin){
@@ -107,7 +115,13 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  ctx.drawImage(m.pitchTexture,0,0);
  // Waving flags along both terraces.
  for(let j=0;j<14;j++){
-  const y=j%2?542:7,x=38+j*70,wave=Math.sin((m.tv?.beat||0)+j*2);
+  const surge=party?Math.sin(Math.PI*clamp(party.progress,0,1)):0
+  const x=38+j*70,wave=Math.sin((m.tv?.beat||0)+j*2+(party?.progress||0)*21)
+  const y=(j%2?542:7)+(j%2?-1:1)*surge*(6+5*wave)
+  if(surge){
+   ctx.fillStyle=j%2?'#ffd56d':'#d6fdf5'
+   for(let k=0;k<6;k++)ctx.fillRect(x+k*7,y+(j%2?-1:1)*(7+4*Math.sin(k+wave*3)),3,4)
+  }
   ctx.fillStyle=j%3?c.ground?.color||'#67f4cd':'#fff';
   ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+20,y-5+wave*3);ctx.lineTo(x+20,y+4+wave*3);ctx.lineTo(x,y+4);ctx.fill()
  }
@@ -149,11 +163,22 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(c.selectable)canvas.targets=positions
  let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
- const jump=f?.header?.player===z.id,dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
- const slide=f?.kind==='slide'&&f.kicker===z.id
+ const jump=f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
+ const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
  const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  const rising=m.rising?.id===z.id?m.rising.amount:0
  const angle=m.angles?.[z.id],mirror=c.minute>45?-1:1
+ if(m.stride?.id===z.id&&!waiting){
+  const stride=m.stride,dir=angle?.run??(z.i?Math.PI:0)
+  ctx.save();ctx.translate(v.x,v.y)
+  ctx.rotate(stride.reach?Math.atan2(m.ball.y-v.y,m.ball.x-v.x):Math.atan2(Math.sin(dir),mirror*Math.cos(dir)))
+  ctx.lineCap='round';ctx.lineWidth=4;ctx.strokeStyle=kit.trim
+  for(const sign of [-1,1]){
+   const phase=(sign>0?stride.left:stride.right)||0
+   ctx.beginPath();ctx.moveTo(0,sign*4);ctx.lineTo(r+2+phase*5+(sign>0?(stride.reach||0)*8:0),sign*5);ctx.stroke()
+  }
+  ctx.restore()
+ }
  if(!moving&&angle&&!waiting){
   const limb=(a,len,width,ink)=>{
    ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(v.x+mirror*Math.cos(a)*len,v.y+Math.sin(a)*len)
@@ -168,7 +193,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(rising*.92);ctx.scale(1+rising*.62,1-rising*.31);ctx.translate(-v.x,-v.y)
  }
  if(moving){
-  const stretch=slide?Math.sin(Math.PI*u*.73):Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
+  const stretch=f?.wall?.low===z.id?1:f?.wall?.standing?.includes(z.id)?Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.06)/.53))):slide?Math.sin(Math.PI*u*.73):Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
   const aim=Math.atan2(m.ball.y-v.y,m.ball.x-v.x)
   ctx.save();ctx.translate(v.x,v.y-(jump?12*stretch:0));ctx.rotate(aim)
   ctx.lineCap='round'
@@ -177,11 +202,11 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    ctx.lineWidth=6;ctx.strokeStyle=ink;ctx.stroke();circle(ex,ey,3.8,dive?'#fff':kit.trim,'#132137')
   }
   for(const sign of [-1,1]){
-   const reach=dive?23*stretch:4
+   const reach=dive?(f.save?.part==='corpo'?7:f.save?.part==='pés'?5:f.save?.style==='ponta dos dedos'?28:23)*stretch:4
    limb(0,sign*7,reach*.5-3,sign*14,reach+3,sign*(18+(jump?5:-10)*stretch),keeper?kit.keeper:kit.tint)
   }
   if(slide||dive){
-   const reach=(slide?25:-19)*stretch
+   const reach=(slide||f?.save?.part==='pés'?25:-19)*stretch
    limb(0,4,reach*.5,8,reach,5,kit.ink)
    limb(-2,-5,-12,-13,-18,-6,kit.ink)
   }
