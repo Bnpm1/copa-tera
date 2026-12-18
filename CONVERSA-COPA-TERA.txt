@@ -2742,3 +2742,6 @@ Primeira alteração — motor em src/App.jsx. Base 0ab9c7b. Leitura, contato, f
 Assistente:
 O motor já calcula a posição e a orientação dos jogadores. Vou usar esses dados para limitar o que cada atleta percebe, rever passes perto do toque e calcular o xG a partir da posição da bola, do ângulo e da pressão defensiva.
 Os dois primeiros jogos passaram nos testes de posse, contato e relógio. Próxima alteração — ligar a física da bola às interceptações, ao gramado e ao vento, revisar as etapas do desarme e levar pés e defesas ao radar e à TV. Arquivos do bloco — src/radar-worker.js, src/App.jsx, tv/public/pitch.js e teste scripts/radar-regression.mjs.
+
+Assistente:
+A bateria principal está em andamento. Próxima alteração — integrar os dados do radar à análise da partida e ao replay, adaptar tv/public/viewer.js às animações, incluir comparação de campanhas e confrontos e melhorar a leitura dos menus em src/App.jsx e src/index.css. A transmissão só deve mostrar eventos já exibidos.
