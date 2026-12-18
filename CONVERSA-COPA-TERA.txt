@@ -3067,3 +3067,10 @@ Próximo bloco — reservar tempo para a saída da interceptação, compactar s�
 Usuário: mesmo pedido das 40 propostas, exceto 36 e 39.
 Assistente: As 280 verificações de layout passaram. No teste de quatro temporadas, o uso de memória ao final caiu de 93 para 14 MiB. Vou conferir a versão final da TV e separar, no relatório, os ganhos medidos das notas de avaliação visual.
 Próximo bloco — consolidar os resultados, comparar as 55 telas e os 21 critérios, registrar os limites, publicar e verificar o conjunto na main sem substituir trabalho concorrente.
+
+
+18/12/2026 • Retomada
+Usuário: Continue o FutTera em Bnpm1/copa-tera. Leia primeiro CONVERSA-COPA-TERA.txt na main, confira commits, branches e PRs e retome o pacote de 40 propostas de 18/12 após 9abcded, excluindo 36 e 39. Preserve trabalho novo. Antes de cada bloco registre no TXT minhas mensagens, suas respostas e o próximo passo. Priorize visual e responsividade, cartas originais com retratos genéricos em Times e evolução da IA e física. Compare antes e depois, teste e reavalie as 55 telas e os 21 critérios de IA. Informe notas anteriores, atuais, variações, pendências e o que chegou à main. Meta de 9,50 em cada critério. e liste o que da pra melhorar para chegar no que falta pra meta
+Assistente: Vou começar pelo TXT da main e conferir o histórico do GitHub antes de editar. Assim consigo separar o que já entrou, o que está em andamento e o que falta no pacote de 18/12.
+Os cinco commits depois de 9abcded alteraram só o TXT. As cartas e os testes descritos ali não chegaram à main. As dez branches secundárias estão atrás dela e os dois PRs estão fechados. Vou reconstruir as mudanças a partir do código confirmado e repetir as medições.
+Próximo passo — montar a base de testes, medir e implementar visual e cartas em Times, preservando dados e excluindo 36 e 39.
