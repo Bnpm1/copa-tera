@@ -393,3 +393,13 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
  #desk .reportTabs{display:flex;flex-wrap:wrap;gap:6px}
  #desk .reportTabs button{min-height:44px;flex:1 1 auto}
 }
+
+/* Desktop: keep long club names, report tabs and chat readable. */
+.reportTabs{display:flex;flex-wrap:wrap;gap:8px}
+.reportTabs button,#find,#compose button{min-height:38px}
+#roomChat #messages{overflow-wrap:anywhere;overscroll-behavior:contain}
+#stats,#journey,#next,#pre{overflow-wrap:anywhere}
+#stats tbody tr:nth-child(even),#standings tbody tr:nth-child(even){background:#153246}
+.score,#stats table,#standings table{font-variant-numeric:tabular-nums}
+#champion{background:linear-gradient(115deg,#44371e,#122c36);border:1px solid #b28e4a;border-radius:14px;padding:16px;color:#ffe8a9}
+:focus-visible{outline:3px solid #8fffe2;outline-offset:2px}

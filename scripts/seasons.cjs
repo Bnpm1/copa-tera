@@ -8,7 +8,7 @@ const assert=require('node:assert/strict')
   await page.route('**/src/main.jsx*',r=>r.fulfill({contentType:'application/javascript',body:'window.testReady=true'}))
   await page.route('**/src/App.jsx*',async route=>{
    const response=await route.fetch()
-   await route.fulfill({response,body:await response.text()+'\nexport {EMPTY,newLeague,leagueNext,simulate,develop,compactResult,DIVS};'})
+   await route.fulfill({response,body:await response.text()+'\nexport {EMPTY,newLeague,leagueNext,simulate,develop,compactResult,DIVS,packSave,unpackSave};'})
   })
   await page.goto('http://127.0.0.1:5173/')
   const seasons=Number(process.argv[2]||4)
@@ -30,7 +30,10 @@ const assert=require('node:assert/strict')
      l.clubs=develop(l.clubs,result,[],'Temporada '+l.season).clubs
      g.result=compactResult(result)
     }
+    const sample=l.fixtures[DIVS[0]].games[0].result
     window.league=leagueNext(l)
+    const archived=window.league.archive[0].matches[0].result
+    if(JSON.stringify(sample)!==JSON.stringify(archived))throw Error('Súmula alterada')
     return {season:l.season,games:window.league.archive[0].matches.length,archive:window.league.archive.length}
    })
    assert.equal(row.games,1520);assert.equal(row.archive,i)
@@ -38,5 +41,17 @@ const assert=require('node:assert/strict')
    const heap=await dev.send('Runtime.getHeapUsage')
    console.log({...row,heapMiB:Math.round(heap.usedSize/1048576)})
   }
+  await page.evaluate(async()=>{
+   const {packSave,unpackSave,EMPTY}=await import('/src/App.jsx')
+   const saved=await packSave({...EMPTY(),league:window.league})
+   const restored=await unpackSave(saved)
+   for(const [i,a] of restored.league.archive.entries()){
+    for(const j of [0,9,10,761,1519]){
+     const original=window.league.archive[i].matches[j]
+     if(JSON.stringify(original)!==JSON.stringify(a.matches[j]))throw Error('Falha de restauração '+i+' '+j)
+    }
+   }
+  })
+  console.log('Restauração OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

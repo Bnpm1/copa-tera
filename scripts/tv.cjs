@@ -19,7 +19,18 @@ const assert=require('node:assert/strict');
   p.setDefaultTimeout(12000);return p;
  };
  const host=await page(1366),a=await page(1280),b=await page(1440);
- const click=name=>host.getByRole('button',{name,exact:true}).first().click();
+ const click=name=>host.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();
+ const capture=async(p,name)=>{
+  if(!process.env.SHOTS)return
+  const viewport=p.viewportSize()
+  for(const width of [1024,1366]){
+   await p.setViewportSize({width,height:820})
+   await p.waitForTimeout(110)
+   if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))console.warn('overflow',name,width)
+   await p.screenshot({path:process.env.SHOTS+'/'+name+'-'+width+'.png'})
+  }
+  await p.setViewportSize(viewport)
+ };
  let checkLeague=false;
  const sent=[];
  let observedCup=false;
@@ -33,12 +44,12 @@ const assert=require('node:assert/strict');
  await host.goto(process.env.COPA_URL||'http://127.0.0.1:5173/');
  await click('Transmitir na TERA TV');if(process.env.DIRECT)await host.locator('.direct-toggle input').check();await click('Criar transmissão');
  const url=await host.getByLabel('Link do espectador').inputValue({timeout:55000});
- assert.match(url,/#\w{64}$/);await host.keyboard.press('Escape');
+ await capture(host,'estudio');assert.match(url,/#\w{64}$/);await host.keyboard.press('Escape');
  console.log('Canal aberto');await a.goto(url);
  if(process.env.DIRECT)await a.locator('#direct').check();
- await a.getByLabel('Nick',{exact:true}).fill('Testea');
+ await capture(a,'convite');await a.getByLabel('Nick',{exact:true}).fill('Testea');
  await a.locator('#join button').click();
- await click('Criar campeonato');
+ await capture(a,'espera');await click('Criar campeonato');
  await host.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click();
  await a.locator('#g1').waitFor({state:'attached'});await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#g1 img').first().waitFor();await a.getByText('Transmissão',{exact:true}).click();
  const gameCount=18; // Copa com 12 clubes e repescagem
@@ -59,7 +70,7 @@ const assert=require('node:assert/strict');
  await a.getByText('Titulares em campo').waitFor();
  assert.equal(await a.locator('.squads p').count(),22);
  await a.waitForTimeout(1100);assert.equal(await a.locator('.grass div').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
- await click('Pular');
+ await capture(host,'apresentacao');await capture(a,'introducao');await click('Pular');
  await until(a,()=>document.querySelector('#clock').textContent!=='00:00'&&document.querySelector('#phase').textContent==='1º tempo');
  if(process.env.DIRECT==='required'){
   await a.locator('#signal').filter({hasText:/Direto/}).waitFor()
@@ -88,22 +99,37 @@ const assert=require('node:assert/strict');
  await a.locator('.viewer-heat canvas[aria-label]').waitFor()
  assert.equal(await a.locator('.viewer-heat option').count(),24)
  await a.locator('.viewer-heat summary').click()
- await a.getByText('Estatísticas',{exact:true}).click();
+ await a.locator('nav [data-view="stats"]').click();
  assert.equal(await a.locator('#stats>div').count(),9);
  assert.ok(await a.locator("#stats canvas").isVisible())
  await a.screenshot({path:'/tmp/estat.png'});
  await a.getByText('Transmissão',{exact:true}).click();
  await a.screenshot({path:'/tmp/viewTV.png'});await b.screenshot({path:'/tmp/viewTVdesktop.png'});
- await click('Pular p/ Fim');
+ await capture(host,'aovivo');await capture(a,'transmissao');await click('Pular p/ Fim');
  await a.getByText('ENCERRADA',{exact:true}).waitFor();
  assert.equal(await a.locator('#score').innerText(),await b.locator('#score').innerText());
  console.log('Fim',await a.locator('#score').innerText());
- await a.getByText('Estatísticas',{exact:true}).click()
+ await capture(host,'fim')
+ if(process.env.SHOTS){
+  await a.locator('#toggleChat').click()
+  await a.locator('#roomChat').waitFor()
+  await capture(a,'chat');await a.locator('#closeChat').click()
+  for(const tab of ['players','ranking','bets','archive']){
+   await a.locator('nav [data-view="'+tab+'"]').click()
+   if(tab==='archive'){
+    for(const [i,label] of ['Estatísticas','Acontecimentos','Notas'].entries()){
+     await a.locator('#desk').getByRole('button',{name:label,exact:true}).click()
+     await capture(a,'sumula'+i)
+    }
+   }else await capture(a,tab)
+  }
+ }
+ await a.locator('nav [data-view="stats"]').click()
  await a.getByLabel('Mapa por jogador').selectOption({index:3})
  await a.getByLabel('Comparar com',{exact:true}).selectOption({index:15})
  assert.equal(await a.locator('#stats .individual-zones select:first-of-type option').count(),44)
  await a.getByLabel('Tempo do primeiro mapa').selectOption({index:1})
- await a.getByLabel('Tempo do segundo mapa').selectOption({index:2})
+ await a.getByLabel('Tempo do segundo mapa').selectOption({index:2});await capture(a,'stats')
  assert.match(await a.locator('#stats .zone-pair canvas').first().getAttribute('aria-label'),/180 amostras/)
  assert.equal(await a.locator('#stats .zone-pair canvas').count(),2)
  await a.getByText('Transmissão',{exact:true}).click()
@@ -131,7 +157,7 @@ const assert=require('node:assert/strict');
   assert.equal(await host.getByLabel('Identificar jogador').inputValue(),hit.id)
   await until(host,()=>document.querySelector('canvas[title*="identificá-lo"]')?.style.transform==='scale(1.6)')
   assert.equal(await host.getByLabel('Quadro do replay').inputValue(),'20')
-  await click('Fechar replay');await a.locator('#next.break-card').waitFor();
+  await capture(host,'replay');await click('Fechar replay');await a.locator('#next.break-card').waitFor();
  }
  await click('Iniciar próximo jogo');
  await a.locator('#g2.live').waitFor({state:'attached'});
@@ -142,7 +168,7 @@ const assert=require('node:assert/strict');
  await a.locator('#g2.done').waitFor({state:'attached'});
  await b.locator('#g2.done').waitFor({state:'attached'});
  await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#cup').screenshot({path:'/tmp/chave.png'});
- console.log('Dois jogos no mesmo canal');
+ await capture(a,'chaveTV');console.log('Dois jogos no mesmo canal');
  const total=process.env.ALL_GAMES?gameCount:2;
  for(let n=3;n<=total;n++){
   await click('Iniciar próximo jogo');
@@ -161,7 +187,7 @@ const assert=require('node:assert/strict');
  if(total===gameCount){
   await a.locator('#champion').waitFor();
   assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g'+gameCount+' .winner span').innerText()));
-  await b.locator('.ceremony h2').waitFor();
+  await b.locator('.ceremony h2').waitFor();await capture(b,'taca');await capture(host,'cerimonia');
   await b.locator('.ceremony .goal-log summary').click();assert.ok(await b.locator('.ceremony .goal-log p').count());
   await b.locator('.ceremony .goal-log button').first().click()
   await b.locator('.goal-stage canvas').waitFor()
@@ -211,14 +237,14 @@ const assert=require('node:assert/strict');
  await click('Rodar Jogo Ao Vivo');
  await click('Pular');
  await host.waitForTimeout(2600);
- checkLeague=false;
+ await capture(host,'liga-live');checkLeague=false;
  assert.deepEqual(sent,[]);
  assert.equal(await a.locator('#match').isVisible(),false);
  assert.equal(await b.locator('.game.done').count(),total);
  console.log('Liga excluída');
  await click('Transmitir na TERA TV');await click('Encerrar canal');
  await b.getByText(/Transmissão encerrada pelo/).waitFor();
- await host.getByRole('button',{name:'Transmitir na TERA TV',exact:true}).waitFor({state:'hidden'});
+ await capture(b,'fimTV');await host.getByRole('button',{name:'Transmitir na TERA TV',exact:true}).waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

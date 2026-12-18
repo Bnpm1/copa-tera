@@ -52,6 +52,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  }
  const stream={ensure(i){if(!frames[i].segments.every(s=>s.samples))throw Error("Fase incompleta "+i)}};for(const f of [fa,fb])q.formations[f]=(q.formations[f]||0)+1;for(const ev of r.events){
   const counts=q.ai??={}
+  if(ev.duelChoice==='recuo'){counts.recuos=(counts.recuos||0)+1;if(!['pass','passMiss'].includes(ev.type)||ev.xG||ev.assist||ev.player===ev.passer)error('recuo',n,ev.minute,{type:ev.type})}
   for(const k of ['bootHit','longTouch','lookAway','remembered','swap','improvises','progressive','pressUnit','rechecked','curved','cover','lineLeader','overload','trap','quickThrow','slowPlay','cornerHold','exitSteal','blindPass','scanned','keeperAction','changes']){
    if(k==='changes'?ev.changes?.length:ev[k])counts[k]=(counts[k]||0)+1
   }

@@ -54,7 +54,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const offset=(Math.floor(k/2)*width+j)*2
    const coord=i=>k%2?(seg.samples[i]+seg.samples[i+width*2])/2:seg.samples[i]
    const dx=out[k*3]-coord(offset),dy=out[k*3+1]-coord(offset+1),height=out[k*3+2]
-   const reach=16+seg.bodies[seg.diver].react*.09
+   const body=seg.bodies[seg.diver]
+   const extension=clamp((k/n*seg.duration-135+body.react-body.fatigue*45)/210,0,1)
+   const reach=11+(5+body.react*.09+(body.height-178)*.07)*extension
    if(Math.hypot(dx,dy)>reach+3)continue
    const left=Math.hypot(dx,dy+6,height-12),right=Math.hypot(dx,dy-6,height-12)
    if(height>20&&Math.min(left,right)>reach+3)continue
@@ -85,7 +87,7 @@ function intercept(seg,endpoint){
    if(!radius||height>(seg.wall?.low===id?5:(seg.jump?.[id]??10)+leap)||height<leap*.7)continue
    const i=j*2,px=(seg.samples[row+i]+seg.samples[next+i])/2,py=(seg.samples[row+i+1]+seg.samples[next+i+1])/2
    const gap=Math.hypot(px-x,py-y)
-   const reaction=clamp((u*seg.duration-110)/210,0,1)
+   const reaction=clamp((u*seg.duration-110-55*(seg.bodies?.[id]?.fatigue||0))/210,0,1)
    const reach=height<7&&!shot?Math.min(22,radius+reaction*(seg.bodies?.[id]?.agility||55)*.082):radius
    if(gap>reach)continue
    const deflected=shot||gap>radius*.74
@@ -100,12 +102,15 @@ function intercept(seg,endpoint){
 function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null){
  const current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||wanted[id])}]));
  const order=[...ids].sort((a,b)=>Number(anchors.includes(b))-Number(anchors.includes(a)));
- const cap=(momentum ? .14 : .175)*dt,minGap=spacing;
+ const cap=(momentum ? .122 : .126)*dt,minGap=spacing;
  for(const id of order){const from=current[id],goal=wanted[id],dx=goal.x-from.x,dy=goal.y-from.y,len=Math.hypot(dx,dy);if(len<.0001)continue;let step=Math.min(len,cap),angle=Math.atan2(dy,dx);
   if(momentum&&anchors.includes(id)&&!duel&&spacing===34){
+   const body=bodies?.[id]
+   const drive=clamp(1+((body?.acc??65)-65)*.003-((body?.mass??76)-76)*.002-((body?.height??178)-178)*.0015-(body?.fatigue||0)*.09,.76,1.14)
+   const brake=clamp(1+((body?.balance??65)-65)*.004-((body?.mass??76)-76)*.003,.72,1.15)
    const prior=momentum[id]
    const along=prior?Math.max(0,(prior.x*dx+prior.y*dy)/len):0
-   step=Math.min(step,dt*(along+.00088*dt),dt*Math.sqrt(.00176*len))
+   step=Math.min(step,dt*(along+.00086*drive*dt),dt*Math.sqrt(.00172*brake*len))
   }
   // Smooth unmarked runs, without delaying the player who must make contact.
   if(!anchors.includes(id)&&spacing===34){
@@ -117,7 +122,7 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
-   const speed=Math.min((momentum ? .018 : .175)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
+   const speed=Math.min((momentum ? .018 : .126)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
    const stability=1-turn*.32*(1-(body?.balance??65)/120)
    const mix=Math.min(1,dt*stability*(momentum ? (braking?.00012*agility:.000073*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
@@ -164,11 +169,11 @@ function bootContact(seg,ps,carrier,elapsed){
   if(seg.sides[id]===seg.sides[carrier]||seg.containOnly?.includes(id))continue
   const p=ps[id],dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy)
   if(d<1||d>25)continue
-  const body=seg.bodies[id],arrival=clamp((elapsed-145+body.react)/180,0,1)
+  const body=seg.bodies[id],arrival=clamp((elapsed-145+body.react-body.fatigue*45)/180,0,1)
   // Only the part of the body between boot and ball screens the challenge.
   const hip=ps[carrier],along=((hip.x-p.x)*dx+(hip.y-p.y)*dy)/(d*d)
   const offset=Math.abs((hip.x-p.x)*dy-(hip.y-p.y)*dx)/d
-  const shield=seg.shield&&along>0&&along<1?6*clamp(1-offset/10,0,1):0
+  const shield=seg.shield&&along>0&&along<1?(4+seg.bodies[carrier].balance*.035)*clamp(1-offset/10,0,1):0
   for(const sign of [-1,1]){
    const swing=Math.sin(elapsed/(74+body.mass*.17)+sign*1.57)
    const reach=11+arrival*(4+body.tackle*.055)+swing*2.3-shield-(body.left===(sign<0)?0:1.8)
@@ -226,7 +231,17 @@ function* bakeRadarPaths(frames){
    if(k&&previous)for(const id of ids)if(previous[id])momentum[id]={x:(current[id].x-previous[id].x)/dt,y:(current[id].y-previous[id].y)/dt};
    previous=current
    if(seg.duelRun&&carrier&&k>0){
-    const hit=bootContact(seg,current,carrier,k*dt)
+    // Sweep the gap between poses during fast crossings.
+    let hit=null
+    if(dt>12){
+     const mid={}
+     for(let j=0;j<ids.length;j++){
+      const i=((k-1)*ids.length+j)*2,p=current[ids[j]]
+      mid[ids[j]]={x:(seg.samples[i]+p.x)/2,y:(seg.samples[i+1]+p.y)/2}
+     }
+     hit=bootContact(seg,mid,carrier,(k-.5)*dt)
+    }
+    hit??=bootContact(seg,current,carrier,k*dt)
     if(hit){
      seg.bootHit=hit
      frame.duration-=seg.duration-k*dt
@@ -311,9 +326,9 @@ function* bakeRadarPaths(frames){
   if(seg.reach)intercept(seg,endpoint)
   for(const id in recovery)if((recovery[id].ms-=seg.duration)<=0)delete recovery[id]
   if(seg.diver&&!seg.cut&&!seg.shootout){
-   const total=(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
+   const total=180*(seg.bodies?.[seg.diver]?.fatigue||0)+(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
    const debt=recovery[seg.diver]?.ms||0
-   recovery[seg.diver]={total:total+debt*.52,ms:total+debt*.52}
+   recovery[seg.diver]={total:total+debt*.65,ms:total+debt*.65}
   }
   seg.remaining=Object.fromEntries(Object.entries(recovery).map(([id,r])=>[id,r.ms]))
   seg.angles={}

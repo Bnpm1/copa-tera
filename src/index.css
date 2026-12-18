@@ -1525,3 +1525,37 @@ body:has([role=dialog]) .jump-next{display:none}
  .tera-shell .data-leaders strong{grid-area:1/2/3/3;font-size:23px}
  .tera-shell .data-leaders small{overflow-wrap:anywhere}
 }
+
+/* Central de Times */
+.ft-lineup{container-type:inline-size;margin:16px 0 24px}
+.ft-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ft-tools select{background:#102841;color:#95ffe0;border:1px solid #467b85;border-radius:8px;padding:7px;max-width:100%}
+.ft-tools small{margin-left:auto}
+.ft-lineup small{color:#bad1e4;line-height:2}
+.ft-field{position:relative;isolation:isolate;border:1px solid #488579;border-radius:16px;height:clamp(520px,48cqw,640px);background:repeating-linear-gradient(90deg,#fff0 0 9%,#fff1 9% 18%),radial-gradient(ellipse,#176452,#073232 80%);box-shadow:inset 0 0 40px #041e24}
+.ft-field>svg{position:absolute;inset:0;width:100%;height:100%}
+.ft-face{width:62px;max-width:42%;flex:none}
+.kit-mark .ft-face{width:96px;max-width:100%}
+.ft-ticket{position:absolute;transform:translate(-50%,-50%);width:clamp(108px,13cqw,158px);height:18.8%;border:1px solid #d3e9ba;border-radius:5px 19px 5px 13px;background:linear-gradient(124deg,#061626 25%,transparent 96%),linear-gradient(35deg,#0c2845,var(--ink));box-shadow:0 6px 12px #001b2399;display:grid;grid-template-columns:36% 64%;grid-template-rows:1fr auto;align-items:center;color:#fff;overflow:hidden}
+.ft-ticket .ft-face{max-width:100%;height:100%;min-height:0;width:100%;align-self:end}
+.ft-ticket span{font-size:11px;font-weight:800;line-height:1.1}
+.ft-ticket b{display:block;color:#ffd487;font-size:22px}
+.ft-ticket em{display:block;color:#ffcf93;font-style:normal;font-size:10px}
+.ft-ticket strong{grid-column:1/-1;background:#08172c;border-top:1px solid #ffffff38;font-size:clamp(11px,1.18cqw,14px);line-height:1.1;padding:4px 2px;overflow-wrap:anywhere}
+.ft-ticket:hover,.ft-ticket:focus-visible{outline:3px solid #7fffe0;outline-offset:2px;z-index:1}
+@container (width < 660px){
+ .ft-field{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));height:auto;gap:8px;padding:8px}
+ .ft-ticket{position:static;transform:none;width:100%;height:108px}
+ .ft-field>svg,.ft-lineup>small span{display:none}
+}
+.tera-shell .record-empty{border-radius:16px;padding:32px 16px;display:grid;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 0,#164753,#0a192f 76%);border:1px solid #28516a}
+.record-empty p{color:#c3d6e6;line-height:1.55}
+.tera-shell .news-layout>div,.tera-shell .history-game,.tera-shell .archive-box{border-color:#30516e;background:linear-gradient(112deg,#112d46,#0b182a)}
+.news-feed>li{padding-block:12px;border-bottom:1px solid #355169}
+.tera-shell .report-grid tbody tr:nth-child(even){background:#193044}
+.tera-shell .report-grid tbody tr:hover{background:#175456}
+.tera-shell .report-grid :is(td,th){font-variant-numeric:tabular-nums;padding-block:9px}
+.tera-shell :is(.history-controls,.catalog-search,.club-search) select{min-width:0;max-width:100%}
+.tera-shell :is(button,summary,select,input):focus-visible{outline:3px solid #7efadd;outline-offset:2px}
+@media(min-width:1000px){.tera-shell .tera-main .section-intro{padding-block:15px;margin-bottom:14px}.tera-shell .history-controls{gap:12px}}
+.tera-shell .save-dock.ft-save{position:static;margin-top:12px}

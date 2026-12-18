@@ -1,0 +1,1471 @@
+{
+  "pre": {
+    "formations": {
+      "4-3-3": 2,
+      "4-4-2": 2,
+      "3-5-2": 2,
+      "4-2-3-1": 1,
+      "4-3-3 defensivo": 2,
+      "4-3-2-1": 2,
+      "3-4-3 ofensivo": 1,
+      "5-2-1-2": 2,
+      "4-1-2-3": 2,
+      "3-4-3": 2,
+      "4-4-2 defensivo": 1,
+      "4-1-4-1": 1,
+      "4-3-3 ofensivo": 1,
+      "4-3-3 falso 9": 2,
+      "5-4-1 defensivo": 1
+    },
+    "intents": {
+      "escape": 98,
+      "run": 12,
+      "link": 32,
+      "reset": 36,
+      "switch": 3
+    },
+    "games": 12,
+    "minutes": 1152,
+    "phases": 4704,
+    "segments": 6806,
+    "samples": 278190,
+    "renderSamples": 561204,
+    "possessedSamples": 159641,
+    "passes": 1020,
+    "misses": 46,
+    "goals": 29,
+    "penalties": 32,
+    "reds": 4,
+    "physical": 115,
+    "penaltyFouls": 3,
+    "confirmed": 115,
+    "types": {
+      "foul": 56,
+      "yellow": 36,
+      "injury": 19,
+      "red": 1,
+      "penalty": 3
+    },
+    "failures": {},
+    "examples": [],
+    "maxContactGap": 26.97828944644931,
+    "minContactGap": 23.999956352053257,
+    "minContactMs": 179.999999999995,
+    "maxPossessionGap": 20.99841909615729,
+    "maxBoundary": 3.18168262376508e-05,
+    "maxPlayerStep1x": 4.026967241493988,
+    "maxBallStep1x": 40.26327506219671,
+    "regulationMin": 180000,
+    "regulationMax": 180000,
+    "addedMin": 2000,
+    "addedMax": 20000,
+    "addedCounts": {
+      "1": 2,
+      "3": 1,
+      "4": 1,
+      "5": 2,
+      "8": 2,
+      "9": 3,
+      "10": 1
+    },
+    "paired": {
+      "rapid": [
+        3,
+        3,
+        6
+      ],
+      "radar": [
+        4,
+        4,
+        4
+      ],
+      "goals": [
+        43,
+        29
+      ]
+    },
+    "ai": {
+      "lineLeader": 549,
+      "curved": 156,
+      "overload": 62,
+      "cover": 99,
+      "pressUnit": 185,
+      "lookAway": 24,
+      "rechecked": 169,
+      "scanned": 303,
+      "keeperAction": 49,
+      "corpo desvio": 10,
+      "xG": 40.434000000000005,
+      "shots": 213,
+      "changes": 114,
+      "remembered": 1,
+      "progressive": 72,
+      "corpo encaixe": 18,
+      "quickThrow": 11,
+      "m\u00e3os encaixe": 12,
+      "blindPass": 39,
+      "longTouch": 1,
+      "swap": 49,
+      "bootHit": 19,
+      "p\u00e9s encaixe": 6,
+      "trap": 17,
+      "slowPlay": 19,
+      "p\u00e9s desvio": 2,
+      "m\u00e3os ponta dos dedos": 1
+    },
+    "readDribble": 65,
+    "drive": 65,
+    "cobertura": 47,
+    "corte": 17,
+    "airSamples": 1555,
+    "rematches": 9,
+    "contain": 9,
+    "originalReceiver": 38,
+    "turnarounds": 50,
+    "poorTouches": 38,
+    "aerialErrors": 2,
+    "prote\u00e7\u00e3o": 4,
+    "ricochets": 14,
+    "duel_chute": 33,
+    "returns": 25,
+    "Triangula\u00e7\u00e3o": 18,
+    "habitReads": 20,
+    "duel_passe": 7,
+    "cutReads": 2,
+    "movement": 1347444.8410216144,
+    "steps": 3272639,
+    "ballPeak": {
+      "n": 5,
+      "i": 366,
+      "t": 66.66666666666667,
+      "budget": 253,
+      "from": {
+        "x": 256.4594466565139,
+        "y": 107.43110281125898,
+        "z": 26.899654710411067
+      },
+      "to": {
+        "x": 222.23013831018667,
+        "y": 128.63218223816946,
+        "z": 32.1175183119638
+      },
+      "segments": [
+        [
+          "cross",
+          750,
+          null,
+          {
+            "x": 366.0136624634158,
+            "y": 57.0728042602539
+          },
+          {
+            "x": 109,
+            "y": 224
+          }
+        ],
+        [
+          "clear",
+          750,
+          null,
+          {
+            "x": 109,
+            "y": 224
+          },
+          {
+            "x": 390,
+            "y": 124
+          }
+        ]
+      ]
+    },
+    "peak": {
+      "n": 5,
+      "i": 373,
+      "t": 33.333333333333336,
+      "move": 4.026967241493988,
+      "budget": 161,
+      "p": "0-4",
+      "kinds": [
+        "carry"
+      ],
+      "duration": 1250
+    },
+    "acceleration": {
+      "0-0": {
+        "peak": 17400.78240515442,
+        "count": 140062,
+        "sum": 17571093.10504201
+      },
+      "0-1": {
+        "peak": 17956.037393985236,
+        "count": 140062,
+        "sum": 22030061.12186455
+      },
+      "0-3": {
+        "peak": 16254.263213034954,
+        "count": 140062,
+        "sum": 21193736.703136787
+      },
+      "0-2": {
+        "peak": 15365.045506458011,
+        "count": 140062,
+        "sum": 21109427.263312865
+      },
+      "0-4": {
+        "peak": 17665.56467714584,
+        "count": 140062,
+        "sum": 22627913.522229496
+      },
+      "0-5": {
+        "peak": 17580.674897762532,
+        "count": 140062,
+        "sum": 27682932.24930136
+      },
+      "0-6": {
+        "peak": 15628.303567272507,
+        "count": 140062,
+        "sum": 27302154.54703662
+      },
+      "0-7": {
+        "peak": 16313.28115271813,
+        "count": 134405,
+        "sum": 25619460.99680751
+      },
+      "0-8": {
+        "peak": 17985.48294148744,
+        "count": 140062,
+        "sum": 27275072.4052351
+      },
+      "0-9": {
+        "peak": 17667.264998061994,
+        "count": 138409,
+        "sum": 28567521.570750564
+      },
+      "0-10": {
+        "peak": 15411.67105646769,
+        "count": 140062,
+        "sum": 29649239.69297155
+      },
+      "1-0": {
+        "peak": 12236.926446929447,
+        "count": 140062,
+        "sum": 18713741.06048468
+      },
+      "1-1": {
+        "peak": 14595.619830023787,
+        "count": 140062,
+        "sum": 22136607.11778778
+      },
+      "1-3": {
+        "peak": 14255.226441943425,
+        "count": 140062,
+        "sum": 21687790.180113144
+      },
+      "1-2": {
+        "peak": 15601.976782129359,
+        "count": 140062,
+        "sum": 20881681.42297092
+      },
+      "1-4": {
+        "peak": 16909.27192217799,
+        "count": 140062,
+        "sum": 23784365.070662547
+      },
+      "1-5": {
+        "peak": 17222.201790044237,
+        "count": 133686,
+        "sum": 25148750.47859897
+      },
+      "1-6": {
+        "peak": 14143.980748794753,
+        "count": 140062,
+        "sum": 28296772.483531076
+      },
+      "1-7": {
+        "peak": 17768.078158233475,
+        "count": 140062,
+        "sum": 28018116.013333097
+      },
+      "1-8": {
+        "peak": 17071.483038562765,
+        "count": 139039,
+        "sum": 27647528.943041623
+      },
+      "1-9": {
+        "peak": 17363.85095022078,
+        "count": 140062,
+        "sum": 28817323.146911077
+      },
+      "1-10": {
+        "peak": 17663.215565285067,
+        "count": 140062,
+        "sum": 29919574.867147736
+      }
+    },
+    "scans": 949,
+    "coxa": 79,
+    "reviews": 559,
+    "flights": 1657,
+    "p\u00e9": 790,
+    "redirects": 109,
+    "boxReady": 55,
+    "aerial": 60,
+    "freeKick": 35,
+    "headers": 60,
+    "restarts": 202,
+    "rising": 579,
+    "handReads": 65,
+    "rolling": 607,
+    "threeWay": 297,
+    "secondBalls": 297,
+    "shortRestarts": 20,
+    "attackWins": 123,
+    "cross": 9,
+    "headerBlocks": 8,
+    "interceptions": 220,
+    "screenBlocks": 39,
+    "deflections": 195,
+    "extensions": 77,
+    "jumpChanges": 9,
+    "buildCuts": 70,
+    "peito": 64,
+    "boundaryExits": 62,
+    "corner": 16,
+    "freeKickShots": 22,
+    "goalKicks": 44,
+    "cabe\u00e7a": 18,
+    "addedPeak": 4.026967241493988,
+    "desarmado": 19,
+    "cercar": 30,
+    "encadeado": 25,
+    "scorerPositions": {
+      "ATA": 14,
+      "MEI": 14,
+      "ZAG": 1
+    },
+    "scorerKinds": {
+      "openPlay": 21,
+      "freeKick": 4,
+      "cross": 1,
+      "penalty": 3
+    },
+    "catch": 4,
+    "supportSwitches": 3,
+    "earlyTackles": 4,
+    "addedFast": 1968,
+    "fastSteps": 7607,
+    "missedTackle": 6,
+    "duel_contorno": 8,
+    "walls": 8,
+    "headerGoals": 4,
+    "punch": 5,
+    "shootoutSetups": 32,
+    "shootoutSegments": 64,
+    "Tabela": 10,
+    "wallBlocks": 1,
+    "missedClaims": 2,
+    "offsides": 3,
+    "meanPlayerStep1x": 0.41173036226165316
+  },
+  "prelive": {
+    "formations": {
+      "4-3-3": 2,
+      "4-4-2": 2,
+      "3-5-2": 2,
+      "4-2-3-1": 1,
+      "4-3-3 defensivo": 2,
+      "4-3-2-1": 2,
+      "3-4-3 ofensivo": 1,
+      "5-2-1-2": 2,
+      "4-1-2-3": 2,
+      "3-4-3": 2,
+      "4-4-2 defensivo": 1,
+      "4-1-4-1": 1,
+      "4-3-3 ofensivo": 1,
+      "4-3-3 falso 9": 2,
+      "5-4-1 defensivo": 1
+    },
+    "intents": {
+      "escape": 110,
+      "run": 15,
+      "link": 30,
+      "reset": 33,
+      "switch": 3
+    },
+    "games": 12,
+    "minutes": 1148,
+    "phases": 4622,
+    "segments": 6794,
+    "samples": 279189,
+    "renderSamples": 535934,
+    "possessedSamples": 161711,
+    "passes": 1028,
+    "misses": 39,
+    "goals": 35,
+    "penalties": 10,
+    "reds": 4,
+    "physical": 99,
+    "penaltyFouls": 1,
+    "confirmed": 99,
+    "types": {
+      "foul": 59,
+      "yellow": 30,
+      "injury": 8,
+      "red": 1,
+      "penalty": 1
+    },
+    "failures": {},
+    "examples": [],
+    "maxContactGap": 26.95487632469311,
+    "minContactGap": 23.999949287588993,
+    "minContactMs": 179.99999999999773,
+    "maxPossessionGap": 20.986923052388757,
+    "maxBoundary": 3.0517578125e-05,
+    "maxPlayerStep1x": 5.181243843948084,
+    "maxBallStep1x": 51.850769873852094,
+    "regulationMin": 180000,
+    "regulationMax": 180000,
+    "addedMin": 0,
+    "addedMax": 20000,
+    "windows": 1148,
+    "addedCounts": {
+      "0": 1,
+      "2": 1,
+      "3": 1,
+      "4": 2,
+      "5": 1,
+      "8": 5,
+      "10": 1
+    },
+    "paired": {
+      "rapid": [
+        4,
+        2,
+        6
+      ],
+      "radar": [
+        5,
+        2,
+        5
+      ],
+      "goals": [
+        40,
+        35
+      ]
+    },
+    "ai": {
+      "lineLeader": 514,
+      "curved": 177,
+      "overload": 49,
+      "cover": 107,
+      "pressUnit": 181,
+      "lookAway": 33,
+      "rechecked": 178,
+      "scanned": 297,
+      "keeperAction": 64,
+      "corpo desvio": 11,
+      "xG": 41.00100000000002,
+      "shots": 226,
+      "changes": 108,
+      "remembered": 3,
+      "progressive": 80,
+      "corpo encaixe": 18,
+      "quickThrow": 16,
+      "m\u00e3os encaixe": 23,
+      "swap": 56,
+      "blindPass": 37,
+      "p\u00e9s encaixe": 8,
+      "p\u00e9s desvio": 1,
+      "bootHit": 17,
+      "trap": 20,
+      "slowPlay": 26,
+      "m\u00e3os ponta dos dedos": 2,
+      "cornerHold": 1,
+      "m\u00e3os espalmada": 1
+    },
+    "readDribble": 71,
+    "drive": 71,
+    "cobertura": 65,
+    "corte": 14,
+    "airSamples": 1605,
+    "rematches": 14,
+    "contain": 56,
+    "originalReceiver": 57,
+    "turnarounds": 46,
+    "poorTouches": 40,
+    "aerialErrors": 2,
+    "prote\u00e7\u00e3o": 5,
+    "ricochets": 14,
+    "Triangula\u00e7\u00e3o": 13,
+    "duel_chute": 24,
+    "cercar": 30,
+    "duel_contorno": 11,
+    "movement": 1390420.069138806,
+    "steps": 3116760,
+    "ballPeak": {
+      "n": 10,
+      "i": 138,
+      "t": 100.00000000000001,
+      "budget": 115,
+      "from": {
+        "x": 292.5501396007733,
+        "y": 310.82831172972556,
+        "z": 30.05267380440099
+      },
+      "to": {
+        "x": 343.56575225521686,
+        "y": 320.0970550103946,
+        "z": 22.024773174887116
+      },
+      "segments": [
+        [
+          "cross",
+          750,
+          null,
+          {
+            "x": 97.98597603477539,
+            "y": 274.08550814556884
+          },
+          {
+            "x": 109,
+            "y": 224
+          }
+        ],
+        [
+          "clear",
+          750,
+          null,
+          {
+            "x": 109,
+            "y": 224
+          },
+          {
+            "x": 390,
+            "y": 324
+          }
+        ]
+      ]
+    },
+    "peak": {
+      "n": 10,
+      "i": 118,
+      "t": 183.33333333333331,
+      "move": 5.181243843948084,
+      "budget": 192,
+      "p": "1-0",
+      "kinds": [
+        "cross",
+        "shot"
+      ],
+      "duration": 1600
+    },
+    "fastSteps": 34473,
+    "acceleration": {
+      "0-0": {
+        "peak": 18754.67629486663,
+        "count": 133384,
+        "sum": 19375958.973299164
+      },
+      "0-1": {
+        "peak": 16314.107780610184,
+        "count": 133384,
+        "sum": 22409544.538452167
+      },
+      "0-3": {
+        "peak": 17733.315900577545,
+        "count": 133384,
+        "sum": 23327074.723014843
+      },
+      "0-2": {
+        "peak": 14414.104735596675,
+        "count": 133384,
+        "sum": 22917076.74971219
+      },
+      "0-4": {
+        "peak": 18679.75279116625,
+        "count": 133384,
+        "sum": 23895028.559766423
+      },
+      "0-5": {
+        "peak": 24533.31051477245,
+        "count": 129373,
+        "sum": 27722855.277761206
+      },
+      "0-6": {
+        "peak": 17501.94344265676,
+        "count": 133384,
+        "sum": 28307304.080745377
+      },
+      "0-7": {
+        "peak": 20082.99314740133,
+        "count": 128349,
+        "sum": 27476063.202736337
+      },
+      "0-8": {
+        "peak": 22131.932045647947,
+        "count": 129054,
+        "sum": 27420446.69349859
+      },
+      "0-9": {
+        "peak": 22715.76049243622,
+        "count": 133384,
+        "sum": 29513559.427102823
+      },
+      "0-10": {
+        "peak": 17432.89200740081,
+        "count": 133384,
+        "sum": 29648198.27752885
+      },
+      "1-0": {
+        "peak": 24594.777370890173,
+        "count": 133384,
+        "sum": 18520092.32100179
+      },
+      "1-1": {
+        "peak": 19547.339974568244,
+        "count": 133384,
+        "sum": 22638169.876169804
+      },
+      "1-3": {
+        "peak": 22589.580551724684,
+        "count": 133384,
+        "sum": 21777229.859394036
+      },
+      "1-2": {
+        "peak": 14918.234161119482,
+        "count": 133384,
+        "sum": 21520571.807233047
+      },
+      "1-4": {
+        "peak": 20220.36934549965,
+        "count": 133384,
+        "sum": 24270938.29708333
+      },
+      "1-5": {
+        "peak": 19274.32091710843,
+        "count": 127064,
+        "sum": 27207277.03587246
+      },
+      "1-6": {
+        "peak": 19018.224175710297,
+        "count": 133384,
+        "sum": 29195273.216280263
+      },
+      "1-7": {
+        "peak": 25889.475685558613,
+        "count": 133384,
+        "sum": 29697720.977554332
+      },
+      "1-8": {
+        "peak": 32994.065615309606,
+        "count": 133384,
+        "sum": 28827473.847070284
+      },
+      "1-9": {
+        "peak": 23100.520913200242,
+        "count": 133384,
+        "sum": 30366862.920800924
+      },
+      "1-10": {
+        "peak": 16289.46318539665,
+        "count": 133384,
+        "sum": 30110782.45177392
+      }
+    },
+    "scans": 955,
+    "coxa": 130,
+    "reviews": 584,
+    "flights": 1653,
+    "p\u00e9": 771,
+    "redirects": 99,
+    "boxReady": 61,
+    "aerial": 64,
+    "freeKick": 38,
+    "headers": 64,
+    "restarts": 204,
+    "rising": 615,
+    "handReads": 78,
+    "rolling": 574,
+    "threeWay": 283,
+    "secondBalls": 283,
+    "shortRestarts": 19,
+    "attackWins": 131,
+    "cross": 10,
+    "headerBlocks": 11,
+    "interceptions": 211,
+    "screenBlocks": 38,
+    "deflections": 176,
+    "extensions": 71,
+    "jumpChanges": 9,
+    "buildCuts": 80,
+    "peito": 41,
+    "boundaryExits": 71,
+    "corner": 16,
+    "freeKickShots": 28,
+    "offsides": 2,
+    "walls": 12,
+    "goalKicks": 41,
+    "addedPeak": 5.057405049926328,
+    "returns": 18,
+    "missedTackle": 4,
+    "desarmado": 17,
+    "encadeado": 35,
+    "duel_passe": 5,
+    "wallBlocks": 1,
+    "scorerPositions": {
+      "MEI": 11,
+      "ATA": 20,
+      "ZAG": 4
+    },
+    "scorerKinds": {
+      "openPlay": 30,
+      "penalty": 1,
+      "freeKick": 2,
+      "cross": 2
+    },
+    "cabe\u00e7a": 15,
+    "supportSwitches": 1,
+    "shortCorners": 2,
+    "habitReads": 21,
+    "Tabela": 12,
+    "punch": 4,
+    "cutReads": 6,
+    "changedCuts": 1,
+    "catch": 3,
+    "headerGoals": 4,
+    "earlyTackles": 6,
+    "shootoutSetups": 10,
+    "shootoutSegments": 20,
+    "addedFast": 1265,
+    "meanPlayerStep1x": 0.44611072688907905
+  },
+  "new": {
+    "formations": {
+      "4-3-3": 2,
+      "4-4-2": 2,
+      "3-5-2": 2,
+      "4-2-3-1": 1,
+      "4-3-3 defensivo": 2,
+      "4-3-2-1": 2,
+      "3-4-3 ofensivo": 1,
+      "5-2-1-2": 2,
+      "4-1-2-3": 2,
+      "3-4-3": 2,
+      "4-4-2 defensivo": 1,
+      "4-1-4-1": 1,
+      "4-3-3 ofensivo": 1,
+      "4-3-3 falso 9": 2,
+      "5-4-1 defensivo": 1
+    },
+    "intents": {
+      "escape": 91,
+      "run": 9,
+      "link": 36,
+      "reset": 32,
+      "switch": 1
+    },
+    "games": 12,
+    "minutes": 1153,
+    "phases": 4642,
+    "segments": 6701,
+    "samples": 276311,
+    "renderSamples": 538204,
+    "possessedSamples": 160085,
+    "passes": 1030,
+    "misses": 34,
+    "goals": 33,
+    "penalties": 10,
+    "reds": 5,
+    "physical": 105,
+    "penaltyFouls": 1,
+    "confirmed": 105,
+    "types": {
+      "foul": 65,
+      "yellow": 28,
+      "injury": 9,
+      "red": 2,
+      "penalty": 1
+    },
+    "failures": {},
+    "examples": [],
+    "maxContactGap": 26.852181670459153,
+    "minContactGap": 23.999967372177963,
+    "minContactMs": 179.9999999999959,
+    "maxPossessionGap": 20.99389245144081,
+    "maxBoundary": 3.0517578125e-05,
+    "maxPlayerStep1x": 3.3579583811592317,
+    "maxBallStep1x": 33.49013259081154,
+    "regulationMin": 180000,
+    "regulationMax": 180000,
+    "addedMin": 4000,
+    "addedMax": 20000,
+    "addedCounts": {
+      "2": 2,
+      "3": 1,
+      "4": 2,
+      "5": 1,
+      "8": 2,
+      "9": 3,
+      "10": 1
+    },
+    "paired": {
+      "rapid": [
+        3,
+        1,
+        8
+      ],
+      "radar": [
+        5,
+        2,
+        5
+      ],
+      "goals": [
+        50,
+        33
+      ]
+    },
+    "ai": {
+      "lineLeader": 513,
+      "curved": 163,
+      "overload": 61,
+      "cover": 88,
+      "pressUnit": 180,
+      "lookAway": 26,
+      "rechecked": 160,
+      "scanned": 294,
+      "recuos": 16,
+      "progressive": 77,
+      "bootHit": 26,
+      "xG": 43.110999999999976,
+      "shots": 228,
+      "changes": 101,
+      "keeperAction": 64,
+      "m\u00e3os encaixe": 19,
+      "swap": 40,
+      "blindPass": 40,
+      "quickThrow": 19,
+      "corpo desvio": 10,
+      "corpo encaixe": 22,
+      "p\u00e9s encaixe": 7,
+      "remembered": 2,
+      "m\u00e3os ponta dos dedos": 3,
+      "slowPlay": 29,
+      "trap": 6,
+      "improvises": 1,
+      "p\u00e9s desvio": 2,
+      "m\u00e3os espalmada": 1
+    },
+    "readDribble": 73,
+    "drive": 73,
+    "cobertura": 60,
+    "corte": 10,
+    "airSamples": 1359,
+    "rematches": 13,
+    "contain": 50,
+    "originalReceiver": 41,
+    "duel_recuo": 16,
+    "poorTouches": 35,
+    "Tabela": 17,
+    "desarmado": 26,
+    "turnarounds": 46,
+    "duel_chute": 32,
+    "ricochets": 17,
+    "returns": 17,
+    "movement": 1332699.8227118724,
+    "steps": 3121070,
+    "ballPeak": {
+      "n": 0,
+      "i": 374,
+      "t": 150,
+      "budget": 152,
+      "from": {
+        "x": 937.3541688990958,
+        "y": 237.4454823679252,
+        "z": 2.9333299381764677
+      },
+      "to": {
+        "x": 970.1739735875474,
+        "y": 230.778443957804,
+        "z": 0.3792292611784805
+      },
+      "segments": [
+        [
+          "shot",
+          850,
+          null,
+          {
+            "x": 673.9080200195312,
+            "y": 281.3118591308594
+          },
+          {
+            "x": 974,
+            "y": 230
+          }
+        ]
+      ]
+    },
+    "peak": {
+      "n": 0,
+      "i": 360,
+      "t": 16.666666666666668,
+      "move": 3.3579583811592317,
+      "budget": 164,
+      "p": "0-2",
+      "kinds": [
+        "carry"
+      ],
+      "duration": 1500
+    },
+    "acceleration": {
+      "0-0": {
+        "peak": 15943.095205545198,
+        "count": 134019,
+        "sum": 18619942.588197324
+      },
+      "0-1": {
+        "peak": 15006.6784431679,
+        "count": 134019,
+        "sum": 21498796.959362436
+      },
+      "0-3": {
+        "peak": 15865.543918152887,
+        "count": 134019,
+        "sum": 20886007.649920434
+      },
+      "0-2": {
+        "peak": 13104.06042734829,
+        "count": 134019,
+        "sum": 20774329.573749583
+      },
+      "0-4": {
+        "peak": 13725.623012514263,
+        "count": 124118,
+        "sum": 21429361.945868652
+      },
+      "0-5": {
+        "peak": 16394.504253167637,
+        "count": 134019,
+        "sum": 27058463.676110715
+      },
+      "0-6": {
+        "peak": 15698.529865714696,
+        "count": 126714,
+        "sum": 25744663.69441393
+      },
+      "0-7": {
+        "peak": 15668.668446624702,
+        "count": 134019,
+        "sum": 27811341.79992988
+      },
+      "0-8": {
+        "peak": 18871.960831938253,
+        "count": 134019,
+        "sum": 27679193.72963761
+      },
+      "0-9": {
+        "peak": 14318.102405126187,
+        "count": 134019,
+        "sum": 28060246.324973367
+      },
+      "0-10": {
+        "peak": 18711.13497315349,
+        "count": 134019,
+        "sum": 28455645.37703534
+      },
+      "1-0": {
+        "peak": 14789.925687641757,
+        "count": 134019,
+        "sum": 18954058.015313707
+      },
+      "1-1": {
+        "peak": 16029.120560606227,
+        "count": 134019,
+        "sum": 22979074.35406551
+      },
+      "1-3": {
+        "peak": 13000.463827151529,
+        "count": 134019,
+        "sum": 21122031.576621324
+      },
+      "1-2": {
+        "peak": 12820.320398341513,
+        "count": 134019,
+        "sum": 21410515.685437333
+      },
+      "1-4": {
+        "peak": 16956.57450039268,
+        "count": 134019,
+        "sum": 22958761.021807972
+      },
+      "1-5": {
+        "peak": 17528.753939682167,
+        "count": 134019,
+        "sum": 26927687.05239262
+      },
+      "1-6": {
+        "peak": 17942.224486597715,
+        "count": 134019,
+        "sum": 27868347.08802317
+      },
+      "1-7": {
+        "peak": 18263.1517229933,
+        "count": 134019,
+        "sum": 27426787.160152424
+      },
+      "1-8": {
+        "peak": 16725.143248020293,
+        "count": 134019,
+        "sum": 26801905.177582372
+      },
+      "1-9": {
+        "peak": 18181.096313469654,
+        "count": 128650,
+        "sum": 27783405.389374267
+      },
+      "1-10": {
+        "peak": 19418.32858934172,
+        "count": 126978,
+        "sum": 26073557.15635925
+      }
+    },
+    "scans": 963,
+    "coxa": 102,
+    "reviews": 601,
+    "flights": 1642,
+    "p\u00e9": 805,
+    "redirects": 94,
+    "boxReady": 51,
+    "aerial": 59,
+    "freeKick": 35,
+    "headers": 59,
+    "restarts": 209,
+    "rising": 580,
+    "peito": 43,
+    "cabe\u00e7a": 18,
+    "rolling": 528,
+    "threeWay": 275,
+    "secondBalls": 275,
+    "boundaryExits": 62,
+    "freeKickShots": 23,
+    "headerBlocks": 11,
+    "interceptions": 217,
+    "screenBlocks": 32,
+    "deflections": 181,
+    "shortRestarts": 18,
+    "handReads": 72,
+    "buildCuts": 81,
+    "goalKicks": 54,
+    "corner": 14,
+    "attackWins": 99,
+    "extensions": 69,
+    "walls": 11,
+    "addedPeak": 3.3579583811592317,
+    "addedFast": 1156,
+    "fastSteps": 1156,
+    "scorerPositions": {
+      "ATA": 17,
+      "MEI": 13,
+      "ZAG": 3
+    },
+    "scorerKinds": {
+      "direct": 1,
+      "openPlay": 25,
+      "freeKick": 6,
+      "penalty": 1
+    },
+    "cercar": 28,
+    "encadeado": 34,
+    "duel_contorno": 19,
+    "duel_passe": 9,
+    "habitReads": 20,
+    "supportSwitches": 4,
+    "missedClaims": 2,
+    "cross": 10,
+    "jumpChanges": 9,
+    "Triangula\u00e7\u00e3o": 14,
+    "missedTackle": 3,
+    "headerGoals": 6,
+    "earlyTackles": 7,
+    "shortCorners": 2,
+    "cutReads": 4,
+    "changedCuts": 3,
+    "prote\u00e7\u00e3o": 3,
+    "wallBlocks": 1,
+    "punch": 1,
+    "shootoutSetups": 10,
+    "shootoutSegments": 20,
+    "catch": 2,
+    "meanPlayerStep1x": 0.42700093964950236
+  },
+  "newlive": {
+    "formations": {
+      "4-3-3": 2,
+      "4-4-2": 2,
+      "3-5-2": 2,
+      "4-2-3-1": 1,
+      "4-3-3 defensivo": 2,
+      "4-3-2-1": 2,
+      "3-4-3 ofensivo": 1,
+      "5-2-1-2": 2,
+      "4-1-2-3": 2,
+      "3-4-3": 2,
+      "4-4-2 defensivo": 1,
+      "4-1-4-1": 1,
+      "4-3-3 ofensivo": 1,
+      "4-3-3 falso 9": 2,
+      "5-4-1 defensivo": 1
+    },
+    "intents": {
+      "escape": 110,
+      "link": 21,
+      "run": 9,
+      "reset": 32,
+      "switch": 4
+    },
+    "games": 12,
+    "minutes": 1145,
+    "phases": 4610,
+    "segments": 6612,
+    "samples": 270212,
+    "renderSamples": 534585,
+    "possessedSamples": 156326,
+    "passes": 1019,
+    "misses": 47,
+    "goals": 45,
+    "penalties": 10,
+    "reds": 4,
+    "physical": 96,
+    "penaltyFouls": 2,
+    "confirmed": 96,
+    "types": {
+      "foul": 57,
+      "yellow": 30,
+      "penalty": 2,
+      "injury": 7
+    },
+    "failures": {},
+    "examples": [],
+    "maxContactGap": 26.99924556809859,
+    "minContactGap": 23.999975749221022,
+    "minContactMs": 179.999999999995,
+    "maxPossessionGap": 20.980008482412167,
+    "maxBoundary": 3.175381678953117e-05,
+    "maxPlayerStep1x": 4.067569734370558,
+    "maxBallStep1x": 40.58283866184297,
+    "regulationMin": 180000,
+    "regulationMax": 180000,
+    "addedMin": 0,
+    "addedMax": 20000,
+    "windows": 1145,
+    "addedCounts": {
+      "0": 1,
+      "1": 2,
+      "3": 1,
+      "5": 2,
+      "8": 5,
+      "10": 1
+    },
+    "paired": {
+      "rapid": [
+        7,
+        1,
+        4
+      ],
+      "radar": [
+        4,
+        1,
+        7
+      ],
+      "goals": [
+        50,
+        45
+      ]
+    },
+    "ai": {
+      "lineLeader": 528,
+      "curved": 172,
+      "overload": 53,
+      "cover": 101,
+      "pressUnit": 203,
+      "lookAway": 25,
+      "rechecked": 162,
+      "scanned": 286,
+      "recuos": 18,
+      "progressive": 82,
+      "bootHit": 18,
+      "xG": 37.01999999999999,
+      "shots": 211,
+      "changes": 102,
+      "keeperAction": 47,
+      "m\u00e3os encaixe": 14,
+      "swap": 53,
+      "blindPass": 36,
+      "longTouch": 2,
+      "corpo desvio": 7,
+      "p\u00e9s encaixe": 5,
+      "quickThrow": 16,
+      "corpo encaixe": 16,
+      "trap": 12,
+      "remembered": 1,
+      "slowPlay": 26,
+      "m\u00e3os ponta dos dedos": 3,
+      "p\u00e9s desvio": 1,
+      "m\u00e3os espalmada": 1
+    },
+    "readDribble": 63,
+    "drive": 63,
+    "cobertura": 45,
+    "corte": 16,
+    "airSamples": 1185,
+    "rematches": 8,
+    "contain": 24,
+    "originalReceiver": 44,
+    "duel_recuo": 18,
+    "poorTouches": 56,
+    "Tabela": 25,
+    "desarmado": 19,
+    "turnarounds": 56,
+    "cercar": 33,
+    "habitReads": 18,
+    "Triangula\u00e7\u00e3o": 11,
+    "duel_chute": 26,
+    "returns": 21,
+    "cutReads": 4,
+    "movement": 1305917.5356383452,
+    "steps": 3105936,
+    "ballPeak": {
+      "n": 6,
+      "i": 190,
+      "t": 16.666666666666668,
+      "budget": 200,
+      "from": {
+        "x": 371.3326721191406,
+        "y": 58.1141471862793,
+        "z": 0
+      },
+      "to": {
+        "x": 338.35059094710334,
+        "y": 81.76048126609642,
+        "z": 13.168748793464824
+      },
+      "segments": [
+        [
+          "cross",
+          756,
+          null,
+          {
+            "x": 371.33267680928105,
+            "y": 58.1141480892431
+          },
+          {
+            "x": 101,
+            "y": 343
+          }
+        ],
+        [
+          "shot",
+          850,
+          null,
+          {
+            "x": 101,
+            "y": 343
+          },
+          {
+            "x": 12,
+            "y": 358
+          }
+        ]
+      ]
+    },
+    "peak": {
+      "n": 6,
+      "i": 198,
+      "t": 183.33333333333331,
+      "move": 4.067569734370558,
+      "budget": 192,
+      "p": "0-0",
+      "kinds": [
+        "cross",
+        "shot"
+      ],
+      "duration": 1600
+    },
+    "acceleration": {
+      "0-0": {
+        "peak": 18291.815327826083,
+        "count": 133080,
+        "sum": 17363683.742947023
+      },
+      "0-1": {
+        "peak": 15775.934299723416,
+        "count": 133080,
+        "sum": 20586433.790465202
+      },
+      "0-3": {
+        "peak": 12010.13884477298,
+        "count": 133080,
+        "sum": 20535444.60951138
+      },
+      "0-2": {
+        "peak": 15903.987754441197,
+        "count": 133080,
+        "sum": 20422964.553420093
+      },
+      "0-4": {
+        "peak": 15538.16938797506,
+        "count": 133080,
+        "sum": 20939442.914794073
+      },
+      "0-5": {
+        "peak": 19860.037910419396,
+        "count": 133080,
+        "sum": 25889954.643502496
+      },
+      "0-6": {
+        "peak": 14059.880034282192,
+        "count": 133080,
+        "sum": 26705289.90756759
+      },
+      "0-7": {
+        "peak": 15360.737900241194,
+        "count": 129177,
+        "sum": 25603360.280890338
+      },
+      "0-8": {
+        "peak": 19723.849226085837,
+        "count": 126075,
+        "sum": 24300357.872639813
+      },
+      "0-9": {
+        "peak": 21023.344405956454,
+        "count": 133080,
+        "sum": 26779178.4447104
+      },
+      "0-10": {
+        "peak": 16979.81504040868,
+        "count": 125573,
+        "sum": 26062633.484934274
+      },
+      "1-0": {
+        "peak": 13600.080789236468,
+        "count": 133080,
+        "sum": 17399292.898982536
+      },
+      "1-1": {
+        "peak": 13992.43020111002,
+        "count": 133080,
+        "sum": 20836042.022306908
+      },
+      "1-3": {
+        "peak": 17796.263854746332,
+        "count": 133080,
+        "sum": 19026539.985749613
+      },
+      "1-2": {
+        "peak": 13693.115843421476,
+        "count": 133080,
+        "sum": 20825677.644657806
+      },
+      "1-4": {
+        "peak": 16908.234983735427,
+        "count": 133080,
+        "sum": 21636129.875759862
+      },
+      "1-5": {
+        "peak": 23579.26897261554,
+        "count": 133080,
+        "sum": 26437069.393393047
+      },
+      "1-6": {
+        "peak": 20992.5262754139,
+        "count": 133080,
+        "sum": 27481866.567190412
+      },
+      "1-7": {
+        "peak": 17610.51726791987,
+        "count": 128323,
+        "sum": 26118254.819242474
+      },
+      "1-8": {
+        "peak": 20418.25126069398,
+        "count": 133080,
+        "sum": 26529009.811838023
+      },
+      "1-9": {
+        "peak": 17093.45369222736,
+        "count": 133080,
+        "sum": 27511507.904953167
+      },
+      "1-10": {
+        "peak": 15788.176792252849,
+        "count": 133080,
+        "sum": 27080743.949581612
+      }
+    },
+    "scans": 963,
+    "coxa": 96,
+    "reviews": 616,
+    "flights": 1625,
+    "p\u00e9": 800,
+    "redirects": 88,
+    "boxReady": 48,
+    "aerial": 51,
+    "freeKick": 31,
+    "headers": 51,
+    "restarts": 195,
+    "rising": 546,
+    "peito": 46,
+    "cabe\u00e7a": 21,
+    "rolling": 545,
+    "threeWay": 270,
+    "secondBalls": 270,
+    "boundaryExits": 61,
+    "freeKickShots": 24,
+    "headerBlocks": 10,
+    "interceptions": 201,
+    "screenBlocks": 29,
+    "deflections": 158,
+    "fastSteps": 18449,
+    "shortRestarts": 23,
+    "handReads": 54,
+    "buildCuts": 89,
+    "goalKicks": 46,
+    "extensions": 61,
+    "attackWins": 102,
+    "corner": 13,
+    "jumpChanges": 9,
+    "walls": 11,
+    "addedPeak": 3.9991396304807285,
+    "scorerPositions": {
+      "ATA": 21,
+      "MEI": 22,
+      "ZAG": 2
+    },
+    "scorerKinds": {
+      "direct": 2,
+      "openPlay": 37,
+      "penalty": 2,
+      "corner": 1,
+      "cross": 1,
+      "freeKick": 2
+    },
+    "offsides": 3,
+    "ricochets": 12,
+    "duel_contorno": 19,
+    "encadeado": 24,
+    "wallBlocks": 3,
+    "duel_passe": 8,
+    "cross": 7,
+    "headerGoals": 3,
+    "punch": 3,
+    "catch": 2,
+    "missedTackle": 2,
+    "shortCorners": 1,
+    "prote\u00e7\u00e3o": 4,
+    "shootoutSetups": 10,
+    "shootoutSegments": 20,
+    "earlyTackles": 1,
+    "addedFast": 1091,
+    "meanPlayerStep1x": 0.4204586107499785
+  }
+}
