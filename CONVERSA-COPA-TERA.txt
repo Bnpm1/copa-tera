@@ -2961,3 +2961,9 @@ As 84 verificações de layout passaram, incluindo a comparação do Mercado em 
 A cópia local estava sem src/live-engine.js. Depois de buscar esse arquivo na mesma revisão da main, a compilação e os testes da TV passaram. Com atrasos simulados de 15 e 185 ms, os dois espectadores mostraram 04:52 após a reconexão. Vou ampliar a cobertura das telas da Copa e da Liga.
 
 Próximo bloco — cobrir demais menus, revisar abas compactas, consolidar resultados do motor, conferir integridade com a main e publicar avaliação com as limitações de cada item. Mesmo pedido, sem mensagem nova do usuário.
+
+
+Assistente:
+As 259 verificações automáticas passaram em 37 estados de tela e sete larguras. Na revisão das capturas, vi que “Assistências” ultrapassava o cartão em 320 px. Vou corrigir o cartão e incluir essa falha no teste.
+
+Próximo bloco — adaptar os indicadores de Impacto & Dados no celular, testar seus limites, repetir a compilação, registrar a avaliação de 55 itens, 55 telas e 21 critérios de IA e conferir a main. Código anterior integrado em 781ff26. Mesmo pedido do usuário.
