@@ -2221,3 +2221,7 @@ Vou conferir a `main` e registrar no TXT sua mensagem e a lista que propus antes
 
 Assistente:
 Confirmei que a versão anterior ainda usava o minuto para iniciar algumas corridas falsas e contava a recuperação do goleiro por evento. Vou trocar esses critérios pela posição da marcação e pelo tempo percorrido na simulação.
+
+
+Assistente:
+Já liguei a disputa da sobra ao movimento da bola e a reação do marcador ao histórico do atacante. Agora vou conferir se mudanças de passe e decisões diante do goleiro ficam coerentes com o replay, o placar e a súmula.
