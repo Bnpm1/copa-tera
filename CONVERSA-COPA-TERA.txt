@@ -2021,3 +2021,7 @@ pode fazer as melhorias que voce falou só que focando mais na evolução das IA
 
 Assistente:
 Vou ler o histórico na `main`, registrar seu pedido e minha resposta no TXT e conferir como a simulação decide cada lance. Vou começar pelas IAs e testar os resultados antes de dar as notas.
+
+
+Assistente:
+Encontrei duas diferenças importantes. A simulação rápida pulava a física do Ao Vivo, e o teste de interceptação só cobria o passe final em jogo aberto. Vou usar o mesmo motor nas partidas individuais e fazer um corte na construção cancelar a finalização prevista.
