@@ -2693,3 +2693,5 @@ Próximo bloco — mapas ao vivo, transmissão, análises, replay, animações e
 Assistente: Nos testes, encontrei uma falta em que o chute bloqueado saiu para trás. Também vi que o xG subestimou os gols e que houve um pico de velocidade. Vou corrigir a trajetória, ajustar a estimativa e repetir os testes com outras partidas.
 
 Assistente: A falha na cobrança não voltou a aparecer nas 46 partidas da nova rodada. Em dez jogos com outra sequência aleatória, o modelo estimou 27,53 gols e saíram 28. Nas outras séries a diferença foi maior, então vou identificar o xG como estimativa na tela. Os maiores picos de movimento apareceram nos acréscimos.
+
+Assistente: Incluí os mapas por jogador e por equipe, as conexões de passe e a comparação entre temporadas. A análise ao vivo usa só as fases já exibidas. Agora vou conferir se a TV recebe os movimentos dos pés e das defesas e se os controles continuam funcionando durante a transmissão.
