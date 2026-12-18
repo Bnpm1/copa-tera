@@ -2989,3 +2989,56 @@ Os dez arquivos do pacote conferem com a main. Nenhuma das dez branches secundá
 
 Resposta e próximo passo:
 Não há código pendente de integração. Faltam 15 dos 21 critérios de IA. Priorizar inércia e reposições, finalizações decididas no contato, defesas consecutivas, rebotes, jogo aéreo e calibração do xG. Rodar a bateria longa de equilíbrio e medir memória com histórico controlado. Das 34 telas reavaliadas, nenhuma alcançou 9,50 simultaneamente em visual, responsividade e geral. Revisar Notas do jogo, Histórico, Almanaque, Imprensa e Inscrições com dados reais de uma competição simulada. Avaliar as 21 restantes, principalmente TV, finais e replay, e testar Wi-Fi e 4G em aparelhos separados. Comparar cada critério com AVALIACAO-IA-55.md. Antes de editar novamente, conferir a ponta da main e registrar a conversa.
+
+
+18/12/2026 • Pacote de 40 após 9abcded
+Assistente, resposta anterior — tudo integrado, IA 9,39, Copa 9,16, Liga 9,14 e TV 9,45 apenas em duas telas. Propostas na ordem original, com as exclusões solicitadas abaixo.
+1. Eliminar picos de velocidade
+2. Aceleração e desaceleração por peso, altura e atributos
+3. Abandonar finalização planejada
+4. Recalcular passe, chute e drible até o contato
+5. Colisões contínuas de pés
+6. Perder equilíbrio em trombadas
+7. Proteger a bola com o corpo
+8. Obstrução visual por jogadores
+9. Perda gradual de precisão da memória
+10. Técnica por pé e fundamento
+11. Erros de domínio em arrancada
+12. Aprender padrões de drible
+13. Finta corporal sem toque
+14. Antecipar passes antes de receber
+15. Reação mais lenta por cansaço
+16. Alcance articulado de braços
+17. Defesas duplas e triplas
+18. Goleiro mudar de direção
+19. Defesa pelo contato
+20. Defesa por região corporal
+21. Ricochetes sucessivos
+22. Quicadas por rotação, gramado e velocidade
+23. Disputa aérea com contato
+24. Cabeceios colocados, fortes e defensivos
+25. Recalibrar xG
+26. Corridas falsas
+27. Armadilhas de impedimento
+28. Técnicos reagirem ao adversário
+29. Explorar expulsões
+30. Equilibrar 17 formações
+31. Redesenhar telas abaixo de 9
+32. Histórico, Almanaque e Imprensa
+33. Notas pós-jogo
+34. Times e elencos
+35. Menus Copa e Liga
+36. Redução de rolagem mobile (excluído)
+37. TV e encerramento
+38. Memória de temporadas antigas
+39. Redes físicas distintas (excluído)
+40. Reavaliar 55 telas e 21 critérios de IA
+
+Usuário:
+pode fazer as 40 melhorias que voce falou focando mais na evolução visuais e responsivas, não precisa fazer as seguintes melhorias a 39(pois só usamos na rede do trabalho) e a 36, também quero que a aba de times seja parecido com o ultimate team na questão dos cards(vou mandar uma foto só de exemplo pra tu entender ai pode deixar generico que mais alem eu pego com os caras os dos times oficiais nossos), tenta focar em por tudo no minimo 9,5 pq ta osso cada vez tu só consegue subir 0,10+- de cada item e o visual caiu muito não sei se é pq voce enxerga diferente do chat anterior, reavalie o resto das telas depois me de as notas detalhadas de tudo(e o aumento que teve mostrando a nota anterior e a atual) e me diga o que da pra melhorar mais, não esquece antes de cada bloco de alterações, registre no TXT minhas mensagens, suas respostas e o próximo passo. Compare antes e depois, execute os testes, detalhe as notas visuais, de responsividade e gerais por tela e as notas de IA. também me diga já o prompt que vou precisar mandar pra continuarem seu serviço caso acabe o meu limite
+Referência enviada — escalação em campo com cartas, retratos e linhas de conexão.
+Assistente:
+Vou começar pelo TXT e conferir a main. A prioridade será a aba Times, com cartas originais organizadas no campo como na sua referência, e a revisão visual das outras telas. Vou excluir os itens 36 e 39 e deixar o prompt de continuidade registrado desde o início.
+Prompt de continuidade:
+Continue o FutTera em Bnpm1/copa-tera. Leia primeiro CONVERSA-COPA-TERA.txt na main, confira commits, branches e PRs e retome o pacote de 40 propostas de 18/12 a partir de 9abcded, excluindo 36 e 39. Compare o código publicado com o relatório mais recente. Preserve mudanças novas. Antes de cada bloco registre no TXT minhas mensagens, suas respostas e o próximo passo. Priorize visual e responsividade, cartas originais com retratos genéricos em Times e evolução da IA e física. Teste antes e depois, reavalie as 55 telas e os 21 critérios de IA, informe notas anteriores, atuais e variações, pendências e o que foi confirmado na main. Meta de 9,50 em cada critério, sem inventar validação.
+Próximo bloco — identidade visual, cartas com escalação real e ligações, áreas administrativas, relatórios e TV. Validar no navegador, comparar com a revisão de origem e conservar saves.
