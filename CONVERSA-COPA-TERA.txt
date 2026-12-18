@@ -2229,3 +2229,7 @@ Já liguei a disputa da sobra ao movimento da bola e a reação do marcador ao h
 
 Assistente:
 A primeira partida de teste passou nas verificações de posse e contato. A bateria maior está rodando. Vou integrar os controles dos treinadores, a câmera do replay e o ensaio da TV com perda e atraso de quadros.
+
+
+Assistente:
+Em 16 partidas progressivas, registrei 109 mudanças de rota de passe e 63 decisões diante do goleiro. Foram 38 chutes, 18 tentativas de contorno e 7 passes. A primeira regulagem ainda acelerou demais algumas sequências longas, então vou ajustar a distribuição do tempo antes de fechar a avaliação.
