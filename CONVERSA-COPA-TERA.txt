@@ -2033,3 +2033,7 @@ Nos dois primeiros jogos de teste, 20 cortes interromperam a construção e dois
 
 Assistente:
 Vou guardar os gols, as defesas e as bolas na trave junto com o resultado de cada partida. Assim o histórico pode reproduzir os lances depois de recarregar o jogo. Nos replays, vou mostrar todos os atletas presentes em campo, respeitando expulsões.
+
+
+Assistente:
+A bateria de 32 jogos registrou oito socos e uma defesa agarrada antes do cabeceio. O teste antigo classificou essas nove saídas como passes errados. Vou separar essa verificação e corrigir um recuo involuntário que apareceu durante a preparação de um cruzamento. Na TV, vou distinguir o tempo de ida e volta medido por espectador da estimativa de atraso da imagem.
