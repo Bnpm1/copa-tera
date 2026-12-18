@@ -3081,3 +3081,10 @@ Usuário: Mesmo pedido, sem nova mensagem.
 Assistente: Reproduzi os picos de movimento do relatório anterior nos dois modos. Vou usar essa medição como referência. Em Times, as cartas vão usar os titulares da formação escolhida e mostrar quando alguém estiver fora da posição de origem.
 A base passou em 259 verificações de layout. As cartas já estão na cópia de teste, com retratos genéricos e ligações baseadas no histórico dos jogadores. Vou conferir as 17 formações, a abertura das fichas e os nomes mais longos.
 Próximo passo — corrigir problemas das telas, evoluir decisões e física, medir 24 partidas, equilíbrio e compactação das temporadas antes de integrar.
+
+
+18/12/2026 • Retomada
+Usuário: Mesmo pedido, sem nova mensagem.
+Assistente: As 85 combinações de formação e largura passaram, e a ficha abriu pelo cartão. Na captura, a barra de salvar cobriu parte da última fileira. Vou reposicioná-la e acrescentar uma verificação para esse caso. A medição de quatro temporadas também confirmou os 93 MiB da base.
+O primeiro ajuste reduziu os passos rápidos nos dois modos, mas piorou o pico da bola no progressivo, de 51,85 para 74,55. O lance tinha dois passes seguidos nos acréscimos. Vou corrigir essa sequência e repetir a bateria. O teste da TV também tentou abrir a súmula antes do apito final. Vou corrigir a ordem do teste.
+Próximo passo — retirar o recuo artificial nos acréscimos, repetir regressão e Copa completa, rever capturas, conferir restauração e fechar a matriz de notas.
