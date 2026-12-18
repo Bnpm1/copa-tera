@@ -2761,3 +2761,21 @@ Primeiro pacote verificado no PR #2 em 024572c. Em 42 jogos, xG 153,21 para 153 
 
 Assistente:
 O ensaio de redistribuição global do tempo encurtou dois contatos para 171 ms. Descartei essa variante. Próxima alteração em src/App.jsx — manter o cálculo regulamentar estável e reservar tempo mínimo para contato e voo nos acréscimos. Em tv/public/pitch.js, animar a torcida com ondas nos gols e diferenciar a perna do goleiro nas defesas baixas. Os testes continuam com a exigência de 180 ms.
+
+Assistente:
+As 42 partidas passaram com o mínimo de contato preservado. Na série principal, os deslocamentos rápidos caíram nos dois modos, mas os picos ainda ficaram acima da versão anterior. Em mais 300 jogos rápidos, a proteção na bandeirinha apareceu 16 vezes, sempre com vantagem no placar e a partir dos 82 minutos.
+
+18/12/2026 • Código 3b63777 em evolucao/ia-40, PR #2
+Próxima alteração — registrar AVALIACAO-IA-35.md com as notas individuais, 55 telas, 21 critérios e resultados abaixo. Sincronizar o TXT na main. Manter o código no PR, sem deploy.
+
+Trabalhei nos 35 itens, priorizando os 15 primeiros. Classificação técnica — 12 implementados, 15 parciais e 8 aguardando validação visual. Sem novo build Vite nem teste em duas redes. As notas de visual e responsividade foram mantidas. O antes individual dos 35 foi reconstruído pelo código.
+| Área | Antes | Depois | Δ |
+|---|---:|---:|---:|
+| Copa Tera | 9,06 | 9,10 | +0,04 |
+| Liga Tera | 8,89 | 8,93 | +0,04 |
+| Tera TV | 9,07 | 9,07 | 0,00 |
+| Inteligência artificial | 9,23 | 9,35 | +0,12 |
+| Projeto no PC | 9,06 | 9,11 | +0,05 |
+
+Em 42 jogos com radar, 571 reavaliações de passe, 148 trocas de destino, 235 cortes por extensão e 7 roubadas na saída do drible. O xG estimou 153,21 gols em 794 chutes e foram marcados 153. Em 5.000 jogos rápidos com 27 pontos de diferença, o favorito venceu 80,72%, houve 13,22% de empates e 6,06% de vitórias do azarão.
+Na amostra principal ao vivo, o pico passou de 5,39 para 5,81. Na completa, de 5,13 para 5,54. Nos dez jogos adicionais caiu de 5,77 para 4,39. Total de passos rápidos nas três séries de 78.023 para 79.263. Prioridades — reduzir as arrancadas nos acréscimos, principalmente no jogo 1, fase 362 da semente 72291 ao vivo, testar desarme contínuo e validar visualmente os menus e a transmissão.
