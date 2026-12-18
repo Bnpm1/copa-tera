@@ -3250,3 +3250,8 @@ Próximo passo — Validar a tabela de pontos corridos, revisar os testes de res
 Usuário: Mesmo pedido acima.
 Assistente: As dez temporadas foram restauradas, com 15.200 jogos no arquivo. A primeira busca de teste levou 2,43 segundos porque a leitura dos nomes descompactava as súmulas. Vou guardar só os nomes em memória durante a leitura e repetir a medição, mantendo o formato dos saves. A classificação da TV passou com 12 clubes.
 Próximo passo — Manter os nomes históricos em WeakMap, medir novamente a consulta com dez temporadas, validar a restauração, fazer build e teste final de PC e consolidar avaliação.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: A mesma consulta encontrou 380 partidas antes e depois da restauração. A primeira busca caiu de 2.432 ms para 18,8 ms nessa medição local. A memória JavaScript ao fim do teste passou de 23 para 24 MiB. Vou registrar esse custo junto com as notas e os resultados por velocidade. A Copa completa de 18 jogos ainda está em teste.
+Próximo passo — Preparar AVALIACAO-PC-25.md, evidências, capturas e a árvore de código. Só avançar a main após revisar os testes, sem force push, e comparar arquivos por SHA.
