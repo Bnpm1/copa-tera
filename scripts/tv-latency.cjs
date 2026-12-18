@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  try{
-  const host=await browser.newPage(),viewer=await browser.newPage({viewport:{width:390,height:844}})
+  const host=await browser.newPage(),viewer=await browser.newPage({viewport:{width:1366,height:768}})
   await host.addInitScript(()=>{
    const send=WebSocket.prototype.send
    WebSocket.prototype.send=function(text){
@@ -22,7 +22,14 @@ const assert=require('node:assert/strict')
      (window.samples??=[]).push(Date.now()-mix(previous.bench,pose.bench))
     }
     texture=m.pitchTexture`)
-   await route.fulfill({response,body:source})
+   // Drop application frames, reorder others and introduce one short blackout.
+   const impaired=source.replace("if(d.type==='frame')frame(d)", `if(d.type==='frame'){
+    const i=window.incoming=(window.incoming||0)+1
+    if(i%10===0||i>=80&&i<95)window.drops=(window.drops||0)+1
+    else setTimeout(()=>frame(d),[0,16,72,29,5][i%5])
+   }`)
+   if(process.env.IMPAIRED)assert.notEqual(source,impaired)
+   await route.fulfill({response,body:process.env.IMPAIRED?impaired:source})
   })
   const click=name=>host.getByRole('button',{name,exact:true}).first().click()
   await host.goto('http://127.0.0.1:5173/')
@@ -37,6 +44,12 @@ const assert=require('node:assert/strict')
   await viewer.evaluate(()=>window.samples=[])
   await viewer.waitForTimeout(8000)
   const times=await viewer.evaluate(()=>window.samples)
+  if(process.env.IMPAIRED){
+   const metrics=await viewer.evaluate(()=>({incoming:window.incoming,drops:window.drops,latest:window.samples.slice(-30)}))
+   assert.ok(metrics.incoming>115&&metrics.drops>=20)
+   assert.ok(metrics.latest.every(x=>Number.isFinite(x)&&x<500),'A imagem não se recuperou')
+   console.log({incoming:metrics.incoming,drops:metrics.drops})
+  }
   times.sort((a,b)=>a-b)
   console.log({n:times.length,median:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)]})
   assert.ok(times.length>60)
