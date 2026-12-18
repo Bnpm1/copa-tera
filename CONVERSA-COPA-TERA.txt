@@ -2241,3 +2241,17 @@ As 32 partidas passaram sem falhas nas verificações automatizadas. O maior des
 
 Assistente:
 No ensaio local da TV, descartei 62 de 498 quadros e variei o atraso de entrega. A imagem se recuperou, com mediana de 44,5 ms durante o teste. Também descartei uma regulagem de movimento que encurtou dois contatos físicos abaixo do mínimo previsto. Vou manter a versão que passou em todas as verificações.
+
+
+Assistente • Fechamento da rodada de 18/12/2026
+Trabalhei nos 15 itens. A IA reavalia passes, considera tendências individuais de drible, decide entre bote, cerco e cobertura, acompanha sobras em movimento e pode escolher chutar, contornar ou passar diante do goleiro. O apoio ainda procura o destino original. A recuperação do goleiro considera o tempo da trajetória. A massa é estimada quando falta o peso. A movimentação ainda apresenta picos.
+Perfil personalizável em Times → Tática. A câmera do replay segue o atleta selecionado. Mercado, Inscrições, Artilharia e Histórico foram revisados.
+32 jogos passaram nos testes. Em 16 progressivos foram 843 reavaliações de passe e 109 mudanças de rota. O pico por quadro caiu de 7,95 para 6,65 e os deslocamentos acima de três unidades subiram de 52.311 para 53.894. A TV teve mediana de 13,6 ms sem perturbação e 44,5 ms com descarte e atraso artificiais de quadros. Testes locais, sem confirmação do Render.
+| Área | Visual | Responsividade no PC | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,98 | 8,97 | 8,98 |
+| Liga Tera | 8,81 | 8,84 | 8,79 |
+| Tera TV | 9,01 | 9,01 | 9,04 |
+| Motor de jogo | — | — | 9,10 |
+
+Notas por tela e 21 componentes do motor em AVALIACAO-IA-MENUS.md. Priorizar a liberdade do apoio, a frequência dos deslocamentos rápidos e a resposta do atacante à adaptação defensiva.
