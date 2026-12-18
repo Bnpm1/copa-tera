@@ -3372,3 +3372,8 @@ Próximo passo — Mover a importação de CSS para a folha da interface, remove
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: O Ao Vivo voltou a abrir e passou nas oito combinações de velocidade e Drama no Chromium. O teste da apresentação perdeu a etapa do goleiro enquanto salvava as capturas. Vou fazê-lo pausar na primeira etapa e acompanhar as cinco fases de cada time nas duas telas.
 Próximo passo — Corrigir o momento da captura, exercitar também o replay da súmula quando disponível, validar a Copa completa com espectadores e preparar relatório.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: A abertura passou pelas cinco etapas nos dois times, com 1, 5, 8 e 11 jogadores visíveis antes da formação final. O replay da súmula também desenhou o gol no navegador. Ao ampliar a captura da TV, vi o OVR encostando no retrato. Vou corrigir o espaçamento e destacar a formação no último passo.
+Próximo passo — Isolar o estilo do OVR, mostrar o esquema tático na etapa final, conferir novamente no PC, fechar notas, testes, pendências e publicação.
