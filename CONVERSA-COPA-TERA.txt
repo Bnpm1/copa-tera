@@ -2715,3 +2715,19 @@ foi pode meter marcha
 Assistente:
 A main está com o histórico desatualizado. Encontrei registros mais recentes no PR #2, incluindo uma rodada de 35 melhorias e um pico de velocidade no último minuto dos acréscimos. Vou sincronizar o TXT e retomar essa correção na branch do PR.
 Base consultada em evolucao/ia-40 — 12929b9. Próximo bloco — reproduzir o pico, corrigir a distribuição do tempo e testar em modo completo e ao vivo, sem alterar o placar ou a duração total.
+
+Assistente:
+O TXT já está sincronizado na main e na branch do PR. Encontrei a causa do problema nas finais com dez minutos de acréscimo. O simulador agrupava nove minutos e calculava o décimo sozinho. Estou comparando a correção com a versão anterior nas mesmas partidas.
+
+Assistente:
+Encontrei uma divergência importante. O histórico descreve testes das 35 melhorias, mas os 13 commits seguintes à versão 3a7dd47 até 42516ff só alteraram o TXT e o relatório. Não encontrei o código da rodada de 35 no PR #2. Preservar os relatos anteriores como histórico, sem considerar o pacote entregue ou atribuir notas novas.
+
+Assistente:
+As 42 partidas passaram. Na série principal de 16 jogos ao vivo, o pico nos acréscimos caiu de 5,01 para 3,65 unidades por quadro. O novo teste detectou o problema nas três finais com dez minutos de acréscimo da versão anterior e passou nas três após a correção.
+
+Resultados locais antes de enviar o código para evolucao/ia-40, PR #2
+- node scripts/radar-regression.mjs 0 16 72291 true live — nos acréscimos, passos acima de 3 unidades a 1x caíram de 863 para 228. Total de 41.682 para 41.047. Pico do jogo inteiro inalterado em 5,39.
+- node scripts/radar-regression.mjs 0 10 182026 true live — 510 passos rápidos nos acréscimos e pico de 3,43, ambos inalterados.
+- node scripts/radar-regression.mjs 0 16 72291 true — cálculo completo manteve 13.677 passos rápidos e pico de 5,13.
+- Relógio regulamentar de 180 segundos, mais 2 segundos por minuto adicional. Sem falhas de duração, posse ou contato. Sem novo build Vite, teste visual ou deploy.
+Próxima alteração — enviar src/App.jsx e scripts/radar-regression.mjs testados para o PR #2. A main recebe somente o histórico. Depois, verificar se existe cópia externa do pacote de 35 e retomar decisões de passe, visão e leitura ao receber a bola.
