@@ -2192,3 +2192,28 @@ No progressivo, o maior deslocamento por quadro passou de 9,41 para 7,95 unidade
 | Tera TV | 9,01 | 9,01 | 9,04 |
 | Motor de jogo | — | — | 8,97 |
 Relatório em AVALIACAO-IA-MENUS.md com 55 áreas e 21 critérios de IA. Próximos passos sugeridos incluem reavaliar cada passe intermediário, aprender o lado do drible, medir o tempo de recuperação em segundos e testar a transmissão em redes diferentes.
+
+
+18/12/2026
+Assistente • Continuação da avaliação anterior
+1. Recalcular o destinatário de cada passe intermediário durante a construção
+2. Jogadores aprendendo o lado e os dribles preferidos de cada adversário
+3. Goleiros levantando e recuperando posição em tempo físico real
+4. Segunda bola disputada enquanto continua rolando ou quicando
+5. Eliminar os picos restantes de velocidade nas jogadas longas
+6. Corridas falsas decididas pelo espaço e pela reação do marcador
+7. Domínio imperfeito em todos os passes, cruzamentos e lançamentos
+8. Orientação independente de tronco, cabeça e direção da corrida
+9. Defensores escolhendo entre dar o bote, cercar ou esperar cobertura
+10. Atacantes decidindo entre finalizar, driblar o goleiro ou tocar para o companheiro livre
+11. Personalidades táticas editáveis para cada treinador
+12. Colisões considerando massa corporal, impulso e perda de equilíbrio
+13. Replay com câmera acompanhando automaticamente o jogador selecionado
+14. Testes de transmissão com perda de pacotes e conexão instável
+15. Melhorar visualmente Mercado, Inscrições, Artilharia e Histórico
+Minha recomendação é concentrar a próxima atualização nos itens 1 a 10. A maior evolução possível agora está na capacidade de cada jogador interpretar o que acontece ao redor dele e mudar sua decisão enquanto a jogada se desenvolve.
+
+Usuário:
+pode fazer as 15 melhorias que voce falou focando mais na evolução das IAs, principalmente da 1 a 10, depois me de as notas detalhadas de tudo e me diga o que da pra melhorar mais, não esquece de por nossas falas no txt antes de toda alteração
+Assistente:
+Vou conferir a `main` e registrar no TXT sua mensagem e a lista que propus antes de editar. Depois vou priorizar os dez itens de IA e testar o que mudou em campo.
