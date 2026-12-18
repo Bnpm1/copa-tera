@@ -212,8 +212,17 @@ function stats(d){
   const period=node('select','')
   period.setAttribute('aria-label',second?'Tempo do segundo mapa':'Tempo do primeiro mapa')
   for(const label of ['Partida inteira','1º tempo','2º tempo'])period.add(new Option(label))
+  const key='tera-tv-zone-'+(second?2:1)
+  try{
+   const saved=JSON.parse(localStorage.getItem(key))
+   const index=d.maps.findIndex(p=>p.name===saved?.name)
+   if(index>=0)choice.selectedIndex=index
+   if([0,1,2].includes(saved?.period))period.selectedIndex=saved.period
+  }catch{}
   period.onchange=choice.onchange=()=>{
    const player=d.maps[choice.selectedIndex]
+   canvas.setAttribute('aria-label',player.name+' · '+period.value)
+   try{localStorage.setItem(key,JSON.stringify({name:player.name,period:period.selectedIndex}))}catch{}
    zoneMap(canvas,player.periods?.[period.selectedIndex-1]||player.cells)
   }
   choice.onchange()

@@ -50,11 +50,14 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const action=seg.keeperAction,j=seg.ids.indexOf(seg.diver),width=seg.ids.length
   // Contact at the first sample in reach, after the shooting motion.
   for(let k=Math.floor(n*.56);j>=0&&k<=n;k++){
-   const offset=(Math.round(k/2)*width+j)*2
-   const dx=out[k*3]-seg.samples[offset],dy=out[k*3+1]-seg.samples[offset+1],height=out[k*3+2]
+   // Ball samples run at twice the player frequency.
+   const offset=(Math.floor(k/2)*width+j)*2
+   const coord=i=>k%2?(seg.samples[i]+seg.samples[i+width*2])/2:seg.samples[i]
+   const dx=out[k*3]-coord(offset),dy=out[k*3+1]-coord(offset+1),height=out[k*3+2]
    const reach=16+seg.bodies[seg.diver].react*.09
    if(Math.hypot(dx,dy)>reach+3)continue
    const left=Math.hypot(dx,dy+6,height-12),right=Math.hypot(dx,dy-6,height-12)
+   if(height>20&&Math.min(left,right)>reach+3)continue
    action.height=+height.toFixed(2);action.hand=left<right?'E':'D'
    action.contact=k/n;action.reach=[left,right]
    action.part=height<3&&Math.abs(dy)<15?'pés':Math.min(left,right)<=reach+3&&(Math.abs(dy)>7||height>10)?'mãos':'corpo'
@@ -162,7 +165,10 @@ function bootContact(seg,ps,carrier,elapsed){
   const p=ps[id],dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy)
   if(d<1||d>25)continue
   const body=seg.bodies[id],arrival=clamp((elapsed-145+body.react)/180,0,1)
-  const shield=seg.shield&&radarDistance(p,ps[carrier])<d+6?5:0
+  // Only the part of the body between boot and ball screens the challenge.
+  const hip=ps[carrier],along=((hip.x-p.x)*dx+(hip.y-p.y)*dy)/(d*d)
+  const offset=Math.abs((hip.x-p.x)*dy-(hip.y-p.y)*dx)/d
+  const shield=seg.shield&&along>0&&along<1?6*clamp(1-offset/10,0,1):0
   for(const sign of [-1,1]){
    const swing=Math.sin(elapsed/(74+body.mass*.17)+sign*1.57)
    const reach=11+arrival*(4+body.tackle*.055)+swing*2.3-shield-(body.left===(sign<0)?0:1.8)
@@ -219,7 +225,7 @@ function* bakeRadarPaths(frames){
    if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...(seg.chasers||[]),...(seg.contest||[]),...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum,seg.bodies);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
    if(k&&previous)for(const id of ids)if(previous[id])momentum[id]={x:(current[id].x-previous[id].x)/dt,y:(current[id].y-previous[id].y)/dt};
    previous=current
-   if(seg.duelRun&&carrier&&k*dt>=120){
+   if(seg.duelRun&&carrier&&k>0){
     const hit=bootContact(seg,current,carrier,k*dt)
     if(hit){
      seg.bootHit=hit

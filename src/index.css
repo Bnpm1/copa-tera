@@ -1487,3 +1487,35 @@ body:has([role=dialog]) .jump-next{display:none}
  .club-route>*{width:100%;text-align:left}
  .trade-graph .bars{grid-template-columns:22px 1fr 65px 1fr 22px;gap:4px}
 }
+
+/* Club path and comparison controls */
+.club-route>button{display:grid;gap:4px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.club-route>button small{color:#a7c5ce}
+.club-route>button strong{color:#fff;font-size:15px}
+.club-route>button[aria-current=step]{border-color:#ffd366;box-shadow:inset 3px 0 #ffd366}
+.club-route>span{align-self:center}
+.market-pick{display:grid;grid-template-columns:minmax(140px,2fr) minmax(0,3fr);gap:8px}
+.market-pick select{width:100%;min-width:0;min-height:44px}
+.tera-shell :is(.tera-choice,.market-pick,.tera-settings,.club-route,.squad-pulse,.quick-path) :focus-visible{outline:3px solid #ffdb81;outline-offset:2px}
+.tera-shell :is(.trade-summary,.squad-pulse,.tera-choice,.trade-graph) :is(strong,b){overflow-wrap:anywhere}
+.tera-shell :is(.tera-choice,.tera-settings,.trade-review,.exchange) :is(select,input){max-width:100%}
+@media(max-width:960px){
+ .market-pick{grid-template-columns:minmax(0,1fr)}
+ .tera-shell :is(.roster-menu,.quick-path,.trade-review,.tera-round) :is(button,select){min-height:44px}
+}
+@media(max-width:540px){
+ .tera-shell .trade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tera-shell .trade-summary>div{min-width:0;overflow-wrap:anywhere}
+ .tera-shell .trade-graph .bars{grid-template-columns:24px minmax(0,1fr) 74px minmax(0,1fr) 24px}
+ .tera-shell .tera-settings header{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .tera-shell .tera-choice .ct-row{flex-wrap:wrap}
+ .tera-shell .tera-choice .ct-row small{flex-basis:100%}
+ .club-route{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px){
+ [role=dialog] .skill-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ [role=dialog] .skill-tabs button{padding:5px 2px;min-height:44px;min-width:0;white-space:normal}
+ [role=dialog] .skill-tabs button:last-child{grid-column:1/-1}
+ .tera-shell .roster-menu button{flex:1 1 100%;white-space:normal}
+ .tera-shell .fixture-filter,.tera-shell .backup-row{grid-template-columns:minmax(0,1fr)}
+}

@@ -19,14 +19,15 @@ const assert=require('node:assert/strict')
   await page.locator('nav').waitFor()
   let tests=0
   async function check(name){
-   for(const width of [360,390,768,1024,1366,1920]){
+   console.log(name)
+   for(const width of [320,360,390,768,1024,1366,1920]){
     await page.setViewportSize({width,height:768})
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForTimeout(120)
     const bad=await page.evaluate(()=>{
      const issues=[]
      if(document.documentElement.scrollWidth>innerWidth+1)issues.push('rolagem horizontal')
-     for(const el of document.querySelectorAll('.tera-round select,.tera-duo input,.tera-choice button, .tera-settings select,nav button')){
+     for(const el of document.querySelectorAll('.tera-round select,.tera-duo input,.tera-choice button, .tera-settings select,nav button,.market-pick select,.skill-tabs button')){
       const r=el.getBoundingClientRect()
       if(!r.width||!r.height)continue
       if(r.width<16||r.height<14||r.left< -2||r.right>innerWidth+2)issues.push(el.outerHTML.slice(0,90))
@@ -34,9 +35,19 @@ const assert=require('node:assert/strict')
      return issues
     })
     if(bad.length)failures.push({name,width,bad})
-    if(process.env.SHOTS&&width===1366)await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
+    if(process.env.SHOTS&&[320,1366].includes(width))await page.screenshot({path:process.env.SHOTS+'/'+name+'-'+width+'.png'})
     tests++
    }
+  }
+  async function sections(prefix){
+   for(const [tab,key] of [['Histórico','historico'],['Almanaque','almanaque'],['Impacto & Dados','impacto'],['Imprensa','imprensa'],['Hall da Fama','hall'],['Artilharia & Elencos','ranking']]){
+    await nav(tab);await check(prefix+key)
+   }
+   await pick('Setor do ranking').selectOption('MEI')
+   await click('Clubes & Campinho Tático (11)');await check(prefix+'clubes')
+   await click('Inscrever Jogador / Clube');await check(prefix+'inscrever')
+   await click('Artilharia & Garçons')
+   assert.equal(await pick('Setor do ranking').inputValue(),'MEI')
   }
   await check('inicio')
   await click('Configurações');await page.locator('.tera-settings').waitFor();await check('ajustes');await page.keyboard.press('Escape')
@@ -47,8 +58,31 @@ const assert=require('node:assert/strict')
   await click('Todos');await click('Tática');await page.locator('summary').filter({hasText:'Comparar formações'}).click();await check('planos')
   await click('Elenco');await page.getByText('Atributos',{exact:true}).first().click();await check('atributos');await page.keyboard.press('Escape')
   await nav('Mercado');await check('mercado')
+  const pick=label=>page.getByLabel(label,{exact:true})
+  await pick('Setor 1').selectOption('GOL')
+  await pick('Setor 2').selectOption('GOL')
+  for(const i of [1,2])await pick('Atleta '+i).selectOption({index:1})
+  await page.locator('.trade-graph').waitFor()
+  await check('comparacao')
+  await nav('Times');await nav('Mercado')
+  assert.equal(await pick('Setor 1').inputValue(),'GOL')
+  assert.equal(await pick('Atleta 1').inputValue(),'')
   await nav('Jogadores');await check('jogadores')
-  await click('Liga Tera');await nav('Campeonato');await click('Rodadas');await check('rodadas')
+  await sections('copa-')
+  await nav('Campeonato');await click('Criar campeonato');await check('criar')
+  await page.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click()
+  await check('campeonato')
+  await click('Chave')
+  const path=page.locator('label.tera-round select').first()
+  await path.selectOption({index:1})
+  await page.locator('.club-route button').first().waitFor()
+  await check('chave')
+  await click('Liga Tera');await nav('Campeonato');await check('liga')
+  await click('Tabela');await check('tabela')
+  await click('Notas do jogo');await check('notas')
+  await click('Rodadas');await check('rodadas')
+  for(const tab of ['Times','Mercado','Jogadores']){await nav(tab);await check('liga-'+tab)}
+  await sections('liga-')
   await nav('Amistoso');await page.getByLabel('Buscar Mandante').fill('ka');await check('busca')
   assert.equal(await page.getByLabel('Mandante',{exact:true}).locator('option').count(),80)
   console.log(tests,'layout checks',JSON.stringify(failures));assert.deepEqual(failures,[])

@@ -78,6 +78,9 @@ function transfer(root,record){
 }
 export function desk(send,badge){
  let cup,user,profile,selected='',report,stake=10,legs=[],pending,tab='',gameKey='',message='',ack
+ const remember=(k,v)=>{try{localStorage.setItem('tera-tv-'+k,v)}catch{}}
+ const read=k=>{try{return localStorage.getItem('tera-tv-'+k)}catch{return null}}
+ selected=read('game')||''
  const ready=identity().catch(()=>{
   const saved=localProfile()
   if(!saved)throw Error('Armazenamento indisponível')
@@ -89,6 +92,8 @@ export function desk(send,badge){
  function title(t){root.append(el('h2',t))}
  let order='rating',reportTab='Estatísticas'
  try{const saved=localStorage.getItem('tera-tv-sort');if(['rating','g','a','saves'].includes(saved))order=saved}catch{}
+ const previous=read('report')
+ if(['Estatísticas','Acontecimentos','Notas'].includes(previous))reportTab=previous
  function players(list){
   const sort=el('select');sort.setAttribute('aria-label','Ordenar jogadores')
   for(const [id,label] of Object.entries({rating:'Nota',g:'Gols',a:'Assistências',saves:'Defesas'}))sort.append(new Option(label,id))
@@ -110,7 +115,7 @@ export function desk(send,badge){
   const input=el('select');input.setAttribute('aria-label','Escolha uma partida')
   for(const g of games)input.append(new Option(g.num+' · '+g.names.join(' × '),g.key))
   if(!games.some(g=>g.key===selected)){selected=games[0].key;report=null}
-  input.value=selected;input.onchange=()=>{selected=input.value;report=null;render()}
+  input.value=selected;input.onchange=()=>{selected=input.value;remember('game',selected);report=null;render()}
   root.append(input)
   const g=games.find(g=>g.key===selected)
   root.append(el('h3',g.stage+' · '+g.names[0]+' '+g.score.join(' × ')+' '+g.names[1]+(g.pen?' • Pênaltis '+g.pen.join(' × '):'')))
@@ -119,7 +124,7 @@ export function desk(send,badge){
   root.append(el('h3','★ Craque · '+report.mvp,'match-star'))
   const tabs=el('div','','reportTabs')
   for(const label of ['Estatísticas','Acontecimentos','Notas']){
-   const choice=button(label,()=>{reportTab=label;render()})
+   const choice=button(label,()=>{reportTab=label;remember('report',label);render()})
    choice.setAttribute('aria-pressed',label===reportTab);tabs.append(choice)
   }
   root.append(tabs)
