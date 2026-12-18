@@ -2967,3 +2967,10 @@ Assistente:
 As 259 verificações automáticas passaram em 37 estados de tela e sete larguras. Na revisão das capturas, vi que “Assistências” ultrapassava o cartão em 320 px. Vou corrigir o cartão e incluir essa falha no teste.
 
 Próximo bloco — adaptar os indicadores de Impacto & Dados no celular, testar seus limites, repetir a compilação, registrar a avaliação de 55 itens, 55 telas e 21 critérios de IA e conferir a main. Código anterior integrado em 781ff26. Mesmo pedido do usuário.
+
+
+Assistente:
+Confirmei o commit 781ff26 na main com as mudanças de motor, filtros e interface. A correção dos cartões já está em teste. No relatório, vou distinguir as notas reavaliadas das referências históricas e indicar quais telas só foram vistas sem dados.
+A nova captura em 320 px mostra os três indicadores legíveis, e as 259 verificações passaram novamente. A média técnica de IA ficou em 9,39, com 6 dos 21 critérios na meta. Vou publicar a avaliação com as 55 telas, marcando as 21 que ficaram sem nova nota.
+
+Próximo bloco — anexar AVALIACAO-IA-55.md e os resultados brutos de regressão à correção de Impacto & Dados. Verificar os hashes no GitHub. A validação em redes físicas, a cobertura visual restante, ajustes de ritmo e a calibração continuam pendentes. Sem outra mensagem do usuário.
