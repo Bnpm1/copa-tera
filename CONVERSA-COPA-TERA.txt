@@ -2679,3 +2679,8 @@ pode fazer as 35 melhorias que voce falou focando mais na evolução das IAs, pr
 
 Assistente:
 Vou registrar sua mensagem e as 35 melhorias no TXT antes de editar. Também vou comparar as telas com a versão anterior usando os mesmos critérios, para separar mudanças reais no visual de diferenças na avaliação.
+
+Assistente:
+Confirmei que a versão anterior já tinha mapas individuais no fim do jogo e uma decisão de passe em campo. Vou ampliar isso para a transmissão ao vivo e fazer a IA considerar o que o jogador consegue ver, o equilíbrio do corpo e a pressão no momento do toque.
+
+Primeiro bloco — motor, física e verificações de campo.
