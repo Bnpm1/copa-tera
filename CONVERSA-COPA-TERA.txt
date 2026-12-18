@@ -3095,3 +3095,10 @@ Usuário: Mesmo pedido, sem nova mensagem.
 Assistente: A nova bateria passou nos 24 jogos. O pico da bola caiu de 51,85 para 40,58 no progressivo e de 40,26 para 33,49 no completo. A memória após quatro temporadas caiu de 93 para 15 MiB, e as súmulas conferidas foram restauradas. A Copa com dois espectadores ainda está em andamento.
 A Copa terminou os 18 jogos com campeão, taça e replay. O teste confirmou que a Liga ficou fora da transmissão. Também conferi Notas, Histórico, Almanaque e Imprensa depois de simular uma rodada. Vou fechar a comparação das 55 telas e dos 21 critérios, sinalizando onde a referência anterior era mais antiga.
 Próximo passo — anexar relatório, evidências e testes ao código, verificar alterações concorrentes, atualizar a main sem forçar e conferir o resultado remoto. Ficaram parciais a IA, o equilíbrio e a revisão visual, conforme a matriz.
+
+
+18/12/2026 • Retomada
+Usuário: Mesmo pedido, sem nova mensagem.
+Assistente: A revisão encontrou duas telas na meta nos três critérios, Times da Copa e Times da Liga. Na IA, oito dos 21 critérios chegaram a 9,50. O relatório inclui as variações e uma próxima melhoria por linha. Vou conferir se o GitHub recebeu exatamente os arquivos testados.
+Resposta final — Conferi os 14 arquivos do commit ec61a0c na main pelo SHA de cada arquivo. Cartas e retratos genéricos, mudanças de IA e física, arquivo da Liga, testes e AVALIACAO-40.md integrados. 259 verificações de layout, 85 combinações de cartas, 24 jogos de regressão e Copa local de 18 jogos com dois espectadores aprovados. Heap JS de 93 para 15 MiB após quatro temporadas. Média de IA 9,39 → 9,46. Faltam 151 notas de interface e 13 de IA. As propostas 36 e 39 seguem fora. Não houve confirmação de deploy no Render.
+Próximo passo — priorizar inscrições e criação da Copa, encerramento e apostas da TV, histórico extenso, controles ao vivo, inércia, corridas falsas, goleiro, xG e equilíbrio. Verificar a ponta da main e o relatório antes da próxima edição.
