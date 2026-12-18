@@ -2273,3 +2273,9 @@ Assistente:
 Vou ler o histórico na `main`, conferir onde paramos e registrar sua mensagem no TXT antes de mexer no código.
 
 Retomada em 18/12/2026. Prioridades do fechamento anterior — liberdade do apoio, frequência de deslocamentos rápidos e resposta do atacante à adaptação defensiva.
+
+Assistente • 18/12/2026
+Retomei as três prioridades do motor de jogo. O apoio pode escolher outro companheiro quando a linha fecha, com até um passe extra antes do alvo original. O atacante pode mudar o corte conforme o histórico contra o marcador. Ajustei a distribuição do tempo nas sequências longas. Descartei regulagens que pioraram os picos nos acréscimos.
+Na amostra principal de 16 jogos progressivos e 16 completos, semente 72291, não houve falhas automatizadas. No progressivo, foram 751 revisões de passe, 138 desvios de rota, três escolhas de apoio extra e duas mudanças de corte em seis leituras. Os deslocamentos acima de três unidades por quadro a 1x caíram de 53.894 para 45.173 e o pico de 6,65 para 6,55. No completo, de 15.500 para 10.225 e pico de 4,66. As sequências mudaram. Mais quatro jogos progressivos com a semente 182026 passaram, com pico de 6,26.
+Em oito jogos pareados com a semente 48171 e trajetórias idênticas, a mudança de tempo isolada reduziu o pico de 6,72 para 6,64, mas aumentou os deslocamentos rápidos de 21.947 para 22.314. A fluidez ainda precisa de ajustes. Próximo passo sugerido — revisar reposições e sequências longas nos acréscimos e conferir visualmente a TV.
+Código e testes na branch evolucao/apoio-drible-ritmo-18, commit 716fae2, PR https://github.com/Bnpm1/copa-tera/pull/1 aberto para a main. Nesta rodada a main recebeu apenas o histórico. Sem validação visual, build da aplicação ou publicação no Render.
