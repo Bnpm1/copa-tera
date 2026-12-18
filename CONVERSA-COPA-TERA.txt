@@ -3612,3 +3612,61 @@ Próximo passo — Separar a amostra inédita, comparar as 55 telas e os 21 crit
 Usuário — Mensagem integral no início desta rodada, sem novas mensagens.
 Assistente — A referência passou de 100 para 122 gols em 36 jogos. O erro acumulado do xG piorou de 4,11 para 4,57 gols nessa amostra e melhorou de 6,90 para 1,65 na extra. Não apareceu defesa dupla espontânea e a abertura de relatórios ficou mais lenta no teste sintético. O relatório já traz as notas das 55 telas e dos 21 critérios de IA, com as variações e os limites dos testes. A main continua em 00b938c.
 Próximo passo — Integrar e conferir o conteúdo na main. Consultar AVALIACAO-CONTATO-25.md e avaliacao-contato/testes.json na próxima rodada. Foram 78 jogos com saldo zero e pico 2,965917. Média técnica 9,46 → 9,49. Faltam navegadores, resolução maior dos retratos, calibração por faixa e testes descritos no relatório.
+
+[18/12/2026 • Fechamento anterior, resposta recuperada em resumo]
+Assistente — Integrei 617f92b na main. Cartas redesenhadas para 12 clubes, 78 jogos, pico de 2,966 e saldo líquido zero. A referência passou de 100 a 122 gols para 126,57 xG. Copa 9,43 → 9,45, Liga 9,44 → 9,47, TV 9,44 → 9,47, IA 9,53 → 9,57, projeto 9,46 → 9,49. Ficaram pendentes defesas em sequência, xG, resolução, desempenho de relatórios, táticas, Chromium, Firefox e deploy. A lista completa e o prompt ficaram no relatório, sem transcrição no fim do TXT.
+
+[18/12/2026 • Limoeiro F.C. • Escalação e escudo anexados]
+Usuário — adicione esse novo time como oficial e ajuste o campeonato para ele conseguir jogar já que vai ficar com 13 times oficiais) também ajeite pra liga e talz,  depois de fazer essa adição quero que me fale o que falta melhorar que voce me passou as nota na resposta passada mas nada do que falta das melhorias que nem eu pedi e muito menos atualizou o txt com nossas falas e um novo prompt de continuidade.
+Assistente — Vou conferir como a Copa e a Liga montam as competições, registrar sua mensagem no TXT e integrar o Limoeiro com a escalação e o escudo enviados. Vou deixar as 25 pendências e o novo prompt também na resposta final.
+Assistente — A Liga já reserva 20 vagas por série. O Limoeiro vai entrar na Série D, no lugar de um clube fictício elegível. Se a temporada já tiver jogos, a entrada fica para a virada. Na Copa de 13, vou usar cinco preliminares e três vagas diretas nas quartas, com opção de repescagem.
+Próximo passo — Cadastrar LIM e integrar artes, Copa, Liga e TV, mantendo os calendários em curso.
+
+[18/12/2026 • Testes de integração]
+Usuário — Mesma mensagem do bloco Limoeiro, sem nova solicitação.
+Assistente — O cadastro já inclui os 11 titulares, o 4-2-3-1, Franjinha e Cebolinha como capitão. Vou testar as chaves até a final, o turno de pontos corridos e a migração de saves antes e depois do início da Liga.
+Próximo passo — Executar testes de regressão dos formatos e conferir a entrega dos dois arquivos originais na TV e no build.
+
+[18/12/2026 • Mandos e histórico]
+Usuário — Mesmo pedido de inclusão do Limoeiro.
+Assistente — Os testes passaram nos formatos de 8, 10, 12 e 13 clubes. Também simulei as 380 partidas da Série D e confirmei os 38 jogos do Limoeiro. Vou conferir o equilíbrio dos mandos no turno de 13 e testar o registro do título no histórico.
+Próximo passo — Garantir seis mandos para cada clube, testar títulos e evitar a troca de clubes fictícios personalizados.
+
+[18/12/2026 • Publicação e continuidade do Limoeiro]
+Usuário — Mesmo pedido de inclusão, pendências, histórico e prompt.
+Assistente — Cada clube ficou com seis mandos, seis jogos fora e uma folga nos pontos corridos. Nos testes com resultados controlados, o título do Limoeiro entrou no histórico com e sem repescagem. O build passou, e conferi que os dois arquivos de imagem chegaram intactos ao pacote e ao servidor local da TV.
+Próximo passo — Registrar o resumo e a lista integral aqui e integrar na main com conferência da versão de origem.
+
+[Resposta de fechamento • Código 84d2c2c5c8781de3ead2fb388bbfdafabe655b16]
+Limoeiro F.C. é o 13º oficial. Franjinha, capitão Cebolinha, 4-2-3-1, criador a definir e OVR inicial conforme o equilíbrio dos demais clubes. As cartas usam a arte do pôster original. Copa nova de 13 por padrão com repescagem a partir das quartas, ou mata-mata sem repescagem. Dez clubes jogam cinco preliminares, três passam direto. A Copa em curso segue intacta. Na Liga nova o Limoeiro começa na D. Na antiga depende de um clube fictício elegível, antes da primeira partida ou na próxima virada se já iniciou. Não reinicie o save.
+Testes — npm run build e node scripts/limoeiro.mjs passaram. Sete chaves de 8 a 13, títulos controlados, 78 jogos tabelados em pontos corridos, 380 simulados na D, arquivo de 1.520 resultados de teste e restauração. TV local serviu os dois originais. Sem revisão visual em navegador ou confirmação do deploy nesta rodada. Notas da avaliação anterior mantidas como referência, sem reavaliação.
+## Próximas 25 melhorias
+
+1. Registrar em milissegundos o intervalo entre defesas e localizar onde as sequências se perdem.
+2. Reproduzir defesa dupla e tripla no motor completo com bola viva e goleiro no chão.
+3. Medir quem controla o rebote após 0,5, 1 e 3 segundos.
+4. Separar defesas encaixadas, espalmadas e desvios para escanteio.
+5. Calibrar chutes de 300 a 399 unidades com novas sementes reservadas.
+6. Separar xG de criação, pós-chute e bloqueio na trajetória.
+7. Medir Brier e curvas de calibração por tipo de contato.
+8. Verificar cabeçadas com amostra maior e confronto de dois saltos.
+9. Resolver pênaltis na batida com movimento antecipado do goleiro.
+10. Remover dependência residual do rótulo de gol na criação do lance.
+11. Comparar gols e participação dos meias por 90 minutos em jogos pareados.
+12. Medir corridas falsas com e sem reação do mesmo marcador.
+13. Testar pressão 9 × 11 em lados invertidos com placares diferentes.
+14. Registrar as disputas triplas por posse única e vencedor.
+15. Estressar a última janela com acréscimos longos e pausas sem ultrapassar 3.
+16. Medir tempo real da transmissão incluindo travamentos no PC.
+17. Testar recepção WebSocket de partidas inteiras nos quatro ritmos.
+18. Verificar a troca tática animada em pleno jogo nas 17 formações.
+19. Substituir artes de baixa resolução por originais individuais quando disponíveis.
+20. Testar nomes com zoom de sistema de 125% e 150% e escudos reais na final.
+21. Aplicar redução de movimento a todos os efeitos opcionais do Canvas.
+22. Testar replay quadro a quadro após reconexão e em arquivos antigos.
+23. Corrigir o custo de abertura de relatório e repetir a comparação de memória.
+24. Distinguir minutos desconhecidos de zero no filtro histórico da Liga.
+25. Repetir os 55 fluxos em Chromium, Firefox e WebKit com percentis de pintura e quadros.
+
+Prompt de continuidade • após adicionar o Limoeiro
+Continue o FutTera em Bnpm1/copa-tera, branch main. Leia primeiro CONVERSA-COPA-TERA.txt e AVALIACAO-CONTATO-25.md. Confira commits, branches e PRs após 84d2c2c. Preserve trabalho novo, saves, os 13 oficiais, cartas, escudos, a Copa de 13 e a entrada segura do Limoeiro na Série D. Antes de cada bloco registre no TXT nossas falas e o próximo passo. Rode node scripts/limoeiro.mjs e valide o Limoeiro na aba Times, no anfitrião e na TV. Use avaliacao-contato/testes.json como referência e execute as 25 melhorias listadas no fim do TXT, priorizando 1 a 15. Reserve sementes inéditas, mantenha picos abaixo de 3 por quadro equivalente a 1x e confira excesso líquido zero. Teste os dois modos, com e sem Drama, em 0,5x, 1x, 2x e 4x e as apresentações dos dois clubes nas 17 formações. Reavalie as 55 telas e os 21 critérios com notas anteriores, atuais, variações e evidências. Meta 10 sem inventar validações. Foque PC e ignore celular e redes físicas diferentes. Integre o que passar à main. Inclua pendências, 25 melhorias e novo prompt tanto no TXT quanto na resposta.
