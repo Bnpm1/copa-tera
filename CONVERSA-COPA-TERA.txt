@@ -3342,3 +3342,8 @@ Assistente: Vou reler o histórico e a avaliação na `main`, conferir o que mud
 Lista recomendada na resposta anterior:
 1 Tempo extra, 2 bola em 0,5×, 3 finalização no contato, 4 xG, 5 direção, 6 defesas consecutivas, 7 disputas triplas, 8 rebotes, 9 cabeceios, 10 corridas falsas, 11 meias, 12 bloqueios, 13 inferioridade, 14 bolas paradas, 15 equilíbrio, 16 artilharia da Liga, 17 configurações, 18 chat, 19 espera, 20 almanaque, 21 ranking por posição, 22 replays na súmula, 23 cerimônia, 24 histórico de 30 temporadas, 25 divisão de código.
 Próximo passo — Ajustar o motor, medir novamente com as duas sementes da referência e iniciar a bateria de 30 temporadas em cópia isolada. Main inicial 1967b73. Ambos os serviços ligados à main.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: Conferi a `main`, as branches e os PRs. Encontrei um dos picos da bola na volta ao meio-campo após o gol. O cálculo usava a velocidade média do trajeto, mas a animação acelerava no meio. Vou corrigir essa diferença e medir o efeito nas quatro velocidades.
+Próximo passo — Ajustar custo por amostra, decisões no contato, goleiros e movimentação e comparar a matriz com 415b60d.
