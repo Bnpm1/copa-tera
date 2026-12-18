@@ -2482,12 +2482,12 @@ function allocatePlayback(weights,minimums,total){
  const raw=weights.map((w,i)=>Math.max(minimums[i],w*low)),out=raw.map(Math.floor),order=raw.map((v,i)=>({i,r:v-out[i]})).sort((a,b)=>b.r-a.r);let left=total-out.reduce((a,b)=>a+b,0);for(let j=0;left>0;j++,left--)out[order[j%order.length].i]++;return out;
 }
 function makePlaybackBudget(timeline,events){
- if(!timeline)return null;const weights=[],minimums=[],holds=[];
+ if(!timeline)return null;const weights=[],minimums=[],holds=[],motion=[];
  for(let i=0;i<events.length;i++){const e=events[i],physical=['foul','yellow','red','injury'].includes(e.type);for(let p=0;p<4;p++){const f=timeline[i*4+p],contact=f.segments?.some(z=>z.challenge),floor=e.delivery&&p===2?1650:e.delivery&&p===1?1200:e.restartInfo?.kind==='shortFreeKick'&&p===1?1180:e.restartInfo?.kind==='shortFreeKick'&&p===2?550:contact?1350:p===3&&(physical||e.type==='goal'||e.type==='var')?440:p===2?260:200;const map=radarPlaybackMap(f,1000),work=map.parts?.reduce((v,s)=>v+s.weight,0)||f.duration;
   delete f.playbackMap;
-  // A long restart can contain one player still sprinting into position.
-  const longSetup=f.segments.some(s=>s.kind==='hold'&&s.duration>4000)
-  weights.push(work*(longSetup?1.18:1));
+  // Sum the longest player step at each sample. Contact holds are budgeted separately.
+  motion.push(map.parts?.reduce((sum,p)=>sum+(p.run||0),0)||0)
+  weights.push(work);
   holds.push(contact?180:0)
   minimums.push(Math.max(130,Math.round(floor*.29),work*.25));}}
  // Keep contact time out of the shared pool. In a crowded minute distribute
@@ -2497,7 +2497,13 @@ function makePlaybackBudget(timeline,events){
   const free=total-reserved.reduce((n,v)=>n+v,0)
   const work=weights.slice(from,to),mins=minimums.slice(from,to)
   if(mins.reduce((n,v)=>n+v,0)>free)mins.fill(130)
-  return allocatePlayback(work,mins,free).map((ms,j)=>ms+reserved[j])
+  if(!work.length)return []
+  if(events[from/4]?.minute<=90)return allocatePlayback(work,mins,free).map((ms,j)=>ms+reserved[j])
+  const runs=motion.slice(from,to)
+  const preferred=runs.map((distance,i)=>Math.max(mins[i],distance*1000/(60*4.1)))
+  if(preferred.reduce((a,b)=>a+b,0)<=free)return allocatePlayback(work,preferred,free).map((ms,j)=>ms+reserved[j])
+  // In a congested block equalise peak motion while keeping every phase visible.
+  return allocatePlayback(runs.map(x=>Math.max(.01,x)),mins.map((v,j)=>reserved[j]?130:Math.min(165,v)),free).map((ms,j)=>ms+reserved[j])
  }
  const reg=Math.min(90,events.length)*4,regTime=Math.round(Math.min(90,events.length)*REAL_MINUTE_MS),extraTime=Math.round(Math.max(0,events.length-90)*REAL_MINUTE_MS);
  const half=Math.min(180,reg),halfTime=Math.min(45*REAL_MINUTE_MS,regTime)

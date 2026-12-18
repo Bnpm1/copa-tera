@@ -115,7 +115,13 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  ctx.drawImage(m.pitchTexture,0,0);
  // Waving flags along both terraces.
  for(let j=0;j<14;j++){
-  const y=j%2?542:7,x=38+j*70,wave=Math.sin((m.tv?.beat||0)+j*2);
+  const surge=party?Math.sin(Math.PI*clamp(party.progress,0,1)):0
+  const x=38+j*70,wave=Math.sin((m.tv?.beat||0)+j*2+(party?.progress||0)*21)
+  const y=(j%2?542:7)+(j%2?-1:1)*surge*(6+5*wave)
+  if(surge){
+   ctx.fillStyle=j%2?'#ffd56d':'#d6fdf5'
+   for(let k=0;k<6;k++)ctx.fillRect(x+k*7,y+(j%2?-1:1)*(7+4*Math.sin(k+wave*3)),3,4)
+  }
   ctx.fillStyle=j%3?c.ground?.color||'#67f4cd':'#fff';
   ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+20,y-5+wave*3);ctx.lineTo(x+20,y+4+wave*3);ctx.lineTo(x,y+4);ctx.fill()
  }
@@ -200,7 +206,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    limb(0,sign*7,reach*.5-3,sign*14,reach+3,sign*(18+(jump?5:-10)*stretch),keeper?kit.keeper:kit.tint)
   }
   if(slide||dive){
-   const reach=(slide?25:-19)*stretch
+   const reach=(slide||f?.save?.part==='pés'?25:-19)*stretch
    limb(0,4,reach*.5,8,reach,5,kit.ink)
    limb(-2,-5,-12,-13,-18,-6,kit.ink)
   }

@@ -1430,3 +1430,18 @@ body:has([role=dialog]) .jump-next{display:none}
 .tera-shell .ct-box[open]>summary:after{content:'−'}
 .tera-shell .ct-box[open]>summary{margin-bottom:12px;box-shadow:inset 3px 0 #53d4b4}
 .tera-shell :is(.quick-path button,.ct-box>summary,.read-game button,.read-game select):focus-visible{outline:2px solid #ffda84;outline-offset:2px}
+
+/* Navegação em listas e telas de gestão */
+.tera-shell .tera-header .tera-nav button[aria-current=page]{background:linear-gradient(0deg,#e3b34126,transparent);box-shadow:inset 0 -2px #ffda84}
+.tera-shell:is([data-tab=players],[data-tab=teams],[data-tab=market]){--section-accent:#bcbdff}
+.tera-shell:is([data-tab=history],[data-tab=records],[data-tab=impact],[data-tab=hall]){--section-accent:#74e7d3}
+.tera-shell:is([data-tab=cup],[data-tab=friendly],[data-tab=press],[data-tab=roster]){--section-accent:#fcd483}
+.tera-shell .tera-main .section-intro{border-inline-start:4px solid var(--section-accent,#56dec3);border-radius:8px 16px 16px 8px;background:linear-gradient(115deg,#172b40,#0c1625 78%)}
+.tera-shell .section-intro :is(h1,h2,h3){letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.tera-shell .catalog-search{border-bottom:1px solid #34516c;padding-bottom:10px}
+.tera-shell .catalog-search input{border-radius:12px;border:1px solid #50708b;background:#0b1829;min-height:42px}
+.tera-shell .tera-main :is(select,input,button):focus-visible{outline:2px solid var(--section-accent,#75ead6);outline-offset:2px}
+.tera-shell .tera-main table{font-variant-numeric:tabular-nums}
+.tera-shell .tera-main tbody tr:focus-within,.tera-shell .tera-main tbody tr:hover{box-shadow:inset 3px 0 var(--section-accent,#75ead6);background-color:#4a71972b}
+.tera-shell .tera-settings summary{border-inline-start:3px solid #85d7ce;padding-inline:12px;min-height:40px;align-content:center}
+@media(max-width:680px){.tera-shell .quick-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}.tera-shell .quick-path button{white-space:normal;overflow-wrap:anywhere}}
