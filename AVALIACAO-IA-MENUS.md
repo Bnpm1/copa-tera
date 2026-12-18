@@ -5,7 +5,9 @@
 | Copa Tera | 8,98 | 8,97 | 8,98 |
 | Liga Tera | 8,81 | 8,84 | 8,79 |
 | Tera TV | 9,01 | 9,01 | 9,04 |
-| Motor de jogo | — | — | 9,10 |
+| Motor de jogo | — | — | 9,11 |
+
+**Projeto em PC • 8,98/10**. Média simples das quatro áreas antes do arredondamento. [Integração do PR #1](https://github.com/Bnpm1/copa-tera/commit/30623cd8d1ce409906cd8f0c4c751f8b9c035649). A revisão do motor usa os testes da versão integrada. As notas de interface das 55 telas seguem a avaliação anterior, sem novo ensaio visual, móvel ou de produção.
 
 As notas de produto vão de 0 a 10. Visual considera clareza, legibilidade e hierarquia. Responsividade mede aproveitamento da tela e acesso aos controles no PC. Geral considera facilidade de uso e estabilidade. As médias dão o mesmo peso a cada linha. As notas sem evidência de mudança foram mantidas. O motor tem 21 critérios, com alterações de escopo em relação à [revisão anterior](https://github.com/Bnpm1/copa-tera/blob/90ad001eb4ce409e426a3295d8ec81184d5f307f/AVALIACAO-IA-MENUS.md).
 
@@ -27,26 +29,29 @@ A recuperação do goleiro acompanha o tempo físico da trajetória, com retomad
 
 | Medida | 16 progressivas | 16 com cálculo completo |
 |---|---:|---:|
-| Fases | 6.188 | 6.234 |
-| Contatos físicos confirmados | 154 | 110 |
-| Passes intermediários reavaliados | 843 | 862 |
-| Desvios da rota por apoio alternativo | 109 | 131 |
-| Erros de domínio em passes | 65 | 67 |
-| Disputas de sobra | 358 | 381 |
-| Favorito inicial superado | 48 | 53 |
-| Reações ao drible com histórico efetivo | 41 | 28 |
-| Escolha de chute diante do goleiro | 38 | 44 |
-| Tentativa de contorno | 18 | 18 |
-| Escolha de passe | 7 | 6 |
-| Pico por quadro em 1× | 6,65 | 4,66 |
-| Deslocamentos acima de 3 unidades | 53.894 | 15.500 |
+| Fases | 6.250 | 6.186 |
+| Contatos físicos confirmados | 132 | 111 |
+| Passes intermediários reavaliados | 751 | 822 |
+| Desvios da rota por apoio alternativo | 138 | 140 |
+| Passes extras pelo terceiro jogador | 3 | 2 |
+| Leituras do marcador pelo atacante | 6 | 5 |
+| Mudanças na rota preferida do drible | 2 | 0 |
+| Erros de domínio em passes | 54 | 75 |
+| Disputas de sobra | 377 | 379 |
+| Sobras vencidas pelo ataque | 140 | 161 |
+| Reações defensivas com histórico | 37 | 31 |
+| Escolha de chute diante do goleiro | 39 | 43 |
+| Tentativa de contorno | 12 | 15 |
+| Escolha de passe | 5 | 7 |
+| Pico por quadro em 1× | 6,55 | 4,66 |
+| Deslocamentos acima de 3 unidades | 45.173 | 10.225 |
 | Falhas nas verificações | 0 | 0 |
 
-O progressivo teve 1.529 eventos e o ataque ganhou 135 de 358 sobras. As escolhas diante do goleiro incluem tentativas que podem ser interrompidas. Nos 32 jogos o tempo regulamentar programado permaneceu em 180 segundos. A comparação de modos não usa partidas idênticas.
+Nos 32 jogos, o relógio regulamentar fechou em 180 segundos e a duração mínima de contato foi de 180 ms. As escolhas diante do goleiro incluem tentativas interrompidas. No progressivo houve 47 gols, incluindo seis de cabeça e dois de falta direta. A amostra é pequena para avaliar o equilíbrio.
 
-**Limite de fluidez.** Na revisão anterior, o pico do progressivo era 7,95 e houve 52.311 deslocamentos acima de três unidades. O pico caiu cerca de 16%, mas o número de deslocamentos rápidos subiu 3%. A média e as contagens variam com os lances. A métrica é deslocamento no campo por quadro a 60 quadros por segundo. Não equivale a aceleração física. Uma variante descartada reduziu essa contagem, mas encurtou dois contatos.
+**Fluidez.** Na semente 72291, o total acima de três unidades por quadro a 60 fps caiu de 53.894 para 45.173 no progressivo e de 15.500 para 10.225 no completo. O pico do progressivo caiu de 6,65 para 6,55 e ocorreu numa reposição no minuto 90. As jogadas diferem entre versões. Em oito partidas com trajetórias iguais e apenas a temporização alterada (semente 48171), o pico caiu de 6,72 para 6,64, mas a contagem subiu de 21.947 para 22.314. Por isso mantive a nota de inércia. Quatro jogos progressivos adicionais com a semente 182026 passaram com pico de 6,26.
 
-## Interface e Tera TV
+## Interface e Tera TV • ensaios anteriores
 
 O teste automatizado verificou 52 telas ou estados em larguras de 1024, 1280, 1366, 1440 e 1920 pixels, sem alertas de controles cortados ou de rolagem horizontal. O relatório agrupa 55 áreas, algumas avaliadas também pelo código. Foram conferidos o salvamento do perfil, a seleção por clique, o zoom do replay, dois espectadores, entrada tardia, pausa, encerramento, isolamento da Liga, compilação de produção e servidor da TV.
 
@@ -63,11 +68,11 @@ No projeto com dependências instaladas, execute `node scripts/radar-regression.
 
 ## Próximas prioridades
 
-1. Permitir ao apoio mudar completamente o destino da jogada após receber a bola.
-2. Reduzir a frequência dos deslocamentos rápidos preservando a duração de cada contato.
-3. Fazer o atacante perceber que o marcador aprendeu seu lado e mudar a finta.
-4. Avaliar a qualidade do chute depois do passe livre e do contorno com gols e perdas por escolha.
-5. Testar com dois computadores em redes diferentes e registrar travamentos e atraso por espectador.
+1. Medir separadamente reposições, acréscimos e bola em jogo. Reduzir pico e frequência juntos em trajetórias pareadas, preservando os contatos e o relógio.
+2. Permitir que o apoio inverta o jogo ou reinicie a construção sem voltar obrigatoriamente ao alvo inicial. Conferir assistência, posse, súmula e replay.
+3. Comparar a eficiência dos cortes contra marcadores conhecidos e medir o tempo desde o último duelo. Houve apenas 11 leituras do atacante na amostra.
+4. Melhorar a busca entre 80 clubes no Amistoso da Liga, o acesso ao backup em Configurações e a consulta do bilhete em Apostas.
+5. Testar dois espectadores em redes diferentes, medindo atraso, congelamentos e recuperação após reconexão.
 
 ## Copa Tera
 
@@ -147,7 +152,7 @@ No projeto com dependências instaladas, execute `node scripts/radar-regression.
 | Componente | Nota | Avaliação e próximo ajuste |
 |---|---:|---|
 | Escolha de passe | 9,30 | Reavalia as rotas na saída da bola. Se a linha fecha, busca um apoio, ainda com o destino final planejado. Dar liberdade ao novo portador para trocar a jogada inteira. |
-| Memória dos duelos | 9,10 | Cada marcador guarda a tendência de lado, proteção e drible duplo de cada atacante. Fazer a memória perder força após longos períodos sem confronto. |
+| Memória dos duelos | 9,20 | O atacante também consulta a tendência aprendida pelo marcador. Cada marcador guarda a tendência de lado, proteção e drible duplo de cada atacante. Fazer a memória perder força após longos períodos sem confronto. |
 | Recuperação do goleiro | 9,00 | Tempo de reação e tipo de queda regulam a retomada em milissegundos da trajetória. Melhorar apoio das mãos e retorno lateral. |
 | Segunda bola | 9,30 | Atualiza posições com a sobra em movimento e perda de velocidade. Falta resolver ricochetes sucessivos nas pernas. |
 | Inércia | 8,70 | Distribuição de tempo considera trajetos longos. Ainda é preciso medir aceleração em curvas e no fim de períodos curtos. |
@@ -158,13 +163,13 @@ No projeto com dependências instaladas, execute `node scripts/radar-regression.
 | Cara a cara | 9,10 | O atacante pode chutar, contornar ou passar a um colega livre. Avaliar a qualidade da chance após cada escolha. |
 | Personalidade dos técnicos | 9,10 | Risco, amplitude e pressão configuráveis por clube. Permitir planos distintos por adversário. |
 | Contato físico | 8,80 | O impulso usa velocidade relativa, equilíbrio e massa estimada pela força quando o peso está ausente. Incluir peso editável. |
-| Dribles | 9,30 | O marcador pode interromper a sequência e forçar outro corte. Diferenciar condução curta de arrancada longa. |
+| Dribles | 9,40 | O atacante pondera visão e lado antecipado antes do corte. O marcador pode interromper a sequência e forçar outro corte. Diferenciar condução curta de arrancada longa. |
 | Interceptações | 9,30 | Passes de apoio e passes para o companheiro livre admitem corte. Medir risco por corredor. |
-| Construção coletiva | 9,20 | O apoio pode mudar com a pressão. Adicionar sobreposições dos laterais coordenadas com o terceiro homem. |
+| Construção coletiva | 9,30 | Depois do domínio, o apoio pode acionar um terceiro jogador antes de retornar ao destino original. Adicionar sobreposições dos laterais coordenadas com o terceiro homem. |
 | Bloqueios | 9,20 | A trajetória pode cruzar a defesa em chutes e cabeceios. Ajustar perna de apoio e área de contato. |
 | Bola aérea | 9,10 | Altura e impulsão influenciam a disputa. Rever o salto durante o voo. |
 | Bolas paradas | 9,10 | Proximidade e técnica orientam a cobrança. Adicionar rotinas curtas de escanteio. |
 | Torcida e pressão | 9,10 | O contexto emocional responde às chances e ao placar. Incorporar lotação e rivalidade. |
 | Equilíbrio da Liga | 9,00 | A simulação estatística não calcula cada contato. Comparar os dois modos com jogos pareados e várias sementes. |
 | Adaptação coletiva | 9,20 | Formação e leitura recente orientam o plano. Mostrar no replay o motivo de cada mudança. |
-| **Média** | 9,10 | 21 critérios com pesos iguais. |
+| **Média** | 9,11 | 21 critérios com pesos iguais. |
