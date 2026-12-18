@@ -2482,3 +2482,11 @@ pode fazer as 40 melhorias que voce falou focando mais na evolução das IAs, pr
 
 Assistente:
 Vou registrar sua mensagem e a lista das 40 melhorias no TXT antes de editar o projeto. Começarei pelos 20 itens de IA e física e vou comparar os resultados com a versão atual da `main`.
+
+Assistente:
+Encontrei recursos que já existiam em parte, como corridas falsas, recuperação do goleiro e cópia de segurança. Vou ampliar esses mecanismos e medir quando as novas decisões aparecem em campo.
+
+Assistente:
+A bateria de equilíbrio terminou com 20 mil partidas em quatro diferenças de OVR. Com 27 pontos de diferença, o azarão venceu 5,88% e empatou 14,76%. As vitórias ficaram perto da sua meta de 5,7%, mas os empates ficaram acima dos 10,3%. Vou registrar essa diferença e conferir os testes com o campo em movimento.
+
+Próximo bloco — interface, dados, reconexão e validação da versão de desenvolvimento.
