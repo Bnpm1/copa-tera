@@ -149,9 +149,10 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
  const jump=f?.header?.player===z.id,dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
- const moving=(jump||kick||dive)&&Number.isFinite(u)
+ const slide=f?.kind==='slide'&&f.kicker===z.id
+ const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  if(moving){
-  const stretch=Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
+  const stretch=slide?Math.sin(Math.PI*u*.73):Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
   const aim=Math.atan2(m.ball.y-v.y,m.ball.x-v.x)
   ctx.save();ctx.translate(v.x,v.y-(jump?12*stretch:0));ctx.rotate(aim)
   ctx.lineCap='round'
@@ -163,13 +164,18 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    const reach=dive?23*stretch:4
    limb(0,sign*7,reach*.5-3,sign*14,reach+3,sign*(18+(jump?5:-10)*stretch),keeper?kit.keeper:kit.tint)
   }
+  if(slide||dive){
+   const reach=(slide?25:-19)*stretch
+   limb(0,4,reach*.5,8,reach,5,kit.ink)
+   limb(-2,-5,-12,-13,-18,-6,kit.ink)
+  }
   if(kick){
-   const angle=1.9-1.7*stretch
+   const angle=2.4-2.65*stretch
    limb(4,5,11,6,11+13*Math.cos(angle),6+13*Math.sin(angle),kit.ink)
    limb(-5,-4,-11,-6,-15,-8,kit.ink)
   }
   if(jump)circle(11,0,6,kit.trim,'#0b1425')
-  ctx.rotate(-aim);ctx.rotate((dive?.75:jump?.18:-.26)*stretch);ctx.translate(-v.x,-v.y)
+  ctx.rotate(-aim);ctx.rotate((slide?1.2:dive?1.08:jump?.18:-.38)*stretch);ctx.translate(-v.x,-v.y)
  }
  circle(v.x,v.y,r,keeper?kit.keeper:kit.tint,kit.trim,1.8);ctx.fillStyle=keeper?kit.keeperInk:kit.ink;ctx.font='bold '+(waiting?8:r*1.32)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(z.number??z.p?.number??z.j+1),v.x,v.y+.8);if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2;ctx.stroke();active={z,v};}if(moving)ctx.restore()}
  if(m.contact){for(const id of [m.contact.victim,m.contact.opponent]){const p=positions[id];if(p&&c.byId[id]){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();}}}
@@ -232,6 +238,14 @@ export function zoneMap(canvas,cells){
  canvas.setAttribute('aria-label','Mapa de ocupação com '+cells.reduce((a,b)=>a+b,0)+' amostras')
 }
 export function goalPath(canvas,clip){
+ const meta=clip
+ if(typeof meta?.data==='string'){
+  let bytes
+  try{bytes=atob(meta.data)}catch{return}
+  if(bytes.length!==26*46)return
+  clip=Array.from({length:26},(_,k)=>Array.from({length:46},(_,j)=>(bytes.charCodeAt(k*46+j)-1)*(j%2?2.25:4)))
+ }
+ if(!Array.isArray(clip)||!clip.length)return
  const start=performance.now()
  let job
  function draw(now){
@@ -243,8 +257,10 @@ export function goalPath(canvas,clip){
   c.beginPath()
   for(let k=0;k<=i;k++)c.lineTo(clip[k][0],clip[k][1])
   c.lineTo(point(0),point(1));c.strokeStyle='#ffc453';c.lineWidth=6;c.stroke()
-  for(const [j,color] of [[2,'#66f1cf'],[4,'#ff759c'],[0,'white']]){
-   c.fillStyle=color;c.beginPath();c.arc(point(j),point(j+1),j?17:10,0,Math.PI*2);c.fill()
+  const dots=meta.data?Array.from({length:22},(_,k)=>[2+k*2,k===meta.player?'#66f1cf':k===meta.keeper?'#ff759c':k<11?'#70c6ff':'#ff9949']):[[2,'#66f1cf'],[4,'#ff759c']]
+  for(const [j,color] of [...dots,[0,'white']]){
+   if(a[j]<0||b[j]<0)continue
+   c.fillStyle=color;c.beginPath();c.arc(point(j),point(j+1),j?(color==="#ff759c"||color==="#66f1cf"?16:12):9,0,Math.PI*2);c.fill()
    c.strokeStyle='#061c30';c.lineWidth=3;c.stroke()
   }
   if(i<clip.length-1)job=requestAnimationFrame(draw)
