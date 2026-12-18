@@ -27,11 +27,14 @@ function baseRadarSample(seg,u){
 // landing height. A lateral acceleration models the curl of a spinning kick.
 function ballPath(seg){
  const a=seg.ballStart,b=seg.ballEnd,len=radarDistance(a,b),shot=seg.kind==='shot'
- const high=seg.kind==='cross'||seg.kind==='clear'
+const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
+ const reception=loft?(len>460?17:len>340?13:7):0
+ if(seg.kind==='pass')seg.control=reception>15?'cabeça':reception>10?'peito':reception?'coxa':'pé'
+ const high=loft||seg.kind==='cross'||seg.kind==='clear'
  const exponent=shot?(seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(len/320,0,1):1.38
  const duration=high?clamp(len/210,.95,1.95):shot?clamp(len/290,.32,1.25):clamp(len/280,.2,1.35)
  const gravity=98.1,air=high?duration:seg.finishStyle==='cavadinha'?1.58:seg.finishStyle==='rasteira'?.28:shot?Math.min(duration,.72):.29
- const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:0)
+ const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:reception)
  const vz=(z1-z0)/air+gravity*air/2
  const bend=(seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:shot?7:2)
  const n=seg.samplesCount*2,out=new Float32Array((n+1)*3)
@@ -56,7 +59,8 @@ function intercept(seg,endpoint){
   const row=Math.floor(k/2)*2*n,next=Math.ceil(k/2)*2*n
   for(let j=0;j<n;j++){
    const id=seg.ids[j],radius=seg.reach[id]
-   if(!radius||height>(seg.jump?.[id]??10))continue
+   const leap=seg.wall?.standing.includes(id)?Math.sin(Math.PI*clamp((u-.06)/.53,0,1))*6:0
+   if(!radius||height>(seg.wall?.low===id?5:(seg.jump?.[id]??10)+leap)||height<leap*.7)continue
    const i=j*2,px=(seg.samples[row+i]+seg.samples[next+i])/2,py=(seg.samples[row+i+1]+seg.samples[next+i+1])/2
    const gap=Math.hypot(px-x,py-y)
    if(gap>radius)continue
@@ -69,7 +73,7 @@ function intercept(seg,endpoint){
   }
  }
 }
-function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null){
+function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null){
  const current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||wanted[id])}]));
  const order=[...ids].sort((a,b)=>Number(anchors.includes(b))-Number(anchors.includes(a)));
  const cap=(momentum ? .14 : .175)*dt,minGap=spacing;
@@ -86,10 +90,12 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    // cutting sideways at full speed when a passing option changes.
    const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
    const turn=clamp((1-alignment)*.5,0,1);
+   const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
+   const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
    const speed=Math.min((momentum ? .018 : .175)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*(momentum ? (braking?.00012:.000073)+.000076*turn : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*(momentum ? (braking?.00012*agility:.000073*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -159,10 +165,15 @@ function* bakeRadarPaths(frames){
    }
    if(previous&&k)for(const id in recovery){
     if(!current[id]||!previous[id]||ready||seg.kind==='reset')continue
-    const gain=clamp((k*dt-recovery[id].ms*.58)/370,0,1)
+    const reflex=seg.bodies?.[id]?.react||60
+    const gain=clamp((k*dt-recovery[id].ms*(.69-reflex*.002))/(460-reflex*1.5),0,1)
+    if(seg.kind==='roll'&&seg.chasers?.includes(id)){
+     current[id].x=lerpRadar(current[id].x,seg.end.ball.x,gain*.28)
+     current[id].y=lerpRadar(current[id].y,seg.end.ball.y,gain*.28)
+    }
     for(const key of ['x','y'])current[id][key]=lerpRadar(previous[id][key],current[id][key],gain)
    }
-   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...(seg.chasers||[]),...(seg.contest||[]),...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
+   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...(seg.chasers||[]),...(seg.contest||[]),...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum,seg.bodies);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
    if(k&&previous)for(const id of ids)if(previous[id])momentum[id]={x:(current[id].x-previous[id].x)/dt,y:(current[id].y-previous[id].y)/dt};
    previous=current;if(k%8===0)yield -1;
   }

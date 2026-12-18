@@ -1382,3 +1382,27 @@ body:has([role=dialog]) .jump-next{display:none}
 .tera-shell .exchange.quoted>section{border-top:3px solid var(--team-tone);background:linear-gradient(150deg,color-mix(in srgb,var(--team-tone) 14%,#10243b),#091829 68%)}
 .exchange-change{margin-top:12px;padding:10px;border-radius:8px;background:#071425;color:#ffb6a9;font-weight:700;font-variant-numeric:tabular-nums}
 .exchange-change[data-up=true]{color:#7df4cf}
+
+/* Workspaces for squad, fixtures and local recovery. */
+.tera-duo,.tera-round,.tera-choice,.tera-settings {display:grid;gap:14px;min-width:0}
+.tera-duo {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:14px 0}
+.tera-duo>* {min-width:0;overflow-wrap:anywhere}
+.tera-choice,.tera-round,.tera-settings header {background:linear-gradient(125deg,#14212b,#101117 80%);padding:16px;border:1px solid #334454;border-radius:14px;align-content:start}
+.tera-choice strong,.tera-settings header small,.tera-duo h4 {color:#7dd3fc;font-size:12px;font-weight:750;letter-spacing:.05em}
+.tera-choice label,.tera-settings label {display:grid;gap:6px;font-size:13px}
+.tera-choice small,.tera-settings small {color:#b1bdcb}
+.tera-choice input[type=range],.tera-round progress {accent-color:#34d399;width:100%}
+.tera-results {display:grid;max-height:160px;overflow:auto}
+.tera-results button {text-align:left;padding:8px;border-bottom:1px solid #354354}
+.tera-results button:hover,.tera-results button:focus-visible {background:#124139}
+.tera-round {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:center;margin:12px 0;font-size:13px}
+.tera-fixture[data-path=true] {border-color:#34d399;background:#0c2926;box-shadow:inset 4px 0 #34d399}
+.tera-settings header {border-left:3px solid #fbbf24;gap:6px}
+.tera-settings header h3 {font-size:21px;color:#fafafa}
+.tera-settings details,.ct-box>summary,.quick-path button,.ct-row>button {border-radius:10px}
+.tera-settings details {padding:12px;border:1px solid #354354;background:#11151b}
+.tera-settings .danger-box {border-color:#713438;color:#fecaca}
+.tera-settings select,.tera-choice select,.tera-duo select {width:100%;min-width:0;max-width:100%}
+.tera-settings>* {min-width:0;overflow-wrap:anywhere}
+.quick-path button,.ct-row>button {min-height:36px}
+.quick-path button:focus-visible,.ct-row>button:focus-visible,.tera-choice button:focus-visible {outline:2px solid #7dd3fc;outline-offset:2px}

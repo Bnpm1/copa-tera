@@ -358,3 +358,8 @@ nav:not([hidden]){flex-wrap:wrap}
 .report-event{grid-template-columns:56px 1fr;text-align:left}
 .report-event:nth-child(even){background:#112840}
 #desk tbody tr:hover{background:#173752}
+
+.boards .tera-ticket {border:1px solid #375365;border-top:3px solid #e9b247;border-radius:12px;padding:14px;background:#101923;display:grid;gap:10px;align-self:start;min-width:0;overflow-wrap:anywhere}
+.tera-ticket small {color:#a7f3d0;font-weight:650}
+.tera-ticket button {white-space:normal}
+@media(min-width:850px){.boards .tera-ticket {position:sticky;top:12px;max-height:calc(100dvh - 42px);overflow:auto}}
