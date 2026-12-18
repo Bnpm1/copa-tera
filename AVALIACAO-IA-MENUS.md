@@ -1,33 +1,52 @@
-# Copa Tera, Liga Tera e Tera TV | Revisão de PC de 17/12/2026
+# Copa Tera, Liga Tera e Tera TV | Revisão de PC de 18/12/2026
 
 | Área | Visual | Responsividade no PC | Geral |
 |---|---:|---:|---:|
-| Copa Tera | 8,86 | 8,89 | 8,87 |
-| Liga Tera | 8,69 | 8,78 | 8,69 |
-| Tera TV | 8,93 | 8,97 | 8,96 |
-| Motor de jogo | — | — | 9,05 |
+| Copa Tera | 8,92 | 8,92 | 8,92 |
+| Liga Tera | 8,75 | 8,81 | 8,75 |
+| Tera TV | 9,01 | 9,01 | 9,03 |
+| Motor de jogo | — | — | 9,09 |
 
-As notas de 0 a 10 são uma avaliação de produto. Visual considera legibilidade, hierarquia e consistência. Responsividade considera o uso do espaço e o acesso aos controles em monitores de PC. Geral inclui facilidade de uso, estabilidade e utilidade das funções. As médias dão o mesmo peso a cada linha. As 55 avaliações de interface incluem áreas examinadas por leitura de código e testes de fluxo. A auditoria automática cobriu 52 telas e estados distintos. Mantive as notas anteriores de telas em que não identifiquei mudança relevante. A avaliação de IA passou de 12 para 15 componentes. [Revisão anterior](https://github.com/Bnpm1/copa-tera/blob/8298a9faa5cea8e9dbc381dff6c17552a7909b49/AVALIACAO-IA-MENUS.md).
+Avaliação de produto de 0 a 10. Visual considera legibilidade, hierarquia e consistência. Responsividade mede o acesso aos controles e o aproveitamento da tela no PC. Geral inclui estabilidade e facilidade de uso. Cada linha tem o mesmo peso na média da área. São 55 avaliações de interface e 17 de IA. Conservei notas onde a inspeção e os testes não indicaram mudança relevante. [Revisão anterior com 15 componentes de IA](https://github.com/Bnpm1/copa-tera/blob/9d9ba17e4e70b4614d2c6e4cc1b0db2a6f64fb6d/AVALIACAO-IA-MENUS.md).
 
-## Resultados e limites
+## Mudanças e limites
 
-- **Motor de jogo** — 32 partidas de estresse com semente 72291, 12.384 fases, 276 contatos físicos confirmados e 180 segundos regulamentares a 1× em todas. Nenhum erro detectado. O pico de deslocamento individual foi de 6,13 unidades por quadro a 1×. Houve 106 gols em confrontos com disparidades extremas de força.
-- **Trajetórias** — 470 intervenções em passes, incluindo 280 durante a construção. Foram 124 bloqueios de chute no trajeto, incluindo 40 cabeceios e 4 faltas diretas. Em 146 levantamentos com disputa ou saída do goleiro, houve 3 encaixes e 5 socos. A amostra de saídas é pequena para julgar a frequência ideal.
-- **Decisão** — O motor projeta até três ações em rotas de passe. Avalia risco, espaço, reação defensiva e aproximação do gol. O goleiro decide na saída do cruzamento. A altura de contato ainda é estimada. A partida é planejada antes da exibição.
-- **Resultado Rápido** — As partidas individuais passam pelo mesmo motor do Ao Vivo e pulam a exibição. Um teste local levou 2,7 s. Cada partida usa novos sorteios. O lote da Liga e as projeções táticas continuam simplificados e sem gravação das trajetórias. Em 500 simulações estatísticas de força igual, o clube A somou 185 vitórias, 120 empates e 195 derrotas. Com cinco pontos de vantagem para B, foram 177, 112 e 211. Entre 17 formações, o aproveitamento com meio ponto por empate variou de 45,2% a 54,7%.
-- **Replays** — Gols, bolas na trave e defesas das novas partidas individuais ficam no save da edição, com 26 amostras de cada lance e os jogadores em campo. No Histórico, abra uma partida e escolha **Momentos decisivos → Rever lance**. A cerimônia usa os gols. A TV recebe até 60 animações recentes. A gravação depende da conservação do save ou do backup. Não há recuperação retroativa das trajetórias. Testei o replay do Resultado Rápido após recarregar o navegador.
-- **Tera TV** — Copa de 18 partidas aceleradas com dois espectadores, pausa, entrada tardia, mapas simultâneos, replay de gol na cerimônia e isolamento da Liga. Após o último ajuste de passes e da faixa de replay, repeti o fluxo de dois jogos e a auditoria em Chromium. 52 estados em 1024, 1280, 1366, 1440 e 1920 px, sem transbordamento horizontal ou controles cortados detectados.
-- **Chat e identidade** — Resposta com trecho da mensagem original, uma reação por perfil em cada mensagem, silenciamento por nick no navegador e reativação em grupo. As 50 mensagens mais recentes ficam na sala. Testes de nicks distintos no mesmo IP, aba duplicada, reconexão, saldo, chat, teclado, pausa, limpeza e encerramento passaram.
-- **Atalhos** — F alterna tela cheia, C controla o chat, N alterna narração, T alterna torcida e H mostra ou oculta controles. Esc fecha o chat. Durante a digitação as letras ficam reservadas ao campo.
-- **Latência** — O estúdio mostra o tempo de ida e volta informado por espectador e a rota. No modo servidor, o RTT cobre o trecho entre espectador e servidor. A estimativa do atraso de exibição fica separada. Em 947 desenhos de quadro no mesmo PC a 1366 × 768, contando repetições, a mediana do envio ao desenho foi de 16,4 ms e o p95 de 29 ms. Antes eram 16,5 e 25,5 ms. Sem evidência de redução geral. Rede externa, conexão direta entre PCs e implantação no Render ficaram sem validação nesta rodada.
+**Partida progressiva.** O Ao Vivo inicia com três minutos simulados. Ao chegar ao último minuto de um trecho, o navegador solicita o próximo ao motor em segundo plano. O placar, a confiança, o desgaste e as leituras do adversário passam de trecho a trecho. O motor decide a cada lance e preserva o que o espectador já viu. Uma pausa pode deixar terminar um cálculo já solicitado. Pular para o fim conclui o restante. O Resultado Rápido individual continua calculando o jogo completo de uma vez.
 
-## Próximas prioridades
+**Segunda bola e goleiros.** Após desvios, bloqueios e socos, a disputa usa posição, velocidade, reação e força. Os dois candidatos se aproximam e a posse seguinte acompanha o vencedor. O vencedor é projetado antes da corrida. A tentativa de encaixe ou soco pode falhar e abrir espaço para o cabeceio. A física da bola inclui curva lateral, altura, gravidade e alcance vertical nos bloqueios. O campo continua em 2D. A trajetória é aproximada e o contato aéreo usa estimativas de alcance.
 
-1. Fazer a segunda bola ficar em disputa depois de desvios e socos. Medir quem recupera a posse e quanto tempo leva.
-2. Incluir saídas incompletas do goleiro e medir encaixes, socos, falhas e gols por tipo de levantamento.
-3. Testar a exploração do defensor vulnerável contra marcação dupla, inversão de corredores e trocas de posição.
-4. Comparar o lote da Liga com o motor completo por faixa de força, conversão e mando de campo usando confrontos pareados.
-5. Medir picos e perdas com vários PCs na rede usada pela turma e adicionar ao estúdio um gráfico por espectador.
+**Ataque e defesa.** A IA registra os corredores mais procurados, inversões e frequência de drible. As observações antigas perdem peso. A defesa desloca cobertura, guarda o lado oposto e aproxima um segundo marcador. O ataque pode usar tabelas, triangulações, infiltrações, fintas, proteção e segundo corte. A fadiga se acumula com o esforço, a confiança varia após as ações e a pressão do placar depende do momento e da calma. O mando representa o efeito da torcida.
+
+**Como usar no PC.** Em Replay, escolha um lance e use Quadro anterior, Próximo quadro, o controle deslizante e Identificar jogador. Repetir lance reinicia a reprodução. A navegação por amostra usa a linha do tempo da partida atual no organizador. Os clipes históricos continuam compactados. No fim de jogo e na Tera TV, escolha jogador e período de forma independente nos dois mapas. Os mapas usam escalas relativas próprias. No estúdio, abra Recepção dos espectadores e Latência por espectador. O gráfico guarda até 60 segundos de amostras por nick durante a conexão, com lacunas quando faltam medições. RTT é o tempo de ida e volta informado pelo navegador até o servidor ou par direto.
+
+## Testes
+
+| Verificação | Resultado |
+|---|---|
+| Motor completo, 32 jogos de estresse | 12.477 fases, 253 contatos confirmados, 180 s regulamentares a 1× em todos e zero falhas nas verificações |
+| Segunda bola | Ataque recuperou 238 das 611 sobras (39%). Defesa recuperou 373 |
+| Criação | 45 tabelas, 44 triangulações com passe concluído e 114 sequências de drible |
+| Goleiros | 5 socos, 3 encaixes e 1 saída malsucedida. Poucos exemplos para inferir taxa de erro |
+| Contato em trajetória | 4.041 trajetórias amostradas, 135 bloqueios incluindo 39 cabeceios e 5 faltas diretas |
+| Ao Vivo, 16 jogos de estresse | 517 trechos e 6.186 fases, 145 contatos confirmados, 180 s regulamentares e zero falhas nas verificações |
+| Fluidez | O pico de deslocamento na bateria de 32 jogos caiu de 10,42 para 9,41 unidades por quadro após o ajuste desta rodada. A versão de 17/12 havia registrado 6,13 em outra sequência de lances. Ainda há acelerações visíveis |
+| Partida no navegador sem pular | Em 4×, começou com 3 minutos preparados, pausou sem avançar e chegou ao minuto 95 em 32 trechos |
+| Liga em lote | Na primeira amostra de 48 pares, médias de 3,13 contra 1,94 gols. Após ajuste, 2,10 contra 2,04 em 48 pares de calibração e 57 contra 56 gols em 24 pares separados. Os resultados não demonstram equivalência estatística |
+| Equilíbrio | 500 partidas estatísticas com o mesmo OVR, 199 vitórias de A, 142 empates e 159 de B. Com B cinco pontos acima, 154, 141 e 205. As 17 formações tiveram de 43,3% a 56,6% dos pontos com meio ponto por empate |
+| Interface | Chromium, 52 estados em cinco larguras (1024, 1280, 1366, 1440 e 1920 px). Sem alertas de corte ou transbordamento detectados. A análise das 55 áreas também inclui revisão de código |
+| Tera TV e save | Copa de 18 jogos com saltos, dois espectadores, final, separação da Liga, controles de replay, seleção de tempos, chat, gráfico por perfil, reconexão e leitura de replay salvo após F5 |
+| Ensaio de imagem local | 936 desenhos de quadro a 1366 × 768, incluindo repetições. Do envio ao desenho, mediana de 17,5 ms e p95 de 30,2 ms. A revisão anterior registrou 16,4 e 29 ms. Latência da internet não medida |
+| Publicação | Build de produção e teste do servidor passaram. Rede dos usuários e implantação no Render sem validação |
+
+Para repetir as baterias principais, use `node scripts/radar-regression.mjs 0 32 72291 true`, `node scripts/radar-regression.mjs 0 16 72291 true live` e `node scripts/balance.mjs 500 0 5 --formations=12`.
+
+## Prioridades seguintes
+
+1. Reavaliar a disputa da sobra durante a corrida, incluindo bloqueio de caminho, choque e domínio imperfeito.
+2. Reduzir picos de movimento em lances densos e medir velocidade e aceleração no mesmo conjunto de trajetórias.
+3. Diminuir o trecho antecipado da IA e permitir que o marcador reaja entre duas fintas.
+4. Simular reação da torcida a gols, rivalidade e erros, além do mando de campo. Avaliar as saídas do goleiro com mais cruzamentos.
+5. Ampliar a comparação dos motores por OVR, mando, formação, distribuição de placares e conversão de finalizações.
 
 ## Copa Tera
 
@@ -37,10 +56,10 @@ As notas de 0 a 10 são uma avaliação de produto. Visual considera legibilidad
 | Campeonato | 9,00 | 9,10 | 9,10 | Destacar o caminho do clube selecionado. |
 | Criar campeonato | 8,70 | 8,90 | 8,80 | Explicar as vagas preliminares junto à seleção. |
 | Amistoso | 8,60 | 8,90 | 8,60 | Mostrar o estado do canal antes do apito. |
-| Ao Vivo | 9,30 | 9,00 | 9,20 | Mostrar o motivo de cada troca de marcação no replay. |
+| Ao Vivo | 9,30 | 9,10 | 9,30 | Explicar a mudança de cobertura com um indicador temporário. |
 | Apresentação | 9,20 | 9,10 | 9,10 | Acomodar nomes compridos sem diminuir todas as camisas. |
-| Fim de jogo | 9,10 | 9,00 | 9,20 | Comparar mapas por tempo de jogo. |
-| Replay | 9,10 | 9,00 | 9,00 | Permitir avançar quadro a quadro pelas setas. |
+| Fim de jogo | 9,20 | 9,10 | 9,30 | Comparar intensidade absoluta dos dois mapas. |
+| Replay | 9,20 | 9,10 | 9,20 | Permitir identificar o atleta clicando na camisa e retomar do quadro selecionado. |
 | Jogadores | 8,70 | 8,90 | 8,80 | Fixar a comparação na troca de página. |
 | Carta do atleta | 9,20 | 9,00 | 9,10 | Explicar a vantagem do pé dominante. |
 | Times e identidade | 8,80 | 8,80 | 8,70 | Mostrar uniforme e escudo juntos. |
@@ -48,17 +67,17 @@ As notas de 0 a 10 são uma avaliação de produto. Visual considera legibilidad
 | Editar elenco | 8,80 | 8,80 | 8,90 | Marcar cada atributo alterado antes de salvar. |
 | Mercado | 8,70 | 8,80 | 8,70 | Explicar a mudança de força por setor. |
 | Histórico | 8,80 | 8,80 | 8,90 | Filtrar as partidas com replay salvo. |
-| Almanaque | 8,40 | 8,80 | 8,50 | Mostrar o recorde mais recente no topo. |
-| Impacto e Dados | 8,50 | 8,70 | 8,50 | Explicar os pesos de cada indicador. |
+| Almanaque | 8,90 | 8,90 | 8,90 | Adicionar o momento em que cada recorde foi batido. |
+| Impacto e Dados | 9,00 | 8,90 | 8,90 | Mostrar o vice-líder e a diferença para o primeiro. |
 | Imprensa | 9,00 | 9,00 | 8,90 | Gerar uma capa específica para clássicos. |
 | Hall da Fama | 9,10 | 9,00 | 9,10 | Marcar edições com registros incompletos. |
 | Artilharia e Elencos | 8,60 | 8,80 | 8,70 | Adicionar filtro por fase. |
 | Clubes e campinho | 8,80 | 8,80 | 8,70 | Permitir comparar duas formações lado a lado. |
 | Inscrições | 8,60 | 8,80 | 8,70 | Mostrar todas as pendências antes do envio. |
 | Configurações | 8,40 | 8,70 | 8,50 | Exibir a data do último backup. |
-| Estúdio da TV | 9,00 | 8,90 | 9,20 | Mostrar variação de RTT dos últimos 60 segundos. |
+| Estúdio da TV | 9,20 | 9,00 | 9,30 | Comparar trajetos e sinalizar perdas por perfil. |
 | Cerimônia | 9,40 | 9,00 | 9,30 | Mostrar nomes e números ao pausar o replay. |
-| **Média** | 8,86 | 8,89 | 8,87 | 25 telas e estados |
+| **Média** | 8,92 | 8,92 | 8,92 | 25 telas e estados |
 
 ## Liga Tera
 
@@ -69,17 +88,17 @@ As notas de 0 a 10 são uma avaliação de produto. Visual considera legibilidad
 | Rodadas | 8,60 | 8,80 | 8,60 | Atalho para o clube favorito. |
 | Notas do jogo | 8,80 | 8,80 | 8,80 | Abrir a ficha do atleta ao clicar na nota. |
 | Amistoso | 8,60 | 8,70 | 8,50 | Buscar entre os 80 clubes sem percorrer toda a lista. |
-| Ao Vivo | 9,10 | 8,90 | 9,00 | Mostrar a mudança de formação durante a partida. |
+| Ao Vivo | 9,10 | 8,90 | 9,10 | Mostrar a mudança de formação durante a partida. |
 | Jogadores | 8,60 | 8,80 | 8,70 | Manter o filtro de divisão entre consultas. |
 | Times | 8,70 | 8,80 | 8,80 | Mostrar a divisão de cada clube ao editar. |
 | Mercado | 8,60 | 8,70 | 8,60 | Comparar o impacto na tabela de forças. |
 | Histórico | 8,70 | 8,70 | 8,70 | Distinguir lances com animação e registros das simulações em lote. |
-| Almanaque | 8,40 | 8,70 | 8,50 | Separar recordes da divisão e do campeonato. |
-| Impacto e Dados | 8,40 | 8,60 | 8,40 | Comparar tendências de duas divisões. |
+| Almanaque | 8,80 | 8,90 | 8,80 | Alternar recordes gerais e da série. |
+| Impacto e Dados | 8,90 | 8,80 | 8,80 | Comparar tendências por divisão. |
 | Imprensa | 8,90 | 8,80 | 8,80 | Acompanhar mudanças na zona de rebaixamento. |
 | Hall da Fama | 8,80 | 8,90 | 8,80 | Filtrar por série. |
 | Artilharia e Elencos | 8,50 | 8,70 | 8,60 | Distinguir visualmente a divisão de cada líder. |
-| **Média** | 8,69 | 8,78 | 8,69 | 15 telas e estados |
+| **Média** | 8,75 | 8,81 | 8,75 | 15 telas e estados |
 
 ## Tera TV
 
@@ -91,34 +110,36 @@ As notas de 0 a 10 são uma avaliação de produto. Visual considera legibilidad
 | Transmissão | 9,30 | 9,20 | 9,30 | Adicionar painel de atalhos acessível por teclado. |
 | Chat | 9,10 | 9,00 | 9,30 | Permitir reativar um nick de cada vez. |
 | Chaveamento | 9,00 | 9,00 | 9,00 | Preservar foco na fase escolhida após atualização. |
-| Estatísticas | 9,20 | 9,00 | 9,20 | Sobrepor mapas em escala comum e filtrar por tempo. |
+| Estatísticas | 9,20 | 9,10 | 9,30 | Comparar dois tempos na mesma escala absoluta. |
 | Jogadores | 8,80 | 8,90 | 8,80 | Comparar atletas pelo setor. |
-| Súmula e estatísticas | 8,50 | 8,80 | 8,60 | Alinhar indicadores com as cores dos clubes. |
-| Súmula e acontecimentos | 8,30 | 8,70 | 8,50 | Separar minuto, jogador e descrição. |
-| Súmula e notas | 8,90 | 8,90 | 8,90 | Mostrar diferença em relação à média do setor. |
+| Súmula e estatísticas | 9,00 | 9,00 | 9,00 | Mostrar o histórico do indicador por tempo. |
+| Súmula e acontecimentos | 8,90 | 9,00 | 9,00 | Permitir filtrar gols e decisões da arbitragem. |
+| Súmula e notas | 9,00 | 8,90 | 9,00 | Destacar quem superou a média da posição. |
 | Artilharia | 8,80 | 9,00 | 8,90 | Filtrar gols por fase. |
 | Apostas | 8,60 | 8,70 | 8,60 | Manter o bilhete visível durante a rolagem. |
 | Encerramento | 8,90 | 8,90 | 8,90 | Integrar o placar à prévia do próximo jogo. |
 | Final e taça | 9,50 | 9,10 | 9,40 | Navegar pelos gols por jogador e equipe. |
-| **Média** | 8,93 | 8,97 | 8,96 | 15 telas e estados |
+| **Média** | 9,01 | 9,01 | 9,03 | 15 telas e estados |
 
 ## Inteligência artificial
 
 | Componente | Nota | Leitura e próximos ajustes |
 |---|---:|---|
-| Escolha do passe | 9,30 | Projeta até três ações e o fechamento das linhas. Incluir condução e tabela como alternativas ao terceiro toque. |
-| Movimento coletivo | 9,10 | Apoio e cobertura por setor. Melhorar os movimentos simultâneos no lado oposto. |
-| Adaptação tática | 9,10 | O time prioriza o corredor do defensor vulnerável se houver espaço. Medir a eficiência depois de uma troca de posição. |
-| Disputas de passe | 9,30 | O primeiro corte cancela a sequência. Melhorar a disputa pela sobra de desvios que hoje voltam ao interceptador. |
-| Bloqueios de chute | 9,20 | Inclui cabeceio e falta direta. Calcular com mais precisão altura dos saltos e rotações da barreira. |
-| Goleiros | 9,10 | Saem, agarram ou socam conforme alcance e leitura. Adicionar a possibilidade de uma saída mal calculada. |
-| Bola aérea | 9,00 | Considera impulsão, força e reação. Modelar o contato vertical em vez de estimar o vencedor pela posição de saída. |
-| Finalização | 9,00 | Compara ângulos e espaços. Incluir o tempo necessário para ajeitar a bola antes de chutar. |
-| Personalidade | 9,00 | Traços, técnica e pé influenciam a execução. Estender o custo do pé fraco aos lançamentos. |
-| Bolas paradas | 9,00 | Usa o local de contato e verifica bloqueios. Variar corridas ensaiadas e número de jogadores na barreira. |
-| Confiança | 8,70 | O autor do corte recebe crédito. Diferenciar melhor nervosismo e fadiga ao longo da partida. |
-| Fluidez | 8,70 | O relógio regulamentar permaneceu estável. Redistribuir o tempo das aproximações nos acréscimos para evitar acelerações. |
-| Drible | 9,10 | Agilidade altera a largura da mudança de direção. Equilíbrio e pé alteram rota e chance de sucesso. Incluir fintas encadeadas. |
-| Marcação | 9,10 | Preserva o alvo por proximidade e ajusta perseguição à zona e ao perigo. Medir coberturas após inversão. |
-| Coerência entre modos | 9,00 | Resultado Rápido individual e Ao Vivo usam o mesmo planejamento. Calibrar a Liga em lote por força e formação. |
-| **Média** | 9,05 | 15 componentes com pesos iguais. |
+| Escolha de passes | 9,30 | O passe considera risco e saídas seguintes. Aumentar o peso da orientação corporal do receptor. |
+| Movimento coletivo | 9,20 | Tabelas e triângulos incluem intermediários que podem perder a bola. O momento de iniciar parte das tabelas depende do minuto. Trocar o gatilho por distância e pressão. |
+| Adaptação tática | 9,20 | Memória recente de corredor, inversões e dribles. Acompanhar padrões por jogador e perceber quando o adversário mudou de estratégia. |
+| Disputas de passe | 9,30 | Cortes interrompem a sequência e podem gerar nova disputa. Melhorar domínio de primeira e toques sob pressão. |
+| Bloqueios | 9,20 | Altura e curva influenciam a possibilidade de bloqueio. Modelar a orientação da perna e do tronco. |
+| Goleiros | 9,10 | Saída pode passar do ponto e deixar o gol aberto. Amostra de falhas pequena. Medir distância percorrida até o retorno à meta. |
+| Bola aérea | 9,10 | Altura do cruzamento entra na comparação de impulsão. O vencedor do duelo ainda é estimado no lançamento. |
+| Finalização | 9,00 | Inclui cobertura e gol aberto. Melhorar chutes de primeira e decisões de passe diante do goleiro. |
+| Personalidade | 9,00 | Pé e atributos influenciam a curva e o drible. Dar estilos diferentes aos atletas com atributos parecidos. |
+| Bolas paradas | 9,10 | Há liberação de espaço para o corredor preso junto à lateral. Ampliar as rotinas de falta curta. |
+| Confiança e pressão | 9,00 | Fadiga por esforço, pressão do placar e confiança têm estados distintos. O efeito da torcida ainda é um bônus fixo de mando. |
+| Fluidez | 8,60 | Aceleração limitada no início das corridas. Ainda há picos em trechos com muitas ações e pouco tempo disponível. |
+| Dribles | 9,20 | Há proteção, finta e segundo corte. Hoje a sequência sucede uma decisão de duelo. Dar ao marcador nova tentativa a cada toque. |
+| Marcação | 9,20 | O lado oposto guarda posição nas inversões e pode haver cobertura extra. Avaliar erros de troca de marcação. |
+| Coerência entre modos | 9,00 | O lote usa uma taxa de criação menor para compensar a ausência de bloqueios físicos. Validar por força e formação. |
+| Segunda bola | 9,00 | Os dois times concorrem por tempo estimado de chegada, reação e força. O próximo avanço é recalcular o vencedor se o caminho for bloqueado. |
+| Decisão durante a partida | 9,00 | O Ao Vivo prepara três minutos por vez e mantém os trechos exibidos. Reduzir a antecipação com orçamento de tempo por ação. |
+| **Média** | 9,09 | 17 componentes com pesos iguais. |
