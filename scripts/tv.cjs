@@ -87,7 +87,10 @@ const assert=require('node:assert/strict');
  await a.getByText('Estatísticas',{exact:true}).click()
  await a.getByLabel('Mapa por jogador').selectOption({index:3})
  await a.getByLabel('Comparar com',{exact:true}).selectOption({index:15})
- assert.equal(await a.locator('#stats .individual-zones option').count(),44)
+ assert.equal(await a.locator('#stats .individual-zones select:first-of-type option').count(),44)
+ await a.getByLabel('Tempo do primeiro mapa').selectOption({index:1})
+ await a.getByLabel('Tempo do segundo mapa').selectOption({index:2})
+ assert.match(await a.locator('#stats .zone-pair canvas').first().getAttribute('aria-label'),/180 amostras/)
  assert.equal(await a.locator('#stats .zone-pair canvas').count(),2)
  await a.getByText('Transmissão',{exact:true}).click()
  await b.locator('#g1.done').waitFor({state:'attached'});
@@ -97,6 +100,12 @@ const assert=require('node:assert/strict');
  if(await host.getByLabel('Rever lance').count()){
   await host.getByLabel('Rever lance').selectOption({index:1});
   await a.locator('#phase').getByText('Replay',{exact:true}).waitFor();
+  await host.getByLabel('Quadro do replay').fill('20')
+  await click('Próximo quadro')
+  assert.equal(await host.getByLabel('Quadro do replay').inputValue(),'21')
+  await click('Quadro anterior')
+  await host.getByLabel('Identificar jogador').selectOption({index:2})
+  assert.equal(await host.getByLabel('Quadro do replay').inputValue(),'20')
   await click('Fechar replay');await a.locator('#next.break-card').waitFor();
  }
  await click('Iniciar próximo jogo');
