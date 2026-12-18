@@ -2176,3 +2176,19 @@ No ensaio local da Tera TV, a mediana entre o envio e o desenho da imagem caiu d
 
 Assistente:
 O pico caiu de 9,41 para 7,95 unidades por quadro, mas houve mais deslocamentos acima de três unidades. Vou testar uma última distribuição de tempo para reduzir também a frequência desses movimentos e registrar os dois indicadores.
+
+
+Assistente:
+A última regulagem manteve o pico em 7,95 e reduziu os deslocamentos rápidos para 52.311, contra 60.352 na versão anterior. Os testes passaram. Vou fechar o TXT, o relatório e a conferência dos arquivos na `main`.
+
+Assistente • Fechamento da revisão de 18/12/2026
+Revisei as 15 prioridades, com foco nas nove primeiras. O Ao Vivo calcula um evento de quatro fases por vez. A IA reage entre fintas, disputa a sobra durante a corrida, conta a recuperação do goleiro, pode errar o primeiro toque e considera a orientação pelo movimento e o histórico de duelos. Há corridas falsas, influência variável da torcida, contato físico, calibração da Liga, seleção no replay, compensação de oscilações na TV e perfis táticos.
+No progressivo, o maior deslocamento por quadro passou de 9,41 para 7,95 unidades do campo. Houve 52.311 deslocamentos acima de três unidades, ante 60.352 no teste anterior. No motor completo, o pico foi 4,64 e houve 10.671 deslocamentos acima de três. As sequências e as quantidades de lances mudaram. Os valores são descritivos e não medem aceleração física diretamente. O relógio fechou em 180 segundos regulamentares em todos os jogos.
+16 partidas progressivas e 16 completas passaram nos testes. Em 323 sobras do progressivo houve 9 mudanças de favorito. O teste da Liga teve 7.000 jogos por rodada. Tera TV local com mediana de 12 ms e p95 de 24,8 ms. Rede externa e publicação no Render sem confirmação.
+| Área | Visual | Responsividade no PC | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,92 | 8,93 | 8,94 |
+| Liga Tera | 8,75 | 8,81 | 8,75 |
+| Tera TV | 9,01 | 9,01 | 9,04 |
+| Motor de jogo | — | — | 8,97 |
+Relatório em AVALIACAO-IA-MENUS.md com 55 áreas e 21 critérios de IA. Próximos passos sugeridos incluem reavaliar cada passe intermediário, aprender o lado do drible, medir o tempo de recuperação em segundos e testar a transmissão em redes diferentes.
