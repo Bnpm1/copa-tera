@@ -3156,3 +3156,10 @@ Paranaue Clube(atualizar jogadores)
 Milan B FC( atualizar jogadores)
 Red Eyes United FC(atualizar jogadores)
 Assistente: Vou conferir os 12 cartazes com os cadastros da main e registrar o pedido no TXT. Depois vou separar os retratos para que cada carta abra a ficha certa e acompanhe as mudanças de formação, preservando a evolução dos jogadores nos saves. Próximo passo — preparar os recursos e relacionar cada carta ao elenco.
+
+
+18/12/2026 • Escalações
+Usuário: Mesmo pedido dos 12 times, sem nova mensagem.
+Assistente: O cadastro já bate com boa parte dos cartazes de Banhaball, Paranauê e Green Devils. Encontrei diferenças importantes no Injustice, no Milan B e no Super Loucos. Vou usar a grafia Assassins City FC do escudo e manter os identificadores dos clubes para preservar os confrontos salvos.
+Separei os 132 retratos e conferi os dois escudos. No Tung Tung, o cartaz traz Elgato Sahur, Sharex e Tralalero Tralala onde o cadastro tinha outros nomes ou grafias. Vou seguir o cartaz para que cada retrato corresponda à ficha.
+Próximo passo — integrar os dados, formações e cartas interativas, migrar saves, validar no navegador e corrigir os problemas encontrados nos testes.
