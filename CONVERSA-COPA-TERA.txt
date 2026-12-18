@@ -2738,3 +2738,7 @@ pode meter marcha nas 35 melhorias, foca principalmente nas IAs da 1 a 15, depoi
 Assistente:
 Vou registrar seu pedido no TXT antes de editar o projeto. Começarei pelas IAs dos itens 1 a 15 e vou comparar a versão atual com a nova usando as mesmas partidas e os mesmos critérios.
 Primeira alteração — motor em src/App.jsx. Base 0ab9c7b. Leitura, contato, finalização, linhas defensivas, decisões coletivas e condições de jogo.
+
+Assistente:
+O motor já calcula a posição e a orientação dos jogadores. Vou usar esses dados para limitar o que cada atleta percebe, rever passes perto do toque e calcular o xG a partir da posição da bola, do ângulo e da pressão defensiva.
+Os dois primeiros jogos passaram nos testes de posse, contato e relógio. Próxima alteração — ligar a física da bola às interceptações, ao gramado e ao vento, revisar as etapas do desarme e levar pés e defesas ao radar e à TV. Arquivos do bloco — src/radar-worker.js, src/App.jsx, tv/public/pitch.js e teste scripts/radar-regression.mjs.
