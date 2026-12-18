@@ -3138,3 +3138,21 @@ Fechei o relatório com as 55 telas, os 21 critérios de IA e a comparação por
 Resposta final — 14 arquivos conferidos na main pelo SHA no commit 5688e86. AVALIACAO-25.md inclui antes e depois, 25 propostas, oito combinações de velocidade e Drama por modo, notas e limitações. Médias gerais Copa 9,28 → 9,37, Liga 9,27 → 9,36, TV 9,29 → 9,34 e IA 9,46 → 9,48. Restam 137 notas de interface e 8 de IA. Não verificado no Render.
 Próximo passo — resolver picos em blocos curtos de acréscimos sem alterar o relógio. Testar defesas naturais consecutivas, calibração do xG e equivalência da rápida por mais sementes, melhorar classificação da TV, inscrições e busca em temporadas antigas.
 Prompt — Continue o FutTera em Bnpm1/copa-tera. Leia primeiro CONVERSA-COPA-TERA.txt na main e a avaliação mais recente. Confira commits, branches e PRs e preserve mudanças novas. Retome as 25 propostas após ec61a0c, priorizando visual e responsividade no PC, cartas originais em posições escalonadas nas 17 formações, IA e física. Teste 0,5×, 1×, 2× e 4× com e sem Drama. Antes de cada bloco registre no TXT minhas mensagens, suas respostas e o próximo passo. Compare antes e depois, reavalie as 55 telas e os 21 critérios de IA, mostre notas, variações, pendências e o que chegou à main. Meta 9,50 em cada critério.
+
+
+18/12/2026 • Escalações
+Usuário: antes da gente mexer nas melhorias ali vou te mandar umas atualizações de times já no estilo pra por na aba times(são imagens estaticas porém não va so copiar e colar na aba times quero que tu adapte na aba times e deixe interagiveis obviamente colocar so os cards dos times em seus respectivos times e também atualize as formações já que trocaram os times:
+
+injustice united atualizar também os jogadores
+Cartoon FC é para substituir o zoios azuis(atualizar o escudo e jogadores e nome)
+Assasins City FC é para substituir o Cancelados FC(atualizar escudo e jogadores e nome)
+Green Devils FC ajeitar pra aba times
+Tung Tung Sahurr FC ajeitar para aba times
+Super Loucos FC (atualizar  jogadores)
+Banhaball Club (atualizar jogadores)
+Kamikaze FC ajeitar para aba times
+Jalimrabei FC (atualizar jogadores)
+Paranaue Clube(atualizar jogadores)
+Milan B FC( atualizar jogadores)
+Red Eyes United FC(atualizar jogadores)
+Assistente: Vou conferir os 12 cartazes com os cadastros da main e registrar o pedido no TXT. Depois vou separar os retratos para que cada carta abra a ficha certa e acompanhe as mudanças de formação, preservando a evolução dos jogadores nos saves. Próximo passo — preparar os recursos e relacionar cada carta ao elenco.
