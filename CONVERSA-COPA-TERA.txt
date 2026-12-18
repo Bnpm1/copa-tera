@@ -2303,3 +2303,7 @@ A mudança de plano já pode cancelar uma finalização e virar um passe para ou
 
 Assistente:
 O motor agora registra o tipo de domínio, as opções de passe e a estimativa de gols esperados. O xG usa distância, ângulo e espaço disponível. Vou identificá-lo como estimativa do jogo, porque ainda não foi calibrado com dados de partidas reais.
+
+
+Assistente:
+O teste detectou uma divergência na contagem de chutes em cinco partidas. Mudei o registro para ocorrer depois da resolução da jogada, quando já se sabe se houve chute, passe ou interceptação. Vou repetir a conferência nos dois modos.
