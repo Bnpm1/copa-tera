@@ -2049,3 +2049,7 @@ Os 32 jogos passaram sem falhas nas 12.361 fases. Foram 257 cortes na construç�
 
 Assistente:
 A Copa inteira passou com dois espectadores, e confirmei que um replay do Resultado Rápido continuou disponível após recarregar. No teste local, a imagem levou 16,4 ms na mediana e 29 ms no p95. O p95 ficou acima dos 25,5 ms anteriores, então não vou afirmar que a latência caiu. Vou ajustar a faixa de replays e conferir os passes muito curtos.
+
+
+Assistente:
+Com os passes curtos incluídos, a bateria final passou em 12.384 fases, com 280 cortes na construção e 124 bloqueios de finalização. A revisão de 52 telas e estados em cinco larguras também terminou sem detectar controles cortados. Vou registrar os resultados e as notas por categoria antes de atualizar a `main`.
