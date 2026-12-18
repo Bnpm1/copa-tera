@@ -27,6 +27,9 @@ const assert=require('node:assert/strict')
     const bad=await page.evaluate(()=>{
      const issues=[]
      if(document.documentElement.scrollWidth>innerWidth+1)issues.push('rolagem horizontal')
+     for(const card of document.querySelectorAll(".data-leaders article")){
+      if(card.scrollWidth>card.clientWidth+1)issues.push("Indicador cortado "+card.innerText)
+     }
      for(const el of document.querySelectorAll('.tera-round select,.tera-duo input,.tera-choice button, .tera-settings select,nav button,.market-pick select,.skill-tabs button')){
       const r=el.getBoundingClientRect()
       if(!r.width||!r.height)continue
