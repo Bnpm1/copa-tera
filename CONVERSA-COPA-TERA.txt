@@ -2299,3 +2299,7 @@ Encontrei a limitação dos passes. Quando a defesa fechava a linha, o jogador b
 
 Assistente:
 A mudança de plano já pode cancelar uma finalização e virar um passe para outro jogador. Também incluí novas tentativas após rebotes e respostas dos treinadores à postura adversária. Vou testar se cada defesa e cada chute entram uma única vez nas estatísticas.
+
+
+Assistente:
+O motor agora registra o tipo de domínio, as opções de passe e a estimativa de gols esperados. O xG usa distância, ângulo e espaço disponível. Vou identificá-lo como estimativa do jogo, porque ainda não foi calibrado com dados de partidas reais.
