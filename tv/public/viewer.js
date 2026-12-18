@@ -75,7 +75,7 @@ function intermission(el){
      play.onclick=()=>{
       stop?.()
       const canvas=node('canvas','');canvas.width=1000;canvas.height=550
-      stage.replaceChildren(node('b',goal),canvas,node('small','Verde · autor do gol　 Rosa · goleiro'))
+      stage.replaceChildren(node('b',goal),canvas,node('small','Azul e laranja · equipes　 Verde · autor do gol　 Rosa · goleiro'))
       stop=goalPath(canvas,clip)
      }
      row.append(play)
@@ -202,15 +202,20 @@ function stats(d){
   rows.unshift(chart)
  }
  if(d.maps?.length){
+  const pair=node('div','');pair.className='zone-pair'
+  for(const second of [false,true]){
   const box=node('section',''),choice=node('select',''),canvas=node('canvas','')
-  choice.setAttribute('aria-label','Mapa por jogador')
+  choice.setAttribute('aria-label',second?'Comparar com':'Mapa por jogador')
   canvas.width=1000;canvas.height=550;canvas.setAttribute('role','img')
   d.maps.forEach((p,i)=>choice.add(new Option(p.name,i)))
+  if(second)choice.selectedIndex=Math.floor(d.maps.length/2)
   choice.onchange=()=>zoneMap(canvas,d.maps[choice.selectedIndex].cells)
   choice.onchange()
   box.className='individual-zones'
-  box.append(node('b','Ocupação por jogador'),choice,canvas,node('small','Uma posição por fase. Mandante ataca para a direita.'))
-  rows.push(box)
+  box.append(node('b',second?'Comparar com':'Ocupação por jogador'),choice,canvas,node('small','Uma posição por fase. Mandante ataca para a direita.'))
+  pair.append(box)
+  }
+  rows.push(pair)
  }
  grid.replaceChildren(...rows)
 }
@@ -232,19 +237,70 @@ chatButton.onclick=()=>openChat(chatBox.hidden)
 $('#closeChat').onclick=()=>openChat(false)
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!chatBox.hidden)openChat(false)
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,select,textarea,[contenteditable]')||stopped||chatButton.hidden)return
+ const action={f:'zoom',c:'toggleChat',n:'sound',t:'crowd',h:'fold'}[e.key.toLowerCase()]
+ if(action){e.preventDefault();$('#'+action).click()}
 })
+const muted=new Set(),historyLines=[]
+let me='',reply=null
+const muteKey='tera-muted-'+location.hash.slice(1)
+try{for(const nick of JSON.parse(localStorage.getItem(muteKey)||'[]'))muted.add(nick)}catch{}
+const cancelReply=node('button',''),restoreSound=node('button','')
+cancelReply.hidden=true
+compose.before(restoreSound,cancelReply)
+function setReply(line){
+ reply=line
+ cancelReply.hidden=!line
+ cancelReply.textContent=line?'↪ '+line.nick+' · Cancelar resposta':''
+ if(line)draft.focus()
+}
+cancelReply.onclick=()=>setReply(null)
+function refreshChat(){
+ const scroll=messages.scrollTop
+ messages.replaceChildren()
+ for(const line of historyLines)chatLine(line,true)
+ messages.scrollTop=scroll
+ restoreSound.hidden=!muted.size
+ restoreSound.textContent='Reativar silenciados ('+muted.size+')'
+ try{localStorage.setItem(muteKey,JSON.stringify([...muted]))}catch{}
+}
+restoreSound.onclick=()=>{muted.clear();refreshChat()}
 function chatLine(line,history=false){
+ if(!history){
+  historyLines.push(line)
+  if(historyLines.length>50)historyLines.shift()
+ }
+ if(!line.host&&muted.has(line.nick))return
  const nearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<55
  const row=node('article',''),name=node('b',line.nick),time=node('time',new Date(line.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))
  if(line.host){row.className='host-line';name.textContent='★ Organização'}
- row.append(name,time,node('p',line.text));messages.append(row)
+ row.append(name,time)
+ row.dataset.line=line.id
+ if(line.reply&&(line.reply.host||!muted.has(line.reply.nick)))row.append(node('small','↪ '+line.reply.nick+' · '+line.reply.text))
+ const actions=node('div','')
+ const action=(label,handler)=>{
+  const button=node('button',label);button.onclick=handler;actions.append(button);return button
+ }
+ action('Responder',()=>setReply(line))
+ for(const icon of ['🔥','👏','😂']){
+  const n=line.reactions?.[icon]
+  action(icon+(n?' '+n:''),()=>{
+   if(socket?.readyState===1&&!chatPaused)socket.send(JSON.stringify({type:'react',id:line.id,icon}))
+  })
+ }
+ if(!line.host&&line.nick!==me)action('Silenciar',()=>{
+  muted.add(line.nick)
+  if(reply?.nick===line.nick)setReply(null)
+  refreshChat()
+ })
+ row.append(node('p',line.text),actions);messages.append(row)
  while(messages.childElementCount>50)messages.firstElementChild.remove()
  if(nearBottom||history)messages.scrollTop=messages.scrollHeight
  if(chatBox.hidden&&!history)chatButton.textContent='Chat · '+(++unread)
 }
 function syncChat(d){
  chatButton.hidden=false;chatButton.textContent='Chat';unread=0
- messages.replaceChildren();d.lines.forEach(line=>chatLine(line,true))
+ historyLines.splice(0,historyLines.length,...d.lines);setReply(null);refreshChat();messages.scrollTop=messages.scrollHeight
  chatPaused=d.paused
  draft.disabled=compose.querySelector('button').disabled=chatPaused
  put('#chatStatus',chatPaused?'Chat pausado pela organização.':'')
@@ -252,8 +308,8 @@ function syncChat(d){
 compose.onsubmit=e=>{
  e.preventDefault()
  if(socket?.readyState!==1||chatPaused||!draft.value.trim())return
- socket.send(JSON.stringify({type:'chat',text:draft.value.trim()}))
- draft.value='';put('#chatStatus','');draft.focus()
+ socket.send(JSON.stringify({type:'chat',text:draft.value.trim(),reply:reply?.id}))
+ setReply(null);draft.value='';put('#chatStatus','');draft.focus()
 }
 const panel=desk(d=>{if(socket?.readyState===1)socket.send(JSON.stringify(d))},badge)
 $('#profile').onclick=()=>select('bets')
@@ -268,7 +324,8 @@ setInterval(()=>{
  if(socket?.readyState!==1)return
  const at=performance.now()
  const active=info?.match&&!info.paused&&!info.finished&&!info.intro&&current&&!document.hidden
- socket.send(JSON.stringify({type:'ping',at,rtt:lastRtt,frames,stall:!!active&&at-received>3000}))
+ const direct=peerRtt!=null&&at-lastDirect<1000
+ socket.send(JSON.stringify({type:'ping',at,direct,rtt:direct?peerRtt:lastRtt,frames,stall:!!active&&at-received>3000}))
  frames=0
 },4000)
 const valid=id=>/^[a-f0-9]{64}$/.test(id)
@@ -634,6 +691,11 @@ function connect(){
    if(d.type!=='pong')lastPacket=Date.now()
    if(d.type==='frame'||d.type==='info')attempt=0
    if(d.type==='chatState'){syncChat(d);return}
+   if(d.type==='reaction'){
+    const line=historyLines.find(l=>l.id===d.id)
+    if(line){line.reactions=d.reactions;refreshChat()}
+    return
+   }
    if(d.type==='chatLine'){chatLine(d.line);return}
    if(d.type==='chatError'){put('#chatStatus',d.message);return}
    if(d.type==='rtc'&&optIn){
@@ -646,6 +708,8 @@ function connect(){
    }
    if(d.type==='pong'){
     lastRtt=Math.max(0,performance.now()-d.at)
+    const real=peerRtt!=null&&performance.now()-lastDirect<1000?peerRtt:lastRtt
+    put('#realRtt','RTT '+Math.round(real)+' ms')
     const sample=Math.min(120,lastRtt/2)
     lag=lag?lag*.75+sample*.25:sample
     const host=info?.hostRtt
@@ -667,6 +731,7 @@ function connect(){
    }
    if(d.type==='wallet'){
     savedNick(d.user.nick)
+    me=d.user.nick;refreshChat()
     put('#chatIdentity','Você entrou como '+d.user.nick)
     $('#restore').replaceChildren()
    }
