@@ -2152,3 +2152,7 @@ A `main` confirma que o Ao Vivo calculava três minutos por vez e escolhia o ven
 
 Assistente:
 Já incluí orientação corporal, memória de duelos, recuperação dos goleiros e reação da torcida. Agora vou ligar as fintas e os domínios ruins às mudanças de posse e medir o equilíbrio entre times de forças diferentes.
+
+
+Assistente:
+A primeira medição mostrou um problema com a janela de um lance. Espremer cada jogada em dois segundos quase dobrou o pico de deslocamento em uma partida. Vou distribuir o tempo conforme a distância percorrida e conferir se o relógio continua fechando em 180 segundos regulamentares.
