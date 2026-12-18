@@ -2503,3 +2503,15 @@ Assistente:
 Testei a restauração em um banco isolado. Recuperei a edição 12, preservei a 15 como cópia de retorno e conferi o histórico da Liga, o peso e a altura dos atletas. Também refinei os cruzamentos e passes altos. Vou usar os números da última bateria no relatório, inclusive onde alguma medida piorou.
 
 A versão selecionada para revisão teve pico de 5,39 e 41.682 deslocamentos rápidos no modo progressivo. Descartei uma tentativa posterior que piorou o pico e a frequência no cálculo completo. Próxima alteração — registrar o código e os testes na branch evolucao/ia-40 e atualizar as notas.
+
+Assistente:
+A compilação final passou e conferi os 11 arquivos alterados no GitHub. O modo ao vivo melhorou, mas o cálculo completo teve mais deslocamentos rápidos. Vou separar os dois resultados no comparativo e marcar quais itens ainda precisam de validação.
+
+Notas da versão 3a7dd47 antes da atualização do relatório:
+| Área | Visual | Responsividade no PC | Geral |
+|---|---:|---:|---:|
+| Copa Tera | 8,98 → 9,06 (+0,08) | 8,97 → 9,00 (+0,03) | 8,98 → 9,06 (+0,08) |
+| Liga Tera | 8,81 → 8,89 (+0,08) | 8,84 → 8,88 (+0,04) | 8,79 → 8,89 (+0,10) |
+| Tera TV | 9,01 → 9,03 (+0,02) | 9,01 → 9,01 (0,00) | 9,04 → 9,07 (+0,03) |
+| Inteligência artificial | — | — | 9,11 → 9,23 (+0,12) |
+| **Projeto** | — | — | **8,98 → 9,06 (+0,08)** |
