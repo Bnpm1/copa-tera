@@ -3255,3 +3255,8 @@ Próximo passo — Manter os nomes históricos em WeakMap, medir novamente a con
 Usuário: Mesmo pedido acima.
 Assistente: A mesma consulta encontrou 380 partidas antes e depois da restauração. A primeira busca caiu de 2.432 ms para 18,8 ms nessa medição local. A memória JavaScript ao fim do teste passou de 23 para 24 MiB. Vou registrar esse custo junto com as notas e os resultados por velocidade. A Copa completa de 18 jogos ainda está em teste.
 Próximo passo — Preparar AVALIACAO-PC-25.md, evidências, capturas e a árvore de código. Só avançar a main após revisar os testes, sem force push, e comparar arquivos por SHA.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: A Copa de 18 jogos terminou com o campeão confirmado na TV. O teste também verificou a cerimônia, o replay do gol e o isolamento da Liga. Vou publicar o código, o relatório e as evidências na `main`, depois comparar os arquivos remotos com as versões testadas.
+Próximo passo — Publicar código, testes, notas e capturas por avanço seguro da main a partir da base já conferida. Verificar cada arquivo no GitHub e registrar o resumo final.
