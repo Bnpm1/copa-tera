@@ -2490,3 +2490,11 @@ Assistente:
 A bateria de equilíbrio terminou com 20 mil partidas em quatro diferenças de OVR. Com 27 pontos de diferença, o azarão venceu 5,88% e empatou 14,76%. As vitórias ficaram perto da sua meta de 5,7%, mas os empates ficaram acima dos 10,3%. Vou registrar essa diferença e conferir os testes com o campo em movimento.
 
 Próximo bloco — interface, dados, reconexão e validação da versão de desenvolvimento.
+
+Assistente:
+As 32 partidas principais passaram nas verificações do motor. No modo ao vivo, o pico caiu de 6,55 para 5,39 unidades por quadro e os deslocamentos rápidos caíram de 45.173 para 40.925. Agora vou testar os menus, a recuperação de dados e a TV com dois espectadores sob condições de rede simuladas.
+
+Assistente:
+Os 27 testes de layout passaram em três larguras de PC. Na TV, simulei atrasos de 15 e 185 ms e interrompi a conexão do segundo espectador. Ele reconectou e os dois mostraram 03:17 na pausa. Esse ensaio foi local, então ainda falta validar em duas redes físicas.
+
+Próximas alterações — conferência de restauração, integração da física à transmissão, testes e relatório com notas antes/depois.
