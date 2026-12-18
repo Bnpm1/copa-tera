@@ -3377,3 +3377,8 @@ Próximo passo — Corrigir o momento da captura, exercitar também o replay da 
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: A abertura passou pelas cinco etapas nos dois times, com 1, 5, 8 e 11 jogadores visíveis antes da formação final. O replay da súmula também desenhou o gol no navegador. Ao ampliar a captura da TV, vi o OVR encostando no retrato. Vou corrigir o espaçamento e destacar a formação no último passo.
 Próximo passo — Isolar o estilo do OVR, mostrar o esquema tático na etapa final, conferir novamente no PC, fechar notas, testes, pendências e publicação.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: antes de continuar o que eu pedi só uma ressalva, não esquece que não é todo time padrão 4,3,3 pra ir de 1 5 8 11 tem time que tem 5 defensor ai vai pra 1 6 e zas e zas então ajeite cada formação nas apresentações
+Assistente: Vou usar a formação de cada time para definir as ondas. No 5-3-2, por exemplo, a sequência será 1, 6, 9 e 11. Vou testar também esquemas com linhas intermediárias, como o 4-2-3-1, para que os pontas não apareçam na etapa errada.
+Próximo passo — Ajustar a ordem pelo desenho dos postos táticos de cada formação, adaptar as etapas à quantidade real de linhas e testar todas as formações disponíveis no anfitrião e no espectador.
