@@ -42,6 +42,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(ev.skill)q[ev.skill]=(q[ev.skill]||0)+1
   if(ev.reading?.contain>.5)q.contain=(q.contain||0)+1
  }
+ for(const ev of r.events)if(ev.cutRead){q.cutReads=(q.cutReads||0)+1;if(ev.cutRead.changed)q.changedCuts=(q.changedCuts||0)+1}
  for(const ev of r.events)if(ev.intent)q.intents[ev.intent]=(q.intents[ev.intent]||0)+1;q.games++;q.minutes+=r.events.length;q.phases+=frames.length;q.penalties+=r.penalties.length;const reg=budgets.slice(0,360).reduce((a,b)=>a+b,0),extra=budgets.slice(360).reduce((a,b)=>a+b,0);q.regulationMin=Math.min(q.regulationMin,reg);q.regulationMax=Math.max(q.regulationMax,reg);q.addedMin=Math.min(q.addedMin,extra);q.addedMax=Math.max(q.addedMax,extra);if(reg!==180000||extra!==Math.round(r.added*REAL_MINUTE_MS))error('clock',n,0,{reg,extra});let prior=null,score=[0,0],lastDisplay=null;
  for(let i=0;i<frames.length;i++){stream.ensure(i);if(PROGRESSIVE&&i===180){
   const kickoff=sampleRadar(frames[i],0)
@@ -52,6 +53,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  for(const seg of frame.segments){q.segments++;const f={segments:[seg],duration:seg.duration},a=sampleRadar(f,0),b=sampleRadar(f,seg.duration),id=seg.end.owner,carrying=['carry','hold','challenge'].includes(seg.kind)&&id,duel=seg.challenge,dir=seg.sides[id]===0?1:-1,stopped=seg.kind==='contact'&&seg.start.owner&&seg.start.owner!==id;
  if(seg.rising)q.rising=(q.rising||0)+1
  if(seg.redirect)q.redirects=(q.redirects||0)+1
+ if(seg.supportSwitch){q.supportSwitches=(q.supportSwitches||0)+1;if(seg.start.owner!==seg.supportSwitch.from||seg.end.owner===seg.supportSwitch.intended&&!seg.cut)error("supportRoute",n,i,{})}
  if(seg.reviewed)q.reviews=(q.reviews||0)+1
  if(seg.kind==='roll'){
   const mid=sampleRadar(f,seg.duration/2)
