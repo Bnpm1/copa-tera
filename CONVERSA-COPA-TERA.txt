@@ -2750,3 +2750,7 @@ Assistente:
 Vou montar os mapas com as posições e os passes registrados no radar. Durante a transmissão, a análise vai usar apenas os minutos já exibidos. Nos arquivos antigos, vou ocultar os indicadores que dependem de dados que ainda não eram gravados.
 As 32 partidas principais passaram, mas encontrei dois problemas. O xG ficou abaixo dos gols marcados e o pico de movimento ao vivo subiu de 5,39 para 6,18. Vou ajustar os dois e reservar uma série com outra semente para conferir o resultado.
 Próxima alteração em src/App.jsx — ajustar estimativa de chance, distribuição de tempo e leitura do jogo, calibrar partidas rápidas e revisar erros apontados pela validação. Adicionar testes de integração e verificar animações.
+
+Assistente:
+Na segunda rodada, o xG estimou 110,14 gols para 111 marcados nos 32 jogos principais. Na série separada, estimou 29,94 para 35 gols. A nova combinação de pressão e movimento também apresentou picos de 8,67 e 8,52 nos acréscimos. Ainda não é a versão escolhida.
+Próxima alteração — limitar o avanço adicional da pressão, preservar a cobertura e corrigir o tempo de reposições. Repetir as partidas. Verificar o painel e o desenho dos atletas em ambiente isolado.
