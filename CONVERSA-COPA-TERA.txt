@@ -2062,3 +2062,29 @@ O motor completo atende ao Resultado Rápido individual e ao Ao Vivo. O lote da 
 | Tera TV | 8,93 | 8,97 | 8,96 |
 | Motor de jogo | — | — | 9,05 |
 Avaliação completa e sugestões em AVALIACAO-IA-MENUS.md. Próximo foco recomendado em rebotes, saídas malsucedidas, adaptação defensiva e calibração da Liga em lote. Render e rede dos PCs sem verificação. Manter o registro antes de novas alterações.
+
+
+18/12/2026
+Usuário:
+pode fazer as melhorias que voce falou só que focando mais na evolução das IAs
+
+1 Segunda bola realmente disputada após socos, desvios e bloqueios 🔴 Máxima
+2 Goleiros podendo errar saídas e deixar o gol descoberto 🔴 Máxima
+3 IA alterando estratégias conforme identifica padrões do adversário durante a partida 🔴 Máxima
+4 Decisões recalculadas continuamente durante a reprodução da partida 🔴 Máxima
+5 Jogadores realizando tabelas, triangulações e infiltrações coordenadas 🔴 Máxima
+6 Fintas, cortes secos, dribles encadeados e proteção de bola 🔴 Alta
+7 Defensores antecipando inversões e realizando cobertura automática 🔴 Alta
+8 Física tridimensional da bola para altura, efeito e contato aéreo 🔴 Alta
+9 Diferenciar desgaste físico, nervosismo, confiança e pressão da torcida 🔴 Alta
+10 Equilibrar ainda mais a simulação em lote da Liga 🟠 Alta
+11 Reduzir acelerações artificiais dos jogadores 🟠 Alta
+12 Replay quadro a quadro com identificação dos jogadores 🟠 Alta
+13 Gráfico de latência individual dos últimos 60 segundos 🟠 Alta
+14 Comparação de mapas de calor por primeiro e segundo tempo 🟡 Média
+15 Melhorar visualmente Almanaque, Impacto e Dados e súmulas 🟡 Mé
+
+, depois disso analisa novamente parte por parte e me de a nota detalhada de tudo, visual, geral, responsividade e das IAs e me diga o que da pra melhorar mais  não esquece de por suas falas e as minhas no txt antes de toda alteração.
+
+Assistente:
+Vou conferir a `main` e registrar nossas falas no TXT antes de editar o código. Vou começar pela disputa das sobras e pela forma como a IA toma decisões durante a partida.
