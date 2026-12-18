@@ -2029,3 +2029,7 @@ Encontrei duas diferenças importantes. A simulação rápida pulava a física d
 
 Assistente:
 Nos dois primeiros jogos de teste, 20 cortes interromperam a construção e dois cabeceios foram bloqueados. Também apareceu uma falta curta cobrada perto demais do gol. Vou corrigir a escolha da cobrança usando a posição real da bola e ampliar o teste.
+
+
+Assistente:
+Vou guardar os gols, as defesas e as bolas na trave junto com o resultado de cada partida. Assim o histórico pode reproduzir os lances depois de recarregar o jogo. Nos replays, vou mostrar todos os atletas presentes em campo, respeitando expulsões.
