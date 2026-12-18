@@ -3170,3 +3170,10 @@ Usuário: Mesmo pedido dos 12 times, sem nova mensagem.
 Assistente: Os elencos e as formações já estão no código local. O Milan B e o Tung Tung usam dois volantes atrás do armador, e o Red Eyes tem dois atacantes por dentro atrás do Mago Negro. Agora vou conferir o campo no navegador e testar a migração de um save antigo.
 O primeiro teste encontrou duas cartas encostando no Injustice e no Kamikaze. Corrigi o espaçamento e os testes passaram nas 85 combinações de formação e largura. Também conferi os 132 retratos em quatro larguras e abri uma ficha por clube. A migração manteve a evolução e as edições manuais do save de teste.
 Próximo passo — revisar a apresentação final, validar escudos na TV, build e simulação e conferir a integração sem sobrescrever alterações novas.
+
+
+18/12/2026 • Escalações
+Usuário: Mesmo pedido dos 12 times, sem nova mensagem.
+Assistente: A Tera TV passou no teste com os dois novos escudos, inclusive na verificação de transparência. As seis partidas de regressão terminaram sem falhas. Vou conferir os arquivos contra a main e reunir as capturas das 12 escalações para você revisar.
+Conclusão — e8704add integrado na main e sete arquivos conferidos por SHA. 132 retratos em cartas interativas, dados das 12 escalações, Cartoon FC no lugar de Zoios Azuis e Assassins City FC no lugar de Cancelados. Mantidos IDs, evolução e campos personalizados na migração testada. Injustice United mantido como no pedido. No Tung Tung atribuí a camisa 6 ao Cachorro Orelha, sem número legível. Assassins com técnico a definir. Vite build passou com aviso de tamanho do pacote. Capturas em FutTera-12-escalacoes.zip. Render não verificado.
+Próximo passo — conferir os times no ambiente publicado e depois retomar as melhorias gerais pendentes, conforme prioridade do usuário.
