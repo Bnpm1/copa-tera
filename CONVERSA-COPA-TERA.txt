@@ -2124,3 +2124,16 @@ A Copa com 18 partidas terminou com campeão confirmado. No teste específico do
 
 Assistente:
 As 16 partidas progressivas passaram em 517 trechos. Também acompanhei uma partida no navegador até o fim, sem pular. A pausa interrompeu o avanço, e a retomada chegou ao minuto 95. Em 24 confrontos novos, a Liga em lote marcou 57 gols e o motor completo, 56. Vou registrar essa comparação como uma amostra pequena.
+
+
+Assistente:
+Os testes finais passaram em 32 partidas completas e 16 progressivas. A regulagem melhorou o pico de movimento desta rodada, mas ele ainda ficou acima do valor da versão anterior. Vou deixar essa limitação nas notas e conferir os arquivos no GitHub antes de concluir.
+
+Assistente • Resumo da rodada de 18/12/2026
+O cálculo progressivo usa blocos de três minutos. A disputa das sobras, erros dos goleiros, cobertura, padrões, tabelas, triangulações, dribles, altura e efeito da bola, fadiga e pressão passaram pela revisão. Replay da partida com identificação e quadro a quadro, dois mapas por tempo, gráfico individual de RTT dos últimos 60 segundos, Almanaque, Impacto e Dados e súmulas revisados. As 32 partidas completas tiveram 12.477 fases e as 16 progressivas tiveram 6.186 fases, sem falhas nos testes finais. Ataque ganhou 238 de 611 sobras. Na amostra separada de 24 confrontos, 57 gols em lote e 56 no motor completo. O ensaio local de imagem mediu 17,5 ms na mediana e 30,2 ms no p95. Implantação no Render e rede externa sem confirmação.
+Notas de visual / PC / geral
+| Copa Tera | 8,92 | 8,92 | 8,92 |
+| Liga Tera | 8,75 | 8,81 | 8,75 |
+| Tera TV | 9,01 | 9,01 | 9,03 |
+| Motor de jogo | — | — | 9,09 |
+O relatório AVALIACAO-IA-MENUS.md detalha 55 áreas e 17 componentes de IA. Priorizar a reação durante a corrida pela sobra, a fluidez, o recálculo entre fintas e a calibração com mais jogos. Manter as falas no TXT antes de novas alterações.
