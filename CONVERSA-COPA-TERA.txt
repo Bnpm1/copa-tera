@@ -2941,3 +2941,10 @@ O GitHub está conectado. Vou buscar o TXT na main e verificar o ponto de retoma
 Os PRs #1 e #2 foram integrados. As dez branches secundárias estavam atrás da main. Encontrei os 55 itens no TXT e confirmei que a main já recebeu alterações no motor, na TV e nas telas. Vou medir essa versão antes de mexer nos picos de velocidade.
 
 Próximo bloco — comparar o ritmo da reprodução integral e progressiva, revisar IA e contatos 1–25 e testar com sementes fixas. Preservar o histórico e as alterações concorrentes.
+
+
+Assistente:
+Na versão inicial, as 24 partidas passaram nos testes de consistência. Em 12 jogos progressivos, o maior deslocamento foi de 5,74 unidades por quadro. Vou ajustar como o motor distribui o tempo entre os lances e verificar se isso reduz os picos sem mudar a duração da partida.
+A primeira tentativa reduziu o pico dos jogadores, mas piorou o da bola e aumentou os passos rápidos no modo progressivo. Vou corrigir essa regressão antes de publicar. Também encontrei uma falha na memória dos passes que permitia reaproveitar uma posição do primeiro tempo após o intervalo.
+
+Próximo bloco — manter a correção da memória, ajustar reserva de tempo da bola e rotação no quique, testar pés, goleiro e ritmo. Em seguida revisar percurso, filtros, comparação do Mercado, TV, interface e larguras incluindo 320 px. Mesmo pedido do usuário, sem novas mensagens.
