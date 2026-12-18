@@ -2701,3 +2701,17 @@ Assistente: Os 27 testes de layout passaram nas três larguras de PC. Na TV, con
 Assistente: Em uma das dez partidas de validação, a nova opção de passe deixou um zagueiro finalizar em jogo aberto fora da regra do simulador. Vou corrigir essa escolha e repetir a bateria. Em 5.000 jogos com 27 pontos de diferença, o favorito venceu 82,06% das vezes. A meta é 84%.
 
 Assistente: As 46 partidas passaram após a correção do zagueiro. O teste de equilíbrio terminou com 83,84% de vitórias do favorito. Ainda encontrei um pico quando o último minuto dos acréscimos ficou isolado na reprodução. Vou agrupá-lo com os demais e medir de novo, mantendo a duração total.
+
+18/12/2026 • Retomada do PR #2
+Usuário:
+Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch main, e continue o projeto de onde paramos. Mantenha o TXT atualizado antes de realizar novas alterações.
+
+Assistente:
+Solicitei a conexão do GitHub e a liberação do repositório para ler o histórico antes de alterar o código.
+
+Usuário:
+foi pode meter marcha
+
+Assistente:
+A main está com o histórico desatualizado. Encontrei registros mais recentes no PR #2, incluindo uma rodada de 35 melhorias e um pico de velocidade no último minuto dos acréscimos. Vou sincronizar o TXT e retomar essa correção na branch do PR.
+Base consultada em evolucao/ia-40 — 12929b9. Próximo bloco — reproduzir o pico, corrigir a distribuição do tempo e testar em modo completo e ao vivo, sem alterar o placar ou a duração total.
