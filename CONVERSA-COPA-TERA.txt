@@ -2156,3 +2156,7 @@ Já incluí orientação corporal, memória de duelos, recuperação dos goleiro
 
 Assistente:
 A primeira medição mostrou um problema com a janela de um lance. Espremer cada jogada em dois segundos quase dobrou o pico de deslocamento em uma partida. Vou distribuir o tempo conforme a distância percorrida e conferir se o relógio continua fechando em 180 segundos regulamentares.
+
+
+Assistente:
+Nos primeiros 12 jogos progressivos, houve 10 mudanças de favorito na disputa da sobra e cinco desarmes durante fintas. O teste com dois espectadores também passou pelo replay com clique no campo. Ainda encontrei picos nas reposições e vou ajustar essa parte.
