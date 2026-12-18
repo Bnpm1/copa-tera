@@ -3352,3 +3352,8 @@ Próximo passo — Ajustar custo por amostra, decisões no contato, goleiros e m
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: A primeira rodada de simulações está em execução. Agora vou usar as posições e os retratos da aba Times na abertura. A TV vai receber do anfitrião qual linha está em cena, para acompanhar pausas e trocas de equipe.
 Próximo passo — Criar as cinco etapas de cada lado, reutilizar a arte e testar a sincronização no navegador.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: Nas 36 partidas da primeira rodada, o pico da bola ficou abaixo de 30 unidades por quadro equivalente e o dos jogadores ficou em 2,966. O tempo extra caiu de 4,2 para 1,88 segundo por jogo. O xG passou a superestimar os gols nessa amostra, então vou conferir outra semente antes de fechar a calibração.
+Próximo passo — Comparar janelas de 23 minutos no progressivo, testar as duas apresentações, distribuir carga do pacote, ajustar telas e busca e repetir medições.
