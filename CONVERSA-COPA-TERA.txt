@@ -3074,3 +3074,10 @@ Usuário: Continue o FutTera em Bnpm1/copa-tera. Leia primeiro CONVERSA-COPA-TER
 Assistente: Vou começar pelo TXT da main e conferir o histórico do GitHub antes de editar. Assim consigo separar o que já entrou, o que está em andamento e o que falta no pacote de 18/12.
 Os cinco commits depois de 9abcded alteraram só o TXT. As cartas e os testes descritos ali não chegaram à main. As dez branches secundárias estão atrás dela e os dois PRs estão fechados. Vou reconstruir as mudanças a partir do código confirmado e repetir as medições.
 Próximo passo — montar a base de testes, medir e implementar visual e cartas em Times, preservando dados e excluindo 36 e 39.
+
+
+18/12/2026 • Retomada
+Usuário: Mesmo pedido, sem nova mensagem.
+Assistente: Reproduzi os picos de movimento do relatório anterior nos dois modos. Vou usar essa medição como referência. Em Times, as cartas vão usar os titulares da formação escolhida e mostrar quando alguém estiver fora da posição de origem.
+A base passou em 259 verificações de layout. As cartas já estão na cópia de teste, com retratos genéricos e ligações baseadas no histórico dos jogadores. Vou conferir as 17 formações, a abertura das fichas e os nomes mais longos.
+Próximo passo — corrigir problemas das telas, evoluir decisões e física, medir 24 partidas, equilíbrio e compactação das temporadas antes de integrar.
