@@ -2045,3 +2045,7 @@ O primeiro teste do chat passou com dois perfis no mesmo IP, uma aba duplicada e
 
 Assistente:
 Os 32 jogos passaram sem falhas nas 12.361 fases. Foram 257 cortes na construção, 45 bloqueios de cabeceio e quatro de falta direta. Vou manter o motor completo no Resultado Rápido individual. Para a Liga em lote, vou preservar o cálculo simplificado, porque gerar a animação de até 1.520 partidas tornaria a temporada muito lenta.
+
+
+Assistente:
+A Copa inteira passou com dois espectadores, e confirmei que um replay do Resultado Rápido continuou disponível após recarregar. No teste local, a imagem levou 16,4 ms na mediana e 29 ms no p95. O p95 ficou acima dos 25,5 ms anteriores, então não vou afirmar que a latência caiu. Vou ajustar a faixa de replays e conferir os passes muito curtos.
