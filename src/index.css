@@ -1337,3 +1337,6 @@ body:has([role=dialog]) .jump-next{display:none}
 .individual-zones{max-width:540px;width:100%;margin:12px auto;padding:12px;border-radius:16px;background:#0a1a2c}
 .individual-zones canvas{width:100%;border-radius:12px;margin:9px auto}
 .play-goal{background:#70ebce;color:#062536;border-radius:8px;margin-left:10px;padding:6px 10px;font-weight:800}
+.zone-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zone-pair .individual-zones{min-width:0}
+.zone-pair select{width:100%;text-overflow:ellipsis}
