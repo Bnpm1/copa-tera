@@ -3285,3 +3285,60 @@ Próximas prioridades — reduzir o tempo adicional de exibição, corrigir pico
 Prompt de continuidade
 Continue o FutTera em Bnpm1/copa-tera na main. Leia primeiro CONVERSA-COPA-TERA.txt e AVALIACAO-PC-25.md. Confira commits, branches e PRs e preserve saves, escalações, retratos, escudos e trabalho novo. Antes de cada bloco, registre no TXT minhas falas, suas respostas e o próximo passo. Use avaliacao-pc/testes.json como referência. Priorize reduzir o tempo visual extra sem voltar a passar de 3 unidades por quadro equivalente de 1×, estabilizar a bola em 0,5×, calibrar xG e validar defesas consecutivas naturais. Depois melhore as telas com menores notas no PC. Teste Ao Vivo completo e progressivo em 0,5×, 1×, 2× e 4× com e sem Drama. Compare as 55 telas e 21 critérios com notas anteriores, atuais e variações, meta 10. Exclua celular e redes físicas diferentes. Integre só alterações testadas à main, confira os arquivos por SHA e informe pendências e novo prompt de continuidade.
 Próximo passo — Na retomada, ler AVALIACAO-PC-25.md e comparar a main com 415b60d. Nenhuma outra modificação de código prevista neste bloco.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: Continue o FutTera no repositório Bnpm1/copa-tera,
+na branch main.
+
+Leia primeiro CONVERSA-COPA-TERA.txt e
+AVALIACAO-PC-25.md.
+
+Último commit de código desta rodada: 415b60d.
+Último registro da conversa: 1967b73.
+
+Confira os commits, branches e PRs posteriores,
+preservando qualquer trabalho novo, saves,
+escalações, retratos e escudos.
+
+Retome as próximas 25 melhorias recomendadas.
+Priorize IA, física, movimentação, visual e
+responsividade no PC.
+
+também quero que voce faça de um jeito maneiro que na transmissão as apresentações dos times(cards escalação e etc seja feito igual ta na aba time, só que não estatico pensei em ir aparecendo linha a linha tipo vou usar um exemplo, kamikaze x jalimrabei ai a apresentação do kamikaze começa aparecendo goleiro ai aparece os 4 defensores ai os meias e depois os atacantes progressivamente depois o modelo da escalação e o mesmo pro outro time ou seja animado vamos dizer assim)
+
+Use avaliacao-pc/testes.json como referência.
+
+Mantenha os picos dos jogadores abaixo de 3 unidades
+por quadro equivalente de 1x e tente eliminar os
+4,2 segundos adicionais de exibição sem causar
+regressões.
+
+Corrija a velocidade da bola em 0,5x, calibre o
+xG e melhore as defesas consecutivas, contato físico,
+autonomia dos jogadores e decisões no instante
+do contato com a bola.
+
+Teste o Ao Vivo em 0,5x, 1x, 2x e 4x, com e sem Drama,
+nos modos completo e progressivo.
+
+Antes de cada bloco de alterações, registre no TXT
+minhas mensagens, suas respostas e o próximo passo.
+
+Reavalie as 55 telas e os 21 critérios de IA.
+Apresente notas anteriores, atuais e variações.
+A meta é 10 em cada critério, sem inventar notas
+ou validações.
+
+Ignore melhorias exclusivas de celular e testes
+em redes físicas diferentes.
+
+Integre as alterações testadas à main, confira
+os arquivos publicados e verifique a atualização
+do FutTera e da Tera TV no Render.
+
+Informe todas as pendências, as próximas 25 melhorias
+e um novo prompt de continuidade.
+Assistente: Vou reler o histórico e a avaliação na `main`, conferir o que mudou e registrar seu pedido antes de editar. Vou dar atenção especial à apresentação animada dos dois times e medir o impacto das mudanças de ritmo.
+Lista recomendada na resposta anterior:
+1 Tempo extra, 2 bola em 0,5×, 3 finalização no contato, 4 xG, 5 direção, 6 defesas consecutivas, 7 disputas triplas, 8 rebotes, 9 cabeceios, 10 corridas falsas, 11 meias, 12 bloqueios, 13 inferioridade, 14 bolas paradas, 15 equilíbrio, 16 artilharia da Liga, 17 configurações, 18 chat, 19 espera, 20 almanaque, 21 ranking por posição, 22 replays na súmula, 23 cerimônia, 24 histórico de 30 temporadas, 25 divisão de código.
+Próximo passo — Ajustar o motor, medir novamente com as duas sementes da referência e iniciar a bateria de 30 temporadas em cópia isolada. Main inicial 1967b73. Ambos os serviços ligados à main.
