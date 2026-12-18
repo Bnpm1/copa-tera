@@ -3088,3 +3088,10 @@ Usuário: Mesmo pedido, sem nova mensagem.
 Assistente: As 85 combinações de formação e largura passaram, e a ficha abriu pelo cartão. Na captura, a barra de salvar cobriu parte da última fileira. Vou reposicioná-la e acrescentar uma verificação para esse caso. A medição de quatro temporadas também confirmou os 93 MiB da base.
 O primeiro ajuste reduziu os passos rápidos nos dois modos, mas piorou o pico da bola no progressivo, de 51,85 para 74,55. O lance tinha dois passes seguidos nos acréscimos. Vou corrigir essa sequência e repetir a bateria. O teste da TV também tentou abrir a súmula antes do apito final. Vou corrigir a ordem do teste.
 Próximo passo — retirar o recuo artificial nos acréscimos, repetir regressão e Copa completa, rever capturas, conferir restauração e fechar a matriz de notas.
+
+
+18/12/2026 • Retomada
+Usuário: Mesmo pedido, sem nova mensagem.
+Assistente: A nova bateria passou nos 24 jogos. O pico da bola caiu de 51,85 para 40,58 no progressivo e de 40,26 para 33,49 no completo. A memória após quatro temporadas caiu de 93 para 15 MiB, e as súmulas conferidas foram restauradas. A Copa com dois espectadores ainda está em andamento.
+A Copa terminou os 18 jogos com campeão, taça e replay. O teste confirmou que a Liga ficou fora da transmissão. Também conferi Notas, Histórico, Almanaque e Imprensa depois de simular uma rodada. Vou fechar a comparação das 55 telas e dos 21 critérios, sinalizando onde a referência anterior era mais antiga.
+Próximo passo — anexar relatório, evidências e testes ao código, verificar alterações concorrentes, atualizar a main sem forçar e conferir o resultado remoto. Ficaram parciais a IA, o equilíbrio e a revisão visual, conforme a matriz.
