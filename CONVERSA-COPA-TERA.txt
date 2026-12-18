@@ -2906,3 +2906,8 @@ Assistente:
 O TXT já está na main com o prompt, a lista e o trecho recuperado da branch antiga. O GitHub sinalizou conflito no histórico do PR #2. Conferi que só o TXT mudou na main desde a auditoria. Vou conciliar esse arquivo preservando o código do PR.
 
 PR #2 integrado em 212012c. Próxima alteração — motor e testes do pacote 55 nos arquivos src/App.jsx, src/radar-worker.js e scripts de regressão. Prioridade nos itens 1 a 25. Preparação do ambiente local de compilação e validação visual.
+
+Assistente:
+O PR #2 foi integrado à main no commit 212012c. Também consegui executar o Chromium localmente e a versão de referência passou nas 27 verificações de layout para PC. Vou usar essas telas na comparação e ampliar os testes para larguras menores.
+A primeira versão do motor já está em teste. Agora o simulador verifica o alcance de cada pé durante o drible, mede a altura da bola na defesa e permite que três jogadores disputem uma sobra. Vou conferir se esses lances aparecem nas partidas e se a súmula continua coerente.
+Próximo bloco — correções de regressão do motor, análises de passe, xA e movimento, mapas da TV, câmera e exibição de linhas no radar. Depois validar os dados e as telas.
