@@ -3228,3 +3228,10 @@ Próximo passo — Ajustar orçamento visual dos acréscimos, reduzir tabelas re
 Usuário: Mesmo pedido acima.
 Assistente: A primeira partida com o ajuste passou, assim como o teste controlado de três defesas consecutivas. A comparação completa está rodando. Nas capturas de PC, a confirmação da inscrição ficou abaixo da área visível e a preliminar exigiu rolagem. Vou reorganizar esses fluxos e trabalhar também no Histórico, na Liga e na TV.
 Próximo passo — Ajustar formulários, consultas, rankings e súmulas em janelas de PC. Conferir o resultado contra as capturas anteriores e executar testes de navegador em perfis isolados.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: Nas 36 simulações da primeira revisão, os passos acima de 3 nos acréscimos caíram de 3.423 para zero a 1×. No tempo regulamentar, porém, a frequência aumentou. Vou corrigir essa regressão antes de integrar.
+Se precisar trocar de conversa agora, já pode usar este prompt.
+Continue o FutTera em Bnpm1/copa-tera. Leia na main CONVERSA-COPA-TERA.txt e a avaliação mais recente. Confira commits, branches e PRs e preserve o trabalho posterior a 5688e86, inclusive e8704ad e os saves. Retome as 25 melhorias de PC, IA e física. Confira se o ajuste dos acréscimos já foi integrado e se houve regressão nos 90 minutos. Teste 0,5×, 1×, 2× e 4× com e sem Drama. Registre as falas e o próximo passo no TXT antes de cada bloco. Compare 55 telas e 21 critérios de IA, com notas e variações. Integre à main apenas o que testar, confira os arquivos e informe pendências. Exclua celular e redes físicas diferentes.
+Próximo passo — Combinar limites de deslocamento do tempo normal e dos acréscimos. Medir custo, terminar a TV e inspecionar as telas do PC.
