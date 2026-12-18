@@ -2168,3 +2168,7 @@ A rodada de 16 jogos fechou com 1.529 lances e 6.176 fases, sem falhas nas verif
 
 Assistente:
 Testei 7.000 partidas em lote e revisei 52 telas em cinco larguras de PC. O teste de interface não apontou estouro horizontal nem controles cortados. Vou separar as notas de jogabilidade, visual e uso no PC e medir a latência local com a máquina livre dos testes de simulação.
+
+
+Assistente:
+No ensaio local da Tera TV, a mediana entre o envio e o desenho da imagem caiu de 17,5 para 12 ms. O percentil 95 caiu de 30,2 para 24,8 ms. Vou registrar essas medidas como locais, porque a conexão dos computadores de vocês ainda não foi medida.
