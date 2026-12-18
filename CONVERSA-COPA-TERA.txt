@@ -2498,3 +2498,8 @@ Assistente:
 Os 27 testes de layout passaram em três larguras de PC. Na TV, simulei atrasos de 15 e 185 ms e interrompi a conexão do segundo espectador. Ele reconectou e os dois mostraram 03:17 na pausa. Esse ensaio foi local, então ainda falta validar em duas redes físicas.
 
 Próximas alterações — conferência de restauração, integração da física à transmissão, testes e relatório com notas antes/depois.
+
+Assistente:
+Testei a restauração em um banco isolado. Recuperei a edição 12, preservei a 15 como cópia de retorno e conferi o histórico da Liga, o peso e a altura dos atletas. Também refinei os cruzamentos e passes altos. Vou usar os números da última bateria no relatório, inclusive onde alguma medida piorou.
+
+A versão selecionada para revisão teve pico de 5,39 e 41.682 deslocamentos rápidos no modo progressivo. Descartei uma tentativa posterior que piorou o pico e a frequência no cálculo completo. Próxima alteração — registrar o código e os testes na branch evolucao/ia-40 e atualizar as notas.
