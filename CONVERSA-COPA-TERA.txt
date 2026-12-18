@@ -3387,3 +3387,8 @@ Próximo passo — Ajustar a ordem pelo desenho dos postos táticos de cada form
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: As 17 formações disponíveis passaram no teste de contagem no FutTera e na TV. O 5-2-1-2 mostrou 1 → 6 → 8 → 9 → 11, e o 5-4-1 mostrou 1 → 6 → 10 → 11. Também acompanhei uma transmissão com esquemas diferentes nos dois lados.
 Próximo passo — Consolidar notas e comparação com 415b60d, rodar a matriz final, publicar em main sem forçar e verificar os dois serviços do Render.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: A Copa de teste chegou ao campeão após 18 jogos com dois espectadores. A matriz final confirmou o teto de velocidade, e os 45.600 jogos foram restaurados na versão alterada. Vou registrar também onde houve piora, incluindo a busca inicial mais lenta e a queda no número de gols.
+Próximo passo — Publicar a versão testada e a avaliação, conferir o conteúdo remoto, verificar versões do Render e registrar a entrega.
