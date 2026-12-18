@@ -481,7 +481,7 @@ function show(d){
 }
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
-let cadence=25,jitter=0
+let cadence=25,jitter=0,playhead=0
 function frame(d,fast=false){
  if(d.seq!=null&&d.seq<=sequence)return
  if(!info||d.match!==info.match||info.finished||info.intro)return
@@ -500,13 +500,17 @@ function frame(d,fast=false){
   if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
- if(previous===d){poses.length=0;cadence=17;jitter=0}
+ if(previous===d){poses.length=0;cadence=17;jitter=0;playhead=0;delay=9}
  else{
   const interval=Math.min(110,Math.max(8,now-received))
-  jitter=.85*jitter+.15*Math.abs(interval-cadence)
+  const change=Math.abs(interval-cadence)
+  jitter+=(change-jitter)*(change>jitter?.24:.11)
   cadence=.84*cadence+.16*interval
  }
- delay=Math.min(108,Math.max(12,.75*cadence+1.35*jitter));received=now;current=d
+ // Each viewer buffers its own arrival variation. Drain slowly after a burst.
+ const target=Math.min(88,Math.max(8,.43*cadence+1.12*jitter))
+ delay+=Math.max(-2,Math.min(9,target-delay))
+ received=now;current=d
  poses.push({at:now,d})
  if(poses.length>7)poses.shift()
  frames++
@@ -522,7 +526,7 @@ function frame(d,fast=false){
 }
 function paint(now){
  if(!info||!current||view!=='live')return
- const at=info.paused?now:now-delay
+ const at=playhead=Math.max(playhead,info.paused?now:now-delay)
  while(poses.length>2&&poses[1].at<=at)poses.shift()
  const a=poses[0],b=poses[1]||a
  if(!a)return
