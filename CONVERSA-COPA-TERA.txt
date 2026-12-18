@@ -3245,3 +3245,8 @@ Próximo passo — Congelar a reprodução na última amostra desenhada, conferi
 Usuário: Mesmo pedido acima.
 Assistente: A pausa passou nas oito combinações de velocidade e Drama. Também passaram as 222 verificações de layout no PC, as 85 combinações de formação e largura e o teste com dois espectadores. Vou conferir a classificação por pontos corridos na TV e terminar o teste de dez temporadas com restauração do save.
 Próximo passo — Validar a tabela de pontos corridos, revisar os testes de restauração e gerar o relatório com 55 telas, 21 critérios, métricas e pendências antes de publicar na main.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: As dez temporadas foram restauradas, com 15.200 jogos no arquivo. A primeira busca de teste levou 2,43 segundos porque a leitura dos nomes descompactava as súmulas. Vou guardar só os nomes em memória durante a leitura e repetir a medição, mantendo o formato dos saves. A classificação da TV passou com 12 clubes.
+Próximo passo — Manter os nomes históricos em WeakMap, medir novamente a consulta com dez temporadas, validar a restauração, fazer build e teste final de PC e consolidar avaliação.
