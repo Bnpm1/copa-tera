@@ -2731,3 +2731,51 @@ Resultados locais antes de enviar o código para evolucao/ia-40, PR #2
 - node scripts/radar-regression.mjs 0 16 72291 true — cálculo completo manteve 13.677 passos rápidos e pico de 5,13.
 - Relógio regulamentar de 180 segundos, mais 2 segundos por minuto adicional. Sem falhas de duração, posse ou contato. Sem novo build Vite, teste visual ou deploy.
 Próxima alteração — enviar src/App.jsx e scripts/radar-regression.mjs testados para o PR #2. A main recebe somente o histórico. Depois, verificar se existe cópia externa do pacote de 35 e retomar decisões de passe, visão e leitura ao receber a bola.
+
+Usuário:
+pode meter marcha nas 35 melhorias, foca principalmente nas IAs da 1 a 15, depois me de as notas detalhadas de tudo com o antes e depois e não esquece de atualizar o txt antes de cada alteração
+
+Assistente:
+Vou registrar seu pedido no TXT antes de editar o projeto. Começarei pelas IAs dos itens 1 a 15 e vou comparar a versão atual com a nova usando as mesmas partidas e os mesmos critérios.
+Primeira alteração — motor em src/App.jsx. Base 0ab9c7b. Leitura, contato, finalização, linhas defensivas, decisões coletivas e condições de jogo.
+
+Assistente:
+O motor já calcula a posição e a orientação dos jogadores. Vou usar esses dados para limitar o que cada atleta percebe, rever passes perto do toque e calcular o xG a partir da posição da bola, do ângulo e da pressão defensiva.
+Os dois primeiros jogos passaram nos testes de posse, contato e relógio. Próxima alteração — ligar a física da bola às interceptações, ao gramado e ao vento, revisar as etapas do desarme e levar pés e defesas ao radar e à TV. Arquivos do bloco — src/radar-worker.js, src/App.jsx, tv/public/pitch.js e teste scripts/radar-regression.mjs.
+
+Assistente:
+A bateria principal está em andamento. Próxima alteração — integrar os dados do radar à análise da partida e ao replay, adaptar tv/public/viewer.js às animações, incluir comparação de campanhas e confrontos e melhorar a leitura dos menus em src/App.jsx e src/index.css. A transmissão só deve mostrar eventos já exibidos.
+
+Assistente:
+Vou montar os mapas com as posições e os passes registrados no radar. Durante a transmissão, a análise vai usar apenas os minutos já exibidos. Nos arquivos antigos, vou ocultar os indicadores que dependem de dados que ainda não eram gravados.
+As 32 partidas principais passaram, mas encontrei dois problemas. O xG ficou abaixo dos gols marcados e o pico de movimento ao vivo subiu de 5,39 para 6,18. Vou ajustar os dois e reservar uma série com outra semente para conferir o resultado.
+Próxima alteração em src/App.jsx — ajustar estimativa de chance, distribuição de tempo e leitura do jogo, calibrar partidas rápidas e revisar erros apontados pela validação. Adicionar testes de integração e verificar animações.
+
+Assistente:
+Na segunda rodada, o xG estimou 110,14 gols para 111 marcados nos 32 jogos principais. Na série separada, estimou 29,94 para 35 gols. A nova combinação de pressão e movimento também apresentou picos de 8,67 e 8,52 nos acréscimos. Ainda não é a versão escolhida.
+Próxima alteração — limitar o avanço adicional da pressão, preservar a cobertura e corrigir o tempo de reposições. Repetir as partidas. Verificar o painel e o desenho dos atletas em ambiente isolado.
+
+Assistente:
+Os testes de visão, xG, mapas e replay passaram. Também exercitei o desenho do campo em um teste isolado. O executável do Chromium está ausente, então não consegui conferir visualmente as telas. Vou manter as notas visuais anteriores onde falta essa validação.
+Primeiro pacote verificado no PR #2 em 024572c. Em 42 jogos, xG 153,21 para 153 gols. Pico ao vivo 6,64 e completo 5,15 na amostra de 16 por modo. Próxima alteração — distribuir o tempo pelas distâncias reais de cada fase em grupos sobrecarregados, melhorar os menus compartilhados da Copa, Liga e TV e testar novamente. Arquivos src/App.jsx, src/index.css e tv/public/style.css.
+
+Assistente:
+O ensaio de redistribuição global do tempo encurtou dois contatos para 171 ms. Descartei essa variante. Próxima alteração em src/App.jsx — manter o cálculo regulamentar estável e reservar tempo mínimo para contato e voo nos acréscimos. Em tv/public/pitch.js, animar a torcida com ondas nos gols e diferenciar a perna do goleiro nas defesas baixas. Os testes continuam com a exigência de 180 ms.
+
+Assistente:
+As 42 partidas passaram com o mínimo de contato preservado. Na série principal, os deslocamentos rápidos caíram nos dois modos, mas os picos ainda ficaram acima da versão anterior. Em mais 300 jogos rápidos, a proteção na bandeirinha apareceu 16 vezes, sempre com vantagem no placar e a partir dos 82 minutos.
+
+18/12/2026 • Código 3b63777 em evolucao/ia-40, PR #2
+Próxima alteração — registrar AVALIACAO-IA-35.md com as notas individuais, 55 telas, 21 critérios e resultados abaixo. Sincronizar o TXT na main. Manter o código no PR, sem deploy.
+
+Trabalhei nos 35 itens, priorizando os 15 primeiros. Classificação técnica — 12 implementados, 15 parciais e 8 aguardando validação visual. Sem novo build Vite nem teste em duas redes. As notas de visual e responsividade foram mantidas. O antes individual dos 35 foi reconstruído pelo código.
+| Área | Antes | Depois | Δ |
+|---|---:|---:|---:|
+| Copa Tera | 9,06 | 9,10 | +0,04 |
+| Liga Tera | 8,89 | 8,93 | +0,04 |
+| Tera TV | 9,07 | 9,07 | 0,00 |
+| Inteligência artificial | 9,23 | 9,35 | +0,12 |
+| Projeto no PC | 9,06 | 9,11 | +0,05 |
+
+Em 42 jogos com radar, 571 reavaliações de passe, 148 trocas de destino, 235 cortes por extensão e 7 roubadas na saída do drible. O xG estimou 153,21 gols em 794 chutes e foram marcados 153. Em 5.000 jogos rápidos com 27 pontos de diferença, o favorito venceu 80,72%, houve 13,22% de empates e 6,06% de vitórias do azarão.
+Na amostra principal ao vivo, o pico passou de 5,39 para 5,81. Na completa, de 5,13 para 5,54. Nos dez jogos adicionais caiu de 5,77 para 4,39. Total de passos rápidos nas três séries de 78.023 para 79.263. Prioridades — reduzir as arrancadas nos acréscimos, principalmente no jogo 1, fase 362 da semente 72291 ao vivo, testar desarme contínuo e validar visualmente os menus e a transmissão.
