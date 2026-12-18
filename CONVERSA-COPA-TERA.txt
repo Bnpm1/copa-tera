@@ -2699,3 +2699,5 @@ Assistente: Incluí os mapas por jogador e por equipe, as conexões de passe e a
 Assistente: Os 27 testes de layout passaram nas três larguras de PC. Na TV, confirmei que a escolha do mapa coletivo se manteve durante as atualizações e que dois espectadores acompanharam o mesmo relógio com atrasos de rede diferentes. Vou revisar os bloqueios e o equilíbrio entre favoritos e azarões antes de fechar as notas.
 
 Assistente: Em uma das dez partidas de validação, a nova opção de passe deixou um zagueiro finalizar em jogo aberto fora da regra do simulador. Vou corrigir essa escolha e repetir a bateria. Em 5.000 jogos com 27 pontos de diferença, o favorito venceu 82,06% das vezes. A meta é 84%.
+
+Assistente: As 46 partidas passaram após a correção do zagueiro. O teste de equilíbrio terminou com 83,84% de vitórias do favorito. Ainda encontrei um pico quando o último minuto dos acréscimos ficou isolado na reprodução. Vou agrupá-lo com os demais e medir de novo, mantendo a duração total.
