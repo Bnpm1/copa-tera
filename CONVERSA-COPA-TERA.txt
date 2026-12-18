@@ -2116,3 +2116,7 @@ A falta travada foi corrigida, e as 32 partidas passaram. Em outros 48 confronto
 
 Assistente:
 O gráfico por espectador e o replay com identificação de jogador passaram nos testes. A medição de movimento mostrou que dar mais tempo apenas aos contatos deixou alguns passes rápidos demais. Vou redistribuir o tempo entre as fases conforme a distância percorrida e conferir se os 90 minutos continuam durando 180 segundos em 1×.
+
+
+Assistente:
+A Copa com 18 partidas terminou com campeão confirmado. No teste específico do cálculo progressivo, dois contatos ficaram visíveis por menos de 180 ms. Vou garantir esse tempo mínimo e repetir os testes dos dois modos.
