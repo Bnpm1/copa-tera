@@ -31,7 +31,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const reception=loft?(len>460?17:len>340?13:7):0
  if(seg.kind==='pass')seg.control=reception>15?'cabeça':reception>10?'peito':reception?'coxa':'pé'
  const high=loft||seg.kind==='cross'||seg.kind==='clear'
- const exponent=shot?(seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(len/320,0,1):1.38
+ const resistance=seg.conditions?.grass==='pesado'?.17:seg.conditions?.grass==='molhado'?-.13:0
+ const exponent=shot?(seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(len/320,0,1)+(loft?0:resistance):1.38
  const duration=high?clamp(len/210,.95,1.95):shot?clamp(len/290,.32,1.25):clamp(len/280,.2,1.35)
  const gravity=98.1,air=high?duration:seg.finishStyle==='cavadinha'?1.58:seg.finishStyle==='rasteira'?.28:shot?Math.min(duration,.72):.29
  const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:reception)
@@ -39,7 +40,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const bend=(seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:shot?7:2)
  const n=seg.samplesCount*2,out=new Float32Array((n+1)*3)
  for(let k=0;k<=n;k++){
-  const u=k/n,t=1-(1-u)**exponent,time=air*u,curve=4*t*(1-t)*bend
+  const u=k/n,t=1-(1-u)**exponent,time=air*u,curve=4*t*(1-t)*(bend+(high?(seg.conditions?.wind||0)*air*.82:0))
   out[3*k]=lerpRadar(a.x,b.x,t)-curve*(b.y-a.y)/(len||1)
   out[3*k+1]=lerpRadar(a.y,b.y,t)+curve*(b.x-a.x)/(len||1)
   out[3*k+2]=Math.max(0,z0+vz*time-gravity*time*time/2)
@@ -63,9 +64,11 @@ function intercept(seg,endpoint){
    if(!radius||height>(seg.wall?.low===id?5:(seg.jump?.[id]??10)+leap)||height<leap*.7)continue
    const i=j*2,px=(seg.samples[row+i]+seg.samples[next+i])/2,py=(seg.samples[row+i+1]+seg.samples[next+i+1])/2
    const gap=Math.hypot(px-x,py-y)
-   if(gap>radius)continue
+   const reaction=clamp((u*seg.duration-110)/210,0,1)
+   const reach=height<7&&!shot?Math.min(22,radius+reaction*(seg.bodies?.[id]?.agility||55)*.082):radius
+   if(gap>reach)continue
    const deflected=shot||gap>radius*.74
-   seg.cut={shot,id,u,x,y,exponent,original:b,deflected}
+   seg.cut={extension:Math.max(0,gap-radius),shot,id,u,x,y,exponent,original:b,deflected}
    seg.kind='intercept'
    seg.end.owner=deflected?null:id
    seg.ballEnd=u===1?{x,y}:deflected?{x:clamp(x+(b.x-a.x)*.08,32,968),y:clamp(y+(py>y?-24:24),25,525)}:endpoint(id,1)
@@ -250,7 +253,7 @@ function* bakeRadarPaths(frames){
   if(seg.reach)intercept(seg,endpoint)
   for(const id in recovery)if((recovery[id].ms-=seg.duration)<=0)delete recovery[id]
   if(seg.diver&&!seg.cut&&!seg.shootout){
-   const total=(seg.aerial?.missed?2150:seg.claim?1250:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
+   const total=(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
    recovery[seg.diver]={total,ms:total}
   }
   seg.remaining=Object.fromEntries(Object.entries(recovery).map(([id,r])=>[id,r.ms]))
@@ -260,6 +263,11 @@ function* bakeRadarPaths(frames){
    const run=v&&Math.hypot(v.x,v.y)>.004?Math.atan2(v.y,v.x):angles[id]?.run??ahead
    const look=seg.end.owner===id?ahead:Math.atan2(seg.ballEnd.y-p.y,seg.ballEnd.x-p.x)
    const torso=rotate(angles[id]?.torso??run,rotate(run,look,.86),seg.duration*.003)
+   const scan=seg.kind==='pass'&&seg.end.owner===id&&seg.duration>=380
+   if(scan){
+    const threat=ids.filter(q=>seg.sides[q]!==seg.sides[id]).sort((a,b)=>radarDistance(previous[a],p)-radarDistance(previous[b],p))[0]
+    if(threat){const q=previous[threat];seg.scan={id,angle:Math.atan2(q.y-p.y,q.x-p.x)}}
+   }
    angles[id]=seg.angles[id]={run,torso,head:rotate(torso,look,1.22)}
   }
   delete seg.bodies

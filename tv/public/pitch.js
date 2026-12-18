@@ -86,6 +86,14 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  let positions=m.players;
  if(party){
+  ctx.save()
+  for(let i=0;i<76;i++){
+   const t=(party.progress*1.4+i/76)%1
+   ctx.fillStyle=i%2?'#fff':c.specs.find(z=>z.i===party.side)?.color||'#fcd34d'
+   ctx.globalAlpha=(1-t)*.85
+   ctx.fillRect((i*191+Math.sin(t*12+i)*21)%1000,i%2?6+t*74:542-t*74,4,3+i%6)
+  }
+  ctx.restore()
   const t=clamp(party.progress*1.6,0,1),ease=t*t*(3-2*t);
   const scorer=c.specs.find(z=>z.i===party.side&&z.j===party.number),origin=scorer&&positions[scorer.id];
   if(origin){
@@ -154,6 +162,17 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  const rising=m.rising?.id===z.id?m.rising.amount:0
  const angle=m.angles?.[z.id],mirror=c.minute>45?-1:1
+ if(m.stride?.id===z.id&&!waiting){
+  const stride=m.stride,dir=angle?.run??(z.i?Math.PI:0)
+  ctx.save();ctx.translate(v.x,v.y)
+  ctx.rotate(stride.reach?Math.atan2(m.ball.y-v.y,m.ball.x-v.x):Math.atan2(Math.sin(dir),mirror*Math.cos(dir)))
+  ctx.lineCap='round';ctx.lineWidth=4;ctx.strokeStyle=kit.trim
+  for(const sign of [-1,1]){
+   const phase=(sign>0?stride.left:stride.right)||0
+   ctx.beginPath();ctx.moveTo(0,sign*4);ctx.lineTo(r+2+phase*5+(sign>0?(stride.reach||0)*8:0),sign*5);ctx.stroke()
+  }
+  ctx.restore()
+ }
  if(!moving&&angle&&!waiting){
   const limb=(a,len,width,ink)=>{
    ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(v.x+mirror*Math.cos(a)*len,v.y+Math.sin(a)*len)
@@ -177,7 +196,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    ctx.lineWidth=6;ctx.strokeStyle=ink;ctx.stroke();circle(ex,ey,3.8,dive?'#fff':kit.trim,'#132137')
   }
   for(const sign of [-1,1]){
-   const reach=dive?23*stretch:4
+   const reach=dive?(f.save?.part==='corpo'?7:f.save?.part==='pés'?5:f.save?.style==='ponta dos dedos'?28:23)*stretch:4
    limb(0,sign*7,reach*.5-3,sign*14,reach+3,sign*(18+(jump?5:-10)*stretch),keeper?kit.keeper:kit.tint)
   }
   if(slide||dive){

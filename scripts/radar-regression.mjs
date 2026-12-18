@@ -51,6 +51,15 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   sums.goals[j]+=a+b
  }
  const stream={ensure(i){if(!frames[i].segments.every(s=>s.samples))throw Error("Fase incompleta "+i)}};for(const f of [fa,fb])q.formations[f]=(q.formations[f]||0)+1;for(const ev of r.events){
+  const counts=q.ai??={}
+  for(const k of ['rechecked','curved','cover','lineLeader','overload','trap','quickThrow','slowPlay','cornerHold','exitSteal','blindPass','scanned','keeperAction','changes']){
+   if(k==='changes'?ev.changes?.length:ev[k])counts[k]=(counts[k]||0)+1
+  }
+  if(ev.keeperAction){const k=ev.keeperAction.part+' '+ev.keeperAction.style;counts[k]=(counts[k]||0)+1}
+  if(['goal','shot','save','post','block','penaltyMiss'].includes(ev.type)){
+   if(!(ev.xG>0&&ev.xG<1))error('invalidXG',n,ev.minute,{})
+   counts.xG=(counts.xG||0)+ev.xG;counts.shots=(counts.shots||0)+1
+  }
   if(ev.combo&&ev.type==='pass')q[ev.combo]=(q[ev.combo]||0)+1
   for(const [key,hit] of Object.entries({turnarounds:ev.loose?.favorite&&ev.loose.favorite!==ev.loose.id,poorTouches:ev.badTouch,readDribble:ev.reactions,returns:ev.keeperDelay>0,rematches:ev.familiarity>0}))if(hit)q[key]=(q[key]||0)+1
   for(const key of ['originalReceiver','missedTackle','drive','ricochets','wall'])if(ev[key])q[key]=(q[key]||0)+1
@@ -75,6 +84,8 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  for(const seg of frame.segments){q.segments++;const f={segments:[seg],duration:seg.duration},a=sampleRadar(f,0),b=sampleRadar(f,seg.duration),id=seg.end.owner,carrying=['carry','hold','challenge'].includes(seg.kind)&&id,duel=seg.challenge,dir=seg.sides[id]===0?1:-1,stopped=seg.kind==='contact'&&seg.start.owner&&seg.start.owner!==id;
  if(seg.rising)q.rising=(q.rising||0)+1
  if(seg.wall)q.walls=(q.walls||0)+1
+ if(seg.cut?.extension>0)q.extensions=(q.extensions||0)+1
+ if(seg.scan)q.scans=(q.scans||0)+1
  if(seg.control&&!seg.cut)q[seg.control]=(q[seg.control]||0)+1
  if(seg.shortCorner)q.shortCorners=(q.shortCorners||0)+1
  if(seg.redirect)q.redirects=(q.redirects||0)+1
