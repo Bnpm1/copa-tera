@@ -2100,3 +2100,7 @@ O primeiro teste já conseguiu transmitir, pausar, admitir um segundo espectador
 
 Assistente:
 A primeira partida de teste passou com a nova disputa de sobras. Vou ampliar a amostra e verificar se os dois times conseguem recuperar a bola. Também vou usar a mesma trajetória para calcular os contatos e desenhar a bola, para que uma curva visível no replay influencie o bloqueio.
+
+
+Assistente:
+Em quatro jogos, o ataque recuperou 31 das 84 sobras disputadas. Também apareceram tabelas, triangulações e dribles encadeados. Vou seguir com o replay quadro a quadro, os mapas por tempo e o gráfico de latência, enquanto rodam os testes maiores.
