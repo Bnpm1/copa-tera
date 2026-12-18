@@ -1995,3 +1995,29 @@ A Copa completa de 18 partidas passou após a correção do replay. Confirmei ta
 
 Resultado da revisão em 17/12/2026 • código 0e19a8b
 O mesmo IP não une as contas. A TV utiliza a chave armazenada por perfil do navegador, pede nick ao abrir e agora conta perfis distintos. Não foi adicionada troca de usuário no mesmo navegador. Chat lateral da torcida, mensagens da organização e controles de pausa e limpeza no estúdio. Novas leituras de chute, marcação, risco, jogo aéreo e confiança, pé dominante editável, mapas individuais e trajetórias de gols durante a sessão. Notas de PC em AVALIACAO-IA-MENUS.md. Copa 8,83, Liga 8,67, Tera TV 8,91, IA 8,93. Testes em Chromium local com perfis independentes. 32 jogos de estresse sem falhas, 89 bloqueios no trajeto, 69 contatos de passe e 13 mudanças de vencedor em 152 disputas aéreas. Ensaio local com uma TV em PC mediu 16,5 ms de mediana e 25,5 ms no p95. A publicação no Render e o resultado na rede da turma não foram verificados. Próximas prioridades são saídas do goleiro, contato em mais tipos de lance e calibração das simulações rápidas. Continuar na main. Registrar nossas falas antes de realizar novas alterações.
+
+
+17/12/2026 • Nova rodada
+Usuário:
+pode fazer as melhorias que voce falou só que focando mais na evolução das IAs,
+
+1 Goleiros saindo para agarrar ou socar cruzamentos antes do cabeceio 🔴 Máxima
+2 Interceptações em todos os passes intermediários 🔴 Máxima
+3 Bloqueios durante cabeceios e faltas diretas 🔴 Máxima
+4 IA antecipando duas ou três decisões futuras 🔴 Máxima
+5 Dribles individuais influenciados por equilíbrio, agilidade e pé dominante 🔴 Alta
+6 Marcação por zona e perseguição individual dinâmica 🔴 Alta
+7 Inteligência coletiva para explorar o jogador mais fraco do adversário 🔴 Alta
+8 Equalizar melhor os resultados da simulação rápida e do Ao Vivo 🔴 Alta
+9 Movimentações corporais durante chutes, carrinhos e defesas 🟠 Alta
+10 Replay da cerimônia com os 22 jogadores 🟠 Alta
+11 Salvar melhores momentos permanentemente por edição 🟠 Alta
+12 Chat com respostas, reações e silenciamento individual 🟠 Alta
+13 Indicador de latência real por espectador 🟠 Alta
+14 Comparação simultânea de mapas de calor 🟡 Média
+15 Modo espectador em tela cheia com atalhos de teclado 🟡 Média
+
+, depois disso analisa novamente parte por parte e me de a nota detalhada de tudo, visual, geral, responsividade e das IAs e me diga o que da pra melhorar mais  não esquece de por suas falas e as minhas no txt antes de toda alteração.
+
+Assistente:
+Vou ler o histórico na `main`, registrar seu pedido e minha resposta no TXT e conferir como a simulação decide cada lance. Vou começar pelas IAs e testar os resultados antes de dar as notas.
