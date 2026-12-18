@@ -2307,3 +2307,7 @@ O motor agora registra o tipo de domínio, as opções de passe e a estimativa d
 
 Assistente:
 O teste detectou uma divergência na contagem de chutes em cinco partidas. Mudei o registro para ocorrer depois da resolução da jogada, quando já se sabe se houve chute, passe ou interceptação. Vou repetir a conferência nos dois modos.
+
+
+Assistente:
+A contagem de chutes e defesas passou na nova conferência. Os testes encontraram outros dois problemas, um recebedor preso na falta curta e um zagueiro escolhido para uma finalização individual fora da regra do jogo. Ajustei os dois casos e iniciei outra rodada.
