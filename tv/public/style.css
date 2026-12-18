@@ -378,3 +378,9 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
 #desk form{border-radius:14px;padding:14px;background:#0c1c30;border:1px solid #324b65}
 #desk .choices{gap:8px;flex-wrap:wrap}
 @media(max-width:540px){nav:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav button[data-view]{padding:8px 4px;overflow-wrap:anywhere}}
+
+#screen .viewer-heat{padding:12px 16px;background:#102337;border:1px solid #33506b;border-radius:12px;margin:10px 0;color:#d3e8ee}
+.viewer-heat summary{font-weight:800;color:var(--mint);cursor:pointer}
+.viewer-heat select{width:100%;margin:12px 0;background:#081a2c;color:#fff;padding:10px;border:1px solid #416380;border-radius:8px}
+#screen .viewer-heat canvas{position:static;width:100%;height:auto;display:block}
+.viewer-heat small{display:block;margin-top:8px}

@@ -35,15 +35,33 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const exponent=shot?(seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(len/320,0,1)+(loft?0:resistance):1.38
  const duration=high?clamp(len/210,.95,1.95):shot?clamp(len/290,.32,1.25):clamp(len/280,.2,1.35)
  const gravity=98.1,air=high?duration:seg.finishStyle==='cavadinha'?1.58:seg.finishStyle==='rasteira'?.28:shot?Math.min(duration,.72):.29
- const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:reception)
+ const targetHeight=seg.finishStyle==='rasteira'?1.4:seg.finishStyle==='cavadinha'?19:seg.header?9:seg.finishStyle==='forte'?8:14
+ const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:shot&&seg.keeperAction?targetHeight:reception)
  const vz=(z1-z0)/air+gravity*air/2
  const bend=(seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:shot?7:2)
  const n=seg.samplesCount*2,out=new Float32Array((n+1)*3)
  for(let k=0;k<=n;k++){
-  const u=k/n,t=1-(1-u)**exponent,time=air*u,curve=4*t*(1-t)*(bend+(high?(seg.conditions?.wind||0)*air*.82:0))
+  const u=k/n,t=1-(1-u)**exponent,time=air*u,curve=4*t*(1-t)*(bend*(shot?1.28-.66*t:1)+(high?(seg.conditions?.wind||0)*air*.82:0))
   out[3*k]=lerpRadar(a.x,b.x,t)-curve*(b.y-a.y)/(len||1)
   out[3*k+1]=lerpRadar(a.y,b.y,t)+curve*(b.x-a.x)/(len||1)
   out[3*k+2]=Math.max(0,z0+vz*time-gravity*time*time/2)
+ }
+ if(shot&&seg.keeperAction&&seg.diver&&!seg.shootout){
+  const action=seg.keeperAction,j=seg.ids.indexOf(seg.diver),width=seg.ids.length
+  // Contact at the first sample in reach, after the shooting motion.
+  for(let k=Math.floor(n*.56);j>=0&&k<=n;k++){
+   const offset=(Math.round(k/2)*width+j)*2
+   const dx=out[k*3]-seg.samples[offset],dy=out[k*3+1]-seg.samples[offset+1],height=out[k*3+2]
+   const reach=16+seg.bodies[seg.diver].react*.09
+   if(Math.hypot(dx,dy)>reach+3)continue
+   const left=Math.hypot(dx,dy+6,height-12),right=Math.hypot(dx,dy-6,height-12)
+   action.height=+height.toFixed(2);action.hand=left<right?'E':'D'
+   action.contact=k/n;action.reach=[left,right]
+   action.part=height<3&&Math.abs(dy)<15?'pés':Math.min(left,right)<=reach+3&&(Math.abs(dy)>7||height>10)?'mãos':'corpo'
+   if(action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
+   if(action.part!=='mãos'&&['ponta dos dedos','espalmada'].includes(action.style))action.style='desvio'
+   break
+  }
  }
  seg.xyz=out
 }
@@ -98,7 +116,8 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
    const speed=Math.min((momentum ? .018 : .175)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
-   const mix=Math.min(1,dt*(momentum ? (braking?.00012*agility:.000073*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const stability=1-turn*.32*(1-(body?.balance??65)/120)
+   const mix=Math.min(1,dt*stability*(momentum ? (braking?.00012*agility:.000073*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -134,6 +153,27 @@ function approachTouch(u){
  if(u>1-ramp)return 1-(1-u)*(1-u)/(2*ramp*(1-ramp));
  return (u-ramp/2)/(1-ramp);
 }
+// Sample separate boots along the defender's approach. Stop the run at first contact.
+function bootContact(seg,ps,carrier,elapsed){
+ const ball=radarFoot(ps[carrier],seg.sides[carrier])
+ let best=null
+ for(const id of seg.ids){
+  if(seg.sides[id]===seg.sides[carrier]||seg.containOnly?.includes(id))continue
+  const p=ps[id],dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy)
+  if(d<1||d>25)continue
+  const body=seg.bodies[id],arrival=clamp((elapsed-145+body.react)/180,0,1)
+  const shield=seg.shield&&radarDistance(p,ps[carrier])<d+6?5:0
+  for(const sign of [-1,1]){
+   const swing=Math.sin(elapsed/(74+body.mass*.17)+sign*1.57)
+   const reach=11+arrival*(4+body.tackle*.055)+swing*2.3-shield-(body.left===(sign<0)?0:1.8)
+   const lateral=sign*(4-arrival*2)
+   const foot={x:p.x+(dx*reach-dy*lateral)/d,y:p.y+(dy*reach+dx*lateral)/d}
+   const gap=radarDistance(foot,ball)
+   if(gap<4.4&&d<=22.5&&(!best||gap<best.gap))best={id,foot:sign<0?'E':'D',gap,elapsed,ball}
+  }
+ }
+ return best
+}
 function* bakeRadarPaths(frames){
  const recovery={},angles={}
  const rotate=(a,b,limit)=>a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-limit,limit)
@@ -161,7 +201,7 @@ function* bakeRadarPaths(frames){
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=gap)continue;if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;const A=seg.bodies?.[ai],B=seg.bodies?.[bi]
      const va=momentum[ai],vb=momentum[bi]
      const closing=Math.max(0,((va?.x||0)-(vb?.x||0))*dx/d+((va?.y||0)-(vb?.y||0))*dy/d)
-     const impulse=(self,other)=>self&&other&&!same?push*clamp(2*other.mass/(self.mass+other.mass)*(1+closing*3)*(1.35-self.balance*.005),.55,1.85):push
+     const impulse=(self,other)=>self&&other&&!same?push*clamp(2*other.mass/(self.mass+other.mass)*(1+closing*3.8)*(1.35-self.balance*.005),.55,1.85):push
      if(!pa){const f=impulse(A,B);force[ai].x-=dx/d*f;force[ai].y-=dy/d*f}
      if(!pb){const f=impulse(B,A);force[bi].x+=dx/d*f;force[bi].y+=dy/d*f}}
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;if(id===contactId||id===stationary||id===carrier&&seg.kind==='carry'||id===duel?.opponent||id===aftermath?.opponent||ready?.targets[id]||locked?.has(id)){o.x=0;o.y=0;o.vx=0;o.vy=0;vx=0;vy=0;}const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
@@ -178,7 +218,19 @@ function* bakeRadarPaths(frames){
    }
    if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...(seg.chasers||[]),...(seg.contest||[]),...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum,seg.bodies);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
    if(k&&previous)for(const id of ids)if(previous[id])momentum[id]={x:(current[id].x-previous[id].x)/dt,y:(current[id].y-previous[id].y)/dt};
-   previous=current;if(k%8===0)yield -1;
+   previous=current
+   if(seg.duelRun&&carrier&&k*dt>=120){
+    const hit=bootContact(seg,current,carrier,k*dt)
+    if(hit){
+     seg.bootHit=hit
+     frame.duration-=seg.duration-k*dt
+     seg.duration=k*dt;seg.samplesCount=k
+     seg.samples=seg.samples.slice(0,(k+1)*ids.length*2)
+     seg.end.players=current
+     break
+    }
+   }
+   if(k%8===0)yield -1;
   }
   // Do not kick a set piece until the actual athletes have occupied their assigned zones.
   if(ready){const depth=p=>ready.side===0?p.x:1000-p.x,inside=p=>p&&depth(p)>=835&&depth(p)<=968.01&&p.y>=128&&p.y<=422;const isReady=()=>ready.kind==='support'?radarDistance(previous[ready.receiver],ready.targets[ready.receiver])<35:ready.kind==='shootout'?ready.waiting.every(id=>radarDistance(previous[id],{x:500,y:275})<=71.5)&&Object.entries(ready.targets).filter(([id])=>!ready.waiting.includes(id)).every(([id,p])=>radarDistance(previous[id],p)<=4):ready.kind==='offside'?depth(previous[ready.receiver])>Math.max(500,depth(prevBall||seg.start.ball),ids.filter(id=>seg.sides[id]!==ready.side).map(id=>depth(previous[id])).sort((a,b)=>b-a)[1])+1:ready.runners.every(id=>inside(previous[id]))&&ready.markers.every(id=>inside(previous[id]))&&depth(previous[ready.receiver])>=850&&depth(previous[ready.marker])>=850&&radarDistance(previous[ready.receiver],previous[ready.marker])<=43;const extra=[],waypoints={};for(let k=0;k<900&&!isReady();k++){const wanted=Object.fromEntries(ids.map(id=>[id,{...previous[id]}]));// When defenders crowd the line, continue the run instead of waiting at the same spot.
@@ -254,14 +306,15 @@ function* bakeRadarPaths(frames){
   for(const id in recovery)if((recovery[id].ms-=seg.duration)<=0)delete recovery[id]
   if(seg.diver&&!seg.cut&&!seg.shootout){
    const total=(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
-   recovery[seg.diver]={total,ms:total}
+   const debt=recovery[seg.diver]?.ms||0
+   recovery[seg.diver]={total:total+debt*.52,ms:total+debt*.52}
   }
   seg.remaining=Object.fromEntries(Object.entries(recovery).map(([id,r])=>[id,r.ms]))
   seg.angles={}
   for(const id of ids){
    const p=previous[id],v=momentum[id],ahead=seg.sides[id]?Math.PI:0
    const run=v&&Math.hypot(v.x,v.y)>.004?Math.atan2(v.y,v.x):angles[id]?.run??ahead
-   const look=seg.end.owner===id?ahead:Math.atan2(seg.ballEnd.y-p.y,seg.ballEnd.x-p.x)
+   const look=seg.end.owner===id&&seg.kind==='pass'?rotate(ahead,Math.atan2(seg.ballStart.y-p.y,seg.ballStart.x-p.x),.96):seg.end.owner===id?ahead:Math.atan2(seg.ballEnd.y-p.y,seg.ballEnd.x-p.x)
    const torso=rotate(angles[id]?.torso??run,rotate(run,look,.86),seg.duration*.003)
    const scan=seg.kind==='pass'&&seg.end.owner===id&&seg.duration>=380
    if(scan){

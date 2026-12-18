@@ -84,6 +84,38 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const scale=1.34
   ctx.translate(-clamp(m.ball.x*scale-500,0,340),-clamp(m.ball.y*scale-275,0,187));ctx.scale(scale,scale)
  }
+ // Use already visible poses. Replay traces stop at the current sample.
+ if(!party&&(c.highlight||m.tv?.replayZoom)){
+  const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
+  const mirror=c.minute>45?-1:1
+  if(actor&&p){
+   const face=m.angles?.[id]?.head??(actor.i?Math.PI:0)
+   const heading=Math.atan2(Math.sin(face),mirror*Math.cos(face))
+   const half=.91+(actor.p.vis??actor.p.ovr??65)*.009
+   ctx.save();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,170,heading-half,heading+half);ctx.closePath()
+   ctx.fillStyle='#a8ffdc25';ctx.fill();ctx.strokeStyle='#adffdb88';ctx.lineWidth=1.4;ctx.stroke()
+   if(m.tv?.replayZoom||m.owner===id){
+    const routes=c.specs.filter(z=>z.i===actor.i&&z.id!==id&&m.players[z.id]).map(z=>{
+     const q=m.players[z.id],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)
+     const gap=Math.min(...c.specs.filter(x=>x.i!==z.i&&m.players[x.id]).map(x=>{
+      const v=m.players[x.id],t=clamp(((v.x-p.x)*dx+(v.y-p.y)*dy)/(d*d||1),0,1)
+      return Math.hypot(v.x-p.x-dx*t,v.y-p.y-dy*t)
+     }))
+     return {q,d,gap,visible:Math.cos(Math.atan2(dy,dx)-heading)>Math.cos(half)}
+    }).filter(r=>r.visible&&r.d<320).sort((a,b)=>b.gap-a.gap).slice(0,3)
+    ctx.setLineDash([7,6]);ctx.lineWidth=2.5
+    for(const r of routes){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(r.q.x,r.q.y);ctx.strokeStyle=r.gap>22?'#a2ffe8':'#ffd58d';ctx.stroke()}
+   }
+   ctx.restore()
+  }
+  if(m.pathView){
+   const {trace,from,to,progress}=m.pathView,X=x=>mirror===1?x:1000-x
+   ctx.save();ctx.strokeStyle='#ffe39b';ctx.lineWidth=3;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(X(from.x),from.y);ctx.lineTo(X(to.x),to.y);ctx.stroke()
+   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(X(from.x),from.y)
+   for(let j=1;j<=Math.floor(progress*12);j++)ctx.lineTo(X(trace[j][0]),trace[j][1])
+   ctx.lineTo(m.ball.x,m.ball.y);ctx.strokeStyle='#9afbec';ctx.stroke();ctx.restore()
+  }
+ }
  let positions=m.players;
  if(party){
   ctx.save()
@@ -115,7 +147,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  ctx.drawImage(m.pitchTexture,0,0);
  // Waving flags along both terraces.
  for(let j=0;j<14;j++){
-  const surge=party?Math.sin(Math.PI*clamp(party.progress,0,1)):0
+  const surge=party?Math.sin(Math.PI*clamp(party.progress,0,1))*(party.level==='GOL DECISIVO'?1.6:party.level==='EMPATE NO FIM'?1.32:1):0
   const x=38+j*70,wave=Math.sin((m.tv?.beat||0)+j*2+(party?.progress||0)*21)
   const y=(j%2?542:7)+(j%2?-1:1)*surge*(6+5*wave)
   if(surge){

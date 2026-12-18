@@ -421,6 +421,7 @@ function show(d){
   latest='';previous=current=null;texture=null;clockFloor=0
   kits=matchKits(d.teams)
   specs=d.teams.flatMap((t,i)=>t.players.map((p,j)=>({p,i,j,id:i*11+j+1})))
+  resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)
   $('#bug').replaceChildren(...d.teams.map(t=>badge(t.id,t.name)))
@@ -482,10 +483,38 @@ function show(d){
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
 let cadence=25,jitter=0,playhead=0
+// Each viewer keeps a bounded 8 × 5 grid per player. No network history.
+const viewerHeat=document.createElement('details')
+viewerHeat.className='viewer-heat'
+const heatSelect=document.createElement('select'),heatCanvas=document.createElement('canvas')
+heatSelect.setAttribute('aria-label','Mapa do espectador')
+heatCanvas.width=1000;heatCanvas.height=550
+viewerHeat.append(node('summary','Mapa de ocupação'),heatSelect,heatCanvas,node('small','Amostras desde sua entrada. Mandante ataca para a direita.'))
+$('#screen').append(viewerHeat)
+let bins=[],heatAt=-Infinity
+function resetHeat(data){
+ bins=Array.from({length:24},()=>Array(40).fill(0));heatAt=-Infinity
+ heatSelect.replaceChildren(...[...data.teams.map(t=>t.name),...specs.map(z=>data.teams[z.i].name+' · '+z.p.name)].map((name,j)=>new Option(name,j)))
+ drawHeat()
+}
+function drawHeat(){if(viewerHeat.open&&bins[heatSelect.selectedIndex])zoneMap(heatCanvas,bins[heatSelect.selectedIndex])}
+heatSelect.onchange=viewerHeat.ontoggle=drawHeat
+function sampleHeat(d,now){
+ if(info.paused||d.replay||d.party||now-heatAt<380||!bins.length)return
+ heatAt=now
+ for(const z of specs){
+  const i=(z.id-1)*2,x=d.xy[i],y=d.xy[i+1]
+  if(!(x>=0&&y>=0))continue
+  const cell=Math.min(4,Math.floor(y/110))*8+Math.min(7,Math.floor((Number(d.half)===2?1000-x:x)/125))
+  bins[z.i][cell]++;bins[z.id+1][cell]++
+ }
+ drawHeat()
+}
 function frame(d,fast=false){
  if(d.seq!=null&&d.seq<=sequence)return
  if(!info||d.match!==info.match||info.finished||info.intro)return
  const now=performance.now()
+ sampleHeat(d,now)
  if(d.seq!=null)sequence=d.seq
  if(fast){
   lastDirect=now

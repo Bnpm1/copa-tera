@@ -52,7 +52,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  }
  const stream={ensure(i){if(!frames[i].segments.every(s=>s.samples))throw Error("Fase incompleta "+i)}};for(const f of [fa,fb])q.formations[f]=(q.formations[f]||0)+1;for(const ev of r.events){
   const counts=q.ai??={}
-  for(const k of ['rechecked','curved','cover','lineLeader','overload','trap','quickThrow','slowPlay','cornerHold','exitSteal','blindPass','scanned','keeperAction','changes']){
+  for(const k of ['bootHit','longTouch','lookAway','remembered','swap','improvises','progressive','pressUnit','rechecked','curved','cover','lineLeader','overload','trap','quickThrow','slowPlay','cornerHold','exitSteal','blindPass','scanned','keeperAction','changes']){
    if(k==='changes'?ev.changes?.length:ev[k])counts[k]=(counts[k]||0)+1
   }
   if(ev.keeperAction){const k=ev.keeperAction.part+' '+ev.keeperAction.style;counts[k]=(counts[k]||0)+1}
@@ -84,6 +84,15 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  for(const seg of frame.segments){q.segments++;const f={segments:[seg],duration:seg.duration},a=sampleRadar(f,0),b=sampleRadar(f,seg.duration),id=seg.end.owner,carrying=['carry','hold','challenge'].includes(seg.kind)&&id,duel=seg.challenge,dir=seg.sides[id]===0?1:-1,stopped=seg.kind==='contact'&&seg.start.owner&&seg.start.owner!==id;
  if(seg.rising)q.rising=(q.rising||0)+1
  if(seg.wall)q.walls=(q.walls||0)+1
+ if(seg.bootHit){
+  const hit=seg.bootHit
+  if(!['E','D'].includes(hit.foot)||hit.gap>4.4||radarDistance(b.players[hit.id],b.ball)>23.01||event.type!=='tackle')error('bootContact',n,i,hit)
+ }
+ if(seg.keeperAction?.reach){
+  if(!seg.keeperAction.reach.every(Number.isFinite)||seg.keeperAction.height<0)error('keeperHeight',n,i,{})
+  q.handReads=(q.handReads||0)+1
+ }
+ if(seg.contest?.length>=3)q.threeWay=(q.threeWay||0)+1
  if(seg.cut?.extension>0)q.extensions=(q.extensions||0)+1
  if(seg.scan)q.scans=(q.scans||0)+1
  if(seg.control&&!seg.cut)q[seg.control]=(q[seg.control]||0)+1
