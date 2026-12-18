@@ -3382,3 +3382,8 @@ Próximo passo — Isolar o estilo do OVR, mostrar o esquema tático na etapa fi
 Usuário: antes de continuar o que eu pedi só uma ressalva, não esquece que não é todo time padrão 4,3,3 pra ir de 1 5 8 11 tem time que tem 5 defensor ai vai pra 1 6 e zas e zas então ajeite cada formação nas apresentações
 Assistente: Vou usar a formação de cada time para definir as ondas. No 5-3-2, por exemplo, a sequência será 1, 6, 9 e 11. Vou testar também esquemas com linhas intermediárias, como o 4-2-3-1, para que os pontas não apareçam na etapa errada.
 Próximo passo — Ajustar a ordem pelo desenho dos postos táticos de cada formação, adaptar as etapas à quantidade real de linhas e testar todas as formações disponíveis no anfitrião e no espectador.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: As 17 formações disponíveis passaram no teste de contagem no FutTera e na TV. O 5-2-1-2 mostrou 1 → 6 → 8 → 9 → 11, e o 5-4-1 mostrou 1 → 6 → 10 → 11. Também acompanhei uma transmissão com esquemas diferentes nos dois lados.
+Próximo passo — Consolidar notas e comparação com 415b60d, rodar a matriz final, publicar em main sem forçar e verificar os dois serviços do Render.
