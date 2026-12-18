@@ -2916,3 +2916,14 @@ Assistente:
 Encontrei uma assistência que não correspondia ao último passe e um viés nas defesas. A trajetória levava a bola ao chão mesmo em alguns chutes altos, então o motor classificava defesas demais como feitas com os pés. Vou corrigir os dois pontos e repetir a bateria.
 
 Após o ajuste, 42 jogos passaram. Pico progressivo 6,14, completo 5,50 e adicional 5,21. A frequência ainda requer trabalho. Próximo bloco — validar o código em Git, ajustar xG e tempo de jogo conforme a bateria, testar a TV, refinar Copa, Liga, Mercado, filtros, configurações, escalações, tabela e responsividade. Salvar scripts reprodutíveis de verificação e avaliação após os testes.
+
+Assistente:
+Encontrei uma assistência que não correspondia ao último passe e um viés nas defesas. A trajetória levava a bola ao chão mesmo em alguns chutes altos, então o motor classificava defesas demais como feitas com os pés. Vou corrigir os dois pontos e repetir a bateria.
+
+Assistente:
+As 42 partidas passaram depois das correções. Na TV, dois espectadores com atrasos simulados de 15 e 185 ms voltaram a marcar 03:55 após a reconexão. Esse ensaio foi local. Também iniciei quatro temporadas completas da Liga para medir o crescimento da memória.
+
+Assistente:
+O motor e a Tera TV já estão na main. Nas quatro temporadas, o uso de memória subiu de 32 para 97 MiB enquanto o histórico crescia. Vou verificar o que fica armazenado e seguir com os ajustes de interface.
+
+Próximo bloco (antes das alterações) — Central de Times, Mercado, Amistoso, Configurações, navegação, filtros, validação em seis larguras, testes de TV e temporadas e relatório das 55. Preservar saves e arquivos históricos.
