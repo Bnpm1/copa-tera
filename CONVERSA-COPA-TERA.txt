@@ -3240,3 +3240,8 @@ Próximo passo — Combinar limites de deslocamento do tempo normal e dos acrés
 Usuário: Mesmo pedido acima.
 Assistente: O novo teste mediu picos de 2,72 nos acréscimos e 2,90 no jogo inteiro a 1×. A exibição ficou, em média, 4,2 segundos mais longa por partida, contando os dois períodos. Também encontrei uma falha ao pausar em 4× e voltar a 1×. O relógio recuou um segundo. Vou corrigir a pausa e repetir o teste.
 Próximo passo — Congelar a reprodução na última amostra desenhada, conferir pausa nos quatro ritmos, executar teste longo de restauração e avaliar as capturas da TV e do PC.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: A pausa passou nas oito combinações de velocidade e Drama. Também passaram as 222 verificações de layout no PC, as 85 combinações de formação e largura e o teste com dois espectadores. Vou conferir a classificação por pontos corridos na TV e terminar o teste de dez temporadas com restauração do save.
+Próximo passo — Validar a tabela de pontos corridos, revisar os testes de restauração e gerar o relatório com 55 telas, 21 critérios, métricas e pendências antes de publicar na main.
