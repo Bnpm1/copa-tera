@@ -2313,3 +2313,8 @@ pode upar na main e me de as notas detalhadas de tudo e me diga o que da pra mel
 
 Assistente:
 Vou registrar sua autorização e minha resposta anterior no TXT antes de integrar o PR. Depois vou conferir a `main` e revisar as notas por tela e por componente do motor.
+
+Assistente:
+O GitHub confirmou a integração do PR #1. Conferi que o código e o teste na `main` são os mesmos da versão testada. Vou atualizar o relatório com as 55 telas e os 21 critérios do motor, mantendo as notas visuais anteriores porque esta rodada não alterou os layouts.
+
+Integração 30623cd8d1ce409906cd8f0c4c751f8b9c035649. Próxima alteração em AVALIACAO-IA-MENUS.md.
