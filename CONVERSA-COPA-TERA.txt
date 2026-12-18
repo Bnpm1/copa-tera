@@ -3357,3 +3357,8 @@ Próximo passo — Criar as cinco etapas de cada lado, reutilizar a arte e testa
 Usuário: pedido integral registrado acima, sem novas mensagens.
 Assistente: Nas 36 partidas da primeira rodada, o pico da bola ficou abaixo de 30 unidades por quadro equivalente e o dos jogadores ficou em 2,966. O tempo extra caiu de 4,2 para 1,88 segundo por jogo. O xG passou a superestimar os gols nessa amostra, então vou conferir outra semente antes de fechar a calibração.
 Próximo passo — Comparar janelas de 23 minutos no progressivo, testar as duas apresentações, distribuir carga do pacote, ajustar telas e busca e repetir medições.
+
+18/12/2026 • FutTera · Escalações animadas e ritmo
+Usuário: pedido integral registrado acima, sem novas mensagens.
+Assistente: Com janelas maiores no modo progressivo, o acréscimo médio de exibição caiu para 0,84 segundo nas 36 partidas. Em outras dez, ficou em 3,77 segundos. Ainda há partidas em que o limite de velocidade exige mais tempo. Também confirmei a restauração de 30 temporadas no código de referência, com 45.600 jogos.
+Próximo passo — Refinar o equilíbrio estatístico a partir dos 3.000 jogos, concluir estilos e testes da abertura. Executar regressão no Chromium e reconstruir o histórico de 30 temporadas.
