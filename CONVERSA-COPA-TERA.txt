@@ -2217,3 +2217,7 @@ Usuário:
 pode fazer as 15 melhorias que voce falou focando mais na evolução das IAs, principalmente da 1 a 10, depois me de as notas detalhadas de tudo e me diga o que da pra melhorar mais, não esquece de por nossas falas no txt antes de toda alteração
 Assistente:
 Vou conferir a `main` e registrar no TXT sua mensagem e a lista que propus antes de editar. Depois vou priorizar os dez itens de IA e testar o que mudou em campo.
+
+
+Assistente:
+Confirmei que a versão anterior ainda usava o minuto para iniciar algumas corridas falsas e contava a recuperação do goleiro por evento. Vou trocar esses critérios pela posição da marcação e pelo tempo percorrido na simulação.
