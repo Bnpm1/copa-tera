@@ -1559,3 +1559,54 @@ body:has([role=dialog]) .jump-next{display:none}
 .tera-shell :is(button,summary,select,input):focus-visible{outline:3px solid #7efadd;outline-offset:2px}
 @media(min-width:1000px){.tera-shell .tera-main .section-intro{padding-block:15px;margin-bottom:14px}.tera-shell .history-controls{gap:12px}}
 .tera-shell .save-dock.ft-save{position:static;margin-top:12px}
+
+/* Campo vertical. Os centros respeitam a profundidade de cada função. */
+@container (width >= 660px){
+ .ft-field{max-width:1080px;margin:auto;height:clamp(620px,65cqw,756px);background:repeating-linear-gradient(0deg,transparent 0 10%,#d1ffe908 10% 20%),radial-gradient(ellipse at 50% 40%,#176656,#07332f 90%);border:2px solid #5a9e89}
+ .ft-ticket{width:min(15.4%,148px);height:17.3%;border:1px solid #dbc790;border-top:3px solid #f1d291;box-shadow:0 5px 14px #021313a8,inset 0 0 12px #c0fff21a;border-radius:18px 6px 13px 6px}
+ .ft-ticket b{font-size:clamp(19px,2.25cqw,27px)}
+ .ft-ticket strong{font-weight:750;padding:5px 3px;color:#fff5d7}
+ .ft-ticket span{padding-left:3px}
+ .ft-lineup>small{display:block;text-align:center}
+ .ft-tools{max-width:1080px;margin:0 auto 12px}
+}
+.ft-feature{width:100%;display:grid;text-align:left;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;margin:12px 0 16px;padding:18px 22px;border-radius:15px;border:1px solid #3b6f77;background:linear-gradient(117deg,#133c4b,#0e243b 66%,#173850);overflow-wrap:anywhere}
+.ft-feature small,.ft-preview small{letter-spacing:.09em;font-size:11px;text-transform:uppercase;color:#91f3dc;font-weight:800}
+.ft-feature strong{grid-row:2;font-size:clamp(17px,1.7vw,25px);line-height:1.28}
+.ft-feature span{grid-column:2;grid-row:1/3;font-size:14px;color:#ffdb88;font-weight:700}
+button.ft-feature:hover{border-color:#77efdc}
+.ft-sort,.ft-rates{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ft-sort{justify-content:space-between;margin:12px 0;color:#c3deee;font-size:14px}
+.ft-sort select,.ft-rates button{background:#102b44;border:1px solid #406079;padding:7px 12px;border-radius:8px;color:white;font-weight:700}
+.ft-rates{gap:3px}
+.ft-rates button[aria-pressed=true],.tera-shell .modes button[aria-pressed=true]{background:#6ce6ce;color:#05212b;box-shadow:0 0 0 1px #8effed}
+.tera-shell .report-grid tr[data-mvp=true]{background:#544020;color:#fff0ba}
+.ft-preview{border:1px solid #487581;border-radius:16px;padding:20px;background:radial-gradient(ellipse at top,#204c62,#091d31);text-align:center;overflow-wrap:anywhere}
+.ft-preview .ft-face{width:132px;margin:10px auto}
+.ft-preview p{white-space:pre-wrap;color:#b6cedf}
+.ft-eligible button[aria-pressed=true]{background:#184348;border-color:#419a92}
+@media(min-width:1000px){
+ .tera-shell .registration{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;align-items:start}
+ .tera-shell .registration>*{margin:0}
+ .registration>.register-status,.registration>p{grid-column:1/-1}
+ .registration>.ft-preview{grid-column:1;grid-row:3/8;align-self:stretch}
+ .registration>div:not(.register-status),.registration>.ft-preview+label,.registration>label:has(textarea),.registration>button{grid-column:2/-1}
+ .registration textarea{min-height:68px}
+ .ft-eligible{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ft-eligible button{min-width:0;overflow-wrap:anywhere}
+ .selection-count strong{color:#ffda89;font-size:16px}
+ .tera-shell .setup-submit{bottom:0;padding:10px;background:#0b1a2c;border-top:1px solid #325574}
+ .tera-shell .playing-tv .live-buttons{gap:5px;align-items:center;margin-block:5px}
+ .tera-shell .playing-tv .ft-rates+.air-speed{display:none}
+ .tera-shell .playing-tv .ft-rates button{min-height:34px;padding:5px 10px;font-variant-numeric:tabular-nums}
+ .tera-shell .history-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));align-items:center}
+ .tera-shell .hall-cards>div{background:linear-gradient(125deg,#2e2e31,#0d213b);border-top:2px solid #d7a959}
+ .tera-shell .rec-grid>section{border-top:3px solid #6be7cf;background:linear-gradient(145deg,#123a4a,#0c1c32)}
+}
+@media(max-width:999px){.ft-rates{display:none}.ft-feature{display:flex;flex-direction:column;align-items:start}}
+@container (width >= 660px){
+ .ft-field{height:clamp(540px,calc(100dvh - 240px),756px);scroll-margin-top:186px}
+ .ft-lineup .ft-tools{margin-bottom:7px}
+ .ft-lineup .ft-ticket{scroll-margin-block:160px 20px}
+}
+.ft-rates small{font-size:11px;text-transform:uppercase;color:#9cf2df;margin-right:4px}

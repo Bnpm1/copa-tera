@@ -403,3 +403,9 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
 .score,#stats table,#standings table{font-variant-numeric:tabular-nums}
 #champion{background:linear-gradient(115deg,#44371e,#122c36);border:1px solid #b28e4a;border-radius:14px;padding:16px;color:#ffe8a9}
 :focus-visible{outline:3px solid #8fffe2;outline-offset:2px}
+#channel-summary,.boards .rank.leader{background:linear-gradient(118deg,#183e4c,#132c41);border:1px solid #497c87;border-radius:14px;padding:14px;margin-block:10px}
+#channel-summary strong,.rank.leader b{color:#ffdb86}
+.tera-ticket progress{display:block;width:100%;height:9px;accent-color:#54e4c3;margin:10px 0}
+.tera-ticket .projection{font-variant-numeric:tabular-nums}
+.boards .rank span{overflow-wrap:anywhere}
+@media(min-width:1050px){.tera-ticket{position:sticky;top:12px;align-self:start;max-height:85vh;overflow:auto}.boards .rank{padding-block:12px}}

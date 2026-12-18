@@ -145,6 +145,7 @@ export function desk(send,badge){
  }
  function ranking(){
   title('Artilharia e assistências')
+  root.append(el('small','Empates dividem a posição · média por partida ao lado do total'))
   const grid=el('div','','boards');root.append(grid)
   for(const k of ['g','a']){
    const board=el('section');board.append(el('h3',k==='g'?'Gols':'Assistências'));grid.append(board)
@@ -187,6 +188,13 @@ export function desk(send,badge){
    }
   }
   ticket.append(el('h3','Bilhete · '+legs.length+'/5 jogos'))
+  const progress=el('progress')
+  progress.max=5;progress.value=legs.length;progress.setAttribute('aria-label','Jogos selecionados')
+  ticket.append(progress)
+  if(legs.length){
+   const clear=button('Limpar seleções',()=>{legs=[];message='';render()})
+   clear.disabled=!!pending;ticket.append(clear)
+  }
   if(legs.length)ticket.append(el('small','Cotação combinada · '+legs.reduce((v,l)=>v*l.odds,1).toFixed(2)+'×'))
   else ticket.append(el('small','Escolha um resultado para adicionar ao bilhete.'))
   for(const l of legs)ticket.append(button('× '+l.label+' @ '+l.odds,()=>{legs=legs.filter(x=>x!==l);render()}))

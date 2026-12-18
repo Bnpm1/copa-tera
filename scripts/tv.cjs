@@ -244,6 +244,7 @@ const assert=require('node:assert/strict');
  console.log('Liga excluída');
  await click('Transmitir na TERA TV');await click('Encerrar canal');
  await b.getByText(/Transmissão encerrada pelo/).waitFor();
+ assert.match(await b.locator('#channel-summary').innerText(),new RegExp(total+' jogos concluídos'))
  await capture(b,'fimTV');await host.getByRole('button',{name:'Transmitir na TERA TV',exact:true}).waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}

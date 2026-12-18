@@ -421,7 +421,7 @@ $('#crowd').onclick=()=>{
 function show(d){
  if(!d.match){
   info=previous=current=null
-  notice('Canal conectado. A próxima partida vai abrir automaticamente.')
+  $('#channel-summary')?.remove();notice('Canal conectado. A próxima partida vai abrir automaticamente.')
   $('#lobby').hidden=!$('#cup').hidden
   if(cup?.games.length){$('#lobby').hidden=true;intermission($('#waiting'))}
   select(view==='stats'?'live':view);status('EM ESPERA');return
@@ -796,7 +796,23 @@ function connect(){
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){sequence=0;direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
-   if(d.type==='end'){chatButton.hidden=true;openChat(false);messages.replaceChildren();draft.value='';for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
+   if(d.type==='end'){
+    const games=cup?.games?.filter(g=>g.state==='done')||[]
+    const goals=games.reduce((n,g)=>n+(g.score?.[0]||0)+(g.score?.[1]||0),0)
+    const summary=document.createElement('section')
+    summary.id='channel-summary'
+    const title=document.createElement('h2'),detail=document.createElement('p')
+    title.textContent='Fim da transmissão'
+    detail.textContent=games.length?games.length+' jogos concluídos · '+goals+' gols na Copa':'Canal encerrado'
+    summary.append(title,detail)
+    if(!$('#champion').hidden&&$('#champion').textContent){
+     const winner=document.createElement('strong')
+     winner.textContent=$('#champion').textContent
+     summary.append(winner)
+    }
+    $('#channel-summary')?.remove()
+    $('#notice').after(summary)
+    chatButton.hidden=true;openChat(false);messages.replaceChildren();draft.value='';for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{

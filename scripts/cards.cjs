@@ -23,7 +23,17 @@ const assert=require('node:assert/strict')
     })
     assert.deepEqual(bad,[11,[]],width+' '+shape+' '+JSON.stringify(bad))
    }
-   if(width===1366&&process.env.SHOTS)await page.locator('.ft-lineup').screenshot({path:process.env.SHOTS+'/formation.png'})
+   if(width>=1024){
+    await page.locator('.ft-field').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
+    const points=await page.locator('.ft-ticket').evaluateAll(cards=>cards.map(c=>{
+     const r=c.getBoundingClientRect()
+     return [c.dataset.slot,r.top,r.bottom,document.querySelector('.tera-header').getBoundingClientRect().bottom]
+    }))
+    assert.ok(points.every(([,top,bottom,header])=>top>=header&&bottom<=850),JSON.stringify(points))
+    const y=pos=>points.find(p=>p[0]===pos)[1]
+    assert.ok(y('GOL')>y('ZAG')&&y('ZAG')>y('LD')&&y('LD')>y('VOL')&&y('VOL')>y('ME')&&y('ME')>y('CA'))
+    if(width===1366&&process.env.SHOTS)await page.locator('.ft-field').screenshot({path:process.env.SHOTS+'/formation.png'})
+   }
   }
   assert.equal(await page.locator('.ft-save').evaluate(el=>getComputedStyle(el).position),'static')
   const card=page.locator('.ft-ticket').first()
