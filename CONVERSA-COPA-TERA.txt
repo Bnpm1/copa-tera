@@ -3062,3 +3062,8 @@ Assistente:
 A Copa de teste terminou os 18 jogos e confirmou campeão, taça e replay. Revisei as capturas da TV e vou levar os retratos das cartas à ficha individual e ao catálogo. No motor, estou testando a decisão de recuar a bola quando a linha de chute fecha.
 24 jogos passaram. Os passos rápidos caíram nos dois modos, mas o pico da bola no completo subiu para 68,47 numa interceptação. A bateria de equilíbrio de 17 formações ficou entre 47,92% e 54,29% de pontos normalizados.
 Próximo bloco — reservar tempo para a saída da interceptação, compactar súmulas históricas sem mudar o resultado salvo, validar recuperação e rever as telas com os dados simulados. Conferir o pacote antes de publicar. Mesmo pedido do usuário.
+
+
+Usuário: mesmo pedido das 40 propostas, exceto 36 e 39.
+Assistente: As 280 verificações de layout passaram. No teste de quatro temporadas, o uso de memória ao final caiu de 93 para 14 MiB. Vou conferir a versão final da TV e separar, no relatório, os ganhos medidos das notas de avaliação visual.
+Próximo bloco — consolidar os resultados, comparar as 55 telas e os 21 critérios, registrar os limites, publicar e verificar o conjunto na main sem substituir trabalho concorrente.
