@@ -2164,3 +2164,7 @@ Nos primeiros 12 jogos progressivos, houve 10 mudanças de favorito na disputa d
 
 Assistente:
 A rodada de 16 jogos fechou com 1.529 lances e 6.176 fases, sem falhas nas verificações de posse, contato e relógio. Os deslocamentos rápidos caíram de 60.352 para 43.305, mas o pior pico ainda supera o da versão anterior. Vou revisar os escanteios, onde apareceu o maior salto.
+
+
+Assistente:
+Testei 7.000 partidas em lote e revisei 52 telas em cinco larguras de PC. O teste de interface não apontou estouro horizontal nem controles cortados. Vou separar as notas de jogabilidade, visual e uso no PC e medir a latência local com a máquina livre dos testes de simulação.
