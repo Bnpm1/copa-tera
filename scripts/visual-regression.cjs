@@ -19,7 +19,7 @@ const assert=require('node:assert/strict')
   await page.locator('nav').waitFor()
   let tests=0
   async function check(name){
-   for(const width of [1024,1366,1920]){
+   for(const width of [360,390,768,1024,1366,1920]){
     await page.setViewportSize({width,height:768})
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForTimeout(120)
@@ -42,8 +42,11 @@ const assert=require('node:assert/strict')
   await click('Configurações');await page.locator('.tera-settings').waitFor();await check('ajustes');await page.keyboard.press('Escape')
   await nav('Amistoso');await check('amistoso')
   await nav('Times');await check('identidade')
-  await click('Tática');await page.locator('summary').filter({hasText:'Comparar formações'}).click();await check('planos')
+  await page.locator('.squad-pulse button').last().click()
+  await page.locator('.edit-heading').waitFor();await check('setor')
+  await click('Todos');await click('Tática');await page.locator('summary').filter({hasText:'Comparar formações'}).click();await check('planos')
   await click('Elenco');await page.getByText('Atributos',{exact:true}).first().click();await check('atributos');await page.keyboard.press('Escape')
+  await nav('Mercado');await check('mercado')
   await nav('Jogadores');await check('jogadores')
   await click('Liga Tera');await nav('Campeonato');await click('Rodadas');await check('rodadas')
   await nav('Amistoso');await page.getByLabel('Buscar Mandante').fill('ka');await check('busca')

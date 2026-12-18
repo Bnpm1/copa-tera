@@ -1445,3 +1445,45 @@ body:has([role=dialog]) .jump-next{display:none}
 .tera-shell .tera-main tbody tr:focus-within,.tera-shell .tera-main tbody tr:hover{box-shadow:inset 3px 0 var(--section-accent,#75ead6);background-color:#4a71972b}
 .tera-shell .tera-settings summary{border-inline-start:3px solid #85d7ce;padding-inline:12px;min-height:40px;align-content:center}
 @media(max-width:680px){.tera-shell .quick-path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}.tera-shell .quick-path button{white-space:normal;overflow-wrap:anywhere}}
+
+/* Resumo por setor e leitura dos lances */
+.squad-pulse,.trade-summary,.read-numbers{display:grid;gap:10px;margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));font-variant-numeric:tabular-nums}
+.squad-pulse{grid-template-columns:minmax(170px,2fr) repeat(4,minmax(90px,1fr))}
+.squad-pulse>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;overflow-wrap:anywhere}
+.squad-pulse>div>:first-child{grid-row:span 2}
+.squad-pulse button,.read-numbers span,.trade-summary>div{border:1px solid #38516a;border-radius:13px;background:linear-gradient(135deg,#172d44,#0d1928);padding:12px;text-align:left;color:#bcd3ed;font-size:13px}
+.squad-pulse button:is(:hover,[aria-pressed=true]){border-color:#7ce4d2;background:#123b42}
+.squad-pulse b,.trade-summary strong,.read-numbers b{display:block;color:#f6fbff;font-size:18px;overflow-wrap:anywhere}
+.squad-pulse small{color:#a9c4d9;font-size:12px}
+.trade-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trade-summary>div{border-top:3px solid #79ccff}
+.trade-summary>div+div{border-color:#725c3f;border-top-color:#ffd078;text-align:right;background:linear-gradient(130deg,#27212b,#322a20)}
+.trade-summary span{color:#9eebd4;font-weight:650}
+.club-route{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.club-route>*{border:1px solid #43726b;background:#112d31;color:#b9fff1;padding:10px 14px;border-radius:11px;font-size:13px}
+.club-route span{background:transparent;border-style:dashed;color:#bbcede}
+.club-route button:hover{background:#19505a}
+.tera-choice{border-top:3px solid var(--side);background:linear-gradient(165deg,color-mix(in srgb,var(--side) 10%,#101928),#101722 65%)}
+.tera-choice strong{color:var(--side);text-transform:uppercase;letter-spacing:.12em}
+.tera-choice .ct-row small{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.tera-settings header{background:linear-gradient(118deg,#16394a,#111d2c);border-inline-start:4px solid #76e0c9}
+.tera-settings header [role=status]{padding:8px 12px;border-radius:10px;background:#06172799;color:#b9eddf}
+.tera-settings details[open]{border-color:#468e90}
+.tera-shell .tera-nav button,.tera-shell .quick-path button,.tera-settings summary{min-height:44px}
+.tera-shell .tera-main thead th{letter-spacing:.025em;color:#c9dcef}
+.tera-shell .tera-round{border-top:3px solid #5bcdbb}
+.tera-shell .catalog-search{padding:12px;background:#101f31;border:1px solid #304a63;border-radius:14px}
+@media(max-width:850px){
+ .squad-pulse{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .squad-pulse>div{grid-column:1/-1}
+ .tera-choice .ct-row small{margin:0}
+ .tera-shell :is(.tera-round,.tera-choice,.tera-settings,.club-search) :is(input:not([type=range],[type=checkbox]),select,button){min-height:44px;font-size:16px}
+}
+@media(max-width:540px){
+ .squad-pulse{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trade-summary>div,.squad-pulse button{padding:9px}
+ .trade-summary strong{font-size:15px}
+ .tera-settings,.tera-choice,.tera-round{gap:10px;padding:10px}
+ .club-route>*{width:100%;text-align:left}
+ .trade-graph .bars{grid-template-columns:22px 1fr 65px 1fr 22px;gap:4px}
+}

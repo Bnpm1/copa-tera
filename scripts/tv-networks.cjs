@@ -1,3 +1,12 @@
+// Poll through Playwright without evaluating strings in a CSP-protected viewer.
+async function until(page,predicate,arg){
+ const end=Date.now()+30000
+ do{
+  if(await page.evaluate(predicate,arg))return
+  await page.waitForTimeout(90)
+ }while(Date.now()<end)
+ throw Error('Condição não atingida: '+predicate)
+}
 // Two isolated browser contexts on one server. Delay is simulated on WebSocket delivery.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -34,7 +43,7 @@ const assert=require('node:assert/strict')
   await click('Rodar Jogo Ao Vivo')
   await Promise.all(watchers.map(({page})=>page.getByText('Titulares em campo').waitFor()))
   await click('Pular')
-  await Promise.all(watchers.map(({page})=>page.waitForFunction(()=>document.querySelector('#phase').textContent==='1º tempo')))
+  await Promise.all(watchers.map(({page})=>until(page,()=>document.querySelector('#phase').textContent==='1º tempo')))
   const slow=watchers[1].stats
   const before=slow.frames
   slow.disconnect()

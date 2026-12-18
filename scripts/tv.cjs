@@ -1,3 +1,12 @@
+// Poll through Playwright without evaluating strings in a CSP-protected viewer.
+async function until(page,predicate,arg){
+ const end=Date.now()+30000
+ do{
+  if(await page.evaluate(predicate,arg))return
+  await page.waitForTimeout(90)
+ }while(Date.now()<end)
+ throw Error('Condição não atingida: '+predicate)
+}
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
@@ -51,7 +60,7 @@ const assert=require('node:assert/strict');
  assert.equal(await a.locator('.squads p').count(),22);
  await a.waitForTimeout(1100);assert.equal(await a.locator('.grass div').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
  await click('Pular');
- await a.waitForFunction(()=>document.querySelector('#clock').textContent!=='00:00'&&document.querySelector('#phase').textContent==='1º tempo');
+ await until(a,()=>document.querySelector('#clock').textContent!=='00:00'&&document.querySelector('#phase').textContent==='1º tempo');
  if(process.env.DIRECT==='required'){
   await a.locator('#signal').filter({hasText:/Direto/}).waitFor()
   console.log(await a.locator('#signal').textContent())
@@ -71,9 +80,14 @@ const assert=require('node:assert/strict');
  await b.setViewportSize({width:1024,height:768});
  assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth),1024);
  await host.locator('.live-buttons button').filter({hasText:/Continuar|Retomar|Reproduzir/}).first().click();
- await a.waitForFunction(v=>document.querySelector('#clock').textContent!==v,clock);
+ await until(a,v=>document.querySelector('#clock').textContent!==v,clock);
  await host.waitForTimeout(2000);
  assert.equal(await a.locator('.score img').count(),2);
+ await a.locator('.viewer-heat summary').click()
+ await a.getByLabel('Mapa do espectador').selectOption({index:3})
+ await a.locator('.viewer-heat canvas[aria-label]').waitFor()
+ assert.equal(await a.locator('.viewer-heat option').count(),24)
+ await a.locator('.viewer-heat summary').click()
  await a.getByText('Estatísticas',{exact:true}).click();
  assert.equal(await a.locator('#stats>div').count(),9);
  assert.ok(await a.locator("#stats canvas").isVisible())
@@ -97,8 +111,8 @@ const assert=require('node:assert/strict');
  await a.locator('#next.break-card img').first().waitFor();
  await a.locator('.star-card b').first().waitFor();
  assert.match(await a.locator('.star-card').innerText(),/Nota [0-9]+,[0-9]/);
- if(await host.getByLabel('Rever lance').count()){
-  await host.getByLabel('Rever lance').selectOption({index:1});
+ if(await host.getByLabel('Rever lance',{exact:true}).count()){
+  await host.getByLabel('Rever lance',{exact:true}).selectOption({index:1});
   await a.locator('#phase').getByText('Replay',{exact:true}).waitFor();
   await host.getByLabel('Quadro do replay').fill('20')
   await click('Próximo quadro')
@@ -107,7 +121,7 @@ const assert=require('node:assert/strict');
   await host.getByLabel('Identificar jogador').selectOption({index:2})
   await host.getByLabel('Identificar jogador').selectOption('')
   const pitch=host.locator('canvas[title*="identificá-lo"]').last()
-  await host.waitForFunction(()=>document.querySelector('canvas[title*="identificá-lo"]')?.style.transform==='none')
+  await until(host,()=>document.querySelector('canvas[title*="identificá-lo"]')?.style.transform==='none')
   await pitch.scrollIntoViewIfNeeded()
   const hit=await pitch.evaluate(node=>{
    const [id,p]=Object.entries(node.targets)[0]
@@ -115,7 +129,7 @@ const assert=require('node:assert/strict');
   })
   await pitch.click({position:{x:hit.x,y:hit.y}})
   assert.equal(await host.getByLabel('Identificar jogador').inputValue(),hit.id)
-  await host.waitForFunction(()=>document.querySelector('canvas[title*="identificá-lo"]')?.style.transform==='scale(1.6)')
+  await until(host,()=>document.querySelector('canvas[title*="identificá-lo"]')?.style.transform==='scale(1.6)')
   assert.equal(await host.getByLabel('Quadro do replay').inputValue(),'20')
   await click('Fechar replay');await a.locator('#next.break-card').waitFor();
  }
@@ -185,7 +199,7 @@ const assert=require('node:assert/strict');
  const png=await host.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
  await host.locator('input[accept^="image/png"]').first().setInputFiles({name:'liga.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  await host.getByText('Escudo atualizado na Copa e na Liga.',{exact:true}).first().waitFor();
- for(const page of [a,b])await page.waitForFunction(([selector,old])=>{const img=document.querySelector(selector);return img&&img.src!==old&&img.naturalWidth>0},[badgeSelector,before],{timeout:8000});
+ for(const page of [a,b])await until(page,([selector,old])=>{const img=document.querySelector(selector);return img&&img.src!==old&&img.naturalWidth>0},[badgeSelector,before],{timeout:8000});
  await click('Copa tradicional');
  await click('Times');
  assert.equal(await host.getByLabel('Nome do time',{exact:true}).inputValue(),'Clube Integrado');
