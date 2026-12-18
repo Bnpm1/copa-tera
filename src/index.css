@@ -1358,3 +1358,27 @@ body:has([role=dialog]) .jump-next{display:none}
 .digest details>div{padding:10px;border-bottom:1px solid #254361}
 .digest details>div>b{display:inline-block;color:#79f3ce;min-width:34px}
 .digest .ct-split{padding:10px 12px;background:#122d46;border-radius:10px;margin-bottom:8px}
+
+/* Editor e painéis de comparação em telas de PC */
+.strategy-panel,.register-status,.tera-shell .results-strip{
+ background:linear-gradient(110deg,#0d2c43,#09182c);
+ border:1px solid #265069;border-radius:14px;padding:14px 18px;margin:12px 0 18px;
+}
+.strategy-panel legend{font-weight:800;color:#85f1d5;padding:0 6px}
+.strategy-panel label,.strategy-panel small{display:block;margin:6px 0}
+.strategy-panel input{accent-color:#65e8c6}
+.strategy-panel input[type=range]{display:block;width:100%;cursor:pointer;margin:6px 0}
+.strategy-panel output,.strategy-panel span{float:right;font-variant-numeric:tabular-nums}
+.strategy-panel output{color:#7ff7dd}
+.strategy-panel small{color:#bbcfde}
+.register-status{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.register-status b{margin-left:auto;color:#83f6d9}
+.tera-shell .results-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tera-shell .results-strip>*{color:#cfe5f5;padding:8px 12px;border-left:3px solid #5eb3ef;font-variant-numeric:tabular-nums}
+.tera-shell .results-strip>b{color:#83f6d9;border-color:currentColor}
+.tera-shell .rank-line{display:flex;align-items:center;gap:12px;margin:7px 0;padding:10px 14px 13px;border-radius:9px;background:linear-gradient(90deg,#51dab8 var(--share),#234158 var(--share)) bottom/100% 3px no-repeat,#0d2139}
+.rank-line:first-of-type{outline:1px solid #b8994c}
+.rank-line>b{font-size:20px;font-variant-numeric:tabular-nums}
+.tera-shell .exchange.quoted>section{border-top:3px solid var(--team-tone);background:linear-gradient(150deg,color-mix(in srgb,var(--team-tone) 14%,#10243b),#091829 68%)}
+.exchange-change{margin-top:12px;padding:10px;border-radius:8px;background:#071425;color:#ffb6a9;font-weight:700;font-variant-numeric:tabular-nums}
+.exchange-change[data-up=true]{color:#7df4cf}
