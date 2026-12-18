@@ -1340,3 +1340,21 @@ body:has([role=dialog]) .jump-next{display:none}
 .zone-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .zone-pair .individual-zones{min-width:0}
 .zone-pair select{width:100%;text-overflow:ellipsis}
+.frame-tools{display:flex;align-items:center;gap:8px;padding:12px;background:#0c2138;border:1px solid #264766;border-radius:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.frame-tools button,.frame-tools select{background:#173753;color:#effaff;border-radius:9px;padding:9px 12px;max-width:100%}
+.frame-tools button:hover{background:#85f1d5;color:#0c2138}
+.frame-tools select{flex:1;min-width:150px}
+.frame-tools input{width:100%;accent-color:#6af3cf}
+.rtt-row{padding:10px;border:1px solid #284462;background:#091c30;border-radius:12px;margin:6px 0}
+.signal-history{display:block;width:100%;height:52px}
+.rtt-row small{color:#b3c8df}
+.tera-shell .data-leaders{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:12px 0 20px}
+.tera-shell .data-leaders>*{display:grid;align-content:start;gap:5px;padding:16px;background:linear-gradient(125deg,#123652,#0b1c32 82%);border:1px solid #284d70;border-top:3px solid #58ecc8;border-radius:14px;min-width:0}
+.tera-shell .data-leaders>:nth-child(2){border-top-color:#71bfff}
+.tera-shell .data-leaders>:nth-child(3){border-top-color:#f3be60}
+.tera-shell .data-leaders small{color:#a2c8e7;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.tera-shell .data-leaders strong{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.2}
+.tera-shell .data-leaders span{font-size:14px;color:#d5e8f7;overflow-wrap:anywhere}
+.digest details>div{padding:10px;border-bottom:1px solid #254361}
+.digest details>div>b{display:inline-block;color:#79f3ce;min-width:34px}
+.digest .ct-split{padding:10px 12px;background:#122d46;border-radius:10px;margin-bottom:8px}
