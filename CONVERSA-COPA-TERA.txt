@@ -3182,3 +3182,39 @@ Próximo passo — conferir os times no ambiente publicado e depois retomar as m
 18/12/2026 • Continuação
 Usuário: agora publica no render e confere se atualizou certinho no FutTera e na Tera TV, depois pode retomar as 25 melhorias focando no visual, responsividade, IA e física, não esquece de atualizar o txt antes de cada bloco
 Assistente: Vou conferir a main e o TXT, verificar a publicação dos dois serviços no Render e testar se os times novos aparecem no FutTera e na Tera TV. Depois retomo as melhorias, registrando cada bloco antes de alterar o código. Próximo passo — verificar o deploy da main nos endereços públicos e o acesso ao Render.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Continue o FutTera no repositório Bnpm1/copa-tera.
+
+Leia primeiro CONVERSA-COPA-TERA.txt e AVALIACAO-25.md
+na main. Confira commits, branches e PRs, preservando
+qualquer trabalho novo.
+
+A última atualização de código foi 5688e86.
+
+Retome as próximas 25 melhorias recomendadas após esse
+pacote. Priorize visual, responsividade no PC, inteligência
+artificial, física e movimentação dos jogadores.
+
+
+Corrija principalmente os picos de velocidade nos acréscimos.
+Teste o Ao Vivo em 0,5x, 1x, 2x e 4x, com e sem Drama.
+
+Antes de cada bloco de alterações, registre no TXT minhas
+mensagens, suas respostas e o próximo passo.
+
+Compare antes e depois, execute os testes, reavalie as
+55 telas e os 21 critérios de IA, informando notas anteriores,
+atuais e variações. Meta de 10 em cada critério.
+
+Não invente validações. Preserve os saves e o trabalho
+existente. Ignore melhorias exclusivas de celular e testes
+em redes físicas diferentes.
+
+Integre as alterações testadas à main, confira os arquivos
+publicados e informe todas as pendências.
+
+e o que falta para melhorar, também me diga já o prompt que vou precisar mandar pra continuarem seu serviço caso acabe o meu limite
+Assistente: Vou reler os dois arquivos da `main` e conferir os commits, branches e PRs antes de editar. Vou usar a versão publicada como base e verificar se há trabalho mais recente que o `5688e86`.
+Assistente: Encontrei código mais recente na `main`. O `e8704ad` trouxe as 12 escalações, 132 retratos e dois escudos novos. Vou preservar esse trabalho. Não há PR aberto. Como os arquivos trazem recomendações por tela e por critério, vou organizar 25 delas em uma lista rastreável, começando pelos acréscimos.
+Próximo passo — Preparar cópia isolada de 6a9a19a, medir o motor antes das alterações e testar distribuição de movimento, IA e física sem alterar saves.
