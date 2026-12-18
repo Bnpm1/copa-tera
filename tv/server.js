@@ -43,6 +43,8 @@ function profiles(room){
  }
  return [...byAccount.values()]
 }
+// Keep account identifiers out of the wire format. Votes expire with the line.
+const votes=new WeakMap()
 const chatState=room=>({type:'chatState',lines:room.lines,paused:room.quiet})
 function chatBroadcast(room,data){
  send(room.owner,data);publish(room,JSON.stringify(data))
@@ -57,6 +59,21 @@ function chat(room,ws,d){
   chatBroadcast(room,chatState(room))
   return
  }
+ if(d.type==='react'&&!room.quiet){
+  const line=room.lines.find(l=>l.id===d.id),key=host?'owner':ws.account
+  if(!line||!['🔥','👏','😂'].includes(d.icon))return
+  const now=Date.now()
+  if(now-(room.lastPost.get('react:'+key)||0)<300)return
+  room.lastPost.set('react:'+key,now)
+  const byUser=votes.get(line)||new Map()
+  if(byUser.get(key)===d.icon)byUser.delete(key)
+  else byUser.set(key,d.icon)
+  votes.set(line,byUser)
+  line.reactions={}
+  for(const icon of byUser.values())line.reactions[icon]=(line.reactions[icon]||0)+1
+  chatBroadcast(room,{type:'reaction',id:line.id,reactions:line.reactions})
+  return
+ }
  if(d.type!=='chat'||typeof d.text!=='string')return
  const fail=message=>send(ws,{type:'chatError',message})
  if(!room.owner||room.quiet&&!host)return fail('Chat pausado pelo organizador.')
@@ -66,6 +83,8 @@ function chat(room,ws,d){
  if(at-(room.lastPost.get(key)||0)<900)return fail('Aguarde um instante antes de enviar outra mensagem.')
  room.lastPost.set(key,at)
  const line={id:++room.lineNumber,at,host,nick:host?'Organizador':ws.nick,text}
+ const parent=room.lines.find(l=>l.id===d.reply)
+ if(parent)line.reply={nick:parent.nick,host:parent.host,text:parent.text.slice(0,88)}
  room.lines.push(line)
  if(room.lines.length>50)room.lines.shift()
  chatBroadcast(room,{type:'chatLine',line})
@@ -128,7 +147,7 @@ io.on('connection',(ws,req)=>{
     }
     count(room);return
    }
-   if(data.type==='chat'||data.type==='moderate')return chat(room,ws,data)
+   if(['chat','moderate','react'].includes(data.type))return chat(room,ws,data)
    if(data.type==='rtc'){
     if(bytes.length>8192)return
     if(owner&&room.owner===ws&&Number.isSafeInteger(data.peer)){
@@ -147,13 +166,17 @@ io.on('connection',(ws,req)=>{
     // Keep only the latest anonymous sample per socket. Never persist profiles in telemetry.
     const now=Date.now()
     if(!owner&&room.viewers.has(ws)&&Number.isFinite(data.rtt)&&Number.isFinite(data.frames)){
-     ws.sample={at:now,rtt:Math.min(60000,Math.max(0,data.rtt)),frames:Math.min(1000,Math.max(0,data.frames)),stall:data.stall===true}
+     ws.sample={at:now,direct:data.direct===true,rtt:Math.min(60000,Math.max(0,data.rtt)),frames:Math.min(1000,Math.max(0,data.frames)),stall:data.stall===true}
     }
     const response={type:'pong',at:data.at,queue:ws.bufferedAmount}
     if(owner&&room.owner===ws){
      const viewers=profiles(room),recent=viewers.map(v=>v.sample).filter(s=>s&&now-s.at<12000)
      const delays=recent.map(s=>s.rtt).sort((a,b)=>a-b)
-     response.audience={total:viewers.length,sampled:recent.length,p95:Math.round(delays[Math.ceil(delays.length*.95)-1]||0),
+     const people=viewers.map(v=>{
+      const sample=now-v.sample?.at<12000?v.sample:null
+      return {nick:v.nick,ms:sample?Math.round(sample.rtt):null,direct:sample?.direct,stall:sample?.stall}
+     })
+     response.audience={people,total:viewers.length,sampled:recent.length,p95:Math.round(delays[Math.ceil(delays.length*.95)-1]||0),
       stalls:recent.filter(s=>s.stall).length,queued:viewers.reduce((sum,v)=>sum+v.bufferedAmount,0)}
     }
     return send(ws,response)
