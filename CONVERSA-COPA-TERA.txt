@@ -2264,3 +2264,12 @@ Sim, integrar na main
 Assistente:
 Recebi sua autorização para integrar na `main`. Vou registrar a confirmação no TXT e conferir a versão final no GitHub. Mais quatro partidas com outra sequência aleatória também passaram nos testes.
 Teste complementar com semente 182026, quatro jogos, 384 eventos e 1.560 fases. Pico de 7,91 unidades por quadro. Os resultados do relatório são da amostra principal de 32 jogos.
+
+
+Usuário:
+Leia o arquivo CONVERSA-COPA-TERA.txt no repositório Bnpm1/copa-tera, na branch main, e continue o projeto de onde paramos. Mantenha o TXT atualizado antes de realizar novas alterações.
+
+Assistente:
+Vou ler o histórico na `main`, conferir onde paramos e registrar sua mensagem no TXT antes de mexer no código.
+
+Retomada em 18/12/2026. Prioridades do fechamento anterior — liberdade do apoio, frequência de deslocamentos rápidos e resposta do atacante à adaptação defensiva.
