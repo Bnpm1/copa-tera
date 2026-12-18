@@ -31,6 +31,15 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   frames=radar.finish(r.penalties)
   budgets=makePlaybackBudget(frames,r.events)
  }
+ const addedCounts=q.addedCounts??={}
+ addedCounts[r.added]=(addedCounts[r.added]||0)+1
+ if(budgets.length!==r.end*4||budgets.some(v=>!Number.isFinite(v)||v<=0))error('invalidBudget',n,0,{length:budgets.length})
+ if(PROGRESSIVE&&r.added){
+  // Rebuild from the very same trajectories, excluding penalties.
+  const expected=makePlaybackBudget(frames.slice(360,r.end*4),r.events.slice(90))
+  const mismatch=expected.findIndex((ms,j)=>ms!==budgets[360+j])
+  if(mismatch>=0)error('splitStoppageTime',n,360+mismatch,{added:r.added})
+ }
  const endSeed=seed
  seed=startSeed
  const fast=simulate(h,v,{...options,draw:true})
@@ -135,7 +144,11 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   stat.peak=Math.max(stat.peak,acc);stat.count++;stat.sum+=acc
  }
  if(t>0)velocity[p]={vx,vy}
- q.movement=(q.movement||0)+move;q.steps=(q.steps||0)+1;if(move>3)q.fastSteps=(q.fastSteps||0)+1;if(move>q.maxPlayerStep1x)q.peak={n,i,t,move,budget,p,kinds:frame.segments.map(s=>s.kind),duration:frame.duration};q.maxPlayerStep1x=Math.max(q.maxPlayerStep1x,move);}}prev=c;}}
+ q.movement=(q.movement||0)+move;q.steps=(q.steps||0)+1;if(i>=360&&i<r.end*4){
+  q.addedPeak=Math.max(q.addedPeak||0,move)
+  if(move>3)q.addedFast=(q.addedFast||0)+1
+ }
+ if(move>3)q.fastSteps=(q.fastSteps||0)+1;if(move>q.maxPlayerStep1x)q.peak={n,i,t,move,budget,p,kinds:frame.segments.map(s=>s.kind),duration:frame.duration};q.maxPlayerStep1x=Math.max(q.maxPlayerStep1x,move);}}prev=c;}}
  }}q.meanPlayerStep1x=q.movement/q.steps;return q;`)(stream,start,end,seed,renderSpeeds,stress,progressive);}finally{Math.random=original;}
 }
 // Run locally: node scripts/radar-regression.mjs [start] [end] [seed] [stress]

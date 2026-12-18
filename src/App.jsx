@@ -4020,12 +4020,14 @@ export function liveWindow(a,b,options){
  function fill(){
   const block=[]
   const first=sent/4
-  const stop=first<45?45:first<90?90:Infinity
+  // Share one budget across stoppage time, including minute 100 in finals.
+  // The generator ends before shootout frames, which keep their own timing.
+  const stop=first<45?Math.min(first+9,45):first<90?Math.min(first+9,90):Infinity
   do{
    const next=game.next(),r=next.value
    finished=next.done
    block.push(finished?r:{...r,events:r.events.slice(),stats:r.stats.map(p=>({...p}))})
-  }while(!finished&&block.length<9&&first+block.length<stop)
+  }while(!finished&&first+block.length<stop)
   const all=radar.finish(block.at(-1).penalties)
   const frames=all.slice(sent)
   const budgets=makePlaybackBudget(frames,block.map(r=>r.events.at(-1)))
