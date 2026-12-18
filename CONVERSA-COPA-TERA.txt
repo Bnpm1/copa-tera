@@ -3218,3 +3218,8 @@ e o que falta para melhorar, também me diga já o prompt que vou precisar manda
 Assistente: Vou reler os dois arquivos da `main` e conferir os commits, branches e PRs antes de editar. Vou usar a versão publicada como base e verificar se há trabalho mais recente que o `5688e86`.
 Assistente: Encontrei código mais recente na `main`. O `e8704ad` trouxe as 12 escalações, 132 retratos e dois escudos novos. Vou preservar esse trabalho. Não há PR aberto. Como os arquivos trazem recomendações por tela e por critério, vou organizar 25 delas em uma lista rastreável, começando pelos acréscimos.
 Próximo passo — Preparar cópia isolada de 6a9a19a, medir o motor antes das alterações e testar distribuição de movimento, IA e física sem alterar saves.
+
+18/12/2026 • FutTera · PC e acréscimos
+Usuário: Mesmo pedido acima.
+Assistente: Reproduzi o pico de 5,32 unidades por quadro na amostra principal e encontrei outro de 6,41 na segunda. O problema aparece quando há mais deslocamento do que cabe no tempo disponível. Vou reduzir trajetos dispensáveis e, quando ainda faltar tempo, medir separadamente os milissegundos extras de exibição. O relógio da partida continuará marcando os mesmos minutos.
+Próximo passo — Ajustar orçamento visual dos acréscimos, reduzir tabelas redundantes, trabalhar giros, contato, goleiro e fadiga, instrumentar quatro velocidades e separar o tempo de exibição.
