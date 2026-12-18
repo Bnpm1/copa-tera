@@ -2295,3 +2295,7 @@ Vou conferir a `main` e registrar sua mensagem e as 15 propostas no TXT antes de
 
 Assistente:
 Encontrei a limitação dos passes. Quando a defesa fechava a linha, o jogador buscava apoio, mas o motor ainda obrigava a bola a voltar ao destino original. Vou permitir que o apoio escolha outro alvo e fazer essa decisão valer também na súmula.
+
+
+Assistente:
+A mudança de plano já pode cancelar uma finalização e virar um passe para outro jogador. Também incluí novas tentativas após rebotes e respostas dos treinadores à postura adversária. Vou testar se cada defesa e cada chute entram uma única vez nas estatísticas.
