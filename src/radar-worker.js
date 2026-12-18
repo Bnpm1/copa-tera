@@ -26,7 +26,7 @@ function baseRadarSample(seg,u){
 // Scan both moving paths, including between physics ticks, before committing possession.
 function intercept(seg,endpoint){
  const a=seg.ballStart,b=seg.ballEnd,length=radarDistance(a,b)
- if(length<22)return
+ if(length<.001)return
  const shot=seg.kind==='shot'
  const exponent=shot?(seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(length/320,0,1):1.38
  const n=seg.ids.length,steps=seg.samplesCount
