@@ -2264,3 +2264,30 @@ Sim, integrar na main
 Assistente:
 Recebi sua autorização para integrar na `main`. Vou registrar a confirmação no TXT e conferir a versão final no GitHub. Mais quatro partidas com outra sequência aleatória também passaram nos testes.
 Teste complementar com semente 182026, quatro jogos, 384 eventos e 1.560 fases. Pico de 7,91 unidades por quadro. Os resultados do relatório são da amostra principal de 32 jogos.
+
+
+18/12/2026
+Assistente • Propostas da rodada anterior
+1. Jogador que recebe um passe podendo abandonar completamente a jogada planejada e criar outra
+2. Atacantes percebendo que o defensor aprendeu seus dribles e mudando de estratégia
+3. Reduzir simultaneamente os picos e a frequência das acelerações artificiais
+4. Goleiros realizando defesas duplas e triplas com recuperação física contínua
+5. Ricochetes sucessivos nas pernas, jogadores e traves durante disputas
+6. Jogadores olhando ao redor antes de receber a bola e preparando a próxima ação
+7. Defesa coordenando dobra de marcação e armadilhas de impedimento
+8. Atacantes realizando corridas sincronizadas para abrir espaços entre os zagueiros
+9. Diferenciar domínio de peito, cabeça, coxa e pé
+10. Treinadores alterando o plano tático conforme as decisões do treinador adversário
+11. Altura e peso individual editáveis influenciando velocidade, equilíbrio e jogo aéreo
+12. Estatísticas de gols esperados (xG) e qualidade das oportunidades
+13. Replay mostrando linhas de passe disponíveis e decisões tomadas pela IA
+14. Otimizar a transmissão para diminuir latência e travamentos em conexões instáveis
+15. Reformular visualmente Configurações, Amistosos, Rodadas e Central de Times
+Minha prioridade para a próxima atualização seria do item 1 ao 10 novamente.
+O maior avanço seria permitir que uma jogada mudasse completamente de direção conforme os jogadores interpretam o campo. Hoje já existe adaptação durante a construção, mas o destino final de algumas jogadas ainda permanece planejado. Essa é uma das principais limitações atuais do motor.
+
+Usuário:
+pode fazer as 15 melhorias que voce falou focando mais na evolução das IAs, principalmente da 1 a 10, depois me de as notas detalhadas de tudo e me diga o que da pra melhorar mais, não esquece de por nossas falas no txt antes de toda alteração
+
+Assistente:
+Vou conferir a `main` e registrar sua mensagem e as 15 propostas no TXT antes de editar. Depois vou priorizar a autonomia dos jogadores e testar se as novas decisões aparecem no campo, no replay e na súmula.
