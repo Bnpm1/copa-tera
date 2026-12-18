@@ -14,14 +14,14 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  let r,frames=[],budgets=[]
  if(PROGRESSIVE){
   const next=liveWindow(h,v,options)
-  for(let turn=0;turn<40;turn++){
+  for(let turn=0;turn<120;turn++){
    const chunk=next(false)
    q.windows=(q.windows||0)+1
    r=chunk.result
    frames.push(...chunk.timeline)
    budgets.push(...chunk.playbackBudget)
    if(chunk.complete)break
-   if(r.events.length!==(turn+1)*3||frames.length!==r.events.length*4)error('windowSize',n,turn,{})
+   if(r.events.length!==(turn+1)||frames.length!==r.events.length*4)error('windowSize',n,turn,{})
   }
   if(r.events.length!==r.end||frames.length!==r.end*4+3*r.penalties.length)error('truncated',n,0,{})
  }else{
@@ -32,6 +32,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  }
  const stream={ensure(i){if(!frames[i].segments.every(s=>s.samples))throw Error("Fase incompleta "+i)}};for(const f of [fa,fb])q.formations[f]=(q.formations[f]||0)+1;for(const ev of r.events){
   if(ev.combo&&ev.type==='pass')q[ev.combo]=(q[ev.combo]||0)+1
+  for(const [key,hit] of Object.entries({turnarounds:ev.loose?.favorite&&ev.loose.favorite!==ev.loose.id,poorTouches:ev.badTouch,readDribble:ev.reactions,returns:ev.keeperDelay>0,rematches:ev.familiarity>0}))if(hit)q[key]=(q[key]||0)+1
   if(ev.skill)q[ev.skill]=(q[ev.skill]||0)+1
   if(ev.reading?.contain>.5)q.contain=(q.contain||0)+1
  }
