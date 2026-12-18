@@ -1832,9 +1832,32 @@ function radarPlanner(home,away,interval=true,compile=null){
       relay[0].redirect=true
       release(relay[0])
       if(hit)break
+      // Read the field again after the first touch. Allow one extra link only.
+      const defenders=team(1-side).map(z=>state.players[z.id])
+      const finish=state.players[to],start=state.ball
+      const window=lane(start,finish,defenders)
+      const line=Math.max(500,attackDepth(start.x,side),defenders.map(v=>attackDepth(v.x,side)).sort((a,b)=>b-a)[1]??500)
+      if(window.gap<32&&radarDistance(start,finish)>95){
+       const links=team(side).filter(z=>z.p.pos!=='GOL'&&![from,to,alt.z.id].includes(z.id)).map(z=>{
+        const v=state.players[z.id],dist=radarDistance(start,v),remaining=radarDistance(v,finish)
+        const receive=lane(start,v,defenders),exit=lane(v,finish,defenders)
+        const safety=Math.min(receive.gap,receive.space,exit.gap)
+        const cost=dist+remaining-radarDistance(start,finish)
+        return {z,v,dist,remaining,score:safety-cost*.12}
+       }).filter(x=>x.dist>44&&x.dist<245&&x.remaining>42&&attackDepth(x.v.x,side)<=line&&x.score>Math.max(20,window.gap+9)&&x.remaining<radarDistance(start,finish))
+       const link=links.sort((a,b)=>b.score-a.score)[0]
+       if(link){
+        const extra=[]
+        pass(extra,side,link.z.id,link.v,'Terceiro homem',k+.3)
+        extra[0].supportSwitch={from:alt.z.id,intended:to}
+        release(extra[0])
+        if(hit)break
+       }
+      }
+      const supplier=byId[state.owner]
       const onward=[]
       pass(onward,side,to,state.players[to],'Continuação',k+.4)
-      if(e.assist&&to===e.player){e.assist=alt.z.id;e.passer=alt.z.id;e.passerName=alt.z.p.name}
+      if(e.assist&&to===e.player){e.assist=supplier.id;e.passer=supplier.id;e.passerName=supplier.p.name}
       release(onward[0])
       if(hit)break
       continue
@@ -1974,7 +1997,19 @@ function radarPlanner(home,away,interval=true,compile=null){
   else if(e.type==='dribble'){const p=state.ball,foes=team(1-side).map(q=>state.players[q.id]);
    const width=32+detailValue(actor.p.detail,'agi')*.32
    const routes=[-width,0,width].map(dy=>{const end=bound(p.x+d*(dy?55:74),p.y+dy),free=lane(p,end,foes);return {end,value:free.gap+free.space+(dy?(Math.sign(dy)===(leftFoot(actor.p)?-d:d)?13:-5)+(detailValue(actor.p.detail,'bal')-60)*.25:0)-Math.abs(end.y-275)*.07};});
-   const dest=routes.sort((a,b)=>b.value-a.value)[0].end
+   const preferred=routes.sort((a,b)=>b.value-a.value)[0]
+   const defender=stream&&nearest(team(1-side).filter(z=>z.p.pos!=='GOL'),p)
+   const known=defender&&habits.get(JSON.stringify([defender.id,actor.id]))
+   if(known&&radarDistance(state.players[defender.id],p)<125){
+    const vision=detailValue(actor.p.detail,'vis')
+    for(const route of routes){
+     const direction=Math.sign(route.end.y-p.y)
+     route.value-=direction*known.side*(16+vision*.22)
+    }
+    routes.sort((a,b)=>b.value-a.value)
+    e.cutRead={marker:defender.id,bias:known.side,changed:routes[0]!==preferred}
+   }
+   const dest=routes[0].end
    const press=Math.min(...foes.map(v=>radarDistance(p,v)))
    const shield=press<53&&detailValue(actor.p.detail,'bal')>57
    const chain=detailValue(actor.p.detail,'agi')>69&&press<105
@@ -2213,7 +2248,7 @@ function makePlaybackBudget(timeline,events,clock){
   const budget=REAL_MINUTE_MS+clock.credit
   const reserve=Math.min(2600,left*1300)
   const target=Math.min(work*.61,2900)+(clock.credit-reserve)*.24
-  const desired=Math.max(work*.265,target)+holds.reduce((a,b)=>a+b,0)
+  const desired=Math.max(work*.30,target)+holds.reduce((a,b)=>a+b,0)
   const ms=Math.round(clamp(Math.max(820,desired),budget-Math.min(5900,left*1320),budget+Math.min(2600,left*650)))
   clock.credit=budget-ms
   return spread(0,4,ms)
@@ -2247,7 +2282,7 @@ function radarPlaybackMap(frame,budget){
    }
    const rate=samples?Math.sqrt(peak)*count/d:0;
    const weight=duration*Math.max(.23,rate*10,flight/.78);
-   parts.push({from:start+approach*k/end,duration,weight});
+   parts.push({from:start+approach*k/end,duration,weight,run:rate*duration});
   }
   if(contact)parts.push({from:start+approach,duration:d-approach,hold:true,weight:0});
   start+=d;
@@ -2255,7 +2290,10 @@ function radarPlaybackMap(frame,budget){
  const holds=parts.filter(p=>p.hold).length,reserve=holds?Math.min(180,budget*.6/holds):0;
  const free=budget-reserve*holds,weight=parts.reduce((n,p)=>n+p.weight,0);
  if(!weight)return frame.playbackMap={budget,parts:null};
- for(const p of parts)p.play=p.hold?reserve:p.weight/weight*free;
+ // In compressed phases, smooth the fastest runs without taking time from contact.
+ const distance=parts.reduce((sum,p)=>sum+(p.run||0),0)
+ const share=distance?clamp((distance*1000/60/free-2.6)*.6,0,.95):0
+ for(const p of parts)p.play=p.hold?reserve:free*((1-share)*p.weight/weight+share*p.run/(distance||1));
  parts.at(-1).play+=budget-parts.reduce((n,p)=>n+p.play,0);
  return frame.playbackMap={budget,parts};
 }
