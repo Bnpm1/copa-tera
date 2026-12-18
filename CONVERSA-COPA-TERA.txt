@@ -2225,3 +2225,7 @@ Confirmei que a versão anterior ainda usava o minuto para iniciar algumas corri
 
 Assistente:
 Já liguei a disputa da sobra ao movimento da bola e a reação do marcador ao histórico do atacante. Agora vou conferir se mudanças de passe e decisões diante do goleiro ficam coerentes com o replay, o placar e a súmula.
+
+
+Assistente:
+A primeira partida de teste passou nas verificações de posse e contato. A bateria maior está rodando. Vou integrar os controles dos treinadores, a câmera do replay e o ensaio da TV com perda e atraso de quadros.
