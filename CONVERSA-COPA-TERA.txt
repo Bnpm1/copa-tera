@@ -2901,3 +2901,8 @@ Assistente:
 A contagem de chutes e defesas passou na nova conferência. Os testes encontraram outros dois problemas, um recebedor preso na falta curta e um zagueiro escolhido para uma finalização individual fora da regra do jogo. Ajustei os dois casos e iniciei outra rodada.
 
 Fim do anexo. Próximo bloco — integrar PR #2 e conciliar as duas histórias, preservando o código do PR e o TXT acima.
+
+Assistente:
+O TXT já está na main com o prompt, a lista e o trecho recuperado da branch antiga. O GitHub sinalizou conflito no histórico do PR #2. Conferi que só o TXT mudou na main desde a auditoria. Vou conciliar esse arquivo preservando o código do PR.
+
+PR #2 integrado em 212012c. Próxima alteração — motor e testes do pacote 55 nos arquivos src/App.jsx, src/radar-worker.js e scripts de regressão. Prioridade nos itens 1 a 25. Preparação do ambiente local de compilação e validação visual.
