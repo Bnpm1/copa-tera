@@ -12,6 +12,8 @@ export default {
   }
  }],
  build:{rollupOptions:{output:{manualChunks(id){
+  if(id.endsWith('/src/radar-worker.js'))return 'physics';
+  if(id.includes('/tv/public/'))return 'broadcast';
   if(id.includes('/node_modules/'))return 'vendor';
  }}}}
 };

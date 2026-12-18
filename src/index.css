@@ -1,3 +1,4 @@
+@import '../tv/public/lineup.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -1706,3 +1707,17 @@ button.ft-feature:hover{border-color:#77efdc}
  .tera-shell .prelim-grid label select{margin-top:0;min-height:32px;height:32px;padding:2px 6px}
  .tera-shell .selection-count{margin:6px 0}
 }
+
+/* Mesa de análise e encerramento */
+.rank-tools,.record-preview{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
+.rankings .rank-tools{grid-column:1/-1}
+.rank-tools label,.record-preview span{flex:1;display:grid;gap:5px;font-size:13px;color:#abc5d8}
+.record-preview{max-width:660px;margin:auto}
+.record-preview span{min-width:118px;border:1px solid #34485d;background:#0b1929;border-radius:10px;padding:14px}
+.record-preview b,.tera-settings header span{color:#9debda;font-size:13px}
+.tera-shell .tera-settings details[open]{background:#101e2b;padding:10px 14px;border-radius:12px}
+.tera-shell .tera-settings details[open]>summary{color:#90ead8;background:#14303b;margin-bottom:12px}
+.tera-settings summary:focus-visible{outline:2px solid #ffdb81;outline-offset:2px}
+.podium .laureate>div{background:linear-gradient(120deg,#332c21,#102137);border:1px solid #e5bd7488;border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.podium .lift-cup{filter:drop-shadow(0 0 18px #ffcb585c)}
+@media(min-width:960px){.rankings .rank-line{padding:9px 12px;font-variant-numeric:tabular-nums}.rankings .rank-line:first-of-type{background-color:#47361944}}

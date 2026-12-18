@@ -91,7 +91,7 @@ function intercept(seg,endpoint){
    const reaction=clamp((u*seg.duration-110-55*(seg.bodies?.[id]?.fatigue||0))/210,0,1)
    const fatigue=clamp(seg.bodies?.[id]?.fatigue||0,0,1)
    const extension=reaction*(seg.bodies?.[id]?.agility||55)*.082*(1-.32*fatigue)
-   const reach=height<7&&!shot?Math.min(22,radius+extension):radius
+   const reach=height<7?Math.min(22,radius+extension*(shot?.37:1)):radius
    if(gap>reach)continue
    const deflected=shot||gap>radius*.74
    seg.cut={extension:Math.max(0,gap-radius),shot,id,u,x,y,exponent,original:b,deflected}
@@ -125,7 +125,7 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
-   const speed=Math.min((momentum ? .013 : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
+   const speed=Math.min((momentum ? .0118 : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
    // Brake earlier on a tired outside leg, particularly in a sharp turn.
    const fatigue=clamp(body?.fatigue||0,0,1)
@@ -197,7 +197,10 @@ function bootContact(seg,ps,carrier,elapsed,prior){
     gap=Math.hypot(last.rx+dx*u,last.ry+dy*u)
    }
    const time=last?lerpRadar(last.elapsed,elapsed,u):elapsed
-   if(gap<4.4&&d<=22.5&&(!best||time<best.elapsed))best={id,foot:sign<0?'E':'D',gap,elapsed:time,ball}
+   // Within one millisecond of simultaneous contact prefer the firmer foot.
+   const score=gap+body.fatigue*.55-body.balance*.009
+   if(gap<4.4&&d<=22.5&&(!best||time<best.elapsed-1||(Math.abs(time-best.elapsed)<=1&&score<best.score)))
+    best={id,foot:sign<0?'E':'D',gap,elapsed:time,ball,score}
   }
  }
  return best
@@ -348,7 +351,7 @@ function* bakeRadarPaths(frames){
    const prior=recovery[seg.diver],chain=Math.min(3,(prior?.chain||0)+1)
    const stretch=seg.keeperAction?.reach
    const effort=stretch?clamp((Math.min(...stretch)-13)/10,0,1):0
-   const time=total+(prior?.ms||0)*.65+(chain-1)*85+effort*145
+   const time=total+(prior?.ms||0)*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
    recovery[seg.diver]={total:time,ms:time,chain}
    if(seg.keeperAction)seg.keeperAction.chain=chain
   }

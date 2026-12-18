@@ -343,3 +343,20 @@ export function goalPath(canvas,clip){
  else job=requestAnimationFrame(draw)
  return ()=>cancelAnimationFrame(job)
 }
+
+// Two nearest outlets in the next line, using the same slot coordinates on both screens.
+export function formationLinks(slots){
+ return slots.flatMap(a=>slots.filter(b=>b.wave===a.wave+1&&b.cy<a.cy)
+  .map(b=>({b,d:Math.hypot(a.cx-b.cx,(a.cy-b.cy)*1.25)}))
+  .sort((x,y)=>x.d-y.d).slice(0,2)
+  .map(({b})=>'M'+a.cx+' '+a.cy+'L'+b.cx+' '+b.cy)).join(' ')
+}
+
+// The order comes from the tactical slots. A winger can play in a line of three behind a lone striker.
+export function openingRows(formation){
+ const counts=String(formation).split(' ')[0].split('-').map(Number)
+ const lines=counts.length>=3&&counts.every(n=>Number.isInteger(n)&&n>0)&&counts.reduce((n,v)=>n+v,0)===10?counts:[4,3,3]
+ const sizes=[1,...lines]
+ const labels=sizes.map((n,i)=>i===0?'Goleiro':i===1?'Defesa':i===lines.length?'Ataque':lines.length===3?'Meio':i===2?'Base do meio':'Meio ofensivo')
+ return {labels,waves:sizes.flatMap((n,i)=>Array(n).fill(i))}
+}

@@ -1,0 +1,25 @@
+.wave-field{container-type:inline-size}
+.wave-field>.wave-ticket{
+ position:absolute;transform:translate(-50%,-50%);width:18%;aspect-ratio:1/1.13;
+ display:grid;place-items:center;align-content:end;box-sizing:border-box;padding:3% .4% .6%;
+ border:1px solid #eacf89;border-radius:14% 14% 10% 10%;color:#fff;
+ background:linear-gradient(145deg,#463b26,#162334 45%,#071424);box-shadow:0 4px 9px #0007;
+ animation:wave-in .48s cubic-bezier(.2,.65,.25,1) backwards;
+}
+.wave-field>.wave-ticket[aria-hidden=true]{display:none}
+.wave-ticket>.ft-face,.wave-ticket>.wave-face,.wave-field>.wave-ticket>svg{width:11.5cqw;height:11.5cqw;display:block;border-radius:12%;box-shadow:none}
+.wave-face{background:url('./titulares.webp') no-repeat;background-size:1100% 1200%}
+.wave-field>.wave-ticket>small{position:absolute;top:3%;left:0;width:100%;text-align:center;font:bold clamp(8px,2.4cqw,12px)/1.1 system-ui;color:#ffda85;letter-spacing:0;opacity:1}
+.wave-field>.wave-ticket>b{display:block;max-width:17cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:750 clamp(8px,2.55cqw,13px)/1.35 system-ui}
+.wave-rail{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.match-intro .wave-rail button{padding:6px 8px;background:#11243b;color:#c6d6e5;border-radius:6px;font-size:12px;border-bottom:2px solid #405268}
+.match-intro .wave-rail [aria-pressed=true]{color:#fff1bf;border-color:#ffcf6c;background:#503c21}
+@keyframes wave-in{from{opacity:0;transform:translate(-50%,-27%) scale(.76)}}
+@media(min-width:1000px){.match-intro .squad-stage>.wave-field{width:min(100%,clamp(310px,53vh,540px));grid-row:1/10}}
+@media(prefers-reduced-motion:reduce){.wave-field>.wave-ticket{animation:none}}
+#intro .wave-ticket>small{margin:0;color:#ffda85;display:block}
+.wave-field>svg.wave-links{position:absolute;inset:0;width:100%;height:100%;opacity:.84;pointer-events:none;fill:none;stroke:#ffe8a5;stroke-width:.48;stroke-linecap:round}
+.wave-links path{stroke-dasharray:1;animation:connect-lines .85s ease-out both}
+@keyframes connect-lines{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#intro:not([data-complete="true"]) .wave-links,.match-intro:not([data-complete="true"]) .wave-links{display:none}
+@media(prefers-reduced-motion:reduce){.wave-links path{animation:none}}

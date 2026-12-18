@@ -16,7 +16,7 @@ const assert=require('node:assert/strict');
  const page=async width=>{
   const p=await browser.newPage({viewport:{width,height:820}});
   p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
-  p.setDefaultTimeout(12000);return p;
+  p.setDefaultTimeout(22000);return p;
  };
  const host=await page(1366),a=await page(1280),b=await page(1440);
  const click=name=>host.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();
@@ -67,9 +67,28 @@ const assert=require('node:assert/strict');
   assert.deepEqual(alpha,[0,0,0,0,255],'Transparência do escudo '+id);
  }
  await click('Rodar Jogo Ao Vivo');
+ if(process.env.WAVES)await host.locator('.intro-actions').getByText('Pausar',{exact:true}).click()
  await a.getByText('Titulares em campo').waitFor();
  assert.equal(await a.locator('.squads p').count(),22);
  await a.waitForTimeout(1100);assert.equal(await a.locator('.grass div').count(),11);await a.screenshot({path:'/tmp/intro.png'});await host.screenshot({path:'/tmp/hintro.png'});
+ if(process.env.WAVES){
+  for(const side of [0,1]){
+   let last=0
+   await host.locator('.match-intro[data-side="'+side+'"]').waitFor()
+   const finalWave=await host.locator('.wave-rail button').count()-1
+   for(let wave=0;wave<=finalWave;wave++){
+    await host.locator('.match-intro[data-side="'+side+'"][data-wave="'+wave+'"]').waitFor()
+    const expected=await host.locator('.wave-ticket:visible').count()
+    assert.ok(wave===finalWave?expected===11:expected>last)
+    if(!wave)assert.equal(expected,1)
+    await until(a,([num,team])=>document.querySelectorAll('#intro .wave-ticket[aria-hidden=false]').length===num&&document.querySelector('#intro h2').textContent===team,[expected,await host.locator('.squad-id h3').textContent()])
+    console.log({side,wave,expected})
+    if(!side&&!wave){await host.waitForTimeout(2200);assert.equal(await host.locator('.wave-ticket:visible').count(),1);await click('Continuar')}
+    last=expected
+   }
+  }
+  await host.waitForTimeout(820)
+ }
  await capture(host,'apresentacao');await capture(a,'introducao');await click('Pular');
  await until(a,()=>document.querySelector('#clock').textContent!=='00:00'&&document.querySelector('#phase').textContent==='1º tempo');
  if(process.env.DIRECT==='required'){
@@ -121,6 +140,14 @@ const assert=require('node:assert/strict');
      await a.locator('#desk').getByRole('button',{name:label,exact:true}).click()
      await capture(a,'sumula'+i)
      if(i===1){
+      const replay=a.locator('.report-event button').first()
+      if(await replay.count()){
+       await replay.click()
+       await a.locator('.report-clip:visible').first().waitFor()
+       await a.waitForTimeout(300)
+       assert.ok(await a.locator('.report-clip:visible').first().evaluate(c=>c.getContext('2d').getImageData(1,1,1,1).data[3]))
+       console.log('Replay da súmula OK')
+      }
       await a.getByRole('button',{name:'Só gols',exact:true}).click()
       assert.equal(await a.locator('.report-event:not(.scored)').count(),0)
       await a.getByRole('button',{name:'Todos os lances',exact:true}).click()

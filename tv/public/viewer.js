@@ -1,6 +1,6 @@
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
+import {openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -109,8 +109,9 @@ function intermission(el){
     if(!i)pair.append(node('b','×'))
    }
    el.append(pair)
+   el.append(node('p','Edição '+cup.edition+' · A transmissão começa automaticamente quando o organizador iniciar a partida.'))
   }
-  el.append(node('span','A transmissão começa automaticamente.'))
+  if(!game)el.append(node('span','A transmissão começa automaticamente.'))
  }
  const b=node('button','Ver chaveamento');b.onclick=()=>select('cup');el.append(b)
 }
@@ -134,12 +135,23 @@ function opening(d){
  const intro=$('#intro'),team=d.teams[d.introSide||0]
  intro.hidden=!d.intro
  $('.grid').classList.toggle('opening',!!d.intro)
- if(!d.intro||intro.dataset.token===d.match+team.id)return
+ if(!d.intro){delete intro.dataset.token;return}
+ const {labels}=openingRows(team.formation),wave=d.introWave??labels.length
+ const reveal=()=>{
+  intro.dataset.wave=wave;intro.dataset.complete=String(wave===labels.length)
+  intro.querySelectorAll('.wave-ticket').forEach(el=>el.setAttribute('aria-hidden',Number(el.dataset.wave)>wave))
+  intro.querySelector('.wave-label').textContent=labels[wave]?'0'+(wave+1)+' · '+labels[wave]:team.formation
+ }
+ if(intro.dataset.token===d.match+team.id){reveal();return}
  intro.dataset.token=d.match+team.id
  const field=node('div',''),introText=node('div','')
  if(d.final||d.classic||/semi/i.test(d.stage))introText.append(node('h3',d.final?'★ A GRANDE FINAL':d.classic?'DIA DE CLÁSSICO':'SEMIFINAL • VALE A VAGA'))
  introText.append(badge(team.id,team.name),node('small',d.introSide?'VISITANTE':'MANDANTE'),node('h2',team.name),node('strong',team.formation),node('p','Técnico · '+(team.coach||'A definir')))
- field.className='grass'
+ introText.querySelector('strong').className='wave-label'
+ field.className='grass wave-field'
+ const ns='http://www.w3.org/2000/svg',links=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+ links.setAttribute('class','wave-links');links.setAttribute('viewBox','0 0 100 100');links.setAttribute('preserveAspectRatio','none');links.setAttribute('aria-hidden','true')
+ path.setAttribute('d',formationLinks(team.players));path.setAttribute('pathLength','1');links.append(path);field.append(links)
  team.players.forEach((p,i)=>{
   const slot=node('div',''),shirt=$('#kit').content.firstElementChild.cloneNode(true)
   const {pattern,tint,trim}=shirtDesign(team,p.pos==='GOL')
@@ -150,9 +162,14 @@ function opening(d){
   slot.style.animationDelay=i*40+'ms'
   shirt.style.setProperty('--primary',tint)
   shirt.style.setProperty('--trim',trim)
-  slot.append(shirt,node('span',p.name));field.append(slot)
+  slot.className='wave-ticket';slot.dataset.wave=p.wave??0
+  if(p.cx!=null){slot.style.left=p.cx+'%';slot.style.top=p.cy+'%'}
+  const face=node('i','')
+  if(p.photo){face.className='wave-face';face.style.backgroundPosition=p.photo[0]*10+'% '+p.photo[1]*100/11+'%'}
+  slot.append(p.photo?face:shirt,node('small',(p.ovr??p.number)+' '+p.pos),node('b',(p.captain?'★ ':'')+p.name))
+  slot.title=p.name;field.append(slot)
  })
- intro.replaceChildren(introText,field)
+ intro.replaceChildren(introText,field);reveal()
  if(d.final||d.classic||/semi/i.test(d.stage)){
   const duel=node('div','')
   duel.className='final-duel'
@@ -247,6 +264,11 @@ function stats(d){
 const $=s=>document.querySelector(s),put=(s,t)=>{const el=$(s);if(el.textContent!==String(t))el.textContent=t}
 $('#standsVolume').oninput=e=>crowdVolume(+e.target.value/100)
 const chatButton=$('#toggleChat'),chatBox=$('#roomChat'),messages=$('#messages'),compose=$('#compose'),draft=$('#chatText')
+const countChars=node('small','')
+countChars.id='chat-count';draft.setAttribute('aria-describedby','chat-count')
+compose.append(countChars)
+const countDraft=()=>{countChars.textContent=draft.value.length+' / 240';countChars.classList.toggle('near-limit',draft.value.length>=220)}
+draft.addEventListener('input',countDraft);countDraft()
 let unread=0,chatPaused=false
 function openChat(open){
  chatBox.hidden=!open
@@ -334,7 +356,7 @@ compose.onsubmit=e=>{
  e.preventDefault()
  if(socket?.readyState!==1||chatPaused||!draft.value.trim())return
  socket.send(JSON.stringify({type:'chat',text:draft.value.trim(),reply:reply?.id}))
- setReply(null);draft.value='';put('#chatStatus','');draft.focus()
+ setReply(null);draft.value='';countDraft();put('#chatStatus','');draft.focus()
 }
 const panel=desk(d=>{if(socket?.readyState===1)socket.send(JSON.stringify(d))},badge)
 $('#profile').onclick=()=>select('bets')
@@ -838,7 +860,7 @@ function connect(){
     }
     $('#channel-summary')?.remove()
     $('#notice').after(summary)
-    chatButton.hidden=true;openChat(false);messages.replaceChildren();draft.value='';for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
+    chatButton.hidden=true;openChat(false);messages.replaceChildren();draft.value='';countDraft();for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{

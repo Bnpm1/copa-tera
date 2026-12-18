@@ -429,3 +429,12 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
 #desk select{max-width:100%;margin-right:8px}
 #desk .rank small{color:#cce0f2}
 #rounds .tracked{outline-offset:-3px}
+#compose{position:relative;padding-bottom:18px}
+#chat-count{position:absolute;bottom:0;right:4px;color:#b7cde2;font-size:12px;font-variant-numeric:tabular-nums}
+#chat-count.near-limit{color:#ffcf75}
+#roomChat #chatText:focus{outline:2px solid #75dcca}
+#waiting.break-card>p{max-width:52ch;margin:16px auto 0;color:#b7d3e9;font-size:15px;line-height:1.5}
+#waiting.break-card>div{background:linear-gradient(120deg,#123e4a,#132641);border:1px solid #4d7d8c;border-radius:14px;padding:16px}
+.report-clip{width:min(100%,660px);margin:8px auto 16px;border-radius:12px}
+.report-event button{grid-column:2;justify-self:start;color:#ffde92}
+.ceremony .laureate>div{background:linear-gradient(120deg,#332c21,#102137);border:1px solid #e5bd7488;border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}

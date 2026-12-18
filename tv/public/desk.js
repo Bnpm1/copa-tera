@@ -1,3 +1,4 @@
+import {goalPath} from './pitch.js'
 const $=s=>document.querySelector(s)
 function el(tag,text='',cls=''){
  const n=document.createElement(tag);n.textContent=text;n.className=cls;return n
@@ -170,6 +171,15 @@ export function desk(send,badge){
     if(type==='goal')row.classList.add('scored')
     row.append(el('b',line.slice(0,split)),el('span',line.slice(split+1)))
     root.append(row)
+    const clip=report.clips?.[minute]
+    if(type==='goal'&&clip){
+     const canvas=el('canvas','','report-clip')
+     canvas.width=1000;canvas.height=550;canvas.hidden=true
+     canvas.setAttribute('aria-label','Replay do gol aos '+minute+' minutos')
+     let stop
+     row.append(button('Rever gol',()=>{stop?.();canvas.hidden=false;stop=goalPath(canvas,clip)}))
+     root.append(canvas)
+    }
    })
    if(!last)root.append(el('p',goalsOnly?'Sem gols neste jogo.':'Sem acontecimentos registrados.'))
   }
