@@ -4152,3 +4152,6 @@ Próximo bloco: medir as 500 partidas com dez sementes a partir de 97138211, con
 Assistente: A nova amostra de 500 partidas está rodando. O teste do Limoeiro passou nos sete formatos, incluindo os 78 jogos entre os 13 clubes, a restauração do arquivo e as 380 partidas da Série D. Vou conferir agora a navegação no PC e a TV.
 Assistente: O build e os testes do servidor da TV passaram. As primeiras partidas nos dois modos também passaram nas quatro velocidades. Já consegui abrir a Copa e a Liga pelo menu no Chromium e no Firefox. Vou verificar o WebKit e separar as telas que exigem uma partida em andamento ou encerrada.
 Próximo bloco: ensaios dirigidos, pareamento dos meias, leitura de pressão e conferência do histórico.
+
+Assistente: No Firefox, consegui acompanhar a transmissão até o fim, abrir as três abas da súmula e confirmar que o convite reaproveita o perfil salvo. O Chromium caiu ao pular para o fim durante os testes simultâneos. Vou repetir esse fluxo isoladamente e registrar a falha na avaliação.
+O Chromium completou a repetição e o WebKit chegou ao fim. Amostra independente encerrada com 2.140 defesas e 14 segundas defesas na posse. Próximo bloco: revisar a saída para escanteio, conferir os limites da medição de alcance e de tempo, reproduzir a dupla e consolidar a avaliação.
