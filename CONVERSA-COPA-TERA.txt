@@ -4139,3 +4139,8 @@ Assistente (encerramento anterior, resumo complementar aos resultados acima): Br
 Usuário: Continue o FutTera no repositório Bnpm1/copa-tera, na main. Leia integralmente o final de CONVERSA-COPA-TERA.txt e AVALIACAO-REBOTES-25.md. Último código 3d0f7b9 e último registro 2cf7de4. Confira alterações posteriores e preserve todos os ajustes realizados. Execute as próximas 25 melhorias registradas, priorizando da 1 à 15, principalmente IA, física, goleiros, defesas consecutivas, rebotes, finalizações, xG e fluidez. Registre nossas mensagens antes de cada bloco. Reavalie as 55 telas e os 21 critérios de IA com evidências. Meta 10 em tudo. Integre à main e sincronize as outras 10 branches sem sobrescrever trabalhos novos. (atualiza o txt primeiro pra nao acabar o limite antes)
 Assistente: Vou conferir a main e publicar primeiro o registro da conversa no TXT. Depois sigo para as 25 melhorias, começando pelas defesas consecutivas e decisões após rebotes.
 Conferência inicial: 11 branches idênticas a 2cf7de4 e nenhum PR aberto. Próximo bloco: investigar a cadeia real da posse, a recuperação do goleiro e a escolha de finalização. Usar o relatório anterior e a amostra posterior de 20 jogos como referências separadas.
+
+18/12/2026 • Retomada do PDF “Continuar FutTera na main”, pp. 20–22
+Usuário: continue oq foi pedido por ultimo ai
+Assistente: Vou ler o final do PDF e conferir o estado do FutTera na main para retomar o último pedido sem repetir o que já foi feito.
+A main parou no registro 584ce58. O PDF relata 500 jogos, 17 duplas, 495 aberturas e testes de TV e convite. Não atribuir essas medições a código reconstruído. Próximo bloco: localizar eventuais alterações em outras branches, recuperar os testes e instrumentar as decisões e contatos.
