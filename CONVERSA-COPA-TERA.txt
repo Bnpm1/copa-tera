@@ -4310,3 +4310,7 @@ Próximo bloco — Revisar os 106 gols, testar os dois lados em inferioridade, r
 19/12/2026 — Continuação do pedido acima, mesmos requisitos.
 Assistente — Dos 106 gols, 89 passaram perto com altura abaixo de seis unidades. Separei o bloqueio baixo da defesa com as mãos. Revisei a cobertura em 9 x 11. Em 12 jogos o apoio na preparação das faltas passou de 7,40 para 7,77, mas a distância defensiva na saída cresceu. 
 Próximo bloco — Examinar marcação das reposições, campo e legendas, placar, telas compactas e Tera TV. Testar regressões, build e limites do ambiente para Windows e WebKit.
+
+19/12/2026 — Pedido em curso de Brunno, preservação dos dados, visual e validações.
+Assistente — Reservar um marcador reduziu a distância após a falta de 64,32 para 48,69, acima da base 44,92. A cobertura em jogo corrido passou de 81,4% para 83,4%. A TV reproduziu seis clipes no servidor e 156 posições em dois contextos JavaScriptCore. Faltam navegador completo e Windows nativo. O build separou dados, mas o arquivo principal ainda ficou em 500,06 kB.
+Próximo bloco — Completar separação de constantes e simular perda de conexão com o replay ativo, conferir telas e auditoria final, publicar o conjunto validado.
