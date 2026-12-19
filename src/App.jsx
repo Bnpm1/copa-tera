@@ -73,7 +73,7 @@ function returnLeg(t){
  return {...t,games:[...t.games,...t.games.map(g=>game('R'+(g.round+19)+'-'+g.id.split('-').at(-1),'Rodada '+(g.round+19),g.slots[1],g.slots[0],{round:g.round+19,draw:true}))]};
 }
 const isOfficial=id=>RAW.some(row=>row[0]===id);
-const clubFields=['name','coach','strategy','gamePlans','rivalId','occupancy','creator','formation','motto','color','bg','groundName','crestData'];
+const clubFields=['manualXI','name','coach','strategy','gamePlans','rivalId','occupancy','creator','formation','motto','color','bg','groundName','crestData'];
 // Match by athlete ID, including across transfers. The destination owns all training data.
 function mirrorClubs(source,target){
  const incoming=new Map(source.filter(t=>isOfficial(t.id)&&target.some(z=>z.id===t.id)).map(t=>[t.id,t]));
@@ -800,6 +800,10 @@ function tacticalLineup(t){if(!t)return [];const base=TACTICS[t.formation]||TACT
  const slots=t.id==='LIM'&&t.formation==='4-2-3-1'?base.map(([pos,x,y])=>[pos==='ME'?'PE':pos==='MD'?'PD':pos,x,y]):middle?[...four,...middle,...wings]:t.id==='IJU'&&t.formation==='3-5-2'?
  [['GOL',7,50],['ZAG',23,24],['ZAG',20,50],['ZAG',23,76],['ME',48,12],['VOL',42,38],['VOL',42,62],['MD',48,88],['MEI',64,50],['ATA',77,30],['CA',85,61]]:
  base,pool=[...(t.players||[])].sort((a,b)=>t.official?0:b.ovr-a.ovr),assigned=slots.map(([pos,x,y])=>({pos,x,y,player:null}));const take=(z,predicate)=>{const i=pool.findIndex(predicate);if(i>=0)z.player=pool.splice(i,1)[0];};// Keep the specified left/right order when two starters share a role.
+ if(t.manualXI?.formation===t.formation&&t.manualXI.ids?.length===11&&new Set(t.manualXI.ids).size===11){
+  const ordered=t.manualXI.ids.map(id=>pool.find(p=>p.id===id))
+  if(ordered.every((p,i)=>p&&(p.pos==='GOL')===(i===0)))return assigned.map((slot,i)=>({...slot,player:ordered[i]}))
+ }
  const pairs={IJU:[10,2],KMK:[3,2],PAR:[3,2],XPP:[3,2],REU:[7,6],JRF:[10,9]};
  if(t.official&&pairs[t.id]&&({IJU:'4-3-3',KMK:'4-3-3',PAR:'4-3-3',XPP:'4-3-3',REU:'4-3-2-1',JRF:'4-4-2'})[t.id]===t.formation){
   const [l,r]=pairs[t.id],a=pool.findIndex(p=>p.id===t.id+'-'+l),b=pool.findIndex(p=>p.id===t.id+'-'+r);

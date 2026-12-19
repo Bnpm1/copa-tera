@@ -1,0 +1,152 @@
+import {randomUUID} from 'node:crypto'
+import {ids,POS,TACTICS,DETAIL_KEYS,calculateOverall,tacticalLineup} from './model.js'
+
+export class ClubError extends Error {
+ constructor(message,status=400){super(message);this.status=status}
+}
+export function check(value,message='Dados inválidos.',status){
+ if(!value) throw new ClubError(message,status)
+}
+const deny=ok=>check(ok,'Acesso não autorizado.',403)
+const stale=ok=>check(ok,'Versão desatualizada. Recarregue os dados antes de continuar.',409)
+const label=(s,max=56,empty=false)=>{
+ check(typeof s==='string'&&s.length<=max&&!/[\p{Cc}\p{Cf}]/u.test(s)&&(empty||s.trim()),'Confira os nomes e o tamanho dos campos.')
+ return s.trim()
+}
+const key=s=>s.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase()
+const color=s=>{check(/^#[0-9a-f]{6}$/i.test(s));return s}
+function roster(raw,old,full){
+ check(ids.includes(raw.id)&&Object.hasOwn(TACTICS,raw.formation),'Formação inválida.')
+ check(Array.isArray(raw.players)&&raw.players.length===11,'São necessários 11 titulares.')
+ const players=raw.players.map(row=>{
+  const prior=old?.players.find(p=>p.id===row.id)
+  if(old)deny(prior)
+  const id=label(row.id,100),name=label(row.name),pos=row.pos,detail=row.detail
+  check(POS.includes(pos),'Posição inválida.')
+  check(Array.isArray(detail)&&detail.length===DETAIL_KEYS.length&&detail.every(v=>Number.isFinite(v)&&v>=10&&v<=99),'Os 31 atributos devem estar entre 10 e 99.')
+  const player={id,name,pos,detail,ovr:calculateOverall(pos,detail)}
+  for(const [k,min,max] of [['heightCm',140,220],['weightKg',40,160]])if(row[k]!=null){
+   check(Number.isInteger(row[k])&&row[k]>=min&&row[k]<=max)
+   player[k]=row[k]
+  }
+  if(row.foot){check(['E','D'].includes(row.foot));player.foot=row.foot}
+  if(!full)deny(JSON.stringify(prior)===JSON.stringify(player))
+  return player
+ })
+ check(players.filter(p=>p.pos==='GOL').length===1,'Mantenha exatamente um goleiro.')
+ const crestData=raw.crestData||null
+ if(crestData)check(typeof crestData==='string'&&crestData.length<=38000&&/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+=*$/.test(crestData),'Escudo inválido. Use WebP compactado.')
+ const club={id:raw.id,name:label(raw.name),creator:label(raw.creator),coach:label(raw.coach,55,true),groundName:label(raw.groundName||'',55,true),color:color(raw.color),bg:color(raw.bg),formation:raw.formation,players,crestData,official:true,version:(old?.version||0)+1,confirmed:false}
+ const order=raw.manualXI?.ids??tacticalLineup(club).map(z=>z.player?.id)
+ check(Array.isArray(order)&&order.length===11&&new Set(order).size===11&&order.every((id,i)=>players.some(p=>p.id===id&&(p.pos==='GOL')===(i===0))),'Escalação incompatível com a formação.')
+ club.manualXI={formation:club.formation,ids:order}
+ return club
+}
+function validate(s){
+ const used=new Set(),owners=new Map(s.names)
+ for(const t of s.clubs){
+  for(const p of t.players){
+   const k=key(p.name)
+   check(k&&!used.has(p.id)&&(!owners.has(k)||owners.get(k)===p.id),'Nome ou identificador de atleta já registrado.')
+   used.add(p.id);owners.set(k,p.id)
+  }
+ }
+ check(new Set(s.clubs.map(t=>key(t.name))).size===ids.length,'Nome de clube repetido.')
+ s.names=[...owners]
+ check(Buffer.byteLength(JSON.stringify(s))<900000,'Limite do cadastro atingido. Revise os escudos e o histórico.')
+}
+function initial(cmd){
+ check(cmd.clubs?.length===ids.length,'Importe os 13 clubes oficiais.')
+ const clubs=ids.map(id=>roster(cmd.clubs.find(t=>t.id===id)||{},null,true))
+ const titles=(cmd.titles||[]).map(x=>({edition:Number(x.edition),champion:label(x.champion),championId:x.championId||null}))
+ return {version:0,phase:'preparation',full:false,clubs,offers:[],archives:[],titles,report:null}
+}
+const club=(s,id)=>s.clubs.find(t=>t.id===id)
+function swap(team,give,take){
+ team.players=team.players.map(p=>p.id===give.id?take:p)
+ team.manualXI.ids=team.manualXI.ids.map(id=>id===give.id?take.id:id)
+ team.version++;team.confirmed=false
+}
+function proposal(s,cmd,actor,parent){
+ const a=club(s,cmd.from),b=club(s,cmd.to)
+ check(a&&b&&a!==b)
+ deny(actor.role==='admin'||actor.club===a.id)
+ if(parent)check(parent.to===a.id&&parent.from===b.id)
+ stale(a.version===cmd.a&&b.version===cmd.b)
+ const out=a.players.find(p=>p.id===cmd.out),want=b.players.find(p=>p.id===cmd.want)
+ check(out&&want&&(out.pos==='GOL')===(want.pos==='GOL'),'Goleiro só pode ser trocado por outro goleiro.')
+ const pending=s.offers.filter(o=>o.status==='pending'&&o.from===a.id)
+ check(pending.length<6&&!pending.some(o=>o.out===out.id&&o.want===want.id),'Proposta repetida ou limite de seis propostas atingido.')
+ s.offers.unshift({id:randomUUID(),from:a.id,to:b.id,a:a.version,b:b.version,out:out.id,want:want.id,names:[out.name,want.name],status:'pending',at:Date.now(),parent:parent?.id||null})
+}
+function report(s,r){
+ check(Number.isSafeInteger(r?.edition)&&Array.isArray(r.games)&&r.games.length<=160&&Array.isArray(r.table)&&Array.isArray(r.ranking))
+ check(Buffer.byteLength(JSON.stringify(r))<=140000)
+ if(s.report){
+  stale(r.edition===s.report.edition&&r.games.length===s.report.games.length)
+  for(const [i,g] of s.report.games.entries())if(g.score)stale(JSON.stringify(r.games[i])===JSON.stringify(g))
+ }
+ s.report=r
+}
+export function change(state,cmd,actor){
+ const admin=actor?.role==='admin'
+ deny(admin||actor?.role==='president'&&ids.includes(actor.club))
+ const action=cmd.action
+ if(action==='seed'){deny(admin);stale(!state);state=initial(cmd)}
+ check(state,'A organização ainda não publicou os clubes.')
+ const s=structuredClone(state)
+ let archive=null
+ if(['policy','start','finish','reopen','report'].includes(action)){
+  deny(admin)
+  stale(cmd.version===s.version)
+  if(action==='policy'){stale(s.phase==='preparation');s.full=cmd.full===true}
+  if(action==='start'){
+   stale(s.phase==='preparation')
+   s.phase='running';s.full=false;s.run=randomUUID();report(s,cmd.report)
+   check(s.report.games.length&&!s.report.games.some(g=>g.score),'Inicie antes da primeira partida.')
+  }
+  if(action==='report'||action==='finish'){
+   stale(s.phase==='running'&&cmd.run===s.run)
+   report(s,cmd.report)
+   if(action==='finish'){
+    archive={clubs:s.clubs,report:s.report,run:s.run}
+    const {edition,champion,championId}=s.report
+    s.archives.unshift({id:s.run,edition,champion:champion||null})
+    if(champion)s.titles.push({edition,champion,championId})
+    s.phase='closed'
+   }
+  }
+  if(action==='reopen'){
+   stale(s.phase==='closed');s.phase='preparation';s.report=null;s.run=null
+   for(const t of s.clubs)t.confirmed=false
+  }
+ }else if(action!=='seed'){
+  check(s.phase==='preparation','Edição e trocas bloqueadas pelo campeonato.',409)
+  if(action==='edit'){
+   const old=club(s,cmd.team?.id)
+   deny(old&&(admin||actor.club===old.id))
+   stale(cmd.team.version===old.version)
+   const updated=roster(cmd.team,old,admin||s.full)
+   updated.confirmed=cmd.confirm===true
+   s.clubs[s.clubs.indexOf(old)]=updated
+  }else if(action==='offer')proposal(s,cmd,actor)
+  else{
+   const o=s.offers.find(o=>o.id===cmd.id)
+   stale(o?.status==='pending')
+   deny(admin||actor.club===o.to)
+   const a=club(s,o.from),b=club(s,o.to)
+   stale(a.version===o.a&&b.version===o.b)
+   if(action==='accept'){
+    const p=a.players.find(p=>p.id===o.out),q=b.players.find(p=>p.id===o.want)
+    stale(p&&q);swap(a,p,q);swap(b,q,p)
+   }else if(action==='counter')proposal(s,cmd,actor,o)
+   else check(action==='reject')
+   o.status=action;o.resolved=Date.now();o.admin=admin
+  }
+ }
+ for(const o of s.offers)if(o.status==='pending'&&(s.phase!=='preparation'||club(s,o.from).version!==o.a||club(s,o.to).version!==o.b))o.status='expired'
+ s.offers=s.offers.filter((o,i)=>i<100||o.status==='pending')
+ s.version++
+ validate(s)
+ return {state:s,archive}
+}
