@@ -24,6 +24,6 @@ export async function transact(token,cmd){
   if(archive)tx.create(db.doc('teraArchives/'+archive.run),{data:JSON.stringify(archive)})
   const offer=state.offers.find(o=>o.id===cmd.id)||null
   tx.create(db.collection('teraAudit').doc(),{version:state.version,action:cmd.action,uid:token.uid,role:user.role,club:cmd.team?.id||user.club||null,at:Date.now(),offer,run:state.run||null})
-  return {version:state.version}
+  return {version:state.version,run:state.run}
  })
 }

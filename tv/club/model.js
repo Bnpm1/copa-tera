@@ -1,5 +1,32 @@
 // Generated with node scripts/club-model.mjs from src/App.jsx
 export const ids=["KMK","MBJ","REU","CFC","PAR","JRF","MLB","XPP","SLF","TTS","IJU","GDF","LIM"]
+const playerPrefix=id=>id==='MBJ'?'MBJ-b-':id+'-';
+// Each row matches the source poster, independent of the order on the pitch.
+const POSTERS={
+ LIM:[12,[1,2,3,4,6,5,8,7,10,11,9],10],
+ IJU:[0,[11,9,7,10,5,8,6,4,3,2,1],11],
+ XPP:[13,[11,9,7,10,8,5,6,4,3,2,1]],
+ CFC:[2,[7,9,11,8,5,10,2,3,4,6,1],9],
+ GDF:[3,[7,9,11,8,5,10,2,3,4,6,1]],
+ TTS:[4,[11,6,7,10,8,4,5,3,9,2,1]],
+ SLF:[5,[7,9,11,8,5,10,2,3,4,6,1],10],
+ MBJ:[6,[11,9,7,10,5,8,6,3,4,2,1]],
+ KMK:[7,[11,9,7,10,8,5,6,4,3,2,1]],
+ JRF:[8,[8,9,11,5,10,7,6,3,4,2,1],9],
+ PAR:[9,[11,9,7,10,8,5,6,4,3,2,1]],
+ MLB:[10,[7,9,11,5,10,8,2,3,4,6,1]],
+ REU:[11,[9,10,11,8,6,7,3,4,5,2,1],7]
+};
+const standardNumbers=[1,2,3,4,6,5,8,10,11,9,7];
+const SHIRTS={
+ LIM:POSTERS.LIM[1],
+ KMK:standardNumbers,XPP:standardNumbers,PAR:standardNumbers,SLF:standardNumbers,
+ MBJ:[1,2,3,4,6,5,8,10,7,9,11],GDF:[1,2,3,4,6,5,8,10,7,9,11],
+ IJU:[1,5,3,2,6,10,8,7,11,9,4],CFC:[1,6,3,4,2,5,8,10,7,9,11],
+ JRF:[1,2,3,4,6,5,10,7,11,9,8],MLB:[1,6,3,4,2,5,8,10,7,9,11],
+ REU:[1,2,4,5,3,6,7,8,9,10,11],TTS:[1,2,3,9,5,10,8,4,11,6,7]
+};
+
 const POS=['GOL','LD','ZAG','LE','VOL','MC','MEI','ME','MD','PE','PD','CA','ATA'];
 const SECTOR=p=>p==='GOL'?'GOL':['LD','LE','ZAG'].includes(p)?'ZAG':['VOL','MC','MEI','ME','MD'].includes(p)?'MEI':'ATA';
 const AURAS={GOL:'Muralha lendária',ZAG:'Corte salvador',MEI:'Visão de jogo',ATA:'Instinto de artilheiro'};
@@ -125,4 +152,4 @@ function lineupCoordinates(team){
  return coords
 }
 
-export {POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}
+export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}

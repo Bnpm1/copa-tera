@@ -10,6 +10,7 @@ const ids=Array.from(part('const RAW =','const POS=').matchAll(/\['([A-Z]{3})',/
 const model=[
  '// Generated with node scripts/club-model.mjs from src/App.jsx',
  'export const ids='+JSON.stringify(ids),
+ part('const playerPrefix=', 'function squadNo('),
  part('const POS=','const uid='),
  part('const DETAIL_GROUPS=', 'function detailProfile('),
  part('function groupRatings(', 'function withDetails('),
@@ -17,7 +18,7 @@ const model=[
  part('const four=TACTICS','const mentality='),
  part('function tacticalLineup(', 'function lineup('),
  part('function lineupCoordinates(', 'function openingSlots('),
- 'export {POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}'
+ 'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}'
 ].join('\n')+'\n'
 const target='tv/club/model.js'
 if(process.argv.includes('--check')){

@@ -109,10 +109,14 @@ export function change(state,cmd,actor){
    stale(s.phase==='running'&&cmd.run===s.run)
    report(s,cmd.report)
    if(action==='finish'){
-    archive={clubs:s.clubs,report:s.report,run:s.run}
+    archive={clubs:structuredClone(s.clubs),report:s.report,run:s.run}
     const {edition,champion,championId}=s.report
     s.archives.unshift({id:s.run,edition,champion:champion||null})
     if(champion)s.titles.push({edition,champion,championId})
+    if(cmd.evolution){
+     const ratings=new Map(cmd.evolution.map(p=>[p.id,p.detail]))
+     s.clubs=s.clubs.map(t=>roster({...t,players:t.players.map(p=>({...p,detail:ratings.get(p.id)}))},t,true))
+    }
     s.phase='closed'
    }
   }
