@@ -12,7 +12,9 @@ const model =
   [
     '// Generated with node scripts/club-model.mjs from src/App.jsx',
     'export const ids=' + JSON.stringify(ids),
-    part('const playerPrefix=', 'function squadNo('),
+    part('const playerPrefix=', 'function captainSlot('),
+    'export const portraitNames=' + JSON.stringify(Function(part('const RAW =', 'const POS=') + 'return Object.fromEntries(RAW.map(r=>[r[0],r[8].split("|").map(x=>x.split(":")[0])]))')()),
+    'export {squadNo}',
     part('const POS=', 'const uid='),
     part('const DETAIL_GROUPS=', 'function detailProfile('),
     part('function groupRatings(', 'function withDetails('),

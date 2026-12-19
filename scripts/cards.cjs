@@ -37,7 +37,7 @@ const assert=require('node:assert/strict')
   }
   assert.equal(await page.locator('.ft-save').evaluate(el=>getComputedStyle(el).position),'static')
   const card=page.locator('.ft-ticket').first()
-  const player=await card.locator('strong').innerText()
+  const player=await card.locator('.player-foil > b').innerText()
   await card.click()
   await page.getByRole('dialog').getByText(player,{exact:true}).first().waitFor()
   console.log('85 formações e larguras, ficha OK')

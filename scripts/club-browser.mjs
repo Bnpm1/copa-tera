@@ -1,3 +1,4 @@
+import { viewports } from './club-viewports.mjs'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -10,12 +11,17 @@ const users = readFileSync(process.argv[2], 'utf8')
   .trim()
   .split('\n')
   .map((row) => JSON.parse(row))
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const headed = process.argv.includes('--windows')
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH, headless: !headed,
+  ignoreDefaultArgs: headed ? ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] : [],
+})
 const errors = []
 const button = (p, name) => p.getByRole('button', { name, exact: true }).first()
 const click = (p, name) => button(p, name).click()
 const page = async () => {
-  const p = await browser.newPage({ viewport: { width: 1440, height: 950 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 950 } })
+  const p = await context.newPage()
   p.setDefaultTimeout(18000)
   p.on('pageerror', (e) => errors.push(e.stack))
   return p
@@ -42,8 +48,8 @@ try {
     await a.reload()
     await button(a, 'Minha escalação').waitFor()
     console.log('Sessão persistente e dois presidentes')
-    for (const width of [390, 768, 1024, 1366, 1920]) {
-      await a.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    for (const [width, height] of viewports) {
+      await a.setViewportSize({ width, height })
       for (const nav of await a.locator('nav button').all()) {
         await nav.click()
         const layout = await a.evaluate(() => ({
@@ -53,7 +59,7 @@ try {
         assert(layout.w <= width && layout.visible, JSON.stringify(layout) + ' / ' + width)
       }
     }
-    console.log('25 visualizações das abas')
+    console.log('45 visualizações das abas')
     await click(a, 'Meu clube')
     await a.context().setOffline(true)
     await a.waitForTimeout(1000)
@@ -160,22 +166,53 @@ try {
     await tv.locator('#pip[aria-pressed=true]').waitFor()
     console.log('PiP', await tv.locator('#pip').textContent())
     await tv.locator('#pip').click()
-    // Chromium headless keeps all targets visible. Suppress rAF and trigger the hidden-page path.
-    await host.evaluate(() => {
-      window.oldRAF = window.requestAnimationFrame
-      window.requestAnimationFrame = () => 0
-      Object.defineProperty(document, 'hidden', { value: true, configurable: true })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    const before = frames
-    await tv.waitForTimeout(3500)
-    console.log('Quadros com rAF suspenso', frames - before)
-    assert(frames - before > 15)
-    await host.evaluate(() => {
-      delete document.hidden
-      window.requestAnimationFrame = window.oldRAF
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
+    await tv.locator('#pip[aria-pressed=false]').waitFor()
+    await tv.evaluate(() => Object.defineProperty(document, 'pictureInPictureEnabled', { value:false, configurable:true }))
+    await tv.locator('#pip').click()
+    await tv.locator('body.mini-field').waitFor()
+    await tv.locator('#pip').click()
+    await tv.locator('body.mini-field').waitFor({ state:'detached' })
+    console.log('Fechamento e miniatura local sem suporte nativo OK')
+    if (headed) {
+      const cdp = await host.context().newCDPSession(host)
+      const { windowId } = await cdp.send('Browser.getWindowForTarget')
+      const sample = async (name, hidden) => {
+        await host.waitForFunction(value => document.hidden === value, hidden, { polling:100 })
+        const before = frames
+        await tv.waitForTimeout(3500)
+        console.log(name, await host.evaluate(() => [document.visibilityState, document.hasFocus()]), frames - before)
+        assert(frames - before > 15)
+      }
+      await host.bringToFront()
+      const other = await host.context().newPage()
+      await other.bringToFront()
+      await sample('Outra aba', true)
+      await other.close()
+      await host.bringToFront()
+      await sample('Retorno', false)
+      await cdp.send('Browser.setWindowBounds', { windowId, bounds:{ windowState:'minimized' } })
+      await sample('Minimizada', true)
+      await cdp.send('Browser.setWindowBounds', { windowId, bounds:{ windowState:'normal' } })
+      await host.bringToFront()
+      await sample('Restaurada', false)
+    } else {
+      // Chromium headless keeps all targets visible. Suppress rAF and trigger the hidden-page path.
+      await host.evaluate(() => {
+        window.oldRAF = window.requestAnimationFrame
+        window.requestAnimationFrame = () => 0
+        Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      const before = frames
+      await tv.waitForTimeout(3500)
+      console.log('Quadros com rAF suspenso', frames - before)
+      assert(frames - before > 15)
+      await host.evaluate(() => {
+        delete document.hidden
+        window.requestAnimationFrame = window.oldRAF
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+    }
     await click(host, 'Pular p/ Fim')
     await click(a, 'Competições')
     await a.locator('section').getByText('Encerrado', { exact: true }).waitFor()

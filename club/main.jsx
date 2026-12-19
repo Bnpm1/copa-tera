@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Shield, ArrowRightLeft, Trophy, ScanLine, LayoutGrid, LogOut, Check, ArrowRight } from 'lucide-react'
 import Session, { phaseName } from './session'
@@ -12,11 +12,14 @@ import {
   lineupCoordinates,
   POSTERS,
   SHIRTS,
+  squadNo,
+  portraitNames,
   playerPrefix,
 } from '../tv/club/model'
 import crests from '../src/official-crests'
-import { limBadge, portraitStyle } from '../tv/public/limoeiro'
-import poster from '../src/titulares.webp'
+import { PlayerFoil } from '../src/PlayerFoil'
+import { limBadge } from '../tv/public/limoeiro'
+import '../tv/public/lineup.css'
 import './style.css'
 
 const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de trocas', 'Competições']
@@ -25,14 +28,16 @@ const fields = DETAIL_GROUPS.flatMap(([, list]) => list)
 const options = (values) => values.map((v) => <option key={v}>{v}</option>)
 const overall = (t) => (t.players.reduce((n, p) => n + p.ovr, 0) / 11).toFixed(1).replace('.', ',')
 const badge = (t) => t.crestData || (t.id === 'LIM' ? limBadge : crests[t.id])
-function face(p) {
-  const id = ids.find((id) => p.id.startsWith(playerPrefix(id)))
-  if (!id) return {}
-  const [row, nums] = POSTERS[id],
-    column = nums.indexOf(SHIRTS[id][Number(p.id.split('-').at(-1))])
-  return column < 0
-    ? {}
-    : { backgroundImage: 'url(' + poster + ')', backgroundSize: '1100% 1200%', ...portraitStyle(column, row) }
+function Card({ team, player: p, pos = p.pos, index }) {
+  const origin = ids.find((id) => p.id.startsWith(playerPrefix(id)))
+  const slot = Number(p.id.split('-').at(-1))
+  const art = origin && {
+    row: POSTERS[origin][0],
+    column: POSTERS[origin][1].indexOf(SHIRTS[origin][slot]),
+    name: portraitNames[origin][slot],
+  }
+  const number = squadNo(team, p, index ?? team.players.indexOf(p))
+  return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
 }
 async function compress(file, crest) {
   if (!file || file.size > 10485760 || !['image/webp', 'image/jpeg', 'image/png'].includes(file.type))
@@ -53,39 +58,70 @@ async function compress(file, crest) {
     img.close()
   }
 }
-function Pitch({ team, selected, select }) {
+function Pitch({ team, selected, select, swap, locked }) {
   const coords = lineupCoordinates(team)
+  const pointer = useRef(null)
+  const [drag, setDrag] = useState(null)
+  function start(e, id) {
+    if (locked || !e.isPrimary || e.button !== 0 || id === team.manualXI.ids[0]) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointer.current = { id, x: e.clientX, y: e.clientY, pointerId: e.pointerId }
+  }
+  function move(e) {
+    const down = pointer.current
+    if (!down || down.pointerId !== e.pointerId) return
+    const dx = e.clientX - down.x, dy = e.clientY - down.y
+    if (!down.moved && Math.hypot(dx, dy) < 7) return
+    down.moved = true
+    const hit = document.elementsFromPoint(e.clientX, e.clientY)
+      .find(el => el.matches('button.card') && el.dataset.player !== down.id)
+    setDrag({ id: down.id, dx, dy, target: hit?.dataset.player })
+  }
+  function end(e) {
+    const down = pointer.current
+    if (!down || down.pointerId !== e.pointerId) return
+    if (down.moved && e.type === 'pointerup' && !locked) {
+      const hit = document.elementsFromPoint(e.clientX, e.clientY)
+        .find(el => el.matches('button.card') && el.dataset.player !== down.id)
+      if (hit) swap(down.id, hit.dataset.player)
+    }
+    pointer.current = null
+    setDrag(null)
+  }
   return (
-    <div className="pitch">
-      <div className="lines">
-        <i />
-      </div>
+    <div className="pitch" aria-label="Onze titulares">
+      <div className="lines"><i /></div>
       {tacticalLineup(team).map(({ player: p, pos }, i) => {
         const [x, y] = coords[i]
+        const moving = drag?.id === p.id
         return (
           <button
             type="button"
             className="card"
-            style={{ left: x + '%', top: y + '%' }}
+            style={{ left: x + '%', top: y + '%', translate: moving ? drag.dx + 'px ' + drag.dy + 'px' : undefined }}
             key={p.id}
+            data-player={p.id}
+            data-slot={pos}
+            data-drag={moving ? 'moving' : drag?.target === p.id && i ? 'target' : undefined}
+            data-movable={!locked && i !== 0}
             aria-pressed={selected === p.id}
+            onPointerDown={e => start(e, p.id)}
+            onPointerMove={move}
+            onPointerUp={end}
+            onPointerCancel={end}
+            onLostPointerCapture={end}
             onClick={() => select(p.id)}
-            title={p.name + ' · ' + p.pos}
+            title={p.name + ' · ' + pos + ' · Origem ' + p.pos}
           >
-            <strong>
-              {p.ovr}
-              <small>{pos}</small>
-            </strong>
-            <i style={face(p)} />
-            <span>{p.name}</span>
+            <Card team={team} player={p} pos={pos} index={i} />
           </button>
         )
       })}
     </div>
   )
 }
-function Lineup({ team, patch, full, locked }) {
-  const [selected, select] = useState(team.manualXI.ids[0]),
+function Lineup({ team, patch, full, locked, initial }) {
+  const [selected, select] = useState(initial || team.manualXI.ids[0]),
     [move, setMove] = useState(false)
   useEffect(() => {
     if (!team.manualXI.ids.includes(selected)) {
@@ -99,22 +135,21 @@ function Lineup({ team, patch, full, locked }) {
     p.ovr = calculateOverall(p.pos, p.detail)
     patch({ players: team.players.map((row) => (row.id === p.id ? p : row)) })
   }
+  function swap(from, to) {
+    const order = team.manualXI.ids
+    if (locked || ![from, to].every(id => order.indexOf(id) > 0)) return
+    patch({ manualXI: { ...team.manualXI, ids: order.map(id => id === from ? to : id === to ? from : id) } })
+    setMove(false)
+    select(from)
+  }
   function choose(id) {
-    if (move && id !== selected) {
-      if ([selected, id].includes(team.manualXI.ids[0])) return
-      patch({
-        manualXI: {
-          ...team.manualXI,
-          ids: team.manualXI.ids.map((k) => (k === selected ? id : k === id ? selected : k)),
-        },
-      })
-    }
+    if (move && id !== selected && !locked) return swap(selected, id)
     setMove(false)
     select(id)
   }
   return (
     <div className="two">
-      <Pitch {...{ team, selected }} select={choose} />
+      <Pitch {...{ team, selected, swap, locked }} select={choose} />
       <section>
         <label>
           Formação
@@ -135,17 +170,20 @@ function Lineup({ team, patch, full, locked }) {
             {options(Object.keys(TACTICS))}
           </select>
         </label>
-        <h2>{player.name}</h2>
+        <div className="player-focus">
+          <Card team={team} player={player} />
+          <div><small>Titular · {team.id}</small><h2>{player.name}</h2>
         <p>
           {player.pos}　•　{player.ovr} OVR
         </p>
+        </div></div>
         <button disabled={locked || player.pos === 'GOL'} onClick={() => setMove(!move)}>
           {move ? 'Cancelar movimento' : 'Mover no campo'}
         </button>
         <p>
           {move
             ? 'Escolha outra carta de linha para inverter as posições.'
-            : 'Selecione uma carta para ver ou editar o atleta.'}
+            : 'Toque para consultar. Arraste uma carta de linha sobre outra ou use Mover no campo.'}
         </p>
         {!full && <p>Dados individuais protegidos pela organização.</p>}
         <fieldset disabled={locked || !full}>
@@ -556,6 +594,7 @@ function Club({ session }) {
     admin = member.role === 'admin'
   const [id, switchClub] = useState(member.club || ids[0]),
     [page, tab] = useState(0),
+    [focus, setFocus] = useState(null),
     [draft, setDraft] = useState(null),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
@@ -616,6 +655,7 @@ function Club({ session }) {
                 value={id}
                 onChange={(e) => {
                   if (draft && !confirm('Descartar alterações do clube atual?')) return
+                  setFocus(null)
                   switchClub(e.target.value)
                   setDraft(null)
                 }}
@@ -745,19 +785,14 @@ function Club({ session }) {
             </section>
             <section>
               <small>02　/　TITULARES</small>
-              <h2>Destaques do elenco</h2>
-              {team.players
-                .slice()
-                .sort((a, b) => b.ovr - a.ovr)
-                .slice(0, 5)
-                .map((p) => (
-                  <div className="star" key={p.id}>
-                    <i style={face(p)} />
-                    <small>{p.pos}</small>
-                    <b>{p.name}</b>
-                    <strong>{p.ovr}</strong>
-                  </div>
+              <h2>Onze inicial</h2>
+              <div className="squad-deck">
+                {tacticalLineup(team).map(({ player, pos }, index) => (
+                  <button key={player.id} title={player.name + ' · ' + pos} onClick={() => { setFocus(player.id); tab(1) }}>
+                    <Card {...{ team, player, pos, index }} />
+                  </button>
                 ))}
+              </div>
               <button onClick={() => tab(1)}>
                 Ver os 11 titulares <ArrowRight size={17} />
               </button>
@@ -769,7 +804,7 @@ function Club({ session }) {
             </section>
           </div>
         )}
-        {page === 1 && <Lineup key={id} {...{ team, patch, locked, full }} />}
+        {page === 1 && <Lineup key={id} initial={focus} {...{ team, patch, locked, full }} />}
         {page === 2 && <Import key={id} {...{ team, patch, send, run, tab }} blocked={locked || !full} />}
         {page === 3 && (
           <Trades

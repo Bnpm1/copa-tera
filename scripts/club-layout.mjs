@@ -1,3 +1,4 @@
+import { viewports } from './club-viewports.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
@@ -17,14 +18,21 @@ try {
   const s = p.getByLabel('Formação')
   const list = await s.locator('option').allTextContents()
   const rows = []
-  for (const width of [390, 768, 1024, 1366, 1920]) {
-    await p.setViewportSize({ width, height: 900 })
+  for (const [width, height] of viewports) {
+    await p.setViewportSize({ width, height })
     for (const formation of list) {
       await s.selectOption(formation)
       const check = await p.evaluate(() => {
         const cards = Array.from(document.querySelectorAll('.card'), (e) => e.getBoundingClientRect())
         return {
           n: cards.length,
+          portraits: document.querySelectorAll('.card .ft-photo').length,
+          unique: new Set(Array.from(document.querySelectorAll('.card'), e => e.dataset.player)).size,
+          keepers: document.querySelectorAll('.card[data-slot=GOL]').length,
+          foil: Array.from(document.querySelectorAll('.card')).every(e =>
+            getComputedStyle(e).backgroundImage === 'none' &&
+            getComputedStyle(e.querySelector('.player-foil'), '::before').clipPath.startsWith('polygon(')
+          ),
           overlap: Math.max(
             ...cards.flatMap((a, i) =>
               cards
@@ -43,12 +51,12 @@ try {
       rows.push({ width, formation, ...check })
     }
   }
-  assert.equal(rows.length, 85)
+  assert.equal(rows.length, 153)
   assert.deepEqual(
-    rows.filter((r) => r.overflow || r.n !== 11 || r.overlap > 0.01),
+    rows.filter((r) => r.overflow || r.n !== 11 || r.portraits !== 11 || r.unique !== 11 || r.keepers !== 1 || !r.foil || r.overlap > 0.01),
     [],
   )
-  console.log('85 combinações de formação e largura OK')
+  console.log('153 combinações de formação e largura OK')
 } finally {
   await b.close()
 }

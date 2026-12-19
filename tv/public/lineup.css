@@ -114,3 +114,5 @@ img.lim-badge{clip-path:polygon(50% 7%,54% 13%,58% 10%,61% 17%,79% 22%,79% 27%,8
 
 .wave-field>.wave-ticket>.player-foil[data-club]{width:100%;height:auto;max-height:100%}
 .wave-ticket>.player-foil[data-club]>b,#intro .wave-ticket>.player-foil[data-club]>b{inset-inline:0;padding-inline:3%}
+
+.ft-lineup .ft-field .ft-ticket .foil-number,.player-foil[data-club]>.foil-number{position:absolute;right:0;top:46%;padding:1px 3px;font:bold 10cqw/1.2 system-ui;color:#ffe4a4;background:#10121e;border:1px solid #dfbb7c;border-radius:4px;white-space:nowrap}

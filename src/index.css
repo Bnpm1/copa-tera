@@ -1444,7 +1444,7 @@ button.ft-feature:hover{border-color:#77efdc}
  .ft-field button.ft-ticket .player-foil>b{color:#fff}
  @media(min-width:1000px){
   .ft-lineup .ft-field{height:clamp(632px,calc(100dvh - 185px),800px);max-width:1000px}
-  .ft-lineup .ft-field button.ft-ticket{height:18.5%}
+  .ft-lineup .ft-field button.ft-ticket{height:17.5%}
  }
 /* Painéis de competição para monitores e notebooks */
 .identity-pin,.leader-pin,.market-line>div{
@@ -1528,7 +1528,6 @@ button.ft-feature:hover{border-color:#77efdc}
 .podium .laureate>div{background:linear-gradient(120deg,#332c21,#102137);border:1px solid #e5bd7488;border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}
 .podium .lift-cup{filter:drop-shadow(0 0 18px #ffcb585c)}
 @media(min-width:960px){.rankings .rank-line{padding:9px 12px;font-variant-numeric:tabular-nums}.rankings .rank-line:first-of-type{background-color:#47361944}}
-.ft-lineup .ft-field .ft-ticket .foil-number{position:absolute;right:0;top:46%;padding:1px 3px;font:bold 10cqw/1.2 system-ui;color:#ffe4a4;background:#10121e;border:1px solid #dfbb7c;border-radius:4px;white-space:nowrap}
 .final-pair{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:20px}
 .final-pair .tv-grass{max-width:100%}
 .final-pair .tv-toggle{display:none}
@@ -1742,7 +1741,7 @@ button.ft-feature:hover{border-color:#77efdc}
 @media(max-width:1023px){.ft-plan{grid-template-columns:minmax(0,1fr)}}
 .ft-lineup .ft-field button.ft-ticket .player-foil{max-width:100%;min-width:0}
 @container (660px <= width < 785px){
- .ft-lineup .ft-field button.ft-ticket{width:16.5%;height:17%}
+ .ft-lineup .ft-field button.ft-ticket{width:15.8%;height:17%}
 }
 @media(max-width:520px){
  .round-state{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
