@@ -10,21 +10,25 @@ function inject(source,anchor,patch){
 }
 const mode=process.argv[2]||'decoy',index=Number(process.argv[3]||0)
 const run=src=>{
- const q=runRadarRegression(src,worker,{start:0,end:1,seed:723580+index,stress:true,auditOnly:true})
+ const q=runRadarRegression(src,worker,{start:0,end:1,seed:723580+(mode==="decoy"?index:Math.floor(index/2)),stress:true,auditOnly:true})
  assert.deepEqual(q.failures,{})
  return q.audit[0]
 }
 if(mode==='decoy'){
  const tag='guard,runner:runner.id,sameGuard:'
  const src=inject(app,tag,'k,peer:pair[1]?.id,room,minute:currentPlay.minute,'+tag)
- const record=inject(src,' action.profile=profiles[side]',` for(const l of action.lures||[])l.received=!!l.peer&&action.type==='pass'&&action.player===l.peer
+ const record=inject(src,' action.profile=profiles[side]',` for(const l of action.lures||[]){
+   l.received=!!l.peer&&action.type==='pass'&&action.player===l.peer
+   const settled=opts.radar?.field?.players
+   if(settled?.[l.peer])l.peerSpace=Math.min(...rivals.map(x=>distance(settled[l.peer],settled[x.id])))
+  }
  action.profile=profiles[side]`)
  const on=run(record),off=run(inject(record,'if(k-lure.k<=2&&','if(false&&k-lure.k<=2&&'))
  const matched=[]
  for(const [i,a] of on.decoys.entries()){
   const b=off.decoys[i]
   if(!b||['k','guard','runner','peer','minute'].some(k=>a[k]!==b[k]))break
-  if(a.sameGuard&&b.sameGuard&&a.peer)matched.push([a.room,b.room,a.received,b.received])
+  if(a.sameGuard&&b.sameGuard&&a.peer&&a.peerSpace!=null&&b.peerSpace!=null)matched.push([a.room,b.room,a.received,b.received,a.peerSpace,b.peerSpace])
  }
  console.log(JSON.stringify(matched))
 }else{

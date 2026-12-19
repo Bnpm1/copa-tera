@@ -198,7 +198,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(c.selectable)canvas.targets=positions
  let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
- const jump=f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
+ const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
  const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  const rising=m.rising?.id===z.id?m.rising.amount:0
@@ -228,7 +228,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(rising*.92);ctx.scale(1+rising*.62,1-rising*.31);ctx.translate(-v.x,-v.y)
  }
  if(moving){
-  const stretch=f?.wall?.low===z.id?1:f?.wall?.standing?.includes(z.id)?Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.06)/.53))):slide?Math.sin(Math.PI*u*.73):Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
+  const stretch=f?.jump?.ids?.includes(z.id)?f.jump.lift:f?.header?.player===z.id?Math.max(0,1-u*3):f?.wall?.low===z.id?1:f?.wall?.standing?.includes(z.id)?Math.sin(Math.PI*Math.max(0,Math.min(1,(u-.06)/.53))):slide?Math.sin(Math.PI*u*.73):Math.sin(Math.PI*(dive?u*.78:Math.min(1,u*1.5)))
   const aim=Math.atan2(m.ball.y-v.y,m.ball.x-v.x)
   ctx.save();ctx.translate(v.x,v.y-(jump?12*stretch:0));ctx.rotate(aim)
   ctx.lineCap='round'

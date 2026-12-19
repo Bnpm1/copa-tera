@@ -33,7 +33,7 @@ for(const margin of [-2,0,2])for(const side of [0,1])for(let j=0;j<90;j++){
 const ties=[0,0]
 for(let j=0;j<6;j++){
  const race=[0,1,2].map(i=>({id:i,side:(j+i)%2,time:.25}))
- ties[recoveryWinner(race,()=>0).side]++
+ ties[recoveryWinner(race,()=>0,()=>j%2?.75:.25).side]++
 }
 assert.deepEqual(ties,[3,3])
 const games=[0,1].map(i=>({result:{stats:[{id:'zero',minutes:0},{id:'partial',minutes:i?undefined:45},{id:'missing'},{id:'ok',minutes:90}]}}))

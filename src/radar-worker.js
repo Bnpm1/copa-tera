@@ -60,6 +60,14 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const reach=10+Math.sqrt(upper**2+fore**2-2*upper*fore*Math.cos(.65+extension*2.46))+body.react*.063*extension
    const left=Math.hypot(dx,dy+6,height-12),right=Math.hypot(dx,dy-6,height-12)
    const margin=Math.min(left,right)-reach-3
+   // Closest approach is a diagnostic, not evidence that the keeper caught the ball.
+   const x=out[k*3],y=out[k*3+1],elapsed=k/n*seg.duration
+   const beforeLine=seg.sides[seg.diver]===0?x>=25:x<=975
+   const ready=elapsed>=Math.max(0,(action.reversal?210:135)-body.react+body.fatigue*45)+(seg.recoveringMs||0)*.5
+   const pitchSide=seg.sides[seg.diver]===0?dx>=-3:dx<=3
+   if(beforeLine&&ready&&pitchSide&&height<=24&&Math.hypot(dx,dy)<=reach+3&&
+      (!seg.windowRead||margin<seg.windowRead.margin))seg.windowRead={x,y,height,left,right,margin,elapsed}
+
    if(!seg.gloves||margin<seg.gloves.margin)seg.gloves={margin,left,right,height,reach,u:k/n}
    if(!seg.keeperAction||Math.hypot(dx,dy)>reach+3)continue
    if(height>20&&Math.min(left,right)>reach+3)continue
@@ -347,15 +355,17 @@ function* bakeRadarPaths(frames){
    }
   }const buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=holdSteps;seg.duration+=holdSteps*dt;frame.duration+=holdSteps*dt;seg.challengeAt=before/seg.duration;}
   if(seg.offside){const q=seg.offside,depth=p=>q.side===0?p.x:1000-p.x,ball=prevBall||seg.start.ball,line=ids.filter(id=>seg.sides[id]!==q.side).map(id=>depth(origin[id])).sort((a,b)=>b-a)[1];seg.offsideLine=line;seg.offsideConfirmed=depth(origin[q.receiver])>Math.max(500,depth(ball),line)+.01;seg.offsideLabel=seg.label.replace('Passe em profundidade de ','');}
-  const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}if(['cross','shot','pass','miss','clear'].includes(seg.kind))ballPath(seg)
+  const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}if(seg.diver&&seg.kind==='shot')seg.recoveringMs=recovery[seg.diver]?.ms||0
+  if(['cross','shot','pass','miss','clear'].includes(seg.kind))ballPath(seg)
   if(seg.reach)intercept(seg,endpoint)
   const save=seg.kind==='shot'&&!seg.cut&&!seg.shootout&&seg.keeperAction?.contact!=null
   const tail=save?seg.duration*(1-seg.keeperAction.contact):0
   const residual=Math.max(0,(recovery[seg.diver]?.ms||0)-seg.duration+tail)
+  const previousEffort=residual>0?recovery[seg.diver].chain:0
   for(const id in recovery)if((recovery[id].ms-=seg.duration)<=0)delete recovery[id]
   if(seg.diver&&!seg.cut&&!seg.shootout){
    const total=(seg.keeperAction?.reversal?125:0)+180*(seg.bodies?.[seg.diver]?.fatigue||0)+(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
-   const chain=Math.min(3,(recovery[seg.diver]?.chain||0)+1)
+   const chain=Math.min(3,previousEffort+1)
    const stretch=seg.keeperAction?.reach
    const effort=stretch?clamp((Math.min(...stretch)-13)/10,0,1):0
    const time=total+residual*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145

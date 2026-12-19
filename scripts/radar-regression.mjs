@@ -73,19 +73,31 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   const j=clock.findIndex(t=>t>ms)-1
   return j<0?'end':sampleRadar(frames[j],ms-clock[j]).owner??null
  }
- const path=(ms,until=ms+3000)=>{
-  const trace=[]
-  for(let j=clock.findIndex(t=>t>ms)-1;j>=0&&j<frames.length&&clock[j]<until;j++){
-   let at=clock[j]
-   for(const seg of frames[j].segments){
-    at+=seg.duration
-    if(at<=ms||at>until)continue
-    const id=seg.end.owner??null
-    if(trace.at(-1)?.id!==id)trace.push({dt:Math.round(at-ms),id})
+ // Ownership can change during an interception, long before the end of a segment.
+ const changes=[],touches=[]
+ for(const [j,f] of frames.entries()){
+  let t=clock[j]
+  for(const seg of f.segments){
+   const one={duration:seg.duration,segments:[seg]}
+   const sample=k=>{
+    const at=seg.duration*k/seg.samplesCount,id=sampleRadar(one,at).owner??null
+    if(!changes.length||changes.at(-1).id!==id)changes.push({at:t+at,id})
    }
+   sample(0)
+   if(seg.cut)touches.push({at:t+seg.cut.u*seg.duration,id:seg.cut.id,deflected:!!seg.cut.deflected})
+   if(seg.keeperAction?.contact!=null&&!seg.cut)touches.push({at:t+seg.keeperAction.contact*seg.duration,id:seg.diver,save:true})
+   if(seg.start.owner||seg.end.owner||seg.cut)for(let k=1;k<seg.samplesCount;k++)sample(k)
+   sample(seg.samplesCount)
+   t+=seg.duration
   }
+ }
+ const path=(ms,until=ms+3000)=>{
+  const trace=[],initial=changes.findLast(v=>v.at<=ms)
+  if(initial)trace.push({dt:0,id:initial.id})
+  for(const v of changes)if(v.at>ms&&v.at<=until)trace.push({dt:Math.round(v.at-ms),id:v.id})
   return trace
  }
+ const possessionEnd=i=>clock[(i<r.firstEnd?r.firstEnd:r.end)*4]
  const dives=frames.flatMap(f=>f.segments).filter(s=>s.diver&&!s.cut&&!s.shootout)
  const midfield=r.stats.filter(p=>SECTOR(p.pos)==='MEI').reduce((a,p)=>[a[0]+p.minutes,a[1]+p.g,a[2]+p.a],[0,0,0])
  for(const [i,e] of r.events.entries()){
@@ -94,7 +106,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
    const c=e.contactRead,dx=c?Math.max(1,e.side?c.x-25:975-c.x):null,dy=c?c.y-275:null
    const range=c?Math.round(Math.hypot(dx,dy)):null
    const flight=frames.slice(i*4,i*4+4).flatMap(f=>f.segments).findLast(s=>s.kind==='shot')
-   shots.push({gloves:flight?.gloves,matched:e.penaltyPlan?.matched,raw:e.rawXG,creation:e.creationXG,post:e.postShotXG,inFlight:e.blockedInFlight,duel:e.delivery?.duel?.margin,header:!!e.delivery,followUp:e.followUp,pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
+   shots.push({window:flight?.windowRead,touch:e.delivery?.finishTouch,peaks:e.delivery?.jumpPeaks,gloves:flight?.gloves,matched:e.penaltyPlan?.matched,raw:e.rawXG,creation:e.creationXG,post:e.postShotXG,inFlight:e.blockedInFlight,duel:e.delivery?.duel?.margin,header:!!e.delivery,followUp:e.followUp,pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
    if(e.type==='save'){
     const seg=flight,a=seg?.keeperAction
     if(!seg||seg.cut||a?.contact==null){q.unconfirmed=(q.unconfirmed||0)+1;continue}
@@ -112,20 +124,20 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
     }
     const chain=same?prior.chain+1:1
     if(chain>1)q.repeatDive=(q.repeatDive||0)+1
-    list.push({...a,index:i,keeper:seg.diver,spill:!!e.loose,m:e.minute,range,ms,interval:same?ms-prior.ms:null,chain,trace:e.loose?path(ms):undefined,control:e.loose?[500,1000,3000].map(dt=>ownerAt(ms+dt)):undefined})
+    list.push({...a,index:i,keeper:seg.diver,spill:!!e.loose,m:e.minute,range,ms,interval:same?ms-prior.ms:null,chain,trace:e.loose?path(ms,Math.min(ms+3000,possessionEnd(i))):undefined,touches:e.loose?touches.filter(v=>v.at>ms+.001&&v.at<=Math.min(ms+3000,possessionEnd(i))):undefined,control:e.loose?[500,1000,3000].map(dt=>ms+dt>=possessionEnd(i)?"end":ownerAt(ms+dt)):undefined})
    }
   }
   if(e.loose){
    const next=r.events[i+1]
    if(e.loose.contest?.length>=3){
-    const changes=path(clock[i*4+3],clock[Math.min((i+3)*4,frames.length)])
-    const stable=changes.find((v,j)=>v.id&&(changes[j+1]?.dt??clock[Math.min((i+3)*4,frames.length)]-clock[i*4+3])-v.dt>=200)
+    const end=possessionEnd(i),changes=path(clock[i*4+3],end)
+    const stable=changes.find((v,j)=>v.id&&(changes[j+1]?.dt??end-clock[i*4+3])-v.dt>=200)
     contests.push({event:i,players:e.loose.contest,winner:e.loose.id,stable:stable?.id})
    }
    rebounds.push({choice:next?.reboundChoice,kind:e.type,m:e.minute,won:e.loose.id,attack:r.stats.find(p=>p.id===e.loose.id)?.team===r.teams[e.side],next:next?.side===e.side,shot:!!next?.xG&&next.side===e.side})
   }
  }
- audit.push({n,startSeed,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap(e=>e.lures||[])})
+ audit.push({n,startSeed,reviews:r.events.filter(e=>e.reviewedGoal).length,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap(e=>e.lures||[])})
  if(Math.abs(q.audit.at(-1).extra)>.001)error('netClock',n,0,{})
  addedCounts[r.added]=(addedCounts[r.added]||0)+1
  if(budgets.length!==r.end*4||budgets.some(v=>!Number.isFinite(v)||v<=0))error('invalidBudget',n,0,{length:budgets.length})
@@ -230,7 +242,8 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(depth(b.ball)<=depth(a.ball)||depth(b.ball)>=830)error('unsafeShortRestart',n,i,{from:depth(a.ball),to:depth(b.ball)});
  }
  if(seg.aerial?.kind==='freeKick'){
-  const z=seg.aerial,next=frame.segments[frame.segments.indexOf(seg)+1];
+  const z=seg.aerial,after=frame.segments.slice(frame.segments.indexOf(seg)+1),next=after[0]?.cushion?after[1]:after[0];
+  if(after[0]?.cushion&&(after[0].end.owner!==z.receiver||next?.header))error('aerialControl',n,i,{})
   if(z.winner===z.receiver){
    q.freeKickShots=(q.freeKickShots||0)+1;
    if((next?.kind!=='shot'&&!next?.cut?.shot)||next.start.owner!==z.receiver||next.start.owner===z.marker||(event.side===0?1:-1)*(next.ballEnd.x-b.ball.x)<=0)error('freeKickRetreat',n,i,{outcome:event.type,from:b.ball,to:next?.ballEnd});

@@ -645,7 +645,7 @@ function paint(now){
  const {contact,flight,rotation,owner,ball}=pose
  const m={players,stride:pose.stride&&{...pose.stride,id:pose.stride.id+1},rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
-  flight:flight&&{save:pose.save,from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
+  flight:flight&&{jump:pose.jump,save:pose.save,from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
  drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
  texture=m.pitchTexture
