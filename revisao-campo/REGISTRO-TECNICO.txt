@@ -51,3 +51,6 @@ Solicitação — Evitar o bloqueio da Liga e Copa. Uma aba de produção perdeu
 
 17 • Isolamento de falha
 O 404 controlado no painel de elenco removeu o menu inteiro. Tratar a rejeição da importação no painel e repetir a navegação até a montagem da Copa.
+
+18 • Verificação final
+O teste de indisponibilidade preservou o botão da Liga e abriu a montagem da Copa. A revisão d21ad77 protege a navegação. Consolidar amostras, notas e pendências e verificar as referências contra alterações concorrentes.

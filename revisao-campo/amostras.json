@@ -1,0 +1,1694 @@
+{
+ "lotes": [
+  {
+   "seed": 67451891,
+   "mode": "full",
+   "stress": false,
+   "shots": [
+    291,
+    40,
+    49.63,
+    0.091616
+   ]
+  },
+  {
+   "seed": 67455204,
+   "mode": "live",
+   "stress": false,
+   "shots": [
+    301,
+    42,
+    49.849,
+    0.081607
+   ]
+  },
+  {
+   "seed": 67458517,
+   "mode": "full",
+   "stress": true,
+   "shots": [
+    316,
+    52,
+    51.516,
+    0.095689
+   ]
+  },
+  {
+   "seed": 67461830,
+   "mode": "live",
+   "stress": true,
+   "shots": [
+    339,
+    54,
+    56.032,
+    0.096016
+   ]
+  },
+  {
+   "seed": 67465143,
+   "mode": "full",
+   "stress": false,
+   "shots": [
+    293,
+    40,
+    52.786,
+    0.092752
+   ]
+  },
+  {
+   "seed": 67468456,
+   "mode": "live",
+   "stress": false,
+   "shots": [
+    311,
+    57,
+    50.832,
+    0.097467
+   ]
+  },
+  {
+   "seed": 67471769,
+   "mode": "full",
+   "stress": true,
+   "shots": [
+    309,
+    48,
+    53.536,
+    0.080978
+   ]
+  },
+  {
+   "seed": 67475082,
+   "mode": "live",
+   "stress": true,
+   "shots": [
+    310,
+    44,
+    44.585,
+    0.075094
+   ]
+  },
+  {
+   "seed": 67478395,
+   "mode": "full",
+   "stress": false,
+   "shots": [
+    316,
+    41,
+    50.735,
+    0.084003
+   ]
+  },
+  {
+   "seed": 67481708,
+   "mode": "live",
+   "stress": false,
+   "shots": [
+    326,
+    52,
+    51.915,
+    0.109222
+   ]
+  },
+  {
+   "seed": 67485021,
+   "mode": "full",
+   "stress": true,
+   "shots": [
+    336,
+    44,
+    55.599,
+    0.079448
+   ]
+  },
+  {
+   "seed": 67488334,
+   "mode": "live",
+   "stress": true,
+   "shots": [
+    323,
+    62,
+    55.248,
+    0.104038
+   ]
+  },
+  {
+   "seed": 83471663,
+   "mode": "full",
+   "stress": false,
+   "shots": [
+    326,
+    51,
+    50.686,
+    0.103775
+   ]
+  },
+  {
+   "seed": 83474976,
+   "mode": "live",
+   "stress": false,
+   "shots": [
+    303,
+    50,
+    53.169,
+    0.092327
+   ]
+  },
+  {
+   "seed": 83478289,
+   "mode": "full",
+   "stress": true,
+   "shots": [
+    308,
+    50,
+    50.38,
+    0.094897
+   ]
+  },
+  {
+   "seed": 83481602,
+   "mode": "live",
+   "stress": true,
+   "shots": [
+    309,
+    53,
+    52.041,
+    0.10185
+   ]
+  }
+ ],
+ "comparação": {
+  "6820def": {
+   "games": 300,
+   "shots": [
+    3848,
+    619,
+    637.118,
+    0.09789
+   ],
+   "byKind": {
+    "cabeça": [
+     269,
+     52,
+     49.276,
+     0.150082
+    ],
+    "cavadinha": [
+     135,
+     53,
+     51.704,
+     0.226377
+    ],
+    "colocada": [
+     158,
+     34,
+     33.584,
+     0.139131
+    ],
+    "coxa": [
+     52,
+     8,
+     11.343,
+     0.106586
+    ],
+    "forte": [
+     1404,
+     144,
+     158.61,
+     0.078
+    ],
+    "free": [
+     114,
+     2,
+     3.528,
+     0.016902
+    ],
+    "peito": [
+     331,
+     32,
+     36.837,
+     0.08232
+    ],
+    "pen": [
+     143,
+     121,
+     124.305,
+     0.105767
+    ],
+    "rasteira": [
+     1242,
+     173,
+     167.931,
+     0.100169
+    ]
+   },
+   "follow": [
+    161,
+    63,
+    61.224,
+    0.224943
+   ],
+   "gloves": 117,
+   "repeats": 4,
+   "second": [
+    59,
+    220
+   ],
+   "decoy": [
+    36,
+    1170
+   ],
+   "surface": null,
+   "saves": 1030,
+   "parts": {
+    "pés": 362,
+    "corpo": 393,
+    "mãos": 275
+   },
+   "unconfirmed": 0,
+   "fail": []
+  },
+  "595d82e": {
+   "games": 300,
+   "shots": [
+    3771,
+    576,
+    622.265,
+    0.090759
+   ],
+   "byKind": {
+    "cabeça": [
+     286,
+     52,
+     54.146,
+     0.148184
+    ],
+    "cavadinha": [
+     137,
+     53,
+     53.282,
+     0.21769
+    ],
+    "colocada": [
+     172,
+     20,
+     30.158,
+     0.094687
+    ],
+    "coxa": [
+     57,
+     7,
+     13.297,
+     0.105532
+    ],
+    "forte": [
+     1318,
+     126,
+     140.613,
+     0.069361
+    ],
+    "free": [
+     134,
+     1,
+     3.299,
+     0.007623
+    ],
+    "peito": [
+     353,
+     51,
+     40.205,
+     0.118783
+    ],
+    "pen": [
+     144,
+     123,
+     126.479,
+     0.125022
+    ],
+    "rasteira": [
+     1170,
+     143,
+     160.786,
+     0.081515
+    ]
+   },
+   "follow": [
+    177,
+    66,
+    69.157,
+    0.199088
+   ],
+   "gloves": 50,
+   "repeats": 9,
+   "second": [
+    38,
+    193
+   ],
+   "decoy": [
+    46,
+    1241
+   ],
+   "surface": 1010,
+   "saves": 1010,
+   "parts": {
+    "mãos": 701,
+    "pés": 303,
+    "corpo": 6
+   },
+   "unconfirmed": 0,
+   "fail": []
+  }
+ },
+ "independente": {
+  "games": 100,
+  "shots": [
+   1246,
+   204,
+   206.276,
+   0.098319
+  ],
+  "byKind": {
+   "cabeça": [
+    106,
+    21,
+    18.702,
+    0.149316
+   ],
+   "cavadinha": [
+    48,
+    21,
+    20.957,
+    0.256384
+   ],
+   "colocada": [
+    77,
+    7,
+    11.979,
+    0.076557
+   ],
+   "coxa": [
+    14,
+    2,
+    2.695,
+    0.136463
+   ],
+   "forte": [
+    407,
+    49,
+    42.49,
+    0.08634
+   ],
+   "free": [
+    37,
+    0,
+    0.898,
+    0.000658
+   ],
+   "peito": [
+    108,
+    11,
+    12.649,
+    0.086879
+   ],
+   "pen": [
+    47,
+    40,
+    40.523,
+    0.111739
+   ],
+   "rasteira": [
+    402,
+    53,
+    55.381,
+    0.091461
+   ]
+  },
+  "follow": [
+   65,
+   28,
+   24.985,
+   0.240635
+  ],
+  "gloves": 16,
+  "repeats": 6,
+  "second": [
+   13,
+   65
+  ],
+  "decoy": [
+   11,
+   393
+  ],
+  "surface": 338,
+  "saves": 338,
+  "parts": {
+   "mãos": 229,
+   "pés": 108,
+   "corpo": 1
+  },
+  "unconfirmed": 0,
+  "fail": []
+ },
+ "jogos detalhados": [
+  {
+   "formations": {
+    "4-3-3": 2,
+    "4-4-2": 1,
+    "3-5-2": 2,
+    "4-2-3-1": 1,
+    "4-3-3 defensivo": 1,
+    "4-3-2-1": 2,
+    "3-4-3 ofensivo": 1,
+    "5-2-1-2": 1,
+    "4-1-2-3": 1
+   },
+   "games": 6,
+   "minutes": 568,
+   "renderSamples": 254254,
+   "physical": 42,
+   "confirmed": 42,
+   "failures": {},
+   "maxPossessionGap": 20.965848614127374,
+   "maxPlayerStep1x": 2.9568723024275867,
+   "offBall": {
+    "open": {
+     "n": 1149,
+     "attack": 8042,
+     "defend": 9138,
+     "gap": 42374.9226471013,
+     "closed": 929,
+     "multiple": 1129
+    },
+    "setup": {
+     "n": 20,
+     "attack": 160,
+     "defend": 188,
+     "gap": 952.1738734541387,
+     "closed": 20,
+     "multiple": 20
+    },
+    "release": {
+     "n": 16,
+     "attack": 94,
+     "defend": 130,
+     "gap": 513.5389680285027,
+     "closed": 14,
+     "multiple": 16
+    }
+   }
+  },
+  {
+   "formations": {
+    "4-3-3": 2,
+    "4-4-2": 1,
+    "3-5-2": 2,
+    "4-2-3-1": 1,
+    "4-3-3 defensivo": 1,
+    "4-3-2-1": 2,
+    "3-4-3 ofensivo": 1,
+    "5-2-1-2": 1,
+    "4-1-2-3": 1
+   },
+   "games": 6,
+   "minutes": 566,
+   "renderSamples": 253396,
+   "physical": 42,
+   "confirmed": 42,
+   "failures": {},
+   "maxPossessionGap": 20.95456809603476,
+   "maxPlayerStep1x": 2.9573469991133314,
+   "offBall": {
+    "open": {
+     "n": 1086,
+     "attack": 7470,
+     "defend": 8544,
+     "gap": 36808.16269043174,
+     "closed": 942,
+     "multiple": 1074
+    },
+    "setup": {
+     "n": 24,
+     "attack": 184,
+     "defend": 229,
+     "gap": 913.6094236616088,
+     "closed": 21,
+     "multiple": 24
+    },
+    "release": {
+     "n": 19,
+     "attack": 113,
+     "defend": 154,
+     "gap": 633.364411124634,
+     "closed": 19,
+     "multiple": 19
+    }
+   }
+  }
+ ],
+ "duelos": {
+  "colunas": [
+   "semente",
+   "cenário",
+   "n anterior",
+   "dm anterior",
+   "n 6820def",
+   "dm 6820def",
+   "n atual",
+   "dm atual"
+  ],
+  "linhas": [
+   [
+    723580,
+    0,
+    105,
+    105.34,
+    104,
+    112.91,
+    16,
+    56.78
+   ],
+   [
+    723580,
+    1,
+    127,
+    73.4,
+    91,
+    106.55,
+    119,
+    68.22
+   ],
+   [
+    723580,
+    2,
+    120,
+    126.4,
+    104,
+    90.75,
+    129,
+    66.05
+   ],
+   [
+    723580,
+    3,
+    108,
+    108.69,
+    110,
+    79.08,
+    119,
+    57.21
+   ],
+   [
+    723580,
+    4,
+    113,
+    92.51,
+    94,
+    107.48,
+    77,
+    66.72
+   ],
+   [
+    723580,
+    5,
+    89,
+    108.08,
+    125,
+    71.47,
+    102,
+    59.35
+   ],
+   [
+    98193,
+    0,
+    90,
+    147.63,
+    105,
+    86.09,
+    87,
+    55.65
+   ],
+   [
+    98193,
+    1,
+    113,
+    89.09,
+    112,
+    92.8,
+    120,
+    59.73
+   ],
+   [
+    98193,
+    2,
+    87,
+    111.98,
+    87,
+    101.68,
+    122,
+    70.12
+   ],
+   [
+    98193,
+    3,
+    119,
+    88.89,
+    109,
+    106.36,
+    101,
+    72.55
+   ],
+   [
+    98193,
+    4,
+    117,
+    100.94,
+    126,
+    81.15,
+    99,
+    71.21
+   ],
+   [
+    98193,
+    5,
+    100,
+    110.56,
+    89,
+    100.08,
+    97,
+    63.18
+   ],
+   [
+    121217,
+    0,
+    18,
+    221.75,
+    115,
+    86.65,
+    108,
+    60.37
+   ],
+   [
+    121217,
+    1,
+    107,
+    98.91,
+    124,
+    122.3,
+    107,
+    65.36
+   ],
+   [
+    121217,
+    2,
+    113,
+    99.06,
+    123,
+    93.37,
+    104,
+    79.29
+   ],
+   [
+    121217,
+    3,
+    97,
+    143.02,
+    100,
+    86.34,
+    98,
+    81.9
+   ],
+   [
+    121217,
+    4,
+    119,
+    106.06,
+    104,
+    96.74,
+    96,
+    75.19
+   ],
+   [
+    121217,
+    5,
+    116,
+    77.14,
+    125,
+    79.92,
+    111,
+    66.91
+   ]
+  ],
+  "alternativo": [
+   {
+    "side": 0,
+    "margin": -1,
+    "n": 93,
+    "gap": 52.500071394095585
+   },
+   {
+    "side": 1,
+    "margin": -1,
+    "n": 126,
+    "gap": 53.99231076736515
+   },
+   {
+    "side": 0,
+    "margin": 0,
+    "n": 90,
+    "gap": 50.17394670219415
+   },
+   {
+    "side": 1,
+    "margin": 0,
+    "n": 94,
+    "gap": 44.36539631865822
+   },
+   {
+    "side": 0,
+    "margin": 1,
+    "n": 124,
+    "gap": 51.79829865341715
+   },
+   {
+    "side": 1,
+    "margin": 1,
+    "n": 84,
+    "gap": 72.71459276753247
+   }
+  ],
+  "pares": [
+   [
+    12.561423558213148,
+    12.561423558213148,
+    false,
+    false,
+    51.85584085590491,
+    51.85584085590491,
+    false,
+    false
+   ],
+   [
+    99.22117026950703,
+    99.22117026950703,
+    false,
+    false,
+    15.936074134444006,
+    15.936074134444006,
+    true,
+    true
+   ],
+   [
+    55.92407927245304,
+    55.92407927245304,
+    false,
+    false,
+    32.31566956196949,
+    32.31566956196949,
+    false,
+    false
+   ],
+   [
+    68.05839826649058,
+    68.05839826649058,
+    false,
+    false,
+    43.9456670732075,
+    43.9456670732075,
+    true,
+    true
+   ],
+   [
+    41.645596444886046,
+    41.645596444886046,
+    true,
+    true,
+    90.64195779888587,
+    90.64205887639177,
+    false,
+    false
+   ],
+   [
+    12.541272061795544,
+    12.541272061795544,
+    false,
+    false,
+    42.41560781233607,
+    42.14838849070142,
+    false,
+    false
+   ],
+   [
+    55.29067559123013,
+    55.349311597809375,
+    false,
+    false,
+    54.43895202923156,
+    52.05282457718418,
+    false,
+    false
+   ],
+   [
+    37.15982700750668,
+    37.162129502819546,
+    false,
+    false,
+    81.61214536584859,
+    81.60393688220836,
+    false,
+    false
+   ],
+   [
+    72.70759333579699,
+    72.37965821405444,
+    false,
+    false,
+    0,
+    0,
+    false,
+    false
+   ],
+   [
+    81.51541414728574,
+    81.51541414728574,
+    false,
+    false,
+    58.6324742570765,
+    58.6324742570765,
+    false,
+    false
+   ],
+   [
+    26.201011845344116,
+    26.201011845344116,
+    false,
+    false,
+    53.05012420913056,
+    53.11396802327236,
+    false,
+    false
+   ],
+   [
+    27.3591088188806,
+    27.3591088188806,
+    false,
+    false,
+    53.05012420913056,
+    53.11396802327236,
+    false,
+    false
+   ],
+   [
+    47.83237713776465,
+    47.83237713776465,
+    false,
+    false,
+    30.621899337198787,
+    30.621899337198787,
+    false,
+    false
+   ],
+   [
+    42.375376238050535,
+    42.375376238050535,
+    false,
+    false,
+    60.784992249435334,
+    60.784992249435334,
+    false,
+    false
+   ],
+   [
+    61.01115399054828,
+    61.01646906667372,
+    false,
+    false,
+    79.0176527091259,
+    78.44406662901613,
+    false,
+    false
+   ],
+   [
+    54.05819224966227,
+    54.05819224966227,
+    false,
+    false,
+    42.11807309017729,
+    42.11807309017729,
+    false,
+    false
+   ],
+   [
+    80.0304783956747,
+    80.0304783956747,
+    false,
+    false,
+    99.58269065676788,
+    99.58269065676788,
+    false,
+    false
+   ],
+   [
+    64.79295464412395,
+    68.00639340776134,
+    false,
+    false,
+    63.090995703539704,
+    70.50200448150042,
+    false,
+    false
+   ]
+  ]
+ },
+ "goleiro": [
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 360,
+   "rest": false,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 1050,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 854
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 360,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 360,
+   "rest": false,
+   "repeat": false,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 1050,
+   "rest": true,
+   "repeat": false,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 861
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 360,
+   "rest": false,
+   "repeat": false,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 481
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 481
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 360,
+   "rest": false,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 1050,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 854
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 477
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 477
+  }
+ ],
+ "distâncias": [
+  {
+   "game": 0,
+   "minute": 5,
+   "distance": 37.2948754481657,
+   "ball": 21.706153947287845
+  },
+  {
+   "game": 0,
+   "minute": 79,
+   "distance": 35.94654685274435,
+   "ball": 79.86462872316052
+  },
+  {
+   "game": 1,
+   "minute": 3,
+   "distance": 30.064751686095107,
+   "ball": 11.702790535205569
+  },
+  {
+   "game": 1,
+   "minute": 7,
+   "distance": 70.8266976417295,
+   "ball": 37.165760582211554
+  },
+  {
+   "game": 1,
+   "minute": 41,
+   "distance": 69.0928301582309,
+   "ball": 26.534894660601026
+  },
+  {
+   "game": 1,
+   "minute": 43,
+   "distance": 40.705796901043655,
+   "ball": 38.44671087741684
+  },
+  {
+   "game": 1,
+   "minute": 90,
+   "distance": 66.10454752295995,
+   "ball": 90.56299906540046
+  },
+  {
+   "game": 2,
+   "minute": 43,
+   "distance": 10.71867134677762,
+   "ball": 27.027658331765586
+  },
+  {
+   "game": 3,
+   "minute": 34,
+   "distance": 29.67309201368254,
+   "ball": 22.987828207641694
+  },
+  {
+   "game": 3,
+   "minute": 53,
+   "distance": 34.988979230666885,
+   "ball": 12.63866331058061
+  },
+  {
+   "game": 3,
+   "minute": 89,
+   "distance": 95.93848616785772,
+   "ball": 85.2112989400315
+  },
+  {
+   "game": 3,
+   "minute": 90,
+   "distance": 85.64530066606716,
+   "ball": 48.53207726981491
+  },
+  {
+   "game": 4,
+   "minute": 29,
+   "distance": 55.69836447392079,
+   "ball": 55.160104702337605
+  },
+  {
+   "game": 4,
+   "minute": 30,
+   "distance": 45.88709460006771,
+   "ball": 29.00036044811407
+  },
+  {
+   "game": 4,
+   "minute": 32,
+   "distance": 39.7185326811989,
+   "ball": 62.47929158078903
+  },
+  {
+   "game": 4,
+   "minute": 74,
+   "distance": 17.30546395398321,
+   "ball": 38.78094915510531
+  },
+  {
+   "game": 5,
+   "minute": 3,
+   "distance": 62.37157483091406,
+   "ball": 70.07735429939896
+  },
+  {
+   "game": 5,
+   "minute": 4,
+   "distance": 63.677941114724916,
+   "ball": 72.53677689223997
+  },
+  {
+   "game": 5,
+   "minute": 24,
+   "distance": 114.50498379015062,
+   "ball": 36.42993139084092
+  },
+  {
+   "game": 5,
+   "minute": 61,
+   "distance": 13.057299720039445,
+   "ball": 85.32764053419474
+  },
+  {
+   "game": 0,
+   "minute": 10,
+   "distance": 80.74956383242875,
+   "ball": 17.337717296215935
+  },
+  {
+   "game": 0,
+   "minute": 63,
+   "distance": 27.553217360347915,
+   "ball": 24.5146933728907
+  },
+  {
+   "game": 1,
+   "minute": 61,
+   "distance": 74.14790365125334,
+   "ball": 67.41773498262222
+  },
+  {
+   "game": 1,
+   "minute": 93,
+   "distance": 46.58200585326616,
+   "ball": 21.624635702790663
+  },
+  {
+   "game": 2,
+   "minute": 22,
+   "distance": 68.34034885550714,
+   "ball": 57.5389207958009
+  },
+  {
+   "game": 2,
+   "minute": 37,
+   "distance": 28.033241059807114,
+   "ball": 8.820390509705202
+  },
+  {
+   "game": 3,
+   "minute": 3,
+   "distance": 75.29933257980105,
+   "ball": 24.289567175451392
+  },
+  {
+   "game": 3,
+   "minute": 34,
+   "distance": 28.144932914520922,
+   "ball": 22.221637325436678
+  },
+  {
+   "game": 4,
+   "minute": 1,
+   "distance": 76.23327798271164,
+   "ball": 76.99063277639264
+  },
+  {
+   "game": 4,
+   "minute": 2,
+   "distance": 35.31810790240509,
+   "ball": 9.007317186276882
+  },
+  {
+   "game": 4,
+   "minute": 8,
+   "distance": 46.30192895458426,
+   "ball": 25.903352939174994
+  },
+  {
+   "game": 4,
+   "minute": 32,
+   "distance": 96.02762871224334,
+   "ball": 22.33892651118308
+  },
+  {
+   "game": 4,
+   "minute": 61,
+   "distance": 35.61949556060925,
+   "ball": 25.312028393138995
+  },
+  {
+   "game": 4,
+   "minute": 70,
+   "distance": 101.32607269432992,
+   "ball": 28.18221057853772
+  },
+  {
+   "game": 4,
+   "minute": 94,
+   "distance": 65.49188099298762,
+   "ball": 51.76035384254925
+  },
+  {
+   "game": 4,
+   "minute": 95,
+   "distance": 44.161459424457775,
+   "ball": 80.81655928879232
+  },
+  {
+   "game": 5,
+   "minute": 10,
+   "distance": 53.391655287725094,
+   "ball": 30.733710682009374
+  },
+  {
+   "game": 5,
+   "minute": 16,
+   "distance": 41.23399560040488,
+   "ball": 21.65236551244813
+  },
+  {
+   "game": 5,
+   "minute": 20,
+   "distance": 43.85485082652945,
+   "ball": 24.081880267535542
+  },
+  {
+   "game": 5,
+   "minute": 28,
+   "distance": 24.77045531634846,
+   "ball": 55.88947039271533
+  },
+  {
+   "game": 5,
+   "minute": 32,
+   "distance": 56.45231446825558,
+   "ball": 21.363392217597404
+  },
+  {
+   "game": 5,
+   "minute": 56,
+   "distance": 14.269857144439344,
+   "ball": 28.60881360744179
+  },
+  {
+   "game": 5,
+   "minute": 81,
+   "distance": 99.56025418153993,
+   "ball": 89.16221089868327
+  },
+  {
+   "game": 5,
+   "minute": 82,
+   "distance": 71.20074055935845,
+   "ball": 78.04090140621844
+  }
+ ],
+ "transições": "{ loss: 243, return5: 61, wide: 28, wideReturn: 3, vol: 8, volNext: 1 }",
+ "TV antes da retomada": {
+  "quadros": [
+   22502,
+   10724,
+   5459,
+   2966
+  ],
+  "reconexão": [
+   9711,
+   4633,
+   2364,
+   1286
+  ]
+ },
+ "rssKiB": [
+  48168,
+  60076,
+  54904
+ ],
+ "heapKiB": [
+  4772,
+  4840,
+  4890,
+  4912
+ ],
+ "FPS": [
+  [
+   {
+    "speed": 0.5,
+    "draws": 280,
+    "fps": 55.994400559944005,
+    "p95": 19.899999999906868
+   },
+   {
+    "speed": 1,
+    "draws": 289,
+    "fps": 57.79768809247684,
+    "p95": 19.20000000006985
+   },
+   {
+    "speed": 2,
+    "draws": 296,
+    "fps": 59.06297390054962,
+    "p95": 18.20000000006985
+   },
+   {
+    "speed": 4,
+    "draws": 284,
+    "fps": 56.796592204468524,
+    "p95": 20.099999999976717
+   }
+  ],
+  [
+   {
+    "speed": 0.5,
+    "draws": 284,
+    "fps": 56.79545636349066,
+    "p95": 18.399999999906868
+   },
+   {
+    "speed": 1,
+    "draws": 293,
+    "fps": 58.585939374550655,
+    "p95": 17.900000000023283
+   },
+   {
+    "speed": 2,
+    "draws": 287,
+    "fps": 57.396556206628404,
+    "p95": 19.79999999993015
+   },
+   {
+    "speed": 4,
+    "draws": 284,
+    "fps": 56.797728090876895,
+    "p95": 20.79999999993015
+   }
+  ]
+ ]
+}

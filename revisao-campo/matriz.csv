@@ -1,0 +1,606 @@
+id,tela,resolução,botões,overflow,cortes,texto
+0,Início,1024x768,19,0,0,46
+1,Campeonato,1024x768,13,0,0,46
+2,Criar campeonato,1024x768,18,0,0,46
+3,Amistoso,1024x768,9,0,0,45
+4,Ao Vivo,1024x768,15,0,0,46
+5,Apresentação,1024x768,38,0,0,46
+6,Fim de jogo,1024x768,20,0,0,46
+7,Replay,1024x768,36,0,0,46
+8,Jogadores,1024x768,204,0,0,45
+9,Carta do atleta,1024x768,0,0,0,46
+10,Times e identidade,1024x768,18,0,0,45
+11,Tática,1024x768,13,0,0,45
+12,Editar elenco,1024x768,46,0,0,45
+13,Mercado,1024x768,1,0,0,46
+14,Histórico,1024x768,5,0,0,46
+15,Almanaque,1024x768,1,0,0,45
+16,Impacto e Dados,1024x768,23,0,0,45
+17,Imprensa,1024x768,1,0,0,46
+18,Hall da Fama,1024x768,8,0,0,44
+19,Artilharia e Elencos,1024x768,7,0,0,46
+20,Clubes e campinho,1024x768,0,0,0,46
+21,Inscrições,1024x768,6,0,0,46
+22,Configurações,1024x768,3,0,0,46
+23,Estúdio da TV,1024x768,3,0,0,46
+24,Cerimônia,1024x768,2,0,0,46
+25,Campeonato,1024x768,1,0,0,45
+26,Tabela,1024x768,3,0,0,46
+27,Rodadas,1024x768,49,0,0,45
+28,Notas do jogo,1024x768,0,0,0,45
+29,Amistoso,1024x768,9,0,0,45
+30,Ao Vivo,1024x768,15,0,0,46
+31,Jogadores,1024x768,204,0,0,45
+32,Times,1024x768,46,0,0,46
+33,Mercado,1024x768,1,0,0,46
+34,Histórico,1024x768,5,0,0,46
+35,Almanaque,1024x768,1,0,0,46
+36,Impacto e Dados,1024x768,23,0,0,45
+37,Imprensa,1024x768,5,0,0,46
+38,Hall da Fama,1024x768,8,0,0,44
+39,Artilharia e Elencos,1024x768,14,0,0,46
+40,Convite e nick,1024x768,2,0,0,45
+41,Espera,1024x768,9,0,0,46
+42,Apresentação,1024x768,24,0,0,46
+43,Transmissão,1024x768,13,0,0,46
+44,Chat,1024x768,17,0,0,46
+45,Chaveamento,1024x768,14,0,0,46
+46,Estatísticas,1024x768,8,0,0,46
+47,Jogadores,1024x768,30,0,0,46
+48,Súmula e estatísticas,1024x768,11,0,0,46
+49,Súmula e acontecimentos,1024x768,12,0,0,46
+50,Súmula e notas,1024x768,33,0,0,46
+51,Artilharia,1024x768,8,0,0,46
+52,Apostas,1024x768,22,0,0,46
+53,Encerramento,1024x768,14,0,0,45
+54,Final e taça,1024x768,9,0,0,45
+0,Início,1093x614,19,0,0,46
+1,Campeonato,1093x614,13,0,0,46
+2,Criar campeonato,1093x614,18,0,0,46
+3,Amistoso,1093x614,9,0,0,45
+4,Ao Vivo,1093x614,15,0,0,46
+5,Apresentação,1093x614,38,0,0,46
+6,Fim de jogo,1093x614,22,0,0,46
+7,Replay,1093x614,30,0,0,46
+8,Jogadores,1093x614,204,0,0,45
+9,Carta do atleta,1093x614,0,0,0,46
+10,Times e identidade,1093x614,18,0,0,45
+11,Tática,1093x614,13,0,0,45
+12,Editar elenco,1093x614,46,0,0,45
+13,Mercado,1093x614,1,0,0,46
+14,Histórico,1093x614,5,0,0,46
+15,Almanaque,1093x614,1,0,0,45
+16,Impacto e Dados,1093x614,23,0,0,45
+17,Imprensa,1093x614,1,0,0,46
+18,Hall da Fama,1093x614,8,0,0,44
+19,Artilharia e Elencos,1093x614,7,0,0,46
+20,Clubes e campinho,1093x614,0,0,0,46
+21,Inscrições,1093x614,6,0,0,46
+22,Configurações,1093x614,3,0,0,46
+23,Estúdio da TV,1093x614,3,0,0,46
+24,Cerimônia,1093x614,2,0,0,46
+25,Campeonato,1093x614,1,0,0,45
+26,Tabela,1093x614,3,0,0,46
+27,Rodadas,1093x614,49,0,0,45
+28,Notas do jogo,1093x614,0,0,0,46
+29,Amistoso,1093x614,9,0,0,45
+30,Ao Vivo,1093x614,15,0,0,46
+31,Jogadores,1093x614,204,0,0,45
+32,Times,1093x614,46,0,0,46
+33,Mercado,1093x614,1,0,0,46
+34,Histórico,1093x614,5,0,0,46
+35,Almanaque,1093x614,1,0,0,46
+36,Impacto e Dados,1093x614,23,0,0,45
+37,Imprensa,1093x614,5,0,0,46
+38,Hall da Fama,1093x614,8,0,0,44
+39,Artilharia e Elencos,1093x614,14,0,0,46
+40,Convite e nick,1093x614,2,0,0,45
+41,Espera,1093x614,9,0,0,46
+42,Apresentação,1093x614,24,0,0,46
+43,Transmissão,1093x614,13,0,0,46
+44,Chat,1093x614,17,0,0,46
+45,Chaveamento,1093x614,14,0,0,46
+46,Estatísticas,1093x614,8,0,0,46
+47,Jogadores,1093x614,30,0,0,46
+48,Súmula e estatísticas,1093x614,11,0,0,46
+49,Súmula e acontecimentos,1093x614,12,0,0,46
+50,Súmula e notas,1093x614,33,0,0,46
+51,Artilharia,1093x614,8,0,0,46
+52,Apostas,1093x614,22,0,0,46
+53,Encerramento,1093x614,14,0,0,45
+54,Final e taça,1093x614,9,0,0,45
+0,Início,1280x720,19,0,0,46
+1,Campeonato,1280x720,13,0,0,46
+2,Criar campeonato,1280x720,18,0,0,46
+3,Amistoso,1280x720,9,0,0,45
+4,Ao Vivo,1280x720,15,0,0,46
+5,Apresentação,1280x720,38,0,0,46
+6,Fim de jogo,1280x720,15,0,0,46
+7,Replay,1280x720,22,0,0,46
+8,Jogadores,1280x720,204,0,0,45
+9,Carta do atleta,1280x720,0,0,0,46
+10,Times e identidade,1280x720,18,0,0,45
+11,Tática,1280x720,13,0,0,45
+12,Editar elenco,1280x720,46,0,0,45
+13,Mercado,1280x720,1,0,0,46
+14,Histórico,1280x720,5,0,0,46
+15,Almanaque,1280x720,1,0,0,45
+16,Impacto e Dados,1280x720,23,0,0,45
+17,Imprensa,1280x720,1,0,0,46
+18,Hall da Fama,1280x720,8,0,0,44
+19,Artilharia e Elencos,1280x720,7,0,0,46
+20,Clubes e campinho,1280x720,0,0,0,46
+21,Inscrições,1280x720,6,0,0,46
+22,Configurações,1280x720,3,0,0,46
+23,Estúdio da TV,1280x720,3,0,0,46
+24,Cerimônia,1280x720,2,0,0,46
+25,Campeonato,1280x720,1,0,0,45
+26,Tabela,1280x720,3,0,0,46
+27,Rodadas,1280x720,49,0,0,45
+28,Notas do jogo,1280x720,0,0,0,46
+29,Amistoso,1280x720,9,0,0,45
+30,Ao Vivo,1280x720,15,0,0,46
+31,Jogadores,1280x720,204,0,0,45
+32,Times,1280x720,46,0,0,46
+33,Mercado,1280x720,1,0,0,46
+34,Histórico,1280x720,5,0,0,46
+35,Almanaque,1280x720,1,0,0,46
+36,Impacto e Dados,1280x720,23,0,0,45
+37,Imprensa,1280x720,5,0,0,46
+38,Hall da Fama,1280x720,8,0,0,44
+39,Artilharia e Elencos,1280x720,14,0,0,46
+40,Convite e nick,1280x720,2,0,0,45
+41,Espera,1280x720,9,0,0,46
+42,Apresentação,1280x720,24,0,0,46
+43,Transmissão,1280x720,13,0,0,46
+44,Chat,1280x720,17,0,0,46
+45,Chaveamento,1280x720,14,0,0,46
+46,Estatísticas,1280x720,8,0,0,46
+47,Jogadores,1280x720,30,0,0,46
+48,Súmula e estatísticas,1280x720,11,0,0,46
+49,Súmula e acontecimentos,1280x720,12,0,0,46
+50,Súmula e notas,1280x720,33,0,0,46
+51,Artilharia,1280x720,8,0,0,46
+52,Apostas,1280x720,22,0,0,46
+53,Encerramento,1280x720,14,0,0,45
+54,Final e taça,1280x720,9,0,0,45
+0,Início,1280x800,19,0,0,46
+1,Campeonato,1280x800,13,0,0,46
+2,Criar campeonato,1280x800,18,0,0,46
+3,Amistoso,1280x800,9,0,0,45
+4,Ao Vivo,1280x800,15,0,0,46
+5,Apresentação,1280x800,38,0,0,46
+6,Fim de jogo,1280x800,25,0,0,46
+7,Replay,1280x800,23,0,0,46
+8,Jogadores,1280x800,204,0,0,45
+9,Carta do atleta,1280x800,0,0,0,46
+10,Times e identidade,1280x800,18,0,0,45
+11,Tática,1280x800,13,0,0,45
+12,Editar elenco,1280x800,46,0,0,45
+13,Mercado,1280x800,1,0,0,46
+14,Histórico,1280x800,5,0,0,46
+15,Almanaque,1280x800,1,0,0,45
+16,Impacto e Dados,1280x800,23,0,0,45
+17,Imprensa,1280x800,1,0,0,46
+18,Hall da Fama,1280x800,8,0,0,44
+19,Artilharia e Elencos,1280x800,7,0,0,46
+20,Clubes e campinho,1280x800,0,0,0,46
+21,Inscrições,1280x800,6,0,0,46
+22,Configurações,1280x800,3,0,0,46
+23,Estúdio da TV,1280x800,3,0,0,46
+24,Cerimônia,1280x800,2,0,0,46
+25,Campeonato,1280x800,1,0,0,45
+26,Tabela,1280x800,3,0,0,46
+27,Rodadas,1280x800,49,0,0,45
+28,Notas do jogo,1280x800,0,0,0,46
+29,Amistoso,1280x800,9,0,0,45
+30,Ao Vivo,1280x800,15,0,0,46
+31,Jogadores,1280x800,204,0,0,45
+32,Times,1280x800,46,0,0,46
+33,Mercado,1280x800,1,0,0,46
+34,Histórico,1280x800,5,0,0,46
+35,Almanaque,1280x800,1,0,0,46
+36,Impacto e Dados,1280x800,23,0,0,45
+37,Imprensa,1280x800,5,0,0,46
+38,Hall da Fama,1280x800,8,0,0,44
+39,Artilharia e Elencos,1280x800,14,0,0,46
+40,Convite e nick,1280x800,2,0,0,45
+41,Espera,1280x800,9,0,0,46
+42,Apresentação,1280x800,24,0,0,46
+43,Transmissão,1280x800,13,0,0,46
+44,Chat,1280x800,17,0,0,46
+45,Chaveamento,1280x800,14,0,0,46
+46,Estatísticas,1280x800,8,0,0,46
+47,Jogadores,1280x800,30,0,0,46
+48,Súmula e estatísticas,1280x800,11,0,0,46
+49,Súmula e acontecimentos,1280x800,12,0,0,46
+50,Súmula e notas,1280x800,33,0,0,46
+51,Artilharia,1280x800,8,0,0,46
+52,Apostas,1280x800,22,0,0,46
+53,Encerramento,1280x800,14,0,0,45
+54,Final e taça,1280x800,9,0,0,45
+0,Início,1366x768,19,0,0,46
+1,Campeonato,1366x768,13,0,0,46
+2,Criar campeonato,1366x768,18,0,0,46
+3,Amistoso,1366x768,9,0,0,45
+4,Ao Vivo,1366x768,15,0,0,46
+5,Apresentação,1366x768,38,0,0,46
+6,Fim de jogo,1366x768,24,0,0,46
+7,Replay,1366x768,26,0,0,46
+8,Jogadores,1366x768,204,0,0,45
+9,Carta do atleta,1366x768,0,0,0,46
+10,Times e identidade,1366x768,18,0,0,45
+11,Tática,1366x768,13,0,0,45
+12,Editar elenco,1366x768,46,0,0,45
+13,Mercado,1366x768,1,0,0,46
+14,Histórico,1366x768,5,0,0,46
+15,Almanaque,1366x768,1,0,0,45
+16,Impacto e Dados,1366x768,23,0,0,45
+17,Imprensa,1366x768,1,0,0,46
+18,Hall da Fama,1366x768,8,0,0,44
+19,Artilharia e Elencos,1366x768,7,0,0,46
+20,Clubes e campinho,1366x768,0,0,0,46
+21,Inscrições,1366x768,6,0,0,46
+22,Configurações,1366x768,3,0,0,46
+23,Estúdio da TV,1366x768,3,0,0,46
+24,Cerimônia,1366x768,2,0,0,46
+25,Campeonato,1366x768,1,0,0,45
+26,Tabela,1366x768,3,0,0,46
+27,Rodadas,1366x768,49,0,0,45
+28,Notas do jogo,1366x768,0,0,0,46
+29,Amistoso,1366x768,9,0,0,45
+30,Ao Vivo,1366x768,15,0,0,46
+31,Jogadores,1366x768,204,0,0,45
+32,Times,1366x768,46,0,0,46
+33,Mercado,1366x768,1,0,0,46
+34,Histórico,1366x768,5,0,0,46
+35,Almanaque,1366x768,1,0,0,46
+36,Impacto e Dados,1366x768,23,0,0,45
+37,Imprensa,1366x768,5,0,0,45
+38,Hall da Fama,1366x768,8,0,0,44
+39,Artilharia e Elencos,1366x768,14,0,0,46
+40,Convite e nick,1366x768,2,0,0,45
+41,Espera,1366x768,9,0,0,46
+42,Apresentação,1366x768,24,0,0,46
+43,Transmissão,1366x768,13,0,0,46
+44,Chat,1366x768,17,0,0,46
+45,Chaveamento,1366x768,14,0,0,46
+46,Estatísticas,1366x768,8,0,0,46
+47,Jogadores,1366x768,30,0,0,46
+48,Súmula e estatísticas,1366x768,11,0,0,46
+49,Súmula e acontecimentos,1366x768,12,0,0,46
+50,Súmula e notas,1366x768,33,0,0,46
+51,Artilharia,1366x768,8,0,0,46
+52,Apostas,1366x768,22,0,0,46
+53,Encerramento,1366x768,14,0,0,45
+54,Final e taça,1366x768,9,0,0,45
+0,Início,1440x900,19,0,0,46
+1,Campeonato,1440x900,13,0,0,46
+2,Criar campeonato,1440x900,18,0,0,46
+3,Amistoso,1440x900,9,0,0,45
+4,Ao Vivo,1440x900,15,0,0,46
+5,Apresentação,1440x900,38,0,0,46
+6,Fim de jogo,1440x900,28,0,0,46
+7,Replay,1440x900,19,0,0,46
+8,Jogadores,1440x900,204,0,0,45
+9,Carta do atleta,1440x900,0,0,0,46
+10,Times e identidade,1440x900,18,0,0,45
+11,Tática,1440x900,13,0,0,45
+12,Editar elenco,1440x900,46,0,0,45
+13,Mercado,1440x900,1,0,0,46
+14,Histórico,1440x900,5,0,0,46
+15,Almanaque,1440x900,1,0,0,45
+16,Impacto e Dados,1440x900,23,0,0,45
+17,Imprensa,1440x900,1,0,0,46
+18,Hall da Fama,1440x900,8,0,0,44
+19,Artilharia e Elencos,1440x900,7,0,0,46
+20,Clubes e campinho,1440x900,0,0,0,46
+21,Inscrições,1440x900,6,0,0,46
+22,Configurações,1440x900,3,0,0,46
+23,Estúdio da TV,1440x900,3,0,0,46
+24,Cerimônia,1440x900,2,0,0,46
+25,Campeonato,1440x900,1,0,0,45
+26,Tabela,1440x900,3,0,0,46
+27,Rodadas,1440x900,49,0,0,45
+28,Notas do jogo,1440x900,0,0,0,46
+29,Amistoso,1440x900,9,0,0,45
+30,Ao Vivo,1440x900,15,0,0,46
+31,Jogadores,1440x900,204,0,0,45
+32,Times,1440x900,46,0,0,46
+33,Mercado,1440x900,1,0,0,46
+34,Histórico,1440x900,5,0,0,46
+35,Almanaque,1440x900,1,0,0,46
+36,Impacto e Dados,1440x900,23,0,0,45
+37,Imprensa,1440x900,5,0,0,46
+38,Hall da Fama,1440x900,8,0,0,44
+39,Artilharia e Elencos,1440x900,14,0,0,46
+40,Convite e nick,1440x900,2,0,0,45
+41,Espera,1440x900,9,0,0,46
+42,Apresentação,1440x900,24,0,0,46
+43,Transmissão,1440x900,13,0,0,46
+44,Chat,1440x900,17,0,0,46
+45,Chaveamento,1440x900,14,0,0,46
+46,Estatísticas,1440x900,8,0,0,46
+47,Jogadores,1440x900,30,0,0,46
+48,Súmula e estatísticas,1440x900,11,0,0,46
+49,Súmula e acontecimentos,1440x900,12,0,0,46
+50,Súmula e notas,1440x900,33,0,0,46
+51,Artilharia,1440x900,8,0,0,46
+52,Apostas,1440x900,22,0,0,46
+53,Encerramento,1440x900,14,0,0,45
+54,Final e taça,1440x900,9,0,0,45
+0,Início,1536x864,19,0,0,46
+1,Campeonato,1536x864,13,0,0,46
+2,Criar campeonato,1536x864,18,0,0,46
+3,Amistoso,1536x864,9,0,0,45
+4,Ao Vivo,1536x864,15,0,0,46
+5,Apresentação,1536x864,38,0,0,46
+6,Fim de jogo,1536x864,24,0,0,46
+7,Replay,1536x864,25,0,0,46
+8,Jogadores,1536x864,204,0,0,45
+9,Carta do atleta,1536x864,0,0,0,46
+10,Times e identidade,1536x864,18,0,0,45
+11,Tática,1536x864,13,0,0,45
+12,Editar elenco,1536x864,46,0,0,45
+13,Mercado,1536x864,1,0,0,46
+14,Histórico,1536x864,5,0,0,46
+15,Almanaque,1536x864,1,0,0,45
+16,Impacto e Dados,1536x864,23,0,0,45
+17,Imprensa,1536x864,1,0,0,46
+18,Hall da Fama,1536x864,8,0,0,44
+19,Artilharia e Elencos,1536x864,7,0,0,46
+20,Clubes e campinho,1536x864,0,0,0,46
+21,Inscrições,1536x864,6,0,0,46
+22,Configurações,1536x864,3,0,0,46
+23,Estúdio da TV,1536x864,3,0,0,46
+24,Cerimônia,1536x864,2,0,0,46
+25,Campeonato,1536x864,1,0,0,45
+26,Tabela,1536x864,3,0,0,46
+27,Rodadas,1536x864,49,0,0,45
+28,Notas do jogo,1536x864,0,0,0,45
+29,Amistoso,1536x864,9,0,0,45
+30,Ao Vivo,1536x864,15,0,0,46
+31,Jogadores,1536x864,204,0,0,45
+32,Times,1536x864,46,0,0,46
+33,Mercado,1536x864,1,0,0,46
+34,Histórico,1536x864,5,0,0,46
+35,Almanaque,1536x864,1,0,0,46
+36,Impacto e Dados,1536x864,23,0,0,45
+37,Imprensa,1536x864,5,0,0,46
+38,Hall da Fama,1536x864,8,0,0,44
+39,Artilharia e Elencos,1536x864,14,0,0,46
+40,Convite e nick,1536x864,2,0,0,45
+41,Espera,1536x864,9,0,0,46
+42,Apresentação,1536x864,24,0,0,46
+43,Transmissão,1536x864,13,0,0,46
+44,Chat,1536x864,17,0,0,46
+45,Chaveamento,1536x864,14,0,0,46
+46,Estatísticas,1536x864,8,0,0,46
+47,Jogadores,1536x864,30,0,0,46
+48,Súmula e estatísticas,1536x864,11,0,0,46
+49,Súmula e acontecimentos,1536x864,12,0,0,46
+50,Súmula e notas,1536x864,33,0,0,46
+51,Artilharia,1536x864,8,0,0,46
+52,Apostas,1536x864,22,0,0,46
+53,Encerramento,1536x864,14,0,0,45
+54,Final e taça,1536x864,9,0,0,45
+0,Início,1920x1080,19,0,0,46
+1,Campeonato,1920x1080,13,0,0,46
+2,Criar campeonato,1920x1080,18,0,0,46
+3,Amistoso,1920x1080,9,0,0,45
+4,Ao Vivo,1920x1080,15,0,0,46
+5,Apresentação,1920x1080,38,0,0,46
+6,Fim de jogo,1920x1080,18,0,0,46
+7,Replay,1920x1080,33,0,0,46
+8,Jogadores,1920x1080,204,0,0,45
+9,Carta do atleta,1920x1080,0,0,0,46
+10,Times e identidade,1920x1080,18,0,0,45
+11,Tática,1920x1080,13,0,0,45
+12,Editar elenco,1920x1080,46,0,0,45
+13,Mercado,1920x1080,1,0,0,46
+14,Histórico,1920x1080,5,0,0,46
+15,Almanaque,1920x1080,1,0,0,45
+16,Impacto e Dados,1920x1080,23,0,0,45
+17,Imprensa,1920x1080,1,0,0,46
+18,Hall da Fama,1920x1080,8,0,0,44
+19,Artilharia e Elencos,1920x1080,7,0,0,46
+20,Clubes e campinho,1920x1080,0,0,0,46
+21,Inscrições,1920x1080,6,0,0,46
+22,Configurações,1920x1080,3,0,0,46
+23,Estúdio da TV,1920x1080,3,0,0,46
+24,Cerimônia,1920x1080,2,0,0,46
+25,Campeonato,1920x1080,1,0,0,45
+26,Tabela,1920x1080,3,0,0,46
+27,Rodadas,1920x1080,49,0,0,45
+28,Notas do jogo,1920x1080,0,0,0,46
+29,Amistoso,1920x1080,9,0,0,45
+30,Ao Vivo,1920x1080,15,0,0,46
+31,Jogadores,1920x1080,204,0,0,45
+32,Times,1920x1080,46,0,0,46
+33,Mercado,1920x1080,1,0,0,46
+34,Histórico,1920x1080,5,0,0,46
+35,Almanaque,1920x1080,1,0,0,46
+36,Impacto e Dados,1920x1080,23,0,0,45
+37,Imprensa,1920x1080,5,0,0,45
+38,Hall da Fama,1920x1080,8,0,0,44
+39,Artilharia e Elencos,1920x1080,14,0,0,46
+40,Convite e nick,1920x1080,2,0,0,45
+41,Espera,1920x1080,9,0,0,46
+42,Apresentação,1920x1080,24,0,0,46
+43,Transmissão,1920x1080,13,0,0,46
+44,Chat,1920x1080,17,0,0,46
+45,Chaveamento,1920x1080,14,0,0,46
+46,Estatísticas,1920x1080,8,0,0,46
+47,Jogadores,1920x1080,30,0,0,46
+48,Súmula e estatísticas,1920x1080,11,0,0,46
+49,Súmula e acontecimentos,1920x1080,12,0,0,46
+50,Súmula e notas,1920x1080,33,0,0,46
+51,Artilharia,1920x1080,8,0,0,46
+52,Apostas,1920x1080,22,0,0,46
+53,Encerramento,1920x1080,14,0,0,45
+54,Final e taça,1920x1080,9,0,0,45
+0,Início,360x800,11,0,0,46
+1,Campeonato,360x800,13,0,0,46
+2,Criar campeonato,360x800,18,0,0,46
+3,Amistoso,360x800,9,0,0,45
+4,Ao Vivo,360x800,11,0,0,46
+5,Apresentação,360x800,38,0,0,46
+6,Fim de jogo,360x800,23,0,0,46
+7,Replay,360x800,17,0,0,46
+8,Jogadores,360x800,44,0,0,45
+9,Carta do atleta,360x800,0,0,0,46
+10,Times e identidade,360x800,18,0,0,45
+11,Tática,360x800,13,0,0,45
+12,Editar elenco,360x800,46,0,0,45
+13,Mercado,360x800,1,0,0,46
+14,Histórico,360x800,5,0,0,46
+15,Almanaque,360x800,1,0,0,45
+16,Impacto e Dados,360x800,17,0,0,45
+17,Imprensa,360x800,1,0,0,46
+18,Hall da Fama,360x800,8,0,0,44
+19,Artilharia e Elencos,360x800,7,0,0,46
+20,Clubes e campinho,360x800,0,0,0,46
+21,Inscrições,360x800,6,0,0,46
+22,Configurações,360x800,3,0,0,46
+23,Estúdio da TV,360x800,3,0,0,46
+24,Cerimônia,360x800,2,0,0,46
+25,Campeonato,360x800,1,0,0,45
+26,Tabela,360x800,4,0,0,46
+27,Rodadas,360x800,49,0,0,45
+28,Notas do jogo,360x800,0,0,0,46
+29,Amistoso,360x800,9,0,0,45
+30,Ao Vivo,360x800,11,0,0,46
+31,Jogadores,360x800,44,0,0,45
+32,Times,360x800,46,0,0,46
+33,Mercado,360x800,1,0,0,46
+34,Histórico,360x800,5,0,0,46
+35,Almanaque,360x800,1,0,0,46
+36,Impacto e Dados,360x800,17,0,0,45
+37,Imprensa,360x800,5,0,0,46
+38,Hall da Fama,360x800,8,0,0,44
+39,Artilharia e Elencos,360x800,14,0,0,46
+40,Convite e nick,360x800,2,0,0,45
+41,Espera,360x800,9,0,0,46
+42,Apresentação,360x800,21,0,0,46
+43,Transmissão,360x800,10,0,0,46
+44,Chat,360x800,14,0,0,46
+45,Chaveamento,360x800,14,0,0,46
+46,Estatísticas,360x800,8,0,0,46
+47,Jogadores,360x800,30,0,0,46
+48,Súmula e estatísticas,360x800,11,0,0,46
+49,Súmula e acontecimentos,360x800,12,0,0,46
+50,Súmula e notas,360x800,33,0,0,46
+51,Artilharia,360x800,8,0,0,46
+52,Apostas,360x800,22,0,0,46
+53,Encerramento,360x800,11,0,0,45
+54,Final e taça,360x800,9,0,0,45
+0,Início,390x844,11,0,0,46
+1,Campeonato,390x844,13,0,0,46
+2,Criar campeonato,390x844,18,0,0,46
+3,Amistoso,390x844,9,0,0,45
+4,Ao Vivo,390x844,11,0,0,46
+5,Apresentação,390x844,38,0,0,46
+6,Fim de jogo,390x844,25,0,0,46
+7,Replay,390x844,23,0,0,46
+8,Jogadores,390x844,44,0,0,45
+9,Carta do atleta,390x844,0,0,0,46
+10,Times e identidade,390x844,18,0,0,45
+11,Tática,390x844,13,0,0,45
+12,Editar elenco,390x844,46,0,0,45
+13,Mercado,390x844,1,0,0,46
+14,Histórico,390x844,5,0,0,46
+15,Almanaque,390x844,1,0,0,45
+16,Impacto e Dados,390x844,17,0,0,45
+17,Imprensa,390x844,1,0,0,46
+18,Hall da Fama,390x844,8,0,0,44
+19,Artilharia e Elencos,390x844,7,0,0,46
+20,Clubes e campinho,390x844,0,0,0,46
+21,Inscrições,390x844,6,0,0,46
+22,Configurações,390x844,3,0,0,46
+23,Estúdio da TV,390x844,3,0,0,46
+24,Cerimônia,390x844,2,0,0,46
+25,Campeonato,390x844,1,0,0,45
+26,Tabela,390x844,4,0,0,46
+27,Rodadas,390x844,49,0,0,45
+28,Notas do jogo,390x844,0,0,0,46
+29,Amistoso,390x844,9,0,0,45
+30,Ao Vivo,390x844,11,0,0,46
+31,Jogadores,390x844,44,0,0,45
+32,Times,390x844,46,0,0,46
+33,Mercado,390x844,1,0,0,46
+34,Histórico,390x844,5,0,0,46
+35,Almanaque,390x844,1,0,0,46
+36,Impacto e Dados,390x844,17,0,0,45
+37,Imprensa,390x844,5,0,0,46
+38,Hall da Fama,390x844,8,0,0,44
+39,Artilharia e Elencos,390x844,14,0,0,46
+40,Convite e nick,390x844,2,0,0,45
+41,Espera,390x844,9,0,0,46
+42,Apresentação,390x844,21,0,0,46
+43,Transmissão,390x844,10,0,0,46
+44,Chat,390x844,14,0,0,46
+45,Chaveamento,390x844,14,0,0,46
+46,Estatísticas,390x844,8,0,0,46
+47,Jogadores,390x844,30,0,0,46
+48,Súmula e estatísticas,390x844,11,0,0,46
+49,Súmula e acontecimentos,390x844,12,0,0,46
+50,Súmula e notas,390x844,33,0,0,46
+51,Artilharia,390x844,8,0,0,46
+52,Apostas,390x844,22,0,0,46
+53,Encerramento,390x844,11,0,0,45
+54,Final e taça,390x844,9,0,0,45
+0,Início,911x512,19,0,0,46
+1,Campeonato,911x512,13,0,0,46
+2,Criar campeonato,911x512,18,0,0,46
+3,Amistoso,911x512,9,0,0,45
+4,Ao Vivo,911x512,11,0,0,46
+5,Apresentação,911x512,38,0,0,46
+6,Fim de jogo,911x512,25,0,0,46
+7,Replay,911x512,21,0,0,46
+8,Jogadores,911x512,44,0,0,45
+9,Carta do atleta,911x512,0,0,0,46
+10,Times e identidade,911x512,18,0,0,45
+11,Tática,911x512,13,0,0,45
+12,Editar elenco,911x512,46,0,0,45
+13,Mercado,911x512,1,0,0,46
+14,Histórico,911x512,5,0,0,46
+15,Almanaque,911x512,1,0,0,45
+16,Impacto e Dados,911x512,17,0,0,45
+17,Imprensa,911x512,1,0,0,46
+18,Hall da Fama,911x512,8,0,0,44
+19,Artilharia e Elencos,911x512,7,0,0,46
+20,Clubes e campinho,911x512,0,0,0,46
+21,Inscrições,911x512,6,0,0,46
+22,Configurações,911x512,3,0,0,46
+23,Estúdio da TV,911x512,3,0,0,46
+24,Cerimônia,911x512,2,0,0,46
+25,Campeonato,911x512,1,0,0,45
+26,Tabela,911x512,3,0,0,46
+27,Rodadas,911x512,49,0,0,45
+28,Notas do jogo,911x512,0,0,0,45
+29,Amistoso,911x512,9,0,0,45
+30,Ao Vivo,911x512,11,0,0,46
+31,Jogadores,911x512,44,0,0,45
+32,Times,911x512,46,0,0,46
+33,Mercado,911x512,1,0,0,46
+34,Histórico,911x512,5,0,0,46
+35,Almanaque,911x512,1,0,0,46
+36,Impacto e Dados,911x512,17,0,0,45
+37,Imprensa,911x512,5,0,0,46
+38,Hall da Fama,911x512,8,0,0,44
+39,Artilharia e Elencos,911x512,14,0,0,46
+40,Convite e nick,911x512,2,0,0,45
+41,Espera,911x512,9,0,0,46
+42,Apresentação,911x512,24,0,0,46
+43,Transmissão,911x512,13,0,0,46
+44,Chat,911x512,17,0,0,46
+45,Chaveamento,911x512,14,0,0,46
+46,Estatísticas,911x512,8,0,0,46
+47,Jogadores,911x512,30,0,0,46
+48,Súmula e estatísticas,911x512,11,0,0,46
+49,Súmula e acontecimentos,911x512,12,0,0,46
+50,Súmula e notas,911x512,33,0,0,46
+51,Artilharia,911x512,8,0,0,46
+52,Apostas,911x512,22,0,0,46
+53,Encerramento,911x512,14,0,0,45
+54,Final e taça,911x512,9,0,0,45
