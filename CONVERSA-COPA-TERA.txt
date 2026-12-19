@@ -4325,3 +4325,56 @@ Próximo passo imediato — Conferir a main e avançar as dez referências que p
 
 PROMPT PARA CONTINUAR
 Continue o FutTera em Bnpm1/copa-tera na main. Confira o HEAD e leia primeiro CONVERSA-COPA-TERA.txt, AVALIACAO-IA-SEM-BOLA.md e AVALIACAO-COBERTURA-21.md. Registre pedido, resposta e próximo passo no TXT antes de cada bloco. Parta do motor 4381be9 ou do sucessor mais recente. Siga as 30 prioridades do relatório. Corrija a distância após faltas, o empate do mandante em 9×11 e a baixa conversão das corridas falsas. Audite os 115 gols em alcance no estresse, altura e tempo das mãos, rebotes e viés de xG em faltas e fortes com novas sementes. Preserve 13 clubes, Copa, Liga, saves e TV. Teste 0,5×, 1×, 2× e 4×. Valide Windows real a 125% e 150%, WebKit com queda durante replay e retorno sem clipe, FPS e rede local. Refaça a matriz visual das 55 telas e compare os 21 critérios com deltas. Rode testes e build, atualize TXT e prompt, publique na main e sincronize as dez branches somente por avanço seguro.
+
+19/12/2026 — Continuação a partir das onze referências em 5197434
+Brunno — Continue o desenvolvimento do FutTera no repositório
+Bnpm1/copa-tera, diretamente na main.
+
+Último commit confirmado: 5197434
+Último motor: 4381be9
+Última atualização dos testes: 677a734
+
+Leia primeiro:
+CONVERSA-COPA-TERA.txt
+AVALIACAO-IA-SEM-BOLA.md
+AVALIACAO-COBERTURA-21.md
+
+Antes de cada bloco de alterações, registre no TXT
+minhas mensagens, suas respostas e o próximo passo.
+
+Continue as 30 prioridades do último relatório,
+finalizando as melhorias parciais e pendentes.
+
+Priorize:
+- IA sem bola e fechamento de espaços.
+- Apoio ofensivo e marcação nas faltas curtas.
+- Cobertura em 9 contra 11.
+- Corridas falsas e recepção dos parceiros.
+- Revisão dos 115 gols na janela de alcance.
+- Goleiros, rebotes, recuperação e defesas baixas.
+- Calibração do xG, principalmente faltas e chutes fortes.
+- Física, colisões, frenagem e fluidez.
+- Evolução visual de todas as telas.
+
+Preserve os 13 clubes oficiais, campeonatos, Liga,
+dados salvos e funcionamento da Tera TV.
+
+Teste nas velocidades 0,5x, 1x, 2x e 4x.
+
+Finalize Windows nativo em 125% e 150%,
+WebKit com reconexão durante replay, FPS e rede.
+
+Reavalie individualmente as 55 telas em visual,
+responsividade e geral, além dos 21 critérios da IA.
+
+Mostre notas anteriores, atuais, aumentos e tudo
+que ainda falta melhorar para chegar ao 10.
+
+Execute testes e build. Publique na main e sincronize
+as outras dez branches sem sobrescrever trabalhos novos.
+
+Atualize o TXT e o próximo prompt de continuidade.
+
+Assistente — Vou conferir a main e ler os três arquivos antes de alterar o projeto. Depois registro o pedido e o próximo passo no TXT e verifico quais testes consigo executar neste ambiente.
+Assistente — A main e as dez branches estão em 5197434. O relatório anterior traz as sementes dos 115 gols, então vou reproduzir esse lote antes de mudar o motor. O ambiente é Linux. Vou separar os resultados em navegador dos testes que exigem Windows nativo e a rede do trabalho.
+Próximo bloco — Reproduzir auditorias e obter linha de base da interface e da defesa.
