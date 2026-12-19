@@ -2,7 +2,10 @@ import {createServer} from 'vite'
 import {createRequire} from 'node:module'
 import fs from 'node:fs'
 import os from 'node:os'
-const out=(process.env.PC_OUT||os.tmpdir())+'/'
+const native=Number(process.env.PC_WINDOWS_SCALE||0)
+if(process.env.PC_WINDOWS_SCALE&&(process.platform!=='win32'||![125,150].includes(native)||process.env.PC_VIEW))
+ throw Error('Use Windows com escala de 125 ou 150 e sem PC_VIEW')
+const out=(process.env.PC_OUT||os.tmpdir())+'/'+(native?'windows-'+native+'/':'')
 fs.mkdirSync(out,{recursive:true})
 const [width,height]=process.env.PC_VIEW?.split('x').map(Number)||[]
 const pw=createRequire(import.meta.url)('playwright')
@@ -15,8 +18,8 @@ const url=v.resolvedUrls.local[0]
 for(const engine of (process.argv.length>2?process.argv.slice(2):['chromium','firefox','webkit'])){
 let b
 try{
-b=await pw[engine].launch(engine==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})
-const page=await b.newPage({viewport:width?{width,height}:process.env.SMALL_PC?{width:1280,height:720}:{width:1440,height:960}})
+b=await pw[engine].launch(native?{headless:false,args:['--start-maximized'],executablePath:process.env.CHROMIUM_PATH}:engine==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})
+const page=await b.newPage({viewport:native?null:width?{width,height}:process.env.SMALL_PC?{width:1280,height:720}:{width:1440,height:960}})
 let idx=-1
 page.on('pageerror',e=>{process.exitCode=1;console.error(idx,e.message)})
 page.on('console',m=>{if(m.type()==='error')console.log(idx,m.text().slice(0,134))})
@@ -24,6 +27,11 @@ const initial=url+(process.env.CARTOON?"?cartoon":"")
 await page.route(initial,route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8').replace('/src/main.jsx','/scripts/pc/screens.jsx')}))
 await page.goto(initial)
 await page.waitForFunction(()=>window.ready,null,{timeout:40000})
+if(native){
+ const display=await page.evaluate(()=>({dpr:devicePixelRatio,width:innerWidth,height:innerHeight,platform:navigator.platform}))
+ if(Math.abs(display.dpr*100-native)>1)throw Error('Escala divergente '+JSON.stringify(display))
+ fs.writeFileSync(out+engine+'-display.json',JSON.stringify(display))
+}
 const packets=await page.evaluate(()=>packets)
 
 if(process.env.PC_PACKETS)fs.writeFileSync(process.env.PC_PACKETS,JSON.stringify(packets))
@@ -40,7 +48,7 @@ const measure=async (i,fn)=>{
  const clipped=buttons.filter(b=>b.clientWidth&&b.clientHeight&&(b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2)).map(b=>[b.className.slice(0,30),b.innerText.slice(0,36),b.scrollWidth-b.clientWidth,b.scrollHeight-b.clientHeight])
  return {buttons:buttons.length,clipped,i,paint,frames:ts.slice(1).map((t,k)=>t-ts[k]),overflow:document.documentElement.scrollWidth-innerWidth,text:document.body.innerText.trim().slice(0,46)}
  },{i,src:'('+fn+')'})
- if(process.env.PC_SHOTS)await page.screenshot({path:out+String(i).padStart(2,"0")+".png"})
+ if(native||process.env.PC_SHOTS)await page.screenshot({path:out+String(i).padStart(2,"0")+".png"})
  rows.push(result);console.log(i,result.overflow,result.text.replaceAll('\n',' '))
 }
 for(let i=0;i<40;i++){
@@ -73,7 +81,7 @@ const results=await page.evaluate(async()=>{
  return results
 })
 fs.writeFileSync(out+'forms.json',JSON.stringify(results))
-for(const zoom of [1.25,1.5]){
+for(const zoom of (native?[]:[1.25,1.5])){
  await page.evaluate(z=>{document.documentElement.style.zoom=z;form(0)},zoom)
  await page.waitForTimeout(140)
  await page.locator('.wave-rail button').last().click()
@@ -91,7 +99,7 @@ await page.evaluate(async p=>{
 },packets)
 for(let i=40;i<55;i++){await measure(i,i=>window.tv.testView(i,p));if(!process.env.PC_VIEW&&i===42){await page.waitForTimeout(950);await page.screenshot({path:out+engine+i+'.png'})}}
 fs.writeFileSync(out+engine+'.json',JSON.stringify(rows))
-if(rows.length!==55||rows.some(x=>x.overflow||!x.text))throw Error('Empty or overflowing view')
+if(rows.length!==55||rows.some(x=>x.overflow||!x.text||(native&&x.clipped.length)))throw Error('Empty or overflowing view')
 }catch(e){process.exitCode=1;console.error(e)}finally{await b?.close()}
 }
 await v.close()
