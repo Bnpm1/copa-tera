@@ -164,7 +164,7 @@ export function desk(send,badge){
    report.lines.forEach((line,i)=>{
     const [minute,type]=report.marks?.[i]||[parseInt(line,10)]
     if(goalsOnly&&report.marks&&type!=='goal')return
-    const half=minute<=45?1:2
+    const half=minute<=(report.firstEnd??45)?1:2
     if(half!==last)root.append(el('h3',half+'º tempo','half-heading'))
     last=half
     const row=el('div','','report-event'),split=line.indexOf(' ')

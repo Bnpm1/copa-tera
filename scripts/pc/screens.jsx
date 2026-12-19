@@ -2,7 +2,7 @@ import React from 'react'
 import {createRoot} from 'react-dom/client'
 import '/src/index.css'
 import * as A from '/src/App.jsx'
-const root=createRoot(document.getElementById('root')),data=A.EMPTY(),teams=data.teams,home=teams.find(t=>t.id==='LIM'),away=teams[0]
+const root=createRoot(document.getElementById('root')),data=A.EMPTY(),teams=data.teams,home=teams.find(t=>t.id===(location.search==='?cartoon'?'XPP':'LIM')),away=teams[0]
 const t=A.makeTournament('thirteen',teams.map(t=>t.id),teams.slice(0,10).map(t=>t.id)),league=A.newLeague(teams),lt=league.fixtures.D
 let seed=54477; Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 const r=A.simulate(home,away,{id:'bench',stage:'Final',final:true}),session={home,away,mode:'cup',kind:'cup',opening:true,result:r}

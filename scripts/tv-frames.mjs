@@ -45,7 +45,7 @@ try{
   const frames=session.timeline.map((f,i)=>[i,f])
   const start=performance.now()
   for(const [step,f] of frames){
-   if(step===180){
+   if(step===session.result.firstEnd*4){
     client.close()
     client=await open()
     const resumed=wait(client,'frame')
@@ -56,9 +56,9 @@ try{
     result.resumed=seq
    }
    let prev
-   for(let t=0;t<f.displayMs;t+=1000/60*speed){
+   for(let t=0;t<f.displayMs;t+=1000/60*(speed===1||speed===2?speed*1.06:speed)){
     const pose=sampleRadarPlayback(f,t,f.displayMs)
-    const packet=studioFrame(session,step,{...pose,matchId:'local',tv:{step,half:step>=180?2:1,beat:0},rotation:0})
+    const packet=studioFrame(session,step,{...pose,matchId:'local',tv:{step,half:step>=session.result.firstEnd*4?2:1,beat:0},rotation:0})
     send(host,{...packet,seq:++seq})
     const rx=await wait(client,'frame')
     assert.equal(rx.seq,seq)

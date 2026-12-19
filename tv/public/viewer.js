@@ -1,4 +1,4 @@
-import {limBadge,portraitStyle} from './limoeiro.js'
+import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
@@ -15,6 +15,10 @@ fold.onclick=()=>collapse(fold.getAttribute('aria-expanded')==='true')
 collapse(matchMedia('(max-width:600px)').matches)
 let cup,view='live',specs=[],texture,attempt=0,retry,ambient=false,lastPacket=0
 function badge(id,name){
+ if(id==='XPP'&&logos[id]===crests?.XPP){
+  const logo=node('span','');logo.dataset.id=id;logo.setAttribute('aria-label','Escudo '+name)
+  Object.assign(logo.style,cartoonStyle,{display:'inline-block',width:'3em',height:'3em',flexShrink:0});return logo
+ }
  if(!Object.hasOwn(logos,id)){
   const fallback=node('b',id?String(name).slice(0,2).toUpperCase():'?')
   fallback.className='unknown';return fallback
@@ -151,6 +155,8 @@ function opening(d){
  introText.append(badge(team.id,team.name),node('small',d.introSide?'VISITANTE':'MANDANTE'),node('h2',team.name),node('strong',team.formation),node('p','Técnico · '+(team.coach||'A definir')))
  introText.querySelector('strong').className='wave-label'
  field.className='grass wave-field'
+ const label=node('span',team.formation+' · OVR '+Math.round(team.players.reduce((sum,p)=>sum+p.ovr,0)/team.players.length))
+ label.className='squad-label';field.append(label)
  const ns='http://www.w3.org/2000/svg',links=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
  links.setAttribute('class','wave-links');links.setAttribute('viewBox','0 0 100 100');links.setAttribute('preserveAspectRatio','none');links.setAttribute('aria-hidden','true')
  path.setAttribute('d',formationLinks(team.players));path.setAttribute('pathLength','1');links.append(path);field.append(links)
@@ -372,7 +378,7 @@ setInterval(()=>{
  $('#countdown').hidden=left<=0||stopped
  if(left>0)put('#countdown','Próximo jogo em '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))
 },250)
-let lastRtt=null,frames=0,clockFloor=0
+let clockHalf=0,lastRtt=null,frames=0,clockFloor=0
 setInterval(()=>{
  if(socket?.readyState!==1)return
  const at=performance.now()
@@ -397,9 +403,14 @@ function savedNick(name){
  $('#restore').hidden=true
 }
 panel.prepare().then(saved=>{
- nick.value=''
- if(saved?.confirmed)put('#credit','Perfil salvo. Digite seu nick novamente para acessar seu saldo e seus bilhetes.')
  join.disabled=false
+ if(saved?.confirmed&&saved.nick){
+  savedNick(saved.nick)
+  if(valid(channel)){
+   put('#notice','Entrando como '+saved.nick+'…')
+   $('#join').requestSubmit()
+  }
+ }else nick.value=''
 }).catch(()=>put('#notice','Ative o armazenamento deste site e recarregue para entrar.'))
 $('#join').onsubmit=async e=>{
  e.preventDefault()
@@ -635,10 +646,11 @@ function updateClock(now){
    const elapsed=info.paused?0:Math.max(0,Math.min(250,now-received+lag))
    const estimate=sync.seconds+(sync.rate||0)*elapsed/1000
    // Avoid oscillation when a delayed packet follows an extrapolated clock.
-   const stop=current.half===1?2700:Infinity
-   clockFloor=info.paused?sync.seconds:Math.max(clockFloor,Math.min(stop,estimate))
-   const sec=Math.floor(clockFloor+1e-6),extra=sec>5400,t=extra?sec-5400:sec
-   text=(extra?'90+':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+   if(clockHalf!==current.half){clockHalf=current.half;clockFloor=sync.seconds}
+   clockFloor=info.paused?sync.seconds:Math.max(clockFloor,estimate)
+   const limit=current.half===1?2700:5400
+   const sec=Math.floor(clockFloor+1e-6),extra=sec>limit,t=extra?sec-limit:sec
+   text=(extra?limit/60+'+':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
   }
   if($('#clock').textContent!==text)put('#clock',text)
   if($('#bug time').textContent!==text)put('#bug time',text)
@@ -835,7 +847,7 @@ function connect(){
     if(d.src&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d.src))logos[d.club]=d.src
     else if(crests[d.club])logos[d.club]=crests[d.club]
     else delete logos[d.club]
-    for(const img of document.querySelectorAll('img[data-id]'))if(img.dataset.id===d.club)img.replaceWith(badge(d.club,img.alt.replace(/^Escudo /,'')))
+    for(const img of document.querySelectorAll('img[data-id],span[data-id]'))if(img.dataset.id===d.club)img.replaceWith(badge(d.club,(img.alt||img.getAttribute('aria-label')).replace(/^Escudo /,'')))
    }
    if(d.type==='countdown')deadline=performance.now()+d.ms
    if(d.type==='walletError'&&!$('#lobby').hidden){

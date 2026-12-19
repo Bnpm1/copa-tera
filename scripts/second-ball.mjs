@@ -38,7 +38,8 @@ prev=side;`)
  assert(q.reds>=4);console.log('defence',1-side,[...q.pressure])
  }
 }else if(mode==='long'){
- const s=app.replace(/const added=opts.final[^;]+;/,'const added=18;')
+ const s=app.replace('function stoppage(events){','function stoppage(events){return 9;')
+ assert.notEqual(s,app)
  for(const progressive of [false,true])run(s,{seed:173955,progressive})
 }else if(mode==='pairs'){
  const old=readFileSync(process.argv[3],"utf8")

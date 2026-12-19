@@ -8,7 +8,7 @@ const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{name:'
  const s={...match,home,away,mode:'cup',kind:'demo',opening:false,done:false}
  recordClips(s.result,s.timeline,home)
  window.clips=s.result.clips
- const duration=s.timeline.reduce((t,f,i)=>t+matchStepBudget(s,i)+extraBroadcast(i,s.result.events[Math.floor(i/4)]?.type),0)/4
+ const duration=s.timeline.reduce((t,f,i)=>t+matchStepBudget(s,i)+extraBroadcast(i,s.result.events[Math.floor(i/4)]?.type,s.result.firstEnd),0)/4
  window.metrics={duration,count:s.timeline.length,first:performance.now(),steps:[],times:[]}
  Session(s);SpeedSet(4);Tab('live')
  }

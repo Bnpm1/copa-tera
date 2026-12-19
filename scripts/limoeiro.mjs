@@ -3,7 +3,7 @@ import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 const vite=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom',plugins:[{
  name:'expose-test-only',enforce:'pre',transform(s,id){
-  if(id.endsWith('/src/App.jsx'))return s+'\nexport {finishEdition,EMPTY,openingSlots,squadNo,validTeam,makeTournament,sides,standings,simulate,newLeague,admitNew,leagueNext,migrateRatings,packSave,unpackSave,compactResult};'
+  if(id.endsWith('/src/App.jsx'))return s+'\nexport {inPenaltyArea,stoppage,closeEdition,previousSeeds,finishEdition,EMPTY,openingSlots,squadNo,validTeam,makeTournament,sides,standings,simulate,newLeague,admitNew,leagueNext,migrateRatings,packSave,unpackSave,compactResult};'
  }
 }]})
 try{
@@ -11,6 +11,18 @@ try{
  const d=api.EMPTY(),ids=d.teams.map(t=>t.id),lim=d.teams.find(t=>t.id==='LIM')
  assert.equal(new Set(ids).size,13)
  assert.ok(d.teams.every(api.validTeam))
+ for(const side of [0,1]){
+  const inside=(x,y)=>api.inPenaltyArea({x:side?1000-x:x,y},side)
+  assert.ok(inside(830,120)&&inside(975,430)&&!inside(829,275)&&!inside(880,119)&&!inside(880,431))
+ }
+ assert.equal(api.stoppage([]),0)
+ assert.equal(api.stoppage([{type:'yellow'},{type:'injury'},{type:'goal'}]),2)
+ const cartoon=d.teams.find(t=>t.id==='XPP')
+ assert.ok(api.openingSlots(cartoon).every(z=>z.photo[1]===13))
+ const stale={...d,cartoonV2:false,teams:d.teams.map(t=>t===cartoon?{...t,name:'Xupaypau'}:t),tournament:{games:[{result:{stats:[{id:'XPP-0',name:'Irmão do Giovanni',g:2}]}}]}}
+ const updated=api.migrateRatings(stale)
+ assert.equal(updated.teams.find(t=>t.id==='XPP').name,'Cartoon FC')
+ assert.deepEqual(updated.tournament.games[0].result.stats[0],{id:'XPP-0',name:'Musculoso',g:2})
  const slots=api.openingSlots(lim)
  assert.deepEqual(slots.map(z=>api.squadNo(lim,z.player)),[1,2,3,4,6,5,8,11,10,7,9])
  assert.deepEqual(slots.filter(z=>z.captain).map(z=>z.player.name),['Cebolinha'])
@@ -26,10 +38,20 @@ try{
     const pair=api.sides(g,t)
     assert.ok(pair.every(id=>teams.includes(id))&&pair[0]!==pair[1])
     pair.forEach(id=>reached.add(id))
-    g.result={teams:pair,stats:[],score:pair[1]==='LIM'?[0,1]:[1,0]}
+    g.result={teams:pair,events:[],stats:[],score:pair[1]==='LIM'?[0,1]:[1,0]}
    }
    assert.equal(reached.size,n)
-   if(n===13)assert.equal(api.finishEdition({...d,tournament:t}).history[0].championId,'LIM')
+   if(n===13){
+    const next=api.closeEdition(api.finishEdition({...d,tournament:t}))
+    assert.equal(next.history[0].championId,'LIM')
+    assert.equal(next.tournament,null)
+    assert.equal(next.cupArchive.length,length)
+    assert.equal(api.closeEdition(next),next)
+    const seeds=api.previousSeeds(next.history[0],next.teams,ids)
+    assert.equal(seeds.length,3)
+    const bracket=api.makeTournament(format,ids,ids.filter(id=>!seeds.includes(id)))
+    assert.ok(seeds.every(id=>bracket.games.some(g=>['q','uq'].includes(g.col)&&g.slots.includes(id))))
+   }
    if(n===13)assert.equal(t.games.filter(g=>['q','uq'].includes(g.col)).flatMap(g=>g.result.teams).filter(id=>id==='LIM').length,1)
   }
   console.log(format,length,'OK')

@@ -12,12 +12,13 @@ for(const engine of (process.argv.length>2?process.argv.slice(2):['chromium','fi
 let b
 try{
 b=await pw[engine].launch(engine==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})
-const page=await b.newPage({viewport:{width:1440,height:960}})
+const page=await b.newPage({viewport:process.env.SMALL_PC?{width:1280,height:720}:{width:1440,height:960}})
 let idx=-1
 page.on('pageerror',e=>{process.exitCode=1;console.error(idx,e.message)})
 page.on('console',m=>{if(m.type()==='error')console.log(idx,m.text().slice(0,134))})
-await page.route(url,route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8').replace('/src/main.jsx','/scripts/pc/screens.jsx')}))
-await page.goto(url)
+const initial=url+(process.env.CARTOON?"?cartoon":"")
+await page.route(initial,route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8').replace('/src/main.jsx','/scripts/pc/screens.jsx')}))
+await page.goto(initial)
 await page.waitForFunction(()=>window.ready,null,{timeout:40000})
 const packets=await page.evaluate(()=>packets)
 
@@ -30,7 +31,9 @@ const measure=async (i,fn)=>{
  await raf();await raf()
  const paint=performance.now()-start,ts=[]
  for(let j=0;j<7;j++)ts.push(await raf())
- return {i,paint,frames:ts.slice(1).map((t,k)=>t-ts[k]),overflow:document.documentElement.scrollWidth-innerWidth,text:document.body.innerText.trim().slice(0,46)}
+ const buttons=[...document.querySelectorAll('button')].filter(b=>b.offsetWidth&&b.offsetHeight)
+ const clipped=buttons.filter(b=>b.clientWidth&&b.clientHeight&&(b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2)).map(b=>[b.className.slice(0,30),b.innerText.slice(0,36),b.scrollWidth-b.clientWidth,b.scrollHeight-b.clientHeight])
+ return {buttons:buttons.length,clipped,i,paint,frames:ts.slice(1).map((t,k)=>t-ts[k]),overflow:document.documentElement.scrollWidth-innerWidth,text:document.body.innerText.trim().slice(0,46)}
  },{i,src:'('+fn+')'})
  rows.push(result);console.log(i,result.overflow,result.text.replaceAll('\n',' '))
 }

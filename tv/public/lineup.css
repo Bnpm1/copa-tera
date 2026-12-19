@@ -29,7 +29,7 @@
  display:grid;place-items:center;padding:0;border:0;background:none;box-shadow:none;overflow:visible;cursor:zoom-in;
  border-radius:0;color:white;filter:drop-shadow(0 4px 3px #020b15a8);transition:filter .18s
 }
-.wave-field>.wave-ticket,#intro .wave-field>.wave-ticket{width:18%;height:18.7%;aspect-ratio:auto;z-index:1}
+.wave-field>.wave-ticket,#intro .wave-field>.wave-ticket{width:18%;height:18.7%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);aspect-ratio:auto;z-index:1}
 .ft-lineup .ft-field button.ft-ticket{cursor:pointer;container-type:normal}
 :is(.wave-field,.ft-field,.foil-deck) button:has(.player-foil):is(:hover,:focus-visible){filter:drop-shadow(0 0 5px #ffeaa0);outline:none;z-index:4}
 .player-foil[data-club]{
@@ -109,3 +109,8 @@ img.lim-badge{clip-path:polygon(50% 7%,54% 13%,58% 10%,61% 17%,79% 22%,79% 27%,8
 @media(prefers-reduced-motion:reduce){
  .wave-field *,.foil-deck *,.shape-news,.opening-card,.wave-links path{animation:none!important;transition:none!important}
 }
+
+.squad-label{position:absolute;bottom:1.5%;left:1.5%;z-index:4;pointer-events:none;background:#061a21eb;color:#f3fff9;border:1px solid #80ffcf66;border-radius:6px;padding:4px 7px;font:700 11px/1.2 system-ui;white-space:nowrap}
+
+.wave-field>.wave-ticket>.player-foil[data-club]{width:100%;height:auto;max-height:100%}
+.wave-ticket>.player-foil[data-club]>b,#intro .wave-ticket>.player-foil[data-club]>b{inset-inline:0;padding-inline:3%}
