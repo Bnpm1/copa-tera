@@ -12,12 +12,16 @@ function trial(first,y,ms,technique){
  const returnBall={...make(275,240),kind:'clear',end:{players,ball:{x:796,y:275},owner:null}}
  const frames=[prior,returnBall,shot].map(s=>({duration:s.duration,segments:[s]}))
  createRadarStream(frames).ensure(2)
- return {target:shot.end.ball,origin:shot.ballStart,stop:!!shot.lineStop,delay:shot.wristPlan.begin,path:shot.xyz}
+ return {impact:shot.lineStop?.k,target:shot.end.ball,origin:shot.ballStart,stop:!!shot.lineStop,delay:shot.wristPlan.begin,path:shot.xyz}
 }
 let rows=[]
 for(const technique of ['rasteira','forte','colocada'])for(const y of [258,269,281,292])for(const ms of [360,620,1050,1750]){
  const a=trial(false,y,ms,technique),b=trial(true,y,ms,technique)
  assert.deepEqual(a.target,b.target);assert.deepEqual(a.origin,b.origin);assert.deepEqual(a.origin,{x:796,y:275})
+ // A parry changes subsequent samples. Only the incoming arc must match.
+ const limit=3*(Math.min(a.impact??Infinity,b.impact??Infinity)+1)
+ assert.equal(a.path.length,b.path.length)
+ assert.deepEqual(a.path.slice(0,limit),b.path.slice(0,limit))
  assert.ok(a.delay<=b.delay)
  rows.push({technique,y,ms,rest:a.stop,repeat:b.stop,delay:Math.round(b.delay)})
 }

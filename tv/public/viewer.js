@@ -201,6 +201,27 @@ function opening(d){
   intro.prepend(duel)
  }
 }
+const chances=node('details','')
+chances.className='tv-chances'
+const title=node('summary',''),attempts=node('div','')
+chances.append(title,attempts)
+document.querySelector('.score').after(chances)
+function shotTimeline(d){
+ const shots=d.chances||[]
+ chances.hidden=!shots.length||d.intro
+ if(chances.hidden)return
+ const totals=[0,0]
+ for(const [i,,value] of shots)totals[i]+=value
+ title.textContent='Gols esperados　'+totals.map(v=>v.toFixed(2).replace('.',',')).join(' × ')+'　·　'+shots.length+' chutes'
+ attempts.replaceChildren(...shots.map(([side,minute,value,goal])=>{
+  const item=node('div','')
+  item.dataset.side=side
+  const meter=node('meter','')
+  meter.max=1;meter.value=value;meter.setAttribute('aria-label','Chance de gol')
+  item.append(node('b',minute),node('span',d.teams[side].name),meter,node('strong',Math.round(value*100)+'%'+(goal?' ⚽':'')))
+  return item
+ }))
+}
 function stats(d){
  const grid=$('#stats')
  const rows=(d.stats||[]).map(([label,[a,b]])=>{
@@ -543,7 +564,7 @@ function show(d){
  }
  if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
  info=d;$('#lobby').hidden=true;select(view)
- opening(d);stats(d)
+ opening(d);stats(d);shotTimeline(d)
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
@@ -759,6 +780,7 @@ function bracket(d){
  if(key===cupKey)return
  cupKey=key
  const root=$('#rounds'),oldScroll=[...root.querySelectorAll('.lane')].map(n=>n.scrollLeft)
+ const focusedPath=document.activeElement?.dataset?.journey
  observe.disconnect();root.replaceChildren()
  select(view)
  if(!d.games.length)return
@@ -833,13 +855,20 @@ function bracket(d){
    const hit=!!follow.value&&g.clubIds?.includes(follow.value),card=$('#g'+g.num)
    card?.classList.toggle('tracked',!!hit)
    if(!hit)continue
-   const jump=node('button',g.stage+' · '+g.names.join(' × ')+(g.score?' · '+g.score.join(' × '):''))
-   jump.onclick=()=>card?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+   const jump=node('button',(lower(g)?'Repescagem · ':'')+g.stage+' · '+g.names.join(' × ')+(g.score?' · '+g.score.join(' × '):'')+(g.pen?' · pên. '+g.pen.join(' × '):''))
+   jump.dataset.journey=String(g.num)
+   jump.onclick=()=>{
+    if(!card)return
+    card.tabIndex=-1
+    card.focus({preventScroll:true})
+    card.scrollIntoView({block:'center',inline:'center',behavior:motionReduced()?'instant':'smooth'})
+   }
    route.append(jump)
+   if(focusedPath===jump.dataset.journey)jump.focus({preventScroll:true})
   }
   if(event&&follow.value){
    const target=root.querySelector('.tracked.live,.tracked.next')||[...root.querySelectorAll('.tracked')].at(-1)
-   target?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+   target?.scrollIntoView({block:'center',inline:'center',behavior:motionReduced()?'instant':'smooth'})
   }
  }
  follow.onchange()

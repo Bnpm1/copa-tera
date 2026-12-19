@@ -67,16 +67,31 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
   const push=(seg.sides[seg.diver]===0?1:-1)*(15+model.height*.018)
   seg.wristPlan={begin,reachMs,shift,push,projected,duration:seg.duration}
+  // For an intended reception, the goalkeeper moves to the interception
+  // plane. Keep one arm guarding the body while the other covers the dive.
+  // Estimate the height at arrival from launch velocity, before sampling contacts.
+  const gathering=seg.end.owner===seg.diver&&!!seg.keeperAction
+  const arrivalZ=clamp(z0+initialVz*air-gravity*air*air/2,1,24)
+  // On a low reception the boot moves to the same support point used by
+  // radarFoot. The keeper stays upright with hands above the kicking leg.
+  const lowBlock=gathering&&arrivalZ<4&&seg.duration-begin>145&&!reverse
   const hands=[-1,1].map(sign=>{
    const far=shift*sign<0
    const trailing=rising&&seg.fallSide&&sign!==seg.fallSide
    const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(120,rising*.23):0)
+   if(lowBlock)return {sign,begin:begin+delay,reachMs,push:push*.55,shift:sign*2,z:9}
+   if(gathering&&sign===1){
+    const brace=readAt+Math.max(0,begin-readAt)*.75
+    return {sign,begin:brace,reachMs:reachMs*.91,push:push*.9,shift:-1.5,z:arrivalZ}
+   }
    return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94),
     push:push*(far?.87:1),shift:clamp(shift-sign*2,-14,14),z:clamp(projected+(far?1.6:-.4),1,24)}
   })
   seg.wristPlan.hands=hands
   if(seg.keeperAction)action.wristPlan=seg.wristPlan
-  // Contact at the first sample in reach, after the shooting motion.
+  // Retain the nearest legacy candidate until the WHOLE sweep has been
+  // checked. A loose reach envelope can no longer mask a later wrist touch.
+  let nearest=null
   for(let k=Math.floor(n*.56);j>=0&&k<=n;k++){
    // Ball samples run at twice the player frequency.
    const offset=(Math.floor(k/2)*width+j)*2
@@ -108,7 +123,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const plant=clamp((elapsed-begin)/175,0,1)
    const stride=floor&&!reverse?plant*clamp(Math.abs(shift),0,8):0
    const lead=Math.sign(shift||1)
-   const sole=Math.min(Math.hypot(front-10,dy+lead*5,height-2),
+   const sole=Math.min(lowBlock?Math.hypot(front-10-6*plant,dy-4,height-2):Infinity,
+    Math.hypot(front-10,dy+lead*5,height-2),
     Math.hypot(front-10-stride*.38,dy-lead*(5+stride),height-2))-5
    const chest=Math.hypot(front-3,dy,Math.max(0,Math.abs(height-11)-4))-7
    const overlap=Math.min(sole,chest,handMargin)
@@ -116,7 +132,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const contactReady=part==='mãos'?elapsed>=hand.begin:part==='corpo'||elapsed>=begin
    // Require greater penetration for fast, hard shots than slow rolling balls.
    const impactSpeed=k?Math.hypot(x-out[k*3-3],y-out[k*3-2])*n/seg.duration:0
-   const blockDepth=clamp(impactSpeed*7.5+(reverse?.65:0),1.5,3.7)
+   const blockDepth=clamp(impactSpeed*7.5+(reverse?.65:0)-(seg.readyBlock?.9:0),1.5,3.7)
    if(seg.testLine&&beforeLine&&pitchSide&&contactReady&&overlap< -blockDepth&&!seg.lineStop){
     seg.lineStop={k,x,y,height,part,impactSpeed,penetration:-overlap,hand:hand.sign<0?'E':'D',contact:k/n,reach:[left,right],wristPlan:seg.wristPlan,corner:true,style:'desvio para escanteio'}
    }
@@ -128,17 +144,22 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     seg.windowRead={x,y,height,left,right,margin,elapsed,reactionMs,handZ,handMargin,begin}
    }
    if(!seg.gloves||margin<seg.gloves.margin)seg.gloves={margin,left,right,height,reach,u:k/n}
-   if(!seg.keeperAction||Math.hypot(dx,dy)>reach+3)continue
-   if(height>20&&Math.min(left,right)>reach+3)continue
-   action.height=+height.toFixed(2);action.hand=hand.sign<0?'E':'D'
+   if(!seg.keeperAction||!beforeLine||!pitchSide)continue
+   const surface=contactReady&&overlap<=0
+   if(!surface&&(Math.hypot(dx,dy)>reach+3||height>20&&Math.min(left,right)>reach+3||nearest&&nearest.distance<=overlap))continue
    const step=2*width,dt=seg.duration/seg.samplesCount/1000
-   action.pose={x:coord(offset),y:coord(offset+1),vx:(seg.samples[offset]-seg.samples[offset-step])/dt,vy:(seg.samples[offset+1]-seg.samples[offset+1-step])/dt}
-   action.contact=k/n;action.reach=[left,right]
-   action.part=overlap<=0&&contactReady?part:height<6&&Math.abs(dy)<15&&elapsed>=begin?'pés':handMargin<=1||height>13&&Math.min(left,right)<=reach+3?'mãos':'corpo'
-   action.surfaceContact=overlap<=0&&contactReady
+   const velocity=index=>offset>=step?(seg.samples[index]-seg.samples[index-step])/dt:0
+   nearest={distance:overlap,height:+height.toFixed(2),hand:hand.sign<0?'E':'D',
+    pose:{x:coord(offset),y:coord(offset+1),vx:velocity(offset),vy:velocity(offset+1)},
+    contact:k/n,reach:[left,right],part,surfaceContact:surface}
+   if(surface)break
+  }
+  if(nearest){
+   Object.assign(action,nearest)
+   const reach=10+7.7+model.react*.063
+   const [left,right]=action.reach
    if(!action.corner&&action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
-   if(action.part!=='mãos'&&['ponta dos dedos','espalmada'].includes(action.style))action.style='desvio'
-   break
+   if(action.part!=='mãos'&&!action.corner)action.style=action.style==='encaixe'?'bloqueio e domínio':'desvio'
   }
  }
  seg.xyz=out
@@ -210,7 +231,15 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const vx=prior.x+ax*turnMix,vy=prior.y+ay*turnMix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
-  const allowed=p=>(id!==forwardCarrier||(sides[id]===0?p.x-from.x:from.x-p.x)>=-.00001)&&(!duel||id!==duel.opponent||!current[duel.victim]||radarDistance(p,current[duel.victim])>=Math.min(21,radarDistance(from,current[duel.victim]))-.00001)&&ids.every(other=>other===id||(sides[other]!==sides[id]?(!momentum||anchors.includes(id)||radarDistance(p,current[other])>=Math.min(16,radarDistance(from,current[other]))-.00001):radarDistance(p,current[other])>=minGap-.00001));
+  // Two teammates can enter this phase closer than the normal spacing.
+  // Permit gradual separation, never a step further into the other player.
+  const clearsMate=(p,other)=>{
+   const gap=radarDistance(p,other)
+   if(gap>=minGap-.00001)return true
+   const old=radarDistance(from,other)
+   return old<minGap-.001&&gap>old
+  }
+  const allowed=p=>(id!==forwardCarrier||(sides[id]===0?p.x-from.x:from.x-p.x)>=-.00001)&&(!duel||id!==duel.opponent||!current[duel.victim]||radarDistance(p,current[duel.victim])>=Math.min(21,radarDistance(from,current[duel.victim]))-.00001)&&ids.every(other=>other===id||(sides[other]!==sides[id]?(!momentum||anchors.includes(id)||radarDistance(p,current[other])>=Math.min(16,radarDistance(from,current[other]))-.00001):clearsMate(p,current[other])));
   const direct={x:clamp(from.x+Math.cos(angle)*step,32,968),y:clamp(from.y+Math.sin(angle)*step,25,525)};if(allowed(direct)){current[id]=direct;continue;}let best=null,score=-Infinity;
   for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=radarDistance(from,goal)-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best)current[id]=best;
  }
@@ -323,7 +352,10 @@ function* bakeRadarPaths(frames){
    if(previous&&k)for(const id in recovery){
     if(!current[id]||!previous[id]||ready||seg.kind==='reset')continue
     const reflex=seg.bodies?.[id]?.react||60
-    const plant=clamp((k*dt-recovery[id].ms*(.58-reflex*.002))/(440-reflex*1.65),0,1)
+    const rising=recovery[id]
+    const sameSide=rising.side&&Math.sign(seg.end.ball.y-previous[id].y)===rising.side
+    const brace=seg.parry&&sameSide?.16:.58-reflex*.002
+    const plant=clamp((k*dt-rising.ms*brace)/(440-reflex*1.65),0,1)
     const gain=plant*plant*(3-2*plant)
     if(seg.kind==='roll'&&seg.chasers?.includes(id)){
      current[id].x=lerpRadar(current[id].x,seg.end.ball.x,gain*.28)
@@ -438,6 +470,7 @@ function* bakeRadarPaths(frames){
   if(seg.reach)intercept(seg,endpoint)
   if(seg.lineStop&&!seg.cut){
    const {k,x,y,height}=seg.lineStop
+   seg.lineStop.surfaceContact=true
    seg.keeperAction=seg.lineStop
    const remain=seg.samplesCount*2-k
    const incoming=seg.lineStop.impactSpeed

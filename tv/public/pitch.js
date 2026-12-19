@@ -145,7 +145,7 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
 }
 // Reuse the number and kit at 3x resolution for replay zoom. Bound memory
 // for a long TV session and let detached match canvases be collected.
-const shirtSheets=new WeakMap()
+const shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
 function shirtSprite(canvas,dye,kit,ink,number){
  let sheet=shirtSheets.get(canvas)
  if(!sheet){sheet=new Map();shirtSheets.set(canvas,sheet)}
@@ -236,14 +236,6 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  let positions=m.players;
  if(party){
-  ctx.save()
-  for(let i=0;i<76;i++){
-   const t=(party.progress*1.4+i/76)%1
-   ctx.fillStyle=i%2?'#fff':c.specs.find(z=>z.i===party.side)?.color||'#fcd34d'
-   ctx.globalAlpha=(1-t)*.85
-   ctx.fillRect((i*191+Math.sin(t*12+i)*21)%1000,i%2?6+t*74:542-t*74,4,3+i%6)
-  }
-  ctx.restore()
   const t=clamp(party.progress*1.6,0,1),ease=t*t*(3-2*t);
   const scorer=c.specs.find(z=>z.i===party.side&&z.j===party.number),origin=scorer&&positions[scorer.id];
   if(origin){
@@ -264,6 +256,16 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  ctx.drawImage(m.pitchTexture,0,0);
  if(party&&!quiet){
+  ctx.save()
+  const confetti=c.ground?.color||'#fcd34d'
+  for(let i=0;i<76;i++){
+   const t=(party.progress*1.4+i/76)%1
+   ctx.fillStyle=i%2?'#fff':confetti
+   ctx.globalAlpha=(1-t)*.85
+   ctx.fillRect((i*191+Math.sin(t*12+i)*21)%1000,i%2?6+t*74:542-t*74,4,3+i%6)
+  }
+  ctx.restore()
+
   const scorer=c.specs.find(z=>z.i===party.side&&z.j===party.number)
   const p=scorer&&positions[scorer.id],t=clamp(party.progress*2,0,1)
   if(p&&t<1){
@@ -304,16 +306,29 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.restore()
  }
  // Separate only the display positions. Preserve the actual contact and the carrier's foot.
- const ids=c.specs.map(z=>z.id).filter(id=>positions[id])
- positions=Object.fromEntries(ids.map(id=>[id,{...positions[id]}]))
+ // Scratch points are separate from the timeline. Keep only the active roster.
+ let buf=displayBuffers.get(canvas)
+ if(!buf||buf.specs!==c.specs){
+  buf={specs:c.specs,ids:[],dots:[],points:Object.create(null)}
+  displayBuffers.set(canvas,buf)
+ }
+ const {ids,dots,points}=buf
+ ids.length=dots.length=0
+ for(const {id} of c.specs){
+  const src=positions[id]
+  if(!src){delete points[id];continue}
+  const dot=points[id]??={x:0,y:0}
+  dot.x=src.x;dot.y=src.y
+  ids.push(id);dots.push(dot)
+ }
+ positions=points
  const smallPitch=canvas.clientWidth<520,gap=smallPitch?31:25
- const dots=ids.map(id=>positions[id])
  for(let k=0;k<6;k++){
  let separated=false
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=dots[i],b=dots[j],dx=b.x-a.x,dy=b.y-a.y
   if(Math.abs(dx)>=gap||Math.abs(dy)>=gap)continue
-  const dist=Math.hypot(dx,dy);if(dist>=gap)continue
+  const dist=Math.sqrt(dx*dx+dy*dy);if(dist>=gap-.02)continue
   const x=(gap-dist)*(dist?dx/dist:1),y=(gap-dist)*(dist?dy/dist:0)
   separated=true
   const share=m.owner===ids[i]?0:m.owner===ids[j]?1:.5
@@ -326,7 +341,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
  if(c.selectable)canvas.targets=positions
  let gait=strides.get(canvas)
- if(!gait){gait=new Map();strides.set(canvas,gait)}
+ if(!gait||gait.size>48){gait=new Map();strides.set(canvas,gait)}
  const stamp=performance.now()
  let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:smallPitch?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
@@ -338,7 +353,12 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const step=gait.get(z.id)||{x:v.x,y:v.y,t:stamp,phase:0,dir:z.i?Math.PI:0}
  const dx=v.x-step.x,dy=v.y-step.y,travel=Math.hypot(dx,dy)
  const running=!quiet&&!waiting&&!moving&&stamp-step.t<150&&travel>.08&&travel<24
- if(running){step.phase=(step.phase+travel*.16)%(Math.PI*2);step.dir=Math.atan2(dy,dx)}
+ if(running){
+  step.phase=(step.phase+travel*.16)%(Math.PI*2)
+  const turn=Math.atan2(dy,dx)-step.dir
+  const maxTurn=clamp((stamp-step.t)*.018,.12,1.35)
+  step.dir+=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-maxTurn,maxTurn)
+ }else if(travel>=24)step.dir=angle?.run??(z.i?Math.PI:0)
  step.x=v.x;step.y=v.y;step.t=stamp;gait.set(z.id,step)
  if(running&&(!c.light||selected||Math.abs(v.x-m.ball.x)<250)&&m.stride?.id!==z.id){
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(step.dir);ctx.lineCap='round'

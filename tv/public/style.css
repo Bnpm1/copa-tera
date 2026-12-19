@@ -513,3 +513,13 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
 #screen .bar{font-variant-numeric:tabular-nums}
 #screen #action{overflow-wrap:anywhere}
 @media(max-width:540px){#screen.on-replay #message.replay{font-size:10px;letter-spacing:.03em;padding:4px 8px}}
+.tv-chances{margin:.55rem 0;background:#0e2337;border:1px solid #294760;border-radius:12px;padding:.65rem .85rem}
+.tv-chances summary{cursor:pointer;color:#94f2d5;font-size:.85rem;font-weight:750;font-variant-numeric:tabular-nums}
+.tv-chances>div{max-height:14rem;overflow:auto}
+.tv-chances>div>div{display:grid;grid-template-columns:3rem minmax(0,1fr) minmax(3rem,25%) 4rem;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid #ffffff16;font-size:.83rem}
+.tv-chances [data-side="1"] b{color:#ffac83}
+.tv-chances [data-side="0"] b{color:#76dcff}
+.tv-chances meter{width:100%}
+.tv-chances span{overflow-wrap:anywhere}
+.tv-chances strong{text-align:right}
+#journey button:focus-visible,.game.tracked:focus{outline:3px solid #70f3db;outline-offset:-3px}

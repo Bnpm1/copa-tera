@@ -1195,6 +1195,10 @@ function* playMinutes(home,away,opts={}){
  if(field&&last?.side===side&&last.loose?.side===side&&carrier&&field.owner===carrier.id&&m!==firstEnd+1&&!restartInfo&&['save','block'].includes(last.type)){
   const goal={x:side?25:975,y:275},range=distance(ball,goal)
   reboundChoice=readRebound(range,Math.abs(ball.y-275),lane(ball,goal,foes).gap,ability(carrier,'finish'),down,turnCost(carrier,goal),carrier.pos)
+  // A first-time shot remains possible when the keeper is grounded and
+  // the attacker has a clean angle, even if a patient build would normally win.
+  if(last.type==='save'&&down>0&&range<164&&Math.abs(ball.y-275)<85&&
+     lane(ball,goal,foes).gap>18&&turnCost(carrier,goal)<.65&&ability(carrier,'finish')>50)reboundChoice='shot'
   followUp=reboundChoice==='shot'
   type=choice=followUp?'shot':'pass'
  }
@@ -1456,9 +1460,15 @@ function* playMinutes(home,away,opts={}){
    const saveRead=(set?clamp((radius-Math.abs(movement))/90,0,.085):0)+
     (footBlock?.14*clamp((read-25)/60,.25,1)*clamp(available/.25,.6,1):0)
    const conversion=eligible?clamp(chance*(delivery?.94:1.13)*(1-saveRead),0,.86):0
+   const setForSecond=followUp&&last?.type==='save'&&available>.085&&plantGap<radius&&!uncovered
    const onTarget=footBlock?.53:.46
    type=u<0?'block':u<conversion?'goal':u<conversion+(1-conversion)*onTarget&&!delivery?.missed?'save':
     !delivery&&u>.925?'post':'shot'
+   if(type==='goal'&&setForSecond&&last.keeperAction&&plantGap<12&&
+      Math.abs(gloves.x-point.x)>28&&!screened&&!reversal&&available>.18){
+    // Reaction inside the goalie's existing stance still requires a swept contact.
+    play.readyBlock=true
+   }
    if(type==='block')play.other=marker.id
    if(type==='save'){
     other=keeper;
@@ -1622,7 +1632,8 @@ function* playMinutes(home,away,opts={}){
     kind==='forte'?mixRate(.89,mixRate(1.06,.84,tight),closeRange):
     kind==='rasteira'?1+.055*(1-tight):1
    // Development fixtures only. Shrink toward parity for sparse techniques.
-   const context=followUp?.94:kind==='free'?.86:kind==='forte'?.91:kind==='rasteira'?.87:kind==='colocada'?.82:1
+   // Two development cohorts only (5e1e47f and ee9a829), regularised for low counts.
+   const context=followUp?1.01:kind==='free'?.74:kind==='forte'?.93:kind==='rasteira'?.935:kind==='colocada'?.82:1
    action.xG=+clamp(estimate*calibration*reliability*correction21*context*(1-(contactRead.saveRead||0)*.45),.001,.98).toFixed(4)
   }
   if(penaltyKick&&penaltyPlan?.probability)action.xG=penaltyPlan.probability
@@ -2713,7 +2724,11 @@ function radarPlanner(home,away,interval=true,compile=null){
    const proposed=approach.x+clamp(e.target.x*10-d*42-approach.x,-58,58)
    const spot=bound(proposed,approach.y+clamp(25+e.target.y*5-approach.y,-44,44))
    if(state.owner!==actor.id){
-    const ps=shape(spot,side,actor.id,k+.5,{[actor.id]:contact(spot,actor.id)});
+    // Track the intended receiver while the pass travels. Stay goal side,
+    // outside tackling distance until the duel itself. No dead-ball encroachment.
+    const receiver=contact(spot,actor.id)
+    const shade=bound(spot.x+d*24,spot.y+clamp((marker.y-spot.y)*.25,-16,16))
+    const ps=shape(spot,side,actor.id,k+.5,{[actor.id]:receiver,[duelOpponent]:shade});
     add(a,ps,foot(actor.id,ps),actor.id,'Passe para '+actor.p.name+' • '+club,'pass',650);
     a.at(-1).positionReady={kind:'support',side,receiver:actor.id,targets:{[actor.id]:ps[actor.id]}};
    }
@@ -3252,6 +3267,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    const shotFlight=c.find(seg=>seg.kind==='shot')
    if(shotFlight){
     shotFlight.reversed=e.reversal
+    shotFlight.readyBlock=!!e.readyBlock
     shotFlight.testLine=!!(stream&&resolve&&e.type==='goal'&&!e.penaltyKick&&!delivery)
    }
    const sweep=stream&&resolve&&shotFlight&&!e.penaltyKick&&['goal','post','shot','save'].includes(e.type)
@@ -3325,7 +3341,23 @@ function radarPlanner(home,away,interval=true,compile=null){
     const lead=first(side)-first(1-side)
     return {q,lead,score:lead-.002*radarDistance(q,e.loose.point)}
    })
-   if(race[0].lead<.08){
+   // Unlike a palm, the chest cannot steer a rebound to a distant team-mate.
+   // Resolve velocity into components normal and tangential to the impact.
+   const shot=frames.at(-1)?.segments.findLast(seg=>seg.kind==='shot')
+   const incoming=shot?.ballStart
+   if(incoming&&action.part!=='mãos'){
+    const foot=action.part==='pés'
+    const dt=Math.max(160,shot.duration*action.contact)
+    const vx=(hit.x-incoming.x)/dt,vy=(hit.y-incoming.y)/dt
+    const lateral=clamp((action.pose?.vy||0)/1000,-.1,.1)
+    const restitution=foot?.55:.32
+    const back=clamp(Math.abs(vx)*restitution*530,35,136)
+    const across=clamp((vy*.62+lateral*.38)*475,-82,82)
+    // A planted foot can turn the ball away. A torso block keeps its spin.
+    const reach=foot?clamp((action.pose?.y??hit.y)-275,-22,22)*1.8:0
+    e.loose.point=bound(hit.x-d*back,hit.y+across+reach)
+    action.ricochet=true
+   }else if(race[0].lead<.08){
     const best=race.sort((a,b)=>b.score-a.score)[0]
     if(best.lead>.12)e.loose.point=best.q
     else if(best.lead<-.08&&action.part!=='corpo'){
@@ -3355,6 +3387,16 @@ function radarPlanner(home,away,interval=true,compile=null){
    const pose=settle(),spill=[]
    state={players:pose.players,owner:pose.owner,ball:pose.ball}
    add(spill,clone(pose.players),e.loose.point,null,e.type==='save'?'Rebote do goleiro':'Bola solta','clear',350,true)
+   if(e.type==='save'){
+    spill[0].parry=true
+    const keeper=team(1-side).find(z=>z.p.pos==='GOL')
+    if(keeper){
+     const at=pose.players[keeper.id]
+     const readyY=275+clamp((e.loose.point.y-275)*.38,-32,32)
+     const line=side?57:943
+     spill[0].end.players[keeper.id]=bound(at.x+clamp(line-at.x,-12,12),at.y+clamp(readyY-at.y,-17,17))
+    }
+   }
    secondBall(e,subAction(spill))
   }
   if(stream&&(delivery?.badTouch||e.badTouch||e.interception==='deflection'||e.screenBlock||delivery?.claim?.action==='punch'||e.type==='block'&&!e.loose)){
@@ -3839,7 +3881,20 @@ function ZonePanel({maps,start}){
  <canvas ref={canvas} width="1000" height="550" role="img"/>
  <small>Uma posição por fase. Mandante ataca para a direita. Tons quentes mostram maior presença.</small></section>
 }
-function ResultDetails({r,hideRatings}){return <><PlayerZones maps={fieldData.get(r)}/><MatchStats events={r.events}/><Discipline events={r.events}/>{!hideRatings&&<PlayerRatings r={r}/>}</>}
+function ShotReview({events}){
+ const [side,Side]=useState(-1),[selected,Select]=useState(null)
+ const shots=(events||[]).filter(e=>Number.isFinite(e.xG)&&(side===-1||side===e.side))
+ if(!events?.some(e=>Number.isFinite(e.xG)))return null
+ const best=shots.reduce((a,b)=>!a||a.xG<b.xG?b:a,null)
+ const focus=shots.includes(selected)?selected:best
+ return <section className="ft-shots"><div className="ft-wire" aria-label="Finalizações">
+ {['Todos','Mandante','Visitante'].map((name,i)=><button type="button" key={name} aria-pressed={side===i-1} onClick={()=>{Side(i-1);Select(null)}}>{name}</button>)}
+ </div><strong>{shots.length} chutes com estimativa · {shots.reduce((v,e)=>v+e.xG,0).toFixed(2).replace('.',',')} xG</strong>
+ <div className="ft-bars">{shots.map((x,j)=><button key={j} type="button" data-side={x.side} aria-pressed={x===focus} onClick={()=>Select(x)}
+ aria-label={x.minute+' minutos, '+Math.round(x.xG*100)+'%, '+x.text}><span style={{height:6+Math.round(54*x.xG)}}/>{x.minute}′</button>)}</div>
+ <p aria-live="polite">{focus?<><b>{focus===best?'Maior chance · ':''}{Math.round(focus.xG*100)}%</b> {focus.text}</>:'Sem finalizações com estimativa.'}</p></section>
+}
+function ResultDetails({r,hideRatings}){return <><ShotReview events={r.events}/><PlayerZones maps={fieldData.get(r)}/><MatchStats events={r.events}/><Discipline events={r.events}/>{!hideRatings&&<PlayerRatings r={r}/>}</>}
 function PlayerRatings({r}){
  const [metric,sortBy]=useState('rating')
  const [sector,filterBy]=useState('')
@@ -4325,7 +4380,10 @@ function PlayerCard({p,t}){
  <div className="card-ribbon"><span> {p.ovr>=85?'Diamante':p.ovr>=75?'Ouro':p.ovr>=65?'Prata':'Bronze'} • {p.pos}</span><span>{trait(p)}</span></div>
  <div className="flex justify-between items-center"><div className="kit-mark" aria-hidden="true"><Portrait p={p} team={t}/></div><div><div className="text-5xl font-black text-amber-300">{p.ovr}</div><div className="font-bold">{p.pos}</div></div><TeamCrest team={t} size={78}/></div><div className="mt-3 text-2xl font-black">{p.name}</div><div className="text-sm text-zinc-400">{t.name}</div><div className="mt-3 rounded bg-amber-500/10 p-2 text-sm text-amber-300">✦ {p.aura}{p.competitionDevelopment?.some(x=>x.average>=8)&&<strong className="block">★ Destaque • média 8+</strong>}{p.careerGames>=50&&<strong className="block">◆ Veterano • {p.careerGames} jogos</strong>}</div><div className="mt-4 grid grid-cols-3 gap-2">{(p.pos==='GOL'?[['ELA','div'],['MAN','hand'],['REP','kick'],['REF','ref'],['POS','gpos'],['RIT','acc']].map(([a,k])=>[a,Math.round(detailValue(withDetails(p).detail,k))]):['RIT','CHU','PAS','DRI','DEF','FÍS'].map((a,i)=>[a,groupRatings(withDetails(p).detail)[i]])).map(([a,v])=><div key={a} className="rounded bg-black/30 p-2 text-center"><div className="text-xs text-zinc-400">{a}</div><div className="text-xl font-black">{v}</div><progress value={v} max="99" aria-label={a}/></div>)}</div></div>
  <GrowthPlot p={p}/>{p.collective!=null&&<small>Último ajuste coletivo de atributos · {p.collective>0?'+':''}{p.collective.toFixed(2)}</small>}<div className="growth-strip"><span>OVR inicial <b>{p.initialOvr??p.ovr}</b></span><strong>{change>0?'+':''}{change} OVR</strong><span>Atual <b>{p.ovr}</b></span></div>
- <Panel className="p-4"><OvrPlot p={p}/><p className="mb-3 text-sm text-zinc-300"><b>{leftFoot(p)?"Canhoto":"Destro"} · {trait(p)}</b> • {({Decisivo:'Busca mais finalizações após os 70 minutos.',Criativo:'Participa mais dos passes e cruzamentos.',Ousado:'Assume mais dribles.',Regular:'Menor variação nos treinos.'})[trait(p)]}</p><h3 className="mb-2 font-black text-amber-300">Desenvolvimento individual</h3><div className="grid grid-cols-2 gap-2 text-sm"><span>OVR inicial: {p.initialOvr??p.ovr}</span><span>Variação total: {p.ovr-(p.initialOvr??p.ovr)>=0?'+':''}{p.ovr-(p.initialOvr??p.ovr)}</span><span>Moral: {p.morale??70}/100</span><span>Condição: {p.fitness??90}/100</span><span>Última nota: {p.lastRating??'—'}</span><span>Jogos: {p.careerGames||0}</span><span>Treino: {p.lastTraining??'—'}</span><span>Desempenho: {p.lastPerformance??'—'}</span>{p.lastContext?.startsWith('Copa #')&&<span className="col-span-2 text-emerald-300">{p.lastContext} • Mérito +{p.lastMerit} antes dos pesos e do ajuste por OVR</span>}</div>{p.competitionDevelopment?.length>0&&<div className="mt-4 rounded-lg border border-amber-500/25 p-3"><h4 className="mb-2 font-bold text-amber-300">Avaliações de fim de campeonato</h4>{p.competitionDevelopment.map((x,i)=><div key={i} className="mb-2 border-b border-zinc-800 pb-2 text-xs"><b>{x.context}</b> • {x.games} jogos • Nota média {x.average.toFixed(2)}<div>Gols: {x.goals} • Assistências: {x.assists} • Bônus de atributos: +{x.bonus.toFixed(2)} • OVR {x.before} → {x.after}</div></div>)}</div>}{p.development?.length>0&&<div className="mt-4 overflow-auto"><h4 className="mb-2 text-xs font-bold uppercase text-zinc-400">Últimas avaliações</h4><table className="w-full text-left text-xs"><thead className="text-zinc-400"><tr>{["Jogo","OVR","Nota","Treino","Campo","Extra"].map(x=><th key={x} className="p-1">{x}</th>)}</tr></thead><tbody>{p.development.map(x=><tr key={x.game} className="border-t border-zinc-800"><td>{x.game}</td><td>{x.ovr}</td><td>{x.rating}</td><td>{x.training}</td><td>{x.performance}</td><td>{x.extra}</td></tr>)}</tbody></table></div>}</Panel><p className="text-sm leading-relaxed text-zinc-300">{p.story}</p></div>}
+ <Panel className="p-4"><div className="ft-attributes">{Object.entries({pace:'Ritmo',pass:'Passe',finish:'Finalização',dribble:'Drible',defend:'Defesa',keeper:'Goleiro'}).filter(([k])=>k!=='keeper'||p.pos==='GOL').map(([k,label])=>{
+ const value=Math.round(ability(p,k))
+ return <label key={k}>{label}<meter value={value} max="100"/><b>{value}</b></label>
+ })}</div><OvrPlot p={p}/><p className="mb-3 text-sm text-zinc-300"><b>{leftFoot(p)?"Canhoto":"Destro"} · {trait(p)}</b> • {({Decisivo:'Busca mais finalizações após os 70 minutos.',Criativo:'Participa mais dos passes e cruzamentos.',Ousado:'Assume mais dribles.',Regular:'Menor variação nos treinos.'})[trait(p)]}</p><h3 className="mb-2 font-black text-amber-300">Desenvolvimento individual</h3><div className="grid grid-cols-2 gap-2 text-sm"><span>OVR inicial: {p.initialOvr??p.ovr}</span><span>Variação total: {p.ovr-(p.initialOvr??p.ovr)>=0?'+':''}{p.ovr-(p.initialOvr??p.ovr)}</span><span>Moral: {p.morale??70}/100</span><span>Condição: {p.fitness??90}/100</span><span>Última nota: {p.lastRating??'—'}</span><span>Jogos: {p.careerGames||0}</span><span>Treino: {p.lastTraining??'—'}</span><span>Desempenho: {p.lastPerformance??'—'}</span>{p.lastContext?.startsWith('Copa #')&&<span className="col-span-2 text-emerald-300">{p.lastContext} • Mérito +{p.lastMerit} antes dos pesos e do ajuste por OVR</span>}</div>{p.competitionDevelopment?.length>0&&<div className="mt-4 rounded-lg border border-amber-500/25 p-3"><h4 className="mb-2 font-bold text-amber-300">Avaliações de fim de campeonato</h4>{p.competitionDevelopment.map((x,i)=><div key={i} className="mb-2 border-b border-zinc-800 pb-2 text-xs"><b>{x.context}</b> • {x.games} jogos • Nota média {x.average.toFixed(2)}<div>Gols: {x.goals} • Assistências: {x.assists} • Bônus de atributos: +{x.bonus.toFixed(2)} • OVR {x.before} → {x.after}</div></div>)}</div>}{p.development?.length>0&&<div className="mt-4 overflow-auto"><h4 className="mb-2 text-xs font-bold uppercase text-zinc-400">Últimas avaliações</h4><table className="w-full text-left text-xs"><thead className="text-zinc-400"><tr>{["Jogo","OVR","Nota","Treino","Campo","Extra"].map(x=><th key={x} className="p-1">{x}</th>)}</tr></thead><tbody>{p.development.map(x=><tr key={x.game} className="border-t border-zinc-800"><td>{x.game}</td><td>{x.ovr}</td><td>{x.rating}</td><td>{x.training}</td><td>{x.performance}</td><td>{x.extra}</td></tr>)}</tbody></table></div>}</Panel><p className="text-sm leading-relaxed text-zinc-300">{p.story}</p></div>}
 function PlayerCatalog({teams,onPlayer,selection,update}){
  const {size=100,pair=['','']}=selection;
  const Size=size=>update({size}),Pair=pair=>update({pair});
@@ -4357,7 +4415,8 @@ function Impact({t,teams}){
  useEffect(()=>setPage(0),[club,sector,minimum,search,metric,limit]);
  const pagination=pages>1&&<div className="flex items-center justify-between my-3 gap-2 text-xs"><Btn disabled={!idx} onClick={()=>{setPage(idx-1);window.scrollTo(0,0)}}>Anterior</Btn><PagePick {...{pages,setPage}} index={idx}/><Btn disabled={idx+1>=pages} onClick={()=>{setPage(idx+1);window.scrollTo(0,0)}}>Próxima</Btn></div>;
  return <><Heading icon={ChartNoAxesCombined} title="Impacto & Dados" sub="Desempenho acumulado" right={<Btn onClick={()=>{Minimum('1');Search('');Metric('influence');C('');S('');setPage(0)}}>Limpar filtros</Btn>}/>
- {rows[0]&&<div className="leader-pin"><TeamCrest team={teamOf(teams,rows[0].team)} size={38}/><span>1º · {rows[0].name}</span><b>{rows[0].j} jogos · Nota {rows[0].rating.toFixed(2)}</b></div>}
+ <div className="ft-rankings" aria-label="Líderes pelo filtro atual">{rows.slice(0,3).map((p,i)=>
+ <article key={p.id}><b>{i+1}º</b><TeamCrest team={teamOf(teams,p.team)} size={28}/><strong>{p.name}</strong><span>{p.g} G · {p.a} A · Nota {p.rating.toFixed(2)}</span></article>)}</div>
  <div className="data-leaders">{[['Gols','g'],['Assistências','a'],['Influência','influence']].map(([label,key])=>{
  const best=rows.reduce((a,b)=>!a||a[key]<b[key]?b:a,null)
  return <article key={key}><small>{label}</small><strong>{best?.[key]||0}</strong><span>{best?.[key]?best.name:'Sem registro'}</span></article>
@@ -4472,6 +4531,18 @@ function RoundDesk({teams,t,round,Round,current,choose,div,fixtures}){
  <progress aria-label="Progresso da rodada" max={games.length||1} value={done}/>
  <strong>{games.reduce((sum,g)=>sum+(g.result?g.result.score[0]+g.result.score[1]:0),0)} gols · {games.length-done} a jogar</strong><select aria-label="Destacar clube da rodada" className={cls.input} value={focus} onChange={e=>Pick(e.target.value)}><option value="">Todos os clubes</option>{clubs.map(q=><option key={q.id} value={q.id}>{q.name}</option>)}</select>
  <Btn disabled={!next} onClick={()=>{Round(next.round);choose(next.id)}}>Próximo jogo {focus?'do clube':''}</Btn></div>
+ <details className="ft-season">
+ <summary>{focus?teamOf(teams,focus)?.name+' · campanha':'Calendário da Série '+div} · 38 rodadas</summary>
+ <p>{focus?'V vitória · E empate · D derrota · ○ a jogar':'Jogos concluídos por rodada'}</p>
+ <div>{Array.from({length:38},(_,i)=>{
+  const rd=i+1,batch=t.games.filter(g=>g.round===rd&&(!focus||matches(g)))
+  const g=batch[0],score=g?.result?.score,j=g?sides(g,t).indexOf(focus):-1
+  const played=batch.filter(x=>x.result).length
+  const state=focus?(score?score[j]>score[1-j]?'V':score[j]===score[1-j]?'E':'D':'○'):played+'/'+batch.length
+  const label='Rodada '+rd+' · '+(focus&&g?teamOf(teams,sides(g,t)[1-j])?.name+' · '+(score?score.join(' × '):'a jogar'):state+' concluídos')
+  return <button type="button" key={rd} title={label} aria-label={label} aria-pressed={rd===round} data-result={state}
+   onClick={()=>{Round(rd);if(focus&&g)choose(g.id)}}><b>{rd}</b><span>{state}</span></button>
+ })}</div></details>
  <div className="round-state">{DIVS.map(key=>{
   const batch=fixtures[key].games.filter(g=>g.round===round)
   const played=batch.filter(g=>g.result).length
@@ -4651,7 +4722,7 @@ function Market({clubs,busy,log,trade,mode}){
  const tc=chosen.map(id=>teamOf(clubs,id)),pc=tc.map((t,i)=>t?.players.find(p=>p.id===ids[i]));
  const next=swapPlayers(clubs,...chosen,...ids);
  const scope=tc.every(t=>isOfficial(t.id))?'A troca atualiza os elencos da Copa e da Liga. Cada modo mantém seus próprios OVRs.':tc.some(t=>isOfficial(t.id))?'O elenco do clube oficial muda na Copa e na Liga. O clube exclusivo só muda neste modo.':'A troca vale apenas neste modo.';
- return <><Heading icon={Shuffle} title="Mercado de trocas" sub={mode+' • Cada atleta leva seu OVR, seus atributos e sua trajetória para o novo clube.'}/>
+ return <><Heading icon={Shuffle} title="Mercado de trocas" sub={(mode==='league'?'Liga Tera':'Copa Tera')+' • Cada atleta leva seu OVR, seus atributos e sua trajetória para o novo clube.'}/>
  <div className="ft-exchange">{tc.map((t,i)=>t&&<article key={i} style={{'--club':t.color}}>
  <TeamCrest team={t} size={42}/><div><small>{t.name} · {t.formation}</small><strong>{pc[i]?.name||'Escolha um jogador'}</strong>
  <span>Onze inicial · {strength(t).ovr.toFixed(1)} {next?'→ '+strength(teamOf(next,t.id)).ovr.toFixed(1):''}</span></div>
@@ -4662,7 +4733,7 @@ function Market({clubs,busy,log,trade,mode}){
  const [a,b]=pc.map(p=>Math.round(ability(p,k)))
  return <div key={k}><span>{a}</span><meter aria-label={label+' de '+pc[0].name} min="0" max="100" value={a}/><strong>{label}</strong><meter aria-label={label+' de '+pc[1].name} min="0" max="100" value={b}/><span>{b}</span></div>
  })}</section>}
- <Panel className="p-4">{pc.every(Boolean)&&<div className="mobile-swap">{pc.map(p=><div key={p.id}><b>{p.name}</b><p>{p.pos} · OVR {p.ovr}</p></div>)}</div>}<div className="market-line">{tc.map((team,i)=>team&&<div key={i}><TeamCrest team={team} size={34}/><strong>{pc[i]?.name||team.name}</strong><b>{pc[i]?pc[i].pos+' · '+pc[i].ovr+' OVR':'OVR '+strength(team).ovr.toFixed(1)}</b></div>)}</div><div className="exchange quoted">{tc.map((t,i)=><section key={i} style={{"--team-tone":t.color}}><small>{i?"RECEBE EM TROCA":"OFERECE"}</small>
+ <Panel className="p-4"><div className="exchange quoted">{tc.map((t,i)=><section key={i} style={{"--team-tone":t.color}}><small>{i?"RECEBE EM TROCA":"OFERECE"}</small>
  <select aria-label={'Clube '+(i+1)} className={cls.input} value={chosen[i]} onChange={e=>{Set(chosen.map((a,j)=>i===j?e.target.value:a));Pick(ids.map((a,j)=>i===j?'':a));}}>{clubs.map(o=><option disabled={o.id===chosen[1-i]} key={o.id} value={o.id}>{o.name}</option>)}</select>
  <div className="flex items-center gap-4 py-4"><TeamCrest team={t} size={54}/><div><strong>{pc[i]?.name||'Selecione o atleta'}</strong><p>{pc[i]?pc[i].pos+' • '+trait(pc[i])+' • OVR '+pc[i].ovr:t?.formation}</p></div></div>
  <div className="market-pick"><select className={cls.input} aria-label={'Setor '+(i+1)} value={roles[i]} onChange={e=>{
@@ -5284,6 +5355,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
   halves:[collectiveStats(visible.slice(0,r.firstEnd??45)),collectiveStats(visible.slice(r.firstEnd??45))],secondStarted:visible.length>(r.firstEnd??45),
   introSide,ground:matchGround(home,r.id),stats,clock:done?'Fim':pitchClock((visible.length-(visible.length>(r.firstEnd??45)?(r.firstEnd??45)-45:0))*60,visible.length<=(r.firstEnd??45)),paused,speed,intro:opening&&!done,finished:done,
   shots:stats[0][1],
+  chances:visible.filter(e=>Number.isFinite(e.xG)).map(e=>[e.side,minuteLabel(e.minute,e.firstEnd),+e.xG.toFixed(4),e.type==='goal']),
   lines,next:done?nextGame?.label:null,
   changeMinute:visible.at(-1)?.minute,changes:visible.at(-1)?.changes,
   teams:clubs.map((team,i)=>({id:team.id,color:team.color,bg:team.bg,coach:team.coach,name:team.name,formation:visible.at(-1)?.formations?.[i]||team.formation,players:openingSlots(team).filter(z=>z.player).map((z,i)=>({number:squadNo(team,z.player,i),captain:z.captain,...(opening?{wave:z.wave,cx:z.cx,cy:z.cy,ovr:z.player.ovr,photo:z.photo}:{}),name:z.player.name,pos:z.pos,x:z.x,y:z.y}))}))
@@ -6090,6 +6162,11 @@ function ArchiveReplay({r,names}){
  {open&&<div className="recap">
  <div className="replay-board"><b>{names[0]}</b><strong>{e.score?e.score.join(' × '):'—'}{e.pen&&<small>Pênaltis {e.pen.join(' × ')}</small>}</strong><b>{names[1]}</b></div>
  <div className="ft-wire" aria-label="Gols e pênaltis">{steps.map((v,n)=>['goal','pen'].includes(v.type)&&<button key={n} type="button" aria-pressed={n===i} onClick={()=>seek(n)}>{v.clock} · {v.type==='goal'?'Gol':'Pênalti'}</button>)}</div>
+ {steps.some(x=>Number.isFinite(x.xG))&&<div className="ft-seek">
+ <label>Ir à finalização<select className={cls.input} value={Number.isFinite(e.xG)?String(i):''} onChange={ev=>ev.target.value!==''&&seek(+ev.target.value)}>
+ <option value="">Selecione um chute</option>
+ {steps.map((x,j)=>Number.isFinite(x.xG)&&<option key={j} value={j}>{x.clock} · {names[x.side]} · {Math.round(100*x.xG)}%{x.type==='goal'?' · Gol':''}</option>)}</select></label>
+ <button type="button" onClick={()=>seek(steps.reduce((best,x,j)=>(x.xG??-1)>(steps[best].xG??-1)?j:best,0))}>Maior chance</button></div>}
  <p className="replay-caption"><strong>{e.clock}</strong> {e.text}</p>
  {(e.reason||explainPlay(e)||e.xG!=null)&&<p className="read-tactic">{e.reason||explainPlay(e)} {e.xG!=null&&('xG estimado · '+e.xG.toFixed(2).replace('.',','))}</p>}
  {Array.isArray(path)&&path.length===4&&path.every(Number.isFinite)&&<svg key={i} className="shot-map" viewBox="0 0 500 160" role="img" aria-label="Esquema do chute, da origem ao destino registrados">
