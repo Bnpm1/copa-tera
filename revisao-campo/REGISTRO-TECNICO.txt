@@ -124,3 +124,13 @@ Próximo passo — Repetir com 30 partidas de cada motor e sementes idênticas. 
 Solicitação — Manter as medições no projeto, publicar o relatório e preservar o trabalho posterior.
 Resposta — A matriz passou nos 605 estados e a inspeção complementar cobriu sete telas em 11 tamanhos. As 34 apresentações respeitaram as linhas. Os testes de indisponibilidade e de consultas funcionaram no build.
 Próximo passo — Salvar painéis visuais, chutes, confrontos, memória e notas. Conferir a ponta de cada referência antes de avançá-la sem força.
+
+33 • Custo da animação
+Solicitação — Investigar a queda de FPS e otimizar equipamentos modestos.
+Resposta — A primeira leitura depois da atualização corporal ficou em 55 FPS a 1×. A cada quadro, até 22 jogadores repetem os traçados de braços, pernas, cabelo e cabeça.
+Próximo passo — Testar o reaproveitamento dos desenhos com fases de passada e orientação independentes. Comparar no mesmo cenário e descartar se a alteração não compensar.
+
+34 • Fechamento da bateria e sincronização
+Solicitação — Publicar resultados reais e confirmar as onze referências sem sobrescrever trabalho novo.
+Resposta — Os desenhos reutilizados melhoraram 2× e 4×, mas pioraram os dois ritmos menores e consumiriam memória extra. Nos 300 jogos houve 30 de 185 rebotes de volta ao ataque, seis defesas consecutivas e 30 gols com interseção. Nos 100 independentes o xG ficou abaixo do observado. Nenhuma nota alvo foi declarada atingida.
+Próximo passo — Descartar o experimento de animação, manter a versão testada em produção, publicar os dados finais, conferir as pontas e avançar somente as referências que ainda estiverem na base verificada.
