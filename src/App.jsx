@@ -801,13 +801,14 @@ function penaltyChance(p,keeper,belief,drama,random=Math.random,round=1){
  return clamp(.76+(belief(p)-belief(keeper))*.035+(ability(p,'finish')-ability(keeper,'keeper'))*.007+clamp((detailValue(p.detail,'calm')-60)/500,-.06,.06)*(round>=5?1:.5)+(trait(p)==='Decisivo'?.018:0)+(drama?(random()-.5)*.12:0),.52,.91)
 }
 function penaltyFlight(chance,random=Math.random){
- // Direction is independent of accuracy. Split unsuccessful kicks into saves and misses.
- const sign=random()<.5?-1:1,roll=random();
- const outcome=roll<chance?'goal':roll<chance+(1-chance)*.65?'save':'wide';
- const offset=outcome==='wide'?54+random()*38:18+random()*21;
- const aimY=275+sign*offset;
- const diveY=outcome==='save'?aimY:275+(random()<.78?-sign*32:sign*(outcome==='goal'?3:32));
- return {outcome,aimY,diveY,success:outcome==='goal'};
+ // Commit both directions before accuracy. Preserve the marginal goal rate:
+ // half the reads match, with all saves coming from those matched reads.
+ const sign=random()<.5?-1:1,dive=random()<.5?-1:1,matched=dive===sign
+ const roll=random(),wide=(1-chance)*.35
+ const outcome=roll<wide?'wide':matched&&roll<wide+1.3*(1-chance)?'save':'goal'
+ const aimY=275+sign*(outcome==='wide'?54+random()*38:18+random()*21)
+ const diveY=275+dive*(outcome==='save'?Math.abs(aimY-275):matched?6:32)
+ return {outcome,aimY,diveY,matched,probability:chance,success:outcome==='goal'}
 }
 const classic=(a,b)=>[a,b].includes('KMK')&&[a,b].includes('MBJ');
 const teamOf=(teams,id)=>teams.find(t=>t.id===id);
@@ -863,6 +864,12 @@ function shootout(active,drama,random=Math.random,belief=()=>0){
   }
   if(round>=5&&pen[0]!==pen[1])return {pen,penalties};
  }
+}
+function readRebound(range,wide,room,finish,down,turn,pos){
+ const angle=Math.atan2(wide,Math.sqrt(Math.max(1,range*range-wide*wide)))
+ const value=finish*.003+clamp(room/90,0,.35)+down*.12-turn*.2
+ const cost=range/700+.04+angle*.18+clamp((25-room)/80,0,.24)
+ return pos!=='ZAG'&&range<260&&wide<158&&value>cost?'shot':room<24||angle>.85?'recycle':'pass'
 }
 function simulate(home,away,opts={}){
  return playMinutes(home,away,opts).next().value
@@ -1000,7 +1007,7 @@ function* playMinutes(home,away,opts={}){
  const advanced=field&&attackDepth(field.ball.x,side)>=820
  type=advanced||depth>=60&&depth<=92?'freeKick':'build';restartInfo={kind:type==='freeKick'?'freeKick':'shortFreeKick',awarded:side,foulMinute:last.minute,offender:last.other};}else if(opts.radar&&last?.keeperAction?.corner){
  side=last.side;type='corner'
- const exit={x:side? -1:101,y:last.contactRead.aimY<275?40:60}
+ const exit={x:side? -1:101,y:((last.keeperAction.crossY??last.keeperAction.exitY??339)-25)/5}
  restartInfo={...refereeBoundary(exit,1-side),exit,alreadyOut:true,lastTouch:last.other}
  }else if(opts.radar&&last?.loose){
  // A recovered ball belongs to the winner, even if the next draw suggested another attack.
@@ -1069,13 +1076,12 @@ function* playMinutes(home,away,opts={}){
  const slowPlay=!!manage&&['build','dribble','pass'].includes(type)
  if(slowPlay){type=cornerHold?'dribble':'pass';choice=type}
  if(quickThrow&&['build','pass','dribble'].includes(type)){type='pass';choice='pass'}
- let followUp=false
- if(field&&last?.loose?.side===side&&carrier&&field.owner===carrier.id&&m!==firstEnd+1&&!restartInfo&&['save','block'].includes(last.type)){
+ let followUp=false,reboundChoice
+ if(field&&last?.side===side&&last.loose?.side===side&&carrier&&field.owner===carrier.id&&m!==firstEnd+1&&!restartInfo&&['save','block'].includes(last.type)){
   const goal={x:side?25:975,y:275},range=distance(ball,goal)
-  const room=lane(ball,goal,foes).gap
-  const value=ability(carrier,'finish')*.003+clamp(room/90,0,.35)+down*.12-turnCost(carrier,goal)*.2
-  followUp=carrier.pos!=='ZAG'&&range<260&&Math.abs(ball.y-275)<158&&value>(range/700+.04)
-  if(followUp)type=choice='shot'
+  reboundChoice=readRebound(range,Math.abs(ball.y-275),lane(ball,goal,foes).gap,ability(carrier,'finish'),down,turnCost(carrier,goal),carrier.pos)
+  followUp=reboundChoice==='shot'
+  type=choice=followUp?'shot':'pass'
  }
  if(type==='red'&&dismissed[1-side]>=2)type='foul';let delivery=null;const deliveryKind=['corner','cross','freeKick'].includes(type)?type:null;let p=actionPlayer(side,['save','penalty','block'].includes(type)?'shot':type,m);if(carrier&&choice&&choice!=='pass')p=carrier;
  if(field&&!restartInfo&&['build','aura','foul','yellow','red'].includes(type)){
@@ -1092,9 +1098,16 @@ function* playMinutes(home,away,opts={}){
   if(carrier||owner)ap=carrier||owner;
   if(quickThrow)ap=own.find(x=>x.pos==='GOL')||ap;
   route=readPlay(ap,side,positions,active,fieldDepth*10,transition?1.6:mind[side],m,last,score[side]-score[1-side],field,wings[side]);
+  if(reboundChoice==='recycle'){
+   const outlet=own.filter(x=>x.id!==ap.id&&x.pos!=='GOL'&&depthOf(at(x,side))<depthOf(ball)-15)
+    .map(p=>({p,...lane(ball,at(p,side),foes),dist:distance(ball,at(p,side))}))
+    .filter(x=>x.dist<265&&x.gap>=24).sort((a,b)=>b.gap-a.gap+(a.dist-b.dist)*.18)[0]
+   if(outlet)route={...outlet,visible:true}
+   else reboundChoice='pass'
+  }
   if(route){
    p=route.p;
-   if(route.gap<24&&route.pressure&&ap.pos!=='GOL'&&ability(ap,'dribble')>58&&Math.random()<.32){type='dribble';p=ap;}
+   if(!reboundChoice&&route.gap<24&&route.pressure&&ap.pos!=='GOL'&&ability(ap,'dribble')>58&&Math.random()<.32){type='dribble';p=ap;}
   }
  }
  let other=type==='save'?ps[1-side].find(x=>x.pos==='GOL'):weighted(active[1-side].filter(x=>x.pos!=='GOL'),x=>(SECTOR(x.pos)==='ZAG'?5:SECTOR(x.pos)==='MEI'?2:1)*qualityWeight(x,'defend')*(['yellow','red','foul'].includes(type)&&stat(x.id).yellow?.45:1));
@@ -1171,7 +1184,7 @@ function* playMinutes(home,away,opts={}){
   const edge=separation+timing
   const goalChance=clamp((p.pos==='GOL'?.022:deliveryKind==='freeKick'?.095:.059)+duel*.0015+(quality-65)*.0008+edge*.016,.012,p.pos==='GOL'?.045:.15),win=clamp((deliveryKind==='freeKick'?.72:.48)+duel*.006+(quality-65)*.003+edge*.095,.24,.78),roll=Math.random();
   type=opts.radar?(roll<goalChance+win*.71?'shot':'clearance'):roll<goalChance?'goal':roll<goalChance+win*.36?'save':roll<goalChance+win*.71?'shot':'clearance';
-  other=type==='save'?keeper:marker;delivery={routine:deliveryKind==='cross'?null:Math.random()<(defenders.filter(x=>Math.abs(at(x,1-side).y-275)<75).length>=3?.32:.6)?'near':'far',kind:deliveryKind,taker:ap.id,receiver:p.id,marker:marker.id,outcome:type,keeperForward:keeperForward?ownKeeper.id:null};if(restartInfo?.kind==='corner')restartInfo.lastTouch=marker.id;
+  other=type==='save'?keeper:marker;delivery={routine:deliveryKind==='cross'?null:Math.random()<(defenders.filter(x=>Math.abs(at(x,1-side).y-275)<75).length>=3?.32:.6)?'near':'far',kind:deliveryKind,taker:ap.id,receiver:p.id,marker:marker.id,outcome:type,keeperForward:keeperForward?ownKeeper.id:null};if(restartInfo?.kind==='corner'&&!restartInfo.alreadyOut)restartInfo.lastTouch=marker.id;
  }
  if(ap.id===p.id&&!directFreeKick)ap=own.find(x=>x.id!==p.id&&x.pos!=='GOL');
  const dir=side===0?1:-1,fx=x=>side===0?x:100-x;const isAttack=['goal','shot','save','post','var','corner'].includes(type);const y=clamp(50+(Math.random()-.5)*(isAttack?56:86),8,92);const restart=!lastEvent||lastEvent.type==='goal'||lastEvent.type==='var';const previous=lastEvent?.target;const from=restart?{x:50,y:50}:previous?{x:clamp(previous.x,6,94),y:clamp(previous.y,6,94)}:{x:fx(30+Math.random()*20),y:50};const progress=side===0?from.x:100-from.x;const to={x:fx(isAttack?clamp(Math.max(progress+10,68+Math.random()*18),65,92):clamp(progress+(Math.random()<.24?-10:8+Math.random()*17),8,90)),y:clamp(from.y+(Math.random()-.5)*42,8,92)};let target={x:clamp(to.x+dir*(type==='tackle'?-3:3+Math.random()*4),4,96),y:clamp(to.y+(Math.random()-.5)*8,5,95)};let assist=null,card=null,penaltyKick=false,penaltyPlan=null;let text='';let name=p.name,cl=ts[side].name,opp=ts[1-side].name; if(type==='penalty'){penaltyKick=true;
@@ -1185,7 +1198,7 @@ function* playMinutes(home,away,opts={}){
  const challenged=!!opts.radar&&(!!delivery||['goal','shot','save','post','block'].includes(type))&&!penaltyKick;
  let setupPass=!directFreeKick&&!penaltyKick&&(!!delivery||(opts.radar?!followUp&&challenged&&Math.random()<.49:type==='goal'&&Math.random()<.81));
  let contactRead,duelChoice,buildTouch,keeperAction
- const tacticsNow={followUp,improvises:!!improvises,trap,bendRun,overload,quickThrow:quickThrow&&type==='pass',cornerHold:cornerHold&&slowPlay,slowPlay,conditions,changes}
+ const tacticsNow={reboundChoice,followUp,improvises:!!improvises,trap,bendRun,overload,quickThrow:quickThrow&&type==='pass',cornerHold:cornerHold&&slowPlay,slowPlay,conditions,changes}
  if(challenged||early){
   const draft={...tacticsNow,score:[...score],minute:m,firstEnd,formations,side,mind,counter,type,penaltyKick,penaltyPlan,delivery,player:p.id,passer:ap.id,passerName:ap.name,other:other?.id,from,to,target,assist:setupPass?ap.id:null,finishStyle,directFreeKick,restartInfo};
   opts.radar.advance(draft,penaltyKick?(pose,play)=>{
@@ -2759,8 +2772,17 @@ function radarPlanner(home,away,interval=true,compile=null){
   if(stream&&e.type==='save'&&e.keeperAction?.corner){
    const pose=settle(),deflection=[]
    state={players:pose.players,ball:pose.ball,owner:null}
-   add(deflection,clone(pose.players),{x:side?12:988,y:e.aimY<275?211:339},null,'Desvio para escanteio','clear',260,true)
+   e.keeperAction.exitY=(e.aimY??e.contactRead?.aimY??pose.ball.y)<275?211:339
+   add(deflection,clone(pose.players),{x:side?12:988,y:e.keeperAction.exitY},null,'Desvio para escanteio','clear',260,true)
    subAction(deflection)
+   // Interpolate the end-line crossing, not the endpoint beyond the pitch.
+   const path=deflection[0].xyz,line=side?25:975
+   for(let j=3;path&&j<path.length;j+=3){
+    const x=path[j-3],dx=path[j]-x
+    if(!dx||(line-x)/dx<0||(line-x)/dx>1)continue
+    e.keeperAction.crossY=path[j-2]+(path[j+1]-path[j-2])*(line-x)/dx
+    break
+   }
   }
   if(stream&&e.loose&&!e.loose.contest&&!e.screenBlock){
    const pose=settle(),spill=[]
@@ -2791,6 +2813,11 @@ function radarPlanner(home,away,interval=true,compile=null){
   add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
   const saved=p.outcome==='save'&&keeper,aim={x:988,y:p.aimY??275+(p.round%2?1:-1)*(p.success?30:66)},next=clone(state.players);
   if(keeper)next[keeper.id]={x:950,y:p.diveY??275};
+  if(keeper&&p.matched!=null){
+   const lean=clone(state.players)
+   lean[keeper.id].y+=(p.diveY-275)*.36
+   add(b,lean,spot,id,'Leitura do batedor','hold',150,true);b.at(-1).shootout=shootout
+  }
   add(b,next,saved?foot(keeper.id,next):aim,saved?keeper.id:null,'Cobrança de '+byId[id].p.name,'shot',1000,true);b.at(-1).diver=keeper.id;b.at(-1).shootout=shootout;phase(b,1200);
   add(c,clone(state.players),state.ball,saved?keeper.id:null,p.success?'Gol confirmado':saved?'Defesa de '+p.keeper:'Para fora','hold',800,true);c.at(-1).shootout=shootout;phase(c,1300);
  }
@@ -4665,7 +4692,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
   introSide,ground:matchGround(home,r.id),stats,clock:done?'Fim':pitchClock((visible.length-(visible.length>(r.firstEnd??45)?(r.firstEnd??45)-45:0))*60,visible.length<=(r.firstEnd??45)),paused,speed,intro:opening&&!done,finished:done,
   shots:stats[0][1],
   lines,next:done?nextGame?.label:null,
-  changes:visible.at(-1)?.changes,
+  changeMinute:visible.at(-1)?.minute,changes:visible.at(-1)?.changes,
   teams:clubs.map((team,i)=>({id:team.id,color:team.color,bg:team.bg,coach:team.coach,name:team.name,formation:visible.at(-1)?.formations?.[i]||team.formation,players:openingSlots(team).filter(z=>z.player).map((z,i)=>({number:squadNo(team,z.player,i),captain:z.captain,...(opening?{wave:z.wave,cx:z.cx,cy:z.cy,ovr:z.player.ovr,photo:z.photo}:{}),name:z.player.name,pos:z.pos,x:z.x,y:z.y}))}))
  };
 }

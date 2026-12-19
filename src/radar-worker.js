@@ -46,8 +46,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   out[3*k+1]=lerpRadar(a.y,b.y,t)+curve*(b.x-a.x)/(len||1)
   out[3*k+2]=Math.max(0,z0+vz*time-gravity*time*time/2)
  }
- if(shot&&seg.keeperAction&&seg.diver&&!seg.shootout){
-  const action=seg.keeperAction,j=seg.ids.indexOf(seg.diver),width=seg.ids.length
+ if(shot&&seg.diver&&!seg.shootout){
+  const action=seg.keeperAction||{},j=seg.ids.indexOf(seg.diver),width=seg.ids.length
   // Contact at the first sample in reach, after the shooting motion.
   for(let k=Math.floor(n*.56);j>=0&&k<=n;k++){
    // Ball samples run at twice the player frequency.
@@ -58,13 +58,17 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const extension=clamp((k/n*seg.duration-(action.reversal?210:135)+body.react-body.fatigue*45)/210,0,1)
    const upper=3.6*body.height/178,fore=4.1*body.height/178
    const reach=10+Math.sqrt(upper**2+fore**2-2*upper*fore*Math.cos(.65+extension*2.46))+body.react*.063*extension
-   if(Math.hypot(dx,dy)>reach+3)continue
    const left=Math.hypot(dx,dy+6,height-12),right=Math.hypot(dx,dy-6,height-12)
+   const margin=Math.min(left,right)-reach-3
+   if(!seg.gloves||margin<seg.gloves.margin)seg.gloves={margin,left,right,height,reach,u:k/n}
+   if(!seg.keeperAction||Math.hypot(dx,dy)>reach+3)continue
    if(height>20&&Math.min(left,right)>reach+3)continue
    action.height=+height.toFixed(2);action.hand=left<right?'E':'D'
+   const step=2*width,dt=seg.duration/seg.samplesCount/1000
+   action.pose={x:coord(offset),y:coord(offset+1),vx:(seg.samples[offset]-seg.samples[offset-step])/dt,vy:(seg.samples[offset+1]-seg.samples[offset+1-step])/dt}
    action.contact=k/n;action.reach=[left,right]
    action.part=height<3&&Math.abs(dy)<15?'pés':Math.min(left,right)<=reach+3&&(Math.abs(dy)>7||height>10)?'mãos':'corpo'
-   if(action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
+   if(!action.corner&&action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
    if(action.part!=='mãos'&&['ponta dos dedos','espalmada'].includes(action.style))action.style='desvio'
    break
   }
@@ -345,15 +349,19 @@ function* bakeRadarPaths(frames){
   if(seg.offside){const q=seg.offside,depth=p=>q.side===0?p.x:1000-p.x,ball=prevBall||seg.start.ball,line=ids.filter(id=>seg.sides[id]!==q.side).map(id=>depth(origin[id])).sort((a,b)=>b-a)[1];seg.offsideLine=line;seg.offsideConfirmed=depth(origin[q.receiver])>Math.max(500,depth(ball),line)+.01;seg.offsideLabel=seg.label.replace('Passe em profundidade de ','');}
   const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}if(['cross','shot','pass','miss','clear'].includes(seg.kind))ballPath(seg)
   if(seg.reach)intercept(seg,endpoint)
+  const save=seg.kind==='shot'&&!seg.cut&&!seg.shootout&&seg.keeperAction?.contact!=null
+  const tail=save?seg.duration*(1-seg.keeperAction.contact):0
+  const residual=Math.max(0,(recovery[seg.diver]?.ms||0)-seg.duration+tail)
   for(const id in recovery)if((recovery[id].ms-=seg.duration)<=0)delete recovery[id]
   if(seg.diver&&!seg.cut&&!seg.shootout){
    const total=(seg.keeperAction?.reversal?125:0)+180*(seg.bodies?.[seg.diver]?.fatigue||0)+(seg.aerial?.missed?2150:seg.claim?1250:seg.keeperAction?.part==='pés'?970:seg.keeperAction?.part==='corpo'?1150:seg.keeperAction?.style==='ponta dos dedos'?2020:1740)-(seg.bodies?.[seg.diver]?.react||60)*5
-   const prior=recovery[seg.diver],chain=Math.min(3,(prior?.chain||0)+1)
+   const chain=Math.min(3,(recovery[seg.diver]?.chain||0)+1)
    const stretch=seg.keeperAction?.reach
    const effort=stretch?clamp((Math.min(...stretch)-13)/10,0,1):0
-   const time=total+(prior?.ms||0)*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
-   recovery[seg.diver]={total:time,ms:time,chain}
-   if(seg.keeperAction)seg.keeperAction.chain=chain
+   const time=total+residual*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
+   if(time>tail)recovery[seg.diver]={total:time,ms:time-tail,chain}
+   else delete recovery[seg.diver]
+   if(save)Object.assign(seg.keeperAction,{residual,recoveryMs:time})
   }
   seg.remaining=Object.fromEntries(Object.entries(recovery).map(([id,r])=>[id,r.ms]))
   seg.angles={}

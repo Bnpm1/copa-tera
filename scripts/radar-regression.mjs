@@ -1,16 +1,33 @@
 // Reproducible regression suite for the actual simulation and Canvas trajectory code.
-export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=72291,renderSpeeds=[1],stress=false,progressive=false}={}){
+export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=72291,renderSpeeds=[1],stress=false,progressive=false,auditOnly=false,pairs=false}={}){
  const s=appSource,cut=(a,b)=>{const x=s.indexOf(a),y=s.indexOf(b,x+1);if(x<0||y<0)throw Error(a);return s.slice(x,y);},line=p=>s.split("\n").find(l=>l.startsWith(p));
  const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURAS=","const clamp=","const uid=","const pick=","const shuffle=","const weighted="].map(line).join("\n")+"\n"+cut("const DETAIL_GROUPS=","function athlete(")+line("function athlete(")+"\n"+cut("const TACTICS=","const classic=")+line("function fieldPositions(")+"\n"+cut("function shootout(","function simulate(")+cut("function simulate(","\nfunction ")+"\n"+["const screenPos=","const LIVE_PHASE_MS=","const radarDistance=","const radarFoot=","const attackDepth="].map(line).join("\n")+"\n"+cut("const lerpRadar=","function LivePitch(")+"\n"+cut("function liveWindow(","export function planLiveMatch");
  const stream=Function("const performance={now:()=>Date.now()};\n"+workerSource.replaceAll("export ","")+"\nreturn createRadarStream;")();
  const original=Math.random;
- try{return Function("createRadarStream","START","END","SEED","SPEEDS","STRESS","PROGRESSIVE",source+`
+ try{return Function("createRadarStream","START","END","SEED","SPEEDS","STRESS","PROGRESSIVE","AUDIT","PAIRS",source+`
  let seed=SEED;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const fs=Object.keys(TACTICS),mk=(i,f,o,n)=>({id:'t'+i,name:'Clube '+i,formation:f,players:TACTICS[f].map(([pos],j)=>{const p=athlete(i+'-'+j,'P'+i+'-'+j,pos,clamp(o+(j%5)-2,25,99));if(STRESS){p.fitness=35+(n*23+j*17)%66;p.morale=20+(n*11+j*13)%81;}return p;})});
  const types=['foul','yellow','red','injury'];const q={formations:{},intents:{},games:0,minutes:0,phases:0,segments:0,samples:0,renderSamples:0,possessedSamples:0,passes:0,misses:0,goals:0,penalties:0,reds:0,physical:0,penaltyFouls:0,confirmed:0,types:{},failures:{},examples:[],maxContactGap:0,minContactGap:Infinity,minContactMs:Infinity,maxPossessionGap:0,maxBoundary:0,maxPlayerStep1x:0,maxBallStep1x:0,regulationMin:Infinity,regulationMax:0,addedMin:Infinity,addedMax:0};
  const error=(kind,n,i,detail)=>{q.failures[kind]=(q.failures[kind]||0)+1;if(q.examples.length<25)q.examples.push({kind,n,i,detail});};
  const close=(a,b)=>radarDistance(a,b)<.001;
  for(let n=START;n<END;n++){const index=n%64,fa=fs[n%fs.length],fb=fs[(Math.floor(n/fs.length)+5*(n%fs.length))%fs.length],h=mk(0,fa,[55,55,90,35,99,70,50,80][index%8],n),v=mk(1,fb,[55,90,55,95,25,70,65,80][index%8],n);const options={id:'test'+n,draw:n%3===0,final:n%2===0,drama:n%2===1}
+ if(PAIRS){
+  const initial=seed
+  const pair=[]
+  for(const reverse of [false,true]){
+   seed=initial
+   const [a,b]=structuredClone(reverse?[v,h]:[h,v])
+   const radar=radarPlanner(a,b,true,createRadarStream)
+   const result=simulate(a,b,{...options,draw:true,radar})
+   const mids=result.stats.filter(p=>SECTOR(p.pos)==='MEI'&&p.team===h.id)
+   const isMid=id=>mids.some(p=>p.id===id)
+   const sum=k=>mids.reduce((s,p)=>s+p[k],0)
+   pair.push([sum('minutes'),sum('g'),sum('a'),result.events.filter(e=>isMid(e.creator)).length,
+    result.events.filter(e=>e.type==='passMiss'&&isMid(e.passer)||e.type==='tackle'&&isMid(e.player)).length])
+  }
+  ;(q.pairs??=[]).push(pair)
+  continue
+ }
  const startSeed=seed
  let r,frames=[],budgets=[]
  if(PROGRESSIVE){
@@ -56,27 +73,59 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   const j=clock.findIndex(t=>t>ms)-1
   return j<0?'end':sampleRadar(frames[j],ms-clock[j]).owner??null
  }
+ const path=(ms,until=ms+3000)=>{
+  const trace=[]
+  for(let j=clock.findIndex(t=>t>ms)-1;j>=0&&j<frames.length&&clock[j]<until;j++){
+   let at=clock[j]
+   for(const seg of frames[j].segments){
+    at+=seg.duration
+    if(at<=ms||at>until)continue
+    const id=seg.end.owner??null
+    if(trace.at(-1)?.id!==id)trace.push({dt:Math.round(at-ms),id})
+   }
+  }
+  return trace
+ }
+ const dives=frames.flatMap(f=>f.segments).filter(s=>s.diver&&!s.cut&&!s.shootout)
  const midfield=r.stats.filter(p=>SECTOR(p.pos)==='MEI').reduce((a,p)=>[a[0]+p.minutes,a[1]+p.g,a[2]+p.a],[0,0,0])
  for(const [i,e] of r.events.entries()){
   if(e.xG){
    if(e.contactRead?.before==='goal'&&e.creationXG!=null)error('prematureGoal',n,i,{})
    const c=e.contactRead,dx=c?Math.max(1,e.side?c.x-25:975-c.x):null,dy=c?c.y-275:null
    const range=c?Math.round(Math.hypot(dx,dy)):null
-   shots.push({raw:e.rawXG,creation:e.creationXG,post:e.postShotXG,inFlight:e.blockedInFlight,duel:e.delivery?.duel?.margin,header:!!e.delivery,followUp:e.followUp,pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
+   const flight=frames.slice(i*4,i*4+4).flatMap(f=>f.segments).findLast(s=>s.kind==='shot')
+   shots.push({gloves:flight?.gloves,matched:e.penaltyPlan?.matched,raw:e.rawXG,creation:e.creationXG,post:e.postShotXG,inFlight:e.blockedInFlight,duel:e.delivery?.duel?.margin,header:!!e.delivery,followUp:e.followUp,pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
    if(e.type==='save'){
-    const j=i*4+2,f=frames[j],seg=f.segments.findLast(t=>t.kind==='shot')
-    const ms=Math.round(clock[j]+(seg?f.segments.slice(0,f.segments.indexOf(seg)).reduce((a,t)=>a+t.duration,0)+seg.duration*(seg.keeperAction?.contact??1):f.duration))
+    const seg=flight,a=seg?.keeperAction
+    if(!seg||seg.cut||a?.contact==null){q.unconfirmed=(q.unconfirmed||0)+1;continue}
+    const j=frames.findIndex(f=>f.segments.includes(seg)),f=frames[j]
+    const ms=clock[j]+f.segments.slice(0,f.segments.indexOf(seg)).reduce((v,t)=>v+t.duration,0)+seg.duration*a.contact
     const list=saves[e.side],prior=list.at(-1)
-    list.push({m:e.minute,range,ms,interval:prior?ms-prior.ms:null,style:e.keeperAction?.style,chain:e.keeperAction?.chain,down:e.keeperDelay,control:e.loose?[500,1000,3000].map(dt=>ownerAt(ms+dt)):undefined})
+    const same=prior&&prior.keeper===seg.diver&&prior.spill&&
+     !r.events.slice(prior.index,i).some((v,k)=>v.side!==e.side||v.minute===r.firstEnd||v.loose&&v.loose.side!==e.side||k&&v.restartInfo)&&
+     !path(prior.ms,ms).some(v=>v.id&&v.id!==seg.diver&&r.stats.find(p=>p.id===v.id)?.team!==r.teams[e.side])
+    if(a.corner){
+     const restart=r.events[i+1]?.restartInfo
+     if(!Number.isFinite(a.crossY)||i+1!==r.firstEnd&&i+1<r.end&&
+        (restart?.kind!=='corner'||restart.lastTouch!==seg.diver||(restart.exit.y<50)!==(a.crossY<275)))
+      error('cornerExit',n,i,{cross:a.crossY,restart})
+    }
+    const chain=same?prior.chain+1:1
+    if(chain>1)q.repeatDive=(q.repeatDive||0)+1
+    list.push({...a,index:i,keeper:seg.diver,spill:!!e.loose,m:e.minute,range,ms,interval:same?ms-prior.ms:null,chain,trace:e.loose?path(ms):undefined,control:e.loose?[500,1000,3000].map(dt=>ownerAt(ms+dt)):undefined})
    }
   }
   if(e.loose){
    const next=r.events[i+1]
-   if(e.loose.contest?.length>=3)contests.push({event:i,players:e.loose.contest,winner:e.loose.id})
-   rebounds.push({kind:e.type,m:e.minute,won:e.loose.id,attack:r.stats.find(p=>p.id===e.loose.id)?.team===r.teams[e.side],next:next?.side===e.side,shot:!!next?.xG&&next.side===e.side})
+   if(e.loose.contest?.length>=3){
+    const changes=path(clock[i*4+3],clock[Math.min((i+3)*4,frames.length)])
+    const stable=changes.find((v,j)=>v.id&&(changes[j+1]?.dt??clock[Math.min((i+3)*4,frames.length)]-clock[i*4+3])-v.dt>=200)
+    contests.push({event:i,players:e.loose.contest,winner:e.loose.id,stable:stable?.id})
+   }
+   rebounds.push({choice:next?.reboundChoice,kind:e.type,m:e.minute,won:e.loose.id,attack:r.stats.find(p=>p.id===e.loose.id)?.team===r.teams[e.side],next:next?.side===e.side,shot:!!next?.xG&&next.side===e.side})
   }
  }
- audit.push({n,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap(e=>e.lures||[])})
+ audit.push({n,startSeed,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap(e=>e.lures||[])})
  if(Math.abs(q.audit.at(-1).extra)>.001)error('netClock',n,0,{})
  addedCounts[r.added]=(addedCounts[r.added]||0)+1
  if(budgets.length!==r.end*4||budgets.some(v=>!Number.isFinite(v)||v<=0))error('invalidBudget',n,0,{length:budgets.length})
@@ -86,6 +135,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   const mismatch=expected.findIndex((ms,j)=>ms!==budgets[360+j])
   if(mismatch>=0)error('splitStoppageTime',n,360+mismatch,{added:r.added})
  }
+ if(AUDIT){q.games++;continue}
  const endSeed=seed
  seed=startSeed
  const fast=simulate(h,v,{...options,draw:true})
@@ -137,7 +187,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(!['E','D'].includes(hit.foot)||hit.gap>4.4||radarDistance(b.players[hit.id],b.ball)>23.01||event.type!=='tackle')error('bootContact',n,i,hit)
  }
  if(seg.keeperAction?.reversal)q.reversals=(q.reversals||0)+1
- if(seg.keeperAction?.chain>1)q.repeatDive=(q.repeatDive||0)+1
+
  if(seg.header?.style){const h=q.headerStyles??={};h[seg.header.style]=(h[seg.header.style]||0)+1}
  if(seg.keeperAction?.reach){
   if(!seg.keeperAction.reach.every(Number.isFinite)||seg.keeperAction.height<0)error('keeperHeight',n,i,{})
@@ -260,9 +310,9 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(move>3)q.addedFast=(q.addedFast||0)+1
  }
  if(move>=3)error('playerSpeed',n,i,{move,speed});if(move>=3)q.fastSteps=(q.fastSteps||0)+1;if(move>q.maxPlayerStep1x)q.peak={n,i,t,move,budget,p,kinds:frame.segments.map(s=>s.kind),duration:frame.duration};q.maxPlayerStep1x=Math.max(q.maxPlayerStep1x,move);}}prev=c;}}
- }}q.meanPlayerStep1x=q.movement/q.steps;return q;`)(stream,start,end,seed,renderSpeeds,stress,progressive);}finally{Math.random=original;}
+ }}q.meanPlayerStep1x=q.movement/q.steps;return q;`)(stream,start,end,seed,renderSpeeds,stress,progressive,auditOnly,pairs);}finally{Math.random=original;}
 }
 // Run locally: node scripts/radar-regression.mjs [start] [end] [seed] [stress]
 if(typeof process!=='undefined'&&process.argv?.[1]?.endsWith('radar-regression.mjs')){
- const {readFileSync}=await import('node:fs');const [start='0',end='64',seed='72291',stress='false']=process.argv.slice(2);const result=runRadarRegression(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8'),readFileSync(new URL('../src/radar-worker.js',import.meta.url),'utf8'),{start:Number(start),end:Number(end),seed:Number(seed),renderSpeeds:[.5,1,2,4],stress:stress==='true',progressive:process.argv[6]==='live'});console.log(JSON.stringify(result,null,2));if(Object.keys(result.failures).length)process.exitCode=1;
+ const {readFileSync}=await import('node:fs');const [start='0',end='64',seed='72291',stress='false']=process.argv.slice(2);const result=runRadarRegression(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8'),readFileSync(new URL('../src/radar-worker.js',import.meta.url),'utf8'),{start:Number(start),end:Number(end),seed:Number(seed),renderSpeeds:[.5,1,2,4],stress:stress==='true',pairs:process.argv.includes("--pairs"),auditOnly:process.argv.includes('--audit'),progressive:process.argv[6]==='live'});console.log(JSON.stringify(result,null,2));if(Object.keys(result.failures).length)process.exitCode=1;
 }

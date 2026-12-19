@@ -467,7 +467,23 @@ $('#crowd').onclick=()=>{
  try{crowd(!ambient);ambient=!ambient;$('#crowd').setAttribute('aria-pressed',ambient);if(ambient)cue(false,info?.teams[0]?.id)}
  catch{put('#crowd','Áudio indisponível')}
 }
+let lastShape
+function updateShape(d){
+ const current=document.querySelector('.shape-news')
+ if(!d.match||d.intro||d.finished||d.review){
+  current?.remove();lastShape=null;return
+ }
+ if(!d.changes?.length)return
+ const key=JSON.stringify([d.match,d.changeMinute,d.teams.map(t=>t.formation),d.changes])
+ if(key===lastShape)return
+ lastShape=key
+ current?.remove()
+ const bar=node('div',d.changes.join(' • '));bar.className='shape-news';bar.setAttribute('role','status')
+ bar.prepend(...d.teams.map(t=>tacticalStrip(t.formation)))
+ $('#match').append(bar);setTimeout(()=>bar.remove(),3400)
+}
 function show(d){
+ updateShape(d)
  if(!d.match){
   info=previous=current=null
   $('#channel-summary')?.remove();notice('Canal conectado. A próxima partida vai abrir automaticamente.')
@@ -490,11 +506,6 @@ function show(d){
  if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
  info=d;$('#lobby').hidden=true;select(view)
  opening(d);stats(d)
- if(d.changes?.length&&!d.finished&&!d.intro&&!document.querySelector('.shape-news')){
-  const bar=node('div',d.changes.join(' • '));bar.className='shape-news';bar.setAttribute('role','status')
-  bar.prepend(...d.teams.map(t=>tacticalStrip(t.formation)))
-  $('#match').append(bar);setTimeout(()=>bar.remove(),3400)
- }
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
