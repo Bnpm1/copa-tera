@@ -4159,3 +4159,40 @@ O Chromium completou a repetição e o WebKit chegou ao fim. Amostra independent
 Assistente: Nas 500 partidas novas, medi 2.140 defesas confirmadas, 14 segundas defesas na mesma posse e nenhuma tripla. O ataque voltou a chutar em 84 das 111 sobras que recuperou. A repetição do Chromium foi até o fim, assim como o WebKit. Vou conferir a sequência mais rápida e os dados de xG por pressão.
 Assistente: Reproduzi a dupla mais rápida da amostra em 1,6545 segundo. No segundo contato, ainda faltavam 433 ms para o goleiro se recuperar. Também repeti as 44 partidas selecionadas para conferir essa dupla e os 50 desvios para escanteio. As 44 passaram.
 Código integrado na main em daefcc6. Próximo bloco: consolidar 55 telas, 21 critérios e pendências, verificar integridade e sincronizar sem força.
+
+Assistente: O código está na main em daefcc6. Nos três navegadores, validei os 143 retratos, os 13 escudos e os 17 desenhos táticos de cada lado na TV. Vou separar no relatório as telas acessadas pelos menus das que testei com dados preparados.
+Assistente: Concluí as 495 verificações de tela. Não detectei rolagem horizontal da página nem texto excedendo a largura dos botões pelo critério medido. O xG ficou 47,62 acima dos gols observados. Vou manter essa amostra como referência independente e registrar onde o erro foi maior.
+Assistente: O relatório está na main em 6ab5280, com as notas anteriores e atuais, as evidências e as 25 próximas ações. Oito itens tiveram a medição prevista, 14 ficaram parciais e três seguem pendentes. Vou registrar o resumo no TXT e conferir as onze branches depois da sincronização.
+
+Fechamento de 18/12/2026 · Retomada do PDF
+Registros fc0a7f8, cfc0ee5, d60fa1d, 9c14fcb e 2c6b115. Código daefcc6, relatório e ensaio dirigido 6ab5280. Sem PR aberto na consulta. AVALIACAO-POSSE-500.md contém resultados, comandos, limites e comparação de notas. 500 jogos, 7.237 finalizações, 1.280 gols, 1.327,62 xG. 2.140 defesas, 14 segundas na mesma posse (12 em até 3 s, uma durante recuperação), zero triplas. 84 chutes em 111 sobras ofensivas. Pico 2,957353 em seis partidas detalhadas, excesso líquido zero. Os testes de 100 pares, seis cenários 9 × 11, seis pares de corrida falsa, Limoeiro, build e TV estão descritos no relatório. As 495 verificações incluem estados de bancada. O Chromium caiu numa execução concomitante e passou nas repetições. Sem aumento de nota por volume de testes. Sem confirmação de deploy. Conferir a sincronização pelo hash do commit que contém esta entrada.
+
+Situação e próximas 25 ações
+1. Parcial · Salvar um instantâneo antes da defesa para reproduzir a sequência sem começar o jogo do zero.
+2. Medida · Repetir a busca de triplas em mais 1.000 jogos sem indução.
+3. Parcial · Confirmar a posse contínua com todas as trocas de dono entre amostras e separar defesas em até 3 s.
+4. Medida · Comparar a conclusão dos passes de recuo e a qualidade do chute seguinte em jogos pareados.
+5. Parcial · Marcar desvios sem domínio e o primeiro controle por atleta em cada sobra.
+6. Parcial · Fixar escanteio no minuto 45, no último acréscimo e na primeira posse após o intervalo.
+7. Pendente · Separar criação e conversão no rápido, VAR e cruzamentos. Revalidar o equilíbrio antes de integrar.
+8. Parcial · Revisar os 524 gols com proximidade geométrica e os oito sem leitura, limitando a janela até a linha.
+9. Medida · Validar Brier com previsão de criação realmente anterior à batida e pós-chute sem acesso ao resultado.
+10. Medida · Ampliar especialmente 350–399 e testar a diferença entre os modos sem ajustar a reserva.
+11. Parcial · Rever salto de atacante e marcador em câmera lenta e distinguir cabeceio direto de segundo toque.
+12. Medida · Estratificar pênaltis por habilidade, ordem e placar para explicar a diferença de conversão.
+13. Medida · Repetir os 100 pares comparando decisões diferentes sob o mesmo mando.
+14. Parcial · Medir espaço do parceiro na posição real após a corrida, ampliando as nove leituras pareadas.
+15. Medida · Trocar lados com a mesma semente e verificar a assimetria da distância entre linhas.
+16. Parcial · Retirar o viés da primeira posição nos empates e acompanhar as oito disputas sem controle confirmado.
+17. Pendente · Fixar falta perto da área nos dois tempos e comparar contato, reposição e primeiro toque.
+18. Parcial · Cronometrar partidas reais nos 16 perfis com pausa e travamento padronizados, sem saltar fases.
+19. Pendente · Medir quadros consecutivos no receptor entre fases e calcular perda de pacotes e picos após inversão.
+20. Parcial · Forçar cada troca no motor durante o jogo e acompanhar a animação completa sem movimento reduzido.
+21. Medida · Incorporar novos originais individuais apenas quando fornecidos, com conferência das 143 faces.
+22. Parcial · Verificar escala nativa de 125% e 150%, teclado, nomes longos e movimento reduzido em todos os efeitos.
+23. Parcial · Reconectar durante replay da súmula e conferir quadros com arquivos antigos reais e sem clipe.
+24. Parcial · Medir consumo de memória em 30 temporadas reais com ordem alternada. Filtros sintéticos já passaram.
+25. Parcial · Repetir os estados de bancada por navegação completa e medir pintura, tarefas longas e quedas do Chromium.
+
+Novo prompt de continuidade
+Continue o FutTera em Bnpm1/copa-tera na main. Leia o fim de CONVERSA-COPA-TERA.txt e AVALIACAO-POSSE-500.md. Código daefcc6 e relatório 6ab5280. Confira commits novos, PRs e as 11 branches. Registre nossas falas e o próximo passo no TXT antes de cada bloco. Retome a lista de 25 priorizando 7, 8, 17, 18 e 19, depois os demais parciais. Preserve saves, 13 clubes, Cartoon FC, Limoeiro, entrada na Série D, pico abaixo de 3 e excesso líquido zero. Use outras sementes para desenvolvimento e reserva. Diferencie defesas na mesma posse das feitas em até 3 s e durante a recuperação. Reavalie as 55 telas e os 21 critérios no PC com evidências. Integre só o validado e sincronize as dez branches sem força. Atualize TXT, pendências e próximo prompt.
