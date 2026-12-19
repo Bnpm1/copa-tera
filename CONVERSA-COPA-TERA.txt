@@ -4314,3 +4314,7 @@ Próximo bloco — Examinar marcação das reposições, campo e legendas, placa
 19/12/2026 — Pedido em curso de Brunno, preservação dos dados, visual e validações.
 Assistente — Reservar um marcador reduziu a distância após a falta de 64,32 para 48,69, acima da base 44,92. A cobertura em jogo corrido passou de 81,4% para 83,4%. A TV reproduziu seis clipes no servidor e 156 posições em dois contextos JavaScriptCore. Faltam navegador completo e Windows nativo. O build separou dados, mas o arquivo principal ainda ficou em 500,06 kB.
 Próximo bloco — Completar separação de constantes e simular perda de conexão com o replay ativo, conferir telas e auditoria final, publicar o conjunto validado.
+
+19/12/2026 — Continuação da revisão das corridas falsas pedida por Brunno.
+Assistente — Motor e interface publicados em 4381be9. A queda durante replay passou com seis clipes antigos e com o clipe sintético. Renderização no servidor das 24 combinações de abas com a Liga inicializada. Build passou, 497,18 kB no arquivo principal. A auditoria geral só conhecia a identidade do parceiro no ensaio dirigido, por isso não permitia contar o passe seguinte no lote maior.
+Próximo bloco — Instrumentar a identificação do parceiro apenas no teste, repetir a medição, comparar xG nas mesmas finalizações e documentar as 30 prioridades, 55 telas e 21 critérios.
