@@ -6,3 +6,5 @@ dist/
 .env*
 *service-account*.json
 *acessos*.json
+*acessos*.jsonl*
+*firebase-adminsdk*.json

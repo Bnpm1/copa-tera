@@ -477,3 +477,33 @@ body {
   .club .player-foil { transition: filter .16s, scale .16s }
   .club .card[aria-pressed=true] .player-foil { scale: 1.05 }
 }
+.club input[type=checkbox] { width: 18px; min-height: 18px; accent-color: var(--mint) }
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+  background: radial-gradient(ellipse,#154354,#08182b);
+  border-radius: 14px;
+  padding: 20px 10px;
+  margin-bottom: 16px;
+}
+.comparison > div { display: grid; justify-items: center; text-align: center; gap: 6px; overflow-wrap: anywhere }
+.comparison .player-foil, .comparison img { height: clamp(130px,17vw,205px) }
+.comparison img { width: 90%; object-fit: contain; opacity: .5 }
+.comparison small, .compare-stat [data-best=true] { color: var(--mint) }
+.compare-stat, .score-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+.compare-stat { grid-template-columns: 38px auto 38px; text-align: center; border-top: 1px solid var(--border) }
+.score-row span:first-child { text-align: right }
+.score-row b { font-size: 1.3em; color: #ffdf95 }
+.standings { overflow: auto }
+.standings table { border-collapse: collapse; width: 100%; text-align: center }
+.standings caption { text-align: left; padding: 14px 0; font-size: 18px; font-weight: bold }
+.standings :is(th,td) { padding: .6em; border-bottom: 1px solid var(--border) }
+.standings th:first-child { text-align: left }
+.standings td:nth-child(2) { color: var(--mint); font-weight: bold }

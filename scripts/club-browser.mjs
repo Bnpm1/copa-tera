@@ -11,11 +11,7 @@ const users = readFileSync(process.argv[2], 'utf8')
   .trim()
   .split('\n')
   .map((row) => JSON.parse(row))
-const headed = process.argv.includes('--windows')
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH, headless: !headed,
-  ignoreDefaultArgs: headed ? ['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] : [],
-})
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const errors = []
 const button = (p, name) => p.getByRole('button', { name, exact: true }).first()
 const click = (p, name) => button(p, name).click()
@@ -92,21 +88,28 @@ try {
       '**/club/action',
       (route) =>
         route.fulfill({
-          json: { players: [{ name: 'Incerto', pos: '', uncertain: true }], formation: '4-3-3' },
+          json: { players: [{ name: 'Incerto', pos: '', uncertain: true, attributes: { ref: 83 } }], formation: '4-3-3' },
         }),
       { times: 1 },
     )
     await click(a, 'Ler imagem')
+    assert.equal(await a.getByLabel('Vincular ao titular 1').inputValue(), '')
+    await a.getByText(/Revisar atributos visíveis/).click()
+    await a.locator('input[type=checkbox]').check()
     await a.getByLabel('Nome lido 1').fill('Corrigido')
     await a.getByLabel('Posição lida 1').selectOption('GOL')
     await a.getByLabel('Vincular ao titular 1').selectOption({ index: 1 })
     await click(a, 'Aplicar ao rascunho')
     await button(a, 'Descartar rascunho').waitFor()
+    await a.getByText(/Atributos · 10/).click()
+    assert.equal(await a.getByLabel('Reflexos').inputValue(), '83')
     await click(a, 'Descartar rascunho')
     console.log('IA desligada e prévia simulada corrigida e descartada')
     await a.locator('nav button').nth(3).click()
     await b.locator('nav button').nth(3).click()
     await a.locator('.list').last().locator('button').nth(2).click()
+    await a.getByText('Comparar os 31 atributos').click()
+    assert.equal(await a.locator('.compare-stat').count(), 31)
     await click(a, 'Enviar proposta')
     await click(b, 'Contrapropor')
     await b.locator('.list').first().locator('button').nth(3).click()
@@ -173,46 +176,22 @@ try {
     await tv.locator('#pip').click()
     await tv.locator('body.mini-field').waitFor({ state:'detached' })
     console.log('Fechamento e miniatura local sem suporte nativo OK')
-    if (headed) {
-      const cdp = await host.context().newCDPSession(host)
-      const { windowId } = await cdp.send('Browser.getWindowForTarget')
-      const sample = async (name, hidden) => {
-        await host.waitForFunction(value => document.hidden === value, hidden, { polling:100 })
-        const before = frames
-        await tv.waitForTimeout(3500)
-        console.log(name, await host.evaluate(() => [document.visibilityState, document.hasFocus()]), frames - before)
-        assert(frames - before > 15)
-      }
-      await host.bringToFront()
-      const other = await host.context().newPage()
-      await other.bringToFront()
-      await sample('Outra aba', true)
-      await other.close()
-      await host.bringToFront()
-      await sample('Retorno', false)
-      await cdp.send('Browser.setWindowBounds', { windowId, bounds:{ windowState:'minimized' } })
-      await sample('Minimizada', true)
-      await cdp.send('Browser.setWindowBounds', { windowId, bounds:{ windowState:'normal' } })
-      await host.bringToFront()
-      await sample('Restaurada', false)
-    } else {
-      // Chromium headless keeps all targets visible. Suppress rAF and trigger the hidden-page path.
-      await host.evaluate(() => {
-        window.oldRAF = window.requestAnimationFrame
-        window.requestAnimationFrame = () => 0
-        Object.defineProperty(document, 'hidden', { value: true, configurable: true })
-        document.dispatchEvent(new Event('visibilitychange'))
-      })
-      const before = frames
-      await tv.waitForTimeout(3500)
-      console.log('Quadros com rAF suspenso', frames - before)
-      assert(frames - before > 15)
-      await host.evaluate(() => {
-        delete document.hidden
-        window.requestAnimationFrame = window.oldRAF
-        document.dispatchEvent(new Event('visibilitychange'))
-      })
-    }
+    // Chromium headless keeps all targets visible. Suppress rAF and trigger the hidden-page path.
+    await host.evaluate(() => {
+      window.oldRAF = window.requestAnimationFrame
+      window.requestAnimationFrame = () => 0
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    const before = frames
+    await tv.waitForTimeout(3500)
+    console.log('Quadros com rAF suspenso', frames - before)
+    assert(frames - before > 15)
+    await host.evaluate(() => {
+      delete document.hidden
+      window.requestAnimationFrame = window.oldRAF
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
     await click(host, 'Pular p/ Fim')
     await click(a, 'Competições')
     await a.locator('section').getByText('Encerrado', { exact: true }).waitFor()

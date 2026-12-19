@@ -120,7 +120,7 @@ function Pitch({ team, selected, select, swap, locked }) {
     </div>
   )
 }
-function Lineup({ team, patch, full, locked, initial }) {
+function Lineup({ team, patch, full, locked, initial, admin }) {
   const [selected, select] = useState(initial || team.manualXI.ids[0]),
     [move, setMove] = useState(false)
   useEffect(() => {
@@ -130,6 +130,7 @@ function Lineup({ team, patch, full, locked, initial }) {
     }
   }, [team, selected])
   const player = team.players.find((p) => p.id === selected) || team.players[0]
+  const protectedPlayer = !admin && team.traded?.includes(player.id)
   function edit(delta) {
     const p = { ...player, ...delta }
     p.ovr = calculateOverall(p.pos, p.detail)
@@ -186,7 +187,8 @@ function Lineup({ team, patch, full, locked, initial }) {
             : 'Toque para consultar. Arraste uma carta de linha sobre outra ou use Mover no campo.'}
         </p>
         {!full && <p>Dados individuais protegidos pela organização.</p>}
-        <fieldset disabled={locked || !full}>
+        {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
+        <fieldset disabled={locked || !full || protectedPlayer}>
           <label>
             Nome do jogador
             <input value={player.name} maxLength={56} onChange={(e) => edit({ name: e.target.value })} />
@@ -194,8 +196,8 @@ function Lineup({ team, patch, full, locked, initial }) {
           <div className="cols">
             <label>
               Posição natural
-              <select value={player.pos} onChange={(e) => edit({ pos: e.target.value })}>
-                {options(POS)}
+              <select disabled={player.pos === 'GOL'} value={player.pos} onChange={(e) => edit({ pos: e.target.value })}>
+                {options(player.pos === 'GOL' ? ['GOL'] : POS.filter(pos => pos !== 'GOL'))}
               </select>
             </label>
             <label>
@@ -242,7 +244,7 @@ function Lineup({ team, patch, full, locked, initial }) {
     </div>
   )
 }
-function Import({ team, patch, send, run, tab, blocked }) {
+function Import({ team, patch, send, run, tab, blocked, admin }) {
   const [image, setImage] = useState(''),
     [draft, setDraft] = useState(null)
   const update = (i, delta) =>
@@ -252,13 +254,17 @@ function Import({ team, patch, send, run, tab, blocked }) {
     const used = new Set()
     const players = result.players.map((p) => {
       const match =
-        team.players.find((x) => x.name.toLowerCase() === p.name.toLowerCase() && !used.has(x.id)) ||
-        team.players.find((x) => x.pos === p.pos && !used.has(x.id))
+        team.players.find((x) => !p.uncertain && (admin || !team.traded?.includes(x.id)) && x.name.toLowerCase() === p.name.toLowerCase() && !used.has(x.id))
       if (match) used.add(match.id)
       return { ...p, id: match?.id || '' }
     })
-    setDraft({ ...result, players })
+    setDraft({ ...result, version: team.version, players })
   }
+  const invalid = draft?.players.some(p => {
+    const current = team.players.find(x => x.id === p.id)
+    return !current || (!admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
+  })
+  const duplicates = draft && new Set(draft.players.map(p => p.name.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))).size !== draft.players.length
   return (
     <section>
       <h2>Leitura do elenco</h2>
@@ -267,8 +273,8 @@ function Import({ team, patch, send, run, tab, blocked }) {
         melhorar produtos. Evite dados pessoais.
       </p>
       <p>
-        O overall lido serve para conferência. Os atributos ficam com o ID escolhido. Revise cada linha antes
-        de aplicar.
+        O OVR serve para conferência. Só nomes reconhecidos com segurança recebem um vínculo automático.
+        Confira a identidade de cada atleta e marque os atributos visíveis que deseja aplicar.
       </p>
       {blocked && <p className="warn">A importação exige edição completa liberada na preparação.</p>}
       <input
@@ -303,7 +309,7 @@ function Import({ team, patch, send, run, tab, blocked }) {
             </select>
           </label>
           {draft.players.map((p, i) => (
-            <div key={i} className="row">
+            <div key={i}><div className="row">
               <strong className={p.uncertain ? 'warn' : ''}>
                 {p.uncertain ? 'Revisar' : 'OVR'} {p.ovr ?? '?'}
               </strong>
@@ -333,11 +339,31 @@ function Import({ team, patch, send, run, tab, blocked }) {
                 ))}
               </select>
             </div>
+            {p.attributes && Object.keys(p.attributes).length > 0 && (
+              <details>
+                <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
+                <div className="cols">
+                  {fields.filter(([key]) => Object.hasOwn(p.attributes, key)).map(([key, label]) =>
+                    <label key={key}>
+                      <span><input type="checkbox" checked={!!p.apply?.[key]} onChange={e => update(i, { apply: { ...p.apply, [key]: e.target.checked } })} /> {label}</span>
+                      <input type="number" min="10" max="99" value={p.attributes[key]}
+                        onChange={e => update(i, { attributes: { ...p.attributes, [key]: e.target.value } })} />
+                    </label>)}
+                </div>
+              </details>
+            )}
+            </div>
           ))}
+          {draft.version !== team.version && <p className="warn">Elenco alterado. Leia a imagem novamente.</p>}
+          {invalid && <p className="warn">Vincule cada linha a um titular. Mantenha o goleiro e não altere atletas recebidos em troca.</p>}
+          {duplicates && <p className="warn">Corrija os nomes repetidos.</p>}
           <p>Somente as linhas vinculadas serão alteradas. Complete os demais dados no campo.</p>
           <button
             disabled={
               blocked ||
+              invalid || duplicates || draft.version !== team.version ||
+              draft.players.some(p => Object.entries(p.apply || {}).some(([key, enabled]) => enabled &&
+                !(Number.isInteger(+p.attributes[key]) && +p.attributes[key] >= 10 && +p.attributes[key] <= 99))) ||
               !draft.players.length ||
               draft.players.some((p) => !p.name.trim() || !p.pos || !p.id) ||
               new Set(draft.players.map((p) => p.id)).size !== draft.players.length
@@ -345,12 +371,12 @@ function Import({ team, patch, send, run, tab, blocked }) {
             onClick={() => {
               const players = team.players.map((p) => {
                 const row = draft.players.find((x) => x.id === p.id)
-                return row
-                  ? { ...p, name: row.name, pos: row.pos, ovr: calculateOverall(row.pos, p.detail) }
-                  : p
+                if (!row) return p
+                const detail = p.detail.map((value, i) => row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value)
+                return { ...p, name: row.name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
               })
               const formation = draft.formation || team.formation
-              const order = tacticalLineup({ ...team, formation, players, manualXI: null }).map(
+              const order = tacticalLineup({ ...team, formation, players }).map(
                 (z) => z.player?.id,
               )
               patch({
@@ -380,7 +406,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     [more, setMore] = useState(false)
   const fetchOlder = () =>
     run(async () => {
-      const rows = await trades(history?.at(-1)?.version)
+      const rows = await trades(history?.at(-1)?.cursor)
       setMore(rows.length === 30)
       showHistory([...(history || []), ...rows])
     })
@@ -390,6 +416,9 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     [want, setWant] = useState(''),
     [counter, setCounter] = useState(null)
   const rival = others.find((t) => t.id === to)
+  const left = team.players.find(p => p.id === out)
+  const right = rival.players.find(p => p.id === want)
+  const incompatible = left && right && (left.pos === 'GOL') !== (right.pos === 'GOL')
   const list = (t, value, select) =>
     t.players.map((p) => (
       <button key={p.id} aria-pressed={p.id === value} onClick={() => select(p.id)}>
@@ -403,6 +432,24 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
       <section>
         <h2>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
         <p>Escolha um titular de cada clube. Goleiros só podem trocar entre si.</p>
+        <div className="comparison">
+          {[[team, left],[rival, right]].map(([club,player]) =>
+            <div key={club.id}>
+              {player ? <Card team={club} player={player} /> : <img alt="" src={badge(club)} />}
+              <b>{player?.name || 'Escolha um titular'}</b>
+              <small>{club.id} · {player ? player.pos + ' · ' + player.ovr : 'Destino'}</small>
+            </div>)}
+        </div>
+        {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
+        {left && right && <details>
+          <summary>Comparar os 31 atributos</summary>
+          {fields.map(([key,label],i) =>
+            <div className="compare-stat" key={key}>
+              <b data-best={left.detail[i] > right.detail[i]}>{Math.round(left.detail[i])}</b>
+              <span>{label}</span>
+              <b data-best={right.detail[i] > left.detail[i]}>{Math.round(right.detail[i])}</b>
+            </div>)}
+        </details>}
         <div className="cols">
           <div>
             <b>{team.name}</b>
@@ -427,7 +474,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
         </div>
         <button
           className="primary"
-          disabled={locked || !want || !out}
+          disabled={locked || !left || !right || incompatible}
           onClick={() =>
             act(
               {
@@ -505,10 +552,10 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
         </button>
         {history && (
           <>
-            <h3>Trocas da competição</h3>
+            <h3>Histórico de propostas encerradas</h3>
             {history.map((o) => (
               <article key={o.id}>
-                #{o.version} · {o.from} {o.names[0]} ⇄ {o.to} {o.names[1]} ·{' '}
+                #{o.version} · {status[o.status]} · {o.from} {o.names[0]} ⇄ {o.to} {o.names[1]} ·{' '}
                 {new Date(o.resolved).toLocaleString('pt-BR')}
                 {o.admin ? ' · Administração' : ''}
               </article>
@@ -522,6 +569,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
   )
 }
 function Competitions({ state, archive, run }) {
+  const [sort, setSort] = useState('g')
   const [past, setPast] = useState(null),
     report = past?.report || state.report
   return (
@@ -535,32 +583,40 @@ function Competitions({ state, archive, run }) {
           </button>
         ))}
       </div>
+      {!report && <p>Quando a organização iniciar a Copa, os jogos e os resultados aparecerão aqui.</p>}
       {report && (
         <>
           <h3>
             {report.format} · #{report.edition}
           </h3>
           {report.champion && <strong>Campeão · {report.champion}</strong>}
-          {report.table.map(([name, P, J]) => (
-            <p key={name}>
-              {name} · {P} pontos em {J} jogos
-            </p>
-          ))}
+          {report.table.length > 0 && (
+            <div className="standings">
+              <table>
+                <caption>Classificação</caption>
+                <thead><tr>{['Clube','P','J','V','E','D','SG'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+                <tbody>{report.table.map(([name,...stats], i) =>
+                  <tr key={name}><th>{i+1}. {name}</th>{stats.slice(0,6).map((v,j)=><td key={j}>{v}</td>)}</tr>
+                )}</tbody>
+              </table>
+            </div>
+          )}
+          <h3>Jogos · {report.games.filter(g => g.score).length}/{report.games.length}</h3>
           {report.games.map((g, i) => (
             <article key={i}>
-              {g.stage}　{g.names[0]} <b>{g.score?.join(' × ') || ' × '}</b> {g.names[1]}{' '}
-              {g.pen && ' · Pênaltis ' + g.pen.join(' × ')}
+              <small>Jogo {i+1} · {g.stage}</small>
+              <div className="score-row"><span>{g.names[0]}</span><b>{g.score?.join(' × ') || '×'}</b><span>{g.names[1]}</span></div>
+              {g.pen && <strong>Pênaltis {g.pen.join(' × ')}</strong>}
+              {g.from?.some(Boolean) && <small> Origem · {g.from.filter(Boolean).map(n => 'Jogo '+n).join(' / ')}</small>}
             </article>
           ))}
-          <h3>Artilharia</h3>
-          {report.ranking
-            .slice()
-            .sort((a, b) => b.g - a.g)
-            .map((p, i) => (
-              <p key={i}>
-                {p.name} · {p.team} · {p.g} gols · {p.a} assistências
-              </p>
-            ))}
+          <div className="actions">
+            <button aria-pressed={sort === 'g'} onClick={() => setSort('g')}>Artilharia</button>
+            <button aria-pressed={sort === 'a'} onClick={() => setSort('a')}>Assistências</button>
+          </div>
+          {report.ranking.slice().sort((a,b) => b[sort]-a[sort] || a.name.localeCompare(b.name)).map((p,i) =>
+            <p key={i}>{i+1}. <b>{p.name}</b> · {p.team} · {p.g} gols · {p.a} assistências · {p.j} jogos</p>
+          )}
         </>
       )}
       {past && (
@@ -796,6 +852,7 @@ function Club({ session }) {
               <button onClick={() => tab(1)}>
                 Ver os 11 titulares <ArrowRight size={17} />
               </button>
+              {state.report && <p>{state.report.games.filter(g => g.score && g.names.includes(team.name)).length} jogos concluídos · Copa #{state.report.edition}</p>}
               <p>
                 {titles.length
                   ? 'Títulos · ' + titles.map((x) => '#' + x.edition).join(', ')
@@ -804,8 +861,8 @@ function Club({ session }) {
             </section>
           </div>
         )}
-        {page === 1 && <Lineup key={id} initial={focus} {...{ team, patch, locked, full }} />}
-        {page === 2 && <Import key={id} {...{ team, patch, send, run, tab }} blocked={locked || !full} />}
+        {page === 1 && <Lineup key={id} initial={focus} {...{ team, patch, locked, full, admin }} />}
+        {page === 2 && <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />}
         {page === 3 && (
           <Trades
             key={id + current.version}
