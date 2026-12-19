@@ -260,7 +260,11 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const name=(touch?(touch.outcome==='clearance'?'CORTE · ':'CABEÇADA · '):'')+active.z.p.name;
  ctx.font=compact?'bold 26px system-ui, sans-serif':'bold 16px system-ui, sans-serif';
  const radius=Math.min(220,ctx.measureText(name).width/2)+6;
- const nameX=clamp(active.v.x,radius,1000-radius),nameY=active.v.y<(compact?66:48)?active.v.y+34:active.v.y-(compact?32:24);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#142a19';ctx.lineWidth=4;ctx.strokeText(name,nameX,nameY,440);ctx.fillStyle='#fff';ctx.fillText(name,nameX,nameY,440);}
+ const nameX=clamp(active.v.x,radius,1000-radius)
+ const aerial=!!touch||m.flight?.jump?.ids?.includes(active.z.id)
+ const above=active.v.y-(aerial?(compact?66:54):(compact?36:28))
+ const nameY=above<(compact?36:28)?active.v.y+(aerial?46:36):above
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#142a19';ctx.lineWidth=4;ctx.strokeText(name,nameX,nameY,440);ctx.fillStyle='#fff';ctx.fillText(name,nameX,nameY,440);}
  const ball=m.ball,lift=m.flight?.height||0;ctx.save();ctx.translate(ball.x,ball.y+(m.flight?.curve||0));ctx.beginPath();ctx.ellipse(0,7,8,3.5,0,0,Math.PI*2);ctx.fillStyle='#00000050';ctx.fill();ctx.translate(0,-lift);ctx.scale(1+lift/85,1+lift/85);ctx.rotate(m.rotation*Math.PI/180);if(['Chuva','Garoa'].includes(c.ground?.weather)){circle(0,0,11,'#07162a','#ffef6a',2)}circle(0,0,8,'#f8fafc','#17221c',.9);ctx.fillStyle='#20252b';ctx.beginPath();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;const x=Math.cos(t)*3.2,y=Math.sin(t)*3.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;ctx.save();ctx.rotate(t);ctx.beginPath();ctx.moveTo(5.2,-1.8);ctx.lineTo(7.7,-1.3);ctx.lineTo(7.7,1.3);ctx.lineTo(5.2,1.8);ctx.lineTo(4.4,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();ctx.restore();
 }
 

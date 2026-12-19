@@ -30,7 +30,7 @@ function ballPath(seg){
 const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const reception=loft?(len>460?17:len>340?13:7):0
  if(seg.kind==='pass')seg.control=reception>15?'cabeça':reception>10?'peito':reception?'coxa':'pé'
- const high=loft||seg.kind==='cross'||seg.kind==='clear'
+ const high=loft||seg.kind==='cross'||seg.kind==='clear'&&!seg.parry
  const resistance=seg.conditions?.grass==='pesado'?.17:seg.conditions?.grass==='molhado'?-.13:0
  const exponent=shot?(seg.header?.style==='potência'?1.06:seg.header?.style==='direcionado'?1.31:seg.finishStyle==='forte'?1.04:seg.finishStyle==='cavadinha'?1.48:1.14):seg.kind==='pass'?1.21+.28*clamp(len/320,0,1)+(loft?0:resistance):1.38
  const duration=high?clamp(len/210,.95,1.95):shot?clamp(len/290,.32,1.25):clamp(len/280,.2,1.35)
@@ -38,7 +38,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const targetHeight=seg.finishStyle==='rasteira'?1.4:seg.finishStyle==='cavadinha'?19:seg.header?9:seg.finishStyle==='forte'?8:14
  const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:shot&&seg.keeperAction?targetHeight:reception)
  const vz=(z1-z0)/air+gravity*air/2
- const bend=(seg.header?.style==="direcionado"?(b.y>275?.4:-.4):seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:shot?7:2)
+ const bend=seg.parry?0:(seg.header?.style==="direcionado"?(b.y>275?.4:-.4):seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:shot?7:2)
  const n=seg.samplesCount*2,out=new Float32Array((n+1)*3)
  for(let k=0;k<=n;k++){
   const u=k/n,t=1-(1-u)**exponent,time=air*u,curve=4*t*(1-t)*(bend*(shot?1.28-.66*t:1)+(high?(seg.conditions?.wind||0)*air*.82:0))
@@ -137,12 +137,13 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
-   const speed=Math.min((momentum ? .0118 : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
+   const runSpeed=clamp(.041+((body?.acc??65)-65)*.00024-(body?.fatigue||0)*.008,.027,.052)
+   const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
    // Brake earlier on a tired outside leg, particularly in a sharp turn.
    const fatigue=clamp(body?.fatigue||0,0,1)
    const stability=(1-turn*.32*(1-(body?.balance??65)/120))*(1-fatigue*turn*.2)
-   const mix=Math.min(1,dt*stability*(momentum ? (braking?.00012*agility:.000073*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*stability*(momentum ? (braking?.00019*agility:.000135*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }

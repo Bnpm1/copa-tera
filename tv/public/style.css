@@ -438,3 +438,8 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
 .report-clip{width:min(100%,660px);margin:8px auto 16px;border-radius:12px}
 .report-event button{grid-column:2;justify-self:start;color:#ffde92}
 .ceremony .laureate>div{background:linear-gradient(120deg,#332c21,#102137);border:1px solid #e5bd7488;border-radius:14px;padding:12px;min-width:0;overflow-wrap:anywhere}
+
+#action,.score>*,.ceremony h2,.ceremony h3,.team-name{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:is(button,input,select,summary,a,[tabindex]):focus-visible{outline:3px solid #ffe183;outline-offset:2px;scroll-margin-block:70px}
+.quiet-view *,.quiet-view *::before,.quiet-view *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

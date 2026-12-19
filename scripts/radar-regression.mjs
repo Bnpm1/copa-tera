@@ -137,7 +137,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
    rebounds.push({choice:next?.reboundChoice,kind:e.type,m:e.minute,won:e.loose.id,attack:r.stats.find(p=>p.id===e.loose.id)?.team===r.teams[e.side],next:next?.side===e.side,shot:!!next?.xG&&next.side===e.side})
   }
  }
- audit.push({n,startSeed,reviews:r.events.filter(e=>e.reviewedGoal).length,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap(e=>e.lures||[])})
+ audit.push({n,startSeed,openings:r.events.filter(e=>e.usedOpening).length,reviews:r.events.filter(e=>e.reviewedGoal).length,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap((e,j)=>(e.lures||[]).map(l=>({...l,following:l.peer&&r.events.slice(j+1,j+3).some(next=>next.side===e.side&&next.type==='pass'&&next.player===l.peer)})))})
  if(Math.abs(q.audit.at(-1).extra)>.001)error('netClock',n,0,{})
  addedCounts[r.added]=(addedCounts[r.added]||0)+1
  if(budgets.length!==r.end*4||budgets.some(v=>!Number.isFinite(v)||v<=0))error('invalidBudget',n,0,{length:budgets.length})
@@ -191,6 +191,18 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  }
  const frame=frames[i],event=r.events[Math.floor(i/4)],isMain=i<r.events.length*4,budget=frame.displayMs??budgets[i]??frame.duration,first=sampleRadarPlayback(frame,0,budget),last=sampleRadarPlayback(frame,budget,budget);if(!close(first.ball,sampleRadar(frame,0).ball)||!close(last.ball,sampleRadar(frame,frame.duration).ball))error('playbackEndpoint',n,i,{});if(lastDisplay&&!frame.sceneCut&&!close(lastDisplay.ball,first.ball))error('playbackBoundary',n,i,radarDistance(lastDisplay.ball,first.ball));lastDisplay=last;
  for(const seg of frame.segments){q.segments++;const f={segments:[seg],duration:seg.duration},a=sampleRadar(f,0),b=sampleRadar(f,seg.duration),id=seg.end.owner,carrying=['carry','hold','challenge'].includes(seg.kind)&&id,duel=seg.challenge,dir=seg.sides[id]===0?1:-1,stopped=seg.kind==='contact'&&seg.start.owner&&seg.start.owner!==id;
+ if(isMain&&id!=null&&seg.kind==='carry'&&radarDistance(a.ball,b.ball)>8||isMain&&seg.positionReady?.kind==='support'||isMain&&seg.shortRestart){
+  const group=seg.shortRestart?'release':seg.kind==='carry'?'open':'setup'
+  const side=seg.sides[seg.start.owner]??event.side
+  const ids=seg.ids.filter(x=>x!==seg.start.owner&&x!==seg.end.owner&&r.stats.find(z=>z.id===x)?.pos!=='GOL')
+  const us=ids.filter(x=>seg.sides[x]===side),them=ids.filter(x=>seg.sides[x]!==side)
+  const moves=x=>radarDistance(a.players[x],b.players[x])>=5
+  const gap=Math.min(...them.map(x=>radarDistance(b.players[x],b.ball)))
+  const depth=p=>side===0?p.x:1000-p.x
+  const between=them.some(x=>depth(b.players[x])>depth(b.ball)&&radarDistance(b.players[x],b.ball)<105)
+  const t=(q.offBall??={})[group]??={n:0,attack:0,defend:0,gap:0,closed:0,multiple:0}
+  t.n++;t.attack+=us.filter(moves).length;t.defend+=them.filter(moves).length;t.gap+=gap;t.closed+=Number(between);t.multiple+=Number(us.filter(moves).length>=3)
+ }
  if(seg.rising)q.rising=(q.rising||0)+1
  if(seg.wall)q.walls=(q.walls||0)+1
  if(seg.bootHit){

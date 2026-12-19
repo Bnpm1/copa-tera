@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import WebSocket from 'ws'
@@ -57,6 +58,24 @@ try{
  const cleared=get(b,'chatState')
  send(host,{type:'moderate',action:'clear'})
  assert.deepEqual((await cleared).lines,[])
+ // Reload the same identity and request the archived clip, then a report without one.
+ const clips=process.env.TEST_CLIPS?JSON.parse(readFileSync(process.env.TEST_CLIPS,'utf8')):{15:{player:2,keeper:11,data:Buffer.alloc(26*46,42).toString('base64')}}
+ send(host,{type:'report',key:'sample',clips})
+ send(host,{type:'report',key:'empty',clips:{}})
+ const synced=get(host,'pong');send(host,{type:'ping',at:456});await synced
+ for(let pass=0;pass<2;pass++){
+  const viewer=await open()
+  const connected=get(viewer,'info')
+  send(viewer,{type:'watch',id,nick:'Leo',token:'d'.repeat(64)})
+  await connected
+  for(const key of ['sample','empty']){
+   const pending=get(viewer,'report');send(viewer,{type:'report',key})
+   const report=await pending
+   assert.deepEqual(report.clips,key==='sample'?clips:{})
+  }
+  const closed=once(viewer,'close');viewer.close();await closed
+ }
+ console.log('Replay OK',Object.keys(clips).length)
  send(a,{type:'end'});assert.equal((await once(a,'close'))[0],1008)
  send(host,{type:'info',match:'sample',paused:true});assert.ok((await get(b,'info')).paused)
  send(host,{type:'end'});await get(b,'end')

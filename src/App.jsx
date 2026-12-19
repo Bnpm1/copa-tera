@@ -1324,7 +1324,10 @@ function* playMinutes(home,away,opts={}){
    const reversal=!!lastDive&&((lastDive.contactRead?.aimY??275)-275)*movement<0
    const delay=clamp(.23-detailValue(keeper.detail,'react')*.0014+wear(keeper)*.08+down*.12+(reversal?.085:0),.06,.6)
    const flight=clamp(range/(finishStyle==='forte'?350:290),.18,1.3)
-   const radius=18+((keeper.heightCm||180)-175)*.07+Math.max(0,flight-delay)*(32+ability(keeper,'keeper')*.39)
+   // Read the time to the keeper's plane rather than the full trip to the line.
+   const plane=clamp(Math.abs(point.x-gloves.x)/Math.max(1,Math.abs(point.x-centre.x)),.25,1)
+   const available=Math.max(0,flight*plane-delay-(screened?.055:0))
+   const radius=18+((keeper.heightCm||180)-175)*.07+available*(32+ability(keeper,'keeper')*.39)
    const uncovered=!!delivery?.missed||Math.abs(movement)>radius+12
    const edge=clamp(finish-read,-55,55)
    play.reversal=reversal
@@ -1333,7 +1336,9 @@ function* playMinutes(home,away,opts={}){
    // A header may only be blocked by a defender swept by the flight.
    const deny=delivery?0:clamp((23-release.gap)/72,0,.3)
    const u=(roll-deny)/(1-deny)
-   const conversion=eligible?clamp(chance*(delivery?.94:1.13),0,.86):0
+   const set=!uncovered&&!reversal&&!screened&&available>.12&&Math.abs(movement)<radius*.75
+   const saveRead=set?clamp((radius-Math.abs(movement))/90,0,.085):0
+   const conversion=eligible?clamp(chance*(delivery?.94:1.13)*(1-saveRead),0,.86):0
    type=u<0?'block':u<conversion?'goal':u<conversion+(1-conversion)*.46&&!delivery?.missed?'save':
     !delivery&&u>.925?'post':'shot'
    if(type==='block')play.other=marker.id
@@ -1357,7 +1362,7 @@ function* playMinutes(home,away,opts={}){
     keeperAction=play.keeperAction={part,corner,reversal:!!play.reversal,style:corner?'desvio para escanteio':loose?(stretch>=32&&part==='mãos'?'ponta dos dedos':part==='mãos'?'espalmada':'desvio'):'encaixe'}
    }else if(type==='block')other=marker;
    if(delivery)delivery.outcome=type;
-   contactRead={deny,conversion,edge,uncovered,x:point.x,y:point.y,gap:Math.round(gap),unstable,aimY:play.aimY,quality:+quality.toFixed(3),before};
+   contactRead={deny,conversion,edge,uncovered,saveRead,available,x:point.x,y:point.y,gap:Math.round(gap),unstable,aimY:play.aimY,quality:+quality.toFixed(3),before};
    Object.assign(play,{type,finishStyle,rush,other:other?.id,loose});
   });
   if(challenged&&!delivery&&!directFreeKick){
@@ -1466,7 +1471,11 @@ function* playMinutes(home,away,opts={}){
    const kind=delivery?.control||(directFreeKick?'free':finishStyle)
    const correction=kind==='peito'?15/21.734:kind==='rasteira'?28/34.67:1
    action.rawXG=+(action.xG*(1-.02*weight)).toFixed(4)
-   action.xG=Math.round(range)<275?+(action.rawXG*correction).toFixed(4):action.rawXG
+   // Development set 12149351 / 12152530. Shrink each technique by 12 expected goals.
+   // Keep these estimates independent of the release and the eventual block.
+   const calibration=kind==='free'?12/15.8:kind==='peito'?16/19.43:kind==='coxa'?13/14.34:kind==='cabeça'?20/21.76:1
+   const estimate=Math.round(range)<275?+(action.rawXG*correction).toFixed(4):action.rawXG
+   action.xG=+(estimate*calibration).toFixed(4)
   }
   if(penaltyKick&&penaltyPlan?.probability)action.xG=penaltyPlan.probability
   if(contactRead){
@@ -1699,7 +1708,7 @@ function radarPlanner(home,away,interval=true,compile=null){
  }
  const specs=[home,away].flatMap((t,i)=>Object.values(fieldPositions(t)).map((z,j)=>({id:z.player.id,p:z.player,i,j,slot:z.slot,base:screenPos({x:i===0?z.x*.78:100-z.x*.78,y:z.y})})));
  // Use a strength-based estimate when roster records have no measured weight.
- const sightings=new Map()
+ const sightings=new Map(),openings=new Map()
  const bodies=Object.fromEntries(specs.map(({id,p})=>[id,{left:leftFoot(p),tackle:ability(p,'defend'),agility:detailValue(p.detail,'agi'),acc:detailValue(p.detail,'acc'),height:clamp(p.heightCm||178,148,211),fatigue:clamp((95-(p.fitness??95))/80,0,1),mass:clamp(p.weightKg||57+.31*detailValue(p.detail,'str'),48,118),balance:detailValue(p.detail,'bal'),react:detailValue(p.detail,'react')}]))
  const habits=new Map(),decoys=new Map(),beaten=new Map()
  const recall=(key,minute)=>{
@@ -1731,9 +1740,13 @@ function radarPlanner(home,away,interval=true,compile=null){
   const counterPress=!restart&&(plan.pressLoss||breaking&&progress<.68&&block>=0||onTouchline&&block>.12)
   const spare=team(side).length>team(1-side).length
   const press=rank(team(1-side)).sort((u,v)=>{
-   const cost=z=>radarDistance(state.players[z.id],b)/(55+.45*ability(z.p,'pace'))+(100-ability(z.p,'defend'))*.004+(SECTOR(z.slot)==='ZAG'&&progress<.65?.35:0);
+   const cost=z=>radarDistance(state.players[z.id],b)/(55+.45*ability(z.p,'pace'))+((state.players[z.id].x-b.x)*d<-14?.48:0)+((beaten.get(z.id)||0)>k?.8:0)+(100-ability(z.p,'defend'))*.004+(SECTOR(z.slot)==='ZAG'&&progress<.65?.35:0);
    return cost(u)-cost(v);
-  }).filter(z=>Math.abs(z.base.x-b.x)<225+block*35+(counterPress?65:0)&&radarDistance(state.players[z.id],b)<240+block*30+(counterPress?55:0)).slice(0,pressingCount(team(1-side).length,team(side).length,progress,counterPress,block));
+  }).filter(z=>(Math.abs(z.base.x-b.x)<225+block*35+(counterPress?65:0)||radarDistance(state.players[z.id],b)<155)&&radarDistance(state.players[z.id],b)<240+block*30+(counterPress?55:0)).slice(0,pressingCount(team(1-side).length,team(side).length,progress,counterPress,block));
+  // The spare defender protects the goal-side channel instead of chasing the ball.
+  const screen=!restart&&progress>.36&&press.length?rank(team(1-side)).find(z=>
+   !press.includes(z)&&SECTOR(z.slot||z.p.pos)!=='ATA'&&
+   (state.players[z.id].x-b.x)*d>12&&radarDistance(state.players[z.id],b)<225):null
   const support=rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)!=='ZAG'&&Math.abs(z.base.x-b.x)<285&&radarDistance(state.players[z.id],b)<300).slice(0,2);
   const pair=progress>.5&&!restart?rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)==='ATA').slice(0,2):[];
   const supportTargets=[];
@@ -1869,6 +1882,8 @@ function radarPlanner(home,away,interval=true,compile=null){
      if(prior&&k>prior.k&&k-prior.k<=2&&marker){
       const followed=guard===prior.guard&&(marker.y-prior.y)*prior.sign>3
       ;(currentPlay.lures??=[]).push({guard,runner:runner.id,sameGuard:guard===prior.guard,followed,shift:Math.round((marker.y-prior.y)*prior.sign),returned:followed&&room>28})
+      // Only keep the lane if the defender actually followed. Recheck at release.
+      if(followed&&pair[1])openings.set(pair[1].id,{minute:currentPlay.minute,guard,side})
       if(followed&&room>28){x=open.x;y=open.y}
       decoys.delete(runner.id)
      }else if(marker&&radarDistance(start,marker)<102&&room>35&&radarDistance(start,b)<300){
@@ -1951,7 +1966,19 @@ function radarPlanner(home,away,interval=true,compile=null){
      }
     }
    }
-   const g=bound(x,y),dist=radarDistance(v,g);
+   const activeRun=pi>=0||si>=0||z===screen||z===overlap||pair.includes(z)
+   if(!restart&&!duelPreview&&!attacking&&!overrides[z.id]){
+    if(pi===0){
+     const lead=clamp((b.y-state.ball.y)*.24,-16,16)
+     x=lerpRadar(x,b.x+d*29,.58)
+     y=lerpRadar(y,b.y+lead+clamp((275-b.y)*.12,-12,12),.68)
+    }else if(z===screen){
+     const target=clamp((975-progress*1000)*.46,35,106)
+     x=lerpRadar(x,b.x+d*target,.62)
+     y=lerpRadar(y,b.y+(275-b.y)*.43,.58)
+    }
+   }
+   const g=bound(x,y);let dist=radarDistance(v,g);
    // Brake before reversing, except on restarts, tackles or scripted ball contacts.
    if(!restart&&!duelPreview&&attacking&&z.id!==focus&&!overrides[z.id]&&['MEI','ATA'].includes(role)){
     const space=(px,py)=>{
@@ -1972,7 +1999,9 @@ function radarPlanner(home,away,interval=true,compile=null){
      const cy=clamp(y+shift,38,512),cx=clamp(x+own*(si===0?18:-12),50,950),score=space(cx,cy);
      if(score>best){best=score;tx=cx;ty=cy}
     }
-    x=lerpRadar(x,tx,.48);y=lerpRadar(y,ty,.48);
+    // Apply the chosen passing lane to the actual target, not a discarded copy.
+    g.x=lerpRadar(x,tx,.48);g.y=lerpRadar(y,ty,.48)
+    dist=radarDistance(v,g)
    }
    if(!restart&&!duelPreview&&z.id!==focus&&role!=='GOL'&&!overrides[z.id]){
     const prior=listTail?.[z.id];
@@ -1986,8 +2015,9 @@ function radarPlanner(home,away,interval=true,compile=null){
    // Keep the block compact between touches. Preserve planned contacts and restarts.
    if(!restart&&z.id!==focus&&!overrides[z.id]&&z.id!==duelPreview?.opponent){
     if((beaten.get(z.id)||0)>k)limit*=.36;
-    limit*=role==='GOL'?.30:currentPlay.minute>90&&pi<0&&si<0?.085:.135;
-    limit=Math.min(limit,dist*.42);
+    const effort=activeRun?(pi===0?.49:.37):.19
+    limit*=role==='GOL'?.39:effort*(currentPlay.minute>90&&!activeRun?.85:1)
+    limit=Math.min(limit,dist*(activeRun?.67:.48));
    }
    const t=dist>limit?limit/dist:1;ps[z.id]={x:lerpRadar(v.x,g.x,t),y:lerpRadar(v.y,g.y,t)};
   }
@@ -2101,7 +2131,8 @@ function radarPlanner(home,away,interval=true,compile=null){
    else add(list,clone(ps),bound(side?325:675,drop.y<275?100:450),null,name+' soca para longe','clear',700)
    return
   }
-  const ps=clone(state.players),point=foot(winner,ps)
+  const fixed=Object.fromEntries([receiver,marker,taker].map(id=>[id,state.players[id]]))
+  const ps=shape(state.players[winner],side,winner,k+2,fixed),point=foot(winner,ps)
   const goalie=team(1-side).find(z=>z.p.pos==='GOL')
   if(goalie&&!q.missed){
    const from=ps[goalie.id],step=clamp((q.anticipation||0)*115,0,radarDistance(from,point)*.25)
@@ -2262,6 +2293,11 @@ function radarPlanner(home,away,interval=true,compile=null){
   list.at(-1).contest=contest
  }
  function advance(e,resolve){
+  const intervalStart=e.minute===(e.firstEnd??45)+1
+  if(intervalStart||e.restartInfo||currentPlay?.side!==e.side){
+   openings.clear();decoys.clear()
+  }
+  if(intervalStart)sightings.clear()
   currentPlay=e
   if(e.minute===(e.firstEnd??45)+1&&interval&&stream){settle();batch=[];stream=compile(batch)}
   e.formations?.forEach((formation,i)=>{
@@ -2431,7 +2467,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   const b=[],old=state.ball,depth=attackDepth(old.x,side),y=shot?275+(e.minute%3-1)*48:cross?(old.y<275?100:450):clamp(old.y+((e.to?.y??50)-50)*1.1,50,500);
   if(e.followUp&&state.owner===actor.id)add(b,clone(state.players),state.ball,actor.id,'Ajuste para bater','hold',115,true)
   else if(e.directFreeKick){
-   const spot=state.ball,ps=clone(state.players);
+   const spot=state.ball,ps=shape(spot,side,actor.id,k+1,{[actor.id]:state.players[actor.id]});
    const wall=team(1-side).filter(z=>z.p.pos!=='GOL').sort((a,b)=>radarDistance(ps[a.id],spot)-radarDistance(ps[b.id],spot)).slice(0,4);
    wall.sort((a,b)=>attackDepth(ps[a.id].x,side)-attackDepth(ps[b.id].x,side))
    const low=wall.length===4?wall.pop():null
@@ -2471,8 +2507,32 @@ function radarPlanner(home,away,interval=true,compile=null){
     const advance=clamp((825-depth)*.5,4,102)
     const target=bound(p.x+d*advance,p.y+(p.y<275?64:-64));
     const ps=shape(p,side,passer.id,k+1,{[passer.id]:state.players[passer.id],[actor.id]:contact(target,actor.id)});
-    add(b,ps,p,passer.id,'Apoio à frente • '+actor.p.name,'hold',850);
-    b.at(-1).positionReady={kind:'support',side,receiver:actor.id,targets:{[actor.id]:ps[actor.id]}};
+    // A depth run, a return pass and a wide outlet. Keep the centre backs in reserve.
+    const pool=team(side).filter(z=>z.id!==actor.id&&z.id!==passer.id&&z.p.pos!=='GOL')
+    const guards=team(1-side).filter(z=>z.p.pos!=='GOL')
+    const sign=p.y<275?1:-1,options=[]
+    const line=team(1-side).map(z=>attackDepth(state.players[z.id].x,side)).sort((a,b)=>b-a)[1]
+    for(const [dx,dy] of [[-76,88],[136,-94],[48,179]]){
+     const x=Math.min(Math.max(depth,500,line-10),depth+dx)
+     const y=clamp(p.y+sign*dy,50,500)
+     const zone=bound(side?1000-x:x,Math.abs(y-p.y)<40?p.y+sign*142:y)
+     const cost=z=>radarDistance(state.players[z.id],zone)+(dx>0&&SECTOR(z.slot||z.p.pos)==='ZAG'?170:0)
+     pool.sort((u,v)=>cost(u)-cost(v))
+     const runner=pool.shift()
+     if(!runner)break
+     const from=state.players[runner.id],weight=Math.min(1,105/Math.max(1,radarDistance(from,zone)))
+     const goal=bound(lerpRadar(from.x,zone.x,weight),lerpRadar(from.y,zone.y,weight))
+     ps[runner.id]=goal;options.push(runner.id)
+     const guard=nearest(guards,goal)
+     if(guard){
+      guards.splice(guards.indexOf(guard),1)
+      const v=state.players[guard.id],mark=bound(goal.x+d*39,goal.y+(275-goal.y)*.13)
+      if(radarDistance(mark,p)>90&&radarDistance(mark,v)<180)ps[guard.id]=mark
+     }
+    }
+    spreadRadar(ps,active().map(z=>z.id),sides,[actor.id,passer.id],49,8)
+    add(b,ps,p,passer.id,'Opções de passe • '+actor.p.name+' se aproxima','hold',850,true);
+    b.at(-1).positionReady={kind:'support',side,receiver:actor.id,options,targets:{[actor.id]:ps[actor.id]}};
   }
   else if(e.restartInfo?.kind==='indirect'){const p=state.ball;carry(b,side,passer.id,p,'Preparação do tiro livre • '+club,k+1,450);}
   else if(offside){const p=state.ball,runner=e.offsidePlan?attackDepth(e.offsidePlan.receiver.x*10,side):920,limit=Math.min(770,runner-65);if(attackDepth(p.x,side)>limit){const dest=bound(side===0?limit-20:1020-limit,p.y),ps=shape(dest,side,passer.id,k+1,{[passer.id]:contact(dest,passer.id)});add(b,ps,foot(passer.id,ps),passer.id,'Meia recua para procurar uma linha de passe','carry',650);b.at(-1).allowRetreat=true;}offsideSetup(b,side,passer.id,actor.id,k+1.5,e.offsidePlan);}
@@ -2572,7 +2632,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   else if(e.duelChoice==='recuo'){/* Pass already queued for contact checks. */}
   else if(offside){const ps=clone(state.players);add(c,ps,foot(actor.id,ps),actor.id,'Passe em profundidade de '+passer.p.name,'pass',700);c.at(-1).offside={receiver:actor.id,passer:passer.id,side};}
   else if(e.restartInfo?.kind==='shortFreeKick'){
-   const ps=clone(state.players);
+   const ps=shape(state.players[actor.id],side,actor.id,k+2,{[actor.id]:state.players[actor.id]});
    add(c,ps,foot(actor.id,ps),actor.id,'Falta curta • '+passer.p.name+' para '+actor.p.name,'pass',550);
    c.at(-1).shortRestart=true;
   }
@@ -2586,7 +2646,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     const inSight=v=>lane(start,v,opponents).gap>8&&seesLane(passerNow,pose.angles?.[pose.owner]?.head,v.x-start.x,v.y-start.y)
     const recallLane=z=>{
      const key=JSON.stringify([pose.owner,z.id]),v=pose.players[z.id]
-     if(inSight(v)){sightings.set(key,{...v,minute:e.minute});return v}
+     if(inSight(v)){sightings.set(key,{...v,minute:e.minute,firstEnd:e.firstEnd});return v}
      const old=sightings.get(key)
      // Do not carry a sighting across half-time. A stale lane is less reliable.
      if(old&&(old.minute<=(old.firstEnd??45))===(e.minute<=(e.firstEnd??45))&&e.minute-old.minute<=2){
@@ -2603,7 +2663,10 @@ function radarPlanner(home,away,interval=true,compile=null){
       const v=recallLane(z)
       if(!v)return null
       const route=lane(start,v,opponents),dist=radarDistance(start,v)
-      return {z,v,dist,quality:Math.min(60,route.space,route.gap)-(v.uncertainty||0)+clamp((v.x-start.x)*d,-100,120)*.08-dist*.04}
+      const cue=openings.get(z.id)
+      const free=cue?.side===side&&e.minute-cue.minute<=2&&!v.uncertainty&&route.gap>18&&route.space>39&&
+       (v.x-start.x)*d>0&&radarDistance(pose.players[cue.guard]||v,v)>42
+      return {z,v,dist,free,quality:(free?12:0)+Math.min(60,route.space,route.gap)-(v.uncertainty||0)+clamp((v.x-start.x)*d,-100,120)*.08-dist*.04}
      }).filter(o=>o&&o.dist>45&&o.dist<300&&attackDepth(pose.players[o.z.id].x,side)<=off&&o.quality>threshold+(e.overload?7:14)).sort((a,b)=>b.quality-a.quality)[0]
      if(best){
       const creative=trait(passerNow)==='Criativo'||detailValue(passerNow.detail,'vis')>77
@@ -2612,6 +2675,7 @@ function radarPlanner(home,away,interval=true,compile=null){
        const last=frames.at(-1)?.segments.at(-1),face=last?.angles?.[pose.owner]
        if(face){const v=pose.players[actor.id];face.head=Math.atan2(v.y-start.y,v.x-start.x)}
       }
+      if(best.free){e.usedOpening=true;openings.delete(best.z.id)}
       e.originalReceiver=actor.id;actor=best.z;e.player=actor.id;e.name=actor.p.name
       e.passer=pose.owner;e.passerName=byId[pose.owner].p.name
       e.to={x:best.v.x/10,y:(best.v.y-25)/5};e.intent='escape'
@@ -2632,7 +2696,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     if(e.loose)c.at(-1).label=keeper.p.name+' • '+(e.keeperAction?.style||'desvio')+' com '+(e.keeperAction?.part||'as mãos');
     else if(!e.keeperAction?.corner)add(c,clone(ps),foot(keeper.id,ps),keeper.id,keeper.p.name+' segura a bola','hold',Math.round(525-ability(keeper.p,'keeper')*2),true);}
    else if(e.type==='block'&&byId[e.other]&&!removed.has(e.other)){const p=bound(state.ball.x+d*65,state.ball.y+18);ps[e.other]=contact(p,e.other);add(c,ps,foot(e.other,ps),e.other,'Finalização bloqueada','shot',650);}
-   else {if(keeper)ps[keeper.id]=bound(e.rush?(side?118:882):(side===0?938:62),e.penaltyPlan?.diveY??(e.type==='goal'?aim.y+(e.minute%2?1:-1)*(47-ability(keeper.p,'keeper')*.22):clamp(aim.y,220,330)));add(c,ps,aim,null,'Finalização de '+actor.p.name,'shot',850);}
+   else {if(keeper)ps[keeper.id]=bound(e.rush?(side?118:882):(side===0?938:62),e.penaltyPlan?.diveY??(e.type==='goal'?lerpRadar(state.players[keeper.id].y,aim.y,clamp((e.contactRead?.available??.32)*.85+.18,.18,.87)):clamp(aim.y,220,330)));add(c,ps,aim,null,'Finalização de '+actor.p.name,'shot',850);}
   for(const seg of c)if(seg.kind==='shot')seg.diver=keeper?.id;
   }else if(e.type==='tackle'&&byId[e.other]&&!removed.has(e.other))acquire(c,1-side,e.other,k+2);
   else if(cross){const target={x:side===0?840:160,y:275};const z=nearest(team(side).filter(z=>z.id!==actor.id&&z.p.pos!=='GOL'&&SECTOR(z.slot||z.p.pos)==='ATA'),target)||nearest(team(side).filter(z=>z.id!==actor.id&&z.p.pos!=='GOL'),target);if(z){const p=state.players[z.id],ready=bound(p.x+clamp(target.x-p.x,-105,105),p.y+clamp(target.y-p.y,-100,100)),ps=shape(state.ball,side,actor.id,k+2,{[actor.id]:state.players[actor.id],[z.id]:ready});add(c,ps,state.ball,actor.id,'Atacantes se posicionam para o cruzamento • '+club,'hold',500);pass(c,side,z.id,target,'Cruzamento para a área',k+2.2,550,'cross');}else carry(c,side,actor.id,state.ball,'Condução',k+2);}
@@ -2806,7 +2870,10 @@ function radarPlanner(home,away,interval=true,compile=null){
    const pose=settle(),deflection=[]
    state={players:pose.players,ball:pose.ball,owner:null}
    e.keeperAction.exitY=(e.aimY??e.contactRead?.aimY??pose.ball.y)<275?211:339
-   add(deflection,clone(pose.players),{x:side?12:988,y:e.keeperAction.exitY},null,'Desvio para escanteio','clear',260,true)
+   // Clear the post at the line, not thirteen units beyond it. A glove deflection
+   // should not inherit a long clearance's spin or time aloft.
+   add(deflection,clone(pose.players),{x:side?24.75:975.25,y:e.keeperAction.exitY},null,'Desvio para escanteio','clear',260,true)
+   deflection[0].parry=true
    subAction(deflection)
    // Interpolate the end-line crossing, not the endpoint beyond the pitch.
    const path=deflection[0].xyz,line=side?25:975
@@ -3262,7 +3329,7 @@ function archiveSeason(matches){
 function leagueNext(l){if(!DIVS.every(d=>l.fixtures[d].games.every(g=>g.result)))return l;const ranked=Object.fromEntries(DIVS.map(d=>[d,standings(l.fixtures[d])]));const groups={};const changes={};DIVS.forEach((d,i)=>{const rows=ranked[d];rows.forEach((r,j)=>{const dest=j<4&&i>0?DIVS[i-1]:j>=16&&i<3?DIVS[i+1]:d;changes[r.id]={from:d,to:dest,rank:j+1};});groups[d]=[];});l.clubs.forEach(t=>groups[changes[t.id].to].push(t.id));const evaluation=championshipBoost(l.clubs,DIVS.flatMap(d=>l.fixtures[d].games),'Liga • Temporada '+l.season),clubs=evaluation.clubs;return {...l,season:l.season+1,round:1,clubs,groups,fixtures:Object.fromEntries(DIVS.map(d=>[d,returnLeg(makeTournament('league',groups[d]))])),archive:[{evaluation:evaluation.summary,season:l.season,champions:Object.fromEntries(DIVS.map(d=>[d,ranked[d][0].id])),changes,ranked,matches:archiveSeason(DIVS.flatMap(div=>archiveMatches(l.fixtures[div],{mode:'league',edition:l.season,div})))},...l.archive]};}
 function ScoreLine({r,home,away,events}){const goals=(events||r?.events||[]).filter(e=>e.type==='goal');return <div className="grid grid-cols-[1fr_20px_1fr] gap-2 border-t border-zinc-800 pt-3 text-xs sm:text-sm">{[0,1].map(i=><React.Fragment key={i}>{i===1&&<div className="text-center text-zinc-600">•</div>}<div className={i?'text-right':'text-left'}>{goals.filter(e=>e.side===i).map((e,j)=><div key={j} className="mb-2"><span className="font-bold text-emerald-300">⚽ {e.name} {minuteLabel(e.minute,e.firstEnd)}</span>{e.assistName&&<div className="text-zinc-400">↳ {e.assistName}</div>}</div>)}{!goals.some(e=>e.side===i)&&<span className="text-zinc-600">{r?.score?.[i]&&!r.events?.length?'Gols registrados nas estatísticas':'—'}</span>}</div></React.Fragment>)}</div>}
 function MatchScore({home,away,score=[0,0],pen,label}){return <div style={{'--home':home?.color||'#026b85','--away':away?.color||'#2259ae'}} className="tera-score grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-4 text-center sm:gap-6"><div className="flex min-w-0 flex-col items-center gap-1"><TeamCrest team={home} size={74}/><div className="text-sm font-black sm:text-lg">{home?.name||'A definir'}</div><div className="text-xs text-zinc-400">{home?.creator}</div><span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-amber-300">OVR {strength(home).ovr.toFixed(1)}</span></div><div><div className="text-xs font-bold uppercase tracking-widest text-amber-400">{label}</div><div className="tera-digits whitespace-nowrap font-black tabular-nums text-4xl sm:text-6xl">{score[0]} <span className="text-zinc-600">:</span> {score[1]}</div>{pen&&<div className="text-sm font-bold text-amber-400">Pênaltis {pen.join(' × ')}</div>}</div><div className="flex min-w-0 flex-col items-center gap-1"><TeamCrest team={away} size={74}/><div className="text-sm font-black sm:text-lg">{away?.name||'A definir'}</div><div className="text-xs text-zinc-400">{away?.creator}</div><span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-amber-300">OVR {strength(away).ovr.toFixed(1)}</span></div></div>}
-function Speed({speed,setSpeed}){return <div className="speed-options flex flex-wrap gap-1">{[.5,1,2,4].map((v,i)=><Btn key={v} aria-pressed={speed===v} className={speed===v?'!border-amber-500 !text-amber-300':''} onClick={()=>setSpeed(v)}>{['0,5× Lento','1× Normal','2× Rápido','4× Turbo'][i]}</Btn>)}</div>}
+function Speed({speed,setSpeed}){return <div className="speed-options flex flex-wrap gap-1">{[.5,1,2,4].map((v,i)=><Btn key={v} aria-label={'Velocidade '+String(v).replace('.',',')+' vezes'} aria-pressed={speed===v} className={speed===v?'!border-amber-500 !text-amber-300':''} onClick={()=>setSpeed(v)}>{['0,5× Lento','1× Normal','2× Rápido','4× Turbo'][i]}</Btn>)}</div>}
 function collectiveStats(events){const rows=[["Finalizações",e=>["goal","shot","save","post","var","penaltyMiss","block"].includes(e.type),false],["Escanteios",e=>e.type==="corner"||e.delivery?.kind==="corner",false],["Cruzamentos",e=>e.type==="cross"||e.delivery?.kind==="cross",false],["Cobranças de falta",e=>e.directFreeKick||e.delivery?.kind==="freeKick",false],["Impedimentos",e=>e.type==="offside",false],["Faltas",e=>["foul","yellow","red"].includes(e.type)||e.penaltyKick,true],["Amarelos",e=>e.card==="yellow"||e.card==="secondYellow",true],["Vermelhos",e=>e.type==="red",true],["Defesas",e=>e.type==="save",true]];return rows.map(([name,fn,reverse])=>{
  const counts=[0,0];for(const e of events)if(fn(e))counts[reverse?1-e.side:e.side]++;
  return [name,counts];
@@ -3828,7 +3895,16 @@ function LiveShape({event}){
 }
 function Live({data,navigate,session,onKickoff,teams,speed,setSpeed,paused,setPaused,onSkip,liveStep,phaseClock,nextGame,onNext,radarState}){const root=useRef(null);React.useLayoutEffect(()=>{if(session&&!session.opening&&!session.done&&window.innerWidth>=1024)window.scrollTo(0,0)},[session?.result.id,session?.opening]);const [follow,Follow]=useState(''),[zoom,Zoom]=useState(false),[floating,Float]=useState(false),[action,SetAction]=useState(null);useEffect(()=>{SetAction(null);Follow('')},[session?.result.id]);const nextButton=nextGame&&<div className="my-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3"><div><div className="text-xs font-bold uppercase text-amber-300">Próximo jogo • {nextGame.stage}</div><div className="font-bold">{nextGame.label}</div></div><Btn gold onClick={onNext}><Play size={16}/> Iniciar próximo jogo <ChevronRight size={16}/></Btn></div>;if(!session)return <Panel className="p-5 text-center text-zinc-400">{nextButton||<><h2 className="text-lg text-white font-bold">Escolha a próxima transmissão</h2><div className="flex justify-center gap-3 mt-4"><Btn gold onClick={()=>navigate('cup')}>Campeonato</Btn><Btn onClick={()=>navigate('friendly')}>Amistoso</Btn></div></>}</Panel>;const r=session.result;const home=session.home||teamOf(teams,r.teams[0]),away=session.away||teamOf(teams,r.teams[1]);if(session.opening&&!session.done)return <MatchPreview data={data} stage={r.stage} key={r.id} home={home} away={away} onKickoff={onKickoff}/>;
  const done=session.done;const main=r.events.length*4;const inPen=!done&&liveStep>=main;const idx=done?r.events.length-1:Math.min(r.events.length-1,Math.floor(liveStep/4));const phase=done?3:liveStep%4;const event=r.events[idx];const visible=done?r.events:r.events.slice(0,Math.max(0,idx+(phase===3||inPen?1:0)));const pi=Math.max(0,Math.floor((liveStep-main)/3));const pp=(liveStep-main)%3;const penalty=inPen?r.penalties[pi]:null;const revealed=done?r.penalties:inPen?r.penalties.slice(0,pi+(pp===2?1:0)):[];const score=done?r.score:visible.at(-1)?.score||[0,0];const pen=done?r.pen:inPen?revealed.at(-1)?.score||[0,0]:null;const minute=done?r.end:liveStep===0?0:event?.minute||0;return <div ref={root} className="broadcast space-y-4"><Panel className={"tv-panel p-4 sm:p-6 "+(done?"finished-tv":"playing-tv")}><div className="tv-bar"><strong><Radio size={17}/> TERA TV</strong><span className="font-black text-red-400">{done?'● TRANSMISSÃO ENCERRADA':'● AO VIVO'} • {session.mode==='league'?(session.kind==='friendly'?'Liga':'Liga · Série '+session.div):'Copa'} • {r.stage}</span><span className="font-mono text-emerald-400">{inPen?'PÊNALTIS':done?'Fim • '+minuteLabel(minute,event?.firstEnd):(minute>(event?.firstEnd??45)?'2º tempo • ':'1º tempo • ')+minuteLabel(minute,event?.firstEnd)}</span></div><details className="stadium-audio" open={!window.matchMedia("(max-width: 600px)").matches}><summary>Estádio e áudio</summary><div className="venue-live"><Stadium team={home}/></div><div className="sound-deck"><span className="ground-caption">{venue(home).name} · {matchGround(home,r.id).night?"Noite":"Dia"} · {matchGround(home,r.id).weather} · {home.formation} × {away.formation}</span><FieldTools root={root} clubId={((inPen?penalty?.side:event?.type==='goal'?event.side:0)===1?away:home).id} goal={inPen?pp===2&&penalty?.success:phase===3&&event?.type==='goal'} paused={paused} done={done}/><VoicePanel key={'VoicePanel-'+r.id} home={home} away={away} r={r} event={event} step={liveStep} phase={phase} penalty={penalty} pp={pp} paused={paused} done={done} speed={speed}/></div></details><div className="tv-plans">{[home,away].map((team,i)=><span key={team.id}>{team.formation} {event?.shifts?.[i]===1?' • Busca o empate':event?.shifts?.[i]===-1?' • Protege a vantagem':''} {(i===0)===(event?.minute<=(event?.firstEnd??45))?'→':'←'}</span>)}</div><div className="score-live"><MatchScore home={home} away={away} score={score} pen={pen} label={done?'Encerrado':paused?'Pausa':'Em jogo'}/></div><div className="feed-line"><MiniFeed events={visible} penalty={penalty} pp={pp}/></div>{done&&<><MatchDigest r={r}/><Highlights key={r.id} timeline={session.timeline} {...{r,home,away,radarState}}/></>}<div className="match-grid grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"><div className="min-w-0">{!done&&<div className="field-strip"><b><TeamCrest team={home} size={27}/>{home.name}</b><strong>{score.join(' × ')}{inPen&&pen?' · Pên. '+pen.join(' × '):''}</strong><b>{away.name}<TeamCrest team={away} size={27}/></b></div>}{!done&&visible.at(-1)?.changes?.length>0&&<LiveShape key={visible.length} event={visible.at(-1)}/>}
- {!done&&<LivePitch onPick={Follow} highlight={follow} zoom={zoom} key={r.id} home={home} away={away} event={event} phase={phase} penalty={penalty} penPhase={pp} speed={speed} finished={done} paused={paused} phaseClock={phaseClock} liveStep={liveStep} endMinute={r.end} matchId={r.id} radarState={radarState} timeline={session.timeline} playbackBudget={session.playbackBudget} onAction={SetAction}/>}{!done&&<div className={'live-buttons my-3 flex flex-wrap gap-2 '+(floating&&!done?'ct-float':'')}><div className="ft-rates" role="group" aria-label="Ritmo da transmissão"><small>{r.drama?"Drama":"Normal"}</small>{[.5,1,2,4].map(v=><button type="button" key={v} aria-pressed={speed===v} onClick={()=>setSpeed(v)}>{String(v).replace('.',',')}×</button>)}</div><select aria-label="Velocidade da partida" className="air-speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map(v=><option key={v} value={v}>{v}x</option>)}</select>
+ {!done&&<LivePitch onPick={Follow} highlight={follow} zoom={zoom} key={r.id} home={home} away={away} event={event} phase={phase} penalty={penalty} penPhase={pp} speed={speed} finished={done} paused={paused} phaseClock={phaseClock} liveStep={liveStep} endMinute={r.end} matchId={r.id} radarState={radarState} timeline={session.timeline} playbackBudget={session.playbackBudget} onAction={SetAction}/>}{!done&&<div className={'live-buttons my-3 flex flex-wrap gap-2 '+(floating&&!done?'ct-float':'')}><div className="ft-rates" role="group" aria-label="Ritmo da transmissão" onKeyDown={e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ const buttons=Array.from(e.currentTarget.querySelectorAll('button')),i=buttons.indexOf(e.target)
+ if(i<0)return
+ const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:buttons.length-1}[e.key]
+ if(next==null)return
+ e.preventDefault();e.stopPropagation()
+ const target=buttons[clamp(next,0,buttons.length-1)]
+ target.focus();target.click()
+}}><small>{r.drama?"Drama":"Normal"}</small>{[.5,1,2,4].map(v=><button type="button" key={v} aria-label={'Velocidade '+String(v).replace('.',',')+' vezes'} aria-pressed={speed===v} onClick={()=>setSpeed(v)}>{String(v).replace('.',',')}×</button>)}</div><select aria-label="Velocidade da partida" className="air-speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map(v=><option key={v} value={v}>{v}x</option>)}</select>
  <details className="air-options"><summary>Câmera e controles</summary><select aria-label="Acompanhar atleta" className="air-speed" value={follow} onChange={e=>Follow(e.target.value)}><option value="">Sem atleta fixo</option>{r.stats.map(p=><option key={p.id} value={p.id}>{p.team===home.id?home.name:away.name} · {p.name}</option>)}</select>{!done&&<Btn onClick={()=>{Follow('');Zoom(!zoom)}}>{zoom?'Campo inteiro':'Seguir bola'}</Btn>}{!done&&<Btn onClick={()=>Float(!floating)}>{floating?'Soltar':'Fixar controles'}</Btn>}</details><Btn disabled={done} onClick={()=>{
  const clock=phaseClock.current
  if(!paused&&clock.running&&clock.drawKey===clock.key&&Number.isFinite(clock.shownRemaining)){
@@ -4896,7 +4972,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
      const offAir=tab!=='live'&&!s?.done;
      const introSide=s?.opening?Number(document.querySelector('.match-intro')?.dataset.side)||0:0;
      const review=s?.done&&tab==='live'&&radarState.review?.current?.matchId==='replay-'+s.result.id?radarState.review.current:null;
-     const introWave=Number(document.querySelector('.match-intro[data-wave]')?.dataset.wave??4)
+     const introWave=s?.opening?Number(document.querySelector('.match-intro[data-wave]')?.dataset.wave??4):4
      const stamp=s?[!!review,introSide,introWave,s?.result.id,s?.opening,s?.done,Math.floor((i+1)/4),p,v,offAir].join('/'):'waiting-cup';
      if(ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>12288)return;
      if(performance.now()-probe>5000){probe=performance.now();sendStudio(ws,{type:'ping',at:probe})}
@@ -4923,10 +4999,10 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
      const frame=review?studioFrame(s,review.tv?.step,{...review,matchId:s.result.id}):studioFrame(s,i,radarState.current);
      if(review&&frame)Object.assign(frame,{replay:true,banner:'REPLAY',action:'Melhores lances'});
      if(!frame)return;
+     // Compare and send the same serialized frame. Sequence is transport metadata.
      const packet=JSON.stringify(frame);
      if(packet!==lastFrame){
-      frame.seq=++seq
-      const payload=JSON.stringify(frame)
+      const payload=packet.slice(0,-1)+',"seq":'+(++seq)+'}'
       for(const peer of peers.values())peer.send(payload)
       ws.send(payload);lastFrame=packet
      }

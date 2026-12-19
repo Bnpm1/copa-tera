@@ -556,6 +556,7 @@ function show(d){
 }
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
+let pendingPaint=false
 let cadence=25,jitter=0,playhead=0
 // Each viewer keeps a bounded 8 × 5 grid per player. No network history.
 const viewerHeat=document.createElement('details')
@@ -624,8 +625,12 @@ function frame(d,fast=false){
  if(d.pen)put('#bug b',d.pen.join(' × ')+' P')
  if(d.replay)put('#message','REPLAY  •  CÂMERA LENTA')
  if(d.pen)put('#score',d.pen.join(' : ')+' (P)')
- if(d.party&&!previous?.party)$('#message').animate?.([{opacity:0},{opacity:1}],{duration:220})
- paint(now)
+ if(d.party&&!previous?.party&&!motionReduced())$('#message').animate?.([{opacity:0},{opacity:1}],{duration:220})
+ // Present only on the browser's next animation frame, even during a packet burst.
+ pendingPaint=true
+}
+function motionReduced(){
+ return document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 function paint(now){
  if(!info||!current||view!=='live')return
@@ -643,9 +648,14 @@ function paint(now){
   players[z.id]={x:mix(from.xy[j],pose.xy[j]),y:mix(from.xy[j+1],pose.xy[j+1])};byId[z.id]=z
  }
  const {contact,flight,rotation,owner,ball}=pose
+ // The ball and both jumping athletes must use the same interpolation time as their feet.
+ const height=mix(previous.flight?.[2]||0,flight?.[2]||0)
+ const old=previous.jump,next=pose.jump
+ const jump=next&&old&&next.ids.every(id=>old.ids.includes(id))?
+  {...next,lift:mix(old.lift,next.lift)}:next?{...next,lift:next.lift*k}:old&&k<1?{...old,lift:old.lift*(1-k)}:null
  const m={players,stride:pose.stride&&{...pose.stride,id:pose.stride.id+1},rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
-  flight:flight&&{jump:pose.jump,save:pose.save,from:{x:flight[0],y:flight[1]},height:flight[2],curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null},
+  flight:flight?{jump,save:pose.save,from:{x:flight[0],y:flight[1]},height,curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null}:(jump||height?{from:{x:ball[0],y:ball[1]},height,jump,progress:k,kind:'landing'}:null),
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
  drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
  texture=m.pitchTexture
@@ -667,8 +677,8 @@ function updateClock(now){
   if($('#bug time').textContent!==text)put('#bug time',text)
 }
 function tick(now){
- if(current&&info&&now-received<350){
-  if(now-received<delay+45)paint(now)
+ if(current&&info&&(pendingPaint||now-received<350)){
+  if(pendingPaint||now-received<delay+45){paint(now);pendingPaint=false}
   updateClock(now)
  }
  requestAnimationFrame(tick)
@@ -721,7 +731,7 @@ function bracket(d){
    item.onclick=()=>{
     const card=$('#g'+g.num)
     card?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
-    card?.animate?.([{outline:'3px solid #ffdb79'},{outline:'3px solid transparent'}],{duration:1600})
+    if(!motionReduced())card?.animate?.([{outline:'3px solid #ffdb79'},{outline:'3px solid transparent'}],{duration:1600})
    }
    route.append(item)
   }

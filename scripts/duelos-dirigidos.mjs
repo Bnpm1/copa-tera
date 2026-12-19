@@ -28,7 +28,7 @@ if(mode==='decoy'){
  for(const [i,a] of on.decoys.entries()){
   const b=off.decoys[i]
   if(!b||['k','guard','runner','peer','minute'].some(k=>a[k]!==b[k]))break
-  if(a.sameGuard&&b.sameGuard&&a.peer&&a.peerSpace!=null&&b.peerSpace!=null)matched.push([a.room,b.room,a.received,b.received,a.peerSpace,b.peerSpace])
+  if(a.sameGuard&&b.sameGuard&&a.peer&&a.peerSpace!=null&&b.peerSpace!=null)matched.push([a.room,b.room,a.received,b.received,a.peerSpace,b.peerSpace,a.following,b.following])
  }
  console.log(JSON.stringify(matched))
 }else{
