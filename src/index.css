@@ -1832,3 +1832,40 @@ button.ft-feature:hover{border-color:#77efdc}
 .tera-shell .ft-after button{min-height:44px}
 .ft-after button:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:680px){.ft-after>*{flex:1 1 100%}}
+.scout-list,.ft-shortlist>div,.ft-restore,.ft-duel>div,.ft-roster-check>div{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;min-width:0}
+.scout-list{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 1rem}
+.scout-list button,.ft-restore article,.ft-editions button,.ft-roster-check button,.ft-years button,.ft-form button{
+ display:grid;gap:5px;text-align:left;align-content:center;padding:12px;border:1px solid #32516a;border-radius:12px;background:#0d1e30;color:#eff7ff;min-width:0;min-height:44px;overflow-wrap:anywhere}
+.scout-list button{grid-template-columns:minmax(0,1fr) auto;align-items:center;background:linear-gradient(110deg,color-mix(in srgb,var(--accent,#14b8a6) 30%,#0c2033),#101d2d);border-top:3px solid var(--accent,#50b9b2)}
+.scout-list button b{grid-area:1/2/3/3;font-size:1.55rem;font-variant-numeric:tabular-nums;color:#ffe39b}
+.scout-list meter{grid-column:1/-1;width:100%}
+.ft-shortlist,.ft-duel,.ft-roster-check{padding:clamp(10px,1vw,18px);border:1px solid #305069;border-radius:16px;margin:12px 0;background:linear-gradient(115deg,#0f2c37,#101b30)}
+.ft-shortlist header,.ft-duel header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ft-shortlist header select{width:auto;max-width:100%}
+.ft-shortlist section,.ft-duel label,.ft-duel select{min-width:0;max-width:100%}
+.ft-shortlist section button{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 32px;align-items:center;text-align:left;font-size:.88rem;padding:7px 9px;gap:6px;min-height:44px;border-radius:8px;border:1px solid transparent;background:#081624;margin-top:5px;color:#f5faff}
+.ft-shortlist section button strong{overflow-wrap:anywhere}
+.ft-shortlist section button b{color:#ffe2a3;text-align:right}
+.ft-shortlist section button span,.ft-roster-check small,.ft-restore small,.ft-duel small,.scout-list small{color:#9cddd9;font-size:.77rem}
+.ft-restore article:nth-child(2){border-color:#d4aa5a}.ft-restore span{color:#cbd8eb;font-size:.8rem}
+.ft-editions button svg,.ft-years button{color:#ffe1a1}
+.ft-roster-check>div{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+.ft-roster-check button[data-short=true] small{color:#ffad9d}
+.ft-duel>div.ft-form,.ft-years{display:flex;gap:8px;overflow:auto;max-width:100%;margin:10px 0;padding:4px}
+.ft-form button,.ft-years button{flex:none;font-size:.82rem;white-space:nowrap}
+.ft-form [data-result=V]{border-bottom:3px solid #50deaf}.ft-form [data-result=D]{border-bottom:3px solid #fd907e}
+:is(.ft-shortlist,.ft-form,.ft-years,.ft-editions,.scout-list,.ft-roster-check) button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #76f8e2;outline-offset:-2px;background-color:#16514e}
+@media(max-width:720px){
+ .scout-list,.ft-shortlist>div,.ft-restore,.ft-duel>div{grid-template-columns:minmax(0,1fr)}
+ .scout-list button{padding:8px 12px;gap:2px}.scout-list meter{display:none}
+ .ft-roster-check>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.ft-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.6rem;grid-column:1/-1;min-width:0}
+.ft-form{display:grid;gap:.28rem;padding:.75rem;margin-block:.55rem;border-inline-start:4px solid var(--club,#67e8f9);background:linear-gradient(105deg,#142944,#0b1626);border-radius:.75rem;overflow-wrap:anywhere;color:#f0f7ff;min-width:0}
+.ft-form small{color:#c7d5ea}
+.ft-form div{display:flex;gap:5px;flex-wrap:wrap}
+.ft-form span{font:700 12px/1.6 system-ui;font-variant-numeric:tabular-nums;padding:.15rem .38rem;border-radius:.35rem;color:#dce7ff;background:#31415e}
+.ft-form [data-result=Vitória]{background:#104339;color:#8af7ce}
+.ft-form [data-result=Derrota]{background:#552339;color:#ffc5d2}

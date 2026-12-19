@@ -61,7 +61,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const reverse=action.reversal||seg.reversed
   const rising=seg.recoveringMs||0
   const floor=projected<6
-  const plantCost=reverse?.55:floor?.12:.32
+  const sameSide=rising&&seg.fallSide&&Math.sign(predictedY-startY)===seg.fallSide
+  const plantCost=reverse?.55:floor?.12:sameSide?.17:.32
   const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+rising*plantCost)
   const shift=clamp((predictedY-startY)*.45,-14,14)
   const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
@@ -75,10 +76,14 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   // On a low reception the boot moves to the same support point used by
   // radarFoot. The keeper stays upright with hands above the kicking leg.
   const lowBlock=gathering&&arrivalZ<4&&seg.duration-begin>145&&!reverse
+  // Keep the elbows in on a hard, central delivery. A short line
+  // to the sternum and two hands outside it form a basket.
+  const basket=gathering&&!reverse&&arrivalZ>=6&&arrivalZ<15&&Math.abs(predictedY-startY)<16&&seg.finishStyle==='forte'
   const hands=[-1,1].map(sign=>{
    const far=shift*sign<0
    const trailing=rising&&seg.fallSide&&sign!==seg.fallSide
    const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(120,rising*.23):0)
+   if(basket)return {sign,begin:begin+delay,reachMs,push:push*.58,shift:sign*3,z:arrivalZ+1}
    if(lowBlock)return {sign,begin:begin+delay,reachMs,push:push*.55,shift:sign*2,z:9}
    if(gathering&&sign===1){
     const brace=readAt+Math.max(0,begin-readAt)*.75
@@ -126,7 +131,10 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const sole=Math.min(lowBlock?Math.hypot(front-10-6*plant,dy-4,height-2):Infinity,
     Math.hypot(front-10,dy+lead*5,height-2),
     Math.hypot(front-10-stride*.38,dy-lead*(5+stride),height-2))-5
-   const chest=Math.hypot(front-3,dy,Math.max(0,Math.abs(height-11)-4))-7
+   // Lean toward the supporting leg before impact. The axis follows
+   // the pre-planned stance, never the measured ball coordinate.
+   const lean=basket?plant*3:0
+   const chest=Math.hypot(front-(basket?3+7*plant:3),dy-lean,Math.max(0,Math.abs(height-11)-4))-7
    const overlap=Math.min(sole,chest,handMargin)
    const part=overlap===sole?'pés':overlap===chest?'corpo':'mãos'
    const contactReady=part==='mãos'?elapsed>=hand.begin:part==='corpo'||elapsed>=begin

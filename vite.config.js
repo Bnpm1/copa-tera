@@ -43,9 +43,9 @@ export default {
 function deferredScreens(){
  const groups={
   squads:'TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
-  archive:'Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
-  reports:'Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
-  studio:'StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
+  archive:'RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
+  reports:'MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
  }
  const modules=new Map()
  return {

@@ -678,6 +678,17 @@ function frame(d,fast=false){
  const target=Math.min(88,Math.max(8,.43*cadence+1.12*jitter))
  delay+=Math.max(-2,Math.min(9,target-delay))
  received=now;current=d
+ // Reconstruct spacing inside a burst, never move a displayed sample.
+ // Keep the newest pose tied to arrival so latency cannot accumulate.
+ if(poses.length && now-poses.at(-1).at<cadence*.55){
+  let edge=now
+  for(let i=poses.length-1;i>=0;i--){
+   const sample=poses[i]
+   if(sample.at<=playhead||edge-sample.at>=cadence)break
+   sample.at=Math.max(playhead,edge-cadence)
+   edge=sample.at
+  }
+ }
  poses.push({at:now,d})
  while(poses.length>10||poses.length>2&&now-poses[1].at>170)poses.shift()
  frames++

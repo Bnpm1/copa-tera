@@ -54,3 +54,43 @@ O 404 controlado no painel de elenco removeu o menu inteiro. Tratar a rejeição
 
 18 • Verificação final
 O teste de indisponibilidade preservou o botão da Liga e abriu a montagem da Copa. A revisão d21ad77 protege a navegação. Consolidar amostras, notas e pendências e verificar as referências contra alterações concorrentes.
+
+19 • Continuidade a partir de c5b2fda
+Solicitação — Revalidar amistosos, avançar primeiro na IA sem bola, volante e contato do goleiro e revisar os 50 e 16 gols.
+Resposta — Referências conferidas. O teste de painel indisponível e o de produção passaram. O plano do volante podia ser substituído pelo sorteio de outro lance. O defensor de cobertura perdia quase todo o deslocamento na limitação final.
+Próximo passo — Garantir a leitura do volante na posse, coordenar a troca entre marcador e cobertura, testar o bloqueio central do goleiro e revisar as amostras preservadas.
+
+20 • Saída com o volante
+Solicitação — Dar continuidade ao ataque sem perder a cobertura.
+Resposta — A primeira rodada chegou a 76 recuperações em 237 perdas, mas somente uma recepção do volante. O bloqueio após queda passou de 26 para 29 em 48 pares.
+Próximo passo — Oferecer o volante à frente da saída baixa, identificar se há uma segunda linha livre antes de entregar a bola e coordenar a defesa no início da condução.
+
+21 • Contato em pênaltis e recomposição
+Solicitação — Examinar as 66 interseções e manter o desempenho defensivo.
+Resposta — As três profundas eram cobranças de pênalti, excluídas da checagem de linha. Na segunda prévia o volante continuou 4/7 e o fechamento ficou em 85,93%, mas a pressão recuou.
+Próximo passo — Aplicar a checagem física antes do placar a pênaltis de jogo sem permitir interceptação por jogadores de linha, e preservar um primeiro perseguidor após perda.
+
+22 • Telas e apresentação em campo
+Solicitação — Evolução das telas administrativas, estádios e representação dos atletas.
+Resposta — Volante em 5/9, pressão em 64/239 e laterais em 5/28. A distância de preparação subiu para 43,67 e precisa de investigação. Bateria de 400 em andamento.
+Próximo passo — Implementar leitura de confronto no arquivo, propostas rápidas, líderes por atributo, conferência da recuperação, consulta por campeão e representação mais legível dos atletas e estádios.
+
+23 • Gramado e transmissão
+Solicitação — Melhorar os estádios, identidade e leitura do corpo sem piorar o tempo de quadro.
+Resposta — As camisas de clubes sem desenho especial caíam no azul ou rosa genérico. O campo podia ser redesenhado em cada troca do objeto de imagem.
+Próximo passo — Preservar as cores dos clubes, orientar o corpo pelo deslocamento, manter números legíveis, armazenar a textura por estádio e separar telas secundárias do código de entrada.
+
+24 • Regressões de contato e cobertura
+Solicitação — Preservar as 18 compactações e confirmar contato físico.
+Resposta — A prévia mostrou 21 bloqueios centrais com folga de 0,21 dm. A bola ia ao pé de apoio deslocado lateralmente. Em inferioridade algumas linhas abriram durante a saída.
+Próximo passo — Alinhar a inclinação do tronco ao apoio, coordenar o retorno do meio com os zagueiros e repetir as medições finais separadas das prévias.
+
+25 • Estabilidade e evidências
+Solicitação — Verificar memória em tempo real e continuidade com vários espectadores.
+Resposta — O ensaio acelerado de 72 mil entregas terminou em 82 segundos. WebKit 26 retomou replay e login.
+Próximo passo — Medir o retransmissor em cadência real, conferir painéis em produção e cruzar as 605 inspeções com os novos resultados.
+
+26 • Leitura de campanha e rede
+Solicitação — Melhorar as consultas de classificação, rodadas, imprensa e a sincronização da transmissão.
+Resposta — A imprensa contava gols apenas do mandante. Quadros que chegavam em rajada podiam receber o mesmo instante e pular uma passada inteira.
+Próximo passo — Comparar sequências dos dois clubes, permitir consultar campanha e placares na tabela e na agenda, espaçar quadros represados e repetir testes de telas e WebKit.

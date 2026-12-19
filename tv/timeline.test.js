@@ -53,18 +53,19 @@ try{
  await until(()=>count===10)
  await until(()=>{if(audience?.sampled===10)return true;send(host,{type:'ping',at:0});return false})
  assert.equal(audience.p95,19);assert.equal(audience.stalls,1)
+ const realtime=process.env.TV_REALTIME==='1'
  const start=performance.now()
  for(let sequence=0;sequence<7200;sequence++){
   const match=1+Math.floor(sequence/300),second=sequence%300
   if(!second)send(host,{type:'info',match})
-  send(host,{type:'frame',match,sequence,sync:{seconds:second*18,rate:18},xy:Array.from({length:44},(_,j)=>(j*17+second)%500),ball:[second,275]})
-  await sleep(8)
+  send(host,{type:'frame',match,sequence,sync:{seconds:second*(realtime?.6:18),rate:18},xy:Array.from({length:44},(_,j)=>(j*17+second)%500),ball:[second,275]})
+  await sleep(realtime?Math.max(0,start+(sequence+1)*1000/30-performance.now()):8)
  }
  await until(()=>rows.every(r=>r.next===7200))
  send(host,{type:'end'})
  await until(()=>rows.every(r=>r.ended))
  assert.ok(rows.every(r=>r.games===24))
- console.log({realSeconds:(performance.now()-start)/1000,simulatedSeconds:7200,viewers:rows.length,frames:rows.reduce((n,r)=>n+r.next,0)})
+ console.log({realSeconds:(performance.now()-start)/1000,simulatedSeconds:realtime?240:7200,viewers:rows.length,frames:rows.reduce((n,r)=>n+r.next,0)})
 }finally{
  for(const s of clients)s.terminate()
  server.kill()

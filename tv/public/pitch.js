@@ -17,7 +17,7 @@ const shorts={MBJ:'BAN',XPP:'CAR',CFC:'ASC'}
 const ink=color=>parseInt(color.slice(1,3),16)*.3+parseInt(color.slice(3,5),16)*.59+parseInt(color.slice(5),16)*.11>145?'#111827':'#fff'
 export function matchKits(teams){
  const kits=teams.map((team,i)=>{
-  const {tint,trim}=designs[team.id]?shirtDesign(team):{tint:i?'#fb7185':'#38bdf8',trim:'#e2e8f0'}
+  const {tint,trim}=/^#[0-9a-f]{6}$/i.test(team.color||'')?shirtDesign(team):{tint:i?'#fb7185':'#38bdf8',trim:'#e2e8f0'}
   const keeper=designs[team.id]?shirtDesign(team,true).tint:'#facc15'
   return {tint,trim,keeper,ink:ink(tint),keeperInk:ink(keeper)}
  })
@@ -59,6 +59,21 @@ function stadiumPitch(p,ground){
    p.fillStyle=i%2?color:trim;p.fillRect(x,y+3,173,14)
    p.fillStyle=i%2?trim:color
    for(let j=0;j<8;j++)p.fillRect(x+j*22+6,y+3,7,14)
+  }
+ }
+ // Banners and a supporters' mosaic use only stadium identity, never gameplay RNG.
+ for(const y of [1,531]){
+  const title=(y===1?ground.name:ground.stand||ground.chant||ground.name)||''
+  if(!title)continue
+  p.fillStyle='#071421';p.fillRect(375,y,250,18)
+  p.fillStyle=color;p.fillRect(375,y,12,18);p.fillRect(613,y,12,18)
+  p.fillStyle='#fff';p.textAlign='center';p.textBaseline='middle';p.font='bold 12px system-ui'
+  p.fillText(title.toLocaleUpperCase('pt-BR'),500,y+9,212)
+  for(const x of [215,785]){
+   for(let j=-8;j<=8;j++){
+    p.fillStyle=(j+style)%3===0?trim:color
+    p.fillRect(x+j*5,y+2+Math.abs(j)%4,4,12)
+   }
   }
  }
  for(const x of [0,980])for(let i=0;i<44;i++){
@@ -145,29 +160,37 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
 }
 // Reuse the number and kit at 3x resolution for replay zoom. Bound memory
 // for a long TV session and let detached match canvases be collected.
-const shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
-function shirtSprite(canvas,dye,kit,ink,number){
+const stadiumTextures=new WeakMap(),shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
+function shirtSprite(canvas,dye,kit,ink,number,heading){
  let sheet=shirtSheets.get(canvas)
  if(!sheet){sheet=new Map();shirtSheets.set(canvas,sheet)}
- const key=dye+'|'+kit.trim+'|'+ink+'|'+number
+ const key=dye+'|'+kit.trim+'|'+ink+'|'+number+'|'+heading
  if(sheet.has(key))return sheet.get(key)
  const badge=document.createElement('canvas')
- badge.width=badge.height=108
+ badge.width=badge.height=72
  const ctx=badge.getContext('2d')
- ctx.translate(54,54);ctx.scale(3,3)
+ ctx.translate(36,36);ctx.scale(2,2)
+ ctx.save();ctx.rotate(heading*Math.PI/4+Math.PI/2)
   ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
   ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
   ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
   ctx.fillStyle=kit.trim;ctx.fillRect(-8,8,16,2)
   ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(0,-7);ctx.lineTo(4,-11);ctx.stroke()
+ ctx.fillStyle='#ffffff1c';ctx.fillRect(-8,-7,6,14)
+ ctx.fillStyle='#09142633';ctx.fillRect(5,-7,3,14)
+ ctx.restore()
  ctx.fillStyle=ink;ctx.font='900 12.48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
  ctx.fillText(number,0,.6,18.24)
- if(sheet.size>=48)sheet.delete(sheet.keys().next().value)
+ if(sheet.size>=224)sheet.delete(sheet.keys().next().value)
  sheet.set(key,badge)
  return badge
 }
 let reducedMotion
-export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);if(!m.pitchTexture){const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#228461');grad.addColorStop(.52,'#167454');grad.addColorStop(1,'#0a533e');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);
+export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
+ const groundKey=ground?[ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|'):'plain'
+ const cached=stadiumTextures.get(canvas)
+ if(cached?.key===groundKey)m.pitchTexture=cached.texture
+ else {const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#228461');grad.addColorStop(.52,'#167454');grad.addColorStop(1,'#0a533e');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);
  // Mowing stripes and goal nets are painted once per pitch.
  for(let j=0;j<14;j++){
   p.fillStyle=j%2?'#faffb511':'#01191813'
@@ -189,7 +212,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   p.fillStyle=i%2?'#ffffff0d':'#082b2217'
   p.fillRect(25+(i*577)%950,20+((i*337+Math.floor(i/17)*37)%510),2,1)
  }
- p.strokeStyle='#e9f6ddaa';p.lineWidth=2.5;p.strokeRect(25,20,950,510);p.beginPath();p.moveTo(500,20);p.lineTo(500,530);p.stroke();p.beginPath();p.arc(500,275,71,0,Math.PI*2);p.stroke();for(const x of [25,975]){const d=x===25?1:-1;p.strokeRect(Math.min(x,x+d*145),120,145,310);p.strokeRect(Math.min(x,x+d*55),210,55,130);p.strokeRect(Math.min(x,x-d*18),230,18,90);p.beginPath();p.arc(x+d*145,275,54,x===25?-Math.PI/2:Math.PI/2,x===25?Math.PI/2:Math.PI*1.5);p.stroke();}p.fillStyle='#e9f6ddaa';for(const x of [124,500,876]){p.beginPath();p.arc(x,275,3.5,0,Math.PI*2);p.fill();}m.pitchTexture=bg;}
+ p.strokeStyle='#e9f6ddaa';p.lineWidth=2.5;p.strokeRect(25,20,950,510);p.beginPath();p.moveTo(500,20);p.lineTo(500,530);p.stroke();p.beginPath();p.arc(500,275,71,0,Math.PI*2);p.stroke();for(const x of [25,975]){const d=x===25?1:-1;p.strokeRect(Math.min(x,x+d*145),120,145,310);p.strokeRect(Math.min(x,x+d*55),210,55,130);p.strokeRect(Math.min(x,x-d*18),230,18,90);p.beginPath();p.arc(x+d*145,275,54,x===25?-Math.PI/2:Math.PI/2,x===25?Math.PI/2:Math.PI*1.5);p.stroke();}p.fillStyle='#e9f6ddaa';for(const x of [124,500,876]){p.beginPath();p.arc(x,275,3.5,0,Math.PI*2);p.fill();}m.pitchTexture=bg;stadiumTextures.set(canvas,{key:groundKey,texture:bg})}
  const quiet=document.documentElement.classList.contains('quiet-view')||(reducedMotion??=matchMedia('(prefers-reduced-motion: reduce)')).matches
  if(quiet&&m.tv)m={...m,tv:{...m.tv,party:null,beat:0,replayZoom:false}}
  const party=m.tv?.party;
@@ -442,12 +465,15 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.fillStyle=ink;ctx.font='900 8px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
   ctx.fillText(number,v.x,v.y+.6,1.52*r)
  }else{
-  const badge=shirtSprite(canvas,dye,kit,ink,number)
+  const orientation=running?step.dir:Number.isFinite(angle?.torso)?Math.atan2(Math.sin(angle.torso),mirror*Math.cos(angle.torso)):step.dir
+  const facing=(Math.round(orientation*4/Math.PI)+8)%8
+  const badge=shirtSprite(canvas,dye,kit,ink,number,facing)
   const size=3*r
   ctx.drawImage(badge,v.x-size/2,v.y-size/2,size,size)
-  if(!moving){
+  {
    const head=angle?.head,dir=Number.isFinite(head)?Math.atan2(Math.sin(head),mirror*Math.cos(head)):step.dir
-   const hx=v.x+Math.cos(dir)*(r-1),hy=v.y+Math.sin(dir)*(r-1)
+   const length=r+(jump?3:dive?1:0)
+   const hx=v.x+Math.cos(dir)*length,hy=v.y+Math.sin(dir)*length
    circle(hx,hy,4.35,'#edbf91','#172031',1.3)
    circle(hx-Math.cos(dir)*1.7,hy-Math.sin(dir)*1.7,3.5,'#302521')
   }
