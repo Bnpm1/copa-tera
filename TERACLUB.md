@@ -27,6 +27,8 @@ Execute na raiz do repositório em máquina administrativa confiável, com Node 
 ```bash
 npm ci --prefix tv
 export TERA_PROJECT='SEU_ID'
+# Confira o ID no console Spark e digite-o novamente para confirmar o destino.
+export TERA_CONFIRM_PROJECT='ID_CONFERIDO_NO_CONSOLE'
 export TERA_ADMIN_EMAIL='SEU_EMAIL'
 export GOOGLE_APPLICATION_CREDENTIALS="$HOME/privado/provisionamento.json"
 node tv/club/accounts.js "$HOME/privado/acessos-iniciais.jsonl"
@@ -90,6 +92,13 @@ Mantenha em terminais separados `npx firebase-tools@14.27.0 emulators:start --on
 ```bash
 node tv/club/accounts.js ../acessos-demo.jsonl
 node scripts/club-browser.mjs ../acessos-demo.jsonl --seed
+# Para os testes de cartas, sirva também o build com npm run preview -- --host 127.0.0.1
+# em outro terminal (porta 4173). Compare antes das trocas que alteram o elenco.
+SHOTS=../capturas-kmk node scripts/club-compare.mjs ../acessos-demo.jsonl
+CLUB_ID=CFC SHOTS=../capturas-cfc node scripts/club-compare.mjs ../acessos-demo.jsonl
+node scripts/club-layout.mjs ../acessos-demo.jsonl
+node scripts/club-cards.mjs ../acessos-demo.jsonl
+node scripts/club-access.mjs ../acessos-demo.jsonl
 node scripts/club-test.mjs ../acessos-demo.jsonl
 node scripts/club-browser.mjs ../acessos-demo.jsonl
 npm run test:club-model
