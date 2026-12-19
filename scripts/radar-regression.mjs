@@ -224,6 +224,22 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(event.side===seg.sides[id])q.attackWins=(q.attackWins||0)+1
   if(id!==event.loose?.id||b.owner!==id||seg.sides[seg.contest[0]]===seg.sides[seg.contest[1]])error('secondBall',n,i,id)
  }
+ if(seg.cushion||seg.landing){
+  const duration=seg.cushion?seg.duration:Math.min(240,seg.duration)
+  let last=Infinity
+  for(let k=0;k<=24;k++){
+   const pose=sampleRadar(f,duration*k/24),jump=pose.flight?.jump
+   const lift=jump?.lift??0
+   if(!Number.isFinite(lift)||lift>last||lift<0||(!k&&lift!==1)||k===24&&lift>1e-6||
+      k<24&&new Set(jump?.ids).size!==2)error('landing',n,i,{k,lift})
+   last=lift
+   if(seg.cushion&&(!Number.isFinite(pose.flight?.height)||pose.flight.height!==pose.ball.z||
+      Math.abs(pose.ball.z-seg.cushion.height*(1-k/24)**2)>.001))error('cushion',n,i,k)
+  }
+  const label=seg.cushion?.control||'direct'
+  const landings=q.landings??={}
+  landings[label]=(landings[label]||0)+1
+ }
  if(seg.aerial?.missed)q.missedClaims=(q.missedClaims||0)+1
  if(seg.xyz){
   q.flights=(q.flights||0)+1

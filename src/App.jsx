@@ -2157,12 +2157,13 @@ function radarPlanner(home,away,interval=true,compile=null){
   const strike=controlled?'Chute após domínio de '+q.control+' de ':'Cabeceio de '
   if(controlled){
    add(list,clone(state.players),state.ball,winner,'Domínio de '+q.control,'hold',q.control==='peito'?230:165,true)
-   list.at(-1).cushion={height:q.height,control:q.control}
+   list.at(-1).cushion={height:q.height,control:q.control,ids:[receiver,marker]}
   }
   if(e.type==='clearance'){const target=bound(side===0?610:390,clamp(state.ball.y+(e.minute%2?100:-100),45,505));add(list,finish,target,null,'Corte da defesa • '+byId[marker].p.name+' • '+(side===0?away.name:home.name),'clear',750);}
   else if(e.type==='save'&&keeper){const saved={x:side===0?Math.max(943,Math.min(952,point.x+12)):Math.min(57,Math.max(48,point.x-12)),y:aim.y};finish[keeper.id]=contact(saved,keeper.id);add(list,finish,foot(keeper.id,finish),keeper.id,strike+byId[receiver].p.name+' • defesa de '+keeper.p.name,'shot',750);}
   else{if(e.type==='shot')aim.y=e.minute%2?192:358;if(keeper&&!q.missed)finish[keeper.id]=bound(side===0?951:49,aim.y+(e.minute%2?35:-35));add(list,finish,aim,null,strike+byId[receiver].p.name,'shot',750);}
   list.at(-1).diver=q.missed?null:keeper?.id;list.at(-1).keeperAction=e.keeperAction
+  if(!controlled)list.at(-1).landing=[receiver,marker]
   if(!controlled)list.at(-1).header={style:q.headerStyle||'defensivo',player:winner,kind:q.kind,outcome:e.type,height:q.height};
   if(e.type==='save'&&keeper)add(list,clone(finish),foot(keeper.id,finish),keeper.id,keeper.p.name+(controlled?' segura o chute':' segura o cabeceio'),'hold',360,true);
  }
@@ -2928,7 +2929,16 @@ function sampleRadar(frame,elapsed){if(!frame)return null;let t=clamp(elapsed,0,
   result.stride={id:owner,left:Math.sin(gait),right:Math.sin(gait+Math.PI)}
  }
  if(seg.cut?.extension>0&&Math.abs(u-seg.cut.u)<.14)result.stride={id:seg.cut.id,reach:1-Math.abs(u-seg.cut.u)/.14}
- if(seg.cushion)result.ball.z=seg.cushion.height*(1-u)**2
+ if(seg.cushion){
+  result.ball.z=seg.cushion.height*(1-u)**2
+  result.flight={kind:'cushion',from:start,progress:u,height:result.ball.z,
+   jump:{ids:seg.cushion.ids,lift:Math.cos(u*Math.PI/2)}}
+ }
+ if(seg.landing&&t<Math.min(240,seg.duration)){
+  // A block can stop the flight before the two players touch down.
+  result.flight??={kind:'landing',from:result.ball,height:0,progress:u}
+  result.flight.jump={ids:seg.landing,lift:Math.cos(t*Math.PI/(2*Math.min(240,seg.duration)))}
+ }
  if(result.flight&&seg.aerial){
   const lift=Math.sin(Math.PI*clamp(.5+(t-seg.duration)/600,0,1))
   if(lift>0)result.flight.jump={ids:[seg.aerial.receiver,seg.aerial.marker],lift}
