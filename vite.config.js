@@ -29,10 +29,14 @@ export default {
    return {code:source,map:null};
   }
  }],
- build:{rollupOptions:{output:{manualChunks(id){
+ build:{rollupOptions:{input:{index:'index.html',club:'club/index.html'},output:{manualChunks(id){
   if(id==='\0clubs.js')return 'clubs';
   if(id.endsWith('/src/radar-worker.js'))return 'physics';
   if(id.includes('/tv/public/'))return 'broadcast';
+  // Keep Firestore and its query dependencies off the private career's initial route.
+  if(id.includes('/node_modules/@firebase/firestore/')||id.includes('/node_modules/firebase/firestore/'))return 'firestore-club';
+  if(/\/node_modules\/(re2js|idb|tslib)\//.test(id))return 'club-deps';
+  if(id.includes('/node_modules/@firebase/')||id.includes('/node_modules/firebase/'))return 'firebase-club';
   if(id.includes('/node_modules/'))return 'vendor';
  }}}}
 };

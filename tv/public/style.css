@@ -322,7 +322,7 @@ nav:not([hidden]){flex-wrap:wrap}
 #messages .host-line b{color:#ffda88}
 #messages p{color:#f1f6ff;font-size:15px;margin:4px 0 0;white-space:pre-wrap}
 #compose{margin:0;gap:6px}
-#compose input{width:0;color:white;font-size:15px;padding:12px 9px}
+
 #compose button{padding:12px}
 #chatStatus{color:#ffcf8b;font-size:13px}
 @media(min-width:1024px){
@@ -523,3 +523,23 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
 .tv-chances span{overflow-wrap:anywhere}
 .tv-chances strong{text-align:right}
 #journey button:focus-visible,.game.tracked:focus{outline:3px solid #70f3db;outline-offset:-3px}
+
+#roomChat #compose{display:grid;grid-template-columns:1fr;flex:none;gap:8px;max-width:none;padding:0}
+#roomChat #chatText{display:block;width:100%;box-sizing:border-box;background:#061626;border:1px solid #558099;border-radius:12px;color:#f4faff;caret-color:#7df6cf;font:16px/1.45 system-ui;padding:12px;resize:vertical;min-height:74px;max-height:26vh}
+#roomChat #compose button{justify-self:end;min-width:104px;margin:0}
+#chat-count{left:0;right:auto;bottom:10px}
+#pip{background:#143851;color:#9cffe1}
+.mini-field #screen .field{position:fixed;z-index:16;bottom:18px;left:14px;width:min(44vw,490px);box-shadow:0 12px 40px #000b;border:2px solid #75e7ba;border-radius:12px}
+.mini-field #pip{position:fixed;bottom:20px;left:16px;z-index:17}
+@media(min-width:800px) and (max-width:1023px){
+ body.has-chat{padding-right:310px}
+ .has-chat #roomChat:not([hidden]){width:295px}
+ .has-chat .grid:not(.opening){grid-template-columns:minmax(0,1fr)}
+ .has-chat :is(header,.tools,.mixer){flex-wrap:wrap}
+}
+@media(max-height:650px){
+ #roomChat:not([hidden]){gap:5px;padding:10px;overflow:auto}
+ #roomChat #messages{min-height:68px}
+ #roomChat #chatText{height:74px}
+ #roomChat>small:last-child{display:none}
+}

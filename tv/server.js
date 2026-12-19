@@ -5,7 +5,8 @@ import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {WebSocketServer,WebSocket} from 'ws'
 
-// This service has no credentials or connection to the competition database.
+// The optional authenticated API never receives private saves or match frames.
+const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
 const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
@@ -15,6 +16,19 @@ const server=createServer((req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ if(path.startsWith('/club/')){
+  const origin=req.headers.origin
+  if(origin!==admin&&!(process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))){
+   res.writeHead(403);return res.end()
+  }
+  res.setHeader('Access-Control-Allow-Origin',origin)
+  res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type')
+  res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS')
+  res.setHeader('Vary','Origin')
+  if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+  if(!club){res.writeHead(503);return res.end(JSON.stringify({error:'A organização ainda não ativou o TeraClub.'}))}
+  return club(req,res,path)
+ }
  if(path==='/healthz')return res.end('ok')
  if(!assets.has(file)){res.writeHead(404);return res.end()}
  res.setHeader('Content-Type',file.endsWith('.webp')?'image/webp':(file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8')
@@ -189,7 +203,7 @@ io.on('connection',(ws,req)=>{
    if(data.type==='restore')return room.book.restore(data)
    if(data.type==='report'){if(room.reports.size<160||room.reports.has(data.key))room.reports.set(data.key,JSON.stringify(data));return}
    if(data.type==='badge'){
-    if(room.badges.size>=12&&!room.badges.has(data.club))return
+    if(room.badges.size>=80&&!room.badges.has(data.club))return
     if(data.src)room.badges.set(data.club,JSON.stringify(data));else room.badges.delete(data.club)
     publish(room,data);return
    }
