@@ -33,7 +33,7 @@ if(process.env.PC_FPS){
   const canvas=document.querySelector('.pitch-wrap canvas'),ctx=canvas.getContext('2d')
   const draw=ctx.drawImage.bind(ctx),series=[]
   let times=[]
-  ctx.drawImage=(...args)=>{times.push(performance.now());return draw(...args)}
+  ctx.drawImage=(...args)=>{if(args[0].width===1000&&args[0].height===550)times.push(performance.now());return draw(...args)}
   for(const speed of [.5,1,2,4]){
    setPlayback(speed)
    await new Promise(r=>setTimeout(r,650))

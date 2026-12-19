@@ -110,6 +110,29 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
  labelPlacement.set(canvas,{id,slot,compact})
  return result??clamp(y-offset,22,528)
 }
+// Reuse the number and kit at 3x resolution for replay zoom. Bound memory
+// for a long TV session and let detached match canvases be collected.
+const shirtSheets=new WeakMap()
+function shirtSprite(canvas,dye,kit,ink,number){
+ let sheet=shirtSheets.get(canvas)
+ if(!sheet){sheet=new Map();shirtSheets.set(canvas,sheet)}
+ const key=dye+'|'+kit.trim+'|'+ink+'|'+number
+ if(sheet.has(key))return sheet.get(key)
+ const badge=document.createElement('canvas')
+ badge.width=badge.height=108
+ const ctx=badge.getContext('2d')
+ ctx.translate(54,54);ctx.scale(3,3)
+  ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
+  ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
+  ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
+  ctx.fillStyle=kit.trim;ctx.fillRect(-8,8,16,2)
+  ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(0,-7);ctx.lineTo(4,-11);ctx.stroke()
+ ctx.fillStyle=ink;ctx.font='900 12.48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.fillText(number,0,.6,18.24)
+ if(sheet.size>=48)sheet.delete(sheet.keys().next().value)
+ sheet.set(key,badge)
+ return badge
+}
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);if(!m.pitchTexture){const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#228461');grad.addColorStop(.52,'#167454');grad.addColorStop(1,'#0a533e');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);
  // Mowing stripes and goal nets are painted once per pitch.
  for(let j=0;j<14;j++){
@@ -249,20 +272,25 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  // Separate only the display positions. Preserve the actual contact and the carrier's foot.
  const ids=c.specs.map(z=>z.id).filter(id=>positions[id])
  positions=Object.fromEntries(ids.map(id=>[id,{...positions[id]}]))
- const gap=canvas.clientWidth<520?31:25
- for(let k=0;k<6;k++)for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+ const smallPitch=canvas.clientWidth<520,gap=smallPitch?31:25
+ for(let k=0;k<6;k++){
+ let separated=false
+ for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=positions[ids[i]],b=positions[ids[j]],dx=b.x-a.x,dy=b.y-a.y
   if(Math.abs(dx)>=gap||Math.abs(dy)>=gap)continue
   const dist=Math.hypot(dx,dy);if(dist>=gap)continue
   const x=(gap-dist)*(dist?dx/dist:1),y=(gap-dist)*(dist?dy/dist:0)
+  separated=true
   const share=m.owner===ids[i]?0:m.owner===ids[j]?1:.5
   if(share){a.x=clamp(a.x-x*share,16,984);a.y=clamp(a.y-y*share,16,534)}
   if(share<1){b.x=clamp(b.x+x*(1-share),16,984);b.y=clamp(b.y+y*(1-share),16,534)}
  }
+ if(!separated)break
+ }
  const circle=(x,y,r,fill,stroke,line=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}};
  if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
  if(c.selectable)canvas.targets=positions
- let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:canvas.clientWidth<520?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
+ let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:smallPitch?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
  const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
@@ -329,19 +357,16 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.rotate(-aim);ctx.rotate((slide?1.2:dive?1.08:jump?.18:-.38)*stretch);ctx.translate(-v.x,-v.y)
  }
  const dye=keeper?kit.keeper:kit.tint,ink=keeper?kit.keeperInk:kit.ink
- if(waiting)circle(v.x,v.y,r,dye,kit.trim,1.8)
- else{
-  // A numbered shirt, trim and shorts, with the number upright at either end.
-  ctx.save();ctx.translate(v.x,v.y);ctx.scale(r/12,r/12)
-  ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
-  ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
-  ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
-  ctx.fillStyle=kit.trim;ctx.fillRect(-8,8,16,2)
-  ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(0,-7);ctx.lineTo(4,-11);ctx.stroke()
-  ctx.restore()
+ const number=String(z.number??z.p?.number??z.j+1)
+ if(waiting){
+  circle(v.x,v.y,r,dye,kit.trim,1.8)
+  ctx.fillStyle=ink;ctx.font='900 8px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillText(number,v.x,v.y+.6,1.52*r)
+ }else{
+  const badge=shirtSprite(canvas,dye,kit,ink,number)
+  const size=3*r
+  ctx.drawImage(badge,v.x-size/2,v.y-size/2,size,size)
  }
- ctx.fillStyle=ink;ctx.font='900 '+(waiting?8:r*1.04)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
- ctx.fillText(String(z.number??z.p?.number??z.j+1),v.x,v.y+.6,1.52*r)
  if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2.6;ctx.stroke();active={z,v};}if(moving||rising)ctx.restore()}
  if(m.contact){for(const id of [m.contact.victim,m.contact.opponent]){const p=positions[id];if(p&&c.byId[id]){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();}}}
  if(active&&!party){const compact=canvas.clientWidth<520;

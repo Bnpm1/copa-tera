@@ -4633,3 +4633,6 @@ Próximo bloco — Ajustar a grade dos elencos, validar sequências e concluir t
 Brunno — Mesmo pedido integral, validar todas as reposições.
 Assistente — O teste de escanteio falhou aos 92 minutos porque procurava um cruzamento. O lance foi uma cobrança curta interceptada, e a bola saiu do ponto correto. Vou corrigir o teste para verificar a origem do primeiro toque nos dois tipos de cobrança e manter a exigência das coordenadas exatas.
 Próximo bloco — Testar a primeira batida, inclusive curta interrompida, e validar a origem do reinício.
+Brunno — Mesmo pedido integral, bloco 4, renderização e FPS.
+Assistente — O código está na main em b1e1545. Conferi os 12 arquivos publicados. As 495 verificações passaram após a correção dos cartões. Nos 100 jogos extras apareceram três sequências de defesas, ainda poucas para concluir que a recuperação melhorou. Vou repetir a medição de FPS porque a primeira rodada caiu em 2× e 4×.
+Próximo bloco — Reutilizar camisas por cor e número, interromper separação visual quando estável, contar só desenhos do gramado e comparar três execuções.
