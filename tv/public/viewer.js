@@ -515,7 +515,12 @@ function updateShape(d){
  bar.prepend(...d.teams.map(t=>tacticalStrip(t.formation)))
  $('#match').append(bar);setTimeout(()=>bar.remove(),3400)
 }
+function clearPlayback(){
+ sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17
+ clockHalf=clockFloor=0;pendingPaint=false;previous=current=null
+}
 function show(d){
+ if(!d.match||d.match!==info?.match)clearPlayback()
  updateShape(d)
  if(!d.match){
   info=previous=current=null
@@ -656,8 +661,10 @@ function frame(d,fast=false){
  while(poses.length>10||poses.length>2&&now-poses[1].at>170)poses.shift()
  frames++
  updateClock(now)
+ if(d.replay!==previous?.replay||$('#screen').classList.contains('on-replay')!==!!d.replay)
+  $('#screen').classList.toggle('on-replay',!!d.replay)
  put('#phase',d.pen?'Pênaltis':d.replay?'Replay':d.half+'º tempo')
- put('#action',d.action);$('#message').hidden=!d.banner;$('#message').className=d.replay?'replay':d.party?'celebrating':''
+ put('#action',d.action);$('#message').hidden=!d.banner&&!d.replay&&!d.party;$('#message').className=d.replay?'replay':d.party?'celebrating':''
  put('#message',d.party?d.party.level+'!  ·  '+d.party.scorer:d.banner)
  if(d.pen)put('#bug b',d.pen.join(' × ')+' P')
  if(d.replay)put('#message','REPLAY  •  CÂMERA LENTA')
@@ -866,11 +873,11 @@ function connect(){
  socket.onopen=()=>{
   clearTimeout(timeout)
   if(socket!==channelSocket)return channelSocket.close()
-  previous=current=null
-  poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17
+  clearPlayback()
   socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
  }
  socket.onmessage=e=>{
+  if(socket!==channelSocket)return
   try{
    const d=JSON.parse(e.data)
    if(d.type!=='pong')lastPacket=Date.now()
@@ -886,7 +893,7 @@ function connect(){
    if(d.type==='rtc'&&optIn){
     if(!direct){
      direct?.close()
-     direct=directLink(signal=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'rtc',signal}))},f=>frame(f,true),ms=>peerRtt=ms)
+     direct=directLink(signal=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'rtc',signal}))},f=>{if(channelSocket===socket&&socket.readyState===1)frame(f,true)},ms=>peerRtt=ms)
     }
     direct.accept(d.signal)
     return
@@ -925,7 +932,7 @@ function connect(){
    if(d.type==='cup')bracket(d)
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
-   if(d.type==='offline'){sequence=0;direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
+   if(d.type==='offline'){clearPlayback();direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
    if(d.type==='end'){
     const games=cup?.games?.filter(g=>g.state==='done')||[]
     const goals=games.reduce((n,g)=>n+(g.score?.[0]||0)+(g.score?.[1]||0),0)

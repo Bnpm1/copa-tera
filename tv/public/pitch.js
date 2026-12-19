@@ -45,6 +45,22 @@ function stadiumPitch(p,ground){
  p.fillStyle=color
  for(let j=-2;j<=2;j++)p.fillRect(j*14-5,-22,10,44)
  p.restore()
+ // Supporters and banners are baked into the ground, independent of simulation time.
+ for(const y of [0,530]){
+  p.fillStyle='#101b28';p.fillRect(0,y,1000,20)
+  for(let row=0;row<3;row++)for(let i=0;i<165;i++){
+   const n=(i*37+row*67+style*19+y)%103
+   if(n>(ground.occupancy??88))continue
+   p.fillStyle=n%7<3?color:n%7<6?trim:'#c6cfdd'
+   p.fillRect(i*6+(row%2)*3,y+row*6+1,4,4)
+  }
+  for(let i=0;i<4;i++){
+   const x=42+239*i
+   p.fillStyle=i%2?color:trim;p.fillRect(x,y+3,173,14)
+   p.fillStyle=i%2?trim:color
+   for(let j=0;j<8;j++)p.fillRect(x+j*22+6,y+3,7,14)
+  }
+ }
  for(const x of [0,980])for(let i=0;i<44;i++){
   if(i>=18&&i<=25)continue
   p.fillStyle=(i+style)%6<3?color:trim
@@ -327,11 +343,15 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(running&&(!c.light||selected||Math.abs(v.x-m.ball.x)<250)&&m.stride?.id!==z.id){
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(step.dir);ctx.lineCap='round'
   const swing=Math.sin(step.phase)
+  const pace=clamp(travel/1.75,.4,1)
   for(const sign of [-1,1]){
    ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
-   ctx.beginPath();ctx.moveTo(-2,sign*4);ctx.lineTo(sign*swing*9-4,sign*6);ctx.lineTo(sign*swing*14-5,sign*6);ctx.stroke()
+   ctx.beginPath();ctx.moveTo(-2,sign*4);const lift=Math.max(0,-sign*Math.cos(step.phase))
+   const toe=sign*swing*(9+6*pace)-4-lift*5
+   ctx.lineTo(sign*swing*7+lift*4,sign*6);ctx.lineTo(toe,sign*(6+lift*3));ctx.stroke()
+   ctx.fillStyle=kit.ink;ctx.fillRect(toe-2,sign*(6+lift*3)-2,6,4)
    ctx.lineWidth=3.5;ctx.strokeStyle=kit.ink
-   ctx.beginPath();ctx.moveTo(0,sign*7);ctx.lineTo(-sign*swing*8,sign*13);ctx.stroke()
+   ctx.beginPath();ctx.moveTo(0,sign*7);ctx.lineTo(-sign*swing*6-3,sign*12);ctx.lineTo(-sign*swing*11+2,sign*13);ctx.stroke()
   }
   ctx.restore()
  }

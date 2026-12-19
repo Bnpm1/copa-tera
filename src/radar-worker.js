@@ -57,13 +57,20 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const predictedY=a.y+(out[first*3+1]-a.y)*fraction*n/first
   const initialVz=(out[first*3+2]-z0)/(air*first/n)+gravity*air*first/n/2
   const projected=clamp(z0+initialVz*air*fraction-gravity*(air*fraction)**2/2,1,24)
-  const begin=Math.max(readAt,(action.reversal||seg.reversed?210:135)-model.react+model.fatigue*45+(seg.recoveringMs||0)*.5)
+  // From the ground the lower arm can block before the opposite foot plants.
+  const reverse=action.reversal||seg.reversed
+  const rising=seg.recoveringMs||0
+  const floor=projected<6
+  const plantCost=reverse?.55:floor?.12:.32
+  const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+rising*plantCost)
   const shift=clamp((predictedY-startY)*.45,-14,14)
   const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
   const push=(seg.sides[seg.diver]===0?1:-1)*(15+model.height*.018)
   seg.wristPlan={begin,reachMs,shift,push,projected,duration:seg.duration}
   const hands=[-1,1].map(sign=>{
-   const far=shift*sign<0,delay=far?24+(100-model.react)*.45:0
+   const far=shift*sign<0
+   const trailing=rising&&seg.fallSide&&sign!==seg.fallSide
+   const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(120,rising*.23):0)
    return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94),
     push:push*(far?.87:1),shift:clamp(shift-sign*2,-14,14),z:clamp(projected+(far?1.6:-.4),1,24)}
   })
@@ -97,11 +104,21 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    // A glancing touch can still go in. Require a square interception before
    // the goal line and sufficient overlap to reverse the incoming velocity.
    const front=dx*Math.sign(push)
-   const sole=Math.hypot(front-10,Math.abs(dy)-5,height-2)-5
+   // Split step towards a low shot. The planted foot stays under the hip.
+   const plant=clamp((elapsed-begin)/175,0,1)
+   const stride=floor&&!reverse?plant*clamp(Math.abs(shift),0,8):0
+   const lead=Math.sign(shift||1)
+   const sole=Math.min(Math.hypot(front-10,dy+lead*5,height-2),
+    Math.hypot(front-10-stride*.38,dy-lead*(5+stride),height-2))-5
    const chest=Math.hypot(front-3,dy,Math.max(0,Math.abs(height-11)-4))-7
    const overlap=Math.min(sole,chest,handMargin)
-   if(seg.testLine&&beforeLine&&pitchSide&&elapsed>=hand.begin&&overlap< -2.8&&!seg.lineStop){
-    seg.lineStop={k,x,y,height,part:overlap===sole?'pés':overlap===chest?'corpo':'mãos',hand:hand.sign<0?'E':'D',contact:k/n,reach:[left,right],wristPlan:seg.wristPlan,corner:true,style:'desvio para escanteio'}
+   const part=overlap===sole?'pés':overlap===chest?'corpo':'mãos'
+   const contactReady=part==='mãos'?elapsed>=hand.begin:part==='corpo'||elapsed>=begin
+   // Require greater penetration for fast, hard shots than slow rolling balls.
+   const impactSpeed=k?Math.hypot(x-out[k*3-3],y-out[k*3-2])*n/seg.duration:0
+   const blockDepth=clamp(impactSpeed*7.5+(reverse?.65:0),1.5,3.7)
+   if(seg.testLine&&beforeLine&&pitchSide&&contactReady&&overlap< -blockDepth&&!seg.lineStop){
+    seg.lineStop={k,x,y,height,part,impactSpeed,penetration:-overlap,hand:hand.sign<0?'E':'D',contact:k/n,reach:[left,right],wristPlan:seg.wristPlan,corner:true,style:'desvio para escanteio'}
    }
    if(beforeLine&&elapsed>=begin&&pitchSide&&(!seg.wristRead||handMargin<seg.wristRead.handMargin)){
     seg.wristRead={elapsed,handMargin,handZ,height}
@@ -117,7 +134,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const step=2*width,dt=seg.duration/seg.samplesCount/1000
    action.pose={x:coord(offset),y:coord(offset+1),vx:(seg.samples[offset]-seg.samples[offset-step])/dt,vy:(seg.samples[offset+1]-seg.samples[offset+1-step])/dt}
    action.contact=k/n;action.reach=[left,right]
-   action.part=height<6&&Math.abs(dy)<15&&elapsed>=begin?'pés':handMargin<=1||height>13&&Math.min(left,right)<=reach+3?'mãos':'corpo'
+   action.part=overlap<=0&&contactReady?part:height<6&&Math.abs(dy)<15&&elapsed>=begin?'pés':handMargin<=1||height>13&&Math.min(left,right)<=reach+3?'mãos':'corpo'
+   action.surfaceContact=overlap<=0&&contactReady
    if(!action.corner&&action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
    if(action.part!=='mãos'&&['ponta dos dedos','espalmada'].includes(action.style))action.style='desvio'
    break
@@ -415,13 +433,15 @@ function* bakeRadarPaths(frames){
   }const buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=holdSteps;seg.duration+=holdSteps*dt;frame.duration+=holdSteps*dt;seg.challengeAt=before/seg.duration;}
   if(seg.offside){const q=seg.offside,depth=p=>q.side===0?p.x:1000-p.x,ball=prevBall||seg.start.ball,line=ids.filter(id=>seg.sides[id]!==q.side).map(id=>depth(origin[id])).sort((a,b)=>b-a)[1];seg.offsideLine=line;seg.offsideConfirmed=depth(origin[q.receiver])>Math.max(500,depth(ball),line)+.01;seg.offsideLabel=seg.label.replace('Passe em profundidade de ','');}
   const endpoint=(id,k)=>{const j=seg.ids.indexOf(id);if(j<0)return null;const index=((k?seg.samplesCount:0)*seg.ids.length+j)*2;return radarFoot({x:seg.samples[index],y:seg.samples[index+1]},seg.sides[id]);};seg.ballStart=prevBall||{...seg.start.ball};const receive=endpoint(seg.end.owner,1);seg.ballEnd=seg.kind==='challenge'||seg.kind==='contact'&&seg.start.owner!==seg.end.owner||seg.kind==='hold'&&!seg.end.owner?{...seg.ballStart}:seg.kind==='reset'?{...seg.end.ball}:receive||{...seg.end.ball};if(seg.kind==='hold'&&seg.end.owner&&origin[seg.end.owner]&&previous[seg.end.owner]){const a=origin[seg.end.owner],b=previous[seg.end.owner];seg.ballEnd={x:seg.ballStart.x+b.x-a.x,y:seg.ballStart.y+b.y-a.y};}if(seg.diver&&seg.kind==='shot')seg.recoveringMs=recovery[seg.diver]?.ms||0
+  if(seg.recoveringMs)seg.fallSide=recovery[seg.diver]?.side
   if(['cross','shot','pass','miss','clear'].includes(seg.kind))ballPath(seg)
   if(seg.reach)intercept(seg,endpoint)
   if(seg.lineStop&&!seg.cut){
    const {k,x,y,height}=seg.lineStop
    seg.keeperAction=seg.lineStop
    const remain=seg.samplesCount*2-k
-   const drift=Math.sign(y-275||1)*Math.min(48,remain*1.6)
+   const incoming=seg.lineStop.impactSpeed
+   const drift=Math.sign(y-275||1)*Math.min(48,remain*seg.duration/(2*seg.samplesCount)*incoming*.56)
    for(let j=1;j<=remain;j++){
     const t=j/remain
     seg.xyz.set([x,y+drift*t,height*(1-t*t)],(k+j)*3)
@@ -445,7 +465,8 @@ function* bakeRadarPaths(frames){
    const support=clamp((seg.bodies?.[seg.diver]?.react??60)+balance,25,95)
    const rise=clamp(1-(effort*.45+landing/620),.18,1)*support*(seg.keeperAction?.reversal?.65:2.1)
    const time=total+landing-pushOff-rise-balance*2+Math.min(residual,980)*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
-   if(time>tail)recovery[seg.diver]={total:time,ms:time-tail,chain}
+   const side=Math.sign(lateral||seg.wristPlan?.shift||0)
+   if(time>tail)recovery[seg.diver]={total:time,ms:time-tail,chain,side}
    else delete recovery[seg.diver]
    if(save)Object.assign(seg.keeperAction,{chain,residual,recoveryMs:time})
   }

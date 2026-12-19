@@ -4666,3 +4666,17 @@ Próximo bloco — Rastrear estado após o apito e testar a troca sem recarregar
 Brunno — Mesmo pedido, bloqueio após amistoso.
 Assistente — Resultado rápido, pular e término natural acelerado liberaram a Liga em janela. Em tela cheia reproduzi a retenção da transmissão sobre o menu e o bloqueio da rolagem. Sem Copa montada faltava caminho direto para criar a competição.
 Próximo bloco — Sair do modo estádio no apito, mostrar acessos a Copa e Liga sem perder o resultado e testar a primeira partida da edição.
+
+19/12/2026 • Retomada a partir de 5e1e47f, dois commits após 6820def.
+Brunno — Reitero as 50 prioridades acima, começando por inteligência e goleiros. Conferir o bloqueio da Liga e dos campeonatos depois do amistoso. Prompt inicial e final no chat.
+Assistente — Enviei o prompt inicial. Encontrei correção do modo estádio e mudanças em campo na main. Nas dez outras branches permanece 6820def. O teste de resultado rápido já entrou na Liga e iniciou a Copa. A simulação calcula a segunda opção, mas perde o destino que avaliou.
+Próximo bloco — Guardar e reavaliar a rota de terceiro homem, coordenar cobertura e pressão, aproximar a marcação na falta e repetir cenários de expulsão.
+Brunno — Prioridade aos goleiros, contatos, inversões, segunda defesa, rebotes e física (16–30).
+Assistente — A rota agora pode ser guardada por uma ação e a proteção central fica separada da interceptação. Ensaio 723580/0 executado. Amistoso rápido e pulo em tela cheia passaram até o primeiro jogo da Copa. Término natural em execução.
+Próximo bloco — Modelar a perna de apoio e reação na direção da queda, validar a trajetória e refazer as baterias do motor.
+Brunno — Evolução perceptível nas telas de elenco, mercado, configurações, histórico, Liga, Copa e TV, com identidade e acesso em telas menores.
+Assistente — Término natural em tela cheia aprovado até o primeiro jogo da Copa. As 12 partidas nas quatro velocidades não registraram falhas. O ensaio de dez espectadores entregou 72 mil quadros. WebKit 26 iniciou em Linux.
+Próximo bloco — Edição compacta, comparação de atletas e clubes, arquivo ordenado, acesso às edições e animação de passada. Conferir no navegador.
+Brunno — Melhorar sincronização da TV, reconexão, desempenho e acessibilidade sem comprometer a identidade do espectador.
+Assistente — Passei pelas telas 360×800 e 390×844 sem estouro detectado. O primeiro teste da falta mediu 41,29, ainda acima da melhor referência antiga. A TV guarda o número de sequência da partida anterior e pode descartar o início da próxima.
+Próximo bloco — Isolar relógio e fila por partida, proteger canais reconectados contra pacotes antigos e testar perda e retorno durante replay.

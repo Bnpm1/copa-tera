@@ -506,3 +506,10 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
 #roomChat #chatIdentity+button{font-size:12px;min-height:32px;justify-self:start;margin:3px 10px}
 #roomChat #chatIdentity+button[aria-pressed=true]{background:#a6f8da;color:#09253b}
 #stats .shot-share{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;grid-column:1/-1;padding:10px 0 14px;margin-bottom:12px;background:linear-gradient(to right,#72e4ca var(--home),#ffb980 var(--home)) bottom/100% 6px no-repeat}
+
+#screen.on-replay .field{outline:2px solid #f8bf53;outline-offset:-2px}
+#screen.on-replay #phase{color:#ffce70;letter-spacing:.13em;text-transform:uppercase}
+#screen.on-replay #message.replay{background:#271709ed;color:#ffdd88;border:1px solid #e59738;letter-spacing:.1em}
+#screen .bar{font-variant-numeric:tabular-nums}
+#screen #action{overflow-wrap:anywhere}
+@media(max-width:540px){#screen.on-replay #message.replay{font-size:10px;letter-spacing:.03em;padding:4px 8px}}

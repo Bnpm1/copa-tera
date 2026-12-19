@@ -949,6 +949,7 @@ function* playMinutes(home,away,opts={}){
  // Learn which corridor the opponent actually uses. Forget old runs progressively.
  // Recent passing partnerships, updated only from actions actually played.
  const links=new Map()
+ let nextLink=null
  const traffic=[[0,0,0],[0,0,0]]
  const rivalsSeen=new Map(),facing=new Map(),keeperUntil=[0,0]
  let previousPose,noise=0
@@ -1063,9 +1064,12 @@ function* playMinutes(home,away,opts={}){
  // A controlled reception gets a decision before another attack can be drawn.
  const receiver=field&&last?.type==='pass'&&active[last.side].find(x=>x.id===field.owner&&x.id===last.player)
  const pivotTouch=receiver?.pos==='VOL'
+ // A route expires on a lost touch, restart, substitution or change of half.
+ const continuation=receiver&&nextLink?.for===receiver.id&&nextLink.minute===m-1&&!restartInfo&&m!==firstEnd+1?nextLink.to:null
+ nextLink=null
  const cueTouch=field&&last&&['build','dribble','pass'].includes(last.type)&&
   active[last.side].some(p=>p.id===field.owner&&p.pos!=='GOL')&&opts.radar?.openings?.size
- if((pivotTouch||cueTouch)&&!restartInfo&&!createdChance&&['build','dribble','pass','aura','throughPass','cross','deflectionAttempt'].includes(type)){
+ if((pivotTouch||cueTouch||continuation)&&!restartInfo&&!createdChance&&['build','dribble','pass','aura','throughPass','cross','deflectionAttempt'].includes(type)){
   side=last.side;type='pass'
  }
  if(type==='touchlineDuel'){const exit={x:clamp(last?.target?.x??50,5,95),y:(last?.target?.y??50)<50?-1:101},decision=refereeBoundary(exit,side);type=decision.kind;restartInfo={...decision,alreadyOut:false,exit};side=decision.awarded;}
@@ -1126,7 +1130,7 @@ function* playMinutes(home,away,opts={}){
  // (pressing the receiver or falling into the next lane).
  let combination
  if(field&&carrier&&field.owner===carrier.id&&!restartInfo&&!manage&&!quickThrow&&
-    (pivotTouch||cueTouch)&&['build','dribble','cross','pass'].includes(type)){
+    (pivotTouch||cueTouch||continuation||type==='pass'&&receiver&&last.side===side)&&['build','dribble','cross','pass'].includes(type)){
   const off=Math.max(500,depthOf(ball),rivals.map(q=>depthOf(at(q,1-side))).sort((a,b)=>b-a)[1])
   const scan=detailValue(carrier.detail,'vis')/100,coach=profiles[side]
   for(const p of own){
@@ -1139,19 +1143,26 @@ function* playMinutes(home,away,opts={}){
     const t=Math.min(.78,dist*.19/Math.max(1,distance(q,dest)))
     return {x:q.x+(dest.x-q.x)*t,y:q.y+(dest.y-q.y)*t}
    }))
-   let exit=0
+   let exit=0,third=null
    for(const q of own){
     if(q===p||q.pos==='GOL')continue
     const u=at(q,side)
     if(distance(v,u)>230||depthOf(u)>off)continue
     const safe=Math.min(...responses.map(def=>{const f=lane(v,u,def);return Math.min(f.gap,f.space*.68,58)}))
-    exit=Math.max(exit,safe*(1+clamp((depthOf(u)-depthOf(v))/220,-.4,.6)))
+    const returnPass=q===carrier
+    const value=safe*(1+clamp((depthOf(u)-depthOf(v))/220,-.4,.6))*
+     (returnPass?.74:1)*(1+coach.risk*clamp((depthOf(u)-depthOf(v))/350,-.3,.3))
+    if(value>exit){exit=value;third=q.id}
    }
    const memory=links.get(carrier.id+'>'+p.id)
    const trust=memory?memory.trust*Math.exp((memory.at-m)/9):0
    const risk=(100-ability(carrier,'pass'))*(dist/380+turnCost(carrier,v)*.4)/(1+path.gap/30)
-   const score=exit*scan+Math.min(path.gap,55)+gain*(.18+.1*coach.risk)+trust*9-risk+coach.width*Math.abs(v.y-275)*.13
-   if(score>20&&(!combination||combination.score<score))combination={p,score,dist,...path,visible:true,pressure:distance(at(nearestTo(ball),1-side),ball)<58,intent:gain>65?'run':'link'}
+   const closeDown=distance(at(nearestTo(ball),1-side),ball)<62
+   const short=dist<150&&gain> -40
+   const chosen=continuation===p.id&&path.gap>22&&path.space>38
+   const shapeBonus=coach.risk<-.25&&short?14:coach.width>.32&&Math.abs(v.y-275)>145?16:coach.risk>.35&&gain>105?18:0
+   const score=shapeBonus+(chosen?26*scan:0)+(closeDown&&short?17:0)+(cueTouch&&opts.radar.openings.has(p.id)?35:0)+exit*scan+Math.min(path.gap,55)+gain*(.18+.1*coach.risk)+trust*9-risk+coach.width*Math.abs(v.y-275)*.13
+   if(score>20&&(!combination||combination.score<score))combination={p,third:exit>25?third:null,score,dist,...path,visible:true,pressure:distance(at(nearestTo(ball),1-side),ball)<58,intent:gain>65?'run':'link'}
   }
   if(combination)type=choice='pass'
  }
@@ -1626,6 +1637,9 @@ function* playMinutes(home,away,opts={}){
    action.creator=supplier;action.xA=action.xG
   }
  }
+ if(action.type==='pass'&&combination?.third&&action.player===combination.p.id&&route===combination&&!continuation){
+  nextLink={minute:m,for:action.player,to:combination.third}
+ }
  action.profile=profiles[side]
  action.keeperDelay=down
  if(action.delivery?.missed||action.type==='save'||action.delivery?.claim||action.rush){
@@ -1908,6 +1922,13 @@ function radarPlanner(home,away,interval=true,compile=null){
   const relief=!restart&&equal&&!duelPreview&&progress>.19&&progress<.93&&
    team(1-side).filter(q=>q.p.pos!=='GOL'&&q!==press[0]&&(beaten.get(q.id)||0)<=k&&
     radarDistance(state.players[q.id],coverPoint)<166).sort((a,b)=>coverCostAt(a)-coverCostAt(b))[0]
+  // Reserve separate cover and interception lanes, even with only two pressers.
+  const escape=hunt&&!spare&&rank(team(side)).filter(q=>{
+   const v=state.players[q.id]
+   return (v.x-b.x)*d>0&&radarDistance(v,b)<225
+  }).sort((q,r)=>Math.abs(state.players[q.id].y-275)-Math.abs(state.players[r.id].y-275))[0]
+  const trapper=escape&&rank(team(1-side)).find(q=>q!==press[0]&&q!==relief&&q!==screen&&
+   radarDistance(state.players[q.id],state.players[escape.id])<156)
   const support=rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)!=='ZAG'&&Math.abs(z.base.x-b.x)<285&&radarDistance(state.players[z.id],b)<300).slice(0,2);
   const pair=progress>.5&&!restart?rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)==='ATA').slice(0,2):[];
   const supportTargets=[];
@@ -2278,10 +2299,15 @@ function radarPlanner(home,away,interval=true,compile=null){
      if(pi===0){
       // Close from the centre to force the carrier toward the line.
       x=b.x+d*16;y=b.y+clamp((275-b.y)*.16,-13,13);limit=Math.max(limit,145)
-     }else if(z===screen||pi===1){
-      const outlet=rank(team(side)).find(q=>(state.players[q.id].x-b.x)*d>8)
-      const pass=state.players[outlet?.id]
-      if(pass){x=lerpRadar(b.x,pass.x,.55);y=lerpRadar(b.y,pass.y,.55)}
+     }else if(z===trapper){
+      const pass=state.players[escape.id]
+      x=lerpRadar(b.x,pass.x,.72);y=lerpRadar(b.y,pass.y,.72)
+      limit=Math.max(limit,125)
+     }else if(z===screen||z===relief){
+      const depth=z===relief?52:104
+      x=b.x+d*depth;y=lerpRadar(b.y,275,z===relief?.16:.44)
+     }else if(pi===1){
+      x=b.x+d*29;y=b.y+Math.sign(b.y-275||1)*34
      }else if(['LD','LE'].includes(z.slot||z.p.pos)){
       x=b.x+d*92;y=lerpRadar(z.base.y,b.y,.45);limit=140
      }
@@ -2289,7 +2315,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     if((twoShort&&!attacking||reduced&&attacking)&&['MEI','ZAG'].includes(role)&&pi<0){
      // Both rows move toward a common reference, even while attacking with nine.
      const center=clamp((attacking?baseLine:lineDepth)*.58+clamp(attackDepth(b.x,z.i)-135,112,530)*.42,90,500)
-     const target=center+(role==='MEI'?(attacking?56:37):0)
+     const target=center+(role==='MEI'?(attacking?48:32):0)
      x=own*clamp(attackDepth(x,z.i),target-18,target+18)+(z.i?1000:0)
      limit=Math.max(limit,145)
     }
@@ -2865,7 +2891,12 @@ function radarPlanner(home,away,interval=true,compile=null){
     const pool=team(side).filter(z=>z.id!==actor.id&&z.id!==passer.id&&z.p.pos!=='GOL')
     const guards=team(1-side).filter(z=>z.p.pos!=='GOL')
     // Assign the nearest defender to the receiver before matching secondary runs.
-    const screen=[20,32,50,72].map(gap=>bound(target.x+d*gap,target.y+(275-target.y)*.045)).find(v=>radarDistance(v,p)>92)||bound(target.x+d*75,target.y)
+    const receive=ps[actor.id]
+    const ring=Array.from({length:16},(_,i)=>{
+     const angle=(i-8)*Math.PI/8
+     return bound(receive.x+d*28*Math.cos(angle),receive.y+28*Math.sin(angle))
+    }).filter(v=>radarDistance(v,p)>94)
+    const screen=ring.sort((a,b)=>(b.x-a.x)*d+.2*(Math.abs(a.y-275)-Math.abs(b.y-275)))[0]||bound(p.x+d*96,p.y)
     const tracker=nearest(guards,screen)
     if(tracker&&radarDistance(screen,p)>92){
      guards.splice(guards.indexOf(tracker),1)
@@ -2900,7 +2931,7 @@ function radarPlanner(home,away,interval=true,compile=null){
       if(radarDistance(mark,p)>90&&radarDistance(mark,v)<180)ps[guard.id]=mark
      }
     }
-    spreadRadar(ps,active().map(z=>z.id),sides,[actor.id,passer.id],49,8)
+    spreadRadar(ps,active().map(z=>z.id),sides,[actor.id,passer.id,...(tracker?[tracker.id]:[])],49,8)
     add(b,ps,p,passer.id,'Opções de passe • '+actor.p.name+' se aproxima','hold',850,true);
     b.at(-1).positionReady={kind:'support',side,receiver:actor.id,options,targets:{[actor.id]:ps[actor.id]}};
   }
@@ -4262,6 +4293,13 @@ function Standings({t,teams,div}){
  const follow=index>=0?table[index]:null
  const [column,Column]=useStoredFilter("table","SG");const [full,Full]=useStoredFilter("full",false);return <>{div&&<TableTrend key={div} {...{div,t,teams}}/>}<div className="ft-workbench"><label>Acompanhar clube<select className={cls.input} value={follow?.id||''} onChange={e=>Watch(e.target.value)}><option value="">Classificação geral</option>{table.map(r=><option key={r.id} value={r.id}>{teamOf(teams,r.id)?.name}</option>)}</select></label>
  {follow&&<strong aria-live="polite">{index+1}º · {follow.P} pts · {index?table[0].P-follow.P+' pts do líder':'Líder'} · {follow.J?Math.round(follow.P*100/(3*follow.J)):0}% de aproveitamento</strong>}</div>
+ {!!table.length&&<section className="ft-ladder" aria-label="Disputa por posições">
+ {table.slice(Math.max(0,index-1),Math.max(0,index-1)+3).map(r=>{
+ const team=teamOf(teams,r.id)
+ return team&&<button type="button" key={r.id} aria-pressed={watch===r.id} onClick={()=>Watch(watch===r.id?'':r.id)}>
+ <small>{table.indexOf(r)+1}º</small><TeamCrest team={team} size={31}/><strong>{team.name}</strong><b>{r.P} pts</b>
+ <meter aria-label={'Aproveitamento de '+team.name} max={Math.max(1,r.J*3)} value={r.P}/></button>
+ })}</section>}
  <button type="button" className="rank-toggle" aria-pressed={full} onClick={()=>Full(!full)}>{full?'Resumo da tabela':'Todas as colunas →'}</button>{!full&&<label className="column-choice">Coluna extra<select value={column} onChange={e=>Column(e.target.value)}>{['SG','V','E','D','GP','GC'].map(k=><option key={k}>{k}</option>)}</select></label>}<div className={'rank-table overflow-x-auto '+(full?'':'rank-mini')} tabIndex={0} role="region" aria-label="Classificação, deslize para ver todas as colunas"><table className="w-full whitespace-nowrap text-left text-sm"><thead className="text-xs text-zinc-500"><tr>{['#','Clube','OVR','P','J','V','E','D','GP','GC','SG'].map(x=><th key={x} className="p-2">{!full&&x==='SG'?<><span className="sm-stat">{column}</span><span className="wide-stat">SG</span></>:x}</th>)}</tr></thead><tbody>{table.map((r,i)=>{const team=teamOf(teams,r.id);return <tr data-watch={follow===r} key={r.id} className={`border-t border-zinc-800 ${div&&i<4&&div!=='A'?'bg-emerald-500/5':div&&i>=16&&div!=='D'?'bg-red-500/5':''}`}><td className={`p-2 font-bold ${div&&i<4&&div!=='A'?'text-emerald-400':div&&i>=16&&div!=='D'?'text-red-400':'text-zinc-400'}`}>{i+1}{div&&full&&<small className="sg-pin">SG {r.SG>0?'+':''}{r.SG}</small>}{div&&i===0&&r.J>0&&<span title="Líder"> ★</span>}</td><td className="p-2"><div className="flex items-center gap-2"><TeamCrest team={team} size={div?44:27} className={div?"league-badge":""}/><span className={RAW.some(x=>x[0]===r.id)?'font-bold text-amber-300':'text-zinc-300'}>{team?.name||r.id}</span>{div&&<FormDots t={t} id={r.id}/>}</div></td><td className="text-zinc-400">{strength(team).ovr.toFixed(1)}</td>{['P','J','V','E','D','GP','GC','SG'].map(k=><td key={k} className={`p-2 ${k==='P'?'font-black text-amber-300':''}`}>{!full&&k==='SG'?<><span className="sm-stat">{r[column]}</span><span className="wide-stat">{r.SG}</span></>:r[k]}</td>)}</tr>})}</tbody></table></div></>}
 function MatchCard({g,t,teams,selected,onSelect,focus}){const ids=sides(g,t);return <button data-path={!!focus&&ids.includes(focus)} type="button" onClick={()=>onSelect(g.id)} className={`tera-fixture relative w-full min-w-[180px] rounded-xl border p-3 text-left ${selected===g.id?'border-amber-500 bg-amber-500/10':'border-zinc-700 bg-zinc-950 hover:border-zinc-500'}`}><div className="mb-2 flex justify-between text-[10px] uppercase text-zinc-400"><span>{g.stage}</span><span className={g.result?'text-emerald-400':''}>{g.result?'FT':ids.every(Boolean)?'PRONTO':'A DEFINIR'}</span></div>{classic(...ids)&&<div className="mb-1 text-[10px] font-bold text-red-400">🔥 CLÁSSICO</div>}{ids.map((id,i)=><div key={i} className="flex items-center gap-2 py-1 text-sm"><TeamCrest team={teamOf(teams,id)} size={28}/><span className={`flex-1 ${g.result&&winner(g.result)===id?'font-bold text-emerald-300':''}`}>{teamOf(teams,id)?.name||'A definir'}</span><b>{g.result?.score[i]??'—'}</b></div>)}{g.result?.pen&&<div className="text-right text-xs text-amber-300">Pên. {g.result.pen.join(' × ')}</div>}</button>}
 function ClubRoute({t,teams,focus,onSelect,selected}){
@@ -4331,6 +4369,10 @@ function Press({t,teams,scope,division,onDivision,news:feed=[]}){
  const [topic,Topic]=useStoredFilter('press-topic-'+scope,''),items=feed.filter(n=>n.context===scope||n.context?.startsWith(scope+' • '));
  const news=items.filter(n=>!topic||n.type===topic);
  useEffect(()=>{if(topic&&!items.some(n=>n.type===topic))Topic('')},[scope,topic,feed]);const games=t?.games||[];const done=games.filter(g=>g.result);const next=games.filter(g=>!g.result&&sides(g,t).every(Boolean)).slice(0,10);return <><Heading icon={Newspaper} title="Imprensa Tera" sub={scope}/>
+ {!!done.length&&<section className="ft-news" aria-label="Últimos resultados">
+ {done.slice(-3).reverse().map(g=><article key={g.id}><small>{g.stage||'Rodada '+g.round}</small>
+ <div>{sides(g,t).map((id,i)=><span key={i}>{teamOf(teams,id)?.name}<b>{g.result.score[i]}</b></span>)}</div></article>)}
+ </section>}
  <div className="ft-wire" role="group" aria-label="Editorias">{[...new Set(items.map(n=>n.type).filter(Boolean))].map(key=><button key={key} aria-pressed={topic===key} onClick={()=>Topic(topic===key?'':key)}>{key} · {items.filter(n=>n.type===key).length}</button>)}</div>{division&&<div className="mb-4 flex flex-wrap gap-2">{DIVS.map(k=><Btn key={k} gold={k===division} onClick={()=>onDivision(k)}>Série {k}</Btn>)}</div>}{next.length>0&&<section className="ft-feature"><small>Próximo confronto · {next[0].stage}</small><strong>{sides(next[0],t).map(id=>teamOf(teams,id)?.name||id).join(' × ')}</strong><span>{done.length} jogos concluídos</span></section>}<Editorial {...{done,teams,scope,next,t}}/><RoundEdition key={scope} {...{games,t,teams}}/><div className="news-layout"><Panel className="mb-4 p-4"><h3 className="mb-2 font-black text-amber-300">Bastidores • Central de notícias</h3>{!!items.length&&<select aria-label="Tema das notícias" className={cls.input+' mb-3'} value={topic} onChange={e=>Topic(e.target.value)}><option value="">Todos os temas</option>{[...new Set(items.map(n=>n.type))].map(x=><option key={x}>{x}</option>)}</select>}<p className="mb-3 text-xs text-zinc-500">Histórias e acontecimentos inteiramente fictícios da simulação. Não são fatos sobre pessoas reais.</p><div className="news-feed">{groupNews(news.slice(0,60)).map(([stage,entries])=><section key={stage}><h4 className="font-bold text-emerald-300">{stage} · {entries.length}</h4>{entries.map(n=><div key={n.id} className="border-t border-zinc-800 py-3"><div className="text-xs font-bold text-sky-400">{n.type} • {n.team} • {n.context}</div><p className="mt-1 text-sm">{n.text}</p></div>)}</section>)}{!news.length&&<p className="text-sm text-zinc-400">Os primeiros acontecimentos surgem depois das partidas.</p>}</div></Panel><div><details className="ct-box"><summary>Palpites dos jornalistas · {next.length}</summary>{next.map(g=>{const [a,b]=sides(g,t).map(id=>teamOf(teams,id));const f=strength(a).ovr>=strength(b).ovr?a:b;return <details key={g.id} className="round-note"><summary>{a.name} × {b.name}</summary><PressDesk {...{a,b,f,g,done}}/></details>})}{!next.length&&<p className="text-zinc-400">Nenhum confronto definido.</p>}</details><details className="ct-box"><summary>Craques em destaque • pós-jogo</summary>{done.slice(-12).reverse().map(g=><div key={g.id} className="border-t border-zinc-800 py-3 text-sm"><b>{g.result.teams.map(id=>teamOf(teams,id)?.name||id).join(' × ')} • {g.result.score.join(' × ')}</b><p className="text-emerald-300">{g.result.mvp?.name} foi o destaque, nota {g.result.mvp?.rating}.</p><p className="text-zinc-400">Destaque em números · {g.result.mvp?.g||0} gols · {g.result.mvp?.a||0} assistências · {g.result.mvp?.saves||0} defesas</p></div>)}{!done.length&&<p className="text-zinc-400">Aguardando partidas encerradas.</p>}</details></div></div></>}
 function ChampionshipEvaluation({evaluation}){if(!evaluation)return null;return <div className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-xs"><b className="text-amber-300">Avaliação final • {evaluation.context}</b><div className="mt-1 grid grid-cols-2 gap-1"><span>Partidas: {evaluation.games}</span><span>Atletas avaliados: {evaluation.players}</span><span>Nota média: {evaluation.meanRating.toFixed(2)}</span><span>Bônus médio: +{evaluation.meanBoost.toFixed(2)}</span><span>OVR subiu: {evaluation.improved} atletas</span></div>{evaluation.clubs&&<details><summary>OVR antes e depois do bônus coletivo</summary>{evaluation.clubs.map((t,i)=><p key={i}>{t.name} · {t.before.toFixed(1)} → {t.after.toFixed(1)}</p>)}</details>}{evaluation.top?.slice(0,5).map(p=><div key={p.team+':'+p.id} className="mt-1 flex justify-between"><span>{p.name} • {p.games}J • {p.average.toFixed(2)}</span><span className="text-emerald-300">+{p.bonus.toFixed(2)}</span></div>)}</div>;}
 function Hall({history,league,teams}){
@@ -4339,6 +4381,10 @@ function Hall({history,league,teams}){
  const seasons=(league?.archive||[]).filter(a=>!query||String(a.season)===query)
  const [visible,More]=useState(8),[filter,Filter]=useStoredFilter("hall-filter",'');return <><Heading icon={Trophy} title="Hall da Fama" sub="Títulos da Copa e da Liga Tera"/>
  {!filter&&cups.length>0&&<div className="ft-honors">{cups.slice(0,3).map(c=><button key={c.edition} onClick={()=>Query(query?'':String(c.edition))}><Trophy size={20}/><small>Copa #{c.edition}</small><b>{c.champion}</b></button>)}</div>}{!filter&&<section className="ft-feature"><small>{cups.length?'Copa · edição '+cups[0].edition:'Galeria de títulos'}</small><strong>{cups[0]?.champion||'A taça aguarda um campeão'}</strong><span>{seasons.length} temporadas da Liga · {cups.length} edições da Copa</span></section>}<ClubHonors {...{teams,history,league}} id={filter} Select={Filter}/>{!filter&&<><TitleTimeline {...{history,league,teams}}/><HonourBoard {...{history,league,teams}}/><TrophyRoom teams={teams} history={history} league={league}/><h3 className="season-title">Campeões por edição</h3>
+ {!!history.length&&<div className="ft-editions" aria-label="Campeões da Copa">
+ {Object.entries(history.reduce((map,h)=>{if(h.champion)map[h.champion]=(map[h.champion]||0)+1;return map},Object.create(null))).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([name,n])=>
+ <article key={name}><Trophy size={18}/><strong>{name}</strong><span>{n} {n===1?'taça':'taças'}</span></article>)}
+ </div>}
  <label>Buscar edição ou temporada <input className={cls.input} inputMode="numeric" placeholder="Ex. 8" value={query} onChange={e=>Query(e.target.value.replace(/[^0-9]/g,''))}/></label>
  {!cups.length&&!seasons.length&&<p>Nenhum título registrado para esta busca.</p>}<div className="hall-cards grid gap-4 md:grid-cols-2">{cups.slice(0,visible).map(h=><Panel key={h.edition} className="p-5"><div className="flex items-center justify-between"><div className="text-sm font-black text-amber-400">EDIÇÃO #{h.edition}</div><span className="text-xs text-zinc-400">{h.date||'Histórico oficial'}</span></div><div className="my-4 flex items-center gap-4"><TeamCrest team={teamOf(teams,h.championId)} size={82}/><div><div className="text-xs uppercase text-amber-300">Campeão</div><h3 className="text-xl font-black">{h.champion}</h3>{h.unbeaten&&<strong className="text-emerald-300">Invicto no tempo normal</strong>}<p className="text-zinc-400">{h.creator}</p></div></div><div className="space-y-1 text-sm">{h.runner&&<p>🥈 {h.runner}</p>}{h.bronze&&<p>🥉 {h.bronze}</p>}{h.star&&<p>⭐ Craque • {h.star}</p>}{h.mvp&&<p>🏅 MVP da final • {h.mvp}</p>}</div><ChampionshipEvaluation evaluation={h.evaluation}/>{h.campaign&&<div className="mt-3 space-y-1 border-t border-zinc-800 pt-3 text-xs text-zinc-400">{h.campaign.map(x=><div key={x}>{x}</div>)}</div>}</Panel>)}</div>{league?.archive?.length>0&&<><h3 className="my-4 text-lg font-black">Histórico • Liga Tera</h3>{seasons.slice(0,visible).map(a=><Panel key={a.season} className="mb-3 p-4"><b>Temporada {a.season}</b><div className="mt-2 grid gap-2 sm:grid-cols-4">{DIVS.map(d=><div key={d} className="rounded bg-zinc-950 p-3"><span className="text-amber-400">Série {d}</span><div>{teamOf(league.clubs,a.champions[d])?.name}</div></div>)}</div><ChampionshipEvaluation evaluation={a.evaluation}/></Panel>)}</>}{Math.max(cups.length,seasons.length)>visible&&<Btn onClick={()=>More(visible+8)}>Ver mais edições</Btn>}</>}</>}
 function Roster({teams,fixtures,t,onPlayer,onAdd,canAdd,onCrest,busy}){const [sub,S]=useStoredFilter('squad-view','rank'),[club,C]=useState(teams[0]?.id||''),[kind,K]=useState('player');const [name,N]=useState(''),[creator,Cr]=useState(''),[coach,Co]=useState(''),[pos,P]=useState('CA'),[ovr,O]=useState(55),[story,St]=useState('');const current=teamOf(teams,club)||teams[0];const [sector,Sector]=useStoredFilter('rank-sector','');const [metric,Metric]=useStoredFilter('rank-metric','g');const [exact,Exact]=useState(''),[minimum,Minimum]=useState(1);const [series,Series]=useState(''),[minutes,Minutes]=useState(0)
@@ -4559,6 +4605,15 @@ function TeamsEditor({teams,busy,isLeague,onSave,test,showCard,showAward}){
  <select className={cls.input} aria-label="Adversário do teste" disabled={busy} value={rival?.id||''} onChange={e=>Opponent(e.target.value)}>{teams.filter(x=>x.id!==club).map(x=><option value={x.id} key={x.id}>{x.name} • {x.formation}</option>)}</select>
  <div className="mt-2 flex flex-wrap gap-2"><Btn gold disabled={busy||!validTeam(preview)||!validTeam(rival)} onClick={()=>test(preview,rival)}><Play size={15}/>Testar ao vivo</Btn><Btn onClick={()=>showAward({team:preview,label:'Prévia • Festa do título'})}><Trophy size={16}/>Ver festa do título</Btn></div></div></div><p className="mb-3 text-xs text-zinc-400">Edite os dados do atleta para manter sua carreira, ou use Substituir para cadastrar uma nova identidade. Os resultados passados não mudam. Alterações valem no modo de competição selecionado.</p>{!validTeam(preview)&&<div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">Elenco incompleto: {draft.length} atletas cadastrados. Você pode salvar assim, mas para disputar partidas precisará de 11 titulares em posições compatíveis, incluindo goleiro.</div>}{busy&&<p className="mb-3 text-amber-300">Encerre a partida para editar o elenco.</p>}{validTeam(preview)&&validTeam(rival)&&<Trial key={JSON.stringify([formation,draft.map(p=>p.ovr),club,rival.id])} team={preview} rival={rival}/>}</>}
  {section===2&&<details open className="ct-box"><summary>Editar elenco · {draft.length} atletas {dirty?'• Alterações pendentes':''}</summary>
+ <div className="ft-units" aria-label="Composição do elenco">
+ {['GOL','ZAG','MEI','ATA'].map(role=>{
+ const players=draft.filter(p=>SECTOR(p.pos)===role)
+ const mean=players.reduce((sum,p)=>sum+withDetails(p).ovr,0)/Math.max(1,players.length)
+ return <button key={role} type="button" aria-pressed={group===role} onClick={()=>Group(role===group?'':role)}>
+ <small>{role} · {players.length}</small><strong>{players.length?mean.toFixed(1):'—'}</strong>
+ <meter aria-label={'OVR médio '+role} max="100" value={mean}/></button>
+ })}
+ </div>
  <div className="ft-workbench">
  <label>Buscar no elenco<input type="search" className={cls.input} placeholder="Nome do atleta" value={athleteName} onChange={e=>FindAthlete(e.target.value)}/></label>
  <strong aria-live="polite">{draft.filter(p=>(!group||group===SECTOR(p.pos))&&normalize(p.name).includes(normalize(athleteName))).length} de {draft.length} atletas</strong>
@@ -4568,7 +4623,7 @@ function TeamsEditor({teams,busy,isLeague,onSave,test,showCard,showAward}){
  if(!old||old===p)return null
  return <div key={p.id}><b>{i+1} · {old.name}</b> {p.name!==old.name?p.name:''} {old.pos} → {p.pos} · OVR {old.ovr} → {p.ovr}
  <button type="button" disabled={busy} onClick={()=>R(draft.map(a=>a.id===p.id?old:a))}>Desfazer</button></div>
- })}</div>}<div className="ct-row">{['','GOL','ZAG','MEI','ATA'].map(x=><button type="button" key={x} aria-pressed={group===x} onClick={()=>Group(x)}>{x||'Todos'}</button>)}</div><label className="squad-jump">Ir para atleta<select className={cls.input} value="" onChange={e=>document.getElementById('squad-'+e.target.value)?.scrollIntoView({block:'center'})}><option value="">Escolher atleta</option>{draft.map((p,i)=>(!group||group===SECTOR(p.pos))&&<option key={p.id} value={i}>{i+1} · {p.name}</option>)}</select></label><div className="overflow-x-auto"><table className="squad-table w-full min-w-[560px] text-left text-sm"><thead><tr>{['#','Nome do atleta','Posição','OVR','Ações'].map(x=><th key={x} className="p-2">{x}</th>)}</tr></thead><tbody>{draft.map((p,i)=><tr className={(group&&SECTOR(p.pos)!==group)||(activeName!==p.id&&!normalize(p.name).includes(normalize(athleteName)))?'ct-hide':''} id={'squad-'+i} key={p.id}><td className="p-2 text-zinc-400">{i+1}</td><td className="p-1"><input aria-label={'Nome '+(i+1)} className={cls.input} disabled={busy} value={p.name} onFocus={()=>ActiveName(p.id)} onBlur={()=>ActiveName(null)} onChange={e=>change(p.id,'name',e.target.value)}/></td><td className="p-1"><select aria-label={'Posição '+(i+1)} className={cls.input} disabled={busy} value={p.pos} onChange={e=>change(p.id,'pos',e.target.value)}>{POS.map(x=><option key={x}>{x}</option>)}</select></td><td className="w-24 p-1"><div className="text-center font-black text-amber-300">{withDetails(p).ovr}</div><div className="text-center text-[10px] text-zinc-500">Calculado</div></td><td className="p-1"><div className="flex gap-1"><Btn disabled={busy} onClick={()=>AttrId(p.id)}>Atributos</Btn><Btn disabled={busy} onClick={()=>{R(draft.map(x=>x.id===p.id?withDetails({id:uid(),name:'',pos:p.pos,ovr:p.ovr,inherited:p.ovr}):x));AttrId(null);M('Novo atleta com OVR '+p.ovr+' herdado. Digite o nome e escolha a posição.');}}>Substituir</Btn><Btn className="border-red-500/40 text-red-300 hover:bg-red-950" disabled={busy} onClick={()=>{if(!window.confirm('Remover '+(p.name||'este atleta')+' do elenco? Os resultados anteriores serão preservados.'))return;R(draft.filter(x=>x.id!==p.id));M('Atleta removido da lista. Clique em Salvar elenco para confirmar.');}} aria-label={'Remover '+p.name}><X size={15}/> Remover</Btn></div></td></tr>)}</tbody></table></div></details>}<div className={dirty?(section===0?'save-dock ft-save':'save-dock'):'mt-4 flex flex-wrap gap-2'}>{section===2&&<Btn disabled={busy} onClick={e=>{Group('');const block=e.currentTarget.parentElement.previousElementSibling;if(block?.tagName==='DETAILS')block.open=true;R([...draft,withDetails({id:uid(),name:'',pos:'CA',ovr:55})]);M('');}}><Plus size={16}/> Adicionar atleta</Btn>}{dirty&&<div className="w-full text-sm">Antes de salvar · {t.formation} → {formation} · {coach||'Sem técnico'} · {draft.length} atletas</div>}{dirty&&<Btn gold disabled={busy||!dirty} onClick={save}><Check size={16}/> Salvar alterações</Btn>}{dirty&&<Btn disabled={busy||!dirty} onClick={()=>{R(null);S(null);CoachDraft(null);GroundDraft(null);Uniform(null);Group('');AttrId(null);M('Alterações descartadas.');}}>Cancelar alterações</Btn>}{message&&<span role="status" className="text-sm text-amber-300">{message}</span>}</div></>}</Panel>{editing&&<Modal title={'Atributos • '+(editing.name||'Novo atleta')} onClose={()=>AttrId(null)}><div className="edit-rating mb-3 flex items-center justify-between"><span className="text-sm text-zinc-400">{editing.pos} • OVR calculado pela função</span><b className="text-3xl text-amber-300">{t.players.find(q=>q.id===editing.id)?.ovr??'—'} → {withDetails(editing).ovr}</b></div><div className="tera-duo">{[['heightCm','Altura (cm)',145,220],['weightKg','Peso (kg)',48,118]].map(([field,label,min,max])=><label key={editing.id+field}>{label}<input type="number" className={cls.input} min={min} max={max} placeholder="Estimado" disabled={busy} defaultValue={editing[field]??''} onBlur={e=>{const v=e.target.value===''?undefined:clamp(Math.round(e.target.valueAsNumber),min,max);e.target.value=v??'';change(editing.id,field,v)}}/></label>)}</div><label className="foot-choice">Pé dominante<select className={cls.input} value={editing.foot||''} onChange={e=>change(editing.id,'foot',e.target.value)}><option value="">Automático · {leftFoot({...editing,foot:null})?'esquerdo':'direito'}</option><option value="D">Direito</option><option value="E">Esquerdo</option></select></label><div className="skill-tabs">{DETAIL_GROUPS.map(([group],i)=><button key={group} type="button" onClick={()=>Skill(i)} aria-pressed={skill===i}>{group}</button>)}</div>
+ })}</div>}{(group||athleteName)&&<Btn onClick={()=>{Group('');FindAthlete('')}}>Mostrar elenco completo</Btn>}<label className="squad-jump">Ir para atleta<select className={cls.input} value="" onChange={e=>document.getElementById('squad-'+e.target.value)?.scrollIntoView({block:'center'})}><option value="">Escolher atleta</option>{draft.map((p,i)=>(!group||group===SECTOR(p.pos))&&<option key={p.id} value={i}>{i+1} · {p.name}</option>)}</select></label><div className="overflow-x-auto"><table className="squad-table w-full min-w-[560px] text-left text-sm"><thead><tr>{['#','Nome do atleta','Posição','OVR','Ações'].map(x=><th key={x} className="p-2">{x}</th>)}</tr></thead><tbody>{draft.map((p,i)=><tr className={(group&&SECTOR(p.pos)!==group)||(activeName!==p.id&&!normalize(p.name).includes(normalize(athleteName)))?'ct-hide':''} id={'squad-'+i} key={p.id}><td className="p-2 text-zinc-400">{i+1}</td><td className="p-1"><input aria-label={'Nome '+(i+1)} className={cls.input} disabled={busy} value={p.name} onFocus={()=>ActiveName(p.id)} onBlur={()=>ActiveName(null)} onChange={e=>change(p.id,'name',e.target.value)}/></td><td className="p-1"><select aria-label={'Posição '+(i+1)} className={cls.input} disabled={busy} value={p.pos} onChange={e=>change(p.id,'pos',e.target.value)}>{POS.map(x=><option key={x}>{x}</option>)}</select></td><td className="w-24 p-1"><div className="text-center font-black text-amber-300">{withDetails(p).ovr}</div><div className="text-center text-[10px] text-zinc-500">Calculado</div></td><td className="p-1"><div className="flex gap-1"><Btn disabled={busy} onClick={()=>AttrId(p.id)}>Atributos</Btn><Btn disabled={busy} onClick={()=>{R(draft.map(x=>x.id===p.id?withDetails({id:uid(),name:'',pos:p.pos,ovr:p.ovr,inherited:p.ovr}):x));AttrId(null);M('Novo atleta com OVR '+p.ovr+' herdado. Digite o nome e escolha a posição.');}}>Substituir</Btn><Btn className="border-red-500/40 text-red-300 hover:bg-red-950" disabled={busy} onClick={()=>{if(!window.confirm('Remover '+(p.name||'este atleta')+' do elenco? Os resultados anteriores serão preservados.'))return;R(draft.filter(x=>x.id!==p.id));M('Atleta removido da lista. Clique em Salvar elenco para confirmar.');}} aria-label={'Remover '+p.name}><X size={15}/> Remover</Btn></div></td></tr>)}</tbody></table></div></details>}<div className={dirty?(section===0?'save-dock ft-save':'save-dock'):'mt-4 flex flex-wrap gap-2'}>{section===2&&<Btn disabled={busy} onClick={e=>{Group('');const block=e.currentTarget.parentElement.previousElementSibling;if(block?.tagName==='DETAILS')block.open=true;R([...draft,withDetails({id:uid(),name:'',pos:'CA',ovr:55})]);M('');}}><Plus size={16}/> Adicionar atleta</Btn>}{dirty&&<div className="w-full text-sm">Antes de salvar · {t.formation} → {formation} · {coach||'Sem técnico'} · {draft.length} atletas</div>}{dirty&&<Btn gold disabled={busy||!dirty} onClick={save}><Check size={16}/> Salvar alterações</Btn>}{dirty&&<Btn disabled={busy||!dirty} onClick={()=>{R(null);S(null);CoachDraft(null);GroundDraft(null);Uniform(null);Group('');AttrId(null);M('Alterações descartadas.');}}>Cancelar alterações</Btn>}{message&&<span role="status" className="text-sm text-amber-300">{message}</span>}</div></>}</Panel>{editing&&<Modal title={'Atributos • '+(editing.name||'Novo atleta')} onClose={()=>AttrId(null)}><div className="edit-rating mb-3 flex items-center justify-between"><span className="text-sm text-zinc-400">{editing.pos} • OVR calculado pela função</span><b className="text-3xl text-amber-300">{t.players.find(q=>q.id===editing.id)?.ovr??'—'} → {withDetails(editing).ovr}</b></div><div className="tera-duo">{[['heightCm','Altura (cm)',145,220],['weightKg','Peso (kg)',48,118]].map(([field,label,min,max])=><label key={editing.id+field}>{label}<input type="number" className={cls.input} min={min} max={max} placeholder="Estimado" disabled={busy} defaultValue={editing[field]??''} onBlur={e=>{const v=e.target.value===''?undefined:clamp(Math.round(e.target.valueAsNumber),min,max);e.target.value=v??'';change(editing.id,field,v)}}/></label>)}</div><label className="foot-choice">Pé dominante<select className={cls.input} value={editing.foot||''} onChange={e=>change(editing.id,'foot',e.target.value)}><option value="">Automático · {leftFoot({...editing,foot:null})?'esquerdo':'direito'}</option><option value="D">Direito</option><option value="E">Esquerdo</option></select></label><div className="skill-tabs">{DETAIL_GROUPS.map(([group],i)=><button key={group} type="button" onClick={()=>Skill(i)} aria-pressed={skill===i}>{group}</button>)}</div>
  <div className="skill-group" key={skill}>{DETAIL_GROUPS[skill][1].map(([key,label])=>{
  const i=DETAIL_KEYS.indexOf(key),weight=OVR_WEIGHTS[editing.pos]?.[key]||0;
  return <SkillField key={key} label={label} weight={weight} value={Math.round(withDetails(editing).detail[i])} save={v=>editAttribute(editing.id,i,v)}/>
@@ -4589,6 +4644,7 @@ function SigningPreview({club,incoming}){
  </div>
 }
 function Market({clubs,busy,log,trade,mode}){
+ const [search,Search]=useState(['',''])
  const [saved,Set]=useStoredFilter('market-clubs-'+mode,[]),[ids,Pick]=useState(['','']);
  const chosen=saved.length===2&&saved[0]!==saved[1]&&saved.every(id=>teamOf(clubs,id))?saved:[clubs[0]?.id,clubs[1]?.id]
  const [roles,Roles]=useStoredFilter('market-roles-'+mode,['',''])
@@ -4596,6 +4652,10 @@ function Market({clubs,busy,log,trade,mode}){
  const next=swapPlayers(clubs,...chosen,...ids);
  const scope=tc.every(t=>isOfficial(t.id))?'A troca atualiza os elencos da Copa e da Liga. Cada modo mantém seus próprios OVRs.':tc.some(t=>isOfficial(t.id))?'O elenco do clube oficial muda na Copa e na Liga. O clube exclusivo só muda neste modo.':'A troca vale apenas neste modo.';
  return <><Heading icon={Shuffle} title="Mercado de trocas" sub={mode+' • Cada atleta leva seu OVR, seus atributos e sua trajetória para o novo clube.'}/>
+ <div className="ft-exchange">{tc.map((t,i)=>t&&<article key={i} style={{'--club':t.color}}>
+ <TeamCrest team={t} size={42}/><div><small>{t.name} · {t.formation}</small><strong>{pc[i]?.name||'Escolha um jogador'}</strong>
+ <span>Onze inicial · {strength(t).ovr.toFixed(1)} {next?'→ '+strength(teamOf(next,t.id)).ovr.toFixed(1):''}</span></div>
+ {pc[i]&&<button type="button" aria-label={'Retirar '+pc[i].name+' da seleção'} onClick={()=>Pick(ids.map((a,j)=>i===j?'':a))}>×</button>}</article>)}</div>
  {pc.every(Boolean)&&<section className="ft-comparison" aria-label="Comparar atletas">
  <header><b>{pc[0].name}</b><span>Troca direta</span><b>{pc[1].name}</b></header>
  {Object.entries({pace:'Ritmo',pass:'Passe',finish:'Finalização',dribble:'Drible',defend:'Marcação',keeper:'Goleiro'}).filter(([k])=>k!=='keeper'||pc.some(p=>p.pos==='GOL')).map(([k,label])=>{
@@ -4609,7 +4669,8 @@ function Market({clubs,busy,log,trade,mode}){
   Roles(roles.map((v,j)=>i===j?e.target.value:v))
   Pick(ids.map((v,j)=>i===j?'':v))
  }}><option value="">Todos os setores</option>{['GOL','ZAG','MEI','ATA'].map(v=><option key={v} value={v}>{v} · {t.players.filter(p=>SECTOR(p.pos)===v).length}</option>)}</select>
- <select className={cls.input} aria-label={'Atleta '+(i+1)} value={ids[i]} onChange={e=>Pick(ids.map((a,j)=>i===j?e.target.value:a))}><option value="">Escolher jogador</option>{t?.players.filter(p=>!roles[i]||SECTOR(p.pos)===roles[i]).map(p=><option value={p.id} key={p.id}>{p.name} • {p.pos} • {p.ovr}</option>)}</select></div>
+ <label className="ft-scout">Pesquisar atleta<input type="search" className={cls.input} value={search[i]} onChange={e=>Search(search.map((s,j)=>j===i?e.target.value:s))}/></label>
+ <select className={cls.input} aria-label={'Atleta '+(i+1)} value={ids[i]} onChange={e=>Pick(ids.map((a,j)=>i===j?e.target.value:a))}><option value="">Escolher jogador</option>{t?.players.filter(p=>(!roles[i]||SECTOR(p.pos)===roles[i])&&(p.id===ids[i]||p.name.toLocaleLowerCase('pt-BR').includes(search[i].trim().toLocaleLowerCase('pt-BR')))).map(p=><option value={p.id} key={p.id}>{p.name} • {p.pos} • {p.ovr}</option>)}</select></div>
  {next&&<SigningPreview club={teamOf(next,t.id)} incoming={pc[1-i]}/>}
  {next&&<p className="exchange-change" data-up={strength(teamOf(next,t.id)).ovr>=strength(t).ovr}>OVR titular {strength(t).ovr.toFixed(1)} → {strength(teamOf(next,t.id)).ovr.toFixed(1)}</p>}</section>)}</div>
  {next&&<div className="ct-row trade-diff">{tc.map(t=>{const old=strength(t),current=strength(teamOf(next,t.id));return <div key={t.id}><strong>{t.name}</strong>{['atk','mid','def'].map((k,i)=>{const delta=+(current[k]-old[k]).toFixed(1),max=Math.max(...['atk','mid','def'].map(f=>Math.abs(+(current[f]-old[f]).toFixed(1))));return <p key={k} className={max&&Math.abs(delta)===max?'sector-focus':''}><span>{['Ataque','Meio','Defesa'][i]}</span><span>{old[k].toFixed(1)} → {current[k].toFixed(1)}</span><b className={delta>0?'text-emerald-300':delta<0?'text-rose-300':'text-slate-400'}>{delta>0?'+':''}{delta.toFixed(1)}</b></p>})}</div>})}</div>}<div className="trade-review"><div>{pc.every(Boolean)?<ComparePlayers pair={pc}/>:<div className="swap-preview"><strong>Força atual dos titulares</strong>{tc.map((team,i)=>{const power=strength(team);return <div key={i}><span>{team.name}</span><meter min="0" max="100" value={power.ovr}/><b>{power.ovr.toFixed(1)}</b></div>})}<small>Escolha um atleta de cada lado para ver o efeito da troca.</small></div>}</div><div>{next&&<div className="trade-note">{tc.map(t=>{const after=teamOf(next,t.id),diff=strength(after).ovr-strength(t).ovr;return <p key={t.id}><b>{t.name}</b> · OVR {diff>0?"+":""}{diff.toFixed(1)} · {tacticalLineup(after).filter(z=>z.player&&z.pos!==z.player.pos).length} improvisações</p>})}</div>}<div className="mt-4 flex flex-wrap items-center gap-3"><Btn gold disabled={!next||busy} onClick={()=>{if(window.confirm('Confirmar a troca de '+pc[0].name+' por '+pc[1].name+' em '+mode+'?\n'+scope)){trade(next,{id:uid(),date:new Date().toLocaleDateString('pt-BR'),mode,clubs:tc.map(t=>t.name),players:pc.map(p=>p.name)});Pick(['','']);}}}><Shuffle size={16}/>Confirmar troca</Btn><span className="text-sm text-zinc-400">{ids.every(Boolean)&&!next?'A troca deixaria um clube sem 11 titulares válidos ou sem goleiro.':scope+' Resultados anteriores ficam preservados.'}</span></div></div></div></Panel>
@@ -4695,8 +4756,8 @@ function MatchHistory({data,initial}){const [preferences]=useState(()=>localOpti
  const clear=()=>{Order("original");Round("");Season("");Division("");Special("");F(initial);Q("");P(0)}
  const active=[round,season,division,special,filter!==initial,query,order!=='original'].filter(Boolean).length
  return <><Heading right={active>0&&<Btn onClick={clear}>Limpar {active} {active===1?'filtro':'filtros'}</Btn>} icon={Clock} title="Histórico de Partidas" sub="Reviva cada partida e consulte a ficha completa"/>
- {filtered.length>0&&<button className="ft-feature" onClick={()=>O({entry:filtered[0],source:all})}><small>{context(filtered[0])} · {filtered[0].result.stage}</small>
- <strong>{clubName(filtered[0].result,0)}　{filtered[0].result.score.join(' × ')}　{clubName(filtered[0].result,1)}</strong><span>Abrir súmula →</span></button>}<details className="filter-drawer"><summary>Filtrar partidas{(round||query||season||special||division)?' • filtros ativos':''}</summary><div className="history-controls"><Btn onClick={clear}>Limpar filtros</Btn>
+ {filtered.length>0&&<button className="ft-feature" onClick={()=>O({entry:ordered[0],source:ordered})}><small>{context(ordered[0])} · {ordered[0].result.stage}</small>
+ <strong>{clubName(ordered[0].result,0)}　{ordered[0].result.score.join(' × ')}　{clubName(ordered[0].result,1)}</strong><span>Abrir súmula →</span></button>}<details className="filter-drawer"><summary>Filtrar partidas{(round||query||season||special||division)?' • filtros ativos':''}</summary><div className="history-controls"><Btn onClick={clear}>Limpar filtros</Btn>
  <select aria-label="Competição" className={cls.input} value={filter} onChange={e=>{F(e.target.value);P(0);Round("");Season('');Division('');}}><option value="all">Todas as competições</option><option value="cup">Copa tradicional</option><option value="league">Liga Tera</option><option value="friendly">Amistosos</option></select><input className={cls.input} value={query} placeholder="Clube, edição ou fase" onChange={e=>{Q(e.target.value);P(0);}}/>
  {['cup','league'].includes(filter)&&<select aria-label="Temporada ou edição" className={cls.input} value={season} onChange={e=>{Round("");Season(e.target.value);P(0);}}><option value="">{filter==='league'?'Todas as temporadas':'Todas as edições'}</option>{editions.map(x=><option key={x} value={x}>#{x}</option>)}</select>}
  {filter==='league'&&<select aria-label="Divisão" className={cls.input} value={division} onChange={e=>{Round("");Division(e.target.value);P(0);}}><option value="">Todas as séries</option>{DIVS.map(k=><option key={k} value={k}>Série {k}</option>)}</select>}
@@ -4977,7 +5038,13 @@ function SavePanel({restore,busy}){
  const size=saveBytes;
  Info({versions,now:d?.summary,previous:backup?.summary,size:size(d),current:d?.updatedAt,backup:backup?.updatedAt,bytes:size(backup)})
  }).catch(()=>Err('Armazenamento indisponível. Exporte uma cópia.'))},[]);
- return <div className="ct-box"><b>Save local · {info.size==null?'Calculando…':(info.size/1048576).toFixed(2)+' MB'}</b>{quota?.quota>0&&<><progress aria-label="Uso do armazenamento do site" max={quota.quota} value={quota.usage||0}/><small>Este site usa {pct((quota.usage||0)/quota.quota)} da cota estimada do navegador. {quota.usage>quota.quota*.8?'Pouco espaço. Exporte um backup.':''}</small></>}
+ return <div className="ct-box ft-storage">
+ <div className="ft-checkpoints" aria-label="Histórico de recuperação">
+ {[[info.current,'Atual'],[info.backup,'Anterior'],...(info.versions||[]).map((v,i)=>[v.at,'Ponto '+(i+1),v.key])].map(([date,label,key])=>
+ <button key={label} type="button" disabled={!date||busy||label==='Atual'} aria-pressed={label!=='Atual'&&version===(key||'backup')} onClick={()=>Version(key||'backup')}>
+ <small>{label}</small><strong>{date?new Date(date).toLocaleDateString('pt-BR'):'Sem cópia'}</strong>
+ {date&&<span>{new Date(date).toLocaleTimeString('pt-BR')}</span>}</button>)}
+ </div><b>Save local · {info.size==null?'Calculando…':(info.size/1048576).toFixed(2)+' MB'}</b>{quota?.quota>0&&<><progress aria-label="Uso do armazenamento do site" max={quota.quota} value={quota.usage||0}/><small>Este site usa {pct((quota.usage||0)/quota.quota)} da cota estimada do navegador. {quota.usage>quota.quota*.8?'Pouco espaço. Exporte um backup.':''}</small></>}
  <p>{info.backup!=null?'Cópia anterior · '+new Date(info.backup).toLocaleString('pt-BR')+' · '+(info.bytes/1048576).toFixed(2)+' MB':'A próxima alteração preservará a versão anterior.'}</p>{info.now&&<p>Atual · {info.now}</p>}{info.previous&&<p>Anterior · {info.previous}</p>}
  <label>Versão a recuperar<select className={cls.input} disabled={busy} value={version} onChange={e=>Version(e.target.value)}><option value="backup">Alteração anterior</option>{info.versions?.map(v=><option value={v.key} key={v.key}>{new Date(v.at).toLocaleString('pt-BR')} · {v.summary}</option>)}</select></label><small>Até três cópias locais adicionais, ao salvar em outra faixa de 30 minutos. A falta de espaço pode descartar as cópias automáticas.</small>
  <button disabled={(version==='backup'&&info.backup==null)||busy} className="ct-link" onClick={async()=>{
