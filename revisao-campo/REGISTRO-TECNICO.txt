@@ -94,3 +94,33 @@ Próximo passo — Medir o retransmissor em cadência real, conferir painéis em
 Solicitação — Melhorar as consultas de classificação, rodadas, imprensa e a sincronização da transmissão.
 Resposta — A imprensa contava gols apenas do mandante. Quadros que chegavam em rajada podiam receber o mesmo instante e pular uma passada inteira.
 Próximo passo — Comparar sequências dos dois clubes, permitir consultar campanha e placares na tabela e na agenda, espaçar quadros represados e repetir testes de telas e WebKit.
+
+27 • Regressão de uso
+Solicitação — Verificar o funcionamento real de cada nova consulta e preservar o fluxo pós-amistoso.
+Resposta — O build e o ensaio de módulos passaram. Dois cenários de desenvolvimento receberam 504 ao renovar o cache. A validação será repetida isoladamente.
+Próximo passo — Exercitar a pré-seleção reversível de atletas, o histórico e a volta à temporada em produção. Consolidar medições e limites individuais.
+
+28 • Histórico de partidas
+Solicitação — Corrigir regressões de uso antes de fechar a rodada.
+Resposta — A súmula validava a origem pelo acervo completo. O novo botão e o destaque anterior passavam a lista filtrada e não abriam o diálogo.
+Próximo passo — Corrigir ambos, separar os estilos da sequência de campanha e do confronto, limitar as opções à competição e verificar a súmula com dois clubes no celular.
+
+29 • Segunda bola em movimento
+Solicitação — Evitar rebotes oferecidos ao adversário e corrigir regressões detectadas em campo.
+Resposta — Em 300 jogos as defesas consecutivas passaram de 9 para 14, mas 54 de 185 sobras voltaram ao ataque. Durante os primeiros 350 ms todos os atletas de linha recebiam o mesmo alvo em que estavam.
+Próximo passo — Permitir reação dos dois times no desvio, testar ângulos fisicamente próximos para o pé e repetir as amostras sem ajustar pela validação independente.
+
+30 • Consistência do pênalti e da súmula
+Solicitação — Revisar gols, xG e regressões sem distorcer os testes.
+Resposta — A súmula e o confronto abriram em produção. Sete verificações detalhadas apontaram que o plano mostrava a probabilidade bruta enquanto a ação mostrava a calibrada.
+Próximo passo — Preservar a estimativa bruta em separado, registrar a mesma probabilidade final nos dois objetos, sincronizar o sucesso após contato e repetir a validação sem alterar a asserção.
+
+31 • Verificação ampliada
+Solicitação — Reavaliar os volantes, a pressão e os laterais com evidências comparáveis.
+Resposta — Os seis jogos variaram de cinco continuidades em nove para uma em cinco quando as disputas de rebote mudaram. Os dois acessos à súmula passaram.
+Próximo passo — Repetir com 30 partidas de cada motor e sementes idênticas. Revalidar layouts de histórico e campanha com os estilos separados.
+
+32 • Evidências e publicação
+Solicitação — Manter as medições no projeto, publicar o relatório e preservar o trabalho posterior.
+Resposta — A matriz passou nos 605 estados e a inspeção complementar cobriu sete telas em 11 tamanhos. As 34 apresentações respeitaram as linhas. Os testes de indisponibilidade e de consultas funcionaram no build.
+Próximo passo — Salvar painéis visuais, chutes, confrontos, memória e notas. Conferir a ponta de cada referência antes de avançá-la sem força.

@@ -1863,9 +1863,9 @@ button.ft-feature:hover{border-color:#77efdc}
 }
 
 .ft-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.6rem;grid-column:1/-1;min-width:0}
-.ft-form{display:grid;gap:.28rem;padding:.75rem;margin-block:.55rem;border-inline-start:4px solid var(--club,#67e8f9);background:linear-gradient(105deg,#142944,#0b1626);border-radius:.75rem;overflow-wrap:anywhere;color:#f0f7ff;min-width:0}
-.ft-form small{color:#c7d5ea}
-.ft-form div{display:flex;gap:5px;flex-wrap:wrap}
-.ft-form span{font:700 12px/1.6 system-ui;font-variant-numeric:tabular-nums;padding:.15rem .38rem;border-radius:.35rem;color:#dce7ff;background:#31415e}
-.ft-form [data-result=Vitória]{background:#104339;color:#8af7ce}
-.ft-form [data-result=Derrota]{background:#552339;color:#ffc5d2}
+.ft-recent{display:grid;gap:.28rem;padding:.75rem;margin-block:.55rem;border-inline-start:4px solid var(--club,#67e8f9);background:linear-gradient(105deg,#142944,#0b1626);border-radius:.75rem;overflow-wrap:anywhere;color:#f0f7ff;min-width:0}
+.ft-recent small{color:#c7d5ea}
+.ft-recent div{display:flex;gap:5px;flex-wrap:wrap}
+.ft-recent span{font:700 12px/1.6 system-ui;font-variant-numeric:tabular-nums;padding:.15rem .38rem;border-radius:.35rem;color:#dce7ff;background:#31415e}
+.ft-recent [data-result=Vitória]{background:#104339;color:#8af7ce}
+.ft-recent [data-result=Derrota]{background:#552339;color:#ffc5d2}

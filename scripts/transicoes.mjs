@@ -37,6 +37,6 @@ const run=Function('return '+render.replace(anchor,`
   if(next&&next.side===e.side&&!next.restartInfo&&(next.type==='pass'||next.xG))t.volNext++
  }
  `+anchor))()
-const q=run(app,worker,{seed:9234117,end:6,stress:true,auditOnly:true})
+const q=run(app,worker,{seed:Number(process.argv[2]||9234117),end:Number(process.argv[3]||6),stress:true,auditOnly:true})
 assert.deepEqual(q.failures,{})
 console.log(q.transition)

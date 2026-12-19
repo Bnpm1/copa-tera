@@ -1339,7 +1339,7 @@ function* playMinutes(home,away,opts={}){
  if(ap.id===p.id&&!directFreeKick)ap=own.find(x=>x.id!==p.id&&x.pos!=='GOL');
  const dir=side===0?1:-1,fx=x=>side===0?x:100-x;const isAttack=['goal','shot','save','post','var','corner'].includes(type);const y=clamp(50+(Math.random()-.5)*(isAttack?56:86),8,92);const restart=!lastEvent||lastEvent.type==='goal'||lastEvent.type==='var';const previous=lastEvent?.target;const from=restart?{x:50,y:50}:previous?{x:clamp(previous.x,6,94),y:clamp(previous.y,6,94)}:{x:fx(30+Math.random()*20),y:50};const progress=side===0?from.x:100-from.x;const to={x:fx(isAttack?clamp(Math.max(progress+10,68+Math.random()*18),65,92):clamp(progress+(Math.random()<.24?-10:8+Math.random()*17),8,90)),y:clamp(from.y+(Math.random()-.5)*42,8,92)};let target={x:clamp(to.x+dir*(type==='tackle'?-3:3+Math.random()*4),4,96),y:clamp(to.y+(Math.random()-.5)*8,5,95)};let assist=null,card=null,penaltyKick=false,penaltyPlan=null;let text='';let name=p.name,cl=ts[side].name,opp=ts[1-side].name; if(type==='penalty'){penaltyKick=true;
  const probability=penaltyChance(p,keeper,belief,drama)
- penaltyPlan={...penaltyFlight(probability),probability,offender:restartInfo.offender};
+ penaltyPlan={...penaltyFlight(probability),rawProbability:probability,probability:opts.radar?+(probability*((120+60)/(137.053+60))).toFixed(4):probability,offender:restartInfo.offender};
  type=penaltyPlan.outcome==='wide'?'penaltyMiss':penaltyPlan.outcome;
  if(type==='save')other=keeper;}
  const counter=!!transition&&side!==lastEvent.side&&!restartInfo&&!delivery&&!penaltyKick;
@@ -3348,7 +3348,7 @@ function radarPlanner(home,away,interval=true,compile=null){
      e.lineStop=e.keeperAction=shotFlight.keeperAction
      if(e.penaltyPlan){
       e.penaltyPlan.predicted=e.penaltyPlan.outcome
-      e.penaltyPlan.outcome='save'
+      e.penaltyPlan.outcome='save';e.penaltyPlan.success=false
      }
      e.type='save';e.other=shotFlight.diver
      shotFlight.label=byId[e.other].p.name+' salva antes da linha'
@@ -3420,6 +3420,21 @@ function radarPlanner(home,away,interval=true,compile=null){
     // A planted foot can turn the ball away. A torso block keeps its spin.
     const reach=foot?clamp((action.pose?.y??hit.y)-275,-22,22)*1.8:0
     e.loose.point=bound(hit.x-d*back,hit.y+across+reach)
+    if(foot){
+     // A planted boot can rotate the outgoing impulse, not add energy.
+     // Compare the race after rolling, penalising a turn across the planted leg.
+     const ray=e.loose.point,theta=Math.atan2(ray.y-hit.y,back)
+     const radius=radarDistance(hit,ray)
+     const flex=.474 // maximum planted-foot steering angle in radians
+     const targets=[0,-flex,flex].map(turn=>{
+      const angle=clamp(theta+turn,-1.38,1.38)
+      const q=bound(hit.x-d*Math.cos(angle)*radius,hit.y+Math.sin(angle)*radius)
+      const end=ahead(q)
+      const earliest=i=>Math.min(...team(i).filter(z=>z.p.pos!=='GOL').map(z=>arrival(z,end)))
+      return {q,score:earliest(side)-earliest(1-side)-Math.abs(turn)*.14}
+     })
+     e.loose.point=targets.sort((a,b)=>b.score-a.score)[0].q
+    }
     action.ricochet=true
    }else if(race[0].lead<.08){
     const best=race.sort((a,b)=>b.score-a.score)[0]
@@ -3453,6 +3468,20 @@ function radarPlanner(home,away,interval=true,compile=null){
    add(spill,clone(pose.players),e.loose.point,null,e.type==='save'?'Rebote do goleiro':'Bola solta','clear',350,true)
    if(e.type==='save'){
     spill[0].parry=true
+    // Both teams can anticipate a spill. First player attacks the ball,
+    // second player screens the continuation instead of piling onto it.
+    for(const i of [side,1-side]){
+     const target=e.loose.point
+     const eta=z=>radarDistance(pose.players[z.id],target)/(68+ability(z.p,'pace')*.75)+(100-bodies[z.id].react)*.003
+     const chasers=team(i).filter(z=>z.p.pos!=='GOL').sort((a,b)=>eta(a)-eta(b)).slice(0,2)
+     for(const [rank,z] of chasers.entries()){
+      const from=pose.players[z.id],v=bodies[z.id]
+      const q=rank?bound(target.x+dir(1-i)*46,lerpRadar(target.y,275,.36)):target
+      const reach=(68+ability(z.p,'pace')*.75)*clamp(.35-(100-v.react)*.003,.08,.32)*(1-.25*(v.fatigue||0))
+      const weight=Math.min(1,reach/Math.max(1,radarDistance(from,q)))
+      spill[0].end.players[z.id]=bound(lerpRadar(from.x,q.x,weight),lerpRadar(from.y,q.y,weight))
+     }
+    }
     const keeper=team(1-side).find(z=>z.p.pos==='GOL')
     if(keeper){
      const at=pose.players[keeper.id]
@@ -4908,9 +4937,9 @@ function MatchHistory({data,initial}){const [preferences]=useState(()=>localOpti
  const [duel,Duel]=useState(['',''])
  const options=useMemo(()=>{
   const entries=new Map()
-  for(const e of all)for(const [i,id] of e.result.teams.entries())if(!entries.has(id))entries.set(id,clubName(e.result,i))
+  for(const e of all)if(filter==="all"||filter===e.mode)for(const [i,id] of e.result.teams.entries())if(!entries.has(id))entries.set(id,clubName(e.result,i))
   return [...entries].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'pt-BR'))
- },[all])
+ },[all,filter])
  const filtered=useMemo(()=>all.filter(e=>duel.every(id=>!id||e.result.teams.includes(id))&&(!round||e.result.stage===round)&&(filter==='all'||filter===e.mode)&&(!season||String(e.edition)===season)&&(!division||e.div===division)&&(!special||(special==='pen'?e.result.pen:special==='draw'?e.result.score[0]===e.result.score[1]&&!e.result.pen:Math.abs(e.result.score[0]-e.result.score[1])>=3))&&matches(e)),[duel,all,round,filter,season,division,special,needle,searchCache]);const selected=open?.source===all?open.entry:null
  const [order,Order]=useState('original')
  const ordered=useMemo(()=>order==='original'?filtered:[...filtered].sort((a,b)=>{
@@ -4931,12 +4960,12 @@ function MatchHistory({data,initial}){const [preferences]=useState(()=>localOpti
  <option value="">Todos</option>{options.map(([key,name])=><option key={key} disabled={key===duel[1-i]} value={key}>{name}</option>)}</select></label>)}</div>
  {duel.some(Boolean)&&<div className="ft-form">{ordered.slice(0,10).map((e,i)=>{
  const r=e.result,idx=r.teams.indexOf(duel[0]||duel[1]),a=r.score[idx],b=r.score[1-idx],outcome=a>b?'V':a===b?'E':'D'
- return <button type="button" data-result={outcome} key={i} onClick={()=>O({entry:e,source:ordered})} aria-label={clubName(r,idx)+' '+a+' a '+b+' '+clubName(r,1-idx)+' · '+context(e)}>{outcome} · {a} × {b}</button>
+ return <button type="button" data-result={outcome} key={i} onClick={()=>O({entry:e,source:all})} aria-label={clubName(r,idx)+' '+a+' a '+b+' '+clubName(r,1-idx)+' · '+context(e)}>{outcome} · {a} × {b}</button>
  })}</div>}
  {duel.some(Boolean)&&<small>Placar do clube selecionado antes dos pênaltis · abra um jogo para consultar a súmula.</small>}</section>
- {filtered.length>0&&<button className="ft-feature" onClick={()=>O({entry:ordered[0],source:ordered})}><small>{context(ordered[0])} · {ordered[0].result.stage}</small>
+ {filtered.length>0&&<button className="ft-feature" onClick={()=>O({entry:ordered[0],source:all})}><small>{context(ordered[0])} · {ordered[0].result.stage}</small>
  <strong>{clubName(ordered[0].result,0)}　{ordered[0].result.score.join(' × ')}　{clubName(ordered[0].result,1)}</strong><span>Abrir súmula →</span></button>}<details className="filter-drawer"><summary>Filtrar partidas{(round||query||season||special||division)?' • filtros ativos':''}</summary><div className="history-controls"><Btn onClick={clear}>Limpar filtros</Btn>
- <select aria-label="Competição" className={cls.input} value={filter} onChange={e=>{F(e.target.value);P(0);Round("");Season('');Division('');}}><option value="all">Todas as competições</option><option value="cup">Copa tradicional</option><option value="league">Liga Tera</option><option value="friendly">Amistosos</option></select><input className={cls.input} value={query} placeholder="Clube, edição ou fase" onChange={e=>{Q(e.target.value);P(0);}}/>
+ <select aria-label="Competição" className={cls.input} value={filter} onChange={e=>{F(e.target.value);Duel(['','']);P(0);Round("");Season('');Division('');}}><option value="all">Todas as competições</option><option value="cup">Copa tradicional</option><option value="league">Liga Tera</option><option value="friendly">Amistosos</option></select><input className={cls.input} value={query} placeholder="Clube, edição ou fase" onChange={e=>{Q(e.target.value);P(0);}}/>
  {['cup','league'].includes(filter)&&<select aria-label="Temporada ou edição" className={cls.input} value={season} onChange={e=>{Round("");Season(e.target.value);P(0);}}><option value="">{filter==='league'?'Todas as temporadas':'Todas as edições'}</option>{editions.map(x=><option key={x} value={x}>#{x}</option>)}</select>}
  {filter==='league'&&<select aria-label="Divisão" className={cls.input} value={division} onChange={e=>{Round("");Division(e.target.value);P(0);}}><option value="">Todas as séries</option>{DIVS.map(k=><option key={k} value={k}>Série {k}</option>)}</select>}
  {filter!=='friendly'&&<select className={cls.input} aria-label="Rodada ou fase" value={round} onChange={e=>{Round(e.target.value);P(0)}}><option value="">Todas as rodadas e fases</option>{rounds.map(x=><option key={x}>{x}</option>)}</select>}<select aria-label="Tipo de placar" className={cls.input} value={special} onChange={e=>{Special(e.target.value);P(0);}}><option value="">Todos os placares</option><option value="draw">Empates</option><option value="pen">Pênaltis</option><option value="big">Goleadas • 3+ de diferença</option></select></div></details>
@@ -6222,7 +6251,7 @@ function SeasonRecords({data,clubs,leagueMode}){
 function FormStrip({games,club}){
  if(!club)return null
  const rows=games.filter(g=>g.result?.teams?.includes(club.id)).sort((a,b)=>Date.parse(b.result.date)-Date.parse(a.result.date)).slice(0,5).reverse()
- if(!rows.length)return <div className="ft-form">{club.name} · sem jogos</div>
+ if(!rows.length)return <div className="ft-recent">{club.name} · sem jogos</div>
  let gf=0,ga=0
  const form=rows.map(({result:r,round})=>{
   const home=r.teams[0]===club.id,goals=r.score[home?0:1],against=r.score[home?1:0]
@@ -6230,7 +6259,7 @@ function FormStrip({games,club}){
   const outcome=goals===against?'Empate':goals>against?'Vitória':'Derrota'
   return <span key={r.id} data-result={outcome} title={(round?'Rodada '+round:r.stage)+' · '+outcome} aria-label={outcome+' '+goals+' a '+against+(home?' em casa':' fora')}>{outcome[0]} {goals}–{against}</span>
  })
- return <section className="ft-form" style={{'--club':club.color}}><strong>{club.name}</strong>
+ return <section className="ft-recent" style={{'--club':club.color}}><strong>{club.name}</strong>
  <small>Últimos jogos · {gf} feitos · {ga} sofridos</small><div>{form}</div></section>
 }
 function PressDesk({a,b,f,g,done}){
