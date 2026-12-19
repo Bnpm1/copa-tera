@@ -1,0 +1,218 @@
+{
+  "base": "6dcc53e",
+  "merge": "34d4292",
+  "chromium": [
+    "Sessão persistente e dois presidentes",
+    "25 visualizações das abas",
+    "Duas alterações e confirmações na Copa após reconexão",
+    "IA desligada e prévia simulada corrigida e descartada",
+    "Proposta, contraproposta, aceite, notificação e histórico pela interface",
+    "Bloqueio, pré-jogo, 22 titulares da TV",
+    "PiP Fechar PiP",
+    "Quadros com rAF suspenso 105",
+    "Placar, arquivo e reabertura OK"
+  ],
+  "smoke": [
+    "Copa privada sem dependências TeraClub",
+    "Amistoso produção local OK",
+    "/?oficial TeraClub",
+    "/club/ TeraClub"
+  ],
+  "backend": [
+    "OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução",
+    "OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso"
+  ],
+  "perfil": [
+    "Nicks distintos, 1.000 cada",
+    "Mesmo perfil em outra aba, após F5 e após recuperar o registro local",
+    "Saldo restaurado em novo convite 1037 erros []"
+  ],
+  "chat": "OK • mesma origem, dois perfis, aba duplicada, chat, organização, pausa, 5 larguras, reconexão, limpeza e encerramento",
+  "amistoso": [
+    "rápido OK Liga, Copa, primeira partida",
+    "pular OK Liga, Copa, primeira partida",
+    "natural OK Liga, Copa, primeira partida"
+  ],
+  "carreira": "Firestore OK: Unicode, chunks, isolation, stale writes, cleanup, missing chunk",
+  "relay": "{\n  realSeconds: 75.871979708,\n  simulatedSeconds: 7200,\n  viewers: 10,\n  frames: 72000\n}",
+  "tv10": [
+    {
+      "frames": 1407,
+      "bytes": 1807099,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1408,
+      "bytes": 1821157,
+      "connections": 2,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807127,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807025,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807145,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807081,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807288,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807230,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807171,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    },
+    {
+      "frames": 1407,
+      "bytes": 1807082,
+      "connections": 1,
+      "party": 0,
+      "replay": 0
+    }
+  ],
+  "tvFrames": [
+    {
+      "speed": 0.5,
+      "received": 22506,
+      "player": 2.791995702002421,
+      "ball": 27.866610414616286,
+      "roundedPlayer": 4.47213595499958,
+      "resumed": 9990,
+      "durationMs": 167107,
+      "phases": 372
+    },
+    {
+      "speed": 1,
+      "received": 10714,
+      "player": 2.958499788744287,
+      "ball": 29.5370970306833,
+      "roundedPlayer": 3.6055512754639896,
+      "resumed": 27265,
+      "durationMs": 59809,
+      "phases": 372
+    },
+    {
+      "speed": 2,
+      "received": 5462,
+      "player": 2.9580524420638725,
+      "ball": 29.53506951490041,
+      "roundedPlayer": 3.3541019662496847,
+      "resumed": 35649,
+      "durationMs": 31176,
+      "phases": 372
+    },
+    {
+      "speed": 4,
+      "received": 2985,
+      "player": 2.790353125054246,
+      "ball": 27.858360199408718,
+      "roundedPlayer": 3.0207614933986426,
+      "resumed": 40014,
+      "durationMs": 16233,
+      "phases": 372
+    }
+  ],
+  "radarBase": {
+    "games": 24,
+    "minutes": 2271,
+    "goals": 51,
+    "phases": 9243,
+    "samples": 511020,
+    "failures": {
+      "positionNotReady": 1,
+      "missingAerialContest": 1
+    },
+    "sha256": "b29cd7424da22be7c8e2e40eac43a89e7f1abc5814340962af28aab118b40cfb"
+  },
+  "radarComEscalacaoManual": {
+    "games": 24,
+    "minutes": 2271,
+    "goals": 51,
+    "phases": 9243,
+    "samples": 511020,
+    "failures": {
+      "positionNotReady": 1,
+      "missingAerialContest": 1
+    },
+    "sha256": "b29cd7424da22be7c8e2e40eac43a89e7f1abc5814340962af28aab118b40cfb"
+  },
+  "arquivosBuild": [
+    "dist/index.html                                   0.80 kB │ gzip:   0.40 kB",
+    "dist/club/index.html                              1.12 kB │ gzip:   0.48 kB",
+    "dist/assets/session-X4TxyXG1.css                  1.21 kB │ gzip:   0.59 kB",
+    "dist/assets/club-B4-Mrqsd.css                     6.62 kB │ gzip:   2.42 kB",
+    "dist/assets/index-Dyotopow.css                  183.96 kB │ gzip:  41.65 kB",
+    "dist/assets/modulepreload-polyfill-B5Qt9EMX.js    0.71 kB │ gzip:   0.40 kB",
+    "dist/assets/cloud-save-D9qWFUuI.js                1.38 kB │ gzip:   0.77 kB",
+    "dist/assets/session-ZysuuCHr.js                   3.98 kB │ gzip:   2.03 kB",
+    "dist/assets/Narracao-DvI2m7sD.js                 10.20 kB │ gzip:   4.46 kB",
+    "dist/assets/clubs-COjqtcHn.js                    11.34 kB │ gzip:   5.17 kB",
+    "dist/assets/virtual_tera-studio-Dhwzs2rK.js      14.85 kB │ gzip:   5.81 kB",
+    "dist/assets/club-DfK5whSv.js                     27.53 kB │ gzip:   9.92 kB",
+    "dist/assets/broadcast-BmrOqENl.js                30.41 kB │ gzip:  12.93 kB",
+    "dist/assets/physics-BRD3GJnc.js                  31.80 kB │ gzip:  13.58 kB",
+    "dist/assets/virtual_tera-reports-FfEzZHeX.js     38.08 kB │ gzip:  12.75 kB",
+    "dist/assets/virtual_tera-archive-C7UwsUGW.js     40.19 kB │ gzip:  12.81 kB",
+    "dist/assets/virtual_tera-squads-Fz4YDPos.js      55.41 kB │ gzip:  16.68 kB",
+    "dist/assets/club-deps-CfG-acZQ.js               155.18 kB │ gzip:  48.35 kB",
+    "dist/assets/vendor-xqWycXNH.js                  166.18 kB │ gzip:  53.85 kB",
+    "dist/assets/firebase-club-D7TyOqJI.js           231.58 kB │ gzip:  56.00 kB",
+    "dist/assets/firestore-club-CbBEZMmY.js          335.78 kB │ gzip:  78.04 kB",
+    "dist/assets/index-B2g4gZ4R.js                   397.87 kB │ gzip: 150.38 kB"
+  ],
+  "dependenciasProducao": {
+    "root": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "tv": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  }
+}
