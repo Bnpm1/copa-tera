@@ -1,26 +1,29 @@
 // Keep App.jsx runnable by source-based simulation suites and tv/ deployable on its own.
-import {readFileSync,writeFileSync} from 'node:fs'
-const source=readFileSync('src/App.jsx','utf8')
-function part(start,end) {
- const begin=source.indexOf(start), stop=source.indexOf(end,begin+1)
- if(begin<0||stop<0) throw Error('Trecho ausente: '+start)
- return source.slice(begin,stop)
+import { readFileSync, writeFileSync } from 'node:fs'
+const source = readFileSync('src/App.jsx', 'utf8')
+function part(start, end) {
+  const begin = source.indexOf(start),
+    stop = source.indexOf(end, begin + 1)
+  if (begin < 0 || stop < 0) throw Error('Trecho ausente: ' + start)
+  return source.slice(begin, stop)
 }
-const ids=Array.from(part('const RAW =','const POS=').matchAll(/\['([A-Z]{3})',/g),m=>m[1])
-const model=[
- '// Generated with node scripts/club-model.mjs from src/App.jsx',
- 'export const ids='+JSON.stringify(ids),
- part('const playerPrefix=', 'function squadNo('),
- part('const POS=','const uid='),
- part('const DETAIL_GROUPS=', 'function detailProfile('),
- part('function groupRatings(', 'function withDetails('),
- part('const TACTICS=', 'function leftFoot('),
- part('const four=TACTICS','const mentality='),
- part('function tacticalLineup(', 'function lineup('),
- part('function lineupCoordinates(', 'function openingSlots('),
- 'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}'
-].join('\n')+'\n'
-const target='tv/club/model.js'
-if(process.argv.includes('--check')){
- if(readFileSync(target,'utf8')!==model)throw Error('Regere o modelo oficial com node scripts/club-model.mjs')
-}else writeFileSync(target,model)
+const ids = Array.from(part('const RAW =', 'const POS=').matchAll(/\['([A-Z]{3})',/g), (m) => m[1])
+const model =
+  [
+    '// Generated with node scripts/club-model.mjs from src/App.jsx',
+    'export const ids=' + JSON.stringify(ids),
+    part('const playerPrefix=', 'function squadNo('),
+    part('const POS=', 'const uid='),
+    part('const DETAIL_GROUPS=', 'function detailProfile('),
+    part('function groupRatings(', 'function withDetails('),
+    part('const TACTICS=', 'function leftFoot('),
+    part('const four=TACTICS', 'const mentality='),
+    part('function tacticalLineup(', 'function lineup('),
+    part('function lineupCoordinates(', 'function openingSlots('),
+    'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}',
+  ].join('\n') + '\n'
+const target = 'tv/club/model.js'
+if (process.argv.includes('--check')) {
+  if (readFileSync(target, 'utf8') !== model)
+    throw Error('Regere o modelo oficial com node scripts/club-model.mjs')
+} else writeFileSync(target, model)

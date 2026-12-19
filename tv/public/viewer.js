@@ -825,7 +825,8 @@ function bracket(d){
  }
  if(!info)intermission($('#waiting'))
  $('#lobby').hidden=true
- put('#edition','COPA TERA  /  EDIÇÃO '+d.edition+'  ·  '+d.format)
+ const phase=({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[d.clubPhase]
+ put('#edition','COPA TERA  /  EDIÇÃO '+d.edition+'  ·  '+(d.format||'Sem chave')+(phase?'  ·  '+phase:''))
  const pending=d.games.find(g=>g.state==='live')||d.games.find(g=>g.state==='next')
  put('#find',pending?'Ir ao jogo '+pending.num:'Final')
  const lower=g=>['l1','l2','ls','lf'].includes(g.col)

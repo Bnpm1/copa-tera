@@ -5358,7 +5358,7 @@ async function connectCloud(config){const base='https://www.gstatic.com/firebase
  return cloudSave(db,db.getFirestore(instance),user.uid);
 }
 // Only the current broadcast crosses the socket. Never serialize a session, save or future event.
-const TV_ORIGIN=import.meta.env.DEV?'http://127.0.0.1:8899':'https://tera-tv.onrender.com';
+const TV_ORIGIN=import.meta.env.DEV||['127.0.0.1','localhost'].includes(globalThis.location?.hostname)?'http://127.0.0.1:8899':'https://tera-tv.onrender.com';
 function sendStudio(socket,packet){
  if(socket.readyState===WebSocket.OPEN&&socket.bufferedAmount<64000)socket.send(JSON.stringify(packet))
 }
@@ -5889,7 +5889,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
      return {...updated,skill:overallExact(updated.pos,updated.detail)}
     })}
    })
-   return {...saveClubs(d,false,clubs),clubRoster:rosterKey}
+   return {...saveClubs(d,false,clubs),clubRoster:rosterKey,edition:!d.tournament&&shared.phase==='preparation'?Math.max(d.edition,shared.nextEdition||0):d.edition}
   })
  },[rosterKey,ready,busy,official?.offline,data.clubRoster])
  function publicReport(t,edition){
@@ -5919,7 +5919,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   finally{publish(false)}
  }
  async function createCup(tt){
-  const edition=data.tournament?.games.every(g=>g.result)?data.edition+1:data.edition
+  const edition=official?Math.max(data.edition,shared?.nextEdition||0):data.tournament?.games.every(g=>g.result)?data.edition+1:data.edition
   let run
   if(official){
    SetupOpen(false)
@@ -5935,7 +5935,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   <div className="flex flex-wrap gap-3 items-center"><strong>TeraClub · {official.offline?'Reconectando…':({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[shared?.phase]||'Configuração'}</strong>
   <a className="text-amber-300" href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
   <a href="/">Carreira privada</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn>
-  {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
+  {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg})=>({id,name,pos,detail,foot,heightCm,weightKg}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
   {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger atributos e nomes':'Liberar edição completa e IA'}</Btn>}
   {shared?.phase==='closed'&&<Btn disabled={publishing||official.offline} onClick={async()=>{
    if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))

@@ -1,118 +1,161 @@
 // Integration tests require the disposable demo project and never touch production.
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {execFileSync} from 'node:child_process'
-import {initializeApp,deleteApp} from 'firebase/app'
-import {getAuth,connectAuthEmulator,signInWithEmailAndPassword} from 'firebase/auth'
-import {getFirestore,connectFirestoreEmulator,doc,getDocFromServer,setDoc} from 'firebase/firestore'
-import {assertFails} from '@firebase/rules-unit-testing'
-import {demo,db} from '../tv/club/service.js'
-import {readImage} from '../tv/club/image.js'
-import {tacticalLineup,TACTICS} from '../tv/club/model.js'
+import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { initializeApp, deleteApp } from 'firebase/app'
+import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'firebase/auth'
+import { getFirestore, connectFirestoreEmulator, doc, getDocFromServer, setDoc } from 'firebase/firestore'
+import { assertFails } from '@firebase/rules-unit-testing'
+import { demo, db } from '../tv/club/service.js'
+import { readImage } from '../tv/club/image.js'
+import { tacticalLineup, TACTICS } from '../tv/club/model.js'
 assert(demo)
-const file=process.argv[2]
-const credentials=readFileSync(file,'utf8').trim().split('\n').map(s=>JSON.parse(s))
-const apps=[]
-async function sign({login,password}){
- const app=initializeApp({projectId:'demo-copa-tera',apiKey:'demo-key'},crypto.randomUUID())
- apps.push(app)
- const auth=getAuth(app),store=getFirestore(app)
- connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true})
- connectFirestoreEmulator(store,'127.0.0.1',8787)
- const email=login.includes('@')?login:login.toLowerCase()+'@presidentes.teraclub.invalid'
- const {user}=await signInWithEmailAndPassword(auth,email,password)
- const token=await user.getIdToken()
- const send=async cmd=>{
-  const r=await fetch('http://127.0.0.1:8899/club/action',{method:'POST',headers:{Origin:'http://127.0.0.1:5173',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(cmd)})
-  const body=await r.json()
-  if(!r.ok)throw Object.assign(Error(body.error),{status:r.status})
-  return body
- }
- return {send,store,user}
+const file = process.argv[2]
+const credentials = readFileSync(file, 'utf8')
+  .trim()
+  .split('\n')
+  .map((s) => JSON.parse(s))
+const apps = []
+async function sign({ login, password }) {
+  const app = initializeApp({ projectId: 'demo-copa-tera', apiKey: 'demo-key' }, crypto.randomUUID())
+  apps.push(app)
+  const auth = getAuth(app),
+    store = getFirestore(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  connectFirestoreEmulator(store, '127.0.0.1', 8787)
+  const email = login.includes('@') ? login : login.toLowerCase() + '@presidentes.teraclub.invalid'
+  const { user } = await signInWithEmailAndPassword(auth, email, password)
+  const token = await user.getIdToken()
+  const send = async (cmd) => {
+    const r = await fetch('http://127.0.0.1:' + (process.env.TEST_API_PORT || 8899) + '/club/action', {
+      method: 'POST',
+      headers: {
+        Origin: 'http://127.0.0.1:5173',
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(cmd),
+    })
+    const body = await r.json()
+    if (!r.ok) throw Object.assign(Error(body.error), { status: r.status })
+    return body
+  }
+  return { send, store, user }
 }
-const read=async()=>JSON.parse((await db.doc('teraClub/current').get()).data().data)
-const deny=(p,status)=>assert.rejects(p,e=>e.status===status)
-try{
- const [admin,a,b,c]=await Promise.all(credentials.slice(0,4).map(sign))
- const ref=doc(a.store,'teraClub/current')
- const member=doc(a.store,'teraMembers',a.user.uid)
- assert((await getDocFromServer(ref)).exists())
- await assertFails(setDoc(ref,{role:'admin'}))
- await assertFails(setDoc(member,{role:'admin'}))
- await assertFails(getDocFromServer(doc(a.store,'teraMembers',b.user.uid)))
- await assertFails(getDocFromServer(doc(a.store,'teraAudit','any')))
- await assertFails(getDocFromServer(doc(a.store,'copaTeraUsers',b.user.uid)))
- const latest=await read();if(latest.full)await admin.send({action:'policy',version:latest.version,full:false})
- const original=await read()
- assert.equal(original.phase,'preparation')
- const [x,y,z]=original.clubs
- for(const t of original.clubs)for(const formation of Object.keys(TACTICS)){
-  const xi=tacticalLineup({...t,formation})
-  assert.equal(xi.length,11)
-  assert.equal(xi[0].player.pos,'GOL')
-  assert.equal(new Set(xi.map(slot=>slot.player.id)).size,11)
- }
- await deny(a.send({action:'policy',full:true,version:original.version}),403)
- await deny(a.send({action:'edit',team:y}),403)
- const edit=(team,actor=a)=>actor.send({action:'edit',team})
- await deny(edit({...x,players:x.players.slice(1)}),400)
- const fake=structuredClone(x)
- fake.players[1].name='Outro'
- await deny(edit(fake),403)
- const policy=async full=>admin.send({action:'policy',version:(await read()).version,full})
- await policy(true)
- fake.players[1].name=y.players[1].name
- await deny(edit(fake),400)
- fake.players[1].name=x.players[1].name;fake.players[0].pos='CA'
- await deny(edit(fake),400)
- await deny(a.send({action:'image',image:'/9j/AA=='}),503)
- process.env.TERA_FREE_AI='1';process.env.GEMINI_API_KEY='test'
- const identity={uid:a.user.uid,auth_time:Math.floor(Date.now()/1000)}
- const scan=()=>readImage(identity,{image:'/9j/AA=='},async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({players:[{name:'Sem posição',pos:'?'}]})}]}}]})}))
- await db.doc('teraUsage/images').delete()
- assert.deepEqual((await scan()).players,[{name:'Sem posição',pos:'',ovr:null,uncertain:true}])
- await deny(scan(),429)
- await policy(false)
- const offer=(a,b)=>({action:'offer',from:a.id,to:b.id,a:a.version,b:b.version,out:a.players[1].id,want:b.players[1].id})
- await a.send(offer(x,y))
- const stale=(await read()).offers[0]
- await edit(x)
- await deny(b.send({action:'accept',id:stale.id}),409)
- await deny(edit(x),409)
- const next=(await read()).clubs[0]
- await a.send(offer(next,y))
- const id=(await read()).offers[0].id
- await deny(c.send({action:'accept',id}),403)
- await b.send({...offer(y,next),action:'counter',id})
- const counter=(await read()).offers[0].id
- await c.send(offer(z,y))
- const competing=(await read()).offers[0].id
- const results=await Promise.allSettled([a.send({action:'accept',id:counter}),b.send({action:'accept',id:competing})])
- assert.equal(results.filter(x=>x.status==='fulfilled').length,1)
- const after=await read(),accepted=after.offers.find(o=>o.status==='accept')
- await deny(admin.send({action:'accept',id:accepted.id}),409)
- const sorted=s=>s.clubs.flatMap(t=>t.players).sort((p,q)=>p.id.localeCompare(q.id))
- assert.deepEqual(sorted(after),sorted(original))
- assert(after.clubs.every(t=>new Set(t.manualXI.ids).size===11&&t.players.length===11))
- console.log('OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução')
- const report={edition:99,table:[],ranking:[],games:[{names:['A','B']}]}
- const start=await admin.send({action:'start',version:after.version,report})
- await deny(edit(after.clubs[0]),409)
- await deny(a.send(offer(...after.clubs)),409)
- report.games[0].score=[2,0]
- const update=await admin.send({...start,action:'report',report})
- await deny(admin.send({...update,action:'report',report:{...report,games:[]}}),409)
- const end=await admin.send({...update,action:'finish',report})
- await admin.send({...end,action:'reopen'})
- const archived=JSON.parse((await getDocFromServer(doc(a.store,'teraArchives',start.run))).data().data)
- assert.deepEqual(archived.report,report)
- assert.deepEqual(archived.clubs,after.clubs)
- const temp=file+'.reset-'+Date.now()
- execFileSync(process.execPath,['tv/club/accounts.js',temp,'REU'])
- await deny(c.send({action:'edit',team:z}),401)
- await assertFails(getDocFromServer(doc(c.store,'teraClub/current')))
- await new Promise(r=>setTimeout(r,1500))
- const restored=await sign(JSON.parse(readFileSync(temp,'utf8')))
- assert((await getDocFromServer(doc(restored.store,'teraClub/current'))).exists())
- console.log('OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso')
-}finally{await Promise.all(apps.map(deleteApp));await db.terminate()}
+const read = async () => JSON.parse((await db.doc('teraClub/current').get()).data().data)
+const deny = (p, status) => assert.rejects(p, (e) => e.status === status)
+try {
+  const [admin, a, b, c] = await Promise.all(credentials.slice(0, 4).map(sign))
+  const ref = doc(a.store, 'teraClub/current')
+  const member = doc(a.store, 'teraMembers', a.user.uid)
+  assert((await getDocFromServer(ref)).exists())
+  await assertFails(setDoc(ref, { role: 'admin' }))
+  await assertFails(setDoc(member, { role: 'admin' }))
+  await assertFails(getDocFromServer(doc(a.store, 'teraMembers', b.user.uid)))
+  await assertFails(getDocFromServer(doc(a.store, 'teraAudit', 'any')))
+  await assertFails(getDocFromServer(doc(a.store, 'copaTeraUsers', b.user.uid)))
+  const latest = await read()
+  if (latest.full) await admin.send({ action: 'policy', version: latest.version, full: false })
+  const original = await read()
+  assert.equal(original.phase, 'preparation')
+  const [x, y, z] = original.clubs
+  for (const t of original.clubs)
+    for (const formation of Object.keys(TACTICS)) {
+      const xi = tacticalLineup({ ...t, formation })
+      assert.equal(xi.length, 11)
+      assert.equal(xi[0].player.pos, 'GOL')
+      assert.equal(new Set(xi.map((slot) => slot.player.id)).size, 11)
+    }
+  await deny(a.send({ action: 'policy', full: true, version: original.version }), 403)
+  await deny(a.send({ action: 'edit', team: y }), 403)
+  const edit = (team, actor = a) => actor.send({ action: 'edit', team })
+  await deny(edit({ ...x, players: x.players.slice(1) }), 400)
+  const fake = structuredClone(x)
+  fake.players[1].name = 'Outro'
+  await deny(edit(fake), 403)
+  const policy = async (full) => admin.send({ action: 'policy', version: (await read()).version, full })
+  await policy(true)
+  fake.players[1].name = y.players[1].name
+  await deny(edit(fake), 400)
+  fake.players[1].name = x.players[1].name
+  fake.players[0].pos = 'CA'
+  await deny(edit(fake), 400)
+  await deny(a.send({ action: 'image', image: '/9j/AA==' }), 503)
+  process.env.TERA_FREE_AI = '1'
+  process.env.GEMINI_API_KEY = 'test'
+  const identity = { uid: a.user.uid, auth_time: Math.floor(Date.now() / 1000) }
+  const scan = () =>
+    readImage(identity, { image: '/9j/AA==' }, async () => ({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          {
+            content: { parts: [{ text: JSON.stringify({ players: [{ name: 'Sem posição', pos: '?' }] }) }] },
+          },
+        ],
+      }),
+    }))
+  await db.doc('teraUsage/images').delete()
+  assert.deepEqual((await scan()).players, [{ name: 'Sem posição', pos: '', ovr: null, uncertain: true }])
+  await deny(scan(), 429)
+  await policy(false)
+  const offer = (a, b) => ({
+    action: 'offer',
+    from: a.id,
+    to: b.id,
+    a: a.version,
+    b: b.version,
+    out: a.players[1].id,
+    want: b.players[1].id,
+  })
+  await a.send(offer(x, y))
+  const stale = (await read()).offers[0]
+  await edit(x)
+  await deny(b.send({ action: 'accept', id: stale.id }), 409)
+  await deny(edit(x), 409)
+  const next = (await read()).clubs[0]
+  await a.send(offer(next, y))
+  const id = (await read()).offers[0].id
+  await deny(c.send({ action: 'accept', id }), 403)
+  await b.send({ ...offer(y, next), action: 'counter', id })
+  const counter = (await read()).offers[0].id
+  await c.send(offer(z, y))
+  const competing = (await read()).offers[0].id
+  const results = await Promise.allSettled([
+    a.send({ action: 'accept', id: counter }),
+    b.send({ action: 'accept', id: competing }),
+  ])
+  assert.equal(results.filter((x) => x.status === 'fulfilled').length, 1)
+  const after = await read(),
+    accepted = after.offers.find((o) => o.status === 'accept')
+  await deny(admin.send({ action: 'accept', id: accepted.id }), 409)
+  const sorted = (s) => s.clubs.flatMap((t) => t.players).sort((p, q) => p.id.localeCompare(q.id))
+  assert.deepEqual(sorted(after), sorted(original))
+  assert(after.clubs.every((t) => new Set(t.manualXI.ids).size === 11 && t.players.length === 11))
+  console.log(
+    'OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução',
+  )
+  const report = { edition: after.nextEdition || 99, table: [], ranking: [], games: [{ names: ['A', 'B'] }] }
+  const start = await admin.send({ action: 'start', version: after.version, report })
+  await deny(edit(after.clubs[0]), 409)
+  await deny(a.send(offer(...after.clubs)), 409)
+  report.games[0].score = [2, 0]
+  const update = await admin.send({ ...start, action: 'report', report })
+  await deny(admin.send({ ...update, action: 'report', report: { ...report, games: [] } }), 409)
+  const end = await admin.send({ ...update, action: 'finish', report })
+  await admin.send({ ...end, action: 'reopen' })
+  const archived = JSON.parse((await getDocFromServer(doc(a.store, 'teraArchives', start.run))).data().data)
+  assert.deepEqual(archived.report, report)
+  assert.deepEqual(archived.clubs, after.clubs)
+  const temp = file + '.reset-' + Date.now()
+  execFileSync(process.execPath, ['tv/club/accounts.js', temp, 'REU'])
+  await deny(c.send({ action: 'edit', team: z }), 401)
+  await assertFails(getDocFromServer(doc(c.store, 'teraClub/current')))
+  await new Promise((r) => setTimeout(r, 1500))
+  const restored = await sign(JSON.parse(readFileSync(temp, 'utf8')))
+  assert((await getDocFromServer(doc(restored.store, 'teraClub/current'))).exists())
+  console.log('OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso')
+} finally {
+  await Promise.all(apps.map(deleteApp))
+  await db.terminate()
+}

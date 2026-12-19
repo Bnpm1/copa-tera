@@ -1,4 +1,4 @@
-// Run against a disposable local Firestore emulator with firebase 11 and @firebase/rules-unit-testing 4.
+// Run against a disposable local Firestore emulator with the SDK versions from package-lock.json.
 import {initializeTestEnvironment,assertFails} from '@firebase/rules-unit-testing';
 import * as db from 'firebase/firestore';
 import {readFileSync} from 'node:fs';

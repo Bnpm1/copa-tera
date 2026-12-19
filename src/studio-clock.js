@@ -1,1 +1,1 @@
-setInterval(()=>postMessage(0),33)
+setInterval(() => postMessage(0), 33)

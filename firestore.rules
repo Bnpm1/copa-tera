@@ -20,6 +20,10 @@ service cloud.firestore {
   // Toda escrita oficial passa pelo serviço transacional. Sem cadastro por nick.
   match /teraClub/current { allow get: if member(); }
   match /teraArchives/{edition} { allow get: if member(); }
+  match /teraTrades/{offer} {
+   allow get: if member();
+   allow list: if member() && request.query.limit <= 30;
+  }
   match /teraAudit/{event} {
    allow read: if member() && get(/databases/$(database)/documents/teraMembers/$(request.auth.uid)).data.role == 'admin';
   }

@@ -10,17 +10,18 @@
     "preview": "vite preview",
     "prebuild": "node scripts/voz.cjs && node scripts/balance.mjs 100 0 5 --formations=6",
     "test:balance": "node scripts/balance.mjs 5000 --formations=24",
-    "test:radar": "node scripts/radar-regression.mjs 0 24 72291 true"
+    "test:radar": "node scripts/radar-regression.mjs 0 24 72291 true",
+    "test:club-model": "node scripts/club-model.mjs --check && node scripts/shared-clubs.mjs"
   },
   "dependencies": {
-    "fflate": "0.8.2",
-    "firebase": "^11.10.0",
+    "fflate": "0.8.4",
+    "firebase": "^13.5.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^4.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "autoprefixer": "^10.4.20",
     "mespeak": "2.0.2",
     "playwright": "^1.66.1",
