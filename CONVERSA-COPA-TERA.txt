@@ -4222,3 +4222,7 @@ Próximo passo — Recuperar a base 02a9867 para repetir a auditoria interrompid
 
 Assistente — Achei um detalhe que afeta a bola aérea. O motor calculava a descida da bola no domínio de peito ou coxa, mas a TV não recebia essa altura. Vou corrigir o envio e conferir a trajetória quadro a quadro. Também consegui gerar seis clipes com a versão anterior para testar a compatibilidade.
 Próximo bloco — Validar a queda da bola no Canvas, o envio da altura ao receptor e a compatibilidade da reprodução, depois repetir testes e build.
+
+Assistente — O teste quadro a quadro encontrou outro caso. Quando um bloqueio interrompia o chute, os dois jogadores voltavam ao chão antes de terminar o salto. Corrigi isso e os oito jogos detalhados passaram, com 62 de 62 contatos confirmados. O build também passou.
+Assistente — Repeti os 500 jogos da versão anterior. Dos 524 gols em que a bola passou perto das mãos, 346 ainda atendem aos critérios de altura, reação e posição antes da linha. Isso indica quais lances merecem revisão, sem concluir que o goleiro deveria ter defendido todos.
+Próximo bloco — Publicar AVALIACAO-17-IA-TV.md com 55 telas e 21 critérios, separar resultados de bancada das pendências de uso real e sincronizar as dez branches sem força.
