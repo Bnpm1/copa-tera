@@ -75,7 +75,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const step=2*width,dt=seg.duration/seg.samplesCount/1000
    action.pose={x:coord(offset),y:coord(offset+1),vx:(seg.samples[offset]-seg.samples[offset-step])/dt,vy:(seg.samples[offset+1]-seg.samples[offset+1-step])/dt}
    action.contact=k/n;action.reach=[left,right]
-   action.part=height<3&&Math.abs(dy)<15?'pés':Math.min(left,right)<=reach+3&&(Math.abs(dy)>7||height>10)?'mãos':'corpo'
+   action.part=height<6&&Math.abs(dy)<15?'pés':Math.min(left,right)<=reach+3&&(Math.abs(dy)>7||height>10)?'mãos':'corpo'
    if(!action.corner&&action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
    if(action.part!=='mãos'&&['ponta dos dedos','espalmada'].includes(action.style))action.style='desvio'
    break
@@ -369,7 +369,8 @@ function* bakeRadarPaths(frames){
    const chain=Math.min(3,previousEffort+1)
    const stretch=seg.keeperAction?.reach
    const effort=stretch?clamp((Math.min(...stretch)-13)/10,0,1):0
-   const time=total+residual*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
+   const balance=clamp((seg.bodies?.[seg.diver]?.balance??65)-65,-30,30)
+   const time=total-balance*2+residual*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
    if(time>tail)recovery[seg.diver]={total:time,ms:time-tail,chain}
    else delete recovery[seg.diver]
    if(save)Object.assign(seg.keeperAction,{residual,recoveryMs:time})

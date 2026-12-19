@@ -63,18 +63,30 @@ try{
  send(host,{type:'report',key:'sample',clips})
  send(host,{type:'report',key:'empty',clips:{}})
  const synced=get(host,'pong');send(host,{type:'ping',at:456});await synced
+ const replay={type:'frame',match:'sample',clock:'67:24',replay:true,banner:'REPLAY',action:'Melhores lances'}
  for(let pass=0;pass<2;pass++){
+  // Advance the replay while the spectator is disconnected.
+  const next={...replay,rotation:pass*45}
+  const delivered=get(b,'frame')
+  send(host,next)
+  assert.deepEqual(await delivered,next)
   const viewer=await open()
-  const connected=get(viewer,'info')
+  const connected=Promise.all([get(viewer,'info'),get(viewer,'frame')])
   send(viewer,{type:'watch',id,nick:'Leo',token:'d'.repeat(64)})
-  await connected
+  const [info,restored]=await connected
+  assert.equal(info.match,next.match)
+  assert.deepEqual(restored,next)
   for(const key of ['sample','empty']){
    const pending=get(viewer,'report');send(viewer,{type:'report',key})
    const report=await pending
    assert.deepEqual(report.clips,key==='sample'?clips:{})
   }
-  const closed=once(viewer,'close');viewer.close();await closed
+  const closed=once(viewer,'close');if(pass===0)viewer.terminate();else viewer.close()
+  await closed
  }
+ const resumed=get(b,'frame')
+ send(host,{...replay,replay:false,banner:'',action:'Jogo',clock:'67:25'})
+ assert.equal((await resumed).replay,false)
  console.log('Replay OK',Object.keys(clips).length)
  send(a,{type:'end'});assert.equal((await once(a,'close'))[0],1008)
  send(host,{type:'info',match:'sample',paused:true});assert.ok((await get(b,'info')).paused)

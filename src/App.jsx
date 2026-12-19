@@ -1266,17 +1266,18 @@ function* playMinutes(home,away,opts={}){
     const glove=pose.players[keeper.id],skill=glovesReady()
     const anticipation=clamp((detailValue(keeper.detail,'react')-40)*.003,0,.17)
     delivery.anticipation=anticipation
-    const reach=(travel+anticipation-.23+skill*.0015)*(90+.55*skill)
+    const traffic=defenders.concat(own).filter(x=>distance(pose.players[x.id],drop)<76).length
+    const reach=(travel+anticipation-.23+skill*.0015)*(90+.55*skill)*clamp(1-(traffic-2)*.052,.68,1)
     const gap=distance(glove,drop)
     if(gap<reach+27&&Math.abs(drop.y-275)<115&&Math.random()<clamp((reach+28-gap)/104,.08,.77)){
      delete delivery.badTouch
-     const crowd=defenders.concat(own).filter(x=>distance(pose.players[x.id],drop)<76).length
+     const crowd=traffic
      const danger=clamp(.08+Math.max(0,crowd-2)*.026+(80-skill)*.003+(gap-reach)*.004+pressure(keeper)*.15,.04,.38)
      if(Math.random()<danger){
       delivery.missed={id:keeper.id,drop}
       // A missed intervention exposes the goal. Resolve the shot only at contact.
      }else{
-     const catchBall=gap<reach+6&&Math.random()<.36+skill*.004
+     const catchBall=gap<reach+6&&Math.random()<clamp(.36+skill*.004-Math.max(0,crowd-2)*.09,.16,.8)
      delivery.claim={id:keeper.id,action:catchBall?'catch':'punch',drop}
      play.other=keeper.id;other=keeper
      delivery.outcome=play.type=type='clearance'
@@ -1337,20 +1338,26 @@ function* playMinutes(home,away,opts={}){
    const deny=delivery?0:clamp((23-release.gap)/72,0,.3)
    const u=(roll-deny)/(1-deny)
    const set=!uncovered&&!reversal&&!screened&&available>.12&&Math.abs(movement)<radius*.75
-   const saveRead=set?clamp((radius-Math.abs(movement))/90,0,.085):0
+   // A low block uses the feet only with a clear sight line and time to plant.
+   const low=!delivery&&!directFreeKick&&['rasteira','forte'].includes(finishStyle)
+   const arrivalY=lerpRadar(point.y,play.aimY??275,plane)
+   const plantGap=Math.abs(arrivalY-gloves.y)
+   const footBlock=low&&set&&down<=0&&plantGap<19&&available>.16
+   const saveRead=set?clamp((radius-Math.abs(movement))/90,0,.085)+(footBlock?.09*clamp((read-25)/60,.25,1):0):0
    const conversion=eligible?clamp(chance*(delivery?.94:1.13)*(1-saveRead),0,.86):0
-   type=u<0?'block':u<conversion?'goal':u<conversion+(1-conversion)*.46&&!delivery?.missed?'save':
+   const onTarget=footBlock?.53:.46
+   type=u<0?'block':u<conversion?'goal':u<conversion+(1-conversion)*onTarget&&!delivery?.missed?'save':
     !delivery&&u>.925?'post':'shot'
    if(type==='block')play.other=marker.id
    if(type==='save'){
     other=keeper;
     const stretch=Math.abs((play.aimY??275)-gloves.y)
-    const part=finishStyle==='rasteira'&&stretch<32?'pés':stretch<13&&finishStyle!=='cavadinha'?'corpo':'mãos'
+    const part=footBlock||finishStyle==='rasteira'&&stretch<32?'pés':stretch<13&&finishStyle!=='cavadinha'?'corpo':'mãos'
     if(!delivery&&!directFreeKick&&Math.random()<clamp(.15+(part==='pés'?.1:part==='corpo'?-.06:0)+(finish-read)*.004+(finishStyle==='forte'?.1:0)+Math.max(0,quality)*.1+Math.abs((play.aimY??275)-gloves.y)*.0015+(65-detailValue(keeper.detail,'react'))*.002,.06,.48)){
      // Parry towards the wing where the closest defender has the biggest head start.
      const nearest=(list,v)=>Math.min(...list.filter(x=>x.pos!=='GOL').map(x=>distance(pose.players[x.id],v)));
      const zones=[-1,1].flatMap(sign=>[95,155].map(offset=>({x:side?166:834,y:275+sign*offset})));
-     const safe=v=>nearest(own,v)-nearest(defenders,v)-distance(gloves,v)*.09-((v.y-275)*((play.aimY??275)-gloves.y)<0?stretch*.72:0);
+     const safe=v=>nearest(own,v)-nearest(defenders,v)+Math.abs(v.y-275)*.18-distance(gloves,v)*.09-((v.y-275)*((play.aimY??275)-gloves.y)<0?stretch*.72:0);
      // Hard shots and late reactions reduce directional control.
      const control=clamp((read+25-stretch*.65-(finishStyle==='forte'?18:0))/100,.12,.9)
      const dest=Math.random()<control?zones.sort((a,b)=>safe(b)-safe(a))[0]:
@@ -1362,7 +1369,7 @@ function* playMinutes(home,away,opts={}){
     keeperAction=play.keeperAction={part,corner,reversal:!!play.reversal,style:corner?'desvio para escanteio':loose?(stretch>=32&&part==='mãos'?'ponta dos dedos':part==='mãos'?'espalmada':'desvio'):'encaixe'}
    }else if(type==='block')other=marker;
    if(delivery)delivery.outcome=type;
-   contactRead={deny,conversion,edge,uncovered,saveRead,available,x:point.x,y:point.y,gap:Math.round(gap),unstable,aimY:play.aimY,quality:+quality.toFixed(3),before};
+   contactRead={deny,conversion,edge,uncovered,saveRead,available,footBlock,onTarget,screened,x:point.x,y:point.y,gap:Math.round(gap),unstable,aimY:play.aimY,quality:+quality.toFixed(3),before};
    Object.assign(play,{type,finishStyle,rush,other:other?.id,loose});
   });
   if(challenged&&!delivery&&!directFreeKick){
@@ -1475,13 +1482,15 @@ function* playMinutes(home,away,opts={}){
    // Keep these estimates independent of the release and the eventual block.
    const calibration=kind==='free'?12/15.8:kind==='peito'?16/19.43:kind==='coxa'?13/14.34:kind==='cabeça'?20/21.76:1
    const estimate=Math.round(range)<275?+(action.rawXG*correction).toFixed(4):action.rawXG
-   action.xG=+(estimate*calibration).toFixed(4)
+   // Avoid leaking the rolled outcome into xG. Include pre-release pressure.
+   const correction21=kind==='free'?.83:kind==='cavadinha'?1.09:kind==='forte'?.96:kind==='peito'?.92:1
+   action.xG=+clamp(estimate*calibration*correction21*(1-(contactRead.saveRead||0)*.45),.001,.98).toFixed(4)
   }
   if(penaltyKick&&penaltyPlan?.probability)action.xG=penaltyPlan.probability
   if(contactRead){
    action.creationXG=chanceValue(origin,side,contactRead.gap,!!delivery,false)
    action.blockedInFlight=!!contactRead.block
-   action.postShotXG=delivery?.missed&&action.type==='goal'?1:['goal','save'].includes(action.type)?+(contactRead.conversion/(contactRead.conversion+(1-contactRead.conversion)*.46)).toFixed(3):0
+   action.postShotXG=delivery?.missed&&action.type==='goal'?1:['goal','save'].includes(action.type)?+(contactRead.conversion/(contactRead.conversion+(1-contactRead.conversion)*(contactRead.onTarget??.46))).toFixed(3):0
   }
   action.estimatedOrigin=!contactRead
   const supplier=action.delivery?.taker||(action.setupPass?action.passer:null)
@@ -1739,19 +1748,25 @@ function radarPlanner(home,away,interval=true,compile=null){
   const onTouchline=(b.y<82||b.y>468)&&progress<.6
   const counterPress=!restart&&(plan.pressLoss||breaking&&progress<.68&&block>=0||onTouchline&&block>.12)
   const spare=team(side).length>team(1-side).length
+  // Keep a midfield screen tied to the actual back line even after a dismissal.
+  const backs=outfield.filter(z=>z.i!==side&&SECTOR(z.slot||z.p.pos)==='ZAG')
+  const lineDepth=backs.length?backs.reduce((n,z)=>n+attackDepth(state.players[z.id].x,z.i),0)/backs.length:line
+  const anchor=!restart&&team(side).filter(z=>z.id!==focus&&(z.slot||z.p.pos)==='VOL').sort((a,b2)=>radarDistance(state.players[a.id],b)-radarDistance(state.players[b2.id],b))[0]
+  const width=spare?94:132
   const press=rank(team(1-side)).sort((u,v)=>{
    const cost=z=>radarDistance(state.players[z.id],b)/(55+.45*ability(z.p,'pace'))+((state.players[z.id].x-b.x)*d<-14?.48:0)+((beaten.get(z.id)||0)>k?.8:0)+(100-ability(z.p,'defend'))*.004+(SECTOR(z.slot)==='ZAG'&&progress<.65?.35:0);
    return cost(u)-cost(v);
   }).filter(z=>(Math.abs(z.base.x-b.x)<225+block*35+(counterPress?65:0)||radarDistance(state.players[z.id],b)<155)&&radarDistance(state.players[z.id],b)<240+block*30+(counterPress?55:0)).slice(0,pressingCount(team(1-side).length,team(side).length,progress,counterPress,block));
   // The spare defender protects the goal-side channel instead of chasing the ball.
-  const screen=!restart&&progress>.36&&press.length?rank(team(1-side)).find(z=>
+  const screen=!restart&&progress>.27?rank(team(1-side)).find(z=>
    !press.includes(z)&&SECTOR(z.slot||z.p.pos)!=='ATA'&&
-   (state.players[z.id].x-b.x)*d>12&&radarDistance(state.players[z.id],b)<225):null
+   (state.players[z.id].x-b.x)*d>8&&radarDistance(state.players[z.id],b)<258):null
   const support=rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)!=='ZAG'&&Math.abs(z.base.x-b.x)<285&&radarDistance(state.players[z.id],b)<300).slice(0,2);
   const pair=progress>.5&&!restart?rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)==='ATA').slice(0,2):[];
   const supportTargets=[];
   const nearby=team(1-side).map(q=>state.players[q.id]);
-  const flank=b.y<275?-1:1,fullbacks=team(side).filter(z=>['LD','LE'].includes(z.slot||z.p.pos)),overlap=progress>.49&&progress<.9&&!restart&&Math.abs(b.y-275)>95&&intent>-.75&&
+  const flank=b.y<275?-1:1,fullbacks=team(side).filter(z=>['LD','LE'].includes(z.slot||z.p.pos)),overlap=progress>.49&&progress<.9&&!restart&&Math.abs(b.y-275)>88&&intent>-.75&&team(side).length>=team(1-side).length&&
+   team(side).filter(q=>q.id!==focus&&q.p.pos!=='GOL'&&attackDepth(state.players[q.id].x,side)<progress*1000-60).length>=3&&
    lane(b,bound(b.x+d*105,flank<0?45:505),nearby).gap>28&&
    team(side).some(q=>['PE','PD','ME','MD','ATA'].includes(q.slot||q.p.pos)&&radarDistance(state.players[q.id],b)<115)?fullbacks.sort((a,b2)=>Math.abs(a.base.y-b.y)-Math.abs(b2.base.y-b.y))[0]:null;
   const coverCost=z=>{
@@ -1873,8 +1888,15 @@ function radarPlanner(home,away,interval=true,compile=null){
     const marker=guard&&state.players[guard]
     if(z===pair[1]&&marker&&radarDistance(marker,start)<105){
      // Occupy the space vacated by the decoy, without sending both men into it.
-     const pocket=bound(start.x+d*48,start.y-sign*92)
-     if(lane(b,pocket,nearby).space>32){x=pocket.x;y=pocket.y;limit=128}
+     const line=nearby.map(q=>attackDepth(q.x,side)).sort((a,b)=>b-a)[1]
+     const edge=Math.max(500,attackDepth(b.x,side),line-9)
+     const pockets=[-92,-54,42].map((dy,j)=>{
+      const depth=Math.min(edge,attackDepth(start.x,side)+(j===2?-12:48))
+      const p=bound(side?1000-depth:depth,start.y+sign*dy)
+      const route=lane(b,p,nearby)
+      return {p,score:Math.min(100,route.space)+Math.min(route.gap,60)*.9-.23*radarDistance(v,p),space:route.space}
+     }).sort((a,b)=>b.score-a.score)
+     if(pockets[0].space>32){x=pockets[0].p.x;y=pockets[0].p.y;limit=128}
     }
     if(z===runner){
      const prior=decoys.get(runner.id),open=bound(start.x+d*68,start.y-(prior?.sign??sign)*55)
@@ -1966,16 +1988,45 @@ function radarPlanner(home,away,interval=true,compile=null){
      }
     }
    }
-   const activeRun=pi>=0||si>=0||z===screen||z===overlap||pair.includes(z)
+   if(!restart&&!duelPreview&&z.id!==focus&&!overrides[z.id]){
+    if(!attacking&&pi<0&&role==='MEI'){
+     const cap=clamp(lineDepth+width,165,630)
+     const actual=attackDepth(x,z.i)
+     if(actual>cap){
+      const depth=lerpRadar(actual,cap,spare?.88:.51)
+      x=z.i?1000-depth:depth
+     }
+     if(spare)y=lerpRadar(y,275+clamp((b.y-275)*.36+(z.base.y-275)*.55,-150,150),.45)
+    }
+    if(attacking&&z===anchor&&z!==coverRunner&&progress>.24){
+     // Offer a return pass on the side away from the nearest opponent.
+     const depth=clamp(progress*1000-(breaking?88:118),125,703)
+     const options=[-1,1].map(sign=>bound(side?1000-depth:depth,clamp(b.y+sign*78,95,455)))
+     const score=p=>{
+      const path=lane(b,p,nearby)
+      return Math.min(85,path.space)+Math.min(55,path.gap)-.22*radarDistance(v,p)
+     }
+     const target=score(options[0])>score(options[1])?options[0]:options[1]
+     x=lerpRadar(x,target.x,.61);y=lerpRadar(y,target.y,.62)
+    }
+    if(attacking&&z===overlap&&coverRunner){
+     const edge=Math.max(500,b.x*d+(side?1000:0),nearby.map(q=>attackDepth(q.x,side)).sort((a,b)=>b-a)[1]-8)
+     const depth=Math.min(edge,progress*1000+clamp(64+intent*36,42,112))
+     x=lerpRadar(x,side?1000-depth:depth,.74)
+     y=lerpRadar(y,flank<0?51:499,.73)
+    }
+   }
+   const activeRun=pi>=0||si>=0||z===screen||z===anchor||z===overlap||pair.includes(z)||spare&&!attacking&&role==='MEI'
    if(!restart&&!duelPreview&&!attacking&&!overrides[z.id]){
     if(pi===0){
-     const lead=clamp((b.y-state.ball.y)*.24,-16,16)
+     const lead=clamp((b.y-state.ball.y)*(plan.pressLoss?.38:.24),-19,19)
+     if(plan.pressLoss&&!spare&&radarDistance(v,b)<135)limit*=1.2
      x=lerpRadar(x,b.x+d*29,.58)
      y=lerpRadar(y,b.y+lead+clamp((275-b.y)*.12,-12,12),.68)
     }else if(z===screen){
-     const target=clamp((975-progress*1000)*.46,35,106)
-     x=lerpRadar(x,b.x+d*target,.62)
-     y=lerpRadar(y,b.y+(275-b.y)*.43,.58)
+     const target=clamp((975-progress*1000)*.40,35,82)
+     x=lerpRadar(x,b.x+d*target,.77)
+     y=lerpRadar(y,b.y+(275-b.y)*.34,.66)
     }
    }
    const g=bound(x,y);let dist=radarDistance(v,g);
@@ -2015,8 +2066,9 @@ function radarPlanner(home,away,interval=true,compile=null){
    // Keep the block compact between touches. Preserve planned contacts and restarts.
    if(!restart&&z.id!==focus&&!overrides[z.id]&&z.id!==duelPreview?.opponent){
     if((beaten.get(z.id)||0)>k)limit*=.36;
-    const effort=activeRun?(pi===0?.49:.37):.19
+    const effort=activeRun?(pi===0?.53:z===screen?.47:.37):.19
     limit*=role==='GOL'?.39:effort*(currentPlay.minute>90&&!activeRun?.85:1)
+    if(spare&&!attacking&&role==='MEI'&&pi<0)limit*=1.22
     limit=Math.min(limit,dist*(activeRun?.67:.48));
    }
    const t=dist>limit?limit/dist:1;ps[z.id]={x:lerpRadar(v.x,g.x,t),y:lerpRadar(v.y,g.y,t)};
@@ -2505,17 +2557,39 @@ function radarPlanner(home,away,interval=true,compile=null){
   else if(e.restartInfo?.kind==='shortFreeKick'){
     const p=state.ball,depth=attackDepth(p.x,side)
     const advance=clamp((825-depth)*.5,4,102)
-    const target=bound(p.x+d*advance,p.y+(p.y<275?64:-64));
+    const defenders=team(1-side).map(z=>state.players[z.id])
+    const candidates=[64,-64,110,-110].map(dy=>bound(p.x+d*advance,p.y+dy))
+    const score=q=>{
+     const path=lane(p,q,defenders)
+     return Math.min(path.gap,48)+.52*Math.min(path.space,90)-.12*radarDistance(q,state.players[actor.id])-.09*Math.abs(q.y-275)
+    }
+    const target=candidates.filter(q=>Math.abs(q.y-p.y)>40).sort((a,b)=>score(b)-score(a))[0]
     const ps=shape(p,side,passer.id,k+1,{[passer.id]:state.players[passer.id],[actor.id]:contact(target,actor.id)});
     // A depth run, a return pass and a wide outlet. Keep the centre backs in reserve.
     const pool=team(side).filter(z=>z.id!==actor.id&&z.id!==passer.id&&z.p.pos!=='GOL')
     const guards=team(1-side).filter(z=>z.p.pos!=='GOL')
+    // Assign the nearest defender to the receiver before matching secondary runs.
+    const screen=bound(target.x+d*34,target.y+(275-target.y)*.1)
+    const tracker=nearest(guards,screen)
+    if(tracker&&radarDistance(screen,p)>92){
+     guards.splice(guards.indexOf(tracker),1)
+     const from=state.players[tracker.id],step=Math.min(1,118/Math.max(1,radarDistance(from,screen)))
+     const dest=bound(lerpRadar(from.x,screen.x,step),lerpRadar(from.y,screen.y,step))
+     if(radarDistance(dest,p)>92)ps[tracker.id]=dest
+    }
     const sign=p.y<275?1:-1,options=[]
     const line=team(1-side).map(z=>attackDepth(state.players[z.id].x,side)).sort((a,b)=>b-a)[1]
     for(const [dx,dy] of [[-76,88],[136,-94],[48,179]]){
      const x=Math.min(Math.max(depth,500,line-10),depth+dx)
      const y=clamp(p.y+sign*dy,50,500)
-     const zone=bound(side?1000-x:x,Math.abs(y-p.y)<40?p.y+sign*142:y)
+     const baseY=Math.abs(y-p.y)<40?p.y+sign*142:y
+     const choices=[0,-38,38].map(shift=>bound(side?1000-x:x,baseY+shift))
+     const openness=q=>{
+      const path=lane(p,q,defenders)
+      const separation=Math.min(105,radarDistance(target,q),...options.map(id=>radarDistance(q,ps[id])))
+      return Math.min(70,path.gap)+Math.min(90,path.space)+separation*.72-Math.abs(q.y-baseY)*.22
+     }
+     const zone=choices.sort((a,b)=>openness(b)-openness(a))[0]
      const cost=z=>radarDistance(state.players[z.id],zone)+(dx>0&&SECTOR(z.slot||z.p.pos)==='ZAG'?170:0)
      pool.sort((u,v)=>cost(u)-cost(v))
      const runner=pool.shift()
@@ -2666,7 +2740,7 @@ function radarPlanner(home,away,interval=true,compile=null){
       const cue=openings.get(z.id)
       const free=cue?.side===side&&e.minute-cue.minute<=2&&!v.uncertainty&&route.gap>18&&route.space>39&&
        (v.x-start.x)*d>0&&radarDistance(pose.players[cue.guard]||v,v)>42
-      return {z,v,dist,free,quality:(free?12:0)+Math.min(60,route.space,route.gap)-(v.uncertainty||0)+clamp((v.x-start.x)*d,-100,120)*.08-dist*.04}
+      return {z,v,dist,free,quality:(free?19:0)+Math.min(60,route.space,route.gap)-(v.uncertainty||0)+clamp((v.x-start.x)*d,-100,120)*.08-dist*.04}
      }).filter(o=>o&&o.dist>45&&o.dist<300&&attackDepth(pose.players[o.z.id].x,side)<=off&&o.quality>threshold+(e.overload?7:14)).sort((a,b)=>b.quality-a.quality)[0]
      if(best){
       const creative=trait(passerNow)==='Criativo'||detailValue(passerNow.detail,'vis')>77
