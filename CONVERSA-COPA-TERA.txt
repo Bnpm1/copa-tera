@@ -4025,3 +4025,111 @@ Média geral de IA e física 9,59.
 ## Prompt de continuidade
 
 Continue o FutTera em Bnpm1/copa-tera na main. Leia primeiro CONVERSA-COPA-TERA.txt, AVALIACAO-REBOTES-25.md e avaliacao-rebotes/testes.json. Confira histórico, branches e PRs desde o último registro. Antes de cada bloco registre no TXT as falas e o próximo passo. Preserve saves, escalações, artes dos 13 clubes, Limoeiro, Copas de 13 e entrada segura na Série D. Execute as 25 próximas melhorias, priorizando 1–15. Separe ensaios dirigidos de ocorrências espontâneas, valide xG com sementes novas e preserve velocidade abaixo de 3 e excesso líquido zero sem cortar jogadas. Teste completo e progressivo, com e sem Drama, 0,5×, 1×, 2× e 4×, as 17 formações dos dois lados, Limoeiro em Times, anfitrião e TV, 55 telas e 21 critérios. Compare notas com evidências e informe regressões. Foque PC, exclua celular e redes físicas diferentes. Integre apenas o validado à main e atualize as dez branches sem força. Coloque resultados, pendências, commits, próximas 25 e novo prompt no TXT e na resposta.
+
+18/12/2026 — Continuação após 40693ef
+Usuário: já anotou tudo isso no txt?
+Assistente: Vou conferir o TXT na main para ver se o registro inclui também a confirmação da sincronização.
+Assistente: Sim, Brunno. Conferi agora o [CONVERSA-COPA-TERA.txt](https://github.com/Bnpm1/copa-tera/blob/main/CONVERSA-COPA-TERA.txt).
+
+Estão registrados:
+
+- Nossas mensagens e etapas de desenvolvimento.
+- As melhorias realizadas.
+- Os resultados dos testes.
+- As 76 avaliações individuais, com notas e justificativas.
+- Os commits de código e relatório.
+- Todas as pendências.
+- As próximas 25 melhorias detalhadas.
+- O novo prompt de continuidade.
+
+Único detalhe: a confirmação final da sincronização das 11 branches aconteceu depois da gravação do TXT. A instrução para sincronizá-las está registrada, e todas foram efetivamente sincronizadas em 40693ef.
+Usuário: essa ultima mensagem que voce falou tambem ta lá já?
+Assistente: Ainda não. Minha última mensagem e a confirmação final da sincronização das 11 branches em 40693ef ainda não estão registradas no TXT.
+Usuário: então anota tudo que falta no txt incluindo essas nossas ultimas mensagens e a confirmação da sincronização, depois quero que voce faça alguns ajuste antes de mexer nessas alterações ai pq verifiquei umas coisinhas:
+
+quero que coloque penalti quando for falta dentro da área(pois ta rolando falta dentro da área e agindo como falta normal), também quero que o goleiro não saia do gol aleatoriamente igual ocorreu  no meio de um dos games onde ele foi cobrar lateral, quero também que melhore o sistema de falta pois as faltas dentro da area tao ocorrendo fora no mapa e ai eles correm pra dentro da área, quando rolar uma falta normal fora da área quero que de tempo dos jogadores rivais irem se ajeitar para barreira em posição(os de ataque também), quero que reveja todos os botoes de todos os menus ver se estão no tamanho correto cabendo em tudo, quero também que quando finalizar um campeonato ele limpe a tela invés de ficar todas as infos do campeonato finalizado como se ainda tivesse rolando, quero também que a transmissão fique mais fluida e lisa pois as vezes parece que os bots tão sei la viajando e isso em 1x 2x e 4x(deixe o 1x e 2x um pouco mais rápido parece que eles tao muito lento sei lá) quero também que o menu de time e nas apresentações no mini campinho que aparece as cartinhas apareça a formação(pode ser num dos 4 cantos e o over geral do time), quero também que você pegue e coloque uma opção de campeonato que é invés de manual ou sorteado ele pegue a edição anterior e coloque os 3 melhores classificados já na chave superior e o resto vai pra preliminar, quero também que ajeite o time do cartoon FC(pois as informações durante o campeonato status de jogadores e etc estão os do primeiro time que era o xupaypau e sem contar que os player e fotos aparecem os da antiga formação invés da nova que eu mandei foto então vou mandar de novo) ajeite nos formatos dos cards para apresentação também,  quero também que melhore bastante a transmissão e IA o esquema de penalti por falta dentro da área siga a mesma estatistica da de final de jogo, e também coloque acrescimos no intervalo antes do 2 tempo baseado em quantas faltas cartões e paralizações tiver assim como no segundo tempo
+Anexo: image.webp, Cartoon FC 4-3-3.
+Assistente: Vou registrar as últimas mensagens e a confirmação da sincronização no TXT antes de alterar o código. Depois vou priorizar os problemas que você encontrou, começando pelas faltas, pelo posicionamento dos goleiros e pelo Cartoon FC da imagem. A lista anterior de 25 melhorias fica para depois desses ajustes.
+Usuário: continue o que ta fazendo porém também já deixe a pessoa que logou numa conta la na tv tera ja logar automaticamente quando entrar a 2 vez  só com o link dai por que as vezes ele nao lembra o nick que registrou ai nao consegue mais acessar, se a pessoa já registrou o nick só vai precisar do link pra acessar dai,
+Assistente: Vou incluir esse pedido no TXT e verificar como a Tera TV reconhece quem já entrou. O objetivo é que o link abra a conta certa no mesmo navegador, sem pedir o nick de novo.
+Usuário: pode continuar
+Confirmação histórica: main e as dez branches sincronizadas em 40693ef. Main reconferida nesta retomada. Permanecem as pendências e 25 propostas do bloco anterior, depois dos pedidos acima.
+Próximo bloco: reentrada de perfil confirmado e atualização do Cartoon FC em saves, cartas e transmissão.
+Assistente: Encontrei duas causas no código. A Tera TV já guardava o perfil confirmado, mas apagava o nick na tela de entrada. E o simulador limitava a posição registrada da falta a um ponto fora da área. Vou usar o local do contato para decidir a cobrança e conferir se a bola permanece ali até o reinício.
+Próximo bloco: arbitragem, barreira e movimentação, pênaltis, laterais, acréscimos e sincronização dos relógios.
+Verificação parcial: o teste Limoeiro identificou cópia desnecessária de um clube preservado. O teste do radar não reconhecia barreira e esperava a falta duplicada na fase de cobrança. Próximo bloco: corrigir a migração, validar a origem dos pênaltis, testar menus e implementar classificação e encerramento.
+Assistente: O teste do Limoeiro passou, incluindo a migração e as 380 partidas da Série D. As quatro primeiras simulações do radar passaram com pico abaixo de 3, mas nenhuma gerou pênalti em jogo. Vou testar os limites da área e procurar cobranças em novas partidas antes de considerar essa parte validada.
+Próximo passo: arquivar a Copa ao fechar a cerimônia, usar os IDs do pódio nas duas chaves de 13 e testar reentrada no navegador e os três locais das cartas.
+Assistente: Nas 20 partidas seguintes apareceram 13 pênaltis e duas cobranças em que defensores se atrapalharam ao formar a barreira. Também encontrei cartas mais largas que seus botões nas apresentações. Vou corrigir esses dois pontos e repetir os casos que falharam.
+Próximo bloco: reduzir cruzamentos na montagem da barreira, conferir tamanho das cartas, preservar acréscimos no arquivo, incluir eventos na massa de teste e verificar login persistente.
+Assistente: A Tera TV reconheceu o perfil ao reabrir o link em outra aba do mesmo navegador. Em um perfil limpo, manteve o cadastro separado. As duas falhas de barreira também foram corrigidas. Vou conferir agora o limite de movimento com o aumento de 6% no ritmo de 1x e 2x.
+Próximo bloco: incluir a velocidade efetiva na regressão, corrigir divisões por tempo no mapa e na súmula, ajustar a faixa de nome na carta e confirmar dimensões em PC.
+Assistente: Na revisão em 1440 × 960, os 1.033 botões visíveis nas 55 telas ficaram sem estouro de conteúdo. As 17 formações passaram dos dois lados. O pico do radar foi 2,9572 ou menos, com excesso líquido zero nas 20 partidas. Vou repetir a revisão em uma tela menor de PC e conferir o tempo real de reprodução sem outros testes pesados em paralelo.
+Próximo bloco: retirar o goleiro também da seleção aleatória de ações de linha, preservar sua reposição após defesa, conferir nomes nos eventos antigos e revisar 1280 × 720.
+Inspeção de teste: a simulação completa do script de regressão usava o planejador sem reinício de intervalo. Próximo passo: habilitar o mesmo reinício usado em produção, checar o tempo calculado e comparar plano e desfecho das cobranças.
+Assistente: Em 1280 × 720, a revisão também passou sem estouro nos botões. No teste em tempo real a 4x, as 384 fases apareceram, mas a partida levou 64,97 segundos para 57,5 segundos programados, incluindo uma pausa e um travamento simulados. Vou testar uma mudança no momento em que o navegador inicia cada fase.
+Próximo bloco: iniciar o relógio após a atualização do DOM e antes da pintura. Comparar a mesma partida sem mudar amostragem ou cortar lances.
+Com o sorteio de jogadores de linha corrigido, as sementes 608141 e 208322 expuseram duas aproximações abaixo de 24 na preparação da barreira. Próximo bloco: elevar a distância entre companheiros durante os ajustes e repetir as mesmas sementes, sem alterar a tolerância do teste.
+Assistente: O novo teste em 4x exibiu as 384 fases em 59,55 segundos, com 55 segundos programados. A duração prevista também mudou, então os dois ensaios não permitem atribuir toda a diferença à alteração. Vou registrar esse atraso real separado do excesso calculado pelo simulador.
+Assistente: O código testado já está na main, no commit 3d0f7b9. A rodada final confirmou 156 contatos, 12 pênaltis e nenhuma falha de regressão nas 20 partidas. Vou conferir as demais branches e incluir a confirmação no TXT.
+
+## Entrega dos ajustes prioritários de 18/12/2026
+Confirmação da sincronização do código. Em 18/12 conferi por comparação do GitHub que as 11 referências estavam idênticas a 40693ef antes da alteração e depois idênticas a 3d0f7b9305c584ed0089fce92caa89e26564dd02. Nenhum PR aberto na consulta. Avanços sem força, preservando os históricos.
+Branches conferidas:
+evolucao/apoio-drible-ritmo-18
+evolucao/autonomia-em-campo-18
+evolucao/decisoes-por-lance-18
+evolucao/ia-40
+evolucao/ia-coletiva-17
+evolucao/leitura-de-campo-18
+evolucao/leitura-de-jogo-18
+main
+melhorias/ia-chat-pc
+melhorias/tera-direto-1712
+melhorias/transmissao-estadios-ia
+
+Resposta e resultados da etapa:
+- O link da Tera TV entra automaticamente com o perfil confirmado salvo naquele navegador e origem. O convite compartilhado não identifica uma pessoa. Perfil novo, outro navegador, armazenamento apagado ou navegação privada sem o perfil exigem cadastro ou restauração. O organizador precisa estar transmitindo. Testei cadastro, fechar a aba e entrar só com o link, e outro perfil isolado, em Chromium com servidor local. npm test da TV passou. A publicação no GitHub não confirma a implantação do servidor de produção.
+- Arbitragem pelo ponto da bola no contato. Inclusive a linha das duas áreas do campo, x 25 a 170 ou 830 a 975, y 120 a 430. Cartões no lance original. Cobrança na fase seguinte com a mesma fórmula de chance e modelo de voo da disputa, sem contar uma segunda infração. A partida se estende para a cobrança pendente. Fora da área há barreira e posicionamento ofensivo no chute direto, movimentação na bola alçada e opção curta nas faltas distantes. O goleiro saiu da escolha aleatória de jogadores de linha e do lateral. Mantive reposições, saídas defensivas e escanteio ofensivo de fim de partida em desvantagem.
+- Acréscimos calculados por período a partir de faltas, cartões, gols, atendimento, VAR e reinícios, com pesos estimados. Relógio, troca de campo, estatísticas, mapas e súmula acompanham o intervalo. Ajuste de 6% em 1x e 2x, com folga para o limite físico.
+- Cartoon FC com escudo e 11 retratos do image.webp enviado, 4-3-3 e nomes oficiais, inclusive nas apresentações. Migração por IDs e nomes antigos conhecidos, conservando números de desempenho, edições e transferências. Formação e OVR no minicampo. Inspeção visual de Cartoon e Limoeiro em Times, apresentação do anfitrião e Tera TV. Nenhum save pessoal foi aberto ou sobrescrito.
+- Ao fechar o pódio da Copa coroada, arquivar os jogos, limpar a chave ativa e avançar a edição. Na Liga continua a passagem de temporada. Nos dois formatos de 13, o botão de pódio anterior dá vagas diretas aos três medalhistas e sorteia as cinco preliminares entre os dez restantes. Com histórico incompleto ou medalhista ausente fica desabilitado. Manual e sorteio continuam.
+- node scripts/limoeiro.mjs passou. 13 clubes, chaves simples e com repescagem, 78 jogos de pontos corridos, arquivo, restauração, entrada na Série D de 380 jogos, testes do Cartoon e do pódio. npm run build passou.
+- scripts/radar-regression.mjs com argumentos 2 12 608141 true live e 2 12 208322 true. Vinte partidas em estresse, 1.903 minutos, 74/74 e 82/82 contatos, sem falhas. Todos os 16 perfis de amostragem (0,5x, 1x, 2x, 4x, com e sem Drama, completo e progressivo). Pico 2,95741 por quadro equivalente e excesso líquido programado de 0 ms por jogo. 12 pênaltis durante o jogo, 10 gols, 2 defesas. scripts/two-reds.mjs e scripts/second-ball.mjs long passaram nos dois modos. Os 18 minutos extras do ensaio longo foram induzidos para testar o relógio.
+- Chromium em 1440 × 960 com Cartoon e 1280 × 720 com Limoeiro. 55 telas em cada execução e 1.033 ocorrências de botões visíveis por execução. Sem estouro medido ou rolagem horizontal da página. Conferidas 17 formações nos dois lados e contagens por linha. Não houve clique individual em todos os botões. Zoom CSS de 125% e 150% sem estouro nos nomes medidos. O servidor de desenvolvimento registrou falha do WebSocket de recarga do Vite. A TV foi testada separadamente com o servidor real local.
+- scripts/tv-frames.mjs 4 recebeu 2.984 quadros em 376 fases, retomou a sequência 1.310 no intervalo e registrou pico de 2,7894. O ensaio de relógio 4x em Chromium mostrou 384/384 fases e levou 59,55 s para 55 s previstos, incluindo pausa de 700 ms e travamento induzido de 185 ms. O excesso de parede de 4,55 s ainda precisa melhorar. Sem alegar 16 partidas cronometradas em navegador.
+
+Pendências: nas 20 partidas, 310 finalizações, 37 marcadas como continuação, 88 defesas e nenhuma sequência dupla ou tripla detectada. xG acumulado 64,64 frente a 53 gols na amostra de estresse. Revalidar por faixa e com amostra maior, sem forçar conversão. Verificar implantação, saves pessoais antigos se disponibilizados, migrações de nomes não reconhecidos, cadência real nos 16 perfis e navegação integral. Não houve nova rodada de notas. Últimas médias documentadas em AVALIACAO-REBOTES-25.md: Copa 9,46, Liga 9,48, TV 9,48, IA e física 9,59, projeto 9,50.
+Próximo passo: publicar este registro nas mesmas 11 branches e conferir a igualdade novamente. O commit que contém o próprio registro fica identificado pelo histórico do GitHub.
+## Pendências e próximas 25 melhorias
+
+1. Reproduzir a dupla espontânea a partir do estado anterior à defesa e salvar posição, velocidade, mão e tempo de recuperação em cada contato.
+2. Buscar triplas espontâneas em pelo menos 500 partidas novas e publicar a frequência por mil defesas, inclusive se for zero.
+3. Separar no contador mergulho, defesa e corte do cruzamento. Exigir três contatos com o mesmo goleiro e a mesma posse para chamar de tripla.
+4. Comparar chute, recuo e passe após sobra ofensiva com o mesmo portador, variando só ângulo e pressão. Investigar o excesso de chutes imediatos.
+5. Acompanhar a posse entre quadros aos 500, 1.000 e 3.000 ms e identificar se a sobra passou por outro atleta antes do vencedor.
+6. Validar o lado de saída de cada desvio para escanteio contra o ponto de cruzamento da linha, inclusive no minuto 45.
+7. Separar a decisão de criar uma chance das taxas de gol ainda usadas no simulador rápido, no VAR e nas bolas aéreas.
+8. Registrar alcance das duas mãos e altura da bola nos chutes que passam pelo goleiro. Medir falsos encaixes antes de mudar o alcance.
+9. Comparar xG de criação, de contato e pós-chute por faixa de pressão com Brier e intervalos de confiança em uma reserva lacrada.
+10. Acumular pelo menos 500 chutes entre 300 e 399 em cada modo e comparar faixas de 25 unidades antes de mudar o fator de distância.
+11. Separar domínio de peito, cabeceio direto e finalização após domínio. Conferir o instante dos dois saltos em câmera lenta.
+12. Testar leitura antecipada do batedor e do goleiro nas disputas por pênaltis e confrontar com as cobranças durante o jogo.
+13. Ampliar a comparação dos meias para 100 pares com elencos iguais e lados trocados, medindo gols, assistências, passes-chave e perdas por 90.
+14. Repetir a mesma corrida falsa com a reação do marcador ligada e desligada. Medir espaço criado e passe recebido pelo companheiro.
+15. Ampliar o 9 contra 11 com placares fixos e duração igual para os dois lados, medindo também a distância entre as linhas.
+16. Acompanhar cada disputa tripla até a próxima posse estável, repetir com empates de chegada e medir vantagem por lado.
+17. Criar casos fixos de faltas perto da área, intervalo e acréscimos. Comparar ponto da infração, reposição e primeiro toque.
+18. Medir partidas inteiras em tempo real nos 16 perfis, com pausas e travamentos padronizados. Reduzir o atraso sem descartar fases.
+19. Verificar o pico também entre o último quadro de uma fase e o primeiro da próxima no receptor, descontando a inversão de campo.
+20. Automatizar a troca de esquema durante a partida nos dois clubes e conferir as 17 animações completas também na TV.
+21. Substituir recortes de baixa resolução apenas quando houver originais individuais disponíveis. Conferir os 143 retratos e os 13 escudos.
+22. Testar os nomes mais longos em escala nativa de 125% e 150% no PC, com teclado, final e redução de movimento em todos os efeitos.
+23. Reconectar durante o replay de uma súmula, conferir todos os quadros e repetir com arquivos antigos reais, inclusive sem clipe.
+24. Alternar a ordem dos ensaios de memória em históricos reais de 30 temporadas e testar filtros com minutos ausentes, parciais e zero.
+25. Refazer os 55 fluxos por navegação completa em três larguras de PC e nos três navegadores, medindo pintura real, quadros lentos e tarefas longas.
+
+
+Novo prompt de continuidade
+Continue o FutTera em Bnpm1/copa-tera na main. Leia o fim de CONVERSA-COPA-TERA.txt, AVALIACAO-REBOTES-25.md, AVALIACAO-CONTATO-25.md e os testes de referência. Último código desta etapa 3d0f7b9. Confira commits, PRs e branches posteriores, registre no TXT os diálogos e o próximo passo antes de cada bloco e preserve saves, os 13 clubes, Cartoon FC, Limoeiro e a entrada segura na Série D. Confira a reentrada automática pelo convite no mesmo navegador, o pódio anterior, a limpeza da Copa, faltas, barreira, goleiros e os acréscimos dos dois tempos. Retome as 25 melhorias acima priorizando 1 a 15, use novas sementes, meça duplas, triplas, rebotes e xG sem impor gols. Mantenha pico abaixo de 3 e orçamento líquido zero sem cortar jogadas. Reduza a diferença de tempo real. Valide os 16 perfis de transmissão, 17 formações dos dois lados, 55 telas e 21 critérios com notas e justificativas individuais baseadas em evidência. Foque PC, sem celular nem redes físicas diferentes. Integre o validado à main e sincronize as outras dez branches sem força. Informe resultados, limitações, commits e prompt no TXT e na resposta.
+Assistente: Confirmei que as 11 branches estavam idênticas em 3d0f7b9. O TXT já inclui essa confirmação, as últimas mensagens, os testes, as pendências e o prompt de continuidade. Vou publicar o registro e conferir novamente as 11 referências.
