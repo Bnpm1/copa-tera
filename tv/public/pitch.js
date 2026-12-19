@@ -83,15 +83,16 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
  for(const [i,dy] of [-offset,offset,-offset-34,offset+34].entries()){
   const cy=y+dy
   if(cy<height+4||cy>546-height)continue
-  let cost=i*.6+(prev?.id===id&&prev.slot===i?-2:0)
-  if(overlaps(bx,by,cy,16))cost+=50
+  let cost=i*.6+(prev?.id===id&&prev.slot===i&&prev.compact===compact?-4:0)
+  if(overlaps(bx,by,cy,16))cost+=90
+  if(cy<height+23&&Math.abs(x-500)<radius+106)cost+=18
   for(const key of ids){
    const p=positions[key]
    if(key!==id&&overlaps(p.x,p.y,cy,12))cost+=3
   }
   if(cost<best){best=cost;result=cy;slot=i}
  }
- labelPlacement.set(canvas,{id,slot})
+ labelPlacement.set(canvas,{id,slot,compact})
  return result??clamp(y-offset,22,528)
 }
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);if(!m.pitchTexture){const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#356c2d');grad.addColorStop(1,'#1b4e2b');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);

@@ -454,3 +454,13 @@ nav button[aria-pressed=true]{border-color:#91f4de;box-shadow:0 2px 12px #43e5c0
  .score #score{font-size:32px}
  #action{line-height:1.25}
 }
+
+nav [data-view][aria-pressed=true]{box-shadow:inset 0 -3px #69ead1}
+:is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid #9bf5ff;outline-offset:2px;scroll-margin-block:64px}
+#score,#bug,.points,.report-stat,#clock{font-variant-numeric:tabular-nums}
+#action,.score strong,.ceremony h2,#chatIdentity,.game span{overflow-wrap:anywhere;min-width:0}
+.report-stat:nth-child(even){background:#6bd4fa0a}
+.game.next{border-inline-start:3px solid #69ead1}
+.quiet-view :is(.ceremony,.ceremony *,#message){animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.ceremony,.ceremony *,#message{animation:none!important;transition:none!important}}
+@media(max-height:780px){#venue{margin-block:4px}#bug{font-variant-numeric:tabular-nums}#roomChat #messages{overscroll-behavior:contain}}

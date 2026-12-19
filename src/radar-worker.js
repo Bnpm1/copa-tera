@@ -63,10 +63,20 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    // Closest approach is a diagnostic, not evidence that the keeper caught the ball.
    const x=out[k*3],y=out[k*3+1],elapsed=k/n*seg.duration
    const beforeLine=seg.sides[seg.diver]===0?x>=25:x<=975
-   const ready=elapsed>=Math.max(0,(action.reversal?210:135)-body.react+body.fatigue*45)+(seg.recoveringMs||0)*.5
+   const reactionMs=Math.max(0,(action.reversal?210:135)-body.react+body.fatigue*45)+(seg.recoveringMs||0)*.5
+   const ready=elapsed>=reactionMs
    const pitchSide=seg.sides[seg.diver]===0?dx>=-3:dx<=3
    if(beforeLine&&ready&&pitchSide&&height<=24&&Math.hypot(dx,dy)<=reach+3&&
-      (!seg.windowRead||margin<seg.windowRead.margin))seg.windowRead={x,y,height,left,right,margin,elapsed}
+      (!seg.windowRead||margin<seg.windowRead.margin)){
+    // Diagnostic only. Estimate vertical travel from guard position after reaction.
+    // Keep the historical 12 dm window for comparisons and never reroll a shot.
+    const travel=(elapsed-reactionMs)*(.035+.0002*body.react)
+    const handZ=12+clamp(height-12,-travel,travel)
+    const extensionNow=clamp((elapsed-reactionMs)/210,0,1)
+    const arm=10+Math.hypot(upper-fore*Math.cos(.65+extensionNow*2.46),fore*Math.sin(.65+extensionNow*2.46))+body.react*.063*extensionNow
+    const handMargin=Math.hypot(dx,Math.abs(dy)-6,height-handZ)-arm-3
+    seg.windowRead={x,y,height,left,right,margin,elapsed,reactionMs,handZ,handMargin}
+   }
 
    if(!seg.gloves||margin<seg.gloves.margin)seg.gloves={margin,left,right,height,reach,u:k/n}
    if(!seg.keeperAction||Math.hypot(dx,dy)>reach+3)continue

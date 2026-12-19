@@ -10,7 +10,7 @@ const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{name:'
  window.clips=s.result.clips
  const duration=s.timeline.reduce((t,f,i)=>t+matchStepBudget(s,i)+extraBroadcast(i,s.result.events[Math.floor(i/4)]?.type,s.result.firstEnd),0)/4
  window.metrics={duration,count:s.timeline.length,first:performance.now(),steps:[],times:[]}
- Session(s);SpeedSet(4);Tab('live')
+ window.setPlayback=SpeedSet;Session(s);SpeedSet(4);Tab('live')
  }
  useEffect(()=>{if(!window.metrics||!session)return
  const m=window.metrics
@@ -27,6 +27,27 @@ const p=await b.newPage({viewport:{width:1440,height:900}})
 p.on('pageerror',e=>console.log(e.message.slice(0,140)))
 await p.goto(v.resolvedUrls.local[0]);await p.waitForFunction(()=>window.startLocal!=null)
 await p.waitForTimeout(900);await p.evaluate(()=>startLocal())
+if(process.env.PC_FPS){
+ await p.waitForSelector('.pitch-wrap canvas',{timeout:60000})
+ const samples=await p.evaluate(async()=>{
+  const canvas=document.querySelector('.pitch-wrap canvas'),ctx=canvas.getContext('2d')
+  const draw=ctx.drawImage.bind(ctx),series=[]
+  let times=[]
+  ctx.drawImage=(...args)=>{times.push(performance.now());return draw(...args)}
+  for(const speed of [.5,1,2,4]){
+   setPlayback(speed)
+   await new Promise(r=>setTimeout(r,650))
+   times=[]
+   const start=performance.now()
+   await new Promise(r=>setTimeout(r,5000))
+   const intervals=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b)
+   if(intervals.length<2)throw Error('Canvas sem atualização')
+   series.push({speed,draws:times.length,fps:1000*times.length/(performance.now()-start),p95:intervals[Math.floor(intervals.length*.95)]})
+  }
+  return series
+ })
+ console.log(JSON.stringify(samples))
+}else{
 await p.waitForFunction(()=>metrics.wall>0,null,{timeout:140000})
 console.log(await p.evaluate(async()=>{
  const {goalPath}=await import('/tv/public/pitch.js'),canvas=document.createElement('canvas')
@@ -38,4 +59,4 @@ console.log(await p.evaluate(async()=>{
  const check=c=>{const a=hashes(c),b=hashes(JSON.parse(JSON.stringify(c)));return [new Set(a).size,a.filter((x,i)=>x===b[i]).length]}
  return JSON.stringify({...metrics,modern:check(clip),legacy:check(legacy)})
 }))
-}finally{await b.close();await v.close()}
+}}finally{await b.close();await v.close()}

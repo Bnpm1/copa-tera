@@ -1,6 +1,10 @@
 import {createServer} from 'vite'
 import {createRequire} from 'node:module'
 import fs from 'node:fs'
+import os from 'node:os'
+const out=(process.env.PC_OUT||os.tmpdir())+'/'
+fs.mkdirSync(out,{recursive:true})
+const [width,height]=process.env.PC_VIEW?.split('x').map(Number)||[]
 const pw=createRequire(import.meta.url)('playwright')
 // Local desktop component probes. Requires Playwright with browser binaries.
 const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{name:'test',enforce:'pre',transform(s,id){
@@ -12,7 +16,7 @@ for(const engine of (process.argv.length>2?process.argv.slice(2):['chromium','fi
 let b
 try{
 b=await pw[engine].launch(engine==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})
-const page=await b.newPage({viewport:process.env.SMALL_PC?{width:1280,height:720}:{width:1440,height:960}})
+const page=await b.newPage({viewport:width?{width,height}:process.env.SMALL_PC?{width:1280,height:720}:{width:1440,height:960}})
 let idx=-1
 page.on('pageerror',e=>{process.exitCode=1;console.error(idx,e.message)})
 page.on('console',m=>{if(m.type()==='error')console.log(idx,m.text().slice(0,134))})
@@ -22,6 +26,7 @@ await page.goto(initial)
 await page.waitForFunction(()=>window.ready,null,{timeout:40000})
 const packets=await page.evaluate(()=>packets)
 
+if(process.env.PC_PACKETS)fs.writeFileSync(process.env.PC_PACKETS,JSON.stringify(packets))
 const rows=[]
 const measure=async (i,fn)=>{
  idx=i
@@ -35,17 +40,18 @@ const measure=async (i,fn)=>{
  const clipped=buttons.filter(b=>b.clientWidth&&b.clientHeight&&(b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+2)).map(b=>[b.className.slice(0,30),b.innerText.slice(0,36),b.scrollWidth-b.clientWidth,b.scrollHeight-b.clientHeight])
  return {buttons:buttons.length,clipped,i,paint,frames:ts.slice(1).map((t,k)=>t-ts[k]),overflow:document.documentElement.scrollWidth-innerWidth,text:document.body.innerText.trim().slice(0,46)}
  },{i,src:'('+fn+')'})
+ if(process.env.PC_SHOTS)await page.screenshot({path:out+String(i).padStart(2,"0")+".png"})
  rows.push(result);console.log(i,result.overflow,result.text.replaceAll('\n',' '))
 }
 for(let i=0;i<40;i++){
  await measure(i,async i=>{run(i);await new Promise(r=>requestAnimationFrame(r));if(i===11||i===12)document.querySelectorAll('.quick-path button')[i-10]?.click();if(i===14||i===34)document.querySelector('.ft-feature')?.click();if(i===7)document.querySelector('#root button')?.click();if(i===21)document.querySelectorAll('.roster-menu button')[2].click();if(i===23)document.querySelector('.studio-trigger').click()})
- if([5,10].includes(i)){
+ if(!process.env.PC_VIEW&&[5,10].includes(i)){
  if(i===5)await page.locator('.wave-rail button').last().click({timeout:3000})
  await page.waitForTimeout(850)
- await page.screenshot({path:'/tmp/'+engine+i+'.png'})
+ await page.screenshot({path:out+engine+i+'.png'})
  }
 }
-if(engine==='chromium'){
+if(engine==='chromium'&&!process.env.PC_VIEW){
 const results=await page.evaluate(async()=>{
  const raf=()=>new Promise(r=>requestAnimationFrame(r)),results=[]
  for(let i=0;i<forms.length;i++){
@@ -66,14 +72,14 @@ const results=await page.evaluate(async()=>{
  }
  return results
 })
-fs.writeFileSync('/tmp/forms.json',JSON.stringify(results))
+fs.writeFileSync(out+'forms.json',JSON.stringify(results))
 for(const zoom of [1.25,1.5]){
  await page.evaluate(z=>{document.documentElement.style.zoom=z;form(0)},zoom)
  await page.waitForTimeout(140)
  await page.locator('.wave-rail button').last().click()
  await page.waitForTimeout(550)
  console.log('zoom',zoom,await page.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('.squad-stage>.wave-field .player-foil>b')].filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1).map(b=>b.innerText)]))
- await page.screenshot({path:'/tmp/zoom'+zoom+'.png'})
+ await page.screenshot({path:out+'zoom'+zoom+'.png'})
 }
 }
 
@@ -83,9 +89,9 @@ await page.evaluate(async p=>{
  window.p=p;window.tv=await import('/tv/public/viewer.js')
  await tv.prepare()
 },packets)
-for(let i=40;i<55;i++){await measure(i,i=>window.tv.testView(i,p));if(i===42){await page.waitForTimeout(950);await page.screenshot({path:'/tmp/'+engine+i+'.png'})}}
+for(let i=40;i<55;i++){await measure(i,i=>window.tv.testView(i,p));if(!process.env.PC_VIEW&&i===42){await page.waitForTimeout(950);await page.screenshot({path:out+engine+i+'.png'})}}
+fs.writeFileSync(out+engine+'.json',JSON.stringify(rows))
 if(rows.length!==55||rows.some(x=>x.overflow||!x.text))throw Error('Empty or overflowing view')
-fs.writeFileSync('/tmp/'+engine+'.json',JSON.stringify(rows))
 }catch(e){process.exitCode=1;console.error(e)}finally{await b?.close()}
 }
 await v.close()

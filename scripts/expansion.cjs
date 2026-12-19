@@ -16,9 +16,9 @@ const {INITIAL_TEAMS,validTeam,tacticalLineup,squadNo,captainSlot,makeTournament
  'return {INITIAL_TEAMS,validTeam,tacticalLineup,squadNo,captainSlot,makeTournament,sides,newLeague,expandClubs,admitNew,simulate,finishEdition,migrateRatings}'
 ].join('\n'))();
 const teams=INITIAL_TEAMS(),ids=teams.map(t=>t.id);
-assert.equal(new Set(ids).size,12);
+assert.equal(new Set(ids).size,13);
 assert.ok(teams.every(validTeam));
-for(const [id,numbers] of Object.entries({MBJ:[1,2,3,4,6,5,8,10,11,7,9],IJU:[1,13,4,3,6,5,8,2,10,11,9],GDF:[1,2,3,4,6,5,8,10,7,9,11]})){
+for(const [id,numbers] of Object.entries({MBJ:[1,2,3,4,6,5,8,10,11,7,9],IJU:[1,2,4,3,6,5,8,10,11,7,9],GDF:[1,2,3,4,6,5,8,10,7,9,11]})){
  const t=teams.find(c=>c.id===id),slots=tacticalLineup(t);
  assert.ok(slots.every(z=>z.pos===z.player.pos));
  assert.deepEqual(slots.map((z,i)=>squadNo(t,z.player,i)),numbers);
@@ -44,10 +44,10 @@ for(const [format,n,count] of [['double',8,14],['ten',10,10],['tenDouble',10,16]
  assert.ok(clubs.includes(done.history[0].championId));
  console.log(format,count);
 }
-function checkLeague(l){
+function checkLeague(l,expected=ids){
  assert.equal(l.clubs.length,80);
  assert.equal(new Set(Object.values(l.groups).flat()).size,80);
- assert.ok(ids.every(id=>l.groups.D.includes(id)));
+ assert.ok(expected.every(id=>l.groups.D.includes(id)));
  for(const [div,f] of Object.entries(l.fixtures)){
   assert.equal(f.games.length,380);
   for(const id of l.groups[div])assert.equal(f.games.filter(g=>g.slots.includes(id)).length,38);
@@ -57,7 +57,7 @@ checkLeague(newLeague(teams));
 const old=teams.slice(0,10).map(t=>t.id==='XPP'?{...t,name:'Xupaypal FC'}:t);
 const save={teams:old,history:[{championId:'XPP',champion:'Xupaypal FC'}],league:newLeague(old),tournament:makeTournament('ten',ids.slice(0,10),ids.slice(0,4))};
 const updated=expandClubs(save);
-checkLeague(updated.league);
+checkLeague(updated.league,ids.slice(0,12));
 assert.equal(updated.history[0].champion,'Zoios Azuis');
 assert.equal(updated.teams.find(c=>c.id==='XPP').name,'Zoios Azuis');
 assert.equal(updated.tournament,save.tournament);
@@ -65,12 +65,14 @@ assert.equal(expandClubs(updated),updated);
 save.league.fixtures.A.games[0].result={score:[0,0]};
 assert.equal(expandClubs(save).league.fixtures,save.league.fixtures);
 save.league.fixtures.A.games[0].result=null;
-checkLeague(admitNew(save.league,updated.teams));
+checkLeague(admitNew(save.league,updated.teams),ids.slice(0,12));
 console.log('Escalações, migração e Liga OK');
 
 const legacy=t=>t.id!=='MBJ'?t:{...t,name:'Meia Boca Jr',formation:'5-2-1-2',crestData:'old',players:t.players.map((p,i)=>({...p,id:'MBJ-'+i}))};
 const previous={...updated,teams:updated.teams.map(legacy),sharedClubs:true,rules38:true,ratingModel:1,
  league:{...updated.league,clubs:updated.league.clubs.map(legacy)},history:[{championId:'MBJ',champion:'Meia Boca Jr'}]};
+// A season in progress must keep its calendar even when LIM is added.
+previous.league.fixtures.D.games[0].result={score:[1,0]};
 const migrated=migrateRatings(previous);
 assert.equal(migrated.history[0].champion,'Banhaball Club');
 assert.equal(migrated.tournament,previous.tournament);
@@ -92,7 +94,7 @@ const refreshed=migrateRatings({...migrated,identityV2:false,teams:migrated.team
 for(const clubs of [refreshed.teams,refreshed.league.clubs]){
  const zoios=clubs.find(t=>t.id==='XPP'),custom=clubs.find(t=>t.id==='IJU');
  assert.equal(zoios.groundName,'');
- assert.equal(zoios.bg,'#061632');
+ assert.equal(zoios.bg,teams.find(t=>t.id==='XPP').bg);
  assert.deepEqual([custom.groundName,custom.color,custom.bg],['Estádio da Vila','#ff88aa','#111111']);
 }
 assert.equal(migrateRatings(refreshed),refreshed);

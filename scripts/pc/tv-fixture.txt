@@ -7,7 +7,12 @@ export function testView(i,p){
  const [games,start,other,live,end,report]=p
  if(i===41){bracket(games);panel.receive(games);show({match:null})}
  if(i===42){show({...start,introWave:5})}
- if(i===43){show(live);panel.receive(live)}
+ if(i===43){
+  show(live);panel.receive(live)
+  const line=[[48,275],[180,74],[226,210],[218,335],[190,468],[315,272],[395,125],[405,370],[458,60],[481,260],[461,480]]
+  frame({match:live.match,half:1,clock:'04:15',action:'Passe pelo meio',ball:[497,264],owner:9,
+   xy:[...line,...line.map(([x,y])=>[1000-x,550-y])].flat()})
+ }
  if(i===44)openChat(true)
  if(i===45){openChat(false);select('cup')}
  if(i===46)select('stats')

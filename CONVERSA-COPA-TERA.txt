@@ -4378,3 +4378,20 @@ Atualize o TXT e o próximo prompt de continuidade.
 Assistente — Vou conferir a main e ler os três arquivos antes de alterar o projeto. Depois registro o pedido e o próximo passo no TXT e verifico quais testes consigo executar neste ambiente.
 Assistente — A main e as dez branches estão em 5197434. O relatório anterior traz as sementes dos 115 gols, então vou reproduzir esse lote antes de mudar o motor. O ambiente é Linux. Vou separar os resultados em navegador dos testes que exigem Windows nativo e a rede do trabalho.
 Próximo bloco — Reproduzir auditorias e obter linha de base da interface e da defesa.
+
+Brunno — Mesmo pedido acima, prioridades 1 a 15.
+Assistente — Reproduzi os 326 gols do lote de estresse e encontrei os mesmos 115 na janela de alcance. Desses, 38 foram chutes fortes, 25 pênaltis e 21 rasteiras. O cálculo anterior usava uma altura fixa para as mãos. Vou medir a reação e a altura estimada separadamente, porque proximidade sozinha não comprova falha do goleiro.
+Próximo bloco — Instrumentar a janela sem alterar seu filtro histórico, medir coberturas, ajustar decisões de campo e testar em sementes reservadas.
+
+Brunno — Mesmo pedido, prioridades 16 a 30 e validação.
+Assistente — Nos seis cenários dirigidos de 9 contra 11, a distância entre meio e defesa caiu. No empate do mandante, passou de 151,54 para 126,40 unidades. Também consegui iniciar o WebKitGTK em uma tela virtual Linux. Vou testar a queda durante o replay com o navegador e o servidor da Tera TV juntos.
+Próximo bloco — Ajustar apresentação, foco e movimento, instrumentar matriz, FPS, retorno de espectador e rede local de teste.
+Assistente — O WebKitGTK passou pela queda, retomou o replay avançado com a mesma identidade, recebeu a súmula sem clipe e voltou ao vivo. Nas 12 partidas, a cobertura após faltas curtas subiu de 79,6% para 89,6%, mas o apoio ofensivo e a cobertura em conduções caíram um pouco. Vou testar outro ajuste para esses dois pontos.
+Próximo passo do mesmo pedido — Comparar a segunda versão nas mesmas condições e verificar os componentes em nove janelas.
+
+Brunno — Mesmo pedido, revisão das alternativas.
+Assistente — Corrijo a leitura do primeiro ensaio. Na condução, 1918/2285 é 83,94%, acima de 83,4%. A segunda alternativa piorou as faltas (74,47% de cobertura), portanto vou recuperar a primeira e testar a escolha do parceiro antes do passe. A matriz da TV precisa de um quadro real no campo da tela 43.
+Próximo bloco — Integrar a leitura da corrida à decisão inicial, medir novas sementes e completar as provas de navegador e regressão.
+Brunno — Mesmo pedido, testes e build.
+Assistente — Corrigindo a conta da primeira versão, a cobertura em conduções chegou a 83,94%, acima dos 83,4% anteriores. Descartei a segunda versão porque ela piorou a marcação nas faltas. As 495 combinações de tela e janela passaram na verificação de largura e botões. Na inspeção das imagens, vi que o teste da TV mostrava o campo vazio. Vou incluir um quadro de jogo nessa verificação.
+Próximo bloco — Verificar o teste legado que espera 12 clubes diante dos 13 oficiais, medir os desenhos Canvas do organizador, rede e atualizar o teste visual da TV.
