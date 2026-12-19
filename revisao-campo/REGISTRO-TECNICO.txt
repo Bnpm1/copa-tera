@@ -1,0 +1,53 @@
+FutTera • 19 de dezembro de 2026
+Complemento ao histórico técnico da main a partir de ee9a829. Síntese de solicitações, respostas e próximos passos. Não contém transcrição pessoal.
+
+01 • Recuperação do goleiro e rebotes
+Solicitação — Investigar regressões. Na primeira versão houve uma sequência de segunda defesa em 300 jogos. Separar impulso do tronco e movimento intencional da mão, recuperar a base após a queda e testar o efeito no rebote.
+
+02 • Gols históricos
+Solicitação — Conferir as 51 interseções e os outros 117 casos. O cenário antigo foi reproduzido com 3.848 chutes e 619 gols. Reconstruir trajetórias e classificar contato por instante e penetração, distinguindo as baterias.
+
+03 • Transmissão e elenco
+Solicitação — Dar acesso às chances no replay e na TV. As trajetórias históricas foram conferidas. Acrescentar leitura por equipe e por minuto, navegação de lances e comparação de setores.
+
+04 • Visual e desempenho
+Solicitação — Melhorar a passada e a leitura do jogo. A camada do gramado cobria os confetes. Corrigir a ordem de desenho, reaproveitar objetos da cena e separar painéis do pacote principal.
+
+05 • Contato
+Solicitação — Conferir as defesas. Uma versão intermediária teve 12 duplas, mas interrompia a busca no primeiro limite amplo em 898 ocorrências. Varrer a trajetória até a superfície e recalcular as métricas.
+
+06 • Cenários controlados
+Solicitação — Comparar segundas defesas, expulsos e faltas. A nova busca cobre o voo. Conferir amostras de entrada idênticas e separar a distância à bola da distância ao receptor.
+
+07 • Defesa baixa e marcação
+Solicitação — Corrigir a distribuição de mãos e pés. Uma versão intermediária atribuiu 580 de 586 defesas às mãos. Usar a perna no bloqueio rasteiro e orientar o defensor antes da chegada do passe.
+
+08 • Liga e TV
+Solicitação — Melhorar as rodadas e a repescagem. A classificação já acompanha um clube. Adicionar as 38 rodadas e foco de teclado ao percurso na TV.
+
+09 • Jogadores imóveis
+Solicitação — Investigar regressões. Na semente 9405824, jogo 4, dois companheiros próximos não conseguiam se separar. Liberar somente passos que aumentem a distância e repetir a mesma partida.
+
+10 • Mercado e produção
+Solicitação — Melhorar a comparação e o pacote. As 18 distâncias diminuíram. Remover a cópia literal de 177 linhas de CSS e conferir o mercado nas larguras de computador e celular.
+
+11 • Auditoria
+Solicitação — Reavaliar critérios e telas. O teste que apontou 30 ocorrências voltou a passar. Conferir amostras, matriz, notas e referências remotas. Publicação do motor em 595d82e.
+
+12 • Retomada
+Solicitação — Prosseguir com os testes. O ambiente temporário perdeu parte dos resultados. Repetir com as mesmas sementes e conferir o build em produção.
+
+13 • Pós-amistoso
+Solicitação — Recuperar o caminho para Liga e Copa. A saída do modo rápido oferecia só revanche no resultado. Unificar os caminhos de saída, abrir a rodada da Liga, respeitar a Copa ativa e testar sem apagar edições.
+
+14 • Botões do resultado
+Solicitação — Validar em celulares. O teste em 360 px falhou com o estilo global de botão. Dar precedência ao tamanho de toque local e rever o caminho em produção.
+
+15 • Navegação no apito final
+Solicitação — Facilitar a volta ao campeonato. O resultado rápido podia ficar fora do trecho visível. Levar o foco ao novo resultado e conferir a abertura do campeonato.
+
+16 • Atualização durante a partida
+Solicitação — Evitar o bloqueio da Liga e Copa. Uma aba de produção perdeu o menu quando o build foi substituído. Reproduzir uma falha de carregamento isoladamente e proteger a navegação.
+
+17 • Isolamento de falha
+O 404 controlado no painel de elenco removeu o menu inteiro. Tratar a rejeição da importação no painel e repetir a navegação até a montagem da Copa.

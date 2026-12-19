@@ -86,7 +86,16 @@ function deferredScreens(){
  }
 }
 function deferScreen(load,name){
- const Screen=React.lazy(()=>load().then(m=>({default:m[name]})))
+ // A tab may outlive a deployment. A missing secondary chunk must never
+ // unmount the session, the save controls or the competition menu.
+ const Screen=React.lazy(()=>load().then(m=>({default:m[name]}),error=>{
+  console.error('FutTera · painel indisponível',name,error)
+  return {default:function Unavailable(){
+   return React.createElement('section',{role:'alert','data-unavailable':name,className:'tera-panel p-4'},
+    React.createElement('strong',null,'Este painel não carregou.'),
+    React.createElement('p',null,'O menu continua disponível. Confira a conexão. Se o jogo foi atualizado, salve o progresso e recarregue a página ao terminar a partida.'))
+  }}
+ }))
  return function Deferred(props){
   return React.createElement(React.Suspense,{fallback:React.createElement('p',{role:'status'},'Carregando…')},React.createElement(Screen,props))
  }
