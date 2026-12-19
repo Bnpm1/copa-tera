@@ -29,7 +29,11 @@ if(corners){
   for(const c of globalThis.scenario.corners){
    const group=frames.slice((c.m-1)*4,c.m*4).flatMap(x=>x.segments)
    c.kinds=group.map(x=>x.kind)
-   c.origin=group.find(x=>x.kind==='cross')?.ballStart
+   // A short corner can be intercepted before the cross.
+   const kick=group.find(x=>x.shortCorner||x.kind==='cross')
+   c.origin=kick?.ballStart
+   c.restart=group.find(x=>x.kind==='reset')?.ballEnd
+   c.short=!!kick?.shortCorner
   }`)
 }else{
 const anchor="prev=side;" 
@@ -64,6 +68,8 @@ if(corners){
  const events=scenario.corners
  assert.ok(events.some(c=>c.m===45)&&events.some(c=>c.m===c.firstEnd+1)&&events.at(-1).m===events.at(-1).end)
  for(const c of events){
+  assert.ok(c.origin&&c.restart,'Missing corner reset or kick at '+c.m)
+  assert.ok(Math.hypot(c.origin.x-c.restart.x,c.origin.y-c.restart.y)<.01)
   assert.ok(Math.abs(c.origin.x-(side?32:968))<.01)
   assert.ok(Math.abs(c.origin.y-(c.m%2?25:525))<.01)
  }

@@ -1771,3 +1771,96 @@ button.ft-feature:hover{border-color:#77efdc}
 @media(prefers-reduced-motion:reduce){
  :is(.podium,.wave-field,.match-intro,.hall-cards,.match-banner),:is(.podium,.wave-field,.match-intro,.hall-cards,.match-banner) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Matchday — common type, surface and competition palette. */
+#root{--ink:#08121e;--line:#30435a;--flag:#ffcf64;--wash:#3e2f1c;color-scheme:dark}
+#root .tera-shell[data-series]{--flag:#64f0d1;--wash:#093e42}
+#root .tera-shell{--competition:var(--flag);background:radial-gradient(ellipse at top left,var(--wash) 0,transparent 37rem),#070f1b}
+#root .tera-shell .tera-header{background:#091523f7;border-bottom:1px solid #36485f;box-shadow:0 10px 24px #03091144}
+#root .tera-header .topline{border-bottom:1px solid #ffffff12}
+#root .tera-brand{font-weight:950;letter-spacing:-.065em;color:#fff}
+#root .tera-brand span{color:var(--flag)}
+#root .tera-logo{background:var(--flag);color:#091523;border-radius:12px 3px;transform:skew(-6deg)}
+#root .tera-header .modes [aria-pressed=true]{color:#06141d;background:var(--flag);box-shadow:none}
+#root .tera-header .tera-nav [aria-current=page]{background:linear-gradient(0deg,var(--wash),transparent);color:var(--flag);box-shadow:inset 0 -3px var(--flag)}
+#root .tera-main .match-banner:is(.league,:not(.league)){
+ --accent:var(--flag);display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:146px;
+ border:1px solid #ffffff28;border-radius:20px;padding:20px clamp(16px,3vw,40px);margin-bottom:16px;
+ background:repeating-linear-gradient(119deg,transparent 0 38px,#ffffff04 39px 54px),linear-gradient(110deg,#101f33 13%,var(--wash) 68%,#101d32)}
+#root .tera-main .match-banner>div:first-child{min-width:0;flex:1;max-width:65%}
+#root .tera-main .match-banner .season-tag{font-weight:850;text-transform:uppercase;font-size:11px}
+#root .tera-main .match-banner h1{font-size:clamp(30px,3.4vw,52px);line-height:1.04;letter-spacing:-.055em;margin:7px 0}
+#root .tera-main .match-banner p{font-size:14px;line-height:1.45;color:#c9d6e6;margin:0}
+#root .match-banner:has(.fixture-preview) .ball-art{opacity:.09}
+.season-progress{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px;font-weight:700;flex-wrap:wrap}
+.season-progress progress{width:min(180px,55%);height:6px;accent-color:var(--flag)}
+.fixture-preview{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(54%,560px);align-items:center;gap:8px 16px;border:1px solid #ffffff38;padding:12px;background:#061524cd;color:white;border-radius:14px}
+.fixture-preview small,.fixture-preview strong{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;font-weight:800}
+.fixture-preview small{color:var(--flag);text-transform:uppercase;font-size:11px;letter-spacing:.09em}
+.fixture-preview>span{border-left:3px solid var(--club);display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;column-gap:8px;text-align:left;padding-left:8px;line-height:1.2}
+.fixture-preview>span>:first-child{grid-row:1/3}
+.fixture-preview b{font-weight:800;font-size:15px;overflow-wrap:anywhere}
+.fixture-preview em{color:#bdcfe0;font-size:12px;font-style:normal}
+.fixture-preview strong{color:#0c1727;background:var(--flag);padding:6px;border-radius:7px;font-size:13px}
+.fixture-preview:hover:enabled{border-color:var(--flag)}
+#root .section-intro{padding:14px 18px;border-radius:12px;background:linear-gradient(102deg,var(--wash),#122237 46%,#0d1929);border:1px solid #ffffff16;border-left:4px solid var(--flag)}
+#root .section-intro h2{color:#fff;letter-spacing:-.035em}
+#root .section-intro svg{color:var(--flag)}
+#root .tera-panel{background-color:#101e30;border-color:#30435a;border-radius:16px;box-shadow:0 6px 16px #030b163d}
+#root .tera-panel :is(select,input:not([type=range],[type=checkbox],[type=radio],[type=color])){border-color:#40536b;background-color:#081423}
+#root .tera-panel :is(th,td){padding-block:9px}
+#root .tera-panel th{color:#bbcee4;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:#152b41}
+#root .tera-panel tbody tr:nth-child(even){background-color:#91c9f607}
+#root .tera-panel tbody tr:hover{background-color:#67cde414}
+#root .tera-fixture{border-radius:10px;border-color:#364c65;background-color:#101f31}
+#root .tera-fixture:hover,#root .tera-fixture:focus-visible{border-color:var(--flag);background-color:#223749}
+#root :is(.rank-tools,.ct-box,.rec-grid>*,.ft-feature,.hall-cards>div,.player-pass,.setup-submit){border-color:#374e65}
+#root :is(.hall-cards>div,.rec-grid>*,.ft-feature){background-image:linear-gradient(125deg,#1a3148,#0f1b2d);border-top:2px solid var(--flag)}
+#root :is(.squad-id,.intro-actions){border-color:#ffffff26;background:linear-gradient(120deg,#183451,#101b2f)}
+#root .squad-id h3{letter-spacing:-.035em;color:#fff}
+#root .wave-rail [aria-pressed=true]{background:var(--flag);color:#0a1827}
+#root .playing-tv .field-strip{background:#081320;border-inline:5px solid var(--host);border-inline-end-color:var(--visitor);border-radius:10px 10px 0 0}
+#root .field-strip strong,#root .replay-board strong{background:#ecf5ff;color:#081625;padding:4px 13px;font-weight:950;border-radius:6px;font-variant-numeric:tabular-nums}
+.chance-strip{display:flex;align-items:center;gap:9px;background:#0b1b2c;color:#f2f8ff;min-height:30px;padding:3px 14px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.chance-strip>div{display:flex;gap:4px;flex:1;justify-content:center;align-items:center;overflow:hidden}
+.chance-strip i{width:8px;background:#62e8dc;border-radius:2px}
+.chance-strip i[data-side="1"]{background:#ffb270}
+.chance-strip i[data-goal=true]{border:2px solid #fff}
+.chance-strip small{color:#b7cadd}
+#root .pitch-wrap{box-shadow:0 8px 28px #0308177a;outline:1px solid #7de3ac3d}
+#root .podium{position:relative;isolation:isolate;border:1px solid #ffda93;border-radius:20px}
+#root .podium:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 24%,#fff2aa14 0deg 7deg,transparent 8deg 18deg);mask-image:linear-gradient(#000,transparent 84%);pointer-events:none}
+@media(max-width:1000px){
+ #root .tera-main .match-banner:is(.league,:not(.league)){padding:12px 15px;gap:10px}
+ .fixture-preview{gap:6px;padding:9px}
+ .fixture-preview>span{grid-template-columns:1fr;justify-items:center;text-align:center;padding:0;border:0}
+ .fixture-preview em{display:none}
+ .fixture-preview b{font-size:13px}
+}
+@media(max-width:650px){
+ #root .tera-main .match-banner:is(.league,:not(.league)){flex-wrap:wrap}
+ #root .tera-main .match-banner>div:first-child{max-width:100%}
+ .fixture-preview{width:100%}
+ #root .section-intro{padding:10px 12px}
+}
+@media(max-height:760px) and (min-width:850px){
+ #root .tera-main .match-banner:is(.league,:not(.league)){padding:9px 18px;min-height:0}
+ #root .tera-main .match-banner h1{font-size:29px}
+ #root .section-intro{padding:8px 12px}
+ #root .playing-tv .pitch-wrap{margin-block:4px}
+ .chance-strip{min-height:22px}
+}
+.leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin:12px 0}
+.leaders article,.league-roster{background:linear-gradient(125deg,#1a3854,#0a182d);border:1px solid #425970;border-radius:14px;padding:14px;min-width:0}
+.leaders article{border-top:3px solid var(--club,#66ead6)}
+.leaders article:first-child{background:linear-gradient(115deg,#45351e,#0c1b30);border-color:#f0c865}
+.leaders small,.league-roster p{color:#d2dfef}
+.leaders article>div,.leaders footer{display:flex;align-items:center;gap:8px;margin-top:9px}
+.leaders b{overflow-wrap:anywhere;line-height:1.25}
+.leaders strong{margin-left:auto;white-space:nowrap;font-size:18px}
+.leaders footer span{font:700 12px/23px system-ui;text-align:center;width:23px;border-radius:6px;background:#c3cfe1;color:#0a1d32}
+.leaders [data-result=V]{background:#63ebc3}
+.leaders [data-result=D]{background:#ff958a}
+.league-roster h3{font-weight:900;font-size:22px}
+.league-roster label{display:inline-grid;vertical-align:middle;gap:5px;margin:14px 12px 14px 0;width:min(340px,94%)}
+.league-roster>.foil-deck{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr))}

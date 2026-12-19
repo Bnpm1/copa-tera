@@ -10,7 +10,7 @@ function inject(source,anchor,patch){
 }
 const mode=process.argv[2]||'decoy',index=Number(process.argv[3]||0)
 const run=src=>{
- const q=runRadarRegression(src,worker,{start:0,end:1,seed:723580+(mode==="decoy"?index:Math.floor(index/2)),stress:true,auditOnly:true})
+ const q=runRadarRegression(src,worker,{start:0,end:1,seed:Number(process.env.PRESS_SEED||723580)+(mode==="decoy"?index:Math.floor(index/2)),stress:true,auditOnly:true})
  assert.deepEqual(q.failures,{})
  return q.audit[0]
 }

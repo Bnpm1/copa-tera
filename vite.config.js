@@ -1,6 +1,7 @@
 // Keep the original data URIs for development. Production gets cacheable WebP files.
 let clubSource
 export default {
+ worker:{format:'es'},
  plugins:[{
   // Keep the raw source executable by the offline match and migration suites.
   name:'club-data',apply:'build',enforce:'pre',

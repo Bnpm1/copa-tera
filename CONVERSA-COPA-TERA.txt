@@ -4414,3 +4414,222 @@ Próximo passo imediato — Publicar relatório e testes complementares, conferi
 
 PROMPT PARA CONTINUAR
 Continue o FutTera em Bnpm1/copa-tera na main. Confira o HEAD e o que mudou desde o motor b6b6526. Leia CONVERSA-COPA-TERA.txt, AVALIACAO-IA-SEM-BOLA.md, AVALIACAO-COBERTURA-21.md e AVALIACAO-CAMPO-30.md. Antes de cada bloco registre minhas mensagens, suas respostas e o próximo passo no TXT. Preserve os 13 clubes, Copa, Liga, saves e Tera TV. Retome as 30 prioridades. Primeiro investigue 9×11 mandante perdendo na série 121217, apoio ofensivo em faltas curtas, recepções do volante e corridas falsas por posse única com controle pareado. Use o CSV dos 115 gols para medir trajetória de punho independente da bola, depois defesas consecutivas, rebotes, física e xG de fortes curtos livres e rasteiras em sementes inéditas. Valide Windows nativo em 125% e 150% com PC_WINDOWS_SCALE, FPS e rede do trabalho no equipamento real. Repita WebKitGTK e se possível Safari. Refaça as 55 telas em nove janelas, os 21 critérios e as quatro velocidades, com notas anteriores, atuais, deltas e evidências. Execute testes e build. Atualize o TXT e o próximo prompt. Publique na main e sincronize as dez branches apenas por avanço seguro, preservando divergências.
+
+19/12/2026 — Pedido de evolução substancial, base 05d2489.
+Brunno — o prompt é pra voce mandar aqui e nao no final do txt,  e  caralho cara pq tu nao aumenta signitivamente as notas fazendo melhorias descentes, se for pra ficar subindo de 0,0010 melhor nem subir, bagulho bizarro
+Assistente — Reconheci que os ajustes anteriores eram pequenos e propus a reformulação em 50 pontos com o prompt diretamente no chat.
+
+Brunno — Continue o desenvolvimento do FutTera no repositório
+Bnpm1/copa-tera, diretamente na main.
+
+Último commit confirmado: 05d2489
+Último motor: b6b6526
+Todas as 11 branches estavam sincronizadas.
+
+Leia primeiro:
+- CONVERSA-COPA-TERA.txt
+- AVALIACAO-IA-SEM-BOLA.md
+- AVALIACAO-COBERTURA-21.md
+- AVALIACAO-CAMPO-30.md
+
+Confira alterações posteriores e preserve todo o
+trabalho realizado.
+
+Antes de cada bloco de alterações, registre no TXT
+minhas mensagens, suas respostas e o próximo passo.
+
+IMPORTANTE:
+Estou insatisfeito com as melhorias microscópicas das
+últimas atualizações. Quero uma evolução substancial,
+perceptível visualmente e durante as partidas.
+
+Não quero outra rodada limitada a pequenos ajustes
+de parâmetros, diagnósticos e aumentos de 0,001
+nas avaliações.
+
+Faça reformulações estruturais sempre que necessário.
+Pode reescrever partes do motor, componentes visuais
+e sistemas de decisão, preservando a compatibilidade
+dos dados e funcionalidades existentes.
+
+Execute as seguintes 50 melhorias.
+
+BLOCO 1 — REVOLUÇÃO DA IA INDIVIDUAL E COLETIVA
+
+1. Reformular a tomada de decisão individual.
+2. Implementar leitura antecipada das jogadas.
+3. Melhorar decisões considerando ações futuras.
+4. Reformular completamente a IA sem bola.
+5. Implementar desmarcação inteligente.
+6. Criar triangulações e tabelas naturais.
+7. Melhorar infiltrações entre defensores.
+8. Implementar corridas falsas com aproveitamento real.
+9. Melhorar a movimentação dos volantes.
+10. Reformular ultrapassagens dos laterais.
+11. Implementar trocas dinâmicas de posição.
+12. Melhorar fechamento de linhas de passe.
+13. Implementar cobertura defensiva em camadas.
+14. Melhorar pressão coordenada e pós-perda.
+15. Reformular comportamento em inferioridade numérica.
+16. Melhorar posicionamento em 9 contra 11.
+18. Implementar adaptação às estratégias adversárias.
+19. Melhorar memória e aprendizado durante a partida.
+20. Reformular movimentações em todas as bolas paradas.
+
+BLOCO 2 — GOLEIROS, FÍSICA E FINALIZAÇÕES
+
+21. Reformular a IA dos goleiros.
+22. Implementar trajetória independente das mãos.
+23. Melhorar posicionamento antes do chute.
+24. Implementar defesas consecutivas mais naturais.
+25. Reformular recuperação após mergulhos.
+26. Melhorar defesas rasteiras e uso dos pés.
+27. Reformular física e direcionamento dos rebotes.
+28. Melhorar disputas pela segunda bola.
+29. Revisar individualmente os 115 gols em alcance.
+30. Reformular calibração do xG por contexto.
+31. Diferenciar finalizações por técnica e atributos.
+32. Melhorar física da bola, efeito e resistência.
+33. Reformular colisões considerando massa e impulso.
+34. Melhorar aceleração, frenagem e mudanças de direção.
+35. Eliminar movimentos artificiais e teletransportes.
+
+BLOCO 3 — REVOLUÇÃO VISUAL
+
+36. Reformular a identidade visual geral do FutTera.
+37. Modernizar todas as telas da Copa Tera.
+38. Modernizar todas as telas da Liga Tera.
+39. Modernizar todas as telas da Tera TV.
+40. Melhorar significativamente o gramado e estádios.
+41. Melhorar representação e animação dos jogadores.
+42. Reformular placar, informações e transmissão.
+43. Melhorar apresentações, escalações e entradas.
+44. Reformular replays e câmeras cinematográficas.
+45. Melhorar comemorações, pódios e premiações.
+
+BLOCO 4 — DESEMPENHO E EXPERIÊNCIA
+
+46. Otimizar renderização e estabilidade de FPS.
+47. Melhorar responsividade em todas as resoluções.
+48. Melhorar sincronização e reconexão da Tera TV.
+49. Otimizar carregamento, memória e tamanho do pacote.
+50. Revisar completamente a experiência de utilização.
+
+PRIORIDADE ABSOLUTA:
+Execute primeiro as melhorias 1 a 35, especialmente
+as relacionadas à inteligência dos jogadores.
+
+Depois execute integralmente as melhorias visuais.
+
+Não considere uma melhoria concluída apenas porque
+implementou uma métrica ou um teste.
+
+Quero mudanças reais no comportamento e na aparência.
+
+PRESERVAR:
+- Os 13 clubes oficiais.
+- Todos os jogadores e suas identidades.
+- Campeonatos e formatos existentes.
+- Liga Tera e suas quatro divisões.
+- Dados salvos e históricos.
+- Funcionamento completo da Tera TV.
+- Login automático dos espectadores.
+- Todas as funcionalidades atuais.
+
+VALIDAÇÕES:
+- Simulações em 0,5x, 1x, 2x e 4x.
+- Partidas completas e progressivas.
+- Testes com diferentes formações e atributos.
+- Testes de goleiros e defesas consecutivas.
+- Testes de inferioridade numérica.
+- Auditoria de gols, finalizações e xG.
+- Testes de FPS e estabilidade.
+- WebKit com reconexão durante replay.
+- Windows nativo em 125% e 150%, se disponível.
+- Matriz visual das 55 telas em nove resoluções.
+- Testes de rede e múltiplos espectadores.
+- Build completo de produção.
+
+AVALIAÇÃO FINAL:
+
+Reavalie individualmente as 55 telas em:
+- Visual.
+- Responsividade.
+- Qualidade geral.
+
+Reavalie os 21 critérios da inteligência artificial.
+
+Notas anteriores:
+IA: 9,667 → 9,674
+Visual: 9,440 → 9,451
+Responsividade: 9,423 → 9,425
+Geral: 9,475 → 9,476
+
+Meta desta atualização:
+IA: 9,90 ou superior.
+Visual: 9,80 ou superior.
+Responsividade: 9,85 ou superior.
+Geral: 9,85 ou superior.
+
+Meta definitiva: 10 em tudo.
+
+Não infle artificialmente as notas para atingir
+essas metas. Faça as melhorias necessárias para
+merecê-las e apresente evidências.
+
+Mostre as notas anteriores, atuais, diferenças,
+melhorias implementadas e tudo que ainda impede
+cada critério de chegar ao 10.
+
+Se alguma melhoria apresentar regressão, investigue
+e corrija antes de encerrar, quando possível.
+
+PUBLIQUE:
+- Diretamente na main.
+- Sincronize as outras dez branches sem sobrescrever
+  trabalhos novos.
+- Confira os commits remotos após a publicação.
+- Atualize o CONVERSA-COPA-TERA.txt.
+
+No final, entregue diretamente na conversa:
+1. Resumo completo das melhorias.
+2. Tabelas de notas anteriores e atuais.
+3. Resultados dos testes.
+4. Pendências reais.
+5. Commits publicados.
+6. Prompt completo para a próxima continuação.
+
+O PROMPT DE CONTINUIDADE DEVE SER ENVIADO AQUI
+NA CONVERSA, EM UM BLOCO DE TEXTO COPIÁVEL.
+
+Trabalhe autonomamente, sem ficar pedindo confirmação.
+Não encerre prematuramente se ainda houver melhorias
+que possam ser implementadas dentro do escopo.
+
+Assistente — Vou conferir as 11 branches e os quatro arquivos, registrar seu pedido no TXT e começar pelo motor. Vou comparar as jogadas com a versão anterior e separar o que melhorou, o que regrediu e o que ainda não tem evidência suficiente.
+Próximo bloco — IA de passe, ocupação de espaços, cobertura, bola parada e adaptação. Item 17 omitido na cópia, adotado do prompt imediatamente anterior sobre os técnicos.
+Assistente — As 11 branches continuam em 05d2489. Encontrei uma decisão que limitava as tabelas. Em algumas jogadas, o motor usava o minuto da partida para decidir se tentava a combinação. Vou usar a pressão, o espaço previsto na recepção e a rota de devolução. Para o item 17, que ficou fora da cópia, vou seguir o pedido anterior de diferenciar os técnicos.
+Próximo passo do bloco 1 — Implementar a coordenação entre portador, apoios, infiltrador e segunda linha.
+Brunno — Mesmo pedido acima, bloco 2.
+Assistente — O primeiro teste do novo motor rodou. Agora vou tratar um problema da revisão dos 115 gols. A altura estimada da mão seguia a própria bola. Vou calcular a trajetória das luvas a partir da leitura inicial do chute e conferir em quais casos elas realmente se aproximam da bola no modelo.
+Próximo bloco — Separar alcance e contato, ajustar recuperação, segunda bola e física, revalidar séries históricas e novas.
+Brunno — Mesmo pedido, blocos 3 e 4.
+Assistente — Na reprodução dos 115 gols, o novo cálculo encontrou 51 trajetórias com interseção entre bola e luva e 64 fora do alcance das mãos. É uma estimativa geométrica, sem prova de que os 51 gols deveriam virar defesas. Vou usar o mesmo movimento das luvas na animação e manter esses casos disponíveis para revisão.
+Próximo bloco — Nova apresentação do próximo confronto, campo, jogadores, câmera, placares, telas e TV. Separar narração e tratar quadros atrasados na retomada.
+Brunno — Mesmo pedido, investigação de regressões.
+Assistente — Nas primeiras 300 partidas, as recepções após corridas falsas passaram de 25 em 1.129 registros para 33 em 1.085. A cobertura na saída das faltas subiu para 89,1%, mas o marcador terminou mais distante em média. Também houve piora em alguns cenários de 9 contra 11. Vou revisar esses dois pontos antes de publicar.
+Próximo bloco — Ensaios controlados nas três séries de expulsões e na marcação da saída, revisão de desempenho e conexão.
+Brunno — Mesmo pedido, regressão em conduções.
+Assistente — O ajuste reduziu a distância média ao marcador nas faltas de 44,91 para 33,43. No 9 contra 11, as três séries ficaram mais compactas, inclusive o cenário em que o mandante perdia. A cobertura durante conduções ainda caiu de 83,93% para 82,23%. Vou testar uma segunda linha que proteja o centro quando o primeiro defensor é ultrapassado.
+Próximo bloco — Comparar a saída com um segundo defensor de cobertura e auditar as decisões finais.
+Brunno — Mesmo pedido integral, revisão após testes.
+Assistente — A segunda linha de cobertura recuperou a marcação em jogo aberto. Nos 12 jogos comparáveis, a cobertura passou de 83,93% para 86,40%. Na saída das faltas, passou de 84,85% para 97,78%. Vou conferir se o resultado se sustenta nas partidas completas e nos cenários de 9 contra 11.
+Assistente — Ao revisar as capturas, encontrei duas telas da Liga com muito espaço vazio. Vou colocar a disputa pela liderança e os resultados recentes na campanha, abrir a consulta aos elencos na área de inscrições bloqueadas e corrigir a direção das luvas na transmissão após a troca de lado.
+Próximo bloco — Liga e orientação no segundo tempo, repetir matriz, rede e build.
+Brunno — Mesmo pedido integral, corrigir regressões.
+Assistente — A campanha da Liga agora mostra os três primeiros colocados, pontos, saldo e últimos resultados. Também conferi a consulta aos titulares. O WebKitGTK passou pelo teste de queda e reconexão durante o replay. O ambiente é Linux, então vou separar os resultados de zoom no navegador da validação nativa do Windows, que segue pendente.
+Assistente — A matriz detectou cortes de 3 a 9 pixels nos cartões de titulares em três resoluções. Vou corrigir a largura e repetir as 495 verificações. Nos 300 jogos, as recepções após corrida falsa subiram de 25 para 36, mas as defesas consecutivas caíram de nove para quatro. Vou conferir essa queda em outra amostra.
+Próximo bloco — Ajustar a grade dos elencos, validar sequências e concluir testes comparativos.
+Brunno — Mesmo pedido integral, validar todas as reposições.
+Assistente — O teste de escanteio falhou aos 92 minutos porque procurava um cruzamento. O lance foi uma cobrança curta interceptada, e a bola saiu do ponto correto. Vou corrigir o teste para verificar a origem do primeiro toque nos dois tipos de cobrança e manter a exigência das coordenadas exatas.
+Próximo bloco — Testar a primeira batida, inclusive curta interrompida, e validar a origem do reinício.

@@ -604,7 +604,8 @@ function frame(d,fast=false){
   if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
- if(previous===d){poses.length=0;cadence=17;jitter=0;playhead=0;delay=9}
+ if(previous===d||d.seq!=null&&previous.seq!=null&&d.seq-previous.seq>9){
+  previous=d;poses.length=0;cadence=17;jitter=0;playhead=0;delay=9}
  else{
   const interval=Math.min(110,Math.max(8,now-received))
   const change=Math.abs(interval-cadence)
@@ -830,6 +831,7 @@ function connect(){
   clearTimeout(timeout)
   if(socket!==channelSocket)return channelSocket.close()
   previous=current=null
+  poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17
   socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
  }
  socket.onmessage=e=>{

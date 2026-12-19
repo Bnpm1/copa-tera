@@ -36,9 +36,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const duration=high?clamp(len/210,.95,1.95):shot?clamp(len/290,.32,1.25):clamp(len/280,.2,1.35)
  const gravity=98.1,air=high?duration:seg.finishStyle==='cavadinha'?1.58:seg.finishStyle==='rasteira'?.28:shot?Math.min(duration,.72):.29
  const targetHeight=seg.finishStyle==='rasteira'?1.4:seg.finishStyle==='cavadinha'?19:seg.header?9:seg.finishStyle==='forte'?8:14
- const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:shot&&seg.keeperAction?targetHeight:reception)
+ const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:shot&&!seg.shootout?targetHeight:shot&&seg.keeperAction?targetHeight:reception)
  const vz=(z1-z0)/air+gravity*air/2
- const bend=seg.parry?0:(seg.header?.style==="direcionado"?(b.y>275?.4:-.4):seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:shot?7:2)
+ const bend=seg.parry?0:(seg.header?.style==="direcionado"?(b.y>275?.4:-.4):seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:seg.finishStyle==='rasteira'?3:seg.finishStyle==='forte'?5:shot?7:2)
  const n=seg.samplesCount*2,out=new Float32Array((n+1)*3)
  for(let k=0;k<=n;k++){
   const u=k/n,t=1-(1-u)**exponent,time=air*u,curve=4*t*(1-t)*(bend*(shot?1.28-.66*t:1)+(high?(seg.conditions?.wind||0)*air*.82:0))
@@ -48,6 +48,21 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  }
  if(shot&&seg.diver&&!seg.shootout){
   const action=seg.keeperAction||{},j=seg.ids.indexOf(seg.diver),width=seg.ids.length
+  // Predict from the opening flight only. Both wrists have a fixed target
+  // after commitment. Never use the current sample to set a wrist coordinate.
+  const model=seg.bodies[seg.diver],first=Math.min(n,Math.max(1,Math.round(n*.16)))
+  const readAt=seg.duration*first/n
+  const startX=seg.samples[j*2],startY=seg.samples[j*2+1]
+  const fraction=clamp((startX-a.x)/(out[first*3]-a.x||1)*first/n,.23,1)
+  const predictedY=a.y+(out[first*3+1]-a.y)*fraction*n/first
+  const initialVz=(out[first*3+2]-z0)/(air*first/n)+gravity*air*first/n/2
+  const projected=clamp(z0+initialVz*air*fraction-gravity*(air*fraction)**2/2,1,24)
+  const begin=Math.max(readAt,(action.reversal||seg.reversed?210:135)-model.react+model.fatigue*45+(seg.recoveringMs||0)*.5)
+  const shift=clamp((predictedY-startY)*.45,-14,14)
+  const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
+  const push=(seg.sides[seg.diver]===0?1:-1)*(15+model.height*.018)
+  seg.wristPlan={begin,reachMs,shift,push,projected,duration:seg.duration}
+  if(seg.keeperAction)action.wristPlan=seg.wristPlan
   // Contact at the first sample in reach, after the shooting motion.
   for(let k=Math.floor(n*.56);j>=0&&k<=n;k++){
    // Ball samples run at twice the player frequency.
@@ -66,18 +81,18 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const reactionMs=Math.max(0,(action.reversal?210:135)-body.react+body.fatigue*45)+(seg.recoveringMs||0)*.5
    const ready=elapsed>=reactionMs
    const pitchSide=seg.sides[seg.diver]===0?dx>=-3:dx<=3
+   const phase=clamp((elapsed-begin)/reachMs,0,1)
+   const extensionNow=phase*phase*(3-2*phase)
+   const handZ=lerpRadar(12,projected,extensionNow)
+   const hx=push*(.22+.78*extensionNow),hy=shift*extensionNow
+   const handMargin=Math.hypot(dx-hx,Math.abs(dy-hy)-6,height-handZ)-6
+   if(beforeLine&&elapsed>=begin&&pitchSide&&(!seg.wristRead||handMargin<seg.wristRead.handMargin)){
+    seg.wristRead={elapsed,handMargin,handZ,height}
+   }
    if(beforeLine&&ready&&pitchSide&&height<=24&&Math.hypot(dx,dy)<=reach+3&&
       (!seg.windowRead||margin<seg.windowRead.margin)){
-    // Diagnostic only. Estimate vertical travel from guard position after reaction.
-    // Keep the historical 12 dm window for comparisons and never reroll a shot.
-    const travel=(elapsed-reactionMs)*(.035+.0002*body.react)
-    const handZ=12+clamp(height-12,-travel,travel)
-    const extensionNow=clamp((elapsed-reactionMs)/210,0,1)
-    const arm=10+Math.hypot(upper-fore*Math.cos(.65+extensionNow*2.46),fore*Math.sin(.65+extensionNow*2.46))+body.react*.063*extensionNow
-    const handMargin=Math.hypot(dx,Math.abs(dy)-6,height-handZ)-arm-3
-    seg.windowRead={x,y,height,left,right,margin,elapsed,reactionMs,handZ,handMargin}
+    seg.windowRead={x,y,height,left,right,margin,elapsed,reactionMs,handZ,handMargin,begin}
    }
-
    if(!seg.gloves||margin<seg.gloves.margin)seg.gloves={margin,left,right,height,reach,u:k/n}
    if(!seg.keeperAction||Math.hypot(dx,dy)>reach+3)continue
    if(height>20&&Math.min(left,right)>reach+3)continue
@@ -85,7 +100,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const step=2*width,dt=seg.duration/seg.samplesCount/1000
    action.pose={x:coord(offset),y:coord(offset+1),vx:(seg.samples[offset]-seg.samples[offset-step])/dt,vy:(seg.samples[offset+1]-seg.samples[offset+1-step])/dt}
    action.contact=k/n;action.reach=[left,right]
-   action.part=height<6&&Math.abs(dy)<15?'pés':Math.min(left,right)<=reach+3&&(Math.abs(dy)>7||height>10)?'mãos':'corpo'
+   action.part=height<6&&Math.abs(dy)<15&&elapsed>=begin?'pés':handMargin<=1||height>13&&Math.min(left,right)<=reach+3?'mãos':'corpo'
    if(!action.corner&&action.part==='mãos'&&action.style!=='encaixe')action.style=Math.min(left,right)>.9*reach?'ponta dos dedos':'espalmada'
    if(action.part!=='mãos'&&['ponta dos dedos','espalmada'].includes(action.style))action.style='desvio'
    break
@@ -146,14 +161,15 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const turn=clamp((1-alignment)*.5,0,1);
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
-   const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*len
+   const traction=clamp(1+((body?.balance??65)-65)*.004-((body?.mass??76)-76)*.003-(body?.fatigue||0)*.12,.70,1.17)
+   const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*traction*len
    const runSpeed=clamp(.041+((body?.acc??65)-65)*.00024-(body?.fatigue||0)*.008,.027,.052)
-   const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011 : .00094)*len),len/dt);
+   const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011*traction : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
    // Brake earlier on a tired outside leg, particularly in a sharp turn.
    const fatigue=clamp(body?.fatigue||0,0,1)
    const stability=(1-turn*.32*(1-(body?.balance??65)/120))*(1-fatigue*turn*.2)
-   const mix=Math.min(1,dt*stability*(momentum ? (braking?.00019*agility:.000135*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const mix=Math.min(1,dt*stability*(momentum ? (braking?.00019*agility*traction:.000135*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
    const vx=prior.x+ax*mix,vy=prior.y+ay*mix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
   }
@@ -256,7 +272,7 @@ function* bakeRadarPaths(frames){
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=gap)continue;if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;const A=seg.bodies?.[ai],B=seg.bodies?.[bi]
      const va=momentum[ai],vb=momentum[bi]
      const closing=Math.max(0,((va?.x||0)-(vb?.x||0))*dx/d+((va?.y||0)-(vb?.y||0))*dy/d)
-     const impulse=(self,other)=>self&&other&&!same?push*clamp(2*other.mass/(self.mass+other.mass)*(1+closing*3.8)*(1.35-self.balance*.005),.55,1.85):push
+     const impulse=(self,other)=>self&&other&&!same?push*clamp(2*other.mass/(self.mass+other.mass)*(1+closing*3.8)*(1.35-self.balance*.005)*(1+closing*(self.fatigue||0)),.55,1.85):push
      if(!pa){const f=impulse(A,B);force[ai].x-=dx/d*f;force[ai].y-=dy/d*f}
      if(!pb){const f=impulse(B,A);force[bi].x+=dx/d*f;force[bi].y+=dy/d*f}}
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;if(id===contactId||id===stationary||id===carrier&&seg.kind==='carry'||id===duel?.opponent||id===aftermath?.opponent||ready?.targets[id]||locked?.has(id)){o.x=0;o.y=0;o.vx=0;o.vy=0;vx=0;vy=0;}const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
@@ -380,7 +396,10 @@ function* bakeRadarPaths(frames){
    const stretch=seg.keeperAction?.reach
    const effort=stretch?clamp((Math.min(...stretch)-13)/10,0,1):0
    const balance=clamp((seg.bodies?.[seg.diver]?.balance??65)-65,-30,30)
-   const time=total-balance*2+residual*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
+   const lateral=seg.keeperAction?.pose?.vy||0
+   const landing=clamp(Math.abs(lateral)*1.75,0,220)
+   const pushOff=seg.keeperAction?.part==='pés'&&effort<.5?120:0
+   const time=total+landing-pushOff-balance*2+residual*(seg.keeperAction?.reversal?.8:.57)+(chain-1)*(140-(seg.bodies?.[seg.diver]?.react||60)*.8)+effort*145
    if(time>tail)recovery[seg.diver]={total:time,ms:time-tail,chain}
    else delete recovery[seg.diver]
    if(save)Object.assign(seg.keeperAction,{residual,recoveryMs:time})

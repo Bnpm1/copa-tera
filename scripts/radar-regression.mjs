@@ -113,7 +113,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
    const c=e.contactRead,dx=c?Math.max(1,e.side?c.x-25:975-c.x):null,dy=c?c.y-275:null
    const range=c?Math.round(Math.hypot(dx,dy)):null
    const flight=frames.slice(i*4,i*4+4).flatMap(f=>f.segments).findLast(s=>s.kind==='shot')
-   shots.push({window:flight?.windowRead,touch:e.delivery?.finishTouch,peaks:e.delivery?.jumpPeaks,gloves:flight?.gloves,matched:e.penaltyPlan?.matched,raw:e.rawXG,creation:e.creationXG,post:e.postShotXG,inFlight:e.blockedInFlight,duel:e.delivery?.duel?.margin,header:!!e.delivery,followUp:e.followUp,pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
+   shots.push({window:flight?.windowRead,wrist:flight?.wristRead,touch:e.delivery?.finishTouch,peaks:e.delivery?.jumpPeaks,gloves:flight?.gloves,matched:e.penaltyPlan?.matched,raw:e.rawXG,creation:e.creationXG,post:e.postShotXG,inFlight:e.blockedInFlight,duel:e.delivery?.duel?.margin,header:!!e.delivery,followUp:e.followUp,pos:r.stats.find(p=>p.id===e.player)?.pos,kind:e.penaltyKick?'pen':e.delivery?.control|| (e.directFreeKick?'free':e.finishStyle||'other'),range,arc:c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):null,gap:c?.gap,xg:e.xG,result:e.type,pre:c?.before})
    if(e.type==='save'){
     const seg=flight,a=seg?.keeperAction
     if(!seg||seg.cut||a?.contact==null){q.unconfirmed=(q.unconfirmed||0)+1;continue}

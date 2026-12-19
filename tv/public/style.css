@@ -464,3 +464,32 @@ nav [data-view][aria-pressed=true]{box-shadow:inset 0 -3px #69ead1}
 .quiet-view :is(.ceremony,.ceremony *,#message){animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.ceremony,.ceremony *,#message{animation:none!important;transition:none!important}}
 @media(max-height:780px){#venue{margin-block:4px}#bug{font-variant-numeric:tabular-nums}#roomChat #messages{overscroll-behavior:contain}}
+
+/* Shared broadcast palette */
+body{background:radial-gradient(ellipse at 10% 0,#143850,transparent 46rem),#06101d;color:#eef6ff}
+body>header{background:#081625f5;border-bottom:1px solid #275067;box-shadow:0 6px 22px #03091666}
+body>header .logo{letter-spacing:-.045em;color:#70f4d4}
+#lobby{background:radial-gradient(circle at 84% 40%,#10746766,transparent 46%),linear-gradient(130deg,#10243e,#071626);border:1px solid #36586e;border-radius:22px}
+#lobby h1{letter-spacing:-.065em}
+#lobby em,#pre em{color:#75f6d4}
+#join input:not([type=checkbox]){border-color:#486981;background:#061525;color:#f7faff}
+#join button,#compose button{background:#7df6cf;color:#051923;font-weight:850}
+nav [data-view]{border-radius:8px;font-weight:750}
+nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:none}
+#match .score{background:linear-gradient(110deg,#153954,#0b1d31 50%,#292043);border-block:1px solid #ffffff25;border-radius:14px;margin-bottom:9px}
+.score #score{color:white;font-size:clamp(26px,3.1vw,46px);font-weight:950;letter-spacing:-.04em}
+#clock{color:#76f4cf}
+#screen,#match aside,#desk,#roomChat,#waiting,#stats,#cup{border-color:#304960;border-radius:16px;background-color:#0e1d30}
+#screen .bar,#match aside .bar,.chat-title{background:linear-gradient(115deg,#18435a,#0c1d32);color:#e6f9ff;border-bottom:1px solid #ffffff18}
+#screen .field{border-block:1px solid #4dab8d}
+#screen #message.replay{background:#091928df;border-left:4px solid #73f5d8;color:#fff}
+#roomChat #messages>p{border-left:2px solid #30576c;padding-inline:10px}
+#roomChat #messages>p:nth-child(even),#desk tbody tr:nth-child(even),#standings tbody tr:nth-child(even){background:#a6caff08}
+#desk h2,#cup h2,#stats h2{letter-spacing:-.045em;color:#f6fbff}
+#desk :is(th,td),#stats :is(th,td){font-variant-numeric:tabular-nums}
+#desk th,#stats th{color:#9cded9;background-color:#152f43}
+#desk .match-star,.game.next{background:linear-gradient(108deg,#114740,#0b2536);color:white}
+#desk .reportTabs [aria-pressed=true]{background:#73f5d8;color:#051821}
+#waiting .ceremony{background:radial-gradient(ellipse at 50% 16%,#73531966,transparent 55%),#0b1b30}
+.ceremony h2{letter-spacing:-.04em;text-shadow:0 3px 22px #ffd14555}
+@media(max-height:730px){#match .score{padding-block:4px;margin-bottom:4px}.score #score{font-size:28px}}
