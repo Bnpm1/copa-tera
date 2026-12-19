@@ -39,6 +39,7 @@ try{
  client=await open()
  send(client,{type:'watch',id,nick:'Teste',token:key()})
  await wait(client,'cup')
+ const reconnectToken=key()
  let seq=0
  for(const speed of process.argv[2]?[Number(process.argv[2])]:[.5,1,2,4]){
   const result={speed,received:0,player:0,ball:0,roundedPlayer:0}
@@ -49,7 +50,7 @@ try{
     client.close()
     client=await open()
     const resumed=wait(client,'frame')
-    send(client,{type:'watch',id,nick:'Retorno',token:key()})
+    send(client,{type:'watch',id,nick:'Retorno',token:reconnectToken})
     const restored=await resumed
     assert.equal(restored.seq,seq)
     assert.deepEqual(restored.xy,result.last)

@@ -5569,7 +5569,7 @@ function SignalHistory({samples=[]}){
  <circle cx={x(s.time)} cy={y(s.ms)} r="2" fill={s.ms>180?'#ffbd62':'#71f7df'}><title>{s.ms} ms</title></circle></g>})}
  </svg>
 }
-function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,teams,t,edition,tab}){
+function Studio({clubPhase,cupMode,onNext,canStart,session,step,paused,speed,radarState,teams,t,edition,tab}){
  const official=session?.mode==='cup'&&session.kind==='friendly'&&session.timeline?session:session?.mode==='cup'&&session.kind==='cup'&&t?.games.some(g=>g.id===session.matchId&&(!session.done||g.result?.id===session.result.id))?session:null;
 
  const [open,Open]=useState(false),[secret,Key]=useState(()=>{try{return sessionStorage.getItem('tera-studio')||''}catch{return ''}}),[link,Link]=useState(''),[status,Status]=useState(''),[count,Count]=useState(0),[copied,Copied]=useState(false);
@@ -5594,7 +5594,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
   const job=setTimeout(()=>{countdown(0);if(connection.current?.readyState===1){Open(false);onNext()}},Math.max(0,timer-Date.now()));
   return ()=>clearTimeout(job)
  },[timer,canStart,secret,t,onNext]);
- current.current={session:official,step,paused,speed,radarState,teams,t,edition,tab};
+ current.current={session:official,step,paused,speed,radarState,teams,t,edition,tab,clubPhase};
  useEffect(()=>{
   if(!secret)return;
   let closed=false,retry,ticker,stopHidden,ws,attempt=0,hostRtt=null;
@@ -5648,9 +5648,9 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
     if(schedule.current)ws.send(JSON.stringify({type:'countdown',ms:Math.max(0,schedule.current.end-Date.now())}))
     const badges=new Map(),reports=new Set();let probe=-Infinity;
     attempt=0;Link(TV_ORIGIN+'/#'+d.id);Status('Canal conectado');
-    let last='',lastFrame='',lastCup,lastMatch,lastTeams,lastStarted;
+    let last='',lastFrame='',lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
     function update(){
-     const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab}=current.current;
+     const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab,clubPhase}=current.current;
      const offAir=tab!=='live'&&!s?.done;
      const introSide=s?.opening?Number(document.querySelector('.match-intro')?.dataset.side)||0:0;
      const review=s?.done&&tab==='live'&&radarState.review?.current?.matchId==='replay-'+s.result.id?radarState.review.current:null;
@@ -5659,9 +5659,10 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
      if(ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>12288)return;
      if(performance.now()-probe>5000){probe=performance.now();sendStudio(ws,{type:'ping',at:probe})}
      const airing=offAir?null:s;
-     if(lastCup!==t||lastMatch!==airing?.result.id||lastTeams!==teams||lastStarted!==s?.result.id){
+     if(lastPhase!==clubPhase||lastCup!==t||lastMatch!==airing?.result.id||lastTeams!==teams||lastStarted!==s?.result.id){
       lastStarted=s?.result.id;
       const cup=studioCup(t,teams,edition,s)
+      lastPhase=clubPhase;cup.clubPhase=clubPhase
       for(const club of teams)if(!lastTeams||(badges.get(club.id)||null)!==(club.crestData||null)){
        ws.send(JSON.stringify({type:'badge',club:club.id,src:club.crestData||null}));badges.set(club.id,club.crestData)
       }
@@ -5736,7 +5737,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  {!secret&&<label className="direct-toggle"><input type="checkbox" defaultChecked={allowDirect.current} onChange={e=>allowDirect.current=e.target.checked}/> Modo direto (WebRTC) · até 8 espectadores. Compartilha seu IP com participantes diretos e usa STUN do Google.</label>}
  {secret?<Btn onClick={stop}>Encerrar canal</Btn>:<Btn gold onClick={start}>Criar transmissão</Btn>}
  </section>
- <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Pode fechar este painel. Mantenha a aba do navegador aberta em Ao Vivo. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>
+ <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Pode fechar este painel. Pode trocar de aba. Deixe a página aberta em Ao Vivo. Se o navegador suspender a página ou o computador dormir, a transmissão vai parar. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>
  </StudioDialog>}</>
 }
 
@@ -5867,7 +5868,9 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  const cloudRequest=useRef(0);
  async function enableCloud(txt){if(official)return;const token=++cloudRequest.current;try{let cfg;try{cfg=JSON.parse(txt)}catch{Notice('JSON inválido. Confira aspas e vírgulas.');return}if(!cfg?.apiKey||!cfg?.projectId||!cfg?.appId){Notice('Informe apiKey, projectId e appId.');return}Status('Conectando Firebase...');const c=await connectCloud(cfg);const remote=await c.read();if(token!==cloudRequest.current)return;if(remote?.version===4&&remote.updatedAt>dataRef.current.updatedAt)rawSet(syncedCup(migrateRatings({...remote,pool:remote.pool||emptyPool(),friendlyDraft:remote.friendlyDraft||uid()})));else if(!remote||remote.updatedAt<dataRef.current.updatedAt)await c.write(dataRef.current);if(token!==cloudRequest.current)return;cloud.current=c;localStorage.setItem(CLOUD,txt);Status('Firebase sincronizado');}catch(e){if(token!==cloudRequest.current)return;cloud.current=null;Status('Firebase indisponível • modo local');Notice(String(e.message||e));}}
  useEffect(()=>{if(!official&&ready===true&&config)enableCloud(config);},[ready]);
- const league=data.league;const isLeague=mode==='league';const teams=isLeague?(league?.clubs||[]):data.teams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current= t?.games.find(g=>g.id===selected)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.at(-1);const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
+ const league=data.league;const isLeague=mode==='league';const frozen=official?.state?.phase==='running'&&official.state.run===data.clubRun&&data.frozenTeams
+ const cupTeams=frozen||data.teams
+ const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current= t?.games.find(g=>g.id===selected)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.at(-1);const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
  useEffect(()=>{if(!batch)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[!!batch]);
  const shared=official?.state
  const [publishing,publish]=useState(false),[retrySync,retryReport]=useState(0)
@@ -5877,7 +5880,8 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   if(!shared||synchronized||ready!==true||busy||official.offline)return
   // Mirror by player ID, retaining the League's independent training and the Cup's local history.
   setData(d=>{
-   const clubs=mirrorClubs(shared.clubs,d.teams).map(t=>{
+   const sourceClubs=shared.clubs.map(t=>({...teamOf(d.teams,t.id),...t}))
+   const clubs=mirrorClubs(sourceClubs,d.teams).map(t=>{
     const source=shared.clubs.find(c=>c.id===t.id)
     if(!source)return t
     return {...t,players:t.players.map((p,i)=>{
@@ -5889,7 +5893,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   })
  },[rosterKey,ready,busy,official?.offline,data.clubRoster])
  function publicReport(t,edition){
-  const {games,ranking,format,table,champion,championId}=studioCup(t,data.teams,edition,null)
+  const {games,ranking,format,table,champion,championId}=studioCup(t,cupTeams,edition,null)
   return {edition,format,ranking,table,champion,championId,games:games.map(({stage,names,score,pen,from})=>({stage,names,score,pen,from}))}
  }
  const finishedCount=data.tournament?.games.filter(g=>g.result).length||0
@@ -5924,7 +5928,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
    if(!result)return
    run=result.run
   }
-  setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run}:{} )}))
+  setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run,frozenTeams:d.teams}:{} )}))
   Selected('');SetupOpen(false)
  }
  const control=official&&<Panel className="p-4 mb-4">
@@ -5934,13 +5938,14 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
   {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger atributos e nomes':'Liberar edição completa e IA'}</Btn>}
   {shared?.phase==='closed'&&<Btn disabled={publishing||official.offline} onClick={async()=>{
-   if(await command({action:'reopen'}))setData(d=>({...d,edition:d.edition+1,cupArchive:saveCupArchive(d),tournament:null,clubRun:null}))
+   if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))
   }}>Reabrir preparação</Btn>}
   {pendingResult&&<Btn onClick={()=>retryReport(x=>x+1)}>Reenviar resultado pendente</Btn>}
   </div>
   {shared&&<details className="mt-2"><summary>Escalações confirmadas · {shared.clubs.filter(t=>t.confirmed).length} / {shared.clubs.length}</summary>
   {shared.clubs.map(t=><p key={t.id}>{t.confirmed?'✓':'—'} {t.name} · {t.creator}</p>)}</details>}
-  {shared?.phase==='running'&&data.clubRun!==shared.run&&<p>Continue no navegador que iniciou esta edição ou restaure o backup da organização.</p>}
+  {shared?.phase==='running'&&data.clubRun!==shared.run&&<div>Continue no navegador que iniciou esta edição ou restaure o backup da organização.
+  <Btn disabled={publishing||official.offline} onClick={()=>{if(window.confirm('Encerrar a edição sem campeão e arquivar somente os resultados já publicados?'))command({action:'finish',run:shared.run,report:shared.report})}}>Arquivar edição interrompida</Btn></div>}
  </Panel>
  function switchMode(m){if(busy)return;if(m!==mode){session?.stream?.dispose();Session(null);Step(0);Paused(false)}if(m==='league'&&!league)setData(d=>({...d,league:newLeague(d.teams)}));Mode(m);Selected('');Tab('cup');FriendlyResult(null);}
  function finish(s){if(!s||s.done||completeRef.current===s.result.id)return;
@@ -6010,7 +6015,12 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  async function endCurrentCup(){if(batch||isLeague||!data.tournament||completed||(busy&&(session?.kind!=='cup'||session.mode!=='cup')))return;if(!window.confirm('Encerrar a edição #'+data.edition+' sem campeão e iniciar uma nova? A chave atual será descartada. Os palpites pendentes serão reembolsados, e o progresso dos atletas e o Hall da Fama serão preservados.'))return;if(official&&(!shared||data.clubRun!==shared.run||!await command({action:'finish',run:shared.run,report:publicReport(data.tournament,data.edition)})))return;
  if(session?.mode==='cup'&&session.kind==='cup'){completeRef.current=session.result.id;session.stream?.dispose();Session(null);Paused(false);Step(0);}setData(cancelCup);Selected('');Tab('cup');SetupOpen(false);Notice('Campeonato encerrado sem campeão. Escolha o formato e clique em Criar campeonato para iniciar a próxima edição.');}
  function add(item){if(busy)return;setData(d=>saveClubs(d,false,item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)));Notice('Inscrição concluída.');}
- async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>saveClubs(d,isLeague,patch(isLeague?d.league.clubs:d.teams)));Notice((crestData?'Escudo atualizado':'Escudo restaurado')+(isOfficial(id)?' na Copa e na Liga.':isLeague?' na Liga Tera.':' na Copa tradicional.'));}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
+ async function updateCrest(id,file){if(busy)return;try{let crestData=null;if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Use PNG, JPG ou WEBP de até 10 MB.");const bm=await createImageBitmap(file),canvas=document.createElement("canvas");const scale=Math.min(1,256/Math.max(bm.width,bm.height));canvas.width=Math.max(1,Math.round(bm.width*scale));canvas.height=Math.max(1,Math.round(bm.height*scale));canvas.getContext("2d").drawImage(bm,0,0,canvas.width,canvas.height);bm.close();crestData=canvas.toDataURL("image/webp",.92);}if(official&&isOfficial(id)){
+ if(!synchronized)throw Error('Aguarde a sincronização.')
+ await official.send({action:'edit',team:{...teamOf(shared.clubs,id),crestData}})
+ Notice('Escudo oficial salvo.');return
+ }
+ const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>saveClubs(d,isLeague,patch(isLeague?d.league.clubs:d.teams)));Notice((crestData?'Escudo atualizado':'Escudo restaurado')+(isOfficial(id)?' na Copa e na Liga.':isLeague?' na Liga Tera.':' na Copa tradicional.'));}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
  function backup(){const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='copa-tera-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  const [leagueView,showLeague]=useState('match');
  const resultPanel=useRef(null)
@@ -6082,7 +6092,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  return <div data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased">{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<header className="tera-header sticky top-0 z-30">
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><div className="tera-brand text-xl italic">COPA <span>TERA</span></div></div>
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
- <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Studio cupMode={!isLeague} onNext={playNext} canStart={!!next&&!busy&&!isLeague} session={isLeague?null:session} {...{step,paused,speed,radarState,tab}} teams={data.teams} t={data.tournament} edition={data.edition}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
+ <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><Studio cupMode={!isLeague} onNext={playNext} canStart={!!next&&!busy&&!isLeague} session={isLeague?null:session} {...{step,paused,speed,radarState,tab}} teams={cupTeams} t={data.tournament} edition={data.edition} clubPhase={shared?.phase}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
  <nav onKeyDown={e=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
   const buttons=[...e.currentTarget.querySelectorAll('button')].filter(x=>x.offsetWidth)
@@ -6104,9 +6114,9 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  {tab==='market'&&official&&<Panel className="p-4"><a href="/club/" target="_blank" rel="noopener">Gerenciar trocas oficiais no TeraClub ↗</a></Panel>}{tab==='market'&&!official&&<Market key={mode} mode={isLeague?'Liga • T'+league.season:'Copa #'+data.edition} clubs={teams} busy={busy} log={(isLeague?league:data).transfers||[]} trade={(clubs,entry)=>setData(d=>{const transfers=[entry,...((isLeague?d.league:d).transfers||[])];const next=saveClubs(d,isLeague,clubs);return isLeague?{...next,league:{...next.league,transfers}}:{...next,transfers};})}/>} {tab==='players'&&<PlayerCatalog teams={teams} onPlayer={onPlayer} selection={catalog[mode]||{}} update={patch=>Catalog(c=>({...c,[mode]:{...c[mode],...patch}}))}/>} {tab==='impact'&&<Impact t={analytics} teams={teams}/>} {tab==='press'&&<Press division={isLeague?div:null} onDivision={k=>{Div(k);Selected('');}} scope={isLeague?'Temporada '+league.season+' • Série '+div:'Copa #'+data.edition} t={t} teams={teams} news={(isLeague?league?.news:data.news)||[]}/>} {tab==='hall'&&<>
  {data.history[0]&&<div className="title-card"><Trophy/>{'Copa #'+data.history[0].edition+' · '+data.history[0].champion}</div>}
  {missingTitles(data).map(x=><Btn key={x.edition} disabled={busy} gold onClick={()=>{if(window.confirm('Registrar '+x.champion+' no Hall da Fama sem reaplicar evolução?'))setData(d=>restoreTitle(d,x.edition))}}>Recuperar título da edição #{x.edition} · {x.champion}</Btn>)}
- <Hall history={data.history} league={league} teams={data.teams}/></>} {tab==='roster'&&<Roster key={mode} fixtures={isLeague?league?.fixtures:null} teams={teams} t={analytics} onPlayer={onPlayer} onAdd={add} canAdd={!isLeague&&!busy} onCrest={updateCrest} busy={busy}/>}
+ <Hall history={data.history} league={league} teams={data.teams}/></>} {tab==='roster'&&<Roster key={mode} fixtures={isLeague?league?.fixtures:null} teams={teams} t={analytics} onPlayer={onPlayer} onAdd={add} canAdd={!official&&!isLeague&&!busy} onCrest={updateCrest} busy={busy||!!official&&shared?.phase!=='preparation'}/>}
  </main>{setup&&<Setup teams={teams} previous={data.history.slice().sort((a,b)=>b.edition-a.edition)[0]} format={format} onClose={()=>SetupOpen(false)} onCreate={createCup}/>}{card&&<Modal title="Carta oficial do atleta" onClose={()=>Card(null)}><PlayerCard {...card}/></Modal>} {award&&<Podium award={award} close={()=>{
- if(award.edition!=null&&Number(award.edition)===Number(data.edition)){
+ if(!official&&award.edition!=null&&Number(award.edition)===Number(data.edition)){
   setData(closeEdition);Selected('')
   if(session?.kind==='cup'&&session.done){Session(null);Step(0)}
  }
