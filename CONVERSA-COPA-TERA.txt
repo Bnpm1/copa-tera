@@ -4155,3 +4155,7 @@ Próximo bloco: ensaios dirigidos, pareamento dos meias, leitura de pressão e c
 
 Assistente: No Firefox, consegui acompanhar a transmissão até o fim, abrir as três abas da súmula e confirmar que o convite reaproveita o perfil salvo. O Chromium caiu ao pular para o fim durante os testes simultâneos. Vou repetir esse fluxo isoladamente e registrar a falha na avaliação.
 O Chromium completou a repetição e o WebKit chegou ao fim. Amostra independente encerrada com 2.140 defesas e 14 segundas defesas na posse. Próximo bloco: revisar a saída para escanteio, conferir os limites da medição de alcance e de tempo, reproduzir a dupla e consolidar a avaliação.
+
+Assistente: Nas 500 partidas novas, medi 2.140 defesas confirmadas, 14 segundas defesas na mesma posse e nenhuma tripla. O ataque voltou a chutar em 84 das 111 sobras que recuperou. A repetição do Chromium foi até o fim, assim como o WebKit. Vou conferir a sequência mais rápida e os dados de xG por pressão.
+Assistente: Reproduzi a dupla mais rápida da amostra em 1,6545 segundo. No segundo contato, ainda faltavam 433 ms para o goleiro se recuperar. Também repeti as 44 partidas selecionadas para conferir essa dupla e os 50 desvios para escanteio. As 44 passaram.
+Código integrado na main em daefcc6. Próximo bloco: consolidar 55 telas, 21 critérios e pendências, verificar integridade e sincronizar sem força.
