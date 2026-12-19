@@ -4208,3 +4208,7 @@ Próximo bloco: auditar o contato por amostra, salvar estados de defesa, repetir
 
 Assistente: A primeira medição da TV contou a volta dos jogadores às posições de saída no intervalo como um salto. Separei essa mudança de cena. Nos quatro perfis a 4×, todas as fases chegaram ao receptor, sem perda de quadros enviados. Também corrigi um erro que aparecia quando um chute após domínio de peito ou coxa era bloqueado.
 Próximo bloco: usar as 17 formações ao longo dos jogos dirigidos, induzir faltas, medir o ponto da reposição, conferir corridas falsas e inferioridade numérica. Testar menus, convite, súmula, taça, zoom, histórico e TV em perfis locais.
+
+Brunno — continuação do pedido das 14 parciais e 3 pendentes.
+Assistente — Já atualizei o TXT e rodei 150 partidas de teste. Agora estou conferindo as reposições, as animações da TV e os resultados nos três navegadores para fechar a comparação das notas.
+Próximo bloco — Repetir os 500 jogos anteriores com diagnóstico até a linha, conferir faltas interceptadas e escanteios nos limites dos tempos, testar cerimônias e escalas, consolidar os resultados e os limites da medição.
