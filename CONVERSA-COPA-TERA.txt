@@ -4261,3 +4261,48 @@ Entrega • Código d1ad0d2, relatório 1768f24. Nas 12 partidas finais compará
 
 PROMPT DE CONTINUIDADE
 Continue o FutTera em Bnpm1/copa-tera na main. Leia CONVERSA-COPA-TERA.txt e AVALIACAO-IA-SEM-BOLA.md. Atualize o TXT antes de cada bloco. Parta de d1ad0d2 ou da versão mais recente. Valide Windows nativo a 125% e 150% e WebKit com reconexão durante replay antigo. Priorize cobertura sem bola, apoios nas faltas, corridas falsas, os 106 gols próximos das mãos, calibração de xG e fluidez em 0,5×, 1×, 2× e 4×. Compare as 55 telas e 21 critérios com novas sementes, rode testes e build, publique na main, sincronize as dez branches sem força e entregue notas, pendências e novo prompt.
+
+19/12/2026 • Continuidade a partir de 45e9c2e
+Brunno — Continue o desenvolvimento do FutTera no repositório
+Bnpm1/copa-tera, diretamente na main.
+
+Último commit confirmado: 45e9c2e.
+Último commit do motor: d1ad0d2.
+
+Leia primeiro os arquivos:
+CONVERSA-COPA-TERA.txt
+AVALIACAO-IA-SEM-BOLA.md
+
+Antes de cada bloco de alterações, registre no TXT
+minhas mensagens, suas respostas e o próximo passo.
+
+Continue as 30 melhorias listadas na última resposta,
+priorizando IA sem bola, fechamento de espaços,
+movimentação ofensiva, marcação, apoio nas faltas,
+goleiros, física, fluidez e evolução visual.
+
+Revise os 106 gols com proximidade das mãos,
+a calibração do xG, as corridas falsas e a cobertura
+em inferioridade numérica.
+
+Finalize as validações restantes do Windows em
+125% e 150% e do WebKit com reconexão durante replay.
+
+Preserve os 13 times oficiais, campeonatos, Liga,
+dados salvos e funcionamento da Tera TV.
+
+Teste nas velocidades 0,5x, 1x, 2x e 4x.
+
+Reavalie as 55 telas em visual, responsividade
+e geral, além dos 21 critérios técnicos da IA.
+Mostre notas anteriores, atuais, aumentos e o
+que ainda falta melhorar para chegar ao 10.
+
+Execute os testes e o build. Publique na main,
+sincronize as outras dez branches sem sobrescrever
+trabalhos novos e atualize o TXT e o próximo prompt. e me de antes ja o prompt caso acabe seu limite antes de concluir para outro continuar
+
+Assistente — Prompt de retomada para outro chat
+Continue o FutTera em Bnpm1/copa-tera, na main. Leia primeiro CONVERSA-COPA-TERA.txt e AVALIACAO-IA-SEM-BOLA.md. Confira o último commit e retome o próximo passo registrado no TXT, sem repetir blocos concluídos. A referência inicial é 45e9c2e. Antes de cada bloco, registre as mensagens, respostas e o próximo passo. Continue as 30 melhorias, priorizando IA sem bola, faltas, goleiros, física, fluidez e visual. Revise os 106 gols, xG, corridas falsas e inferioridade numérica. Preserve os 13 clubes, campeonatos, Liga, dados salvos e TV. Teste as quatro velocidades, Windows a 125% e 150% e reconexão do WebKit durante replay. Compare 55 telas e 21 critérios com notas e variações. Rode testes e build, publique na main, sincronize as dez branches sem sobrescrever trabalho novo e atualize o TXT e o prompt.
+Vou conferir os dois arquivos e o estado da main antes de editar.
+Próximo bloco — Revisar os 106 gols, testar os dois lados em inferioridade, reforçar a cobertura, corridas e faltas, revisar previsão de gols e goleiros. Comparar com a base antes de publicar.
