@@ -1,5 +1,12 @@
 // Reproducible regression suite for the actual simulation and Canvas trajectory code.
 export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=72291,renderSpeeds=[1],stress=false,progressive=false,auditOnly=false,pairs=false}={}){
+ // Capture the intended partner in the in-memory engine only. The paired
+ // fixture already injects this field. Never infer it from the eventual pass.
+ if(auditOnly&&!appSource.includes('peer:pair[1]?.id')){
+  const marker='guard,runner:runner.id,sameGuard:'
+  if(appSource.split(marker).length!==2)throw Error('Missing or ambiguous decoy marker')
+  appSource=appSource.replace(marker,'peer:pair[1]?.id,'+marker)
+ }
  const s=appSource,cut=(a,b)=>{const x=s.indexOf(a),y=s.indexOf(b,x+1);if(x<0||y<0)throw Error(a);return s.slice(x,y);},line=p=>s.split("\n").find(l=>l.startsWith(p));
  const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURAS=","const clamp=","const uid=","const pick=","const shuffle=","const weighted="].map(line).join("\n")+"\n"+cut("const DETAIL_GROUPS=","function athlete(")+line("function athlete(")+"\n"+cut("const TACTICS=","const classic=")+line("function fieldPositions(")+"\n"+cut("function shootout(","function simulate(")+cut("function simulate(","\nfunction ")+"\n"+["const screenPos=","const LIVE_PHASE_MS=","const radarDistance=","const radarFoot=","const attackDepth="].map(line).join("\n")+"\n"+cut("const lerpRadar=","function LivePitch(")+"\n"+cut("function liveWindow(","export function planLiveMatch");
  const stream=Function("const performance={now:()=>Date.now()};\n"+workerSource.replaceAll("export ","")+"\nreturn createRadarStream;")();
@@ -137,7 +144,10 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
    rebounds.push({choice:next?.reboundChoice,kind:e.type,m:e.minute,won:e.loose.id,attack:r.stats.find(p=>p.id===e.loose.id)?.team===r.teams[e.side],next:next?.side===e.side,shot:!!next?.xG&&next.side===e.side})
   }
  }
- audit.push({n,startSeed,openings:r.events.filter(e=>e.usedOpening).length,reviews:r.events.filter(e=>e.reviewedGoal).length,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap((e,j)=>(e.lures||[]).map(l=>({...l,following:l.peer&&r.events.slice(j+1,j+3).some(next=>next.side===e.side&&next.type==='pass'&&next.player===l.peer)})))})
+ audit.push({n,startSeed,openings:r.events.filter(e=>e.usedOpening).length,completedOpenings:r.events.filter(e=>e.usedOpening&&e.type==="pass").length,reviews:r.events.filter(e=>e.reviewedGoal).length,shootout:r.penalties.map(({matched,outcome})=>({matched,outcome})),dives:dives.length,claims:dives.filter(s=>s.claim).length,midfield,contests,drama:r.drama,extra:budgets.reduce((s,v,i)=>s+frames[i].displayMs-v,0),shots,saves,rebounds,decoys:r.events.flatMap((e,j)=>(e.lures||[]).map(l=>({...l,following:!!l.peer&&r.events.slice(j+1,j+3).some(next=>next.side===e.side&&next.type==='pass'&&next.player===l.peer),
+  // A same-team pass after an intervening turnover is not a continuation.
+  continuation:!!l.peer&&l.followed&&r.events.slice(j+1,j+3).some((next,i,seq)=>
+   seq.slice(0,i+1).every(x=>x.side===e.side&&!x.restartInfo)&&next.type==='pass'&&next.player===l.peer)})))})
  if(Math.abs(q.audit.at(-1).extra)>.001)error('netClock',n,0,{})
  addedCounts[r.added]=(addedCounts[r.added]||0)+1
  if(budgets.length!==r.end*4||budgets.some(v=>!Number.isFinite(v)||v<=0))error('invalidBudget',n,0,{length:budgets.length})
