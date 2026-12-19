@@ -4201,3 +4201,7 @@ Continue o FutTera em Bnpm1/copa-tera na main. Leia o fim de CONVERSA-COPA-TERA.
 Usuário: pode continuar e finalizar as 14 melhorias parciais e as 3 pendentes, focando na IA, física, goleiros e fluidez pra chegar na nota 10 em tudo. atualiza o txt primeiro e depois me passa as notas anteriores e atuais e o que ainda falta melhorar
 Assistente: Vou conferir a main e atualizar o TXT antes de mexer no código. Depois vou retomar os 17 itens e comparar as notas com os resultados dos novos testes.
 Base 02a9867 confirmada. Primeiro bloco: revisar criação e conversão de chances, contatos do goleiro, posse, saídas e tempo de reprodução. Reservar sementes independentes.
+
+Assistente: O TXT foi publicado primeiro em d6ac04c. Encontrei três decisões que ainda antecipavam o resultado do lance. O modo rápido podia começar com um gol, o VAR podia nascer como anulação e a chance de gol influenciava quem ganhava a bola aérea. Vou separar essas etapas e testar o equilíbrio depois.
+Assistente: Os primeiros seis jogos passaram nos dois modos. Iniciei os 16 perfis cronometrados pelo servidor local da TV, com pausa e travamento programados. Também procurei backups do FutTera e não encontrei um histórico pessoal de 30 temporadas. Vou gerar temporadas pelo próprio simulador e identificar essa diferença no relatório.
+Próximo bloco: auditar o contato por amostra, salvar estados de defesa, repetir as sequências antigas e os casos de marcação e reposição. Conferir builds e resultados com sementes separadas.
