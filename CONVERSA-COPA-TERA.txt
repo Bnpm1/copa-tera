@@ -4251,3 +4251,8 @@ Próximo bloco — Corrigir a saída do desvio e o teste de corridas falsas, rep
 
 Assistente — A carreira contínua completou 30 temporadas e 45.600 partidas. Revisei também 580 quadros de quatro lances aéreos. A descida ficou contínua, mas os nomes ainda cobriam os atletas durante o salto. Vou reposicionar esses rótulos e testar o passe para quem aproveita o espaço aberto por um companheiro.
 Próximo bloco — Afastar o nome do duelo e limitar nomes extensos, testar uma janela de apoio após a corrida falsa, repetir build e regressões finais.
+
+Assistente — A versão final passou no build e nas quatro velocidades, com 101 de 101 contatos confirmados. Também conferi a reconexão ao servidor da TV com seis clipes antigos. A validação nativa no Windows e a reconexão dentro do navegador WebKit continuam abertas. Vou separar esses limites dos testes que passaram.
+Assistente — Os 150 jogos da versão final passaram sem falhas nas verificações automáticas. A cobertura próxima chegou a 82,9%, e 54 das 55 faltas curtas tiveram pelo menos três companheiros em movimento durante o passe. O xG ainda ficou acima dos gols observados, então vou manter essa ressalva nas notas.
+Assistente — O código já está na main em d1ad0d2. Estou conferindo os arquivos publicados e fechando a comparação das 55 telas e dos 21 critérios. Mantive as notas de responsividade onde faltou uma nova conferência visual no Windows.
+Próximo bloco — Publicar AVALIACAO-IA-SEM-BOLA.md e o prompt. Os 11 arquivos da integração conferem com o conteúdo testado. Conferir as dez branches após sincronizar sem força.
