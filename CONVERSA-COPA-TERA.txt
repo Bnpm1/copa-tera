@@ -4148,3 +4148,7 @@ A main parou no registro 584ce58. O PDF relata 500 jogos, 17 duplas, 495 abertur
 Assistente: O TXT já está atualizado na main em fc0a7f8. As outras dez branches ainda apontam para 2cf7de4. O código dos testes descritos no fim do PDF não apareceu nessas branches, então vou reconstruir as mudanças e medir os resultados de novo.
 Assistente: Encontrei dois problemas no motor. Quando o atacante desistia de chutar após uma sobra, a escolha anterior ainda podia gerar um chute. E a contagem do goleiro incluía mergulhos sem contato. Vou corrigir a decisão e separar o esforço físico das defesas confirmadas.
 Próximo bloco: medir as 500 partidas com dez sementes a partir de 97138211, conferir os dois modos, os fluxos no PC e a TV. Não usar a reserva para calibrar o xG.
+
+Assistente: A nova amostra de 500 partidas está rodando. O teste do Limoeiro passou nos sete formatos, incluindo os 78 jogos entre os 13 clubes, a restauração do arquivo e as 380 partidas da Série D. Vou conferir agora a navegação no PC e a TV.
+Assistente: O build e os testes do servidor da TV passaram. As primeiras partidas nos dois modos também passaram nas quatro velocidades. Já consegui abrir a Copa e a Liga pelo menu no Chromium e no Firefox. Vou verificar o WebKit e separar as telas que exigem uma partida em andamento ou encerrada.
+Próximo bloco: ensaios dirigidos, pareamento dos meias, leitura de pressão e conferência do histórico.
