@@ -4144,3 +4144,7 @@ Conferência inicial: 11 branches idênticas a 2cf7de4 e nenhum PR aberto. Próx
 Usuário: continue oq foi pedido por ultimo ai
 Assistente: Vou ler o final do PDF e conferir o estado do FutTera na main para retomar o último pedido sem repetir o que já foi feito.
 A main parou no registro 584ce58. O PDF relata 500 jogos, 17 duplas, 495 aberturas e testes de TV e convite. Não atribuir essas medições a código reconstruído. Próximo bloco: localizar eventuais alterações em outras branches, recuperar os testes e instrumentar as decisões e contatos.
+
+Assistente: O TXT já está atualizado na main em fc0a7f8. As outras dez branches ainda apontam para 2cf7de4. O código dos testes descritos no fim do PDF não apareceu nessas branches, então vou reconstruir as mudanças e medir os resultados de novo.
+Assistente: Encontrei dois problemas no motor. Quando o atacante desistia de chutar após uma sobra, a escolha anterior ainda podia gerar um chute. E a contagem do goleiro incluía mergulhos sem contato. Vou corrigir a decisão e separar o esforço físico das defesas confirmadas.
+Próximo bloco: medir as 500 partidas com dez sementes a partir de 97138211, conferir os dois modos, os fluxos no PC e a TV. Não usar a reserva para calibrar o xG.
