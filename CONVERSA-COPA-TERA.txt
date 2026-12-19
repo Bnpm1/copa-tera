@@ -4219,3 +4219,6 @@ Assistente — Fechei as 495 verificações das 55 telas em três navegadores e 
 Brunno — pode continuar ai
 Assistente — O código já está na main. Vou conferir quais resultados ficaram salvos, concluir o relatório com as notas anteriores e atuais e atualizar o TXT com o que ainda falta.
 Próximo passo — Recuperar a base 02a9867 para repetir a auditoria interrompida e comparar com 6eadf48. Verificar os resultados e publicar o relatório.
+
+Assistente — Achei um detalhe que afeta a bola aérea. O motor calculava a descida da bola no domínio de peito ou coxa, mas a TV não recebia essa altura. Vou corrigir o envio e conferir a trajetória quadro a quadro. Também consegui gerar seis clipes com a versão anterior para testar a compatibilidade.
+Próximo bloco — Validar a queda da bola no Canvas, o envio da altura ao receptor e a compatibilidade da reprodução, depois repetir testes e build.
