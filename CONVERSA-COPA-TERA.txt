@@ -4212,3 +4212,10 @@ Próximo bloco: usar as 17 formações ao longo dos jogos dirigidos, induzir fal
 Brunno — continuação do pedido das 14 parciais e 3 pendentes.
 Assistente — Já atualizei o TXT e rodei 150 partidas de teste. Agora estou conferindo as reposições, as animações da TV e os resultados nos três navegadores para fechar a comparação das notas.
 Próximo bloco — Repetir os 500 jogos anteriores com diagnóstico até a linha, conferir faltas interceptadas e escanteios nos limites dos tempos, testar cerimônias e escalas, consolidar os resultados e os limites da medição.
+
+19/12/2026
+Assistente — Encontrei uma falha no teste de faltas. Ele ignorava cobranças interceptadas logo no primeiro toque. Vou incluir esses lances e conferir separadamente o que acontece quando o árbitro encerra o tempo.
+Assistente — Fechei as 495 verificações das 55 telas em três navegadores e três resoluções. A TV recebeu os 176.110 quadros enviados nos 16 perfis locais. Também medi tarefas longas no Chromium, então vou separar a entrega dos quadros da fluidez que o jogador vê na tela.
+Brunno — pode continuar ai
+Assistente — O código já está na main. Vou conferir quais resultados ficaram salvos, concluir o relatório com as notas anteriores e atuais e atualizar o TXT com o que ainda falta.
+Próximo passo — Recuperar a base 02a9867 para repetir a auditoria interrompida e comparar com 6eadf48. Verificar os resultados e publicar o relatório.
