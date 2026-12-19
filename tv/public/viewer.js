@@ -418,6 +418,12 @@ function syncChat(d){
  draft.disabled=compose.querySelector('button').disabled=chatPaused
  put('#chatStatus',chatPaused?'Chat pausado pela organização.':'')
 }
+draft.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+  e.preventDefault()
+  compose.requestSubmit()
+ }
+})
 compose.onsubmit=e=>{
  e.preventDefault()
  if(socket?.readyState!==1||chatPaused||!draft.value.trim())return
@@ -704,6 +710,9 @@ function frame(d,fast=false){
  if(d.party&&!previous?.party&&!motionReduced())$('#message').animate?.([{opacity:0},{opacity:1}],{duration:220})
  // Present only on the browser's next animation frame, even during a packet burst.
  pendingPaint=true
+ if(document.hidden&&document.pictureInPictureElement&&info){
+  paint(performance.now());updateClock(performance.now());pendingPaint=false
+ }
 }
 function motionReduced(){
  return document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1020,4 +1029,37 @@ localMotion(localStorage.getItem('tv-motion')==='quiet')
 motionControl.onclick=()=>{
  const reduce=!document.documentElement.classList.contains('quiet-view')
  localMotion(reduce);localStorage.setItem('tv-motion',reduce?'quiet':'normal')
+}
+
+// Native video PiP works across tabs. Keep an in-page player on other browsers.
+const pipButton=$('#pip'),pipCanvas=$('#screen canvas')
+const pipVideo=document.createElement('video')
+pipVideo.muted=true
+pipVideo.playsInline=true
+function stopMini(){
+ pipVideo.srcObject?.getTracks().forEach(track=>track.stop())
+ pipVideo.srcObject=null
+ document.body.classList.remove('mini-field')
+ pipButton.setAttribute('aria-pressed','false')
+ pipButton.textContent='Miniatura · PiP'
+}
+pipVideo.addEventListener('leavepictureinpicture',stopMini)
+pipButton.onclick=async()=>{
+ if(document.pictureInPictureElement===pipVideo)return document.exitPictureInPicture()
+ if(document.body.classList.contains('mini-field'))return stopMini()
+ pipButton.disabled=true
+ try{
+  if(!document.pictureInPictureEnabled||!pipCanvas.captureStream)throw Error()
+  pipVideo.srcObject=pipCanvas.captureStream(30)
+  await pipVideo.play()
+  await pipVideo.requestPictureInPicture()
+  pipButton.textContent='Fechar PiP'
+ }catch{
+  stopMini()
+  document.body.classList.add('mini-field')
+  pipButton.textContent='Fechar miniatura local'
+ }finally{
+  pipButton.disabled=false
+  pipButton.setAttribute('aria-pressed','true')
+ }
 }

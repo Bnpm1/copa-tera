@@ -1,3 +1,4 @@
+import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {cartoonStyle,limBadge,portraitStyle} from '../tv/public/limoeiro.js';
 import {directLink} from '../tv/public/direct.js';
 import {supportBeat} from '../tv/public/atmosphere.js';
@@ -3888,7 +3889,9 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
    if(m.zoomed!==scale){camera.style.transform=active?'scale('+scale+')':'none';m.zoomed=scale}
   }
   if(c.penalty&&c.penPhase===0&&c.timeline?.[c.liveStep]?.sceneCut&&canvasNode.current){const alpha=1-clamp((phaseElapsed??m.elapsed)/Math.min(240,budget*.22),0,1);if(alpha>0){const ctx=canvasNode.current.getContext('2d');ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(11,19,27,'+alpha+')';ctx.fillRect(0,0,canvasNode.current.width,canvasNode.current.height);ctx.restore();}}
-  frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return()=>{cancelAnimationFrame(frame);observer?.disconnect();if(motion.current)motion.current.last=0;};},[]);
+  frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);
+  const stop=hiddenTick(now=>{cancelAnimationFrame(frame);animate(now)})
+  return()=>{stop();cancelAnimationFrame(frame);observer?.disconnect();if(motion.current)motion.current.last=0;};},[]);
  const action=penalty?(penPhase===2?'Cobrança realizada':penPhase===1?'Batedor finaliza':'Batedor se prepara'):finished?'Fim de jogo':phase===0?'Construção • domínio da bola':phase===1?'Passe em movimento':phase===2?(isShot?'Finalização em curso':'Disputa pela posse'):({goal:event?.penaltyKick?'Pênalti convertido':'Gol confirmado',save:'Defesa do goleiro',post:'Bola na trave',var:'VAR • Anulado',shot:'Chute para fora',tackle:'Desarme',aura:'Aura ativada',corner:'Escanteio',foul:'Falta',yellow:'🟨 Cartão amarelo',red:'🟥 Expulsão',offside:'Impedimento',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento médico',cross:'Cruzamento',dribble:'Drible',block:'Chute bloqueado',penaltyMiss:'Pênalti perdido',pass:'Passe completo',passMiss:event?.interception==='control'?'Bola recuperada':'Passe errado • bola solta',build:'Posse de bola'}[event?.type]||'Bola em jogo');
  return <div className="pitch-wrap mx-auto my-3 w-full overflow-hidden rounded-xl border border-emerald-900/80 bg-[#1b4e2b] shadow-lg" style={{maxWidth:'min(740px, 108vh)'}}><div className="grid grid-cols-3 items-center gap-2 bg-[#0b131b] px-3 py-2 text-[10px] font-bold uppercase sm:text-xs"><span className="text-zinc-400"><span className={finished?'text-zinc-500':'text-red-400'}>●</span> Radar Tera</span><div className="radar-clock flex justify-center"><span ref={clockNode} className="rounded-md border border-emerald-500/30 bg-emerald-950/60 px-2 py-1 font-mono text-base font-black tabular-nums tracking-tight text-emerald-300 sm:text-lg" aria-label="Relógio da partida">{finished?pitchClock(endMinute*60):penalty?'PÊNALTIS':pitchClock(Math.max(0,(event?.minute||1)-1)*60)}</span></div><span ref={actionNode} className="text-right text-emerald-300">{finished?'Encerrado':paused?'Pausado':action}</span></div><div className="relative overflow-hidden"><div ref={overlay} className="replay-label"/><canvas ref={canvasNode} style={onPick?{cursor:'crosshair'}:undefined} title={onPick?'Clique em um jogador para identificá-lo e segui-lo. Clique no campo para voltar.':undefined} onClick={onPick?ev=>{
   const node=ev.currentTarget,box=node.getBoundingClientRect()
@@ -5594,7 +5597,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  current.current={session:official,step,paused,speed,radarState,teams,t,edition,tab};
  useEffect(()=>{
   if(!secret)return;
-  let closed=false,retry,ticker,ws,attempt=0,hostRtt=null;
+  let closed=false,retry,ticker,stopHidden,ws,attempt=0,hostRtt=null;
   const peers=new Map()
   function disconnectPeers(){for(const peer of peers.values())peer.close();peers.clear()}
   function connect(){
@@ -5686,16 +5689,16 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
       ws.send(payload);lastFrame=packet
      }
     }
-    update();ticker=setInterval(update,17)
+    update();ticker=setInterval(update,17);stopHidden=hiddenTick(update)
    };
    ws.onclose=event=>{
-    disconnectPeers();clearInterval(ticker);
+    disconnectPeers();clearInterval(ticker);stopHidden?.();
     if(event.code===4001){Key('');Link('');Status('Canal em outra aba');return}
     if(!closed){Audience(null);Status('Reconectando…');retry=setTimeout(connect,Math.min(8000,500*2**attempt++))}
    };
   }
   connect();
-  return ()=>{closed=true;disconnectPeers();clearTimeout(retry);clearInterval(ticker);ws?.close();connection.current=null}
+  return ()=>{closed=true;disconnectPeers();clearTimeout(retry);clearInterval(ticker);stopHidden?.();ws?.close();connection.current=null}
  },[secret]);
  function start(){
   const bytes=crypto.getRandomValues(new Uint8Array(32));
@@ -5716,7 +5719,7 @@ function Studio({cupMode,onNext,canStart,session,step,paused,speed,radarState,te
  <p>{secret?count+' assistindo · '+(official?.done?'Partida encerrada':tab==='live'&&official?(official.kind==='friendly'?'Transmitindo amistoso':'Transmitindo a Copa'):'Aguardando Copa ou amistoso ao vivo'):'O mesmo link transmite a Copa e os amistosos ao vivo. Para um amistoso, abra Amistoso, escolha os clubes e clique em Iniciar amistoso. Não é preciso criar uma Copa.'}</p>
  {secret&&<><small role="status">{health}</small>
  {chat&&<StudioChat chat={chat} send={post}/>}
- {status.includes('Reconectando')?<p className="text-amber-300">Mantenha esta aba aberta e verifique a rede. O canal tenta reconectar automaticamente.</p>:health.startsWith('Lenta')||audience?.stalls>0||audience?.p95>450?<p className="text-amber-300">Sinal instável. Pause downloads e prefira cabo ou Wi-Fi próximo ao roteador. Se apenas um espectador travar, peça que confira a conexão dele.</p>:null}
+ {status.includes('Reconectando')?<p className="text-amber-300">Pode trocar de aba. Deixe esta página aberta, sem suspensão e verifique a rede. O canal tenta reconectar automaticamente.</p>:health.startsWith('Lenta')||audience?.stalls>0||audience?.p95>450?<p className="text-amber-300">Sinal instável. Pause downloads e prefira cabo ou Wi-Fi próximo ao roteador. Se apenas um espectador travar, peça que confira a conexão dele.</p>:null}
  {count>0&&<div className="studio-reception rounded-lg border border-slate-700 p-3 text-sm">
  <b>Recepção dos espectadores</b>
  {audience?.sampled&&audience.total===count?<><p>{audience.sampled} de {count} medidos · {audience.p95} ms de ida e volta (p95) · fila de saída {Math.ceil(audience.queued/1024)} KB</p>
@@ -5950,7 +5953,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   if(!session||session.done||session.opening)return
   if(session.stream?.skipping){if(session.stream.complete)finish(session);return}
   if(!paused&&session.stream&&step>=session.timeline.length-2)session.stream.pump(session.timeline.length)
-  const main=session.result.events.length*4,total=main+session.result.penalties.length*3,key=session.result.id+':'+step;const clock=phaseClock.current;if(clock.key!==key){clock.remaining=phaseDuration(clock,key,matchStepBudget(session,step)+extraBroadcast(step,session.result.events[Math.floor(step/4)]?.type,session.result.firstEnd),performance.now());clock.key=key;clock.frozen=false;clock.drawKey=null;}clock.running=false;if(paused)return;const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const timer=setTimeout(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;clearTimeout(timer);clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
+  const main=session.result.events.length*4,total=main+session.result.penalties.length*3,key=session.result.id+':'+step;const clock=phaseClock.current;if(clock.key!==key){clock.remaining=phaseDuration(clock,key,matchStepBudget(session,step)+extraBroadcast(step,session.result.events[Math.floor(step/4)]?.type,session.result.firstEnd),performance.now());clock.key=key;clock.frozen=false;clock.drawKey=null;}clock.running=false;if(paused)return;const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
  async function launch(a,b,g,quick,max,kind='cup'){if(official&&!isLeague&&kind==='cup'&&(!synchronized||shared.phase!=='running'||data.clubRun!==shared.run||pendingResult||official.offline))return Notice('Aguarde a sincronização da edição oficial.');
  if(preparing.current||busy||g?.result||!validTeam(a)||!validTeam(b)||a.id===b.id)return;const options={id:uid(),stage:g?.stage||'Amistoso',edition:data.edition,final:g?.final,draw:kind==='friendly'?!friendlyPen:!!g?.draw,drama:max||drama};
  let r,timeline=null,playbackBudget=null,stream=null;
