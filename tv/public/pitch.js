@@ -34,6 +34,22 @@ export function matchKits(teams){
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 function stadiumPitch(p,ground){
  const {color,trim,style}=ground;
+ // The club's crest colours run through the centre seal and both end stands.
+ p.save()
+ p.globalAlpha=.14;p.translate(500,275);p.rotate((style%8)*Math.PI/12)
+ p.strokeStyle=trim;p.lineWidth=4
+ const sides=5+style%4
+ p.beginPath()
+ for(let j=0;j<sides;j++)p.lineTo(Math.cos(j*2*Math.PI/sides)*52,Math.sin(j*2*Math.PI/sides)*52)
+ p.closePath();p.stroke()
+ p.fillStyle=color
+ for(let j=-2;j<=2;j++)p.fillRect(j*14-5,-22,10,44)
+ p.restore()
+ for(const x of [0,980])for(let i=0;i<44;i++){
+  if(i>=18&&i<=25)continue
+  p.fillStyle=(i+style)%6<3?color:trim
+  p.fillRect(x,12*i+12,20,10)
+ }
  p.save();p.beginPath();p.rect(25,20,950,510);p.clip();p.fillStyle='#e5ffea0c';
  if(style%4===0){for(let r=65;r<610;r+=110){p.beginPath();p.arc(500,275,r,0,Math.PI*2);p.lineWidth=52;p.strokeStyle='#e5ffea0c';p.stroke();}}
  else if(style%4===1){for(let j=0;j<8;j+=2)p.fillRect(0,j*69,1000,69);}
@@ -74,13 +90,14 @@ function stadiumPitch(p,ground){
  p.fillStyle=color;p.fillRect(0,y?531:16,1000,3);}
 }
 
-const labelPlacement=new WeakMap(),replayCamera=new WeakMap()
+const strides=new WeakMap(),labelPlacement=new WeakMap(),replayCamera=new WeakMap()
 function camera(canvas,m){
  const t=performance.now(),prev=replayCamera.get(canvas)
  const mix=prev?1-Math.exp(-clamp(t-prev.t,0,120)/117):1
  const target=m.flight?.kind==='shot'?1.49:1.24
  const zoom=prev?prev.zoom+(target-prev.zoom)*mix:1.14
- const toX=clamp(m.ball.x*zoom-500,0,1000*(zoom-1))
+ const ahead=m.flight?.kind==='shot'?Math.sign(m.ball.x-500)*66:0
+ const toX=clamp((m.ball.x+ahead)*zoom-500,0,1000*(zoom-1))
  const toY=clamp(m.ball.y*zoom-275,0,550*(zoom-1))
  const x=clamp(prev?prev.x+(toX-prev.x)*mix:toX,0,1000*(zoom-1))
  const y=clamp(prev?prev.y+(toY-prev.y)*mix:toY,0,550*(zoom-1))
@@ -133,6 +150,7 @@ function shirtSprite(canvas,dye,kit,ink,number){
  sheet.set(key,badge)
  return badge
 }
+let reducedMotion
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);if(!m.pitchTexture){const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#228461');grad.addColorStop(.52,'#167454');grad.addColorStop(1,'#0a533e');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);
  // Mowing stripes and goal nets are painted once per pitch.
  for(let j=0;j<14;j++){
@@ -156,7 +174,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   p.fillRect(25+(i*577)%950,20+((i*337+Math.floor(i/17)*37)%510),2,1)
  }
  p.strokeStyle='#e9f6ddaa';p.lineWidth=2.5;p.strokeRect(25,20,950,510);p.beginPath();p.moveTo(500,20);p.lineTo(500,530);p.stroke();p.beginPath();p.arc(500,275,71,0,Math.PI*2);p.stroke();for(const x of [25,975]){const d=x===25?1:-1;p.strokeRect(Math.min(x,x+d*145),120,145,310);p.strokeRect(Math.min(x,x+d*55),210,55,130);p.strokeRect(Math.min(x,x-d*18),230,18,90);p.beginPath();p.arc(x+d*145,275,54,x===25?-Math.PI/2:Math.PI/2,x===25?Math.PI/2:Math.PI*1.5);p.stroke();}p.fillStyle='#e9f6ddaa';for(const x of [124,500,876]){p.beginPath();p.arc(x,275,3.5,0,Math.PI*2);p.fill();}m.pitchTexture=bg;}
- const quiet=document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches
+ const quiet=document.documentElement.classList.contains('quiet-view')||(reducedMotion??=matchMedia('(prefers-reduced-motion: reduce)')).matches
  if(quiet&&m.tv)m={...m,tv:{...m.tv,party:null,beat:0,replayZoom:false}}
  const party=m.tv?.party;
  const venue=c.ground;
@@ -261,7 +279,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.fillText((shorts[venue.club]||venue.club||'CASA')+'  '+(m.tv?.score||[0,0]).join(' : ')+'  '+(shorts[m.tv?.away]||m.tv?.away||'VIS'),500,10,200)
   if(['Chuva','Garoa'].includes(venue.weather)){
    ctx.strokeStyle='#cae5ff55';ctx.lineWidth=1;ctx.beginPath()
-   for(let i=0;i<(venue.weather==='Chuva'?180:65);i++){
+   for(let i=0;i<(venue.weather==='Chuva'?(c.light?60:180):(c.light?24:65));i++){
     const y=(i*213+tempo*77)%550,x=(i*127+110-y*.18)%1000
     ctx.moveTo(x,y);ctx.lineTo(x-2,y+10)
    }
@@ -273,10 +291,11 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const ids=c.specs.map(z=>z.id).filter(id=>positions[id])
  positions=Object.fromEntries(ids.map(id=>[id,{...positions[id]}]))
  const smallPitch=canvas.clientWidth<520,gap=smallPitch?31:25
+ const dots=ids.map(id=>positions[id])
  for(let k=0;k<6;k++){
  let separated=false
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
-  const a=positions[ids[i]],b=positions[ids[j]],dx=b.x-a.x,dy=b.y-a.y
+  const a=dots[i],b=dots[j],dx=b.x-a.x,dy=b.y-a.y
   if(Math.abs(dx)>=gap||Math.abs(dy)>=gap)continue
   const dist=Math.hypot(dx,dy);if(dist>=gap)continue
   const x=(gap-dist)*(dist?dx/dist:1),y=(gap-dist)*(dist?dy/dist:0)
@@ -290,13 +309,32 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const circle=(x,y,r,fill,stroke,line=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}};
  if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
  if(c.selectable)canvas.targets=positions
+ let gait=strides.get(canvas)
+ if(!gait){gait=new Map();strides.set(canvas,gait)}
+ const stamp=performance.now()
  let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:smallPitch?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
- const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&f?.kind==='shot'&&f.kicker===z.id
+ const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&(f?.kind==='shot'||f?.kind==='pass'||f?.kind==='cross')&&u<.49&&f.kicker===z.id
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
  const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  const rising=m.rising?.id===z.id?m.rising.amount:0
  const angle=m.angles?.[z.id],mirror=(m.tv?.half===2||c.minute>(c.firstEnd??45))?-1:1
+ const step=gait.get(z.id)||{x:v.x,y:v.y,t:stamp,phase:0,dir:z.i?Math.PI:0}
+ const dx=v.x-step.x,dy=v.y-step.y,travel=Math.hypot(dx,dy)
+ const running=!quiet&&!waiting&&!moving&&stamp-step.t<150&&travel>.08&&travel<24
+ if(running){step.phase=(step.phase+travel*.16)%(Math.PI*2);step.dir=Math.atan2(dy,dx)}
+ step.x=v.x;step.y=v.y;step.t=stamp;gait.set(z.id,step)
+ if(running&&(!c.light||selected||Math.abs(v.x-m.ball.x)<250)&&m.stride?.id!==z.id){
+  ctx.save();ctx.translate(v.x,v.y);ctx.rotate(step.dir);ctx.lineCap='round'
+  const swing=Math.sin(step.phase)
+  for(const sign of [-1,1]){
+   ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
+   ctx.beginPath();ctx.moveTo(-2,sign*4);ctx.lineTo(sign*swing*9-4,sign*6);ctx.lineTo(sign*swing*14-5,sign*6);ctx.stroke()
+   ctx.lineWidth=3.5;ctx.strokeStyle=kit.ink
+   ctx.beginPath();ctx.moveTo(0,sign*7);ctx.lineTo(-sign*swing*8,sign*13);ctx.stroke()
+  }
+  ctx.restore()
+ }
  if(m.stride?.id===z.id&&!waiting){
   const stride=m.stride,dir=angle?.run??(z.i?Math.PI:0)
   ctx.save();ctx.translate(v.x,v.y)
@@ -308,7 +346,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   }
   ctx.restore()
  }
- if(!moving&&angle&&!waiting){
+ if(!running&&!moving&&angle&&!waiting){
   const limb=(a,len,width,ink)=>{
    ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(v.x+mirror*Math.cos(a)*len,v.y+Math.sin(a)*len)
    ctx.lineWidth=width;ctx.strokeStyle=ink;ctx.stroke()
@@ -333,11 +371,12 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   }
   for(const sign of [-1,1]){
    if(plan){
-    const phase=clamp(((f.elapsed??u*(plan.duration||800))-plan.begin)/plan.reachMs,0,1)
+    const hand=plan.hands?.[sign===-1?0:1]||plan
+    const phase=clamp(((f.elapsed??u*(plan.duration||800))-hand.begin)/hand.reachMs,0,1)
     const t=phase*phase*(3-2*phase)
-    const reach=mirror*plan.push*(.22+.78*t)
-    const y=sign*6+plan.shift*t
-    limb(0,sign*7,reach*.5,sign*13+plan.shift*t*.5,reach,y,kit.keeper)
+    const reach=mirror*hand.push*(.22+.78*t)
+    const y=sign*6+hand.shift*t
+    limb(0,sign*7,reach*.5,sign*13+hand.shift*t*.5,reach,y,kit.keeper)
     continue
    }
    const reach=dive?(f.save?.part==='corpo'?7:f.save?.part==='pés'?5:f.save?.style==='ponta dos dedos'?28:23)*stretch:4
@@ -349,7 +388,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    limb(-2,-5,-12,-13,-18,-6,kit.ink)
   }
   if(kick){
-   const angle=2.4-2.65*stretch
+   const angle=2.25-(f.kind==='shot'?2.72:2.26)*Math.sin(Math.PI*u/.49)
    limb(4,5,11,6,11+13*Math.cos(angle),6+13*Math.sin(angle),kit.ink)
    limb(-5,-4,-11,-6,-15,-8,kit.ink)
   }
@@ -366,6 +405,12 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const badge=shirtSprite(canvas,dye,kit,ink,number)
   const size=3*r
   ctx.drawImage(badge,v.x-size/2,v.y-size/2,size,size)
+  if(!moving){
+   const head=angle?.head,dir=Number.isFinite(head)?Math.atan2(Math.sin(head),mirror*Math.cos(head)):step.dir
+   const hx=v.x+Math.cos(dir)*(r-1),hy=v.y+Math.sin(dir)*(r-1)
+   circle(hx,hy,4.35,'#edbf91','#172031',1.3)
+   circle(hx-Math.cos(dir)*1.7,hy-Math.sin(dir)*1.7,3.5,'#302521')
+  }
  }
  if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2.6;ctx.stroke();active={z,v};}if(moving||rising)ctx.restore()}
  if(m.contact){for(const id of [m.contact.victim,m.contact.opponent]){const p=positions[id];if(p&&c.byId[id]){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();}}}
@@ -459,7 +504,7 @@ export function goalPath(canvas,clip,frame=null){
   }
   if(frame==null&&i<clip.length-1)job=requestAnimationFrame(draw)
  }
- if(frame!=null||document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches)draw(start+3200)
+ if(frame!=null||document.documentElement.classList.contains('quiet-view')||(reducedMotion??=matchMedia('(prefers-reduced-motion: reduce)')).matches)draw(start+3200)
  else job=requestAnimationFrame(draw)
  return ()=>cancelAnimationFrame(job)
 }

@@ -95,8 +95,25 @@ export function desk(send,badge){
  try{const saved=localStorage.getItem('tera-tv-sort');if(['rating','g','a','saves'].includes(saved))order=saved}catch{}
  const previous=read('report')
  if(['Estatísticas','Acontecimentos','Notas'].includes(previous))reportTab=previous
- let position='',pinned='',goalsOnly=false
+ let position='',pinned='',goalsOnly=false,playerQuery=''
  function players(list,mvp=''){
+  const search=el('input'),count=el('output')
+  search.type='search';search.value=playerQuery;search.placeholder='Buscar jogador ou clube'
+  search.setAttribute('aria-label',search.placeholder)
+  const toolbar=el('div','','player-tools')
+  toolbar.append(search,count);root.append(toolbar)
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+  const rows=[]
+  function filter(){
+   playerQuery=search.value
+   let visible=0
+   for(const [tr,text] of rows){
+    tr.hidden=!text.includes(normalize(playerQuery))
+    if(!tr.hidden)visible++
+   }
+   count.textContent=visible+' de '+rows.length+' atletas'
+  }
+  search.oninput=filter
   const role=el('select')
   role.setAttribute('aria-label','Filtrar por posição')
   role.add(new Option('Todas as posições',''))
@@ -124,9 +141,11 @@ export function desk(send,badge){
     tr.classList.toggle('pinned',pinned===key)
     tr.classList.toggle('match-mvp',mvp===p.name)
     tr.firstChild.replaceChildren(pin)
+    rows.push([tr,normalize(p.name+' '+club(team))])
    }
    wrap.append(table);root.append(wrap)
   }
+  filter()
  }
  function archive(){
   title('Resultados e súmulas')
@@ -197,6 +216,10 @@ export function desk(send,badge){
    const board=el('section');board.append(el('h3',k==='g'?'Gols':'Assistências'));grid.append(board)
    const ranked=(cup.ranking||[]).filter(p=>p[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name))
    if(!ranked.length)board.append(el('p','Aguardando os primeiros resultados.'))
+   if(ranked.length){
+    const lead=ranked.filter(p=>p[k]===ranked[0][k])
+    board.append(el('p',lead.length===1?lead[0].name+' lidera por '+(lead[0][k]-(ranked[1]?.[k]||0)):lead.length+' empatados na liderança','rank-gap'))
+   }
    let place=0
    ranked.forEach((p,i)=>{
     if(!i||ranked[i-1][k]!==p[k])place=i+1
@@ -260,6 +283,8 @@ export function desk(send,badge){
   }
   input.oninput()
   ticket.append(el('label','Valor em TeraCoins'),input,total,submit,el('p',message,'feedback'),el('h3','Últimos bilhetes'))
+  const open=user.tickets.filter(t=>t.status==='pending')
+  if(open.length)ticket.append(el('p',open.length+' em aberto · '+open.reduce((s,t)=>s+t.stake,0).toLocaleString('pt-BR')+' TC comprometidos','rank-gap'))
   for(const t of user.tickets){
    const card=el('details');card.append(el('summary',names[t.status]+' · '+t.stake+' TC → '+(t.credit??(t.status==='pending'?t.payout:0))+' TC'))
    for(const l of t.legs)card.append(el('p',l.label+' @ '+l.odds+' · '+names[l.status]))
@@ -269,6 +294,8 @@ export function desk(send,badge){
  function render(){
   root.hidden=!active()
   if(root.hidden)return
+  const field=root.querySelector('.player-tools input')
+  const cursor=field&&field===document.activeElement?[field.selectionStart,field.selectionEnd]:null
   root.replaceChildren()
   if(tab==='bets')betting()
   if(tab==='archive')archive()
@@ -278,6 +305,10 @@ export function desk(send,badge){
    if(ack?.mvp)root.append(el('h3','★ Craque · '+ack.mvp))
    if(!ack?.individual?.length)root.append(el('p','Aguardando a próxima partida.'))
    else players(ack.individual)
+  }
+  if(cursor){
+   const input=root.querySelector('.player-tools input')
+   input?.focus({preventScroll:true});input?.setSelectionRange(...cursor)
   }
  }
  return {

@@ -2,7 +2,7 @@
 let clubSource
 export default {
  worker:{format:'es'},
- plugins:[{
+ plugins:[deferredScreens(),{
   // Keep the raw source executable by the offline match and migration suites.
   name:'club-data',apply:'build',enforce:'pre',
   resolveId(id){if(id==='virtual:clubs')return '\0clubs.js'},
@@ -36,3 +36,58 @@ export default {
   if(id.includes('/node_modules/'))return 'vendor';
  }}}}
 };
+
+// Keep the source usable by the offline simulation suites. In production only,
+// defer infrequently opened dashboards. Parse compiled JSX so nested hooks,
+// local bindings and function bodies stay intact.
+function deferredScreens(){
+ const groups={
+  squads:'TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans',
+  archive:'Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall',
+  reports:'Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest',
+  studio:'StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
+ }
+ const modules=new Map()
+ return {
+  name:'defer-screens',apply:'build',enforce:'post',
+  resolveId(id){if(modules.has(id))return id},
+  load(id){return modules.get(id)},
+  transform(code,id){
+   if(!id.endsWith('/src/App.jsx'))return
+   const body=this.parse(code).body
+   const bindings=new Set(),functions=new Map(),exposed=new Set()
+   for(const statement of body){
+    const node=statement.declaration||statement
+    if(node.type==='FunctionDeclaration'&&node.id){
+     bindings.add(node.id.name)
+     if(node===statement)functions.set(node.id.name,node)
+    }
+    if(node.type==='VariableDeclaration')for(const d of node.declarations)if(d.id.name)bindings.add(d.id.name)
+    if(node.type==='ImportDeclaration')for(const s of node.specifiers)bindings.add(s.local.name)
+   }
+   const already=new Set(body.filter(n=>n.type==='ExportNamedDeclaration').map(n=>n.declaration?.id?.name))
+   const changes=[]
+   for(const [key,names] of Object.entries(groups)){
+    const selected=names.split(' ').filter(n=>functions.has(n))
+    const url='virtual:tera-'+key+'.js'
+    const source=selected.map(n=>{
+     const f=functions.get(n)
+     changes.push({start:f.start,end:f.end,replacement:'const '+n+'=deferScreen(()=>import('+JSON.stringify(url)+'),"'+n+'");'})
+     return 'export '+code.slice(f.start,f.end)
+    }).join('\n')
+    const tokens=new Set(source.match(/[\w$]+/g))
+    const shared=[...bindings].filter(n=>!selected.includes(n)&&tokens.has(n))
+    shared.forEach(n=>!already.has(n)&&exposed.add(n))
+    modules.set(url,'import {'+shared.join(',')+'} from '+JSON.stringify(id)+';\n'+source)
+   }
+   for(const {start,end,replacement} of changes.sort((a,b)=>b.start-a.start))code=code.slice(0,start)+replacement+code.slice(end)
+   return code+'\n'+deferScreen.toString()+'\nexport {'+[...exposed].map(n=>n+' as '+n).join(',')+'};'
+  }
+ }
+}
+function deferScreen(load,name){
+ const Screen=React.lazy(()=>load().then(m=>({default:m[name]})))
+ return function Deferred(props){
+  return React.createElement(React.Suspense,{fallback:React.createElement('p',{role:'status'},'Carregando…')},React.createElement(Screen,props))
+ }
+}

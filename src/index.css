@@ -1864,3 +1864,66 @@ button.ft-feature:hover{border-color:#77efdc}
 .league-roster h3{font-weight:900;font-size:22px}
 .league-roster label{display:inline-grid;vertical-align:middle;gap:5px;margin:14px 12px 14px 0;width:min(340px,94%)}
 .league-roster>.foil-deck{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr))}
+
+/* Workspaces for comparing and editing squads */
+.tera-shell {--accent:#f6c35c;--tone:#72501d}
+.tera-shell[data-series]{--accent:#60efd3;--tone:#0a655e}
+.tera-shell .tera-brand span,.tera-shell .section-intro svg{color:var(--accent)}
+.tera-shell .modes button[aria-pressed=true]{background:var(--accent);color:#08182a}
+.ft-workbench,.ft-save-map,.ft-comparison,.ft-honors,.ft-wire:not(:empty),.ft-changes:not(:empty){
+ background:linear-gradient(118deg,#132841,#0b1728 70%);border:1px solid #304968;
+ color:#e6f0ff;border-radius:16px;padding:14px;margin:0 0 14px;min-width:0
+}
+.ft-workbench,.ft-wire,.ft-changes>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ft-workbench label{flex:1 1 210px;min-width:0;font-size:.83rem;color:#bcd0ea}
+.ft-workbench :is(select,input){margin-top:4px;width:100%;max-width:100%}
+.ft-workbench strong,.ft-honors svg,.ft-save-map b{color:var(--accent,#ffe19c)}
+.ft-changes>div{padding:7px;border-bottom:1px solid #23425a;font-size:.88rem}
+.ft-changes button,.ft-wire button{border:1px solid #507698;border-radius:9px;min-height:42px;padding:6px 12px}
+.ft-changes button{margin-left:auto}
+.ft-wire button[aria-pressed=true],.ft-wire button:hover{background:#93e6d7;color:#091628}
+.ft-save-map,.ft-honors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:10px}
+.ft-save-map>div,.ft-honors button{display:grid;gap:7px;align-content:center;justify-items:center;min-width:0;border-radius:10px;background:#091526;padding:12px;text-align:center;overflow-wrap:anywhere}
+.ft-save-map progress{width:100%;accent-color:#5fe0cc}
+.ft-honors button:hover{box-shadow:inset 0 0 0 2px #f3c253;background:#2c281b}
+.ft-comparison header,.ft-comparison>div{display:grid;align-items:center;gap:8px;grid-template-columns:auto 1fr minmax(74px,20%) 1fr auto;text-align:center;padding:5px 0;font-variant-numeric:tabular-nums}
+.ft-comparison header{grid-template-columns:1fr auto 1fr;overflow-wrap:anywhere;color:#f8d587}
+.ft-comparison meter{width:100%;min-width:0;height:18px}
+.ft-comparison meter:first-of-type{transform:scaleX(-1)}
+.ft-comparison meter::-webkit-meter-optimum-value{background:#42dcca}
+.ft-comparison meter:first-of-type::-webkit-meter-optimum-value{background:#e9b35d}
+.rank-table tr[data-watch=true] td{background:#144c56!important;color:#fff}
+.rank-table th{position:sticky;top:0;background:#11253c;z-index:2}
+.tera-shell :is(button,select,input,a,summary):focus-visible{outline:3px solid #88f8e1;outline-offset:2px;scroll-margin:130px}
+.tera-shell[data-tab=press] .ft-feature{background:linear-gradient(100deg,#17403d,#112237);border-left:5px solid #6fe3ba}
+.tera-shell[data-tab=history] .ft-feature{border-left:5px solid #85bfff;background:linear-gradient(110deg,#193960,#101f34)}
+.podium .laureate{border-radius:14px;background:linear-gradient(115deg,#141e2d,#3b3221);border:1px solid #b3975d}
+@media(max-width:680px){
+ .ft-comparison{font-size:.76rem;padding:9px}
+ .ft-comparison>div{gap:4px}
+ .ft-workbench>*{width:100%}
+ .tera-shell .squad-table{display:block;min-width:0!important;width:100%;white-space:normal}
+ .squad-table thead{display:none}
+ .squad-table tbody{display:grid;gap:10px;width:100%}
+ .squad-table tbody tr:not(.ct-hide){display:grid;grid-template-columns:28px minmax(0,1fr) minmax(65px,auto);align-items:center;padding:8px;border:1px solid #344865;border-radius:12px}
+ .squad-table td:nth-child(2){grid-column:2/-1}
+ .squad-table td:nth-child(3){grid-column:1/3}
+ .squad-table td:last-child{grid-column:1/-1}
+ .squad-table td :is(input,select){width:100%;min-width:0}
+ .tera-shell .tera-main{padding:10px}
+ .tera-shell .tera-btn{min-height:42px;white-space:normal}
+ .tera-shell [role=dialog]{padding:12px}
+}
+.ft-plan>div,.ft-plan .strategy-panel,.ft-plan .ct-box{min-width:0;max-width:100%}
+.ft-plan select{min-width:0;max-width:100%}
+@media(max-width:1023px){.ft-plan{grid-template-columns:minmax(0,1fr)}}
+.ft-lineup .ft-field button.ft-ticket .player-foil{max-width:100%;min-width:0}
+@container (660px <= width < 785px){
+ .ft-lineup .ft-field button.ft-ticket{width:16.5%;height:17%}
+}
+@media(max-width:520px){
+ .round-state{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .round-state>div,.round-state>* progress,.tera-round>*,.fixtures-compact>*{min-width:0;max-width:100%}
+ .round-state>div{padding:10px}
+ .fixtures-compact{grid-template-columns:minmax(0,1fr)}
+}

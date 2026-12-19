@@ -49,6 +49,13 @@ function select(tab){
  $('#match').classList.toggle('stats-only',view==='stats')
  if(view==='live'&&current)paint(performance.now())
 }
+document.querySelector('nav').addEventListener('keydown',e=>{
+ const items=[...document.querySelectorAll('nav button:not(:disabled)')],index=items.indexOf(e.target)
+ const offset=({ArrowLeft:-1,ArrowRight:1})[e.key]
+ if(index<0||!offset)return
+ e.preventDefault()
+ items[(index+offset+items.length)%items.length].focus()
+})
 function teamByName(name){
  return {id:cup?.clubs?.find(c=>c[1]===name)?.[0],name}
 }
@@ -221,6 +228,15 @@ function stats(d){
    const meter=node('meter',''),line=node('label',i?'Visitante':'Mandante')
    meter.max=100;meter.value=pct;line.append(meter,node('span',total?pct+'%':'—'));chart.append(line)
   })
+  const total=d.shots[0]+d.shots[1]
+  if(total){
+   const share=Math.round(d.shots[0]*100/total)
+   const split=node('div','')
+   split.className='shot-share'
+   split.style.setProperty('--home',share+'%')
+   split.append(node('b',share+'%'),node('span','Volume de chutes'),node('b',(100-share)+'%'))
+   chart.prepend(split)
+  }
   rows.unshift(chart)
  }
  if(d.trends){
@@ -228,6 +244,15 @@ function stats(d){
   canvas.width=600;canvas.height=310
   drawTrends(canvas,d.trends)
   chart.append(node('b','Mapa de ações e pressão'),canvas,node('small','Quanto mais intensa a cor, mais ações registradas na zona.'))
+  const total=d.shots[0]+d.shots[1]
+  if(total){
+   const share=Math.round(d.shots[0]*100/total)
+   const split=node('div','')
+   split.className='shot-share'
+   split.style.setProperty('--home',share+'%')
+   split.append(node('b',share+'%'),node('span','Volume de chutes'),node('b',(100-share)+'%'))
+   chart.prepend(split)
+  }
   rows.unshift(chart)
  }
  if(d.maps?.length){
@@ -301,6 +326,14 @@ document.addEventListener('keydown',e=>{
  if(action){e.preventDefault();$('#'+action).click()}
 })
 const muted=new Set(),historyLines=[]
+const officialOnly=node('button','Só organização')
+officialOnly.setAttribute('aria-pressed','false')
+officialOnly.onclick=()=>{
+ const active=officialOnly.getAttribute('aria-pressed')!=='true'
+ officialOnly.setAttribute('aria-pressed',String(active))
+ messages.classList.toggle('only-official',active)
+}
+$('#chatIdentity').after(officialOnly)
 let me='',reply=null
 const muteKey='tera-muted-'+location.hash.slice(1)
 try{for(const nick of JSON.parse(localStorage.getItem(muteKey)||'[]'))muted.add(nick)}catch{}
@@ -607,7 +640,10 @@ function frame(d,fast=false){
  if(previous===d||d.seq!=null&&previous.seq!=null&&d.seq-previous.seq>9){
   previous=d;poses.length=0;cadence=17;jitter=0;playhead=0;delay=9}
  else{
-  const interval=Math.min(110,Math.max(8,now-received))
+  // A missing packet is not a slower broadcast. Measure the cadence per frame.
+  const skipped=Math.max(1,(d.seq-previous.seq)||1)
+  const interval=Math.min(110,Math.max(8,(now-received)/skipped))
+  if(skipped>1)jitter=Math.min(42,jitter+Math.min(skipped-1,3)*4)
   const change=Math.abs(interval-cadence)
   jitter+=(change-jitter)*(change>jitter?.24:.11)
   cadence=.84*cadence+.16*interval
@@ -617,7 +653,7 @@ function frame(d,fast=false){
  delay+=Math.max(-2,Math.min(9,target-delay))
  received=now;current=d
  poses.push({at:now,d})
- if(poses.length>7)poses.shift()
+ while(poses.length>10||poses.length>2&&now-poses[1].at>170)poses.shift()
  frames++
  updateClock(now)
  put('#phase',d.pen?'Pênaltis':d.replay?'Replay':d.half+'º tempo')

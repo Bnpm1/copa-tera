@@ -493,3 +493,16 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
 #waiting .ceremony{background:radial-gradient(ellipse at 50% 16%,#73531966,transparent 55%),#0b1b30}
 .ceremony h2{letter-spacing:-.04em;text-shadow:0 3px 22px #ffd14555}
 @media(max-height:730px){#match .score{padding-block:4px;margin-bottom:4px}.score #score{font-size:28px}}
+#screen #bug{border:1px solid #527492;border-radius:12px;background:linear-gradient(110deg,#0b192eef,#133751f2);font-variant-numeric:tabular-nums}
+#screen #message.replay{border-inline-start:4px solid #74ffe0;letter-spacing:.08em}
+#screen #action{overflow-wrap:anywhere;line-height:1.35}
+:where(button,input,select,summary,a):focus-visible{outline:3px solid #85f3db;outline-offset:2px}
+@media(max-width:540px){#screen #bug{max-width:100%;font-size:12px}#screen #action{font-size:13px}}
+#desk .player-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 0}
+#desk .player-tools input{flex:1 1 175px;min-width:0;padding:11px 14px;border-radius:9px;border:1px solid #526b86;background:#071427;color:white;font:inherit}
+#desk .player-tools output{font-size:14px;color:#82eed5}
+#desk tr[hidden],#messages.only-official article:not(.host-line){display:none}
+#desk .rank-gap{border-inline-start:3px solid #6ceed6;background:#173649;padding:10px 14px;color:#cefff5;font-weight:700;border-radius:4px}
+#roomChat #chatIdentity+button{font-size:12px;min-height:32px;justify-self:start;margin:3px 10px}
+#roomChat #chatIdentity+button[aria-pressed=true]{background:#a6f8da;color:#09253b}
+#stats .shot-share{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;grid-column:1/-1;padding:10px 0 14px;margin-bottom:12px;background:linear-gradient(to right,#72e4ca var(--home),#ffb980 var(--home)) bottom/100% 6px no-repeat}
