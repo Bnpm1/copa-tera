@@ -1,5 +1,32 @@
 # TeraClub · Verificação da expansão
 
+## Avaliação de 0cae059 · 9,05 de 10
+
+[Produção verificada](avaliacao-teraclub/permissoes/render.txt). Os dois serviços Render ativaram 0cae059. Os 56 recursos consultados foram idênticos ao build e aos arquivos da TV. A API apontou para produção. O login administrativo mostrou 13 clubes e os dois controles separados, ambos fechados para os presidentes durante a verificação. Nenhuma configuração real foi alterada.
+
+Estimativa de maturidade com os mesmos pesos. A soma passou de 99 para 99,5 em 110. O arredondamento é feito após dividir por 11. A avaliação anterior abaixo fica como histórico.
+
+| Área | Antes | Agora | Evidência e limite |
+|---|---:|---:|---|
+| Meu clube | 9 | 9 | Faixa nas cores do clube, escudos e 143 cartas nas 13 identidades. Falta medir contraste com personalizações externas. |
+| Escalação | 9 | 9 | 153 combinações, clique, toque simulado e mouse. As cartas ainda têm texto pequeno em 360 px. |
+| Importação | 8,5 | 7,5 | Menos um ponto de funcionalidade. A segunda amostra real perdeu as notas. A prévia tática protege o cadastro. |
+| Trocas | 9 | 9,5 | Mais meio ponto de uso. Filtro de pendentes e contraproposta testados com duas sessões. Falta uso pelos presidentes. |
+| Competições | 9 | 9 | Bloqueio, arquivo, confronto e reabertura em demo. Legados ambíguos continuam sem associação forçada. |
+| Organização | 9 | 9,5 | Mais meio ponto de controle. Permissões separadas, bloqueios e auditoria. Recuperação de presidente ainda assistida. |
+| Avisos e rascunhos | 9 | 9,5 | Mais meio ponto de integração. Leitura propagada entre abas, conflito e descarte testados. Sem fusão entre aparelhos. |
+| Responsividade | 9 | 9 | 45 telas em cada motor, Chromium e WebKit Linux. Sem Safari físico. |
+| Segurança | 9 | 9 | Escritas diretas e elevação recusadas em demo, senha antiga e sessão revogada rejeitadas. Sem auditoria independente. |
+| Desempenho e instalação | 9 | 9 | Instalação Chromium em perfil temporário, janela independente e offline. Rede móvel pendente. |
+| Copa e TV | 9,5 | 9,5 | 32 jogos sem falhas, PiP no Firefox por 180 segundos com 6.630 quadros de rede. Isso não mede quadros apresentados ou uma partida inteira. |
+
+### Evidências desta rodada
+
+- [Ensaios](avaliacao-teraclub/permissoes/ensaios.txt), [arquivos do merge](avaliacao-teraclub/permissoes/arquivos.txt), [escalação](avaliacao-teraclub/permissoes/escalacao.png) e cabeçalhos em [360](avaliacao-teraclub/permissoes/hero-360.png), [768](avaliacao-teraclub/permissoes/hero-768.png) e [1440](avaliacao-teraclub/permissoes/hero-1440.png).
+- [32 sementes](avaliacao-teraclub/permissoes/sementes.jsonl). Reproduza com `node scripts/club-seeds.mjs` ou acrescente o índice 0 a 31. Quatro velocidades, 1.363.910 amostras, 82 gols e nove cobranças de desempate. Os primeiros 24 registros coincidem com o arquivo da rodada anterior.
+- [Gemini real antes da correção](avaliacao-teraclub/permissoes/gemini.json). Um pedido com três recortes JPEG de qualidade 94, 24 e 62 em uma única montagem. HTTP 200, formação 4-3-3, 11/11 nomes e posições, 0/10 OVR, 0/20 notas individuais, 3/3 ausências preservadas. Uma linha marcada incerta. A resposta observada foi a prévia filtrada pelo servidor. Não há evidência suficiente para atribuir a perda ao modelo ou ao filtro. Nenhuma aplicação ao elenco.
+- A conta administrativa chegou a 3/3 solicitações do dia UTC, grupo 3/18 no ensaio. Após o ajuste de instruções e conversão estrita de inteiros textuais, houve apenas testes locais. Após renovar a cota, enviar as três partes juntas, sem salvar. Aferir a resposta com `node scripts/club-accuracy.mjs arquivo-local.json --fragments`. Nunca incluir imagem pessoal, token ou senha nos relatórios.
+
 ## Validação após cb44db6 · 9,00 de 10
 
 Esta seção atualiza as avaliações anteriores. Uso a mesma escala de cinco quesitos de até dois pontos por área, com o mesmo peso. A nota é uma estimativa técnica, não uma certificação. Total de 99/110 frente aos 95/110 anteriores. Mantive as notas sem evidência de avanço e registrei apenas os acréscimos abaixo.
