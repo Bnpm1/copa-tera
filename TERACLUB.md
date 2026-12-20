@@ -2,7 +2,37 @@
 
 A Copa privada fica em `/`. O modo presencial fica em `/?oficial` e exige a conta administrativa. Os presidentes entram em `/club/`. O espectador continua usando o convite da TeraTV. As duas entradas HTML saem do mesmo build Vite. Não há um terceiro processo nem um segundo banco de dados.
 
-## Ativação em produção
+## Operação atual · 20/12/2026
+
+**Ativo em produção.** [Presidentes](https://copa-tera.onrender.com/club/) · [Organização](https://copa-tera.onrender.com/?oficial) · [Copa privada](https://copa-tera.onrender.com/) · [TeraTV](https://tera-tv.onrender.com/). Para entrar numa partida, o espectador usa o convite gerado pelo organizador.
+
+O projeto `copatera-845ef` está no Spark. O Firestore padrão Standard em São Paulo confirmou `freeTier=true`. Os provedores anônimo e e-mail/senha estão ativos. A API da TV respondeu 200 com a origem da Copa. Os 14 acessos foram criados e verificados. **Não repita o provisionamento nem a publicação inicial.** O cadastro inicial saiu da base oficial da Copa no código, com 143 IDs e o histórico incorporado. Não houve importação de carreiras particulares. A preparação começou com edição completa desativada.
+
+1. Entregue privadamente um bloco por presidente. No TeraClub, use a sigla, entre e clique em **Meu clube → Alterar senha**. Use **Sair** em dispositivos compartilhados. Uma sessão no mesmo perfil pode continuar aberta.
+2. Na organização, use o e-mail da conta do Render. Para recuperar, preencha o e-mail e abra **Recuperar acesso**. Para presidentes, confirme a identidade fora do jogo e use a recuperação assistida descrita adiante. O servidor permanente não pode criar contas nem trocar senhas por terceiros. Gere uma autorização temporária apenas durante a manutenção e remova-a ao fim.
+3. A escalação usa o mesmo `PlayerFoil` da aba Times. Toque em duas cartas ou arraste uma para a outra. O goleiro não troca com um atleta de linha. Confira a ficha, salve o rascunho e confirme a escalação. Depois de uma troca, o presidente não pode renomear nem reescrever o atleta recebido, mesmo pela importação. O organizador deve conferir nomes antes de liberar edições e encerrar a janela de cadastro antes das trocas.
+4. A TV executa com Usuário do Cloud Datastore e Leitor do Firebase Authentication. A identidade temporária foi removida. A chave de execução fica nos segredos da TV. Programe a rotação antes de 17/12/2036 e antecipe em caso de suspeita de exposição. A conta de dados tem alcance no banco inteiro, por isso nunca forneça a chave a clientes. O SDK Admin ignora regras de cliente.
+
+### Posições e estádio
+
+Em **Minha escalação**, toque em uma carta e depois em outra para inverter as funções. Toque na mesma carta para cancelar. Arrastar ou usar **Posição em campo** produz a mesma troca. A lista mostra quem ocupa cada vaga, inclusive quando há dois zagueiros. Confira o rascunho e clique em **Salvar alterações**. Para também indicar que está pronto para jogar, use **Confirmar escalação**.
+
+A carta e a ficha mostram a função atual. **Posição natural** pertence ao cadastro e altera o cálculo do OVR. Mover o atleta no campo preserva esse cadastro. Altura e peso saíram da ficha e dados anteriores foram preservados. O estádio da aba Times aparece quando o clube não tem nome personalizado. Ao mudar os estádios no código, execute `node scripts/club-model.mjs` e valide com `npm run test:club-model`.
+
+### Importação gratuita ainda desligada
+
+A autorização automática não permitiu conceder administração ampla de APIs. Estes passos são para o titular da conta e dispensam outra identidade de administração. Não envie chaves pelo chat.
+
+1. Abra [Google AI Studio](https://aistudio.google.com/api-keys) com a mesma conta. Acesse **Projects / Projetos → Import projects / Importar projetos**, selecione somente `copatera-845ef` caso ainda não apareça e confira o nível **Free**. Se exigir cartão, faturamento ou mudança de plano, pare. Avalie pessoalmente eventuais termos e o uso de dados pelo provedor.
+2. Em **API Keys / Chaves de API → Create API key**, selecione esse projeto. Use uma chave própria para o TeraClub. Confira no Google Cloud em **APIs e serviços → Credenciais → nome da chave → Restrições de API → Restringir chave** que apenas **Generative Language API** está selecionada. Salve. Se o modelo `gemini-3.1-flash-lite` ou a cota gratuita estiverem indisponíveis, mantenha a integração desligada.
+3. No [Render](https://dashboard.render.com/), abra **My Workspace → tera-tv → Environment → Edit**. Adicione `GEMINI_API_KEY` e cole a chave diretamente ali. Adicione `TERA_FREE_AI` com valor `1`. Preserve as demais variáveis. Selecione **Save and deploy** e aguarde **Live**. Não use variáveis VITE. Para desativar, retire a chave e a flag da TV e reimplante.
+4. Entre como organizador no TeraClub em preparação. Use **Importar por IA** com um JPEG de nomes fictícios e posições visíveis. Confira a prévia e descarte o teste. Verifique cada vínculo, inclusive o goleiro, antes de aplicar dados autorizados ao rascunho. A leitura tem cota compartilhada, não envie documentos ou fotos pessoais. **Editar manualmente** continua disponível sem Gemini.
+
+### Orçamento no primeiro cadastro
+
+O estado inicial ocupou 31.531 bytes. Para 14 sessões e 100 alterações de tamanho semelhante, a distribuição seria de 44,1 MB em 1.400 entregas, mais abertura, reconexões, leituras de permissões, índices e protocolo. Estime 200 gravações para 100 alterações simples, além de arquivos, histórico e auditorias adicionais. Na TV, dez espectadores consumiram cerca de 9,7 MB de mensagens no ensaio local de 66 segundos. A taxa varia com a partida, velocidade, replays e WebRTC. Confira **Firestore → Uso** e **Render → Billing → Usage** antes dos eventos. Não houve leitura de saldo restante da conta nem contratação.
+
+## Referência para uma implantação nova
 
 1. Confirme o projeto Firebase correto e o plano Spark. Se o projeto já tiver Firestore, use o banco padrão existente. Não habilite faturamento, Storage, Functions, SMS, exportação gerenciada ou PITR. Em Authentication, habilite E-mail/senha e mantenha Anônimo para os saves antigos. Adicione o domínio da Copa aos domínios autorizados. Registre um aplicativo web se necessário e separe os valores públicos `projectId`, `apiKey` e `appId`.
 2. No console do Firestore, copie as regras em produção como backup. Compare-as com [firestore.rules](firestore.rules). Se existirem regras extras, preserve-as após revisão e verifique se nenhuma permissão genérica permite escrever nos caminhos `tera*`. Publique a versão revisada. Alternativa via CLI autenticada, se o arquivo corresponde a todas as regras do projeto, é `firebase deploy --only firestore:rules --project SEU_ID`.
@@ -27,6 +57,8 @@ Execute na raiz do repositório em máquina administrativa confiável, com Node 
 ```bash
 npm ci --prefix tv
 export TERA_PROJECT='SEU_ID'
+# Confira o ID no console Spark e digite-o novamente para confirmar o destino.
+export TERA_CONFIRM_PROJECT='ID_CONFERIDO_NO_CONSOLE'
 export TERA_ADMIN_EMAIL='SEU_EMAIL'
 export GOOGLE_APPLICATION_CREDENTIALS="$HOME/privado/provisionamento.json"
 node tv/club/accounts.js "$HOME/privado/acessos-iniciais.jsonl"
@@ -41,7 +73,7 @@ Para recuperar uma conta, confira a identidade do amigo por outro canal e execut
 - Abra [a organização](https://copa-tera.onrender.com/?oficial) com o e-mail administrativo. Confira os 13 times. O modo presencial inicia em armazenamento local separado. Para usar personalizações anteriores, exporte a carreira privada e importe uma cópia no modo presencial **antes** da publicação. Use uma cópia sem campeonato em aberto, com exatamente os 11 titulares de cada clube, um goleiro e escudos WebP de até 38 mil caracteres. Revise os dados e não restaure outra carreira durante o evento.
 - Clique em **Publicar 13 clubes** uma única vez. Só o cadastro e os títulos são publicados. A escolha de quais clubes vão disputar cada edição continua na Copa. A lista de confirmações fica no painel TeraClub. A confirmação é informativa, o organizador pode iniciar sem unanimidade.
 - Passe [o TeraClub](https://copa-tera.onrender.com/club/) aos presidentes após testar o login em dois navegadores. O administrador usa o mesmo site para selecionar qualquer clube e intervir nas propostas. Os presidentes podem consultar o elenco e o OVR dos demais na Central de trocas.
-- Na preparação, os presidentes mudam identidade, formação e posição em campo. Só **Liberar edição completa e IA** permite alterar nome de atleta, posição natural, físico, pé e os 31 atributos. O administrador deve abrir essa janela apenas para cadastro/revisão e fechá-la antes das trocas. Cada nome normalizado fica reservado ao ID original. O sistema não consegue identificar que dois apelidos totalmente diferentes representam a mesma pessoa real.
+- Na preparação, os presidentes mudam identidade, formação e posição em campo. Também podem ajustar posição natural e pé dos atletas próprios, exceto os recebidos em troca. A posição natural do goleiro é fixa. Só **Liberar edição completa e IA** permite alterar nome e os 31 atributos dos atletas elegíveis. O administrador deve abrir essa janela apenas para cadastro/revisão e fechá-la antes das trocas. Cada nome normalizado fica reservado ao ID original. O sistema não consegue identificar que dois apelidos totalmente diferentes representam a mesma pessoa real.
 - O botão de criação da chave bloqueia as alterações por transação. Os dados do pré-jogo e da partida vêm do elenco congelado. A evolução da Copa é calculada separadamente e publicada ao fim. A Liga no armazenamento presencial conserva seu próprio treino por ID. O evento oficial é a Copa presencial, inclusive pontos corridos. A temporada de 80 clubes da Liga e as carreiras particulares não são publicadas.
 - Resultados viajam por partida. Se houver falha, aguarde a reconexão e use **Reenviar resultado pendente**. O último jogo arquiva a edição, e **Reabrir preparação** libera os clubes. Guarde um backup da organização no início e ao longo da competição. Para trocar de computador, restaure essa cópia no modo oficial. Sem cópia, o administrador pode arquivar a edição interrompida apenas com os resultados já publicados.
 - Na TV, abra o chat ao lado do campo. Enter envia e Shift+Enter insere nova linha. O PiP usa vídeo do canvas, com miniatura na página em navegadores sem suporte. O organizador pode mudar de aba deixando Ao Vivo aberto. Congelamento do processo, descarte de aba, suspensão da máquina e perda prolongada da rede ainda interrompem o envio.
@@ -90,6 +122,13 @@ Mantenha em terminais separados `npx firebase-tools@14.27.0 emulators:start --on
 ```bash
 node tv/club/accounts.js ../acessos-demo.jsonl
 node scripts/club-browser.mjs ../acessos-demo.jsonl --seed
+# Para os testes de cartas, sirva também o build com npm run preview -- --host 127.0.0.1
+# em outro terminal (porta 4173). Compare antes das trocas que alteram o elenco.
+SHOTS=../capturas-kmk node scripts/club-compare.mjs ../acessos-demo.jsonl
+CLUB_ID=CFC SHOTS=../capturas-cfc node scripts/club-compare.mjs ../acessos-demo.jsonl
+node scripts/club-layout.mjs ../acessos-demo.jsonl
+node scripts/club-cards.mjs ../acessos-demo.jsonl
+node scripts/club-access.mjs ../acessos-demo.jsonl
 node scripts/club-test.mjs ../acessos-demo.jsonl
 node scripts/club-browser.mjs ../acessos-demo.jsonl
 npm run test:club-model
@@ -111,4 +150,4 @@ O teste de recuperação rotaciona a senha de REU. Recomece com emuladores vazio
 
 ## Reversão
 
-Desative a API removendo TERA_PROJECT do backend da TV e reimplante o serviço. Guarde o backup da organização e as regras anteriores. Para reverter o código, crie branch a partir da main atual, reverta o merge com `git revert -m 1 SHA_DO_MERGE`, execute os testes e integre por atualização normal. Se necessário, republique o build anterior de 6dcc53e. Não apague coleções, usuários ou saves. O bundle inicial contém todo o histórico Git anterior, sem dados do Firebase.
+Desative a API removendo TERA_PROJECT do backend da TV e reimplante o serviço. Guarde o backup da organização e as regras anteriores. Para reverter o código, crie branch a partir da main atual, reverta o merge com `git revert -m 1 SHA_DO_MERGE`, execute os testes e integre por atualização normal. Para esta entrega, o merge é 33c5c7e e a base anterior é 54104bf. Revise a compatibilidade com os atletas já negociados antes de reabrir a escrita numa versão antiga. Em emergência, deixe o serviço oficial fechado até restaurar as proteções. Não apague coleções, usuários ou saves. O bundle inicial contém todo o histórico Git anterior, sem dados do Firebase.

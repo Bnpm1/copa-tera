@@ -1,91 +1,117 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Shield, ArrowRightLeft, Trophy, ScanLine, LayoutGrid, LogOut, Check, ArrowRight } from 'lucide-react'
 import Session, { phaseName } from './session'
 import {
-  ids,
+  ids, stadiumNames,
   TACTICS,
   POS,
-  DETAIL_GROUPS,
   calculateOverall,
   tacticalLineup,
   lineupCoordinates,
   POSTERS,
   SHIRTS,
+  squadNo,
+  portraitNames,
   playerPrefix,
 } from '../tv/club/model'
 import crests from '../src/official-crests'
-import { limBadge, portraitStyle } from '../tv/public/limoeiro'
-import poster from '../src/titulares.webp'
+import { PlayerFoil } from '../src/PlayerFoil'
+import { limBadge } from '../tv/public/limoeiro'
+import '../tv/public/lineup.css'
+import { fields, options, compress } from './editor'
 import './style.css'
+
+// A failed optional download must not interrupt an unsaved lineup.
+const Import = React.lazy(() => import('./Import').catch(() => ({
+  default: ({ tab }) => (
+    <section>
+      <p role="alert">Não foi possível carregar a importação. Confira a conexão e recarregue após salvar seu rascunho.</p>
+      <button onClick={() => tab(1)}>Editar manualmente</button>
+    </section>
+  ),
+})))
 
 const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de trocas', 'Competições']
 const icons = [Shield, LayoutGrid, ScanLine, ArrowRightLeft, Trophy]
-const fields = DETAIL_GROUPS.flatMap(([, list]) => list)
-const options = (values) => values.map((v) => <option key={v}>{v}</option>)
 const overall = (t) => (t.players.reduce((n, p) => n + p.ovr, 0) / 11).toFixed(1).replace('.', ',')
 const badge = (t) => t.crestData || (t.id === 'LIM' ? limBadge : crests[t.id])
-function face(p) {
-  const id = ids.find((id) => p.id.startsWith(playerPrefix(id)))
-  if (!id) return {}
-  const [row, nums] = POSTERS[id],
-    column = nums.indexOf(SHIRTS[id][Number(p.id.split('-').at(-1))])
-  return column < 0
-    ? {}
-    : { backgroundImage: 'url(' + poster + ')', backgroundSize: '1100% 1200%', ...portraitStyle(column, row) }
-}
-async function compress(file, crest) {
-  if (!file || file.size > 10485760 || !['image/webp', 'image/jpeg', 'image/png'].includes(file.type))
-    throw Error('Use JPG, PNG ou WebP de até 10 MB.')
-  const img = await createImageBitmap(file)
-  const canvas = document.createElement('canvas')
-  try {
-    for (const max of crest ? [200, 150, 110] : [1600, 1280, 900]) {
-      const rate = Math.min(1, max / Math.max(img.width, img.height))
-      canvas.width = Math.max(1, img.width * rate)
-      canvas.height = Math.max(1, img.height * rate)
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-      const result = canvas.toDataURL(crest ? 'image/webp' : 'image/jpeg', 0.82)
-      if (result.length < (crest ? 38000 : 700000)) return result
-    }
-    throw Error('Reduza a imagem antes de enviar.')
-  } finally {
-    img.close()
+function Card({ team, player: p, pos = p.pos, index }) {
+  const origin = ids.find((id) => p.id.startsWith(playerPrefix(id)))
+  const slot = Number(p.id.split('-').at(-1))
+  const art = origin && {
+    row: POSTERS[origin][0],
+    column: POSTERS[origin][1].indexOf(SHIRTS[origin][slot]),
+    name: portraitNames[origin][slot],
   }
+  const number = squadNo(team, p, index ?? team.players.indexOf(p))
+  return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
 }
-function Pitch({ team, selected, select }) {
+function Pitch({ team, selected, select, swap, locked }) {
   const coords = lineupCoordinates(team)
+  const pointer = useRef(null), dragged = useRef(false)
+  const [drag, setDrag] = useState(null)
+  function start(e, id) {
+    dragged.current = false
+    if (locked || !e.isPrimary || e.button !== 0 || id === team.manualXI.ids[0]) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointer.current = { id, x: e.clientX, y: e.clientY, pointerId: e.pointerId }
+  }
+  function move(e) {
+    const down = pointer.current
+    if (!down || down.pointerId !== e.pointerId) return
+    const dx = e.clientX - down.x, dy = e.clientY - down.y
+    if (!down.moved && Math.hypot(dx, dy) < 7) return
+    down.moved = dragged.current = true
+    const hit = document.elementsFromPoint(e.clientX, e.clientY)
+      .find(el => el.matches('button.card') && el.dataset.player !== down.id)
+    setDrag({ id: down.id, dx, dy, target: hit?.dataset.player })
+  }
+  function end(e) {
+    const down = pointer.current
+    if (!down || down.pointerId !== e.pointerId) return
+    if (down.moved && e.type === 'pointerup' && !locked) {
+      const hit = document.elementsFromPoint(e.clientX, e.clientY)
+        .find(el => el.matches('button.card') && el.dataset.player !== down.id)
+      if (hit) swap(down.id, hit.dataset.player)
+    }
+    pointer.current = null
+    setDrag(null)
+  }
   return (
-    <div className="pitch">
-      <div className="lines">
-        <i />
-      </div>
+    <div className="pitch" aria-label="Onze titulares">
+      <div className="lines"><i /></div>
       {tacticalLineup(team).map(({ player: p, pos }, i) => {
         const [x, y] = coords[i]
+        const moving = drag?.id === p.id
         return (
           <button
             type="button"
             className="card"
-            style={{ left: x + '%', top: y + '%' }}
+            style={{ left: x + '%', top: y + '%', translate: moving ? drag.dx + 'px ' + drag.dy + 'px' : undefined }}
             key={p.id}
+            data-player={p.id}
+            data-slot={pos}
+            data-drag={moving ? 'moving' : drag?.target === p.id && i ? 'target' : undefined}
+            data-movable={!locked && i !== 0}
             aria-pressed={selected === p.id}
-            onClick={() => select(p.id)}
-            title={p.name + ' · ' + p.pos}
+            onPointerDown={e => start(e, p.id)}
+            onPointerMove={move}
+            onPointerUp={end}
+            onPointerCancel={end}
+            onLostPointerCapture={end}
+            onClick={e => { if (!e.detail || !dragged.current) select(p.id) }}
+            title={p.name + ' · ' + pos + ' · Origem ' + p.pos}
           >
-            <strong>
-              {p.ovr}
-              <small>{pos}</small>
-            </strong>
-            <i style={face(p)} />
-            <span>{p.name}</span>
+            <Card team={team} player={p} pos={pos} index={i} />
           </button>
         )
       })}
     </div>
   )
 }
-function Lineup({ team, patch, full, locked }) {
-  const [selected, select] = useState(team.manualXI.ids[0]),
+function Lineup({ team, patch, full, locked, initial, admin }) {
+  const [selected, select] = useState(initial || team.manualXI.ids[0]),
     [move, setMove] = useState(false)
   useEffect(() => {
     if (!team.manualXI.ids.includes(selected)) {
@@ -94,27 +120,36 @@ function Lineup({ team, patch, full, locked }) {
     }
   }, [team, selected])
   const player = team.players.find((p) => p.id === selected) || team.players[0]
+  const slots = tacticalLineup(team)
+  const fieldPos = slots.find(z => z.player.id === player.id).pos
+  const protectedPlayer = !admin && team.traded?.includes(player.id)
   function edit(delta) {
     const p = { ...player, ...delta }
     p.ovr = calculateOverall(p.pos, p.detail)
     patch({ players: team.players.map((row) => (row.id === p.id ? p : row)) })
   }
-  function choose(id) {
-    if (move && id !== selected) {
-      if ([selected, id].includes(team.manualXI.ids[0])) return
-      patch({
-        manualXI: {
-          ...team.manualXI,
-          ids: team.manualXI.ids.map((k) => (k === selected ? id : k === id ? selected : k)),
-        },
-      })
-    }
+  function swap(from, to) {
+    const order = team.manualXI.ids
+    if (locked || ![from, to].every(id => order.indexOf(id) > 0)) return
+    patch({ manualXI: { ...team.manualXI, ids: order.map(id => id === from ? to : id === to ? from : id) } })
     setMove(false)
+    select(from)
+  }
+  function choose(id) {
+    if (move && id !== selected && !locked && id !== team.manualXI.ids[0]) return swap(selected, id)
+    setMove(!locked && id !== team.manualXI.ids[0] && !(move && selected === id))
     select(id)
   }
   return (
     <div className="two">
-      <Pitch {...{ team, selected }} select={choose} />
+      <div className="pitch-panel">
+        <p role="status" className="move-hint">
+          {locked ? 'Escalação bloqueada' : move
+            ? player.name + ' · ' + fieldPos + ' — toque em outra carta para trocar ou na mesma para cancelar.'
+            : 'Toque em duas cartas para trocar de posição ou arraste uma sobre a outra.'}
+        </p>
+        <Pitch {...{ team, selected, swap, locked }} select={choose} />
+      </div>
       <section>
         <label>
           Formação
@@ -122,6 +157,7 @@ function Lineup({ team, patch, full, locked }) {
             disabled={locked}
             value={team.formation}
             onChange={(e) => {
+              setMove(false)
               const formation = e.target.value
               patch({
                 formation,
@@ -135,29 +171,34 @@ function Lineup({ team, patch, full, locked }) {
             {options(Object.keys(TACTICS))}
           </select>
         </label>
-        <h2>{player.name}</h2>
+        <div className="player-focus">
+          <Card team={team} player={player} pos={fieldPos} index={team.manualXI.ids.indexOf(player.id)} />
+          <div><small>Titular · {team.id}</small><h2>{player.name}</h2>
         <p>
-          {player.pos}　•　{player.ovr} OVR
+          {fieldPos} em campo · {player.ovr} OVR
         </p>
-        <button disabled={locked || player.pos === 'GOL'} onClick={() => setMove(!move)}>
-          {move ? 'Cancelar movimento' : 'Mover no campo'}
-        </button>
-        <p>
-          {move
-            ? 'Escolha outra carta de linha para inverter as posições.'
-            : 'Selecione uma carta para ver ou editar o atleta.'}
-        </p>
-        {!full && <p>Dados individuais protegidos pela organização.</p>}
-        <fieldset disabled={locked || !full}>
+        </div></div>
+        <label>
+          Posição em campo
+          <select disabled={locked || fieldPos === 'GOL'} value={player.id}
+            onChange={e => swap(player.id, e.target.value)}>
+            {slots.filter(z => (z.pos === 'GOL') === (fieldPos === 'GOL')).map(z =>
+              <option key={z.player.id} value={z.player.id}>{z.pos} · {z.player.name}</option>)}
+          </select>
+        </label>
+        <p>A troca muda a função no gramado. A posição natural define o cálculo do OVR.</p>
+        {!full && <p>Nome e atributos protegidos pela organização.</p>}
+        {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
+        <fieldset disabled={locked || protectedPlayer}>
           <label>
             Nome do jogador
-            <input value={player.name} maxLength={56} onChange={(e) => edit({ name: e.target.value })} />
+            <input disabled={!full} value={player.name} maxLength={56} onChange={(e) => edit({ name: e.target.value })} />
           </label>
           <div className="cols">
             <label>
               Posição natural
-              <select value={player.pos} onChange={(e) => edit({ pos: e.target.value })}>
-                {options(POS)}
+              <select disabled={player.pos === 'GOL'} value={player.pos} onChange={(e) => edit({ pos: e.target.value })}>
+                {options(player.pos === 'GOL' ? ['GOL'] : POS.filter(pos => pos !== 'GOL'))}
               </select>
             </label>
             <label>
@@ -168,17 +209,9 @@ function Lineup({ team, patch, full, locked }) {
                 <option value="D">Direito</option>
               </select>
             </label>
-            {['heightCm', 'weightKg'].map((k, i) => (
-              <label key={k}>
-                {i ? 'Peso (kg)' : 'Altura (cm)'}
-                <input
-                  type="number"
-                  value={player[k] ?? ''}
-                  onChange={(e) => edit({ [k]: e.target.value ? Number(e.target.value) : null })}
-                />
-              </label>
-            ))}
           </div>
+        </fieldset>
+        <fieldset disabled={locked || !full || protectedPlayer}>
           <details>
             <summary>Atributos · 10 a 99</summary>
             <div className="cols">
@@ -204,132 +237,6 @@ function Lineup({ team, patch, full, locked }) {
     </div>
   )
 }
-function Import({ team, patch, send, run, tab, blocked }) {
-  const [image, setImage] = useState(''),
-    [draft, setDraft] = useState(null)
-  const update = (i, delta) =>
-    setDraft({ ...draft, players: draft.players.map((p, j) => (i === j ? { ...p, ...delta } : p)) })
-  async function scan() {
-    const result = await send({ action: 'image', image: image.split(',')[1] })
-    const used = new Set()
-    const players = result.players.map((p) => {
-      const match =
-        team.players.find((x) => x.name.toLowerCase() === p.name.toLowerCase() && !used.has(x.id)) ||
-        team.players.find((x) => x.pos === p.pos && !used.has(x.id))
-      if (match) used.add(match.id)
-      return { ...p, id: match?.id || '' }
-    })
-    setDraft({ ...result, players })
-  }
-  return (
-    <section>
-      <h2>Leitura do elenco</h2>
-      <p>
-        Recorte só os titulares. A imagem será enviada ao Gemini gratuito e poderá ser usada pelo Google para
-        melhorar produtos. Evite dados pessoais.
-      </p>
-      <p>
-        O overall lido serve para conferência. Os atributos ficam com o ID escolhido. Revise cada linha antes
-        de aplicar.
-      </p>
-      {blocked && <p className="warn">A importação exige edição completa liberada na preparação.</p>}
-      <input
-        aria-label="Imagem do elenco"
-        disabled={blocked}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        onChange={(e) =>
-          run(async () => {
-            setDraft(null)
-            setImage('')
-            setImage(await compress(e.target.files[0]))
-          })
-        }
-      />
-      {image && <img className="preview" src={image} alt="Imagem escolhida" />}
-      <button disabled={!image || blocked} onClick={() => run(scan)}>
-        Ler imagem
-      </button>{' '}
-      <button onClick={() => tab(1)}>Editar manualmente</button>
-      {draft && (
-        <>
-          <h3>Prévia · {draft.players.length} de 11</h3>
-          <label>
-            Formação identificada
-            <select
-              value={draft.formation}
-              onChange={(e) => setDraft({ ...draft, formation: e.target.value })}
-            >
-              <option value="">Manter atual</option>
-              {options(Object.keys(TACTICS))}
-            </select>
-          </label>
-          {draft.players.map((p, i) => (
-            <div key={i} className="row">
-              <strong className={p.uncertain ? 'warn' : ''}>
-                {p.uncertain ? 'Revisar' : 'OVR'} {p.ovr ?? '?'}
-              </strong>
-              <input
-                aria-label={'Nome lido ' + (i + 1)}
-                value={p.name}
-                onChange={(e) => update(i, { name: e.target.value })}
-              />
-              <select
-                aria-label={'Posição lida ' + (i + 1)}
-                value={p.pos}
-                onChange={(e) => update(i, { pos: e.target.value })}
-              >
-                <option value="">?</option>
-                {options(POS)}
-              </select>
-              <select
-                aria-label={'Vincular ao titular ' + (i + 1)}
-                value={p.id}
-                onChange={(e) => update(i, { id: e.target.value })}
-              >
-                <option value="">Vincular ao titular…</option>
-                {team.players.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ))}
-          <p>Somente as linhas vinculadas serão alteradas. Complete os demais dados no campo.</p>
-          <button
-            disabled={
-              blocked ||
-              !draft.players.length ||
-              draft.players.some((p) => !p.name.trim() || !p.pos || !p.id) ||
-              new Set(draft.players.map((p) => p.id)).size !== draft.players.length
-            }
-            onClick={() => {
-              const players = team.players.map((p) => {
-                const row = draft.players.find((x) => x.id === p.id)
-                return row
-                  ? { ...p, name: row.name, pos: row.pos, ovr: calculateOverall(row.pos, p.detail) }
-                  : p
-              })
-              const formation = draft.formation || team.formation
-              const order = tacticalLineup({ ...team, formation, players, manualXI: null }).map(
-                (z) => z.player?.id,
-              )
-              patch({
-                players,
-                formation,
-                manualXI: { formation, ids: order.every(Boolean) ? order : team.manualXI.ids },
-              })
-              tab(1)
-            }}
-          >
-            Aplicar ao rascunho
-          </button>
-        </>
-      )}
-    </section>
-  )
-}
 const status = {
   pending: 'Pendente',
   counter: 'Contraproposta',
@@ -342,7 +249,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     [more, setMore] = useState(false)
   const fetchOlder = () =>
     run(async () => {
-      const rows = await trades(history?.at(-1)?.version)
+      const rows = await trades(history?.at(-1)?.cursor)
       setMore(rows.length === 30)
       showHistory([...(history || []), ...rows])
     })
@@ -352,6 +259,9 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     [want, setWant] = useState(''),
     [counter, setCounter] = useState(null)
   const rival = others.find((t) => t.id === to)
+  const left = team.players.find(p => p.id === out)
+  const right = rival.players.find(p => p.id === want)
+  const incompatible = left && right && (left.pos === 'GOL') !== (right.pos === 'GOL')
   const list = (t, value, select) =>
     t.players.map((p) => (
       <button key={p.id} aria-pressed={p.id === value} onClick={() => select(p.id)}>
@@ -365,6 +275,24 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
       <section>
         <h2>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
         <p>Escolha um titular de cada clube. Goleiros só podem trocar entre si.</p>
+        <div className="comparison">
+          {[[team, left],[rival, right]].map(([club,player]) =>
+            <div key={club.id}>
+              {player ? <Card team={club} player={player} /> : <img alt="" src={badge(club)} />}
+              <b>{player?.name || 'Escolha um titular'}</b>
+              <small>{club.id} · {player ? player.pos + ' · ' + player.ovr : 'Destino'}</small>
+            </div>)}
+        </div>
+        {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
+        {left && right && <details>
+          <summary>Comparar os 31 atributos</summary>
+          {fields.map(([key,label],i) =>
+            <div className="compare-stat" key={key}>
+              <b data-best={left.detail[i] > right.detail[i]}>{Math.round(left.detail[i])}</b>
+              <span>{label}</span>
+              <b data-best={right.detail[i] > left.detail[i]}>{Math.round(right.detail[i])}</b>
+            </div>)}
+        </details>}
         <div className="cols">
           <div>
             <b>{team.name}</b>
@@ -389,7 +317,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
         </div>
         <button
           className="primary"
-          disabled={locked || !want || !out}
+          disabled={locked || !left || !right || incompatible}
           onClick={() =>
             act(
               {
@@ -467,10 +395,10 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
         </button>
         {history && (
           <>
-            <h3>Trocas da competição</h3>
+            <h3>Histórico de propostas encerradas</h3>
             {history.map((o) => (
               <article key={o.id}>
-                #{o.version} · {o.from} {o.names[0]} ⇄ {o.to} {o.names[1]} ·{' '}
+                #{o.version} · {status[o.status]} · {o.from} {o.names[0]} ⇄ {o.to} {o.names[1]} ·{' '}
                 {new Date(o.resolved).toLocaleString('pt-BR')}
                 {o.admin ? ' · Administração' : ''}
               </article>
@@ -483,84 +411,20 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     </>
   )
 }
-function Competitions({ state, archive, run }) {
-  const [past, setPast] = useState(null),
-    report = past?.report || state.report
-  return (
-    <section>
-      <h2>{past ? 'Arquivo #' + report.edition : phaseName[state.phase]}</h2>
-      <div className="actions">
-        <button onClick={() => setPast(null)}>Atual</button>
-        {state.archives.map((x) => (
-          <button key={x.id} onClick={() => run(async () => setPast(await archive(x.id)))}>
-            Copa #{x.edition}
-          </button>
-        ))}
-      </div>
-      {report && (
-        <>
-          <h3>
-            {report.format} · #{report.edition}
-          </h3>
-          {report.champion && <strong>Campeão · {report.champion}</strong>}
-          {report.table.map(([name, P, J]) => (
-            <p key={name}>
-              {name} · {P} pontos em {J} jogos
-            </p>
-          ))}
-          {report.games.map((g, i) => (
-            <article key={i}>
-              {g.stage}　{g.names[0]} <b>{g.score?.join(' × ') || ' × '}</b> {g.names[1]}{' '}
-              {g.pen && ' · Pênaltis ' + g.pen.join(' × ')}
-            </article>
-          ))}
-          <h3>Artilharia</h3>
-          {report.ranking
-            .slice()
-            .sort((a, b) => b.g - a.g)
-            .map((p, i) => (
-              <p key={i}>
-                {p.name} · {p.team} · {p.g} gols · {p.a} assistências
-              </p>
-            ))}
-        </>
-      )}
-      {past && (
-        <details>
-          <summary>Escalações congeladas</summary>
-          {past.clubs.map((t) => (
-            <article key={t.id}>
-              <strong>
-                {t.name} · {t.formation}
-              </strong>
-              <p>
-                {tacticalLineup(t)
-                  .map((s) => s.pos + ' ' + s.player.name + ' (' + s.player.ovr + ')')
-                  .join(' • ')}
-              </p>
-            </article>
-          ))}
-        </details>
-      )}
-      <h3>Histórico de campeões</h3>
-      {state.titles.map((x, i) => (
-        <article key={i}>
-          #{x.edition}　{x.champion}
-        </article>
-      ))}
-    </section>
-  )
-}
+const Competitions = React.lazy(() => import('./Competitions').catch(() => ({
+  default: () => <section role="alert">Não foi possível carregar as competições. Confira a conexão e recarregue.</section>,
+})))
 function Club({ session }) {
   const { state, member, logout, send, offline } = session,
     admin = member.role === 'admin'
   const [id, switchClub] = useState(member.club || ids[0]),
     [page, tab] = useState(0),
+    [focus, setFocus] = useState(null),
     [draft, setDraft] = useState(null),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
   const current = state.clubs.find((t) => t.id === id),
-    team = draft || current,
+    team = draft || { ...current, groundName: current.groundName || stadiumNames[id] },
     stale = draft && draft.version !== current.version
   const locked = busy || offline || state.phase !== 'preparation' || !!stale,
     full = state.full || admin
@@ -616,6 +480,7 @@ function Club({ session }) {
                 value={id}
                 onChange={(e) => {
                   if (draft && !confirm('Descartar alterações do clube atual?')) return
+                  setFocus(null)
                   switchClub(e.target.value)
                   setDraft(null)
                 }}
@@ -701,6 +566,7 @@ function Club({ session }) {
                       <input
                         type={i >= 4 ? 'color' : 'text'}
                         value={team[k] || ''}
+                        placeholder={k === 'groundName' ? stadiumNames[id] : undefined}
                         maxLength={55}
                         onChange={(e) => patch({ [k]: e.target.value })}
                       />
@@ -745,22 +611,18 @@ function Club({ session }) {
             </section>
             <section>
               <small>02　/　TITULARES</small>
-              <h2>Destaques do elenco</h2>
-              {team.players
-                .slice()
-                .sort((a, b) => b.ovr - a.ovr)
-                .slice(0, 5)
-                .map((p) => (
-                  <div className="star" key={p.id}>
-                    <i style={face(p)} />
-                    <small>{p.pos}</small>
-                    <b>{p.name}</b>
-                    <strong>{p.ovr}</strong>
-                  </div>
+              <h2>Onze inicial</h2>
+              <div className="squad-deck">
+                {tacticalLineup(team).map(({ player, pos }, index) => (
+                  <button key={player.id} title={player.name + ' · ' + pos} onClick={() => { setFocus(player.id); tab(1) }}>
+                    <Card {...{ team, player, pos, index }} />
+                  </button>
                 ))}
+              </div>
               <button onClick={() => tab(1)}>
                 Ver os 11 titulares <ArrowRight size={17} />
               </button>
+              {state.report && <p>{state.report.games.filter(g => g.score && g.names.includes(team.name)).length} jogos concluídos · Copa #{state.report.edition}</p>}
               <p>
                 {titles.length
                   ? 'Títulos · ' + titles.map((x) => '#' + x.edition).join(', ')
@@ -769,8 +631,12 @@ function Club({ session }) {
             </section>
           </div>
         )}
-        {page === 1 && <Lineup key={id} {...{ team, patch, locked, full }} />}
-        {page === 2 && <Import key={id} {...{ team, patch, send, run, tab }} blocked={locked || !full} />}
+        {page === 1 && <Lineup key={id} initial={focus} {...{ team, patch, locked, full, admin }} />}
+        {page === 2 && (
+          <React.Suspense fallback={<section role="status">Carregando importação…</section>}>
+            <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />
+          </React.Suspense>
+        )}
         {page === 3 && (
           <Trades
             key={id + current.version}
@@ -780,7 +646,11 @@ function Club({ session }) {
             locked={locked || !!draft}
           />
         )}
-        {page === 4 && <Competitions {...{ state, run }} archive={session.archive} />}
+        {page === 4 && (
+          <React.Suspense fallback={<section role="status">Carregando competições…</section>}>
+            <Competitions {...{ state, run }} archive={session.archive} />
+          </React.Suspense>
+        )}
         {(page < 2 || draft) && (
           <footer>
             {draft && <button onClick={() => setDraft(null)}>Descartar rascunho</button>}

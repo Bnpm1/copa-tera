@@ -2,6 +2,7 @@
   box-sizing: border-box;
 }
 body {
+  margin: 0;
   font:
     16px/1.45 system-ui,
     sans-serif;
@@ -30,7 +31,6 @@ body {
 .club nav,
 .metrics,
 .hero,
-.star,
 .club button {
   display: flex;
   align-items: center;
@@ -241,26 +241,11 @@ body {
   gap: 0 14px;
 }
 .club article,
-.club details,
-.star {
+.club details {
   padding: 12px 0;
   border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
-.star i,
-.card i {
-  display: block;
-  background-repeat: no-repeat;
-  background-color: #17293d;
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-}
-.star b {
-  flex: 1;
-}
-.star strong,
 .list strong {
   margin-left: auto;
   color: #ffdb90;
@@ -281,7 +266,8 @@ body {
 }
 .pitch {
   position: relative;
-  aspect-ratio: 0.93;
+  aspect-ratio: .81;
+  isolation: isolate;
   container-type: inline-size;
   background: repeating-linear-gradient(#125247 0 9%, #114b44 9% 18%);
   border-radius: 16px;
@@ -324,60 +310,6 @@ body {
   left: -145%;
   width: 390%;
   border-top: 2px solid #b7ffdf55;
-}
-.club .card {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 17%;
-  height: 15.5%;
-  min-height: 0;
-  display: block;
-  background: linear-gradient(135deg, #ffe59a, #cb8e39 55%, #ffde90);
-  color: #211809;
-  box-shadow: 0 5px 9px #06161277;
-  border: 2px solid #f8da8c;
-  border-radius: 26% 26% 13% 13%;
-  padding: 0;
-}
-.club .card:hover,
-.club .card[aria-pressed='true'] {
-  z-index: 2;
-  color: white;
-  outline: 3px solid var(--mint);
-}
-.club .card strong {
-  position: absolute;
-  left: 5%;
-  top: 9%;
-  font-size: 3.2cqw;
-  line-height: 1;
-}
-.card small {
-  display: block;
-  font-size: 1.53cqw;
-  letter-spacing: 0;
-}
-.card i {
-  position: absolute;
-  right: 4%;
-  top: 5%;
-  width: 58%;
-  height: auto;
-  aspect-ratio: 1;
-}
-.card span {
-  position: absolute;
-  left: 2%;
-  bottom: 3%;
-  width: 96%;
-  font-size: 1.7cqw;
-  font-weight: 850;
-  line-height: 1.08;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow-wrap: anywhere;
 }
 .list {
   display: grid;
@@ -457,15 +389,6 @@ body {
   .club small {
     letter-spacing: 0;
   }
-  .card small {
-    font-size: 1.7cqw;
-  }
-  .club .card {
-    border-width: 1px;
-  }
-  .card span {
-    font-size: 2cqw;
-  }
   .club input {
     font-size: 16px;
   }
@@ -473,18 +396,116 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .club button {
     transition:
-      background-color 0.18s,
+
       outline-color 0.18s;
   }
 }
-.club .card:enabled:hover,
-.club .card[aria-pressed='true'] {
-  background: #185246;
-  color: white;
-}
 @media (min-width: 941px) {
-  .club .pitch {
+  .club .pitch-panel {
     position: sticky;
     top: 8px;
   }
 }
+
+/* O botão só posiciona a arte compartilhada com Times e TeraTV. */
+.club :is(.pitch, .squad-deck) button,
+.club :is(.pitch, .squad-deck) button:is(:enabled:hover, [aria-pressed]) {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 3px #020b15a8);
+  user-select: none;
+}
+.club .pitch .card {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16.5%;
+  height: 16.5%;
+}
+.club .pitch .card[data-movable=true] {
+  touch-action: none;
+  cursor: grab;
+}
+.club .pitch button.card[aria-pressed=true] .player-foil,
+.club .pitch button.card[data-drag=target] .player-foil {
+  filter: drop-shadow(0 0 2px white) drop-shadow(0 0 6px #37ffb6);
+  z-index: 2;
+}
+.club .pitch button.card[data-drag=moving] {
+  cursor: grabbing;
+  z-index: 3;
+  opacity: .78;
+}
+.club :is(.pitch,.squad-deck) button:is(:hover,:focus-visible) .player-foil {
+  filter: drop-shadow(0 0 5px #ffeaa0);
+}
+.club .ft-photo {
+  background: url('../src/titulares.webp') no-repeat;
+  background-size: 1100% 1200%;
+}
+.squad-deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(89px,1fr));
+  gap: 12px 8px;
+  margin: 20px 0;
+}
+.squad-deck button {
+  aspect-ratio: .81;
+  width: 100%;
+}
+.player-focus {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 175px;
+  margin-block: 20px;
+}
+.player-focus > .player-foil {
+  height: clamp(135px, 13vw, 188px);
+  flex-shrink: 0;
+}
+.player-focus > div { min-width: 0 }
+.player-focus h2 { margin: 5px 0; }
+.player-focus small { color: var(--mint) }
+@media (prefers-reduced-motion:no-preference) {
+  .club .player-foil { transition: filter .16s, scale .16s }
+  .club .card[aria-pressed=true] .player-foil { scale: 1.05 }
+}
+.club input[type=checkbox] { width: 18px; min-height: 18px; accent-color: var(--mint) }
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+  background: radial-gradient(ellipse,#154354,#08182b);
+  border-radius: 14px;
+  padding: 20px 10px;
+  margin-bottom: 16px;
+}
+.comparison > div { display: grid; justify-items: center; text-align: center; gap: 6px; overflow-wrap: anywhere }
+.comparison .player-foil, .comparison img { height: clamp(130px,17vw,205px) }
+.comparison img { width: 90%; object-fit: contain; opacity: .5 }
+.comparison small, .compare-stat [data-best=true] { color: var(--mint) }
+.compare-stat, .score-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+.compare-stat { grid-template-columns: 38px auto 38px; text-align: center; border-top: 1px solid var(--border) }
+.score-row span:first-child { text-align: right }
+.score-row b { font-size: 1.3em; color: #ffdf95 }
+.standings { overflow: auto }
+.standings table { border-collapse: collapse; width: 100%; text-align: center }
+.standings caption { text-align: left; padding: 14px 0; font-size: 18px; font-weight: bold }
+.standings :is(th,td) { padding: .6em; border-bottom: 1px solid var(--border) }
+.standings th:first-child { text-align: left }
+.standings td:nth-child(2) { color: var(--mint); font-weight: bold }
+
+.club .move-hint { color: #a6ffe5; font-weight: 600; margin: 0 0 12px; min-height: 2.8em }

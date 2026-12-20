@@ -48,7 +48,10 @@ function deferredScreens(){
  const groups={
   squads:'TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
   archive:'RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
-  reports:'MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  reports:'ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  competition:'SplitForm Standings Bracket ClubRoute MatchCard Stages GameList NextStage FormStrip DerbyForm',
+  matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard FriendlyForm FavoritePairs',
+  replay:'ReplayPitch radarPlanner buildRadarTimeline planLiveMatch liveWindow',
   studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
  }
  const modules=new Map()
@@ -58,13 +61,20 @@ function deferredScreens(){
   load(id){return modules.get(id)},
   transform(code,id){
    if(!id.endsWith('/src/App.jsx'))return
+   // The worker is built separately by Vite. The page only needs the
+   // synchronous planner when replay data predates timelines, or as fallback.
+   const planner=new Set(['radarPlanner','buildRadarTimeline','planLiveMatch','liveWindow'])
+   const fallback='return planLiveMatch('
+   if(!code.includes(fallback))this.error('Verifique a preparação sem Worker')
+   code=code.replace(fallback,'return (await import("virtual:tera-replay.js")).planLiveMatch(')
    const body=this.parse(code).body
    const bindings=new Set(),functions=new Map(),exposed=new Set()
    for(const statement of body){
     const node=statement.declaration||statement
+    if(node.type==='ClassDeclaration'&&node.id)bindings.add(node.id.name)
     if(node.type==='FunctionDeclaration'&&node.id){
      bindings.add(node.id.name)
-     if(node===statement)functions.set(node.id.name,node)
+     if(node===statement||planner.has(node.id.name))functions.set(node.id.name,{node,start:statement.start})
     }
     if(node.type==='VariableDeclaration')for(const d of node.declarations)if(d.id.name)bindings.add(d.id.name)
     if(node.type==='ImportDeclaration')for(const s of node.specifiers)bindings.add(s.local.name)
@@ -75,12 +85,12 @@ function deferredScreens(){
     const selected=names.split(' ').filter(n=>functions.has(n))
     const url='virtual:tera-'+key+'.js'
     const source=selected.map(n=>{
-     const f=functions.get(n)
-     changes.push({start:f.start,end:f.end,replacement:'const '+n+'=deferScreen(()=>import('+JSON.stringify(url)+'),"'+n+'");'})
+     const {node:f,start}=functions.get(n)
+     changes.push({start,end:f.end,replacement:planner.has(n)?'':'const '+n+'=deferScreen(()=>import('+JSON.stringify(url)+'),"'+n+'");'})
      return 'export '+code.slice(f.start,f.end)
     }).join('\n')
     const tokens=new Set(source.match(/[\w$]+/g))
-    const shared=[...bindings].filter(n=>!selected.includes(n)&&tokens.has(n))
+    const shared=[...bindings].filter(n=>!planner.has(n)&&!selected.includes(n)&&tokens.has(n))
     shared.forEach(n=>!already.has(n)&&exposed.add(n))
     modules.set(url,'import {'+shared.join(',')+'} from '+JSON.stringify(id)+';\n'+source)
    }

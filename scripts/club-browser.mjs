@@ -1,3 +1,4 @@
+import { viewports } from './club-viewports.mjs'
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -15,7 +16,8 @@ const errors = []
 const button = (p, name) => p.getByRole('button', { name, exact: true }).first()
 const click = (p, name) => button(p, name).click()
 const page = async () => {
-  const p = await browser.newPage({ viewport: { width: 1440, height: 950 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 950 } })
+  const p = await context.newPage()
   p.setDefaultTimeout(18000)
   p.on('pageerror', (e) => errors.push(e.stack))
   return p
@@ -42,8 +44,8 @@ try {
     await a.reload()
     await button(a, 'Minha escalação').waitFor()
     console.log('Sessão persistente e dois presidentes')
-    for (const width of [390, 768, 1024, 1366, 1920]) {
-      await a.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    for (const [width, height] of viewports) {
+      await a.setViewportSize({ width, height })
       for (const nav of await a.locator('nav button').all()) {
         await nav.click()
         const layout = await a.evaluate(() => ({
@@ -53,7 +55,7 @@ try {
         assert(layout.w <= width && layout.visible, JSON.stringify(layout) + ' / ' + width)
       }
     }
-    console.log('25 visualizações das abas')
+    console.log('45 visualizações das abas')
     await click(a, 'Meu clube')
     await a.context().setOffline(true)
     await a.waitForTimeout(1000)
@@ -65,7 +67,7 @@ try {
       await click(p, 'Minha escalação')
       await p.getByLabel('Formação').selectOption('4-4-2')
       await p.locator('.card').nth(1).click()
-      await click(p, 'Mover no campo')
+      await p.getByText(/toque em outra carta para trocar/).waitFor()
       await p.locator('.card').nth(2).click()
       await click(p, 'Confirmar escalação')
       await p.getByText('Escalação confirmada.', { exact: true }).waitFor()
@@ -86,21 +88,28 @@ try {
       '**/club/action',
       (route) =>
         route.fulfill({
-          json: { players: [{ name: 'Incerto', pos: '', uncertain: true }], formation: '4-3-3' },
+          json: { players: [{ name: 'Incerto', pos: '', uncertain: true, attributes: { ref: 83 } }], formation: '4-3-3' },
         }),
       { times: 1 },
     )
     await click(a, 'Ler imagem')
+    assert.equal(await a.getByLabel('Vincular ao titular 1').inputValue(), '')
+    await a.getByText(/Revisar atributos visíveis/).click()
+    await a.locator('input[type=checkbox]').check()
     await a.getByLabel('Nome lido 1').fill('Corrigido')
     await a.getByLabel('Posição lida 1').selectOption('GOL')
     await a.getByLabel('Vincular ao titular 1').selectOption({ index: 1 })
     await click(a, 'Aplicar ao rascunho')
     await button(a, 'Descartar rascunho').waitFor()
+    await a.getByText(/Atributos · 10/).click()
+    assert.equal(await a.getByLabel('Reflexos').inputValue(), '83')
     await click(a, 'Descartar rascunho')
     console.log('IA desligada e prévia simulada corrigida e descartada')
     await a.locator('nav button').nth(3).click()
     await b.locator('nav button').nth(3).click()
     await a.locator('.list').last().locator('button').nth(2).click()
+    await a.getByText('Comparar os 31 atributos').click()
+    assert.equal(await a.locator('.compare-stat').count(), 31)
     await click(a, 'Enviar proposta')
     await click(b, 'Contrapropor')
     await b.locator('.list').first().locator('button').nth(3).click()
@@ -160,6 +169,13 @@ try {
     await tv.locator('#pip[aria-pressed=true]').waitFor()
     console.log('PiP', await tv.locator('#pip').textContent())
     await tv.locator('#pip').click()
+    await tv.locator('#pip[aria-pressed=false]').waitFor()
+    await tv.evaluate(() => Object.defineProperty(document, 'pictureInPictureEnabled', { value:false, configurable:true }))
+    await tv.locator('#pip').click()
+    await tv.locator('body.mini-field').waitFor()
+    await tv.locator('#pip').click()
+    await tv.locator('body.mini-field').waitFor({ state:'detached' })
+    console.log('Fechamento e miniatura local sem suporte nativo OK')
     // Chromium headless keeps all targets visible. Suppress rAF and trigger the hidden-page path.
     await host.evaluate(() => {
       window.oldRAF = window.requestAnimationFrame

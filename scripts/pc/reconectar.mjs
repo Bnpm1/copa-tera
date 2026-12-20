@@ -41,12 +41,19 @@ try{
  await p.locator('#join button').click()
  const check=n=>p.waitForFunction(n=>document.querySelector('#action')?.textContent==='Amostra '+n,n)
  await check(40)
+ // Omit one of every three replay frames and vary the inter-arrival interval.
+ for(let seq=41;seq<=100;seq++){
+  if(seq%3!==0)frame(seq)
+  await new Promise(resolve=>setTimeout(resolve,seq%8===0?105:32))
+ }
+ await check(100)
+ await p.waitForFunction(()=>document.querySelector('#phase').textContent==='Replay')
  await p.evaluate(()=>connections.at(-1).close())
  await p.waitForFunction(()=>connections.length>=2&&connections.at(-1).readyState===1)
- frame(49);await check(49)
+ frame(109);await check(109)
  await p.waitForFunction(()=>document.querySelector('#phase').textContent==='Replay'&&draws>0)
  await p.evaluate(()=>window.draws=0)
- frame(53,false);frame(48);await check(53)
+ frame(113,false);frame(108);await check(113)
  await p.waitForFunction(()=>draws>0&&document.querySelector('#phase').textContent!=='Replay')
  info.match='segunda';send(info);frame(1,false);await check(1)
  await p.reload();await check(1)

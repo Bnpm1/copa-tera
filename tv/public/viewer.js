@@ -352,9 +352,32 @@ officialOnly.setAttribute('aria-pressed','false')
 officialOnly.onclick=()=>{
  const active=officialOnly.getAttribute('aria-pressed')!=='true'
  officialOnly.setAttribute('aria-pressed',String(active))
- messages.classList.toggle('only-official',active)
+ messages.classList.toggle('only-official',active);filterLines()
 }
-$('#chatIdentity').after(officialOnly)
+const chatTools=node('div',''),lookup=node('input',''),latestLine=node('button','Últimas ↓')
+chatTools.className='chat-lookup'
+lookup.type='search'
+lookup.placeholder='Nome ou mensagem'
+lookup.setAttribute('aria-label','Buscar nas últimas 50 mensagens')
+const plain=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+const matchCount=node('small','')
+matchCount.setAttribute('role','status')
+function filterLines(){
+ const q=plain(lookup.value)
+ let count=0
+ for(const row of messages.children){
+  row.hidden=!!q&&!row.dataset.search?.includes(q)
+  if(!row.hidden&&(!messages.classList.contains('only-official')||row.classList.contains('host-line')))count++
+ }
+ matchCount.textContent=q?(count?count+' mensagens encontradas':'Sem mensagens para esta busca'):''
+ matchCount.hidden=!q
+}
+lookup.oninput=filterLines
+latestLine.onclick=()=>{
+ lookup.value='';filterLines();messages.scrollTop=messages.scrollHeight
+}
+chatTools.append(lookup,latestLine)
+$('#chatIdentity').after(officialOnly,chatTools,matchCount)
 let me='',reply=null
 const muteKey='tera-muted-'+location.hash.slice(1)
 try{for(const nick of JSON.parse(localStorage.getItem(muteKey)||'[]'))muted.add(nick)}catch{}
@@ -389,6 +412,8 @@ function chatLine(line,history=false){
  if(line.host){row.className='host-line';name.textContent='★ Organização'}
  row.append(name,time)
  row.dataset.line=line.id
+ row.dataset.search=plain((line.host?'Organização':line.nick)+' '+line.text)
+ row.hidden=!row.dataset.search.includes(plain(lookup.value))
  if(line.reply&&(line.reply.host||!muted.has(line.reply.nick)))row.append(node('small','↪ '+line.reply.nick+' · '+line.reply.text))
  const actions=node('div','')
  const action=(label,handler)=>{
@@ -408,6 +433,7 @@ function chatLine(line,history=false){
  })
  row.append(node('p',line.text),actions);messages.append(row)
  while(messages.childElementCount>50)messages.firstElementChild.remove()
+ if(lookup.value)filterLines()
  if(nearBottom||history)messages.scrollTop=messages.scrollHeight
  if(chatBox.hidden&&!history)chatButton.textContent='Chat · '+(++unread)
 }
@@ -543,7 +569,7 @@ function updateShape(d){
  $('#match').append(bar);setTimeout(()=>bar.remove(),3400)
 }
 function clearPlayback(){
- sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17
+ sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17;missing=0
  clockHalf=clockFloor=0;pendingPaint=false;previous=current=null
 }
 function show(d){
@@ -622,7 +648,7 @@ function show(d){
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
 let pendingPaint=false
-let cadence=25,jitter=0,playhead=0
+let cadence=25,jitter=0,playhead=0,missing=0
 // Each viewer keeps a bounded 8 × 5 grid per player. No network history.
 const viewerHeat=document.createElement('details')
 viewerHeat.className='viewer-heat'
@@ -670,18 +696,21 @@ function frame(d,fast=false){
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
  if(previous===d||d.seq!=null&&previous.seq!=null&&d.seq-previous.seq>9){
-  previous=d;poses.length=0;cadence=17;jitter=0;playhead=0;delay=9}
+  previous=d;poses.length=0;cadence=17;jitter=0;playhead=0;delay=9;missing=0}
  else{
   // A missing packet is not a slower broadcast. Measure the cadence per frame.
   const skipped=Math.max(1,(d.seq-previous.seq)||1)
   const interval=Math.min(110,Math.max(8,(now-received)/skipped))
+  // Estimate missing frames across packets, independently of transport jitter.
+  // A single burst fades faster than a sustained reduction in throughput.
+  missing+=((skipped-1)/skipped-missing)*(skipped>1?.15:.07)
   if(skipped>1)jitter=Math.min(42,jitter+Math.min(skipped-1,3)*4)
   const change=Math.abs(interval-cadence)
   jitter+=(change-jitter)*(change>jitter?.24:.11)
   cadence=.84*cadence+.16*interval
  }
  // Each viewer buffers its own arrival variation. Drain slowly after a burst.
- const target=Math.min(88,Math.max(8,.43*cadence+1.12*jitter))
+ const target=Math.min(88,Math.max(8,.43*cadence+1.12*jitter+Math.min(38,cadence*missing*2.4)))
  delay+=Math.max(-2,Math.min(9,target-delay))
  received=now;current=d
  // Reconstruct spacing inside a burst, never move a displayed sample.
@@ -911,8 +940,21 @@ function bracket(d){
   }))
 
 }
+const connectionNote=node('section','')
+connectionNote.id='recover-signal'
+connectionNote.hidden=true
+const stateText=node('span',''), reconnectNow=node('button','Reconectar agora')
+stateText.setAttribute('role','status')
+reconnectNow.type='button'
+reconnectNow.onclick=()=>connect()
+connectionNote.append(stateText,reconnectNow)
+document.querySelector('body>header').after(connectionNote)
 function connect(){
  if(stopped||!valid(channel)||socket?.readyState===WebSocket.CONNECTING||socket?.readyState===WebSocket.OPEN)return
+ if(!connectionNote.hidden){
+  stateText.textContent='Restabelecendo a transmissão…'
+  reconnectNow.disabled=true
+ }
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
  const channelSocket=socket
@@ -923,6 +965,7 @@ function connect(){
  socket.onopen=()=>{
   clearTimeout(timeout)
   if(socket!==channelSocket)return channelSocket.close()
+  connectionNote.hidden=true
   clearPlayback()
   socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
  }
@@ -1005,6 +1048,11 @@ function connect(){
  socket.onclose=()=>{
   clearTimeout(timeout)
   if(socket!==channelSocket)return
+  if(!stopped){
+   connectionNote.hidden=false
+   stateText.textContent=navigator.onLine?'Sinal interrompido. Reconexão automática em andamento.':'Sem rede. A transmissão volta quando houver conexão.'
+   reconnectNow.disabled=false
+  }
   direct?.close();direct=null
   draft.disabled=compose.querySelector('button').disabled=true
   if(!stopped)put('#chatStatus','Reconectando…')

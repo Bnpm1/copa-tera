@@ -1,0 +1,42 @@
+grupo,semente,jogo,chute,técnica,xG,ms,margem_dm,classe,investigar,limite
+300,67451891,0,0,rasteira,0.0676,612.5,-1.8635,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67451891,0,5,forte,0.0629,637.5,-1.9677,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+300,67451891,11,0,peito,0.2317,412.50000000000006,-1.4069,parcial,Altura após amortecimento,Rever profundidade e vetor de saída
+300,67451891,17,16,rasteira,0.0364,612.5,-1.9402,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67451891,19,1,rasteira,0.1059,562.5,-1.0002,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67451891,23,3,rasteira,0.1792,475,-1.0002,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67455204,11,3,colocada,0.243,575,-0.075,raspão,Desvio lateral e curvatura,Verificar toque tangencial
+300,67455204,14,3,rasteira,0.0628,500,-0.9433,raspão,Janela baixa entre bota e palma,Verificar toque tangencial
+300,67455204,23,2,rasteira,0.0461,625,-1.9785,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67458517,3,7,forte,0.0712,637.5,-0.2909,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67461830,12,4,peito,0.2305,492.22222222222223,-2.03,parcial,Altura após amortecimento,Rever profundidade e vetor de saída
+300,67465143,5,0,forte,0.0574,637.5,-1.1862,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+300,67465143,21,9,forte,0.0625,612.5,-0.6644,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67468456,24,8,forte,0.0268,687.5,-1.0473,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+300,67471769,11,9,forte,0.1896,537.5,-0.2399,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67471769,18,5,pen,0.8312,475,-1.1907,parcial,Leitura do lado e apoio,Rever profundidade e vetor de saída
+300,67471769,20,16,pen,0.8312,475,-1.0584,parcial,Leitura do lado e apoio,Rever profundidade e vetor de saída
+300,67471769,23,0,rasteira,0.059,612.5,-0.4407,raspão,Janela baixa entre bota e palma,Verificar toque tangencial
+300,67475082,10,11,forte,0.2799,550,-0.1064,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67475082,19,7,forte,0.0729,637.5,-0.2103,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67478395,3,2,rasteira,0.2305,500,-1.2843,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67478395,20,3,forte,0.0794,650,-0.9202,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67481708,4,6,peito,0.2375,486.9428571428572,-0.043,raspão,Altura após amortecimento,Verificar toque tangencial
+300,67481708,21,6,rasteira,0.0611,637.5,-2.5166,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67485021,1,2,rasteira,0.0385,637.5,-1.2197,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+300,67485021,11,6,forte,0.1927,475,-0.2233,raspão,Velocidade normal na palma,Verificar toque tangencial
+300,67485021,14,7,rasteira,0.03,612.5,-0.9389,raspão,Janela baixa entre bota e palma,Verificar toque tangencial
+300,67485021,19,13,forte,0.1029,650,-2.5879,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+300,67488334,3,8,forte,0.0896,650,-2.3886,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+300,67488334,19,0,forte,0.0621,650,-2.853,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+100,83471663,11,2,forte,0.0764,637.5,-1.347,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+100,83471663,11,7,coxa,0.1708,412.50000000000006,-1.1329,parcial,Saída após toque de coxa,Rever profundidade e vetor de saída
+100,83471663,12,8,coxa,0.3373,412.50000000000006,-3.3888,profunda,Saída após toque de coxa,Rever profundidade e vetor de saída
+100,83474976,10,7,forte,0.0761,650,-1.9963,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+100,83474976,12,4,rasteira,0.1313,612.5,-0.3686,raspão,Janela baixa entre bota e palma,Verificar toque tangencial
+100,83474976,15,10,pen,0.7401,500,-1.2774,parcial,Leitura do lado e apoio,Rever profundidade e vetor de saída
+100,83474976,21,10,rasteira,0.2588,475,-1.0759,parcial,Janela baixa entre bota e palma,Rever profundidade e vetor de saída
+100,83478289,7,3,forte,0.0312,662.5,-1.6309,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída
+100,83481602,1,8,peito,0.1222,412.50000000000006,-0.1279,raspão,Altura após amortecimento,Verificar toque tangencial
+100,83481602,4,10,rasteira,0.3108,500,-0.653,raspão,Janela baixa entre bota e palma,Verificar toque tangencial
+100,83481602,9,8,forte,0.3291,475,-1.6092,parcial,Velocidade normal na palma,Rever profundidade e vetor de saída

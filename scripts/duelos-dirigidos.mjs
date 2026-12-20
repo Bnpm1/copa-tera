@@ -35,7 +35,7 @@ if(mode==='decoy'){
  const side=index%2,margin=Math.floor(index/2)-1
  const hook=' const field=m===firstEnd+1?null:opts.radar?.field'
  const src=inject(app,hook,` if(m===2&&opts.radar){
-   const lost=active[${side}].splice(-2)
+   const lost=active[${side}].splice(${process.env.RED_PAIR==="defesa"?"2,2":"-2"})
    for(const p of lost)opts.radar.dismiss(p.id)
    dismissed[${side}]=2
   }

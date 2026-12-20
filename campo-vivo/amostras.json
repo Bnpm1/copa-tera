@@ -1,0 +1,2834 @@
+{
+ "lotes": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "principal": {
+  "games": 200,
+  "shots": [
+   2370,
+   387,
+   404.715,
+   0.110029
+  ],
+  "byKind": {
+   "cabeça": [
+    184,
+    34,
+    38.738,
+    0.154929
+   ],
+   "cavadinha": [
+    93,
+    42,
+    37.14,
+    0.298579
+   ],
+   "colocada": [
+    102,
+    18,
+    18.904,
+    0.130348
+   ],
+   "coxa": [
+    42,
+    2,
+    8.833,
+    0.085249
+   ],
+   "forte": [
+    832,
+    101,
+    91.434,
+    0.095243
+   ],
+   "free": [
+    66,
+    0,
+    4.339,
+    0.004966
+   ],
+   "peito": [
+    214,
+    29,
+    28.38,
+    0.112825
+   ],
+   "pen": [
+    100,
+    77,
+    80.139,
+    0.177118
+   ],
+   "rasteira": [
+    737,
+    84,
+    96.809,
+    0.089812
+   ]
+  },
+  "follow": [
+   127,
+   51,
+   46.995,
+   0.242689
+  ],
+  "gloves": 25,
+  "repeats": 0,
+  "second": [
+   17,
+   81
+  ],
+  "decoy": [
+   31,
+   834
+  ],
+  "surface": 244,
+  "saves": 244,
+  "parts": {
+   "mãos": 160,
+   "pés": 39,
+   "corpo": 45
+  },
+  "unconfirmed": 0,
+  "fail": []
+ },
+ "independente": null,
+ "inedita": null,
+ "anteriorF": [
+  {
+   "games": 300,
+   "shots": [
+    3664,
+    593,
+    598.609,
+    0.093943
+   ],
+   "byKind": {
+    "cabeça": [
+     314,
+     56,
+     63.083,
+     0.142454
+    ],
+    "cavadinha": [
+     116,
+     55,
+     43.493,
+     0.239996
+    ],
+    "colocada": [
+     167,
+     38,
+     30.338,
+     0.144001
+    ],
+    "coxa": [
+     72,
+     10,
+     14.574,
+     0.116938
+    ],
+    "forte": [
+     1301,
+     122,
+     123.698,
+     0.066921
+    ],
+    "free": [
+     96,
+     6,
+     6.518,
+     0.060093
+    ],
+    "peito": [
+     354,
+     46,
+     45.623,
+     0.102917
+    ],
+    "pen": [
+     150,
+     121,
+     120.003,
+     0.156562
+    ],
+    "rasteira": [
+     1094,
+     139,
+     151.278,
+     0.078994
+    ]
+   },
+   "follow": [
+    183,
+    70,
+    63.11,
+    0.217735
+   ],
+   "gloves": 35,
+   "repeats": 4,
+   "second": [
+    28,
+    139
+   ],
+   "decoy": [
+    47,
+    1175
+   ],
+   "surface": 875,
+   "saves": 875,
+   "parts": {
+    "mãos": 572,
+    "corpo": 56,
+    "pés": 247
+   },
+   "unconfirmed": 0,
+   "fail": []
+  },
+  {
+   "games": 100,
+   "shots": [
+    1162,
+    180,
+    190.678,
+    0.097566
+   ],
+   "byKind": {
+    "cabeça": [
+     90,
+     20,
+     18.88,
+     0.173559
+    ],
+    "cavadinha": [
+     36,
+     11,
+     14.275,
+     0.187704
+    ],
+    "colocada": [
+     69,
+     9,
+     13.446,
+     0.109755
+    ],
+    "coxa": [
+     33,
+     10,
+     7.499,
+     0.19766
+    ],
+    "forte": [
+     435,
+     40,
+     46.221,
+     0.062447
+    ],
+    "free": [
+     23,
+     4,
+     1.526,
+     0.149337
+    ],
+    "peito": [
+     112,
+     14,
+     14.628,
+     0.110323
+    ],
+    "pen": [
+     46,
+     37,
+     37.008,
+     0.166811
+    ],
+    "rasteira": [
+     318,
+     35,
+     37.195,
+     0.08261
+    ]
+   },
+   "follow": [
+    45,
+    12,
+    15.341,
+    0.178844
+   ],
+   "gloves": 8,
+   "repeats": 1,
+   "second": [
+    11,
+    39
+   ],
+   "decoy": [
+    14,
+    374
+   ],
+   "surface": 276,
+   "saves": 276,
+   "parts": {
+    "mãos": 185,
+    "pés": 70,
+    "corpo": 21
+   },
+   "unconfirmed": 0,
+   "fail": []
+  },
+  {
+   "games": 100,
+   "shots": [
+    1196,
+    195,
+    206.944,
+    0.096633
+   ],
+   "byKind": {
+    "cabeça": [
+     106,
+     16,
+     23.0,
+     0.124011
+    ],
+    "cavadinha": [
+     61,
+     26,
+     23.11,
+     0.243052
+    ],
+    "colocada": [
+     64,
+     11,
+     11.264,
+     0.119809
+    ],
+    "coxa": [
+     15,
+     2,
+     3.04,
+     0.129764
+    ],
+    "forte": [
+     387,
+     34,
+     38.784,
+     0.065731
+    ],
+    "free": [
+     31,
+     4,
+     2.259,
+     0.110369
+    ],
+    "peito": [
+     123,
+     19,
+     17.126,
+     0.124056
+    ],
+    "pen": [
+     52,
+     43,
+     40.582,
+     0.156314
+    ],
+    "rasteira": [
+     357,
+     40,
+     47.78,
+     0.072103
+    ]
+   },
+   "follow": [
+    60,
+    21,
+    22.24,
+    0.179672
+   ],
+   "gloves": 11,
+   "repeats": 2,
+   "second": [
+    13,
+    50
+   ],
+   "decoy": [
+    20,
+    414
+   ],
+   "surface": 292,
+   "saves": 292,
+   "parts": {
+    "pés": 85,
+    "mãos": 197,
+    "corpo": 10
+   },
+   "unconfirmed": 0,
+   "fail": []
+  }
+ ],
+ "padrao": {
+  "games": 24,
+  "failures": {},
+  "examples": [],
+  "maxContactGap": 26.675004414137657,
+  "minContactGap": 20.027664499544485,
+  "physical": 199,
+  "confirmed": 199,
+  "formations": {
+   "4-3-3": 3,
+   "4-4-2": 4,
+   "3-5-2": 3,
+   "4-2-3-1": 3,
+   "4-3-3 defensivo": 2,
+   "4-3-2-1": 3,
+   "3-4-3 ofensivo": 2,
+   "5-2-1-2": 4,
+   "4-1-2-3": 2,
+   "3-4-3": 4,
+   "4-4-2 defensivo": 2,
+   "4-1-4-1": 2,
+   "4-3-3 ofensivo": 3,
+   "4-3-3 falso 9": 3,
+   "5-4-1 defensivo": 3,
+   "4-4-2 losango": 2,
+   "4-2-3-1 ofensivo": 3
+  }
+ },
+ "detalhes": [
+  {
+   "games": 6,
+   "failures": {},
+   "examples": [],
+   "offBall": {
+    "open": {
+     "n": 1155,
+     "attack": 7851,
+     "defend": 8855,
+     "gap": 37521.499970583565,
+     "closed": 1080,
+     "multiple": 1135
+    },
+    "setup": {
+     "n": 31,
+     "attack": 260,
+     "defend": 290,
+     "gap": 965.7757154169893,
+     "closed": 30,
+     "multiple": 31
+    },
+    "release": {
+     "n": 24,
+     "attack": 154,
+     "defend": 197,
+     "gap": 876.1002036296428,
+     "closed": 24,
+     "multiple": 24
+    }
+   },
+   "goals": 16,
+   "counterRecoveries": 17,
+   "renderSamples": 253426
+  },
+  {
+   "games": 6,
+   "failures": {},
+   "examples": [],
+   "offBall": {
+    "open": {
+     "n": 1158,
+     "attack": 7947,
+     "defend": 9184,
+     "gap": 40835.30125694575,
+     "closed": 1062,
+     "multiple": 1143
+    },
+    "setup": {
+     "n": 24,
+     "attack": 179,
+     "defend": 224,
+     "gap": 1070.1730710720012,
+     "closed": 24,
+     "multiple": 24
+    },
+    "release": {
+     "n": 20,
+     "attack": 125,
+     "defend": 167,
+     "gap": 726.2138380318341,
+     "closed": 20,
+     "multiple": 20
+    }
+   },
+   "goals": 17,
+   "counterRecoveries": 15,
+   "renderSamples": 255228
+  }
+ ],
+ "inferioridade": [
+  [
+   723580,
+   0,
+   47.11,
+   34.94
+  ],
+  [
+   723580,
+   1,
+   55.2,
+   31.32
+  ],
+  [
+   723580,
+   2,
+   49.06,
+   42.29
+  ],
+  [
+   723580,
+   3,
+   53.89,
+   36.33
+  ],
+  [
+   723580,
+   4,
+   56.56,
+   34.35
+  ],
+  [
+   723580,
+   5,
+   48.57,
+   37.59
+  ],
+  [
+   98193,
+   0,
+   61.99,
+   26.43
+  ],
+  [
+   98193,
+   1,
+   66.11,
+   47.85
+  ],
+  [
+   98193,
+   2,
+   58.1,
+   41.05
+  ],
+  [
+   98193,
+   3,
+   61.66,
+   34.76
+  ],
+  [
+   98193,
+   4,
+   51.23,
+   39.6
+  ],
+  [
+   98193,
+   5,
+   54.59,
+   32.58
+  ],
+  [
+   121217,
+   0,
+   63.52,
+   34.9
+  ],
+  [
+   121217,
+   1,
+   63.62,
+   37.07
+  ],
+  [
+   121217,
+   2,
+   68.88,
+   45.45
+  ],
+  [
+   121217,
+   3,
+   81.22,
+   31.14
+  ],
+  [
+   121217,
+   4,
+   64.46,
+   39.9
+  ],
+  [
+   121217,
+   5,
+   55.75,
+   35.36
+  ]
+ ],
+ "alternativo": [
+  {
+   "side": 0,
+   "margin": -1,
+   "n": 113,
+   "gap": 22.320514772449247
+  },
+  {
+   "side": 1,
+   "margin": -1,
+   "n": 108,
+   "gap": 28.634210387077314
+  },
+  {
+   "side": 0,
+   "margin": 0,
+   "n": 111,
+   "gap": 32.304170643656214
+  },
+  {
+   "side": 1,
+   "margin": 0,
+   "n": 139,
+   "gap": 32.80510937052263
+  },
+  {
+   "side": 0,
+   "margin": 1,
+   "n": 99,
+   "gap": 27.851415715992882
+  },
+  {
+   "side": 1,
+   "margin": 1,
+   "n": 116,
+   "gap": 33.034423035010015
+  }
+ ],
+ "pares": [
+  [
+   51.10713623022046,
+   49.577353365047024,
+   false,
+   false,
+   32.31050298410657,
+   32.31050298410657,
+   false,
+   false
+  ],
+  [
+   50.28225693260681,
+   50.28225693260681,
+   false,
+   false,
+   48.54025338724892,
+   48.54025338724892,
+   false,
+   false
+  ],
+  [
+   10.696018381573404,
+   10.7330866099966,
+   false,
+   false,
+   103.02297313710574,
+   102.77203735058328,
+   false,
+   false
+  ],
+  [
+   86.00060277967901,
+   86.00054929632911,
+   false,
+   false,
+   65.61304739370475,
+   65.71522461676759,
+   false,
+   false
+  ],
+  [
+   61.909331414047145,
+   61.909329388162995,
+   false,
+   false,
+   46.22851006010313,
+   33.4637416923299,
+   false,
+   false
+  ],
+  [
+   101.34954533710057,
+   101.32452131636376,
+   false,
+   false,
+   60.91820606336703,
+   61.06743063630752,
+   false,
+   false
+  ],
+  [
+   65.12222836577293,
+   65.10351415684954,
+   false,
+   false,
+   67.81452231465985,
+   60.08469846676569,
+   true,
+   false
+  ],
+  [
+   24.191477469718862,
+   31.229076123072613,
+   false,
+   false,
+   45.21791165455784,
+   45.20459361840636,
+   false,
+   false
+  ],
+  [
+   28.554853333271634,
+   28.554853333271634,
+   false,
+   false,
+   69.28655440038348,
+   61.27308467810133,
+   false,
+   false
+  ],
+  [
+   39.68835755569702,
+   39.56810825198567,
+   false,
+   false,
+   69.28655440038348,
+   61.27308467810133,
+   false,
+   false
+  ],
+  [
+   36.5331658492654,
+   36.5331658492654,
+   false,
+   false,
+   90.3124131482837,
+   90.3124131482837,
+   false,
+   false
+  ],
+  [
+   40.39844649641198,
+   40.39888523848558,
+   false,
+   false,
+   47.745694072768316,
+   47.73960114402719,
+   false,
+   false
+  ],
+  [
+   60.64576548429963,
+   60.63919230242861,
+   false,
+   false,
+   0,
+   0,
+   false,
+   false
+  ],
+  [
+   31.909163172845766,
+   32.161912682568556,
+   false,
+   false,
+   44.21400969145058,
+   42.49353746524316,
+   false,
+   false
+  ],
+  [
+   50.50322347001576,
+   50.50322347001576,
+   false,
+   false,
+   40.564153250843056,
+   40.564153250843056,
+   false,
+   false
+  ],
+  [
+   37.50837990964616,
+   35.69593388580815,
+   false,
+   false,
+   74.82369894090114,
+   54.545046034123295,
+   false,
+   false
+  ],
+  [
+   41.67660407500866,
+   41.67660407500866,
+   false,
+   false,
+   76.89479484779382,
+   76.89479484779382,
+   false,
+   false
+  ],
+  [
+   40.524426116607145,
+   40.524426116607145,
+   false,
+   false,
+   109.83313352106545,
+   109.83313352106545,
+   false,
+   false
+  ],
+  [
+   50.28225693260681,
+   50.28225693260681,
+   false,
+   false,
+   48.54025338724892,
+   48.54025338724892,
+   false,
+   false
+  ],
+  [
+   40.350778885240025,
+   40.360802229978766,
+   false,
+   false,
+   52.95439195282468,
+   52.95072153003413,
+   false,
+   false
+  ]
+ ],
+ "goleiros": [
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 258,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 269,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 360,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 281,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "rasteira",
+   "y": 292,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 360,
+   "rest": false,
+   "repeat": false,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 258,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 269,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 560
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 360,
+   "rest": true,
+   "repeat": true,
+   "delay": 216
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 216
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 216
+  },
+  {
+   "technique": "forte",
+   "y": 281,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 216
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 216
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 216
+  },
+  {
+   "technique": "forte",
+   "y": 292,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 258,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 620,
+   "rest": true,
+   "repeat": false,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 269,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 556
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 360,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "colocada",
+   "y": 281,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 360,
+   "rest": true,
+   "repeat": false,
+   "delay": 214
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 620,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 1050,
+   "rest": true,
+   "repeat": true,
+   "delay": 214
+  },
+  {
+   "technique": "colocada",
+   "y": 292,
+   "ms": 1750,
+   "rest": true,
+   "repeat": true,
+   "delay": 275
+  }
+ ],
+ "distancias": [
+  {
+   "game": 0,
+   "minute": 34,
+   "distance": 62.42612931704019,
+   "ball": 76.12227077678509
+  },
+  {
+   "game": 0,
+   "minute": 44,
+   "distance": 92.68753898834753,
+   "ball": 83.56291575558991
+  },
+  {
+   "game": 0,
+   "minute": 45,
+   "distance": 112.26957579535166,
+   "ball": 90.73115267502295
+  },
+  {
+   "game": 0,
+   "minute": 53,
+   "distance": 67.53824208571005,
+   "ball": 12.62393370678111
+  },
+  {
+   "game": 0,
+   "minute": 82,
+   "distance": 54.770687035806915,
+   "ball": 17.35842771202456
+  },
+  {
+   "game": 0,
+   "minute": 88,
+   "distance": 54.32721009111896,
+   "ball": 59.480482461341474
+  },
+  {
+   "game": 1,
+   "minute": 10,
+   "distance": 29.82834092658276,
+   "ball": 10.566263634461585
+  },
+  {
+   "game": 1,
+   "minute": 14,
+   "distance": 68.25995233220384,
+   "ball": 21.923703698635723
+  },
+  {
+   "game": 1,
+   "minute": 26,
+   "distance": 55.90202215738904,
+   "ball": 70.67627537293903
+  },
+  {
+   "game": 1,
+   "minute": 27,
+   "distance": 63.64795626507206,
+   "ball": 56.73082974672392
+  },
+  {
+   "game": 1,
+   "minute": 28,
+   "distance": 70.57748655568327,
+   "ball": 5.355087218077581
+  },
+  {
+   "game": 1,
+   "minute": 61,
+   "distance": 74.09819456181647,
+   "ball": 19.74583199456339
+  },
+  {
+   "game": 1,
+   "minute": 64,
+   "distance": 50.81120914921035,
+   "ball": 30.59534851823682
+  },
+  {
+   "game": 1,
+   "minute": 79,
+   "distance": 39.10451915058797,
+   "ball": 20.532954850973226
+  },
+  {
+   "game": 2,
+   "minute": 13,
+   "distance": 7.684515422463094,
+   "ball": 31.028721190601786
+  },
+  {
+   "game": 2,
+   "minute": 27,
+   "distance": 24.642180458138984,
+   "ball": 53.45998350624854
+  },
+  {
+   "game": 2,
+   "minute": 52,
+   "distance": 49.91903710296921,
+   "ball": 24.35344566249277
+  },
+  {
+   "game": 3,
+   "minute": 32,
+   "distance": 44.82083953263011,
+   "ball": 9.19313397998773
+  },
+  {
+   "game": 3,
+   "minute": 73,
+   "distance": 84.54942803715404,
+   "ball": 20.221778803263412
+  },
+  {
+   "game": 3,
+   "minute": 77,
+   "distance": 27.875166771860542,
+   "ball": 10.062542126782954
+  },
+  {
+   "game": 3,
+   "minute": 84,
+   "distance": 27.826253642277827,
+   "ball": 18.67839650320362
+  },
+  {
+   "game": 4,
+   "minute": 28,
+   "distance": 38.62579999257467,
+   "ball": 18.046175342442154
+  },
+  {
+   "game": 4,
+   "minute": 40,
+   "distance": 10.60361574127115,
+   "ball": 28.009441056725063
+  },
+  {
+   "game": 4,
+   "minute": 55,
+   "distance": 68.59101615804046,
+   "ball": 35.69174274170018
+  },
+  {
+   "game": 4,
+   "minute": 64,
+   "distance": 83.90316103440796,
+   "ball": 5.081563042697898
+  },
+  {
+   "game": 4,
+   "minute": 84,
+   "distance": 53.39572609821873,
+   "ball": 38.29185823844113
+  },
+  {
+   "game": 4,
+   "minute": 85,
+   "distance": 48.434348938925304,
+   "ball": 17.384231128266368
+  },
+  {
+   "game": 5,
+   "minute": 27,
+   "distance": 38.681300508958415,
+   "ball": 13.036579752832035
+  },
+  {
+   "game": 5,
+   "minute": 61,
+   "distance": 29.354253976752055,
+   "ball": 15.678439411032752
+  },
+  {
+   "game": 5,
+   "minute": 63,
+   "distance": 45.38380388485541,
+   "ball": 29.549567843650728
+  },
+  {
+   "game": 5,
+   "minute": 88,
+   "distance": 40.557467935541524,
+   "ball": 22.002636964463694
+  },
+  {
+   "game": 0,
+   "minute": 14,
+   "distance": 23.58095634126513,
+   "ball": 58.07045599968495
+  },
+  {
+   "game": 0,
+   "minute": 61,
+   "distance": 28.234499896560585,
+   "ball": 53.86272354000632
+  },
+  {
+   "game": 0,
+   "minute": 73,
+   "distance": 77.0676807300463,
+   "ball": 56.46908584711659
+  },
+  {
+   "game": 0,
+   "minute": 90,
+   "distance": 44.787645254697274,
+   "ball": 20.8575703242796
+  },
+  {
+   "game": 1,
+   "minute": 1,
+   "distance": 81.54365496152684,
+   "ball": 77.8384000158251
+  },
+  {
+   "game": 1,
+   "minute": 2,
+   "distance": 17.492260147049716,
+   "ball": 19.82597495951179
+  },
+  {
+   "game": 1,
+   "minute": 66,
+   "distance": 26.972585708824937,
+   "ball": 12.487186430735132
+  },
+  {
+   "game": 1,
+   "minute": 84,
+   "distance": 65.10881570002398,
+   "ball": 16.959520631576837
+  },
+  {
+   "game": 2,
+   "minute": 1,
+   "distance": 77.02153274349128,
+   "ball": 62.43543815652553
+  },
+  {
+   "game": 2,
+   "minute": 2,
+   "distance": 11.134888964842942,
+   "ball": 72.92575814349544
+  },
+  {
+   "game": 2,
+   "minute": 9,
+   "distance": 56.94337912347203,
+   "ball": 48.728208653485254
+  },
+  {
+   "game": 2,
+   "minute": 10,
+   "distance": 48.92956134832452,
+   "ball": 19.36002996240129
+  },
+  {
+   "game": 2,
+   "minute": 29,
+   "distance": 68.81464380130217,
+   "ball": 57.58000610690344
+  },
+  {
+   "game": 2,
+   "minute": 66,
+   "distance": 48.062259544815035,
+   "ball": 12.69463301241397
+  },
+  {
+   "game": 2,
+   "minute": 78,
+   "distance": 52.73333520398402,
+   "ball": 32.67076411632268
+  },
+  {
+   "game": 3,
+   "minute": 67,
+   "distance": 18.500333723981274,
+   "ball": 28.241351952946335
+  },
+  {
+   "game": 3,
+   "minute": 93,
+   "distance": 94.85986180494056,
+   "ball": 12.22868682371159
+  },
+  {
+   "game": 4,
+   "minute": 31,
+   "distance": 28.00695558794378,
+   "ball": 11.971677884545434
+  },
+  {
+   "game": 4,
+   "minute": 53,
+   "distance": 60.92532869669272,
+   "ball": 26.25831160992108
+  },
+  {
+   "game": 4,
+   "minute": 62,
+   "distance": 56.12321468320592,
+   "ball": 85.66681747314006
+  },
+  {
+   "game": 5,
+   "minute": 35,
+   "distance": 76.53927087951351,
+   "ball": 89.75408763722317
+  },
+  {
+   "game": 5,
+   "minute": 75,
+   "distance": 59.15920843674786,
+   "ball": 40.28791022067472
+  },
+  {
+   "game": 5,
+   "minute": 89,
+   "distance": 81.58584569914382,
+   "ball": 66.02858313010742
+  },
+  {
+   "game": 5,
+   "minute": 91,
+   "distance": 58.69548791407334,
+   "ball": 86.96988843944752
+  }
+ ],
+ "transicoes": "{\n  loss: 1195,\n  return5: 349,\n  wide: 147,\n  wideReturn: 45,\n  vol: 35,\n  volNext: 14\n}\n",
+ "curta": "{\n  loss: 260,\n  return5: 93,\n  wide: 18,\n  wideReturn: 2,\n  vol: 10,\n  volNext: 6\n}\n",
+ "formacoes": [
+  {
+   "j": 0,
+   "target": "4-3-3",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-4-2",
+   "counts": [
+    1,
+    5,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    4,
+    2
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-4-2",
+   "counts": [
+    1,
+    5,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    4,
+    2
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-2-3-1",
+   "counts": [
+    1,
+    5,
+    7,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    2,
+    3,
+    1
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-2-3-1",
+   "counts": [
+    1,
+    5,
+    7,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    2,
+    3,
+    1
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-3-2-1",
+   "counts": [
+    1,
+    5,
+    8,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-3-2-1",
+   "counts": [
+    1,
+    5,
+    8,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "j": 1,
+   "target": "5-2-1-2",
+   "counts": [
+    1,
+    6,
+    8,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    5,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "j": 0,
+   "target": "5-2-1-2",
+   "counts": [
+    1,
+    6,
+    8,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    5,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "j": 1,
+   "target": "3-5-2",
+   "counts": [
+    1,
+    4,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    3,
+    5,
+    2
+   ]
+  },
+  {
+   "j": 0,
+   "target": "3-5-2",
+   "counts": [
+    1,
+    4,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    3,
+    5,
+    2
+   ]
+  },
+  {
+   "j": 1,
+   "target": "3-4-3",
+   "counts": [
+    1,
+    4,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    3,
+    4,
+    3
+   ]
+  },
+  {
+   "j": 0,
+   "target": "3-4-3",
+   "counts": [
+    1,
+    4,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    3,
+    4,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-1-4-1",
+   "counts": [
+    1,
+    5,
+    6,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    1,
+    4,
+    1
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-1-4-1",
+   "counts": [
+    1,
+    5,
+    6,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    1,
+    4,
+    1
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-1-2-3",
+   "counts": [
+    1,
+    5,
+    6,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-1-2-3",
+   "counts": [
+    1,
+    5,
+    6,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-3-3 ofensivo",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-3-3 ofensivo",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-3-3 defensivo",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-3-3 defensivo",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-3-3 falso 9",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-3-3 falso 9",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-4-2 losango",
+   "counts": [
+    1,
+    5,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    4,
+    2
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-4-2 losango",
+   "counts": [
+    1,
+    5,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    4,
+    2
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-4-2 defensivo",
+   "counts": [
+    1,
+    5,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    4,
+    2
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-4-2 defensivo",
+   "counts": [
+    1,
+    5,
+    9,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    4,
+    2
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-2-3-1 ofensivo",
+   "counts": [
+    1,
+    5,
+    7,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    2,
+    3,
+    1
+   ]
+  },
+  {
+   "j": 0,
+   "target": "4-2-3-1 ofensivo",
+   "counts": [
+    1,
+    5,
+    7,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    2,
+    3,
+    1
+   ]
+  },
+  {
+   "j": 1,
+   "target": "3-4-3 ofensivo",
+   "counts": [
+    1,
+    4,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    3,
+    4,
+    3
+   ]
+  },
+  {
+   "j": 0,
+   "target": "3-4-3 ofensivo",
+   "counts": [
+    1,
+    4,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    3,
+    4,
+    3
+   ]
+  },
+  {
+   "j": 1,
+   "target": "5-4-1 defensivo",
+   "counts": [
+    1,
+    6,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    5,
+    4,
+    1
+   ]
+  },
+  {
+   "j": 0,
+   "target": "5-4-1 defensivo",
+   "counts": [
+    1,
+    6,
+    10,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    5,
+    4,
+    1
+   ]
+  },
+  {
+   "j": 1,
+   "target": "4-3-3",
+   "counts": [
+    1,
+    5,
+    8,
+    11,
+    11
+   ],
+   "lines": [
+    1,
+    4,
+    3,
+    3
+   ]
+  }
+ ],
+ "memoria": [
+  {
+   "sequence": 0,
+   "rssKiB": 47924
+  },
+  {
+   "sequence": 300,
+   "rssKiB": 51132
+  },
+  {
+   "sequence": 600,
+   "rssKiB": 53192
+  },
+  {
+   "sequence": 900,
+   "rssKiB": 54292
+  },
+  {
+   "sequence": 1200,
+   "rssKiB": 54684
+  },
+  {
+   "sequence": 1500,
+   "rssKiB": 54696
+  },
+  {
+   "sequence": 1800,
+   "rssKiB": 54720
+  },
+  {
+   "sequence": 2100,
+   "rssKiB": 54720
+  },
+  {
+   "sequence": 2400,
+   "rssKiB": 54728
+  },
+  {
+   "sequence": 2700,
+   "rssKiB": 54844
+  },
+  {
+   "sequence": 3000,
+   "rssKiB": 54876
+  },
+  {
+   "sequence": 3300,
+   "rssKiB": 54876
+  },
+  {
+   "sequence": 3600,
+   "rssKiB": 54884
+  },
+  {
+   "sequence": 3900,
+   "rssKiB": 54884
+  },
+  {
+   "sequence": 4200,
+   "rssKiB": 54884
+  },
+  {
+   "sequence": 4500,
+   "rssKiB": 54884
+  },
+  {
+   "sequence": 4800,
+   "rssKiB": 54884
+  },
+  {
+   "sequence": 5100,
+   "rssKiB": 54884
+  },
+  {
+   "sequence": 5400,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 5700,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 6000,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 6300,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 6600,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 6900,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 7200,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 7500,
+   "rssKiB": 55104
+  },
+  {
+   "sequence": 7800,
+   "rssKiB": 55120
+  },
+  {
+   "sequence": 8100,
+   "rssKiB": 55124
+  },
+  {
+   "sequence": 8400,
+   "rssKiB": 55124
+  },
+  {
+   "sequence": 8700,
+   "rssKiB": 55192
+  },
+  {
+   "sequence": 9000,
+   "rssKiB": 55192
+  },
+  {
+   "sequence": 9300,
+   "rssKiB": 55192
+  },
+  {
+   "sequence": 9600,
+   "rssKiB": 55192
+  },
+  {
+   "sequence": 9900,
+   "rssKiB": 55192
+  },
+  {
+   "sequence": 10200,
+   "rssKiB": 55192
+  },
+  {
+   "sequence": 10500,
+   "rssKiB": 55624
+  },
+  {
+   "sequence": 10800,
+   "rssKiB": 55628
+  },
+  {
+   "sequence": 11100,
+   "rssKiB": 55636
+  },
+  {
+   "sequence": 11400,
+   "rssKiB": 55644
+  },
+  {
+   "sequence": 11700,
+   "rssKiB": 55648
+  },
+  {
+   "sequence": 12000,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 12300,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 12600,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 12900,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 13200,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 13500,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 13800,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 14100,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 14400,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 14700,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 15000,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 15300,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 15600,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 15900,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 16200,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 16500,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 16800,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 17100,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 17400,
+   "rssKiB": 55652
+  },
+  {
+   "sequence": 17700,
+   "rssKiB": 55660
+  },
+  {
+   "sequence": 18000,
+   "rssKiB": 55672
+  },
+  {
+   "sequence": 18300,
+   "rssKiB": 55688
+  },
+  {
+   "sequence": 18600,
+   "rssKiB": 55704
+  },
+  {
+   "sequence": 18900,
+   "rssKiB": 55728
+  },
+  {
+   "sequence": 19200,
+   "rssKiB": 55752
+  },
+  {
+   "sequence": 19500,
+   "rssKiB": 55772
+  },
+  {
+   "sequence": 19800,
+   "rssKiB": 55796
+  },
+  {
+   "sequence": 20100,
+   "rssKiB": 55820
+  },
+  {
+   "sequence": 20400,
+   "rssKiB": 55844
+  },
+  {
+   "sequence": 20700,
+   "rssKiB": 55868
+  },
+  {
+   "sequence": 21000,
+   "rssKiB": 55892
+  },
+  {
+   "sequence": 21300,
+   "rssKiB": 55916
+  },
+  {
+   "sequence": 21600,
+   "rssKiB": 55940
+  },
+  {
+   "sequence": 21900,
+   "rssKiB": 55964
+  },
+  {
+   "sequence": 22200,
+   "rssKiB": 55984
+  },
+  {
+   "sequence": 22500,
+   "rssKiB": 56008
+  },
+  {
+   "sequence": 22800,
+   "rssKiB": 56064
+  },
+  {
+   "sequence": 23100,
+   "rssKiB": 56088
+  },
+  {
+   "sequence": 23400,
+   "rssKiB": 56096
+  },
+  {
+   "sequence": 23700,
+   "rssKiB": 56104
+  },
+  {
+   "sequence": 24000,
+   "rssKiB": 56124
+  },
+  {
+   "sequence": 24300,
+   "rssKiB": 56152
+  },
+  {
+   "sequence": 24600,
+   "rssKiB": 56176
+  },
+  {
+   "sequence": 24900,
+   "rssKiB": 56196
+  },
+  {
+   "sequence": 25200,
+   "rssKiB": 56220
+  },
+  {
+   "sequence": 25500,
+   "rssKiB": 56244
+  },
+  {
+   "sequence": 25800,
+   "rssKiB": 56268
+  },
+  {
+   "sequence": 26100,
+   "rssKiB": 56292
+  },
+  {
+   "sequence": 26400,
+   "rssKiB": 56316
+  },
+  {
+   "sequence": 26700,
+   "rssKiB": 56340
+  },
+  {
+   "sequence": 27000,
+   "rssKiB": 56364
+  },
+  {
+   "sequence": 27300,
+   "rssKiB": 56388
+  },
+  {
+   "sequence": 27600,
+   "rssKiB": 56484
+  },
+  {
+   "sequence": 27900,
+   "rssKiB": 56508
+  },
+  {
+   "sequence": 28200,
+   "rssKiB": 56588
+  },
+  {
+   "sequence": 28500,
+   "rssKiB": 56588
+  },
+  {
+   "sequence": 28800,
+   "rssKiB": 56588
+  },
+  {
+   "sequence": 29100,
+   "rssKiB": 56588
+  },
+  {
+   "sequence": 29400,
+   "rssKiB": 56588
+  },
+  {
+   "sequence": 29700,
+   "rssKiB": 56588
+  },
+  {
+   "sequence": 30000,
+   "rssKiB": 56616
+  },
+  {
+   "sequence": 30300,
+   "rssKiB": 56636
+  },
+  {
+   "sequence": 30600,
+   "rssKiB": 56660
+  },
+  {
+   "sequence": 30900,
+   "rssKiB": 56684
+  },
+  {
+   "sequence": 31200,
+   "rssKiB": 56708
+  },
+  {
+   "sequence": 31500,
+   "rssKiB": 56732
+  },
+  {
+   "sequence": 31800,
+   "rssKiB": 56756
+  },
+  {
+   "sequence": 32100,
+   "rssKiB": 56780
+  },
+  {
+   "sequence": 32400,
+   "rssKiB": 56804
+  },
+  {
+   "sequence": 32700,
+   "rssKiB": 56828
+  },
+  {
+   "sequence": 33000,
+   "rssKiB": 56848
+  },
+  {
+   "sequence": 33300,
+   "rssKiB": 56872
+  },
+  {
+   "sequence": 33600,
+   "rssKiB": 56896
+  },
+  {
+   "sequence": 33900,
+   "rssKiB": 56920
+  },
+  {
+   "sequence": 34200,
+   "rssKiB": 56944
+  },
+  {
+   "sequence": 34500,
+   "rssKiB": 56968
+  },
+  {
+   "sequence": 34800,
+   "rssKiB": 56992
+  },
+  {
+   "sequence": 35100,
+   "rssKiB": 57016
+  },
+  {
+   "sequence": 35400,
+   "rssKiB": 57036
+  },
+  {
+   "sequence": 35700,
+   "rssKiB": 57060
+  },
+  {
+   "sequence": 36000,
+   "rssKiB": 57084
+  },
+  {
+   "sequence": 36300,
+   "rssKiB": 57108
+  },
+  {
+   "sequence": 36600,
+   "rssKiB": 57132
+  },
+  {
+   "sequence": 36900,
+   "rssKiB": 57156
+  },
+  {
+   "sequence": 37200,
+   "rssKiB": 57180
+  },
+  {
+   "sequence": 37500,
+   "rssKiB": 57204
+  },
+  {
+   "sequence": 37800,
+   "rssKiB": 57228
+  },
+  {
+   "sequence": 38100,
+   "rssKiB": 57252
+  },
+  {
+   "sequence": 38400,
+   "rssKiB": 57276
+  },
+  {
+   "sequence": 38700,
+   "rssKiB": 57292
+  },
+  {
+   "sequence": 39000,
+   "rssKiB": 57320
+  },
+  {
+   "sequence": 39300,
+   "rssKiB": 57356
+  },
+  {
+   "sequence": 39600,
+   "rssKiB": 57380
+  },
+  {
+   "sequence": 39900,
+   "rssKiB": 57404
+  },
+  {
+   "sequence": 40200,
+   "rssKiB": 57428
+  },
+  {
+   "sequence": 40500,
+   "rssKiB": 57452
+  },
+  {
+   "sequence": 40800,
+   "rssKiB": 57476
+  },
+  {
+   "sequence": 41100,
+   "rssKiB": 57496
+  },
+  {
+   "sequence": 41400,
+   "rssKiB": 57520
+  },
+  {
+   "sequence": 41700,
+   "rssKiB": 57544
+  },
+  {
+   "sequence": 42000,
+   "rssKiB": 57568
+  },
+  {
+   "sequence": 42300,
+   "rssKiB": 57592
+  },
+  {
+   "sequence": 42600,
+   "rssKiB": 57616
+  },
+  {
+   "sequence": 42900,
+   "rssKiB": 57640
+  },
+  {
+   "sequence": 43200,
+   "rssKiB": 57664
+  },
+  {
+   "sequence": 43500,
+   "rssKiB": 57688
+  },
+  {
+   "sequence": 43800,
+   "rssKiB": 57712
+  },
+  {
+   "sequence": 44100,
+   "rssKiB": 57732
+  },
+  {
+   "sequence": 44400,
+   "rssKiB": 57752
+  },
+  {
+   "sequence": 44700,
+   "rssKiB": 57780
+  },
+  {
+   "sequence": 45000,
+   "rssKiB": 57804
+  },
+  {
+   "sequence": 45300,
+   "rssKiB": 57828
+  },
+  {
+   "sequence": 45600,
+   "rssKiB": 57852
+  },
+  {
+   "sequence": 45900,
+   "rssKiB": 57876
+  },
+  {
+   "sequence": 46200,
+   "rssKiB": 57900
+  },
+  {
+   "sequence": 46500,
+   "rssKiB": 57924
+  },
+  {
+   "sequence": 46800,
+   "rssKiB": 57944
+  },
+  {
+   "sequence": 47100,
+   "rssKiB": 57968
+  },
+  {
+   "sequence": 47400,
+   "rssKiB": 57992
+  },
+  {
+   "sequence": 47700,
+   "rssKiB": 58016
+  },
+  {
+   "sequence": 48000,
+   "rssKiB": 58040
+  },
+  {
+   "sequence": 48300,
+   "rssKiB": 58064
+  },
+  {
+   "sequence": 48600,
+   "rssKiB": 58088
+  }
+ ],
+ "rede": "Canal aberto\n10 online 2026-12-20T04:11:45.685Z\nPausa sincronizada 01:35\nEspectador reconectado\nApós a queda [\n  'PAUSADA', 'PAUSADA',\n  'PAUSADA', 'PAUSADA',\n  'PAUSADA', 'PAUSADA',\n  'PAUSADA', 'PAUSADA',\n  'PAUSADA', 'PAUSADA'\n] [\n  45, 46, 45, 45, 45,\n  45, 45, 45, 45, 45\n]\nOrganizador reconectado\nFim 94.072 s [{\"frames\":500,\"bytes\":1184022,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":501,\"bytes\":1197733,\"connections\":2,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1184047,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1183880,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1183976,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1184133,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1183991,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1183886,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1183959,\"connections\":1,\"party\":21,\"replay\":42},{\"frames\":500,\"bytes\":1183964,\"connections\":1,\"party\":21,\"replay\":42}]\nSegundo jogo 0 : 2 erros []\n",
+ "webkit": "26.0 replay, reconexão, descarte, retomada, nova partida e login OK\n",
+ "fluxos": "pc/producao 0\npc/painel-indisponivel 0\npc/consultas 0\napos-amistoso 1\npc/saidas-amistoso 0\n",
+ "FPS": [
+  [
+   {
+    "speed": 0.5,
+    "draws": 176,
+    "fps": 35.04510065510379,
+    "p95": 60
+   },
+   {
+    "speed": 1,
+    "draws": 201,
+    "fps": 40.15743312089148,
+    "p95": 50.5
+   },
+   {
+    "speed": 2,
+    "draws": 141,
+    "fps": 28.19548872180425,
+    "p95": 64.9000000001397
+   },
+   {
+    "speed": 4,
+    "draws": 146,
+    "fps": 29.173160692164025,
+    "p95": 65.0999999998603
+   }
+  ]
+ ],
+ "repeticao": "ck: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Amistoso', exact: true }).last()\u001b[22m\n\n    at click (/workspace/scratch/49d898afabcc/scripts/apos-amistoso.mjs:14:34)\n    at /workspace/scratch/49d898afabcc/scripts/apos-amistoso.mjs:16:9 {\n  log: [\n    \"  - waiting for getByRole('button', { name: 'Amistoso', exact: true }).last()\"\n  ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.24.0\n"
+}

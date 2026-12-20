@@ -50,7 +50,10 @@ for(let i=0;i<n;i++){
  for(const p of r.penalties){
   assert.equal(p.success,p.outcome==="goal");
   assert.equal(Math.abs(p.aimY-275)>45,p.outcome==="wide");
-  if(p.outcome==="save")assert.equal(p.diveY,p.aimY);
+  if(p.outcome==="save"){
+   if(live)assert.ok(p.contact?.at>0&&p.contact.at<=1&&p.contact.part)
+   else assert.equal(p.diveY,p.aimY)
+  }
   inc(p.outcome+(p.aimY<275?"L":"R"));
  }
 }

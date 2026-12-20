@@ -34,6 +34,32 @@ export function matchKits(teams){
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 function stadiumPitch(p,ground){
  const {color,trim,style}=ground;
+ // Roof shadows and light pools are baked into each stadium texture.
+ p.save()
+ p.beginPath();p.rect(25,20,950,510);p.clip()
+ // Different mowing patterns are drawn once in the stadium texture.
+ const cuts={LIM:[0,62],KMK:[45,85],MBJ:[-32,75],REU:[90,52],CFC:[23,58],PAR:[-45,88],
+  JRF:[65,76],MLB:[0,112],XPP:[-21,50],IJU:[90,94],GDF:[-63,69],SLF:[37,104],TTS:[15,92]}
+ const [tilt,pitch]=cuts[ground.club]||[0,84]
+ p.save();p.translate(500,275);p.rotate(tilt*Math.PI/180)
+ for(let j=-14;j<14;j++){
+  p.fillStyle=j%2?'#d7ffbd12':'#002b291c'
+  p.fillRect(j*pitch,-610,pitch,1220)
+ }
+ p.restore()
+ const depth=42+style%5*11
+ p.fillStyle='#051e2d30'
+ for(let x=-130;x<1050;x+=112){
+  p.beginPath();p.moveTo(x,20);p.lineTo(x+108,20)
+  p.lineTo(x+159,depth);p.lineTo(x+51,depth+12);p.fill()
+ }
+ for(const x of [105,895]){
+  const y=style%2?60:490
+  const light=p.createRadialGradient(x,y,4,x,y,380)
+  light.addColorStop(0,'#fffce825');light.addColorStop(1,'#fffce800')
+  p.fillStyle=light;p.fillRect(25,20,950,510)
+ }
+ p.restore()
  // The club's crest colours run through the centre seal and both end stands.
  p.save()
  p.globalAlpha=.14;p.translate(500,275);p.rotate((style%8)*Math.PI/12)
@@ -127,9 +153,11 @@ function camera(canvas,m){
  const mix=prev?1-Math.exp(-clamp(t-prev.t,0,120)/117):1
  const target=m.flight?.kind==='shot'?1.49:1.24
  const zoom=prev?prev.zoom+(target-prev.zoom)*mix:1.14
- const ahead=m.flight?.kind==='shot'?Math.sign(m.ball.x-500)*66:0
+ const path=m.flight?.from
+ const ahead=path?clamp((m.ball.x-path.x)*.46,-78,78):0
+ const leadY=path?clamp((m.ball.y-path.y)*.32,-42,42):0
  const toX=clamp((m.ball.x+ahead)*zoom-500,0,1000*(zoom-1))
- const toY=clamp(m.ball.y*zoom-275,0,550*(zoom-1))
+ const toY=clamp((m.ball.y+leadY)*zoom-275,0,550*(zoom-1))
  const x=clamp(prev?prev.x+(toX-prev.x)*mix:toX,0,1000*(zoom-1))
  const y=clamp(prev?prev.y+(toY-prev.y)*mix:toY,0,550*(zoom-1))
  const view={x,y,zoom,t}
@@ -161,16 +189,16 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
 // Reuse the number and kit at 3x resolution for replay zoom. Bound memory
 // for a long TV session and let detached match canvases be collected.
 const stadiumTextures=new WeakMap(),shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
-function shirtSprite(canvas,dye,kit,ink,number,heading){
+function shirtSprite(canvas,dye,kit,ink,number){
  let sheet=shirtSheets.get(canvas)
  if(!sheet){sheet=new Map();shirtSheets.set(canvas,sheet)}
- const key=dye+'|'+kit.trim+'|'+ink+'|'+number+'|'+heading
+ const key=dye+'|'+kit.trim+'|'+ink+'|'+number
  if(sheet.has(key))return sheet.get(key)
  const badge=document.createElement('canvas')
  badge.width=badge.height=72
  const ctx=badge.getContext('2d')
  ctx.translate(36,36);ctx.scale(2,2)
- ctx.save();ctx.rotate(heading*Math.PI/4+Math.PI/2)
+ ctx.save();ctx.rotate(Math.PI/2)
   ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
   ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
   ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
@@ -179,11 +207,16 @@ function shirtSprite(canvas,dye,kit,ink,number,heading){
  ctx.fillStyle='#ffffff1c';ctx.fillRect(-8,-7,6,14)
  ctx.fillStyle='#09142633';ctx.fillRect(5,-7,3,14)
  ctx.restore()
- ctx.fillStyle=ink;ctx.font='900 12.48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
- ctx.fillText(number,0,.6,18.24)
+ const digits=document.createElement('canvas')
+ digits.width=digits.height=48
+ const type=digits.getContext('2d')
+ type.translate(24,24);type.scale(2,2)
+ type.fillStyle=ink;type.font='900 12.48px system-ui';type.textAlign='center';type.textBaseline='middle'
+ type.fillText(number,0,.6,18.24)
  if(sheet.size>=224)sheet.delete(sheet.keys().next().value)
- sheet.set(key,badge)
- return badge
+ const layers={badge,digits}
+ sheet.set(key,layers)
+ return layers
 }
 let reducedMotion
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
@@ -192,7 +225,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(cached?.key===groundKey)m.pitchTexture=cached.texture
  else {const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#228461');grad.addColorStop(.52,'#167454');grad.addColorStop(1,'#0a533e');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);
  // Mowing stripes and goal nets are painted once per pitch.
- for(let j=0;j<14;j++){
+ if(!ground)for(let j=0;j<14;j++){
   p.fillStyle=j%2?'#faffb511':'#01191813'
   p.fillRect(25+j*950/14,20,950/14,510)
  }
@@ -382,11 +415,13 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const maxTurn=clamp((stamp-step.t)*.018,.12,1.35)
   step.dir+=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-maxTurn,maxTurn)
  }else if(travel>=24)step.dir=angle?.run??(z.i?Math.PI:0)
+ const paceNow=running?travel*1000/Math.max(6,stamp-step.t):0
+ step.speed=(step.speed??paceNow)*.64+paceNow*.36
  step.x=v.x;step.y=v.y;step.t=stamp;gait.set(z.id,step)
  if(running&&(!c.light||selected||Math.abs(v.x-m.ball.x)<250)&&m.stride?.id!==z.id){
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(step.dir);ctx.lineCap='round'
   const swing=Math.sin(step.phase)
-  const pace=clamp(travel/1.75,.4,1)
+  const pace=clamp(step.speed/105,.4,1)
   for(const sign of [-1,1]){
    ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
    ctx.beginPath();ctx.moveTo(-2,sign*4);const lift=Math.max(0,-sign*Math.cos(step.phase))
@@ -466,10 +501,16 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.fillText(number,v.x,v.y+.6,1.52*r)
  }else{
   const orientation=running?step.dir:Number.isFinite(angle?.torso)?Math.atan2(Math.sin(angle.torso),mirror*Math.cos(angle.torso)):step.dir
-  const facing=(Math.round(orientation*4/Math.PI)+8)%8
-  const badge=shirtSprite(canvas,dye,kit,ink,number,facing)
+  const {badge,digits}=shirtSprite(canvas,dye,kit,ink,number)
   const size=3*r
-  ctx.drawImage(badge,v.x-size/2,v.y-size/2,size,size)
+  const turn=orientation-(step.torso??orientation)
+  step.torso=orientation-clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-Math.PI,Math.PI)*(running?.36:0)
+  ctx.save()
+  ctx.translate(v.x,v.y)
+  ctx.rotate(step.torso)
+  ctx.drawImage(badge,-size/2,-size/2,size,size)
+  ctx.restore()
+  ctx.drawImage(digits,v.x-r,v.y-r,2*r,2*r)
   {
    const head=angle?.head,dir=Number.isFinite(head)?Math.atan2(Math.sin(head),mirror*Math.cos(head)):step.dir
    const length=r+(jump?3:dive?1:0)

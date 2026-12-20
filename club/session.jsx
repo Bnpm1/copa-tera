@@ -95,7 +95,7 @@ export default function Session({ children, admin = false }) {
               const constraints = [orderBy('version', 'desc')]
               if (cursor) constraints.push(startAfter(cursor))
               const result = await getDocs(query(collection(db, 'teraTrades'), ...constraints, limit(30)))
-              return result.docs.map((d) => d.data())
+              return result.docs.map((d) => ({ ...d.data(), cursor: d }))
             }
             unsubscribe = onSnapshot(
               doc(db, 'teraClub', 'current'),

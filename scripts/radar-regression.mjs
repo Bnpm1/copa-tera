@@ -218,7 +218,14 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  if(seg.bootHit){
   const hit=seg.bootHit
   if(hit.elapsed<120)q.earlyTackles=(q.earlyTackles||0)+1
-  if(!['E','D'].includes(hit.foot)||hit.gap>4.4||radarDistance(b.players[hit.id],b.ball)>23.01||event.type!=='tackle')error('bootContact',n,i,hit)
+  const counter=event.type==='passMiss'&&event.interception==='control'&&event.counterTackle===hit.id
+  if(counter){
+   const touch=frame.segments[frame.segments.indexOf(seg)+1]
+   if(event.other!==seg.start.owner||seg.sides[hit.id]!==event.side||
+      touch?.kind!=='contact'||touch.end.owner!==hit.id)error('counterRecovery',n,i,hit)
+   q.counterRecoveries=(q.counterRecoveries||0)+1
+  }
+  if(!['E','D'].includes(hit.foot)||hit.gap>4.4||radarDistance(b.players[hit.id],b.ball)>23.01||(!counter&&event.type!=='tackle'))error('bootContact',n,i,hit)
  }
  if(seg.keeperAction?.reversal)q.reversals=(q.reversals||0)+1
 

@@ -157,6 +157,13 @@ export function desk(send,badge){
   input.value=selected;input.onchange=()=>{selected=input.value;remember('game',selected);report=null;render()}
   root.append(input)
   const g=games.find(g=>g.key===selected)
+  const pager=el('div','','report-pager'),at=games.indexOf(g)
+  for(const [label,delta] of [['← Anterior',1],['Mais recente →',-1]]){
+   const target=games[at+delta]
+   const b=button(label,()=>{input.value=target.key;input.onchange()})
+   b.disabled=!target;pager.append(b)
+  }
+  root.append(pager)
   root.append(el('h3',g.stage+' · '+g.names[0]+' '+g.score.join(' × ')+' '+g.names[1]+(g.pen?' • Pênaltis '+g.pen.join(' × '):'')))
   if(!report){send({type:'report',key:selected});root.append(el('p','Buscando súmula…'));return}
   if(report.type==='absent'){root.append(button('Tentar novamente',()=>{report=null;render()}));return}
@@ -210,6 +217,13 @@ export function desk(send,badge){
  }
  function ranking(){
   title('Artilharia e assistências')
+  const query=el('input'),list=[]
+  query.type='search';query.placeholder='Localizar jogador ou clube'
+  query.setAttribute('aria-label',query.placeholder)
+  query.className='tv-rank-query'
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+  query.oninput=()=>{for(const [row,label] of list)row.hidden=!label.includes(norm(query.value))}
+  root.append(query)
   root.append(el('small','Empates dividem a posição · média por partida ao lado do total'))
   const grid=el('div','','boards');root.append(grid)
   for(const k of ['g','a']){
@@ -223,7 +237,9 @@ export function desk(send,badge){
    let place=0
    ranked.forEach((p,i)=>{
     if(!i||ranked[i-1][k]!==p[k])place=i+1
-    const row=el('div','',place===1?'rank leader':'rank');row.append(el('small',place),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]),el('small',p.j?p.j+' J · '+(p[k]/p.j).toFixed(2).replace('.',',')+'/jogo':''));board.append(row)
+    const row=el('div','',place===1?'rank leader':'rank')
+    list.push([row,norm(p.name+' '+club(p.team))])
+    row.append(el('small',place),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]),el('small',p.j?p.j+' J · '+(p[k]/p.j).toFixed(2).replace('.',',')+'/jogo':''));board.append(row)
    })
   }
  }
