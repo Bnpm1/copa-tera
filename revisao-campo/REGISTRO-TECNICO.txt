@@ -289,3 +289,13 @@ Próximo passo — Publicar a etapa validada, repetir sem concorrência e manter
 Solicitação — Corrigir regressões antes de encerrar.
 Resposta — O teste de 24 partidas encontrou dois contatos curtos abaixo de 19,9 dm. Interrompi a publicação antes da atualização da referência.
 Próximo passo — Abrir espaço entre companheiros e priorizar o deslocamento radial do marcador na disputa. Repetir o cenário e a bateria padrão.
+
+66 • Publicação das evidências
+Solicitação — Agilizar a publicação solicitada.
+Resposta — Motor e telas publicados em 6ebc7b0, TV em d410551. O cenário isolado de contato passou.
+Próximo passo — Registrar resultados completos e parciais separadamente, sem atribuir ao código final as baterias de versões anteriores.
+
+67 • Registro de corte
+Solicitação — Agilizar e conferir publicação.
+Resposta — Onze referências confirmadas em 6ebc7b0. As 24 partidas passaram depois de corrigir o contato. O teste de produção passou e o de desenvolvimento expirou sob carga.
+Próximo passo — Publicar evidências e distinguir as amostras concluídas das que não terminaram.
