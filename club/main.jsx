@@ -1,3 +1,4 @@
+import { useDraft } from './useDraft'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Shield, ArrowRightLeft, Trophy, ScanLine, LayoutGrid, LogOut, Check, ArrowRight } from 'lucide-react'
@@ -85,23 +86,10 @@ function Club({ session }) {
     }),
     [page, tab] = useState(0),
     [focus, setFocus] = useState(null),
-    [draft, update] = useState(() => {
-      try {
-        const value = JSON.parse(localStorage.getItem('tc:draft:' + session.uid + ':' + id))
-        if (
-          value?.id === id &&
-          value.version === state.clubs.find((t) => t.id === id).version &&
-          value.players?.length === 11 &&
-          tacticalLineup(value).every((x) => x.player)
-        )
-          return value
-      } catch {}
-      return null
-    }),
-    [storageError, failed] = useState(false),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
   const current = state.clubs.find((t) => t.id === id),
+    { draft, setDraft, conflict, storageError, load, verify } = useDraft(session.uid, current, admin),
     team = draft || { ...current, groundName: current.groundName || stadiumNames[id] },
     stale = draft && draft.version !== current.version
   const locked =
@@ -110,22 +98,11 @@ function Club({ session }) {
       busy ||
       offline ||
       state.phase !== 'preparation' ||
+      conflict ||
       !!stale,
     full = state.full || admin
   const [back, remember] = useState([]),
     [next, forward] = useState([])
-  function setDraft(value) {
-    update(value)
-    const key = 'tc:draft:' + session.uid + ':' + id
-    try {
-      if (admin && value) localStorage.setItem('tc:adminClub:' + session.uid, id)
-      if (value) localStorage.setItem(key, JSON.stringify(value))
-      else localStorage.removeItem(key)
-      failed(false)
-    } catch {
-      failed(true)
-    }
-  }
   function clear() {
     remember([])
     forward([])
@@ -174,6 +151,7 @@ function Club({ session }) {
     }
   }
   function act(cmd, done) {
+    if (cmd.action === 'edit' && !verify()) return
     run(async () => {
       await send(cmd)
       done?.()
@@ -293,6 +271,35 @@ function Club({ session }) {
         <div role="status" className="notice">
           {busy ? 'Processando…' : message}
         </div>
+        {conflict && (
+          <section className="conflict" role="alert">
+            <strong>Outra aba alterou ou descartou o rascunho de {id}.</strong>
+            <p>
+              Salvar está pausado. Compare a versão desta aba com a da outra antes de escolher. Nenhuma opção
+              publica o clube.
+            </p>
+            <div className="actions">
+              <button
+                onClick={() => {
+                  remember([])
+                  forward([])
+                  load()
+                }}
+              >
+                Usar versão da outra aba
+              </button>
+              {draft && !stale && (
+                <button
+                  onClick={() => {
+                    if (confirm('Substituir o rascunho da outra aba neste navegador?')) setDraft(draft, true)
+                  }}
+                >
+                  Manter minha versão
+                </button>
+              )}
+            </div>
+          </section>
+        )}
         {stale && (
           <p className="warn">O clube foi atualizado. Descarte o rascunho para usar os dados atuais.</p>
         )}
@@ -446,7 +453,7 @@ function Club({ session }) {
         {(page < 2 || draft) && (
           <footer>
             {draft && <Review {...{ current, team }} />}
-            {draft && <button onClick={clear}>Descartar rascunho</button>}
+            {draft && !conflict && <button onClick={clear}>Descartar rascunho</button>}
             <button disabled={locked || !draft} onClick={() => act({ action: 'edit', team }, clear)}>
               Salvar alterações
             </button>
