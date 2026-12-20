@@ -2,10 +2,21 @@ import React, { useState } from 'react'
 import { phaseName } from './session'
 import { tacticalLineup } from '../tv/club/model'
 
-export default function Competitions({ state, archive, run }) {
+export default function Competitions({ state, archive, run, admin, act, Card, busy }) {
   const [sort, setSort] = useState('g')
   const [past, setPast] = useState(null),
     report = past?.report || state.report
+  const [other, compare] = useState(null)
+  const clubs = past?.clubs || state.clubs
+  const tv = ['127.0.0.1', 'localhost'].includes(location.hostname)
+    ? 'http://127.0.0.1:8899'
+    : 'https://tera-tv.onrender.com'
+  const stages = new Map()
+  report?.games.forEach((g, i) => {
+    if (!stages.has(g.stage)) stages.set(g.stage, [])
+    stages.get(g.stage).push({ ...g, n: i + 1 })
+  })
+  const leaders = report?.ranking.slice().sort((a, b) => b[sort] - a[sort] || a.name.localeCompare(b.name))
   return (
     <section>
       <h2>{past ? 'Arquivo #' + report.edition : phaseName[state.phase]}</h2>
@@ -28,29 +39,185 @@ export default function Competitions({ state, archive, run }) {
             <div className="standings">
               <table>
                 <caption>Classificação</caption>
-                <thead><tr>{['Clube','P','J','V','E','D','SG'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-                <tbody>{report.table.map(([name,...stats], i) =>
-                  <tr key={name}><th>{i+1}. {name}</th>{stats.slice(0,6).map((v,j)=><td key={j}>{v}</td>)}</tr>
-                )}</tbody>
+                <thead>
+                  <tr>
+                    {['Clube', 'P', 'J', 'V', 'E', 'D', 'SG'].map((h) => (
+                      <th key={h}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.table.map(([name, ...stats], i) => (
+                    <tr key={name}>
+                      <th>
+                        {i + 1}. {name}
+                      </th>
+                      {stats.slice(0, 6).map((v, j) => (
+                        <td key={j}>{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           )}
-          <h3>Jogos · {report.games.filter(g => g.score).length}/{report.games.length}</h3>
-          {report.games.map((g, i) => (
-            <article key={i}>
-              <small>Jogo {i+1} · {g.stage}</small>
-              <div className="score-row"><span>{g.names[0]}</span><b>{g.score?.join(' × ') || '×'}</b><span>{g.names[1]}</span></div>
-              {g.pen && <strong>Pênaltis {g.pen.join(' × ')}</strong>}
-              {g.from?.some(Boolean) && <small> Origem · {g.from.filter(Boolean).map(n => 'Jogo '+n).join(' / ')}</small>}
-            </article>
-          ))}
-          <div className="actions">
-            <button aria-pressed={sort === 'g'} onClick={() => setSort('g')}>Artilharia</button>
-            <button aria-pressed={sort === 'a'} onClick={() => setSort('a')}>Assistências</button>
-          </div>
-          {report.ranking.slice().sort((a,b) => b[sort]-a[sort] || a.name.localeCompare(b.name)).map((p,i) =>
-            <p key={i}>{i+1}. <b>{p.name}</b> · {p.team} · {p.g} gols · {p.a} assistências · {p.j} jogos</p>
+          <h3>
+            Jogos · {report.games.filter((g) => g.score).length}/{report.games.length}
+          </h3>
+          {!past && state.phase === 'running' && (
+            <>
+              {state.channel && (
+                <a target="_blank" rel="noreferrer" href={tv + '/#' + state.channel}>
+                  Assistir na TeraTV ↗
+                </a>
+              )}
+              {admin && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    const link = e.currentTarget.elements.viewer.value.trim()
+                    if (!link.startsWith(tv + '/#') || !/^[a-f0-9]{64}$/.test(link.slice(tv.length + 2)))
+                      return alert('Cole o link completo do espectador da TeraTV.')
+                    act({ action: 'broadcast', version: state.version, channel: link.slice(tv.length + 2) })
+                  }}
+                >
+                  <label>
+                    Link do espectador para os presidentes
+                    <input name="viewer" type="url" required />
+                  </label>
+                  <button disabled={busy}>Compartilhar transmissão</button>
+                  {state.channel && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => act({ action: 'broadcast', version: state.version, channel: null })}
+                    >
+                      Remover link
+                    </button>
+                  )}
+                </form>
+              )}
+            </>
           )}
+          <label>
+            Comparar confrontos e titulares com
+            <select
+              disabled={busy}
+              value={other?.run || ''}
+              onChange={(e) => {
+                const key = e.target.value
+                key ? run(async () => compare(await archive(key))) : compare(null)
+              }}
+            >
+              <option value="">Escolher edição</option>
+              {state.archives.map((x) => (
+                <option key={x.id} value={x.id}>
+                  Copa #{x.edition}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="rounds">
+            {[...stages].map(([stage, games]) => (
+              <div key={stage}>
+                <h4>{stage}</h4>
+                {games.map((g) => (
+                  <details key={g.n} id={'game-' + g.n}>
+                    <summary>
+                      Jogo {g.n}
+                      <span className="score-row">
+                        <span>{g.names[0]}</span>
+                        <b>{g.score?.join(' × ') || '×'}</b>
+                        <span>{g.names[1]}</span>
+                      </span>
+                      {g.pen && <strong>Pênaltis {g.pen.join(' × ')}</strong>}
+                    </summary>
+                    {g.from?.filter(Boolean).map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => {
+                          const target = document.getElementById('game-' + n)
+                          if (target) {
+                            target.open = true
+                            target.scrollIntoView({ block: 'center' })
+                          }
+                        }}
+                      >
+                        Origem · Jogo {n}
+                      </button>
+                    ))}
+                    {g.names.map((name, i) => {
+                      const t = clubs.find((c) => c.name === name)
+                      if (!t) return null
+                      const old = other?.clubs.find((c) => c.id === t.id)
+                      return (
+                        <div key={i}>
+                          <h4>
+                            {name} · {t.formation}
+                          </h4>
+                          {tacticalLineup(t).map(({ player, pos }) => (
+                            <div key={player.id}>
+                              {pos} · {player.name}{' '}
+                              {old && !old.players.some((p) => p.id === player.id) && ' · novo'}
+                            </div>
+                          ))}
+                          {old && (
+                            <p>
+                              #{other.report.edition} · {old.formation} ·{' '}
+                              {tacticalLineup(old)
+                                .map((s) => s.pos + ' ' + s.player.name)
+                                .join(' / ')}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })}
+                    {other && (
+                      <p>
+                        Confrontos em #{other.report.edition} ·{' '}
+                        {other.report.games
+                          .filter((x) => x.score && g.names.every((name) => x.names.includes(name)))
+                          .map((x) => x.names[0] + ' ' + x.score.join(' × ') + ' ' + x.names[1])
+                          .join(' / ') || 'Sem confronto com esses nomes'}
+                      </p>
+                    )}
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+          <h3>Seleção por participações em gols</h3>
+          <p>Até 11 destaques por gols e assistências, sem simular uma formação.</p>
+          <div className="honors">
+            {[...leaders]
+              .sort((a, b) => b.g + b.a - a.g - a.a || a.name.localeCompare(b.name))
+              .slice(0, 11)
+              .map((p, i) => {
+                const t = clubs.find((c) => [c.name, c.id].includes(p.team)),
+                  matches = t?.players.filter((x) => x.name === p.name)
+                return (
+                  <article key={i}>
+                    {matches?.length === 1 ? <Card team={t} player={matches[0]} /> : p.name}
+                    <div>
+                      {p.team} · {p.g + p.a}
+                    </div>
+                  </article>
+                )
+              })}
+          </div>
+          <div className="actions">
+            <button aria-pressed={sort === 'g'} onClick={() => setSort('g')}>
+              Artilharia
+            </button>
+            <button aria-pressed={sort === 'a'} onClick={() => setSort('a')}>
+              Assistências
+            </button>
+          </div>
+          {leaders.map((p, i) => (
+            <p key={i}>
+              {i + 1}. <b>{p.name}</b> · {p.team} · {p.g} gols · {p.a} assistências · {p.j} jogos
+            </p>
+          ))}
         </>
       )}
       {past && (

@@ -27,6 +27,8 @@ try {
     await p.setViewportSize({width, height})
     for (const i of [0,1,2,3,4]) {
       await nav(i)
+      await p.locator("main section:not([role=status])").first().waitFor()
+      assert.equal(await p.getByText(/^Avisos/).count(),1)
       if (i === 3) await p.locator('.list').last().locator('button').nth(2).click()
       await p.evaluate(() => document.fonts.ready)
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ' aba ' + i)

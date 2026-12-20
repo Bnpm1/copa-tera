@@ -1,0 +1,62 @@
+## positions11
+TTS · estádio, clique, seletor, posição natural, pé, proteção e persistência OK
+## access11
+LIM permaneceu conectado após fechar e reabrir o Chromium
+Troca, senha anterior recusada, restauração e bloqueio administrativo OK
+Administrador alternou entre 13 clubes com 143 retratos
+## layout11
+153 combinações de formação e largura OK
+## card10c
+360 800 5 abas, mouse, toque e goleiro OK
+390 844 5 abas, mouse, toque e goleiro OK
+768 1024 5 abas, mouse, toque e goleiro OK
+1024 768 5 abas, mouse, toque e goleiro OK
+1280 720 5 abas, mouse, toque e goleiro OK
+1366 768 5 abas, mouse, toque e goleiro OK
+1440 900 5 abas, mouse, toque e goleiro OK
+1600 900 5 abas, mouse, toque e goleiro OK
+1920 1080 5 abas, mouse, toque e goleiro OK
+## ten-model
+
+
+Cadastro, titulares, OVR, trocas, restauração e migração OK
+## backend11
+Permissões, congelamento, cota e bloqueio de edição OK
+OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução
+Convite de sala ativa, remoção no encerramento e backup privado OK
+OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso
+## browser11
+Sessão persistente e dois presidentes
+45 visualizações das abas
+Duas alterações e confirmações na Copa após reconexão
+IA desligada e prévia simulada corrigida e descartada
+Proposta, contraproposta, aceite, notificação e histórico pela interface
+Bloqueio, pré-jogo, 22 titulares da TV
+PiP Fechar PiP
+Fechamento e miniatura local sem suporte nativo OK
+Quadros com rAF suspenso 103
+Placar, arquivo e reabertura OK
+## restore11
+Avisos, filtros, radar, histórico, desfazer/refazer, recarga, descarte e tela cheia OK
+Formação alterada e restaurada pelo administrador com sincronização OK
+Auditoria, bloqueios entre sessões, backup, dois recortes, consumo e indisponibilidade OK
+Arquivo, confronto, escopo do aplicativo, abertura offline e retorno OK
+## chat10
+OK • mesma origem, dois perfis, aba duplicada, chat, organização, pausa, 5 larguras, reconexão, limpeza e encerramento
+## relay10
+{
+  realSeconds: 76.036933783,
+  simulatedSeconds: 7200,
+  viewers: 10,
+  frames: 72000
+}
+## amist10
+rápido OK Liga, Copa, primeira partida
+pular OK Liga, Copa, primeira partida
+natural OK Liga, Copa, primeira partida
+## contrast10
+0 [[],[16],[72]]
+1 [[],[13],[58]]
+2 [[],[9],[18]]
+3 [[],[79],[26]]
+4 [[],[9],[17]]

@@ -36,6 +36,7 @@ export async function transact(token, cmd) {
     const before = snapshot ? JSON.parse(snapshot.data) : null
     const { state, archive, resolved } = change(before, cmd, user)
     tx.set(current, { version: state.version, data: JSON.stringify(state) })
+    if (cmd.action === 'start') tx.create(db.doc('teraAudit/backup-'+state.run),{data:snapshot.data})
     if (archive) tx.create(db.doc('teraArchives/' + archive.run), { data: JSON.stringify(archive) })
     const offer = cmd.action === 'offer' ? state.offers[0] :
       resolved.find(o => o.id === cmd.id) || null
@@ -46,7 +47,8 @@ export async function transact(token, cmd) {
       action: cmd.action,
       uid: token.uid,
       role: user.role,
-      club: cmd.team?.id || user.club || null,
+      club: cmd.team?.id || (cmd.action==='permission'?cmd.id:user.club) || null,
+      result:cmd.action==='permission'?state.blocked.includes(cmd.id):cmd.action==='freeze'?state.frozen:null,
       at: Date.now(),
       offer,
       run: state.run || null,

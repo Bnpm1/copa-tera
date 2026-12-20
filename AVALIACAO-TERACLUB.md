@@ -100,3 +100,7 @@ A Copa e a TV abriram. **O TeraClub e a administração estão publicados, mas s
 Em 360×800, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1600×900 e 1920×1080, scripts/club-compare.mjs verificou nomes, retratos e recortes dos onze atletas. Os botões têm fundo transparente, sem imagem, borda ou sombra retangular. O tamanho e a posição variam conforme o campo. As 17 formações passaram nas nove resoluções no TeraClub.
 
 O ensaio de duas sessões, as 14 contas e as trocas usaram Auth e Firestore emulados. A TeraTV local passou com dez espectadores, reconexão, segundo jogo e PiP. Em ensaio acelerado separado, o relay entregou 72.000 quadros para dez espectadores no total. A API pública respondeu 503 com a origem da Copa. A ativação e a validação em produção dependem da sessão administrativa.
+
+## Expansão após 3b0922e
+
+Código funcional em 7fcf17b. [Capturas e resultados](avaliacao-teraclub/expansao/). Testes de escrita apenas no projeto descartável demo-copa-tera. As telas de campeonatos mostram partidas locais. Os dois relatórios de npm run test:radar têm SHA-256 9c9f56ef728877f26298b6fc99aa29546a59d42ae551c5f324aa1966486016b6 em 3b0922e e na expansão. A suíte de 24 partidas falhou com 13 ocorrências de penaltyResult, 2 de penalty e 106 de detached. O motor permanece intacto. Não houve positionNotReady nem missingAerialContest nesse recorte.

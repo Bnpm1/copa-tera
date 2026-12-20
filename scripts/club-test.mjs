@@ -1,4 +1,7 @@
 // Integration tests require the disposable demo project and never touch production.
+import { WebSocket } from 'ws'
+import { once } from 'node:events'
+import { randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -56,6 +59,17 @@ try {
   await assertFails(getDocFromServer(doc(a.store, 'copaTeraUsers', b.user.uid)))
   const latest = await read()
   if (latest.full) await admin.send({ action: 'policy', version: latest.version, full: false })
+  const toggle = async (action, id) => admin.send({ action, id, version: (await read()).version })
+  const first = (await read()).clubs[0]
+  await deny(a.send({ action: 'freeze', version: (await read()).version }), 403)
+  await toggle('permission', first.id)
+  await deny(a.send({ action: 'edit', team: first }), 403)
+  await toggle('permission', first.id)
+  await toggle('freeze')
+  await deny(admin.send({ action: 'edit', team: first }), 409)
+  await toggle('freeze')
+  assert.equal((await a.send({ action: 'usage' })).enabled, false)
+  console.log('Permissões, congelamento, cota e bloqueio de edição OK')
   const original = await read()
   assert.equal(original.phase, 'preparation')
   const [x, y, z] = original.clubs
@@ -98,13 +112,29 @@ try {
       json: async () => ({
         candidates: [
           {
-            content: { parts: [{ text: JSON.stringify({ players: [{ name: 'Sem posição', pos: '?', attributes: { fin: 80, short: 101, madeUp: 94, ref: null } }] }) }] },
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    players: [
+                      {
+                        name: 'Sem posição',
+                        pos: '?',
+                        attributes: { fin: 80, short: 101, madeUp: 94, ref: null },
+                      },
+                    ],
+                  }),
+                },
+              ],
+            },
           },
         ],
       }),
     }))
   await db.doc('teraUsage/images').delete()
-  assert.deepEqual((await scan()).players, [{ name: 'Sem posição', pos: '', ovr: null, uncertain: true, attributes: { fin: 80 } }])
+  assert.deepEqual((await scan()).players, [
+    { name: 'Sem posição', pos: '', ovr: null, uncertain: true, attributes: { fin: 80 } },
+  ])
   await deny(scan(), 429)
   await policy(false)
   const offer = (a, b) => ({
@@ -120,7 +150,7 @@ try {
   const stale = (await read()).offers[0]
   await edit(x)
   await deny(b.send({ action: 'accept', id: stale.id }), 409)
-  assert.equal((await getDocFromServer(doc(a.store,'teraTrades',stale.id))).data().status, 'expired')
+  assert.equal((await getDocFromServer(doc(a.store, 'teraTrades', stale.id))).data().status, 'expired')
   await deny(edit(x), 409)
   const next = (await read()).clubs[0]
   await a.send(offer(next, y))
@@ -138,8 +168,8 @@ try {
   const after = await read(),
     accepted = after.offers.find((o) => o.status === 'accept')
   await deny(admin.send({ action: 'accept', id: accepted.id }), 409)
-  assert.equal((await getDocFromServer(doc(a.store,'teraTrades',id))).data().status, 'counter')
-  assert.equal((await getDocFromServer(doc(a.store,'teraTrades',accepted.id))).data().status, 'accept')
+  assert.equal((await getDocFromServer(doc(a.store, 'teraTrades', id))).data().status, 'counter')
+  assert.equal((await getDocFromServer(doc(a.store, 'teraTrades', accepted.id))).data().status, 'accept')
   const sorted = (s) => s.clubs.flatMap((t) => t.players).sort((p, q) => p.id.localeCompare(q.id))
   assert.deepEqual(sorted(after), sorted(original))
   assert(after.clubs.every((t) => new Set(t.manualXI.ids).size === 11 && t.players.length === 11))
@@ -148,7 +178,7 @@ try {
   )
   await policy(true)
   const changed = structuredClone(after.clubs[1])
-  const received = changed.players.find(p => changed.traded.includes(p.id))
+  const received = changed.players.find((p) => changed.traded.includes(p.id))
   const previousFoot = received.foot
   received.foot = previousFoot === 'E' ? 'D' : 'E'
   await deny(edit(changed, b), 403)
@@ -158,12 +188,33 @@ try {
   await policy(false)
   const report = { edition: after.nextEdition || 99, table: [], ranking: [], games: [{ names: ['A', 'B'] }] }
   const start = await admin.send({ action: 'start', version: (await read()).version, report })
+  const backup = JSON.parse((await db.doc('teraAudit/backup-' + start.run).get()).data().data)
+  assert.deepEqual(backup.clubs, after.clubs)
+  await assertFails(getDocFromServer(doc(a.store, 'teraAudit', 'backup-' + start.run)))
+  await deny(a.send({ action: 'broadcast', version: start.version, channel: null }), 403)
+  await deny(admin.send({ action: 'broadcast', version: start.version, channel: 'inválido' }), 400)
   await deny(edit(after.clubs[0]), 409)
   await deny(a.send(offer(...after.clubs)), 409)
+  const host = new WebSocket('ws://127.0.0.1:' + (process.env.TEST_API_PORT || 8899) + '/live', {
+    origin: 'http://127.0.0.1:4173',
+  })
+  try {
+    await once(host, 'open')
+    host.send(JSON.stringify({ type: 'host', secret: randomBytes(32).toString('hex') }))
+    const channel = JSON.parse((await once(host, 'message'))[0]).id
+    assert.match(channel, /^[a-f0-9]{64}$/)
+    const linked = await admin.send({ ...start, action: 'broadcast', channel })
+    assert.equal((await read()).channel, channel)
+    start.version = linked.version
+  } finally {
+    host.close()
+  }
   report.games[0].score = [2, 0]
   const update = await admin.send({ ...start, action: 'report', report })
   await deny(admin.send({ ...update, action: 'report', report: { ...report, games: [] } }), 409)
   const end = await admin.send({ ...update, action: 'finish', report })
+  assert.equal((await read()).channel, undefined)
+  console.log('Convite de sala ativa, remoção no encerramento e backup privado OK')
   await admin.send({ ...end, action: 'reopen' })
   const archived = JSON.parse((await getDocFromServer(doc(a.store, 'teraArchives', start.run))).data().data)
   assert.deepEqual(archived.report, report)

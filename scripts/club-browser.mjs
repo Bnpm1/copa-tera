@@ -48,6 +48,7 @@ try {
       await a.setViewportSize({ width, height })
       for (const nav of await a.locator('nav button').all()) {
         await nav.click()
+        await a.locator("main section:not([role=status])").first().waitFor()
         const layout = await a.evaluate(() => ({
           w: document.documentElement.scrollWidth,
           visible: !!document.querySelector('main section'),
@@ -114,9 +115,13 @@ try {
     await click(b, 'Contrapropor')
     await b.locator('.list').first().locator('button').nth(3).click()
     await click(b, 'Enviar contraproposta')
-    a.once('dialog', (d) => d.accept())
+    let confirmations=0
+    const approve=d=>{confirmations++;return d.accept()}
+    a.on('dialog',approve)
     await click(a, 'Aceitar')
     await button(a, 'Aceitar').waitFor({ state: 'detached' })
+    a.off('dialog',approve)
+    assert.equal(confirmations,2)
     await a.getByText('Operação registrada.', { exact: true }).waitFor()
     await b
       .locator('.bar')
@@ -129,6 +134,7 @@ try {
       .first()
       .waitFor()
     await click(a, 'Minha escalação')
+    await a.locator(".pitch").waitFor()
     assert.equal(await a.locator('.card').count(), 11)
     console.log('Proposta, contraproposta, aceite, notificação e histórico pela interface')
     await click(host, 'Transmitir na TERA TV')

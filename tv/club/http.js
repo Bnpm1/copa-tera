@@ -1,8 +1,8 @@
-import { auth, transact, demo } from './service.js'
+import { auth, transact, demo, db, member } from './service.js'
 import { check, ClubError } from './state.js'
 import { readImage } from './image.js'
 const limits = new Map()
-export async function clubHTTP(req, res, path) {
+export async function clubHTTP(req, res, path, live) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   try {
     if (path === '/club/config' && req.method === 'GET') {
@@ -34,6 +34,23 @@ export async function clubHTTP(req, res, path) {
       chunks.push(chunk)
     }
     const cmd = JSON.parse(Buffer.concat(chunks).toString())
+    if (cmd.action === 'broadcast' && cmd.channel !== null)
+      check(
+        /^[a-f0-9]{64}$/.test(cmd.channel) && live(cmd.channel),
+        'Use o link de espectador de uma transmissão ativa.',
+      )
+    if (cmd.action === 'usage') {
+      const user = await db.runTransaction((tx) => member(tx, token))
+      const usage = (await db.doc('teraUsage/images').get()).data()
+      const today = usage?.day === new Date().toISOString().slice(0, 10) ? usage : null
+      return res.end(
+        JSON.stringify({
+          used: today?.users?.[user.club || 'admin'] || 0,
+          total: today?.total || 0,
+          enabled: !!process.env.GEMINI_API_KEY && process.env.TERA_FREE_AI === '1',
+        }),
+      )
+    }
     const output = cmd.action === 'image' ? await readImage(token, cmd) : await transact(token, cmd)
     res.end(JSON.stringify(output))
   } catch (error) {
