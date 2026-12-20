@@ -28,3 +28,4 @@ Etapa 4 — Até três recortes locais enviados juntos em uma chamada. Mostro co
 Etapa 5 — Banner, prévia de estádio, troféus, destaques e resultados por edição. Próximo bloco — competições.
 Etapa 6 — Chave navegável, fichas, comparação por edição, destaques por participação em gols e convite da TV verificado contra a sala ativa, removido no encerramento.
 Etapa 7 — Avisos derivados da assinatura atual, leitura por conta e clube, rascunho com versão local, limpeza e reconexão.
+Etapa 8 — Manifesto, instalação, ícones próprios e fallback de rede restrito a /club/. Carregamento das trocas sob demanda. Iniciando bateria em demo local.
