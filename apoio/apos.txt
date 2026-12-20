@@ -1,0 +1,4 @@
+12:15:54 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+rápido OK Liga, Copa, primeira partida
+pular OK Liga, Copa, primeira partida
+natural OK Liga, Copa, primeira partida

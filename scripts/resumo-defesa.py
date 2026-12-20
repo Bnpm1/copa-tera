@@ -53,3 +53,14 @@ for v in previous:
 assert len(contacts)==58
 table('historico-58.csv','grupo lote semente jogo chute técnica margem_dm ms faixa inspeção',contacts)
 assert len(games)==500 and not errors
+
+# O instante da margem mínima pode diferir do primeiro impacto calculado.
+with (root/'chutes.csv').open() as source:
+ rows=[]
+ for v in csv.DictReader(source):
+  if v['resultado']!='goal' or float(v['margem_dm'] or 0)>=0:continue
+  depth=-float(v['margem_dm'])
+  status={'False':'sem inversão ou saída projetada','True':'rever decisão de gol','':'sem primeiro impacto registrado'}[v['desviou']]
+  review='verificar fase de reação e parte ativa' if not v['desviou'] else ('rever compressão e instante de entrada' if depth>=1 else 'rever trajetória tangencial')
+  rows.append([v[k] for k in ('grupo','lote','semente','índice','chute','técnica','instante_ms')]+[round(depth,5),status,review])
+table('intersecoes.csv','grupo lote semente jogo chute técnica ms profundidade_dm primeiro_impacto inspeção',rows)

@@ -1,0 +1,305 @@
+FutTera • defesa após 3b0922e
+
+USUÁRIO
+Continue o desenvolvimento do FutTera no repositório
+Bnpm1/copa-tera diretamente na main.
+
+Último commit publicado e verificado:
+3b0922e054b44ea92bd7cd562f668a0a01a59eae
+
+Commits desta rodada:
+5daa200 — motor, interface e replay
+53209d2 — calibração do xG e 600 partidas
+4532045 — qualidade adaptativa
+3b0922e — relatório, histórico e evidências
+
+As 11 branches foram sincronizadas e verificadas.
+Preserve as quatro branches adicionais e qualquer
+alteração posterior.
+
+LEITURA OBRIGATÓRIA
+
+Leia integralmente:
+
+CONVERSA-COPA-TERA.txt
+AVALIACAO-CAMPO-VIVO.md
+AVALIACAO-VIRADA.md
+AVALIACAO-RETOMADA.md
+retomada/REGISTRO-TECNICO.txt
+retomada/notas.md
+retomada/amostras.json
+retomada/calibracao.json
+retomada/contatos-41.csv
+retomada/chutes.csv
+retomada/xg.csv
+retomada/jogos.csv
+retomada/pares.json
+retomada/transicoes.txt
+retomada/live.txt
+retomada/full.txt
+retomada/fps-adaptativo.txt
+retomada/relay.txt
+retomada/navegacao.txt
+retomada/matriz/chromium.json
+
+Leia também os 50 pedidos originais registrados
+no histórico e preserve todas as funcionalidades.
+
+ATUALIZE O TXT COM MEU BALÃO E SEU BALÃO.
+
+Registre os pedidos, respostas e próximos passos
+antes de cada bloco de alterações.
+
+Continue os 50 itens ainda parcialmente concluídos.
+
+PRIORIDADE ABSOLUTA — MOTOR
+
+1. Resolver as 46 interseções em gols na bateria
+principal e as 12 independentes.
+
+2. Preservar as 147 defesas de corpo e melhorar
+as quatro defesas consecutivas.
+
+3. Reduzir os 53 rebotes ao ataque em 180.
+
+4. Melhorar recuperação do goleiro em 360 e 620 ms.
+Resultados atuais:
+360 ms — 11/12 e 5/12.
+620 ms — 12/12 e 9/12.
+1050 ms — 12/12 e 12/12.
+1750 ms — 12/12 e 12/12.
+
+5. Recalibrar fisicamente cabeçadas, faltas,
+pênaltis e finalizações.
+Foram 183 gols em 330 cabeçadas,
+37 em 117 faltas e 84 em 160 pênaltis.
+
+6. Melhorar a pressão pós-perda de 352/1181,
+laterais de 38/125 e volantes de 24/52.
+
+7. Demonstrar vantagem real das corridas falsas.
+Os 12 pares dirigidos produziram 15 situações
+comparáveis sem vantagem comprovada.
+
+8. Preservar a média de 37,65 do 9×11 e corrigir
+as 11 regressões individuais contra Campo Vivo.
+
+9. Aprofundar aprendizagem por jogador e adversário,
+planejamento, trocas posicionais, treinadores,
+movimentação, colisões e inteligência sem bola.
+
+10. Preservar a correção da semente 9405824,
+especialmente o jogo 4.
+
+CALIBRAÇÃO
+
+Foram executadas 600 partidas e auditadas
+7.229 finalizações.
+
+300 comparáveis — 756 gols e 756,075 xG.
+100 independentes — 223 gols e 229,501 xG.
+100 adicionais — 244 gols e 230,985 xG.
+100 inéditas — 225 gols e 240,998 xG.
+
+Brier:
+Principal 0,130782.
+Independente 0,126959.
+Adicional 0,125383.
+Inédito 0,121138.
+
+Crie outra amostra realmente inédita.
+Não reutilize os lotes já examinados como
+validação cega.
+
+VISUAL E DESEMPENHO
+
+Reconstrua individualmente as 55 telas,
+especialmente as inferiores a 9,60.
+
+Evolua jogadores articulados, movimentos,
+estádios, gramado, torcida, iluminação,
+transmissão, apresentações e premiações.
+
+Investigue profundamente o desempenho.
+Última medição adaptativa:
+0,5× — 20,20 FPS.
+1× — 22,58 FPS.
+2× — 20,59 FPS.
+4× — 20,54 FPS.
+
+Meta de 60 FPS estáveis.
+Pacote inicial atual de 272,19 kB
+e 103,54 kB gzip.
+
+PRESERVAÇÃO
+
+Preserve os 13 clubes oficiais, todos os jogadores,
+identidades, escudos, retratos, 17 formações,
+apresentações dos dois times, campeonatos,
+Liga Tera com 80 clubes, saves, históricos,
+mercado, Tera TV, login automático, apostas,
+carteiras, saldos e navegação após amistosos.
+
+VALIDAÇÕES
+
+Repita os cinco testes de amistosos e navegação.
+Corrija também os timeouts nos limites originais.
+
+Execute partidas completas e progressivas,
+300 comparáveis, 100 independentes e pelo menos
+100 realmente inéditas.
+
+Repita os 30 jogos da semente 7831451,
+9×11 com expulsões diferentes, segunda defesa,
+auditoria de gols, 55 telas em 11 resoluções,
+WebKit com reconexão, FPS e build completo.
+
+O teste de duas horas de relay com dez espectadores
+e 2.160.000 entregas foi concluído.
+Falta validar campeonatos prolongados no cliente.
+
+Valide Windows nativo e Safari real quando disponíveis.
+
+NOTAS ATUAIS
+
+IA 9,710
+Visual 9,590
+Responsividade 9,444
+Geral 9,538
+
+METAS
+
+IA 9,90 ou superior.
+Visual 9,80 ou superior.
+Responsividade 9,85 ou superior.
+Geral 9,85 ou superior.
+
+Meta definitiva de 10 em tudo.
+
+Não aumente notas artificialmente.
+Reavalie individualmente os 21 critérios da IA
+e as 55 telas, mostrando notas anteriores,
+atuais, diferenças, evidências e pendências.
+
+Publique diretamente na main, sincronize as
+outras dez branches e confira os SHAs remotos.
+
+Preserve as quatro branches adicionais.
+
+Entregue o relatório completo, histórico atualizado,
+resultados dos testes, commits e novo prompt
+de continuidade diretamente na conversa.
+
+Trabalhe autonomamente e priorize melhorias
+estruturais perceptíveis durante as partidas.
+
+ASSISTENTE
+Vou conferir as 15 branches, ler o histórico e as evidências e registrar seu pedido no TXT. Começo pelos gols com interseção e pela recuperação dos goleiros.
+
+Registro de bloco • Pedido 1 a 5. Próximo passo — Analisar os 58 contatos, calcular o impacto relativo entre luva e bola, testar o apoio após queda e a saída da sobra.
+ASSISTENTE • As 11 branches continuam em 3b0922e, e as quatro adicionais estão intactas. Dos 58 gols sinalizados, 26 vieram de chutes fortes. O cálculo do impacto desconsiderava a velocidade do corpo do goleiro.
+
+PEDIDO • Melhorar rebotes, cobranças, pressão pós-perda, compensação, aprendizado, passes e corridas falsas. Preservar a série 9405824.
+ASSISTENTE • Nos 48 pares de segunda defesa, o goleiro passou de 38 para 44 defesas após mergulho. Em 360 ms, melhorou de 5 para 8 em 12. Em 620 ms, de 9 para 12. Também encontrei um erro nos rebotes. A ordenação alterava a referência usada para comparar a melhor saída.
+Próximo passo — Corrigir a comparação e a disputa, reduzir a precisão de cabeçadas desequilibradas e faltas distantes, adaptar bote ao erro anterior e direcionar a pressão por posição. Congelar quatro novos lotes.
+
+PEDIDO • Melhorar desempenho em computadores modestos, sem perder física, apresentação e replay.
+ASSISTENTE • Próximo passo — Separar a resolução de impulsos da rotina que gera os quadros, evitar consultas repetidas por identidade entre jogadores distantes e comparar o resultado com o motor congelado. Reduzir a espera inicial da transmissão sem alterar as janelas da auditoria.
+
+PEDIDO • Validar campeonatos prolongados no cliente e guardar as medições.
+ASSISTENTE • A nova rotina de colisões reproduziu a primeira partida auditada e os 48 pares de defesa sem alterar os resultados. Vou usá-la nos lotes restantes, com conferência automática dos jogos já gravados. As quatro sementes inéditas ficaram separadas das anteriores.
+Próximo passo — Simular as quatro divisões no Chromium durante duas horas reais, alternando classificação e rodadas, registrando uso de memória e erros. As interrupções 143 foram reinicializações controladas dos três coletores de jogos.
+
+PEDIDO • Preservar 9405824, jogo 4, e corrigir as regressões.
+ASSISTENTE • O teste progressivo detectou duas falhas. O pênalti em jogo ainda exibia a probabilidade anterior à calibração. Em um desempate, a bola ficou longe demais do goleiro após o contato. Vou corrigir as duas causas sem alterar os limites dos testes e repetir a semente 9405824.
+
+PEDIDO • Reconstruir telas, melhorar legibilidade, mercado, histórico, almanaque e edição, preservar saves e agilizar acesso.
+ASSISTENTE • Próximo passo — Criar controles locais de leitura, comparação simultânea dos dois atletas, consulta das campanhas por edição e balanço de confrontos. Permitir conferir mudanças do elenco antes de gravar. Preparar a transmissão por uma primeira janela menor no navegador e antecipar a seguinte sem revelar o resultado.
+
+PEDIDO • Dar identidade aos 13 estádios, melhorar movimentos, gramado, clima, redes e uso da TV.
+ASSISTENTE • Próximo passo — Incorporar recortes de cobertura, profundidade e refletores específicos de cada estádio à textura existente, variar a passada e o apoio pela velocidade e reforçar a leitura das áreas da transmissão.
+
+PEDIDO • Validar WebKit, matriz e produção.
+ASSISTENTE • Os seis jogos progressivos da semente 9405824, incluindo o jogo 4, passaram sem falhas após as correções. Nos 208 desempates dirigidos, houve 107 gols, 83 defesas e 18 chutes para fora. A frequência de defesas continua alta. A temporada no navegador já completou duas rodadas das quatro divisões.
+Próximo passo — Executar build completo, reconexão e matriz, sem alterar as esperas dos cinco roteiros de navegação. Medir esses roteiros sem as simulações pesadas concorrentes.
+
+PEDIDO • Corrigir pressão, laterais e volantes sem favorecer sementes.
+ASSISTENTE • A média do 9×11 caiu de 37,65 para 30,55 dm, e o fechamento em jogo aberto chegou a 93,04%. O build, o WebKit e as 605 medições passaram. Já a pressão, os laterais e os volantes pioraram nos 30 jogos comparáveis. Vou investigar essas três regressões antes da publicação.
+Próximo passo — Comparar em separado uma versão que conserva o autor real da perda mesmo quando o adversário já domina a bola, planeja a retomada pela trajetória e abre o recuo do volante. Descartar se não melhorar.
+
+PEDIDO • Demonstrar benefício real nas transições.
+ASSISTENTE • A alternativa de perseguição aumentou a recuperação para 355/1191 mas só sustentou 14/40 sequências dos volantes. Próximo passo — Testar um passe de primeira com apoio curto, sem condução adicional quando o volante já identificou um receptor livre.
+
+PEDIDO • Preservar a validação independente, estudar variações e evitar regressões.
+ASSISTENTE • A versão com passe de primeira melhorou a pressão para 368 recuperações em 1.212 perdas e os laterais para 35 em 115. Os volantes completaram mais sequências, mas a taxa caiu para 21 em 55. Vou manter essa experiência separada até verificar o efeito no conjunto. A temporada do navegador chegou à 15ª rodada.
+Próximo passo — Verificar as seis partidas progressivas, as seis completas e os 18 cenários antes de decidir a incorporação. Reunir os 58 casos e os contatos das séries novas com a versão exata do motor.
+
+PEDIDO • Melhorar a física, a continuidade e a recuperação pós-perda. Repetir a auditoria ao mudar o motor.
+ASSISTENTE • A primeira bateria de 500 jogos terminou. Nos 300 comparáveis, as interseções caíram de 46 para 24, os rebotes ao ataque de 53/180 para 27/152 e as defesas consecutivas subiram de 4 para 7. As defesas de corpo caíram de 147 para 134. Vou testar a versão com passe de primeira em outra bateria, com novas sementes reservadas.
+Próximo passo — Guardar o primeiro conjunto e reservar mais quatro lotes sem ajuste sobre eles. Avaliar a mesma versão que passou nos 12 jogos e nos 18 cenários.
+
+PEDIDO • Preservar alterações posteriores.
+ASSISTENTE • A main avançou para cb44db6 durante os testes, com alterações do TeraClub. Vou integrar esses commits e preservar os dois históricos. A branch adicional feature/teraclub ficará no SHA que recebeu do outro trabalho.
+
+PEDIDO • Validar os controles das telas e o build preservando a expansão do TeraClub.
+ASSISTENTE • Integrei a main remota em 4569b90, mantendo os oito acréscimos de histórico e os arquivos do TeraClub. Próximo passo — Exercitar os novos controles de leitura, o duelo de atributos e o filtro do almanaque em 360 e 1366 px, depois repetir a matriz e a reconexão após o merge.
+
+USUÁRIO
+não é pra mexer no teraclub, o tera club ta sendo feito por outra pessoa, a gente so mexe nas 2 que a gente sempre mexeu que e o tera tv fut tera
+
+ASSISTENTE
+Entendido. Vou manter o escopo em FutTera e Tera TV. A integração preservou o trabalho que a outra pessoa já publicou na main. Não editei os arquivos do TeraClub nem atualizei a branch dele. Vou conferir novamente antes de publicar.
+
+Próximo passo — Restringir a publicação aos arquivos do FutTera, da Tera TV e suas evidências. Verificar que o conteúdo do TeraClub corresponde ao recebido da main e que nenhuma branch adicional consta dos comandos de publicação.
+
+PEDIDO • Restringir escopo ao FutTera e à Tera TV.
+ASSISTENTE • Conferi o conteúdo contra a main recebida. Nenhum arquivo do TeraClub aparece nas diferenças. O build e a reconexão da Tera TV no WebKit passaram, assim como as 605 medições de tela. O teste prolongado do FutTera chegou a 920 partidas no navegador.
+Próximo passo — Executar as cinco verificações originais e medir FPS após a coleta de jogos. Só publicar dados e arquivos dos dois produtos autorizados.
+
+USUÁRIO
+tu ta pensando muito em cara que demora
+
+ASSISTENTE
+A demora vem das simulações e do teste de duas horas no navegador. Vou conferir os números agora e adiantar a publicação do que já passou, sem iniciar outra bateria.
+
+USUÁRIO
+já falei que não é pra fazer teste nenhum com 2 horas reais, tu quer fazer tu simula 2h rapidamente ai não 2 horas da vida real
+
+ASSISTENTE
+Vou parar agora o teste em tempo real. Vou simular as duas horas sem esperas e registrar no TXT que, daqui em diante, testes prolongados devem usar tempo acelerado.
+
+Próximo passo — Remover as esperas reais, registrar relógio virtual e duração efetiva separados. Integrar as correções de pênaltis e os históricos já recebidos da main sem editar o TeraClub.
+
+ASSISTENTE • Confirmei que o processo em tempo real parou. Ele havia registrado 1.150 partidas. O novo roteiro usa o relógio virtual do Chromium e separa o tempo simulado do tempo efetivamente gasto. Também preservei as novas correções de pênaltis que chegaram pela main.
+Próximo passo — Publicar somente FutTera e Tera TV, com a avaliação por critério e tela. A versão 9fbb9bb já estava integrada na main. As novas branches de terceiros ficam fora de qualquer envio.
+
+ASSISTENTE • O código já está publicado em 7fcd81c nas 11 branches. Conferi os SHAs e as cinco branches adicionais ficaram intactas, incluindo a nova branch de histórico do TeraClub. Estou fechando o relatório com os resultados finais.
+PEDIDO • Registrar notas, resultados de cada amostra e limites reais.
+ASSISTENTE • Próximo passo — Comparar os 500 jogos da primeira versão com os 500 da segunda sem misturar as amostras. Usar somente os números da segunda para representar o motor de apoio.
+
+ASSISTENTE • O teste acelerado terminou. O navegador simulou duas horas em 3 minutos e 12 segundos, com 38 rodadas e 1.520 partidas. Na versão publicada, os gols com interseção caíram de 46 para 21 no grupo principal e de 12 para 9 no independente.
+PEDIDO • Validar a navegação responsiva.
+ASSISTENTE • Próximo passo — Corrigir o roteiro adicional de 360 px para abrir o menu Mais antes de procurar Mercado e Almanaque. Nenhuma espera dos roteiros originais foi modificada.
+
+PEDIDO • Fechar a entrega com o registro dos dois balões, tempos reais separados dos simulados, notas e pendências.
+ASSISTENTE • O teste de duas horas agora usa relógio virtual. Produção, consultas e painel indisponível passaram. Estou concluindo as verificações de saída dos amistosos, com os limites originais. O TeraClub ficou fora das alterações.
+Próximo passo — Incluir os registros de navegação, desempenho, notas individuais e limites da validação no relatório e conferir as referências remotas.
+
+PEDIDO • Investigar os gols com interseção individualmente e identificar o que ainda precisa de ajuste.
+ASSISTENTE • Os amistosos rápidos e pulados passaram no teste de produção. Na auditoria dos 40 gols com interseção, encontrei 38 com cálculo de impacto da luva e dois sem esse registro. Vou deixar cada lance identificado no relatório.
+Próximo passo — Separar por semente, partida, finalização, profundidade e registro do primeiro impacto, sem transformar sobreposição em defesa automática.
+
+ASSISTENTE • O encerramento natural também passou em produção. Nos três caminhos, o teste confirmou acesso à Liga, criação da Copa e primeira partida. Falta o roteiro no servidor de desenvolvimento e a medição de FPS.
+Próximo passo — Consolidar os resultados da navegação e as quatro velocidades no relatório.
+
+USUÁRIO
+continue
+
+ASSISTENTE
+Vou conferir o que ficou salvo após a troca de ambiente e retomar do último resultado. As duas horas continuam simuladas por relógio virtual.
+Próximo passo — Os cinco roteiros passaram. Repetir somente a medição curta de quadros isolada para verificar a oscilação em 2×. Preservar ambas as medições.
+
+ASSISTENTE
+Os cinco testes passaram nos limites originais. O desempenho ainda oscila muito. Em 2×, medi 6,53 FPS na primeira execução e 25,54 FPS na repetição isolada. Vou publicar as duas medições e manter as notas provisórias.
+A versão de campo foi enviada em 7fcd81c. As evidências de 7c7be50 e o relatório AVALIACAO-APOIO.md detalham 21 critérios e 55 telas. Em 500 jogos foram avaliadas 6.084 finalizações e restam 40 gols com margem negativa. A temporada usou duas horas virtuais em 191,529 segundos reais. Não repetir em tempo real.
+Próximo passo — Conferir a publicação nas 11 branches. Priorizar contatos, volantes, xG independente e tempo por quadro. Manter o escopo exclusivo de FutTera e Tera TV.

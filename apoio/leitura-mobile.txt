@@ -1,0 +1,3 @@
+Port 4173 is in use, trying another one...
+1366 leitura persistente, comparação, campanhas e restauração OK
+360 leitura persistente, comparação, campanhas e restauração OK

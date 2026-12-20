@@ -5213,3 +5213,26 @@ ASSISTENTE • Próximo passo — Comparar os 500 jogos da primeira versão com 
 ASSISTENTE • O teste acelerado terminou. O navegador simulou duas horas em 3 minutos e 12 segundos, com 38 rodadas e 1.520 partidas. Na versão publicada, os gols com interseção caíram de 46 para 21 no grupo principal e de 12 para 9 no independente.
 PEDIDO • Validar a navegação responsiva.
 ASSISTENTE • Próximo passo — Corrigir o roteiro adicional de 360 px para abrir o menu Mais antes de procurar Mercado e Almanaque. Nenhuma espera dos roteiros originais foi modificada.
+
+PEDIDO • Fechar a entrega com o registro dos dois balões, tempos reais separados dos simulados, notas e pendências.
+ASSISTENTE • O teste de duas horas agora usa relógio virtual. Produção, consultas e painel indisponível passaram. Estou concluindo as verificações de saída dos amistosos, com os limites originais. O TeraClub ficou fora das alterações.
+Próximo passo — Incluir os registros de navegação, desempenho, notas individuais e limites da validação no relatório e conferir as referências remotas.
+
+PEDIDO • Investigar os gols com interseção individualmente e identificar o que ainda precisa de ajuste.
+ASSISTENTE • Os amistosos rápidos e pulados passaram no teste de produção. Na auditoria dos 40 gols com interseção, encontrei 38 com cálculo de impacto da luva e dois sem esse registro. Vou deixar cada lance identificado no relatório.
+Próximo passo — Separar por semente, partida, finalização, profundidade e registro do primeiro impacto, sem transformar sobreposição em defesa automática.
+
+ASSISTENTE • O encerramento natural também passou em produção. Nos três caminhos, o teste confirmou acesso à Liga, criação da Copa e primeira partida. Falta o roteiro no servidor de desenvolvimento e a medição de FPS.
+Próximo passo — Consolidar os resultados da navegação e as quatro velocidades no relatório.
+
+USUÁRIO
+continue
+
+ASSISTENTE
+Vou conferir o que ficou salvo após a troca de ambiente e retomar do último resultado. As duas horas continuam simuladas por relógio virtual.
+Próximo passo — Os cinco roteiros passaram. Repetir somente a medição curta de quadros isolada para verificar a oscilação em 2×. Preservar ambas as medições.
+
+ASSISTENTE
+Os cinco testes passaram nos limites originais. O desempenho ainda oscila muito. Em 2×, medi 6,53 FPS na primeira execução e 25,54 FPS na repetição isolada. Vou publicar as duas medições e manter as notas provisórias.
+A versão de campo foi enviada em 7fcd81c. As evidências de 7c7be50 e o relatório AVALIACAO-APOIO.md detalham 21 critérios e 55 telas. Em 500 jogos foram avaliadas 6.084 finalizações e restam 40 gols com margem negativa. A temporada usou duas horas virtuais em 191,529 segundos reais. Não repetir em tempo real.
+Próximo passo — Conferir a publicação nas 11 branches. Priorizar contatos, volantes, xG independente e tempo por quadro. Manter o escopo exclusivo de FutTera e Tera TV.
