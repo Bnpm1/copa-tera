@@ -407,7 +407,7 @@ function Club({ session }) {
         )}
         {page === 2 && (
           <React.Suspense fallback={<section role="status">Carregando importação…</section>}>
-            <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />
+            <Import key={id + ':' + !!full} {...{ team, patch, send, run, tab, admin, full }} blocked={locked || (!admin && !(state.allowAI ?? state.full))} />
           </React.Suspense>
         )}
         {page === 3 && arrival && (

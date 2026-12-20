@@ -48,7 +48,7 @@ export async function transact(token, cmd) {
       uid: token.uid,
       role: user.role,
       club: cmd.team?.id || (cmd.action==='permission'?cmd.id:user.club) || null,
-      result:cmd.action==='permission'?state.blocked.includes(cmd.id):cmd.action==='freeze'?state.frozen:null,
+      result:cmd.action==='aiPolicy'?state.allowAI:cmd.action==='policy'?state.full:cmd.action==='permission'?state.blocked.includes(cmd.id):cmd.action==='freeze'?state.frozen:null,
       at: Date.now(),
       offer,
       run: state.run || null,

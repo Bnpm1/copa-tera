@@ -16,6 +16,7 @@ const names = [
   'Jade Celeste',
   'Kiko Nuvem',
 ]
+const fragments = process.argv.includes('--fragments')
 const score = {
   formation: result.formation === '4-3-3',
   rows: result.players.length,
@@ -33,7 +34,8 @@ for (const [i, name] of names.entries()) {
   const [p] = matches
   score.names++
   score.positions += Number(p.pos === TACTICS['4-3-3'][i][0])
-  score.ovr += Number(p.ovr === 70 + i)
+  if (fragments && i === 10) score.absent += Number(p.ovr == null)
+  else score.ovr += Number(p.ovr === 70 + i)
   score.uncertain += Number(!!p.uncertain)
   const expected = { ...(i === 9 ? {} : { acc: 60 + i }), ...(i === 10 ? {} : { spd: 80 - i }) }
   for (const key of ['acc', 'spd']) {
