@@ -4100,7 +4100,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   return {id:p.id,p,j,i,number:squadNo(i===0?home:away,p,j),slot:base.slot,base:screenPos({x:i===0?base.x*.78:100-base.x*.78,y:base.y}),point:screenPos(point),active:p.id===actor,special:penalty||p.id===event?.passer||p.id===event?.player||p.id===event?.other};})).filter(z=>!removed.has(z.id));
  const identity=penalty?`p${penalty.round}-${side}-${penPhase}`:`${event?.minute||0}-${phase}`;
  settings.current={firstEnd:event?.firstEnd??45,selectable:!!onPick,highlight,zoom,kits,ground,score:event?.score,away:away.id,timeline,playbackBudget,liveStep,onAction,eventType:event?.type,specs,byId:Object.fromEntries(specs.map(z=>[z.id,z])),sides:[specs.filter(z=>z.i===0),specs.filter(z=>z.i===1)],goal:screenPos(ballTarget),shotTarget:screenPos(target),actor:penalty?.player||event?.player,passer:event?.passer,identity,speed,paused,finished,phase,penalty,penPhase,isShot,side,minute:event?.minute||1,endMinute,phaseClock,clockKey:matchId+':'+liveStep,reset:!penalty&&phase===0&&from.x===50&&from.y===50&&event?.minute>1};
- useEffect(()=>{let frame,lastDraw,frames=0,slow=0,light=false,steady=0,quality=2;
+ useEffect(()=>{let frame,lastDraw,frames=0,slow=0,stalls=0,light=false,steady=0,quality=2;
   const canvas=canvasNode.current;
   const fit=()=>{
    if(!canvas?.clientWidth)return;
@@ -4114,15 +4114,20 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(fit):null;
   if(canvas)observer?.observe(canvas);
   motion.current.last=0;const animate=now=>{const m=motion.current,c=settings.current;if(!c){frame=requestAnimationFrame(animate);return;}if((c.paused||c.finished)&&lastDraw===c&&(!c.zoom||m.cameraSettled)){frame=requestAnimationFrame(animate);return}
-  if(!c.paused&&!c.finished&&m.last&&now-m.last<120){
-   if(now-m.last>26)slow++;
-   if(++frames===60){
+  // A very slow visible frame still counts. Ignore background timer throttling.
+  if(!c.paused&&!c.finished&&!document.hidden&&m.last&&now>m.last){
+   const interval=now-m.last
+   frames++
+   if(interval>26)slow++
+   if(interval>=65)stalls++
+   if(frames>=60||stalls>=5){
     const before=quality
     steady=slow<=1?steady+1:0
-    if(slow>=6)quality=Math.max(0,quality-1)
+    if(stalls>=5)quality=0
+    else if(slow>=6)quality=Math.max(0,quality-1)
     else if(steady>=8&&quality<2){quality++;steady=0}
     if(before!==quality){light=quality===0;fit()}
-    frames=slow=0;
+    frames=slow=stalls=0
    }
   }
   lastDraw=c;const dt=m.last?Math.min(34,Math.max(0,now-m.last)):0;m.last=now;

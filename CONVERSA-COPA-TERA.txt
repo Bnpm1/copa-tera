@@ -4896,3 +4896,8 @@ Próximo passo — Conferir as quatro velocidades sem carga simultânea de retra
 ASSISTENTE • Confirmei o build completo e as duas horas de transmissão com dez espectadores e 2.160.000 entregas. O pacote inicial final ficou em 272,19 kB, ou 103,54 kB gzip. As 600 partidas, as notas e a matriz estão preservadas no projeto.
 PEDIDO DO USUÁRIO • Publicar relatório, notas, falas, resultados e limites.
 ASSISTENTE • Próximo passo — Consolidar os 50 itens, separar os testes com espera ampliada e comparar o SHA remoto das 11 branches sem modificar as quatro adicionais.
+
+PEDIDO DO USUÁRIO • Investigar 1× e 2× e melhorar em computadores modestos.
+ASSISTENTE • Encontrei um problema no ajuste automático de qualidade. O jogo ignorava quadros que demoravam 120 ms ou mais, justamente quando o navegador estava mais sobrecarregado. Vou corrigir esse limite e medir as quatro velocidades de novo.
+
+ASSISTENTE • Depois da correção, medi 22,58 FPS em 1× e 20,59 em 2×. Antes, na execução isolada, eram 9,06 e 7,17. A variação entre execuções foi grande, e o jogo segue longe dos 60 FPS. Vou publicar as medições junto com as regressões e as notas.
