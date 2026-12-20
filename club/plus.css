@@ -239,3 +239,8 @@
   .club .pitch button.card[aria-pressed=true] .player-foil>b {animation:club-arrive .18s ease-out}
 }
 @keyframes club-arrive {from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.club .local-reading pre {
+  padding:12px;background:#061b29;color:#d8ffef;white-space:pre-wrap;
+  overflow-wrap:anywhere;border-left:3px solid #81f7cd;font-size:15px;
+}
