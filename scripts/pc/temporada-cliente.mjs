@@ -37,9 +37,15 @@ try{
  await page.waitForFunction(()=>window.ready,null,{timeout:240000})
  const session=await page.context().newCDPSession(page)
  const begin=performance.now(),duration=7200000
+ // The client sees two virtual hours. Never pace the test against real time.
+ await page.clock.install({time:new Date('2026-01-01T12:00:00Z')})
+ await page.clock.pauseAt(new Date('2026-01-01T12:01:00Z'))
+ let virtualMs=0
  let games=0
  for(let i=0;i<=152;i++){
-  await new Promise(r=>setTimeout(r,Math.max(0,begin+duration*i/152-performance.now())))
+  const next=Math.round(duration*i/152)
+  if(next>virtualMs)await page.clock.fastForward(next-virtualMs)
+  virtualMs=next
   const batch=i<152?await page.evaluate(i=>window.roundBatch(i),i):null
   games+=batch?.games||0
   const chars=await page.evaluate(()=>document.body.innerText.length)
@@ -47,8 +53,8 @@ try{
   assert.deepEqual(errors,[])
   if(i%8===0)await session.send('HeapProfiler.collectGarbage')
   const {usedSize}=await session.send('Runtime.getHeapUsage')
-  const sample={i,ms:Math.round(performance.now()-begin),games,chars,usedSize,batch}
-  appendFileSync('defesa/temporada.jsonl',JSON.stringify(sample)+'\n')
+  const sample={i,virtualMs,realMs:Math.round(performance.now()-begin),games,chars,usedSize,batch}
+  appendFileSync('apoio/temporada.jsonl',JSON.stringify(sample)+'\n')
  }
  assert.equal(games,1520)
  console.log('38 rodadas concluídas',games)
