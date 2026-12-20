@@ -303,3 +303,5 @@ ASSISTENTE
 Os cinco testes passaram nos limites originais. O desempenho ainda oscila muito. Em 2×, medi 6,53 FPS na primeira execução e 25,54 FPS na repetição isolada. Vou publicar as duas medições e manter as notas provisórias.
 A versão de campo foi enviada em 7fcd81c. As evidências de 7c7be50 e o relatório AVALIACAO-APOIO.md detalham 21 critérios e 55 telas. Em 500 jogos foram avaliadas 6.084 finalizações e restam 40 gols com margem negativa. A temporada usou duas horas virtuais em 191,529 segundos reais. Não repetir em tempo real.
 Próximo passo — Conferir a publicação nas 11 branches. Priorizar contatos, volantes, xG independente e tempo por quadro. Manter o escopo exclusivo de FutTera e Tera TV.
+
+ASSISTENTE • Antes da publicação detectei 7d2ec67 na main, com desvio de companheiro em faltas e novo histórico. Próximo passo — Preservar integralmente a atualização, conferir o motor compartilhado e sincronizar somente as 11 referências já autorizadas.

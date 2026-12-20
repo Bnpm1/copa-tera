@@ -1,6 +1,6 @@
 # FutTera e Tera TV · Apoio e recuperação
 
-Base publicada em 3b0922e. O desenvolvimento ocorreu na main. As expansões publicadas por terceiros em cb44db6 e 9fbb9bb foram incorporadas sem alterações próprias no TeraClub. Os cinco ramos adicionais encontrados ao final ficaram fora do envio. Os 50 itens da [Retomada](AVALIACAO-RETOMADA.md) continuam como referência. Esta rodada não encerra todos.
+Base publicada em 3b0922e. O desenvolvimento ocorreu na main. As expansões publicadas por terceiros em cb44db6 e 9fbb9bb foram incorporadas sem alterações próprias no TeraClub. Os seis ramos adicionais encontrados ao final ficaram fora do envio. Os 50 itens da [Retomada](AVALIACAO-RETOMADA.md) continuam como referência. Esta rodada não encerra todos.
 
 [Notas interativas](apoio/notas.html) · [21 critérios e 55 telas](apoio/notas.md) · [Conversa](CONVERSA-COPA-TERA.txt) · [Registro técnico](apoio/REGISTRO-TECNICO.txt)
 
@@ -228,3 +228,7 @@ As notas são avaliações editoriais provisórias. As colunas de tela mostram a
 |52|TV|Apostas|9,35 → 9,35|9,35 → 9,35|9,35 → 9,35|0 / 0 / 0|11/11 · Geometria atual. Referência anterior — Teste de saldo e anulação|Conferência visual de saldo durante reconexão|
 |53|TV|Encerramento|9,45 → 9,45|9,40 → 9,40|9,40 → 9,40|0 / 0 / 0|11/11 · Acesso à próxima partida|Destacar retorno à sala|
 |54|TV|Final e taça|9,95 → 9,95|9,50 → 9,50|9,65 → 9,65|0 / 0 / 0|11/11 · Geometria atual. Referência anterior — 11 resoluções, sem reconstrução própria|Taça no Windows a 150%|
+
+## Integração posterior
+
+A main recebeu 7d2ec67 durante a publicação. Foi preservado o desvio de companheiros em faltas do motor compartilhado. As medições acima antecedem essa mudança. Uma sexta branch adicional permaneceu fora do envio.
