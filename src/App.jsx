@@ -6356,7 +6356,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  },[rosterKey,ready,busy,official?.offline,data.clubRoster])
  function publicReport(t,edition){
   const {games,ranking,format,table,champion,championId}=studioCup(t,cupTeams,edition,null)
-  return {edition,format,ranking,table,champion,championId,games:games.map(({stage,names,score,pen,from})=>({stage,names,score,pen,from}))}
+  return {edition,format,ranking,table,champion,championId,games:games.map(({stage,names,score,pen,from,clubIds})=>({stage,names,score,pen,from,clubIds}))}
  }
  const finishedCount=data.tournament?.games.filter(g=>g.result).length||0
  const publishedCount=shared?.report?.games.filter(g=>g.score).length||0

@@ -1,3 +1,4 @@
+import { fixtureIds, sameFixture } from '../tv/club/fixtures'
 import React, { useState } from 'react'
 import { phaseName } from './session'
 import { tacticalLineup } from '../tv/club/model'
@@ -147,7 +148,7 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
                       </button>
                     ))}
                     {g.names.map((name, i) => {
-                      const t = clubs.find((c) => c.name === name)
+                      const t = clubs.find((c) => c.id === fixtureIds(g, clubs)[i])
                       if (!t) return null
                       const old = other?.clubs.find((c) => c.id === t.id)
                       return (
@@ -176,9 +177,9 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
                       <p>
                         Confrontos em #{other.report.edition} ·{' '}
                         {other.report.games
-                          .filter((x) => x.score && g.names.every((name) => x.names.includes(name)))
+                          .filter((x) => x.score && sameFixture(g, clubs, x, other.clubs))
                           .map((x) => x.names[0] + ' ' + x.score.join(' × ') + ' ' + x.names[1])
-                          .join(' / ') || 'Sem confronto com esses nomes'}
+                          .join(' / ') || 'Sem confronto identificado'}
                       </p>
                     )}
                   </details>
