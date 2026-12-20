@@ -26,6 +26,12 @@ Esta seção atualiza as avaliações anteriores. Uso a mesma escala de cinco qu
 
 - [Regressão combinada](avaliacao-teraclub/sincronizacao/radar-combinado.json). Nas 24 partidas com quatro velocidades, positionNotReady passou de uma ocorrência a zero. A execução corrigida teve 1.054.541 amostras de renderização e nenhuma falha. O lote mudou de 63 para 61 gols e de 9 para 38 cobranças de desempate. Os totais descrevem esses ensaios, sem comprovar equivalência estatística da jogabilidade. O caso isolado pode ser repetido com `node scripts/club-free-kick.mjs`.
 
+### Controle por partida e produção
+
+A sequência de sementes do lote contínuo divergiu no jogo 5, logo após a falta do jogo 4. Para separar esse efeito, repeti a regressão com [as 24 sementes originais](avaliacao-teraclub/sincronizacao/sementes.json), uma partida por chamada a runRadarRegression, com start igual a n, end igual a n + 1, seed igual a startSeed, stress ativo e velocidades 0,5 / 1 / 2 / 4. Resultado de 1.026.275 amostras de renderização sem falhas, 63 gols e nove cobranças de desempate no jogo 8, mesmos totais da referência 7fcd81c. Isso não garante igualdade lance a lance.
+
+O merge 7d2ec67 foi publicado e preservado pelo merge concorrente a529600. O Render confirmou a529600 na Copa e 7fcd81c na TV, cuja pasta tv permaneceu idêntica. Os [56 recursos públicos](avaliacao-teraclub/sincronizacao/render.txt) coincidiram byte a byte com a cópia local. A API /club/config respondeu em produção e a tela de login abriu sem estouro horizontal em 360 × 800, 768 × 1024 e 1440 × 900. [Arquivos das duas integrações](avaliacao-teraclub/sincronizacao/arquivos.txt).
+
 ## Revisão de posições após c7d51f3
 
 [Captura do TTS após trocar Fubuki de ZAG para LD](avaliacao-teraclub/continuacao/tts-posicoes.png). O ensaio usa o emulador, sem dados da competição real. A posição natural permanece ZAG até uma edição explícita. O teste também alterou posição natural e pé, salvou e verificou a persistência após recarga. Para reproduzir, use os emuladores e o build de teste descritos no guia. Antes das trocas, com uma segunda instância local do mesmo backend em PORT=8901, execute `node scripts/club-positions.mjs ../acessos-demo.jsonl`.

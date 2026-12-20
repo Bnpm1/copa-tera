@@ -1,0 +1,222 @@
+{
+  "runs": [
+    {
+      "n": 0,
+      "startSeed": 72291,
+      "games": 1,
+      "goals": 2,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42994
+    },
+    {
+      "n": 1,
+      "startSeed": 242439170,
+      "games": 1,
+      "goals": 4,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42556
+    },
+    {
+      "n": 2,
+      "startSeed": 106718545,
+      "games": 1,
+      "goals": 5,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 43438
+    },
+    {
+      "n": 3,
+      "startSeed": 3313345550,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42081
+    },
+    {
+      "n": 4,
+      "startSeed": 2139472303,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42102
+    },
+    {
+      "n": 5,
+      "startSeed": 1098607305,
+      "games": 1,
+      "goals": 2,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42075
+    },
+    {
+      "n": 6,
+      "startSeed": 4038725429,
+      "games": 1,
+      "goals": 0,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 41621
+    },
+    {
+      "n": 7,
+      "startSeed": 778582593,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42995
+    },
+    {
+      "n": 8,
+      "startSeed": 854278159,
+      "games": 1,
+      "goals": 0,
+      "penalties": 9,
+      "failures": {},
+      "renderSamples": 50633
+    },
+    {
+      "n": 9,
+      "startSeed": 2888455638,
+      "games": 1,
+      "goals": 2,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42991
+    },
+    {
+      "n": 10,
+      "startSeed": 238396454,
+      "games": 1,
+      "goals": 4,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 41648
+    },
+    {
+      "n": 11,
+      "startSeed": 2408953050,
+      "games": 1,
+      "goals": 5,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 43420
+    },
+    {
+      "n": 12,
+      "startSeed": 714828245,
+      "games": 1,
+      "goals": 7,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42098
+    },
+    {
+      "n": 13,
+      "startSeed": 3636960477,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 43853
+    },
+    {
+      "n": 14,
+      "startSeed": 2881926960,
+      "games": 1,
+      "goals": 1,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42510
+    },
+    {
+      "n": 15,
+      "startSeed": 537490211,
+      "games": 1,
+      "goals": 2,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42535
+    },
+    {
+      "n": 16,
+      "startSeed": 941322353,
+      "games": 1,
+      "goals": 1,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42975
+    },
+    {
+      "n": 17,
+      "startSeed": 2063432168,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42096
+    },
+    {
+      "n": 18,
+      "startSeed": 610833209,
+      "games": 1,
+      "goals": 2,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42086
+    },
+    {
+      "n": 19,
+      "startSeed": 794926693,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 41631
+    },
+    {
+      "n": 20,
+      "startSeed": 356576557,
+      "games": 1,
+      "goals": 4,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42086
+    },
+    {
+      "n": 21,
+      "startSeed": 591603225,
+      "games": 1,
+      "goals": 0,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42097
+    },
+    {
+      "n": 22,
+      "startSeed": 3887419370,
+      "games": 1,
+      "goals": 1,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 41199
+    },
+    {
+      "n": 23,
+      "startSeed": 2222399395,
+      "games": 1,
+      "goals": 3,
+      "penalties": 0,
+      "failures": {},
+      "renderSamples": 42555
+    }
+  ],
+  "goals": 63,
+  "penalties": 9
+}
