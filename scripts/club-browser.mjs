@@ -67,7 +67,7 @@ try {
       await click(p, 'Minha escalação')
       await p.getByLabel('Formação').selectOption('4-4-2')
       await p.locator('.card').nth(1).click()
-      await click(p, 'Mover no campo')
+      await p.getByText(/toque em outra carta para trocar/).waitFor()
       await p.locator('.card').nth(2).click()
       await click(p, 'Confirmar escalação')
       await p.getByText('Escalação confirmada.', { exact: true }).waitFor()

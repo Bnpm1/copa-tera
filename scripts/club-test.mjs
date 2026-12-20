@@ -73,6 +73,14 @@ try {
   const fake = structuredClone(x)
   fake.players[1].name = 'Outro'
   await deny(edit(fake), 403)
+  const masked = structuredClone(x)
+  masked.players[1].pos = 'VOL'
+  masked.players[1].detail[0] = masked.players[1].detail[0] === 90 ? 80 : 90
+  await deny(edit(masked), 403)
+  const keeper = structuredClone(x)
+  keeper.players[0].pos = 'LD'
+  keeper.players[1].pos = 'GOL'
+  await deny(edit(keeper), 403)
   const policy = async (full) => admin.send({ action: 'policy', version: (await read()).version, full })
   await policy(true)
   fake.players[1].name = y.players[1].name
@@ -141,6 +149,10 @@ try {
   await policy(true)
   const changed = structuredClone(after.clubs[1])
   const received = changed.players.find(p => changed.traded.includes(p.id))
+  const previousFoot = received.foot
+  received.foot = previousFoot === 'E' ? 'D' : 'E'
+  await deny(edit(changed, b), 403)
+  received.foot = previousFoot
   received.detail[0] = received.detail[0] === 90 ? 80 : 90
   await deny(edit(changed, b), 403)
   await policy(false)

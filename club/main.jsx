@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Shield, ArrowRightLeft, Trophy, ScanLine, LayoutGrid, LogOut, Check, ArrowRight } from 'lucide-react'
 import Session, { phaseName } from './session'
 import {
-  ids,
+  ids, stadiumNames,
   TACTICS,
   POS,
   calculateOverall,
@@ -49,9 +49,10 @@ function Card({ team, player: p, pos = p.pos, index }) {
 }
 function Pitch({ team, selected, select, swap, locked }) {
   const coords = lineupCoordinates(team)
-  const pointer = useRef(null)
+  const pointer = useRef(null), dragged = useRef(false)
   const [drag, setDrag] = useState(null)
   function start(e, id) {
+    dragged.current = false
     if (locked || !e.isPrimary || e.button !== 0 || id === team.manualXI.ids[0]) return
     e.currentTarget.setPointerCapture(e.pointerId)
     pointer.current = { id, x: e.clientX, y: e.clientY, pointerId: e.pointerId }
@@ -61,7 +62,7 @@ function Pitch({ team, selected, select, swap, locked }) {
     if (!down || down.pointerId !== e.pointerId) return
     const dx = e.clientX - down.x, dy = e.clientY - down.y
     if (!down.moved && Math.hypot(dx, dy) < 7) return
-    down.moved = true
+    down.moved = dragged.current = true
     const hit = document.elementsFromPoint(e.clientX, e.clientY)
       .find(el => el.matches('button.card') && el.dataset.player !== down.id)
     setDrag({ id: down.id, dx, dy, target: hit?.dataset.player })
@@ -99,7 +100,7 @@ function Pitch({ team, selected, select, swap, locked }) {
             onPointerUp={end}
             onPointerCancel={end}
             onLostPointerCapture={end}
-            onClick={() => select(p.id)}
+            onClick={e => { if (!e.detail || !dragged.current) select(p.id) }}
             title={p.name + ' · ' + pos + ' · Origem ' + p.pos}
           >
             <Card team={team} player={p} pos={pos} index={i} />
@@ -119,6 +120,8 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
     }
   }, [team, selected])
   const player = team.players.find((p) => p.id === selected) || team.players[0]
+  const slots = tacticalLineup(team)
+  const fieldPos = slots.find(z => z.player.id === player.id).pos
   const protectedPlayer = !admin && team.traded?.includes(player.id)
   function edit(delta) {
     const p = { ...player, ...delta }
@@ -133,13 +136,20 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
     select(from)
   }
   function choose(id) {
-    if (move && id !== selected && !locked) return swap(selected, id)
-    setMove(false)
+    if (move && id !== selected && !locked && id !== team.manualXI.ids[0]) return swap(selected, id)
+    setMove(!locked && id !== team.manualXI.ids[0] && !(move && selected === id))
     select(id)
   }
   return (
     <div className="two">
-      <Pitch {...{ team, selected, swap, locked }} select={choose} />
+      <div className="pitch-panel">
+        <p role="status" className="move-hint">
+          {locked ? 'Escalação bloqueada' : move
+            ? player.name + ' · ' + fieldPos + ' — toque em outra carta para trocar ou na mesma para cancelar.'
+            : 'Toque em duas cartas para trocar de posição ou arraste uma sobre a outra.'}
+        </p>
+        <Pitch {...{ team, selected, swap, locked }} select={choose} />
+      </div>
       <section>
         <label>
           Formação
@@ -147,6 +157,7 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
             disabled={locked}
             value={team.formation}
             onChange={(e) => {
+              setMove(false)
               const formation = e.target.value
               patch({
                 formation,
@@ -161,26 +172,27 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
           </select>
         </label>
         <div className="player-focus">
-          <Card team={team} player={player} />
+          <Card team={team} player={player} pos={fieldPos} index={team.manualXI.ids.indexOf(player.id)} />
           <div><small>Titular · {team.id}</small><h2>{player.name}</h2>
         <p>
-          {player.pos}　•　{player.ovr} OVR
+          {fieldPos} em campo · {player.ovr} OVR
         </p>
         </div></div>
-        <button disabled={locked || player.pos === 'GOL'} onClick={() => setMove(!move)}>
-          {move ? 'Cancelar movimento' : 'Mover no campo'}
-        </button>
-        <p>
-          {move
-            ? 'Escolha outra carta de linha para inverter as posições.'
-            : 'Toque para consultar. Arraste uma carta de linha sobre outra ou use Mover no campo.'}
-        </p>
-        {!full && <p>Dados individuais protegidos pela organização.</p>}
+        <label>
+          Posição em campo
+          <select disabled={locked || fieldPos === 'GOL'} value={player.id}
+            onChange={e => swap(player.id, e.target.value)}>
+            {slots.filter(z => (z.pos === 'GOL') === (fieldPos === 'GOL')).map(z =>
+              <option key={z.player.id} value={z.player.id}>{z.pos} · {z.player.name}</option>)}
+          </select>
+        </label>
+        <p>A troca muda a função no gramado. A posição natural define o cálculo do OVR.</p>
+        {!full && <p>Nome e atributos protegidos pela organização.</p>}
         {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
-        <fieldset disabled={locked || !full || protectedPlayer}>
+        <fieldset disabled={locked || protectedPlayer}>
           <label>
             Nome do jogador
-            <input value={player.name} maxLength={56} onChange={(e) => edit({ name: e.target.value })} />
+            <input disabled={!full} value={player.name} maxLength={56} onChange={(e) => edit({ name: e.target.value })} />
           </label>
           <div className="cols">
             <label>
@@ -197,17 +209,9 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
                 <option value="D">Direito</option>
               </select>
             </label>
-            {['heightCm', 'weightKg'].map((k, i) => (
-              <label key={k}>
-                {i ? 'Peso (kg)' : 'Altura (cm)'}
-                <input
-                  type="number"
-                  value={player[k] ?? ''}
-                  onChange={(e) => edit({ [k]: e.target.value ? Number(e.target.value) : null })}
-                />
-              </label>
-            ))}
           </div>
+        </fieldset>
+        <fieldset disabled={locked || !full || protectedPlayer}>
           <details>
             <summary>Atributos · 10 a 99</summary>
             <div className="cols">
@@ -407,83 +411,9 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     </>
   )
 }
-function Competitions({ state, archive, run }) {
-  const [sort, setSort] = useState('g')
-  const [past, setPast] = useState(null),
-    report = past?.report || state.report
-  return (
-    <section>
-      <h2>{past ? 'Arquivo #' + report.edition : phaseName[state.phase]}</h2>
-      <div className="actions">
-        <button onClick={() => setPast(null)}>Atual</button>
-        {state.archives.map((x) => (
-          <button key={x.id} onClick={() => run(async () => setPast(await archive(x.id)))}>
-            Copa #{x.edition}
-          </button>
-        ))}
-      </div>
-      {!report && <p>Quando a organização iniciar a Copa, os jogos e os resultados aparecerão aqui.</p>}
-      {report && (
-        <>
-          <h3>
-            {report.format} · #{report.edition}
-          </h3>
-          {report.champion && <strong>Campeão · {report.champion}</strong>}
-          {report.table.length > 0 && (
-            <div className="standings">
-              <table>
-                <caption>Classificação</caption>
-                <thead><tr>{['Clube','P','J','V','E','D','SG'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-                <tbody>{report.table.map(([name,...stats], i) =>
-                  <tr key={name}><th>{i+1}. {name}</th>{stats.slice(0,6).map((v,j)=><td key={j}>{v}</td>)}</tr>
-                )}</tbody>
-              </table>
-            </div>
-          )}
-          <h3>Jogos · {report.games.filter(g => g.score).length}/{report.games.length}</h3>
-          {report.games.map((g, i) => (
-            <article key={i}>
-              <small>Jogo {i+1} · {g.stage}</small>
-              <div className="score-row"><span>{g.names[0]}</span><b>{g.score?.join(' × ') || '×'}</b><span>{g.names[1]}</span></div>
-              {g.pen && <strong>Pênaltis {g.pen.join(' × ')}</strong>}
-              {g.from?.some(Boolean) && <small> Origem · {g.from.filter(Boolean).map(n => 'Jogo '+n).join(' / ')}</small>}
-            </article>
-          ))}
-          <div className="actions">
-            <button aria-pressed={sort === 'g'} onClick={() => setSort('g')}>Artilharia</button>
-            <button aria-pressed={sort === 'a'} onClick={() => setSort('a')}>Assistências</button>
-          </div>
-          {report.ranking.slice().sort((a,b) => b[sort]-a[sort] || a.name.localeCompare(b.name)).map((p,i) =>
-            <p key={i}>{i+1}. <b>{p.name}</b> · {p.team} · {p.g} gols · {p.a} assistências · {p.j} jogos</p>
-          )}
-        </>
-      )}
-      {past && (
-        <details>
-          <summary>Escalações congeladas</summary>
-          {past.clubs.map((t) => (
-            <article key={t.id}>
-              <strong>
-                {t.name} · {t.formation}
-              </strong>
-              <p>
-                {tacticalLineup(t)
-                  .map((s) => s.pos + ' ' + s.player.name + ' (' + s.player.ovr + ')')
-                  .join(' • ')}
-              </p>
-            </article>
-          ))}
-        </details>
-      )}
-      <h3>Histórico de campeões</h3>
-      {state.titles.map((x, i) => (
-        <article key={i}>
-          #{x.edition}　{x.champion}
-        </article>
-      ))}
-    </section>
-  )
-}
+const Competitions = React.lazy(() => import('./Competitions').catch(() => ({
+  default: () => <section role="alert">Não foi possível carregar as competições. Confira a conexão e recarregue.</section>,
+})))
 function Club({ session }) {
   const { state, member, logout, send, offline } = session,
     admin = member.role === 'admin'
@@ -494,7 +424,7 @@ function Club({ session }) {
     [busy, wait] = useState(false),
     [message, notify] = useState('')
   const current = state.clubs.find((t) => t.id === id),
-    team = draft || current,
+    team = draft || { ...current, groundName: current.groundName || stadiumNames[id] },
     stale = draft && draft.version !== current.version
   const locked = busy || offline || state.phase !== 'preparation' || !!stale,
     full = state.full || admin
@@ -636,6 +566,7 @@ function Club({ session }) {
                       <input
                         type={i >= 4 ? 'color' : 'text'}
                         value={team[k] || ''}
+                        placeholder={k === 'groundName' ? stadiumNames[id] : undefined}
                         maxLength={55}
                         onChange={(e) => patch({ [k]: e.target.value })}
                       />
@@ -715,7 +646,11 @@ function Club({ session }) {
             locked={locked || !!draft}
           />
         )}
-        {page === 4 && <Competitions {...{ state, run }} archive={session.archive} />}
+        {page === 4 && (
+          <React.Suspense fallback={<section role="status">Carregando competições…</section>}>
+            <Competitions {...{ state, run }} archive={session.archive} />
+          </React.Suspense>
+        )}
         {(page < 2 || draft) && (
           <footer>
             {draft && <button onClick={() => setDraft(null)}>Descartar rascunho</button>}

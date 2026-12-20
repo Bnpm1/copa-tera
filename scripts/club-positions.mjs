@@ -1,0 +1,52 @@
+// Disposable demo only. Run before the exchange suite.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+import { stadiumNames, ids } from '../tv/club/model.js'
+const origin = 'http://127.0.0.1:4173'
+const api = 'http://127.0.0.1:8901/club/'
+assert((await fetch(api + 'config',{headers:{Origin:origin}}).then(r=>r.json())).demo)
+assert(ids.every(id=>stadiumNames[id]))
+const user = readFileSync(process.argv[2],'utf8').trim().split('\n').map(s=>JSON.parse(s)).find(u=>u.login==='TTS')
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+try {
+  const p = await browser.newPage({viewport:{width:1440,height:900}})
+  p.setDefaultTimeout(10000)
+  await p.route('http://127.0.0.1:8899/club/**', route=>route.continue({url:route.request().url().replace('8899','8901')}))
+  await p.goto(origin+'/club/')
+  await p.fill('[name=login]',user.login)
+  await p.fill('[name=password]',user.password)
+  await p.press('[name=password]','Enter')
+  assert.equal(await p.getByLabel('Estádio').inputValue(),'Arena do Tamborzão')
+  const lineup = ()=>p.getByRole('button',{name:'Minha escalação'}).click()
+  await lineup()
+  const card = p.locator('.pitch button').filter({hasText:'Fubuki'})
+  const label = p.locator('.player-focus small').first()
+  const slot = p.getByLabel('Posição em campo')
+  assert.equal(await p.getByText(/Altura \(cm\)|Peso \(kg\)/).count(),0)
+  await card.click()
+  assert.equal(await card.getAttribute('data-slot'),'ZAG')
+  await p.locator('.pitch [data-slot=LD]').click()
+  assert.match(await label.innerText(),/LD/)
+  assert.equal(await card.locator('.foil-slot').textContent(),'LD')
+  assert.equal(await card.getAttribute('data-slot'),'LD')
+  assert.equal(await p.getByLabel('Posição natural').inputValue(),'ZAG')
+  if (process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+'/tts.png',fullPage:true})
+  await slot.selectOption({index:2})
+  assert.match(await label.innerText(),/ZAG/)
+  await p.getByLabel('Posição natural').selectOption('VOL')
+  await p.getByLabel('Pé').selectOption('E')
+  assert(await p.getByLabel('Nome do jogador').isDisabled())
+  assert.equal(await slot.locator('option').count(),10)
+  const save = p.waitForResponse(r=>r.url().endsWith('/club/action')&&r.request().method()==='POST')
+  await p.getByRole('button',{name:'Salvar alterações'}).click()
+  assert.equal((await save).status(),200)
+  await p.reload()
+  await lineup()
+  await card.click()
+  assert.equal(await p.getByLabel('Posição natural').inputValue(),'VOL')
+  assert.equal(await p.getByLabel('Pé').inputValue(),'E')
+  assert.equal(await card.getAttribute('data-slot'),'ZAG')
+  assert.equal(await p.locator('.pitch .card').count(),11)
+  console.log('TTS · estádio, clique, seletor, posição natural, pé, proteção e persistência OK')
+} finally { await browser.close() }

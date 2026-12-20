@@ -396,12 +396,12 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .club button {
     transition:
-      background-color 0.18s,
+
       outline-color 0.18s;
   }
 }
 @media (min-width: 941px) {
-  .club .pitch {
+  .club .pitch-panel {
     position: sticky;
     top: 8px;
   }
@@ -507,3 +507,5 @@ body {
 .standings :is(th,td) { padding: .6em; border-bottom: 1px solid var(--border) }
 .standings th:first-child { text-align: left }
 .standings td:nth-child(2) { color: var(--mint); font-weight: bold }
+
+.club .move-hint { color: #a6ffe5; font-weight: 600; margin: 0 0 12px; min-height: 2.8em }
