@@ -1959,3 +1959,19 @@ button.ft-feature:hover{border-color:#77efdc}
 .v-units [data-sign="1"]{color:#76ecc1}.v-units [data-sign="-1"]{color:#ff97a4}
 .tera-main table thead th{position:sticky;top:0;background:#142137;z-index:2}
 @media(max-width:520px){.v-seasons,.v-balance,.v-ledger{padding:10px}.v-units{grid-template-columns:repeat(2,1fr)}.v-balance footer{gap:4px;font-size:.75rem}}
+
+.rt-form,.rt-summary,.rt-byline{font-variant-numeric:tabular-nums}
+.rt-form{margin:16px 0;padding:16px;border:1px solid #295254;background:linear-gradient(125deg,#102f32,#0a1c2e);border-radius:14px}
+.rt-form header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rt-form select{border:1px solid #456478;background:#102133;color:#fff;padding:10px;border-radius:8px;max-width:100%}
+.rt-form>div,.rt-summary{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rt-form article,.rt-byline,.rt-summary>div{display:grid;gap:5px;align-content:start}
+.rt-form progress{width:100%;accent-color:#78edd6}
+.rt-form article:last-child progress{accent-color:#b5a6ff}
+.rt-form article strong{font-size:clamp(18px,2vw,24px)}
+.rt-form small,.rt-summary span,.rt-byline small{color:#c7dae5}
+.rt-summary{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.rt-summary>div{border-left:3px solid var(--v-brand,#7dd3fc);padding:10px 14px;background:#122238}
+.rt-summary strong{font-size:24px}
+.rt-byline{margin-top:12px;padding:12px;border-top:1px solid #649fb2}
+@media(max-width:600px){.rt-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-summary span{font-size:13px}.rt-form>div{grid-template-columns:1fr}}

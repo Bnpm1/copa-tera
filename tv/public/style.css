@@ -565,3 +565,5 @@ body nav [aria-selected=true],body nav button.active{box-shadow:inset 0 -3px #63
 body :is(input,button,select,summary,a):focus-visible{outline:3px solid #91fff3;outline-offset:2px}
 #roomChat{border-inline-start:2px solid #52ded6}
 @media(prefers-reduced-motion:reduce){#lobby .art,#pre h1,.score{animation:none!important;transition:none!important}}
+#recover-signal:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#412f1d;color:#ffecbd;border-bottom:2px solid #ffbe5c;padding:12px}
+#recover-signal button{background:#ffce7d;color:#211a15;min-height:44px;padding:8px 16px;border-radius:8px}

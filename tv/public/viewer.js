@@ -352,7 +352,7 @@ officialOnly.setAttribute('aria-pressed','false')
 officialOnly.onclick=()=>{
  const active=officialOnly.getAttribute('aria-pressed')!=='true'
  officialOnly.setAttribute('aria-pressed',String(active))
- messages.classList.toggle('only-official',active)
+ messages.classList.toggle('only-official',active);filterLines()
 }
 const chatTools=node('div',''),lookup=node('input',''),latestLine=node('button','Últimas ↓')
 chatTools.className='chat-lookup'
@@ -360,16 +360,24 @@ lookup.type='search'
 lookup.placeholder='Nome ou mensagem'
 lookup.setAttribute('aria-label','Buscar nas últimas 50 mensagens')
 const plain=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+const matchCount=node('small','')
+matchCount.setAttribute('role','status')
 function filterLines(){
  const q=plain(lookup.value)
- for(const row of messages.children)row.hidden=!!q&&!row.dataset.search?.includes(q)
+ let count=0
+ for(const row of messages.children){
+  row.hidden=!!q&&!row.dataset.search?.includes(q)
+  if(!row.hidden&&(!messages.classList.contains('only-official')||row.classList.contains('host-line')))count++
+ }
+ matchCount.textContent=q?(count?count+' mensagens encontradas':'Sem mensagens para esta busca'):''
+ matchCount.hidden=!q
 }
 lookup.oninput=filterLines
 latestLine.onclick=()=>{
  lookup.value='';filterLines();messages.scrollTop=messages.scrollHeight
 }
 chatTools.append(lookup,latestLine)
-$('#chatIdentity').after(officialOnly,chatTools)
+$('#chatIdentity').after(officialOnly,chatTools,matchCount)
 let me='',reply=null
 const muteKey='tera-muted-'+location.hash.slice(1)
 try{for(const nick of JSON.parse(localStorage.getItem(muteKey)||'[]'))muted.add(nick)}catch{}
@@ -425,6 +433,7 @@ function chatLine(line,history=false){
  })
  row.append(node('p',line.text),actions);messages.append(row)
  while(messages.childElementCount>50)messages.firstElementChild.remove()
+ if(lookup.value)filterLines()
  if(nearBottom||history)messages.scrollTop=messages.scrollHeight
  if(chatBox.hidden&&!history)chatButton.textContent='Chat · '+(++unread)
 }
@@ -931,8 +940,21 @@ function bracket(d){
   }))
 
 }
+const connectionNote=node('section','')
+connectionNote.id='recover-signal'
+connectionNote.hidden=true
+const stateText=node('span',''), reconnectNow=node('button','Reconectar agora')
+stateText.setAttribute('role','status')
+reconnectNow.type='button'
+reconnectNow.onclick=()=>connect()
+connectionNote.append(stateText,reconnectNow)
+document.querySelector('body>header').after(connectionNote)
 function connect(){
  if(stopped||!valid(channel)||socket?.readyState===WebSocket.CONNECTING||socket?.readyState===WebSocket.OPEN)return
+ if(!connectionNote.hidden){
+  stateText.textContent='Restabelecendo a transmissão…'
+  reconnectNow.disabled=true
+ }
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
  const channelSocket=socket
@@ -943,6 +965,7 @@ function connect(){
  socket.onopen=()=>{
   clearTimeout(timeout)
   if(socket!==channelSocket)return channelSocket.close()
+  connectionNote.hidden=true
   clearPlayback()
   socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
  }
@@ -1025,6 +1048,11 @@ function connect(){
  socket.onclose=()=>{
   clearTimeout(timeout)
   if(socket!==channelSocket)return
+  if(!stopped){
+   connectionNote.hidden=false
+   stateText.textContent=navigator.onLine?'Sinal interrompido. Reconexão automática em andamento.':'Sem rede. A transmissão volta quando houver conexão.'
+   reconnectNow.disabled=false
+  }
   direct?.close();direct=null
   draft.disabled=compose.querySelector('button').disabled=true
   if(!stopped)put('#chatStatus','Reconectando…')

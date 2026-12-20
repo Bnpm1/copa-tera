@@ -4774,3 +4774,72 @@ FutTera • rodada após 42e3892
 Pedido — Preservar os amistosos, desenvolver os 50 itens, validar e sincronizar as 11 branches. Durante a execução o usuário pediu encerramento imediato, sem repetir ensaios.
 Resposta — Entrega parcial do motor e das telas em b4db180. Seis partidas progressivas passaram e houve 38 segundas defesas em 48 pares. Sem aumento das notas.
 Registro e próximos passos em virada/REGISTRO-TECNICO.txt e AVALIACAO-VIRADA.md.
+
+FutTera • retomada em cb21530
+
+USUÁRIO
+Continue o FutTera em Bnpm1/copa-tera diretamente na main.
+
+Último commit confirmado:
+cb21530fd6b26dcc25f577ae757e9022282ce12a
+
+Motor e interface:
+b4db180
+
+As 11 branches foram sincronizadas e verificadas.
+Preserve alterações posteriores e as quatro branches adicionais.
+
+Leia CONVERSA-COPA-TERA.txt, AVALIACAO-CAMPO-VIVO.md,
+AVALIACAO-VIRADA.md e as evidências da pasta virada.
+
+Continue os 50 itens solicitados anteriormente.
+Priorize inteligência, goleiros, física e preservação
+dos amistosos. Conclua as validações pendentes,
+incluindo 300 jogos comparáveis, 100 independentes,
+100 inéditos, 55 telas em 11 resoluções e WebKit.
+
+Não aumente notas artificialmente.
+Preserve todas as funcionalidades, saves e identidades.
+Publique na main e sincronize as outras dez branches
+sem sobrescrever trabalho posterior.
+
+ATUALIZE O TXT COM SEU BALAO MEU BALAO
+
+e de AS NOTAS DETALHADAS DE TUDO E O QUE FALTA MELHORAR
+
+ASSISTENTE
+Vou conferir a main, ler o histórico e as evidências e registrar no TXT seu pedido e minha resposta. Vou separar as notas anteriores das que os novos testes sustentarem, com as pendências de cada item.
+
+Próximo passo — Medir o custo da simulação e reproduzir WebKit antes de iniciar os lotes. As 11 referências continuam em cb21530. As quatro adicionais ficam intactas.
+
+USUÁRIO • Validar todas as resoluções e retomar a TV.
+ASSISTENTE • WebKit 27.2 passou na reconexão com a sala isolada. Próximo passo — Medir 605 combinações, iniciar o relay de duas horas e reduzir o custo de cálculo dos movimentos.
+
+USUÁRIO • Priorizar inteligência, física e goleiros e preservar identidades e formatos.
+ASSISTENTE • O desempate ainda enviava a bola ao pé do goleiro depois de decidir se haveria defesa. Próximo passo — Lançar cada cobrança pelo motor, resolver a colisão antes de somar o placar e conservar o caminho de leitura dos replays antigos. Distinguir corrida, marcação e sobra no cálculo das decisões.
+
+USUÁRIO • Concluir 300 jogos comparáveis, 100 independentes e 100 inéditos e documentar as notas.
+ASSISTENTE • Próximo passo — Congelar o motor para as três amostras. Salvar cada jogo ao término, inclusive os indicadores de controle e de rebote. Reservar novas sementes para a terceira amostra, pois as anteriores já foram publicadas.
+
+USUÁRIO • Reduzir o pacote principal, garantir os amistosos e a abertura de súmulas.
+ASSISTENTE • A matriz de componentes passou em 605 combinações, sem transbordamento de página ou botão cortado. O módulo principal ainda contém o planejador inteiro por causa da reprodução de partidas sem trajetória e do caminho sem Worker. Próximo passo — Isolar o planejamento da página inicial na compilação e testar a produção. O Worker mantém o motor completo.
+
+USUÁRIO • Continuar as telas e corrigir regressões antes da publicação.
+ASSISTENTE • As 605 medições geométricas passaram. A primeira divisão do pacote dependia do nome de um parâmetro alterado pelo esbuild. Próximo passo — Corrigir a transformação, rever o histórico por competição, criar comparação entre mandante e visitante, resumir a forma recente na imprensa, permitir comparar títulos por divisão e tornar a reconexão da TV visível.
+
+USUÁRIO • Preservar TV, login e histórico de chat, conferir a semente 9405824.
+ASSISTENTE • Os seis jogos progressivos passaram, com 28/28 contatos e 1024/1125 fechamentos. O contador de busca do chat precisava reconhecer a classe real das mensagens do organizador e reagir à entrada de novas mensagens. Próximo passo — Corrigir o contador e repetir a matriz sobre as telas finais.
+
+USUÁRIO • Investigar cada tipo de finalização, sem decidir a defesa antes da trajetória.
+ASSISTENTE • O tempo visual de 1.200 ms inclui um segundo de voo na disputa por pênaltis. Próximo passo — Comparar a mesma série de cobranças com o tempo físico de voo e medir o contato por lado. Preservar a amostra de partidas congelada e identificar separadamente o ensaio dirigido.
+
+USUÁRIO • Dar as notas detalhadas de tudo, evidências e o que falta melhorar.
+ASSISTENTE • Próximo passo — Consolidar separadamente os gols, xG, Brier, contato com o goleiro, sobras e corridas falsas por amostra. Cruzar os 41 casos antigos por semente, partida e chute e explicitar a diferença entre sobreposição e defesa fisicamente possível.
+
+USUÁRIO • Conferir os 30 gols com interseção e os 11 independentes.
+ASSISTENTE • Os 66 registros pertencem a uma versão mais antiga. Até a única chave em comum tem técnica e instante diferentes. Próximo passo — Usar somente os 4.803 chutes da versão correta e validar margem e instante em cada uma das 41 linhas. O Vite gerou 271,57 kB de JavaScript principal, 103,22 kB gzip.
+
+REGISTRO TÉCNICO • As entradas de bloco com o pedido abreviado sintetizam a solicitação original do usuário. As falas literais são identificadas à parte.
+ASSISTENTE • O build do Vite passou. O pacote inicial caiu de 352,22 para 271,57 kB. No teste de 208 pênaltis, encurtar o voo da bola mudou só uma defesa. Vou verificar como o goleiro inicia a reação e manter essa experiência fora da versão publicada.
+PEDIDO DO USUÁRIO • Validar xG de forma inédita e preservar os resultados tradicionais.
+ASSISTENTE • Próximo passo — Congelar a versão de referência e reservar quatro novos lotes para validação após definir a calibração somente com os 300 jogos. A prévia da terceira série servirá como controle extra.

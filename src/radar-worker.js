@@ -36,7 +36,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
  const duration=high?clamp(len/210,.95,1.95):shot?clamp(len/290,.32,1.25):clamp(len/280,.2,1.35)
  const gravity=98.1,air=high?duration:seg.finishStyle==='cavadinha'?1.58:seg.finishStyle==='rasteira'?.28:shot?Math.min(duration,.72):.29
  const targetHeight=seg.finishStyle==='rasteira'?1.4:seg.finishStyle==='cavadinha'?19:seg.header?9:seg.finishStyle==='forte'?8:14
- const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:shot&&!seg.shootout?targetHeight:shot&&seg.keeperAction?targetHeight:reception)
+ const z0=seg.header?.height||0,z1=seg.aerial?.height||(seg.claim?18:shot&&(!seg.shootout||seg.testLine)?targetHeight:shot&&seg.keeperAction?targetHeight:reception)
  const vz=(z1-z0)/air+gravity*air/2
  const bend=seg.parry?0:(seg.header?.style==="direcionado"?(b.y>275?.4:-.4):seg.spin||0)*Math.min(1,len/230)*(high?18:seg.finishStyle==='colocada'?25:seg.finishStyle==='rasteira'?3:seg.finishStyle==='forte'?5:shot?7:2)
  const n=seg.samplesCount*2,out=new Float32Array((n+1)*3)
@@ -46,7 +46,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   out[3*k+1]=lerpRadar(a.y,b.y,t)+curve*(b.x-a.x)/(len||1)
   out[3*k+2]=Math.max(0,z0+vz*time-gravity*time*time/2)
  }
- if(shot&&seg.diver&&!seg.shootout){
+ if(shot&&seg.diver&&(!seg.shootout||seg.testLine)){
+  // Both sides use the same goal in a shootout.
+  const defendsLeft=seg.shootout?seg.shootout.goalEnd===1:seg.sides[seg.diver]===0
   const action=seg.keeperAction||{},j=seg.ids.indexOf(seg.diver),width=seg.ids.length
   // Predict from the opening flight only. Both wrists have a fixed target
   // after commitment. Never use the current sample to set a wrist coordinate.
@@ -72,7 +74,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const hipAtContact=seg.openFlight?lerpRadar(startY,seg.end.players[seg.diver].y,fraction):startY
   const shift=clamp((predictedY-hipAtContact)*(seg.openFlight?.87:.45),-14,14)
   const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
-  const push=(seg.sides[seg.diver]===0?1:-1)*(15+model.height*.018)
+  const push=(defendsLeft?1:-1)*(15+model.height*.018)
   seg.wristPlan={begin,reachMs,shift,push,projected,duration:seg.duration}
   // For an intended reception, the goalkeeper moves to the interception
   // plane. Keep one arm guarding the body while the other covers the dive.
@@ -116,10 +118,10 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const margin=Math.min(left,right)-reach-3
    // Closest approach is a diagnostic, not evidence that the keeper caught the ball.
    const x=out[k*3],y=out[k*3+1],elapsed=k/n*seg.duration
-   const beforeLine=seg.sides[seg.diver]===0?x>=25:x<=975
+   const beforeLine=defendsLeft?x>=25:x<=975
    const reactionMs=Math.max(0,(action.reversal?210:135)-body.react+body.fatigue*45)+(seg.recoveringMs||0)*.5
    const ready=elapsed>=reactionMs
-   const pitchSide=seg.sides[seg.diver]===0?dx>=-3:dx<=3
+   const pitchSide=defendsLeft?dx>=-3:dx<=3
    let handMargin=Infinity,handZ=12,hand
    for(const h of hands){
     const phase=clamp((elapsed-h.begin)/h.reachMs,0,1)
@@ -166,7 +168,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     const approach=((hand.push*.78*rate-vx)*nx+(hand.shift*rate-vy)*ny+((hand.z-12)*rate-vz)*nz)/len
     const reboundX=vx+Math.max(0,approach)*1.32*nx/len
     const exitY=vy+Math.max(0,approach)*1.32*ny/len
-    const flightToLine=(seg.sides[seg.diver]===0?25-x:975-x)/(reboundX||.00001)
+    const flightToLine=(defendsLeft?25-x:975-x)/(reboundX||.00001)
     turned=vx*reboundX<0||flightToLine>0&&flightToLine<600&&Math.abs(y+exitY*flightToLine-275)>45
    }
    if(seg.openFlight&&part!=='mãos'&&overlap<0&&front>0){
@@ -241,8 +243,14 @@ function intercept(seg,endpoint){
  }
 }
 function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null){
- const current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||wanted[id])}]));
- const order=[...ids].sort((a,b)=>Number(anchors.includes(b))-Number(anchors.includes(a)));
+ const current={}
+ for(const id of ids){
+  const p=previous[id]||wanted[id]
+  current[id]={x:p.x,y:p.y}
+ }
+ const order=[],free=[]
+ for(const id of ids)(anchors.includes(id)?order:free).push(id)
+ order.push(...free)
  const cap=(momentum ? .128 : .143)*dt,minGap=spacing;
  for(const id of order){const from=current[id],goal=wanted[id],dx=goal.x-from.x,dy=goal.y-from.y,len=Math.hypot(dx,dy);if(len<.0001)continue;let step=Math.min(len,cap),angle=Math.atan2(dy,dx);
   if(momentum&&anchors.includes(id)&&!duel&&spacing===34){
@@ -281,10 +289,13 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
   // The same short list is valid for every alternative step. No
   // candidate can move by more than step from this starting point.
   const obstacles=[]
+  const fixed=anchors.includes(id)
   for(const other of ids){
    if(id===other)continue
+   const q=current[other]
+   if(Math.abs(q.x-from.x)>minGap+step||Math.abs(q.y-from.y)>minGap+step)continue
    const p=current[other],same=sides[id]===sides[other]
-   if(!same&&(!momentum||anchors.includes(id)))continue
+   if(!same&&(!momentum||fixed))continue
    const gap=same?minGap:16,r=gap+step
    if(Math.abs(p.x-from.x)>r||Math.abs(p.y-from.y)>r)continue
    const old=radarDistance(from,p)
