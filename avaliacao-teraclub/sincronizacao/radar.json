@@ -1,0 +1,28 @@
+{
+  "antes": {
+    "games": 24,
+    "samples": 512855,
+    "renderSamples": 1080802,
+    "failures": {
+      "penaltyResult": 13,
+      "penalty": 2,
+      "detached": 106
+    },
+    "maxPossessionGap": 26.73358968443374,
+    "maxPlayerStep1x": 2.957380944917392,
+    "goals": 70,
+    "penalties": 64,
+    "sha256": "a520669d23b6ee2bc6fbaa9d89a9b2a2bc564458fba7acf2e049a7bd83fae3f8"
+  },
+  "depois": {
+    "games": 24,
+    "samples": 512855,
+    "renderSamples": 1080802,
+    "failures": {},
+    "maxPossessionGap": 20.989171518995125,
+    "maxPlayerStep1x": 2.957380944917392,
+    "goals": 70,
+    "penalties": 64,
+    "sha256": "a0ab84847eb3bd7be558a931b3483e1d2b91b4bd809dff994f5e6cf698152b10"
+  }
+}

@@ -31,7 +31,7 @@ const api =
     (import.meta.env.DEV || localPreview ? 'http://127.0.0.1:8899' : 'https://tera-tv.onrender.com')) +
   '/club/'
 async function call(path, options) {
-  const res = await fetch(api + path, { ...options, signal: AbortSignal.timeout(35000) })
+  const res = await fetch(api + path, { ...options, signal: AbortSignal.timeout(45000) })
   const data = await res.json()
   if (!res.ok) throw Error(data.error || 'Serviço indisponível.')
   return data

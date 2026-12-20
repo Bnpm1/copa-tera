@@ -29,7 +29,7 @@ const Import = React.lazy(() =>
     default: ({ tab }) => (
       <section>
         <p role="alert">
-          Não foi possível carregar a importação. Confira a conexão e recarregue após salvar seu rascunho.
+          Falha na importação. Confira a conexão e recarregue após salvar.
         </p>
         <button onClick={() => tab(1)}>Editar manualmente</button>
       </section>
@@ -52,27 +52,18 @@ function Card({ team, player: p, pos = p.pos, index }) {
   const number = squadNo(team, p, index ?? team.players.indexOf(p))
   return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
 }
-const Lineup = React.lazy(() =>
-  import('./Lineup').catch(() => ({ default: () => <p>Recarregue para abrir a escalação.</p> })),
-)
-const Trades = React.lazy(() =>
-  import('./Trades').catch(() => ({ default: () => <p>Recarregue para abrir as trocas.</p> })),
-)
-const Museum = React.lazy(() =>
-  import('./Museum').catch(() => ({ default: () => <p>Recarregue para acessar a sala de troféus.</p> })),
-)
-const Admin = React.lazy(() =>
-  import('./Admin').catch(() => ({ default: () => <p>Recarregue para abrir o painel.</p> })),
-)
-const Competitions = React.lazy(() =>
-  import('./Competitions').catch(() => ({
-    default: () => (
-      <section role="alert">
-        Não foi possível carregar as competições. Confira a conexão e recarregue.
-      </section>
-    ),
-  })),
-)
+function panel(load) {
+  return React.lazy(() =>
+    load().catch(() => ({
+      default: () => <section role="alert">Confira a conexão e recarregue para abrir esta área.</section>,
+    })),
+  )
+}
+const Lineup = panel(() => import('./Lineup'))
+const Trades = panel(() => import('./Trades'))
+const Museum = panel(() => import('./Museum'))
+const Admin = panel(() => import('./Admin'))
+const Competitions = panel(() => import('./Competitions'))
 function Club({ session }) {
   const { state, member, logout, send, offline } = session,
     admin = member.role === 'admin'
@@ -274,10 +265,7 @@ function Club({ session }) {
         {conflict && (
           <section className="conflict" role="alert">
             <strong>Outra aba alterou ou descartou o rascunho de {id}.</strong>
-            <p>
-              Salvar está pausado. Compare a versão desta aba com a da outra antes de escolher. Nenhuma opção
-              publica o clube.
-            </p>
+            <p>Escolha o rascunho local. Salve depois para publicar.</p>
             <div className="actions">
               <button
                 onClick={() => {
@@ -469,8 +457,7 @@ function Club({ session }) {
         <details>
           <summary>Instalar TeraClub</summary>
           <p>
-            No Chrome ou Edge, abra o menu e escolha Instalar aplicativo. No iPhone ou iPad, use Compartilhar
-            e Adicionar à Tela de Início no Safari. Conecte-se à internet para entrar e salvar.
+            Chrome ou Edge → Instalar aplicativo. Safari → Compartilhar → Adicionar à Tela de Início. Requer internet.
           </p>
         </details>
       </main>
