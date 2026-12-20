@@ -5249,3 +5249,79 @@ ASSISTENTE • Antes da publicação detectei 7d2ec67 na main, com desvio de com
 
 💬 Assistente · Integrei 56bc475 em 7d2ec67 sem force push. O merge concorrente a529600 preservou a mudança. Render ativo nessa revisão para Copa e TeraClub e em 7fcd81c para TV, sem alterações na pasta tv. API de produção disponível e 56/56 recursos idênticos. Repeti as 24 partidas fixando a semente de cada uma após detectar divergência na sequência a partir do jogo 5. Voltaram os 63 gols e nove cobranças originais, zero falhas em 1.026.275 amostras. Nota de 8,64 para 9,00. Encerramento documental sem nova implantação.
 Prompt de continuidade · Continue Bnpm1/copa-tera após a529600. Leia os dois registros, TERACLUB.md, AVALIACAO-TERACLUB.md e avaliacao-teraclub/sincronizacao. Verifique a main remota, faça backup e abra branch. Preserve trabalho concorrente, 14 contas, 13 clubes, 143 jogadores, dados da TV e saves. Sem cobrança, segredos, nova carga, reset, torneio oficial de teste ou force push. Gemini já respondeu com sucesso. Priorize separar IA de edição ampla, testar prints sintéticos variados com omissões, revisar contraste manualmente, validar instalação e PiP prolongado em Safari e dispositivos físicos, ampliar regressões com sementes por partida. Registre nos dois TXT, reavalie e confira main e Render após validação.
+
+FutTera • Impulso após a529600
+💬 USUÁRIO
+Continue o FutTera e Tera TV em Bnpm1/copa-tera, diretamente na main.
+Último commit publicado e verificado a5296003a42cb85f0a7f4c036391d5a8b1696988.
+As 11 branches foram sincronizadas. Preserve as seis branches adicionais e qualquer alteração posterior.
+NÃO ALTERE O TERACLUB. Outra pessoa está desenvolvendo o TeraClub. Nosso escopo é exclusivamente FutTera e Tera TV.
+Leia integralmente CONVERSA-COPA-TERA.txt, AVALIACAO-RETOMADA.md, AVALIACAO-APOIO.md, apoio/REGISTRO-TECNICO.txt, apoio/notas.md, apoio/amostras.json, apoio/intersecoes.csv, apoio/historico-58.csv, apoio/chutes.csv, apoio/jogos.csv, apoio/pares.json, apoio/temporada.jsonl, apoio/testes.txt, apoio/fps.txt, apoio/fps-isolado.txt, apoio/matriz/chromium.json.
+Continue os 50 pedidos originais registrados no histórico. Atualize o TXT com meu balão e seu balão antes de cada bloco de alterações. Priorize mudanças estruturais perceptíveis.
+MOTOR
+1. Resolver as 21 interseções principais, 9 independentes e 10 inéditas restantes.
+2. Recuperar as defesas corporais, atualmente 146.
+3. Melhorar as sete defesas consecutivas.
+4. Melhorar as 44/48 segundas defesas após queda, especialmente as 8/12 em 360 ms.
+5. Reduzir os 32 rebotes ao ataque em 169.
+6. Preservar a cobertura 9×11 de 30,99 e resolver as três regressões restantes contra Campo Vivo.
+7. Melhorar pressão pós-perda de 368/1212, laterais de 35/115 e volantes de 21/55.
+8. Recuperar triangulações, que caíram de 60 para 37, e comprovar vantagem das corridas falsas.
+9. Aprofundar aprendizagem individual, treinadores, movimentação, planejamento e colisões.
+10. Preservar a correção da semente 9405824.
+XG
+300 jogos — 663 gols e 737,513 xG. 100 independentes — 211 gols e 241,377 xG. 100 inéditos — 226 gols e 247,779 xG.
+Brier principal 0,121777. Independente 0,130393. Inédito 0,125377.
+Recalibrar sem reaproveitar amostras examinadas como validação cega. Criar outra amostra realmente inédita.
+VISUAL E DESEMPENHO
+Reconstruir individualmente as 55 telas. Melhorar articulação corporal, animações, estádios, transmissão, gramado e premiações.
+Última medição isolada 0,5× — 33,48 FPS. 1× — 20,02 FPS. 2× — 25,54 FPS. 4× — 22,76 FPS.
+Investigar variação entre execuções. Meta de 60 FPS estáveis. Pacote inicial 273,03 kB e 103,87 kB gzip.
+PROIBIDO FAZER TESTES DE DUAS HORAS REAIS. Simular duas horas rapidamente utilizando relógio virtual e scripts/pc/temporada-cliente.mjs.
+Preservar amistosos, campeonatos, Liga, 80 clubes, 13 clubes oficiais, 17 formações, jogadores, identidades, saves, mercado, históricos, carteiras, apostas, saldos e Tera TV.
+Repetir os cinco testes de navegação, 300 jogos comparáveis, 100 independentes, 100 inéditos, 30 jogos da semente 7831451, 9×11, segunda defesa, matriz de 605 combinações, WebKit, FPS e build.
+Notas atuais IA 9,710 Visual 9,590 Responsividade 9,444 Geral 9,538.
+Não aumentar artificialmente. Reavaliar individualmente os 21 critérios e as 55 telas com evidências e pendências.
+Publicar na main, sincronizar somente as outras dez branches autorizadas e conferir os SHAs.
+Entregar relatório completo, notas, resultados, histórico atualizado e novo prompt na conversa.
+Trabalhe autonomamente e sem testes prolongados em tempo real.
+
+💬 ASSISTENTE
+Vou conferir a main, as branches e os registros da rodada anterior antes de alterar o motor. O escopo continua restrito a FutTera e Tera TV, com relógio virtual para a temporada.
+A main recebeu o commit 74f4541 após a rodada anterior. Já o incorporei. Dos 40 gols com interseção, 16 vieram de finalizações de peito, 14 de chutes fortes, nove de pênaltis e um de coxa.
+Próximo passo — Rever o impacto, o apoio após queda, as linhas defensivas e as alternativas de passe. Estimar ajustes de xG apenas nos 300 jogos antigos. Reservar quatro sementes novas.
+
+💬 USUÁRIO • Repetir a bateria comparável e independente e criar outra amostra realmente inédita.
+💬 ASSISTENTE • A segunda defesa após queda passou de 44 para 46 em 48 pares. Próximo passo — Congelar os parâmetros e separar a saída por grupo. Não ajustar o motor usando o lote inédito.
+
+💬 USUÁRIO • Melhorar articulação, animações, gramado, transmissão e desempenho, preservando as apresentações.
+💬 ASSISTENTE • A segunda defesa após mergulho passou de 44 para 46 em 48 pares. Em 360 ms, subiu de 8 para 10 em 12. A bateria de 500 jogos está rodando com os parâmetros fixados. Também encontrei um problema visual que escondia as linhas de passe e o campo de visão sob o gramado.
+Próximo passo — Corrigir a ordem do desenho, distinguir gestos e aliviar o custo de composição sem modificar a simulação nem o protocolo.
+
+💬 USUÁRIO • Reconstruir individualmente as telas e preservar as funcionalidades de gestão.
+💬 ASSISTENTE • A correção de desenho já coloca as informações táticas sobre o gramado. Agora vou trabalhar nas telas de gestão, com comparações de campanhas, distribuição dos placares e projeções da classificação. Vou preservar as ações existentes de mercado, súmula e recuperação de saves.
+Próximo passo — Criar painéis interativos baseados nos resultados existentes, sem gravar cenários hipotéticos nos saves. Conferir as larguras no Chromium.
+
+💬 USUÁRIO • Melhorar Tera TV, preservar login e transmissão e simular duas horas pelo relógio virtual.
+💬 ASSISTENTE • Próximo passo — Permitir que o espectador destaque um atleta e veja suas opções sem enviar comandos ao transmissor. Isolar as evidências de temporada na pasta impulso.
+
+💬 USUÁRIO • Testar as novas telas e comprovar resultados sem elevar as notas artificialmente.
+💬 ASSISTENTE • Próximo passo — Exercitar os controles de projeção, súmula, almanaque, artilharia e seleção local da TV em larguras de celular e desktop. Verificar visualmente o resultado.
+
+💬 USUÁRIO • Corrigir regressões antes de publicar.
+💬 ASSISTENTE • O Vite detectou duas funções Forecast. Próximo passo — Dar um nome específico à simulação de placar, manter a projeção de temporada existente e repetir os testes que não chegaram a iniciar.
+
+💬 USUÁRIO • Preservar a correção de 9405824 e eliminar jogadores presos.
+💬 ASSISTENTE • O teste progressivo encontrou uma reposição em que o cobrador terminou a 31,1 metros da bola, no jogo 1 da semente 9405824. Reproduzi o lateral da fase 85. O cobrador parou em x=32 entre dois companheiros. A rota procurava liberar a chegada e faltava liberar a saída.
+Próximo passo — Detectar ausência de progresso em reposições e deslocar o grupo de bloqueio para dentro do campo, respeitando velocidade e distâncias. Repetir os seis jogos e as quatro velocidades sem mudar tolerâncias. A série de 500 já iniciada mantém o código carregado no início.
+
+💬 USUÁRIO • Reduzir o pacote inicial e preservar Tera TV, login e transmissões.
+💬 ASSISTENTE • Consegui reproduzir e corrigir o lateral. Dois companheiros bloqueavam a saída do cobrador junto à linha. A reprodução curta passou, e a verificação completa continua. O primeiro build também passou, mas o pacote inicial cresceu.
+Próximo passo — Carregar o estúdio ao abrir ou retomar um canal ativo. Conferir produção, pacote e reconexão sem criar transmissão pública.
+
+💬 USUÁRIO • Investigar a oscilação entre as velocidades e medições de FPS.
+💬 ASSISTENTE • WebKit 27.2 passou pela reconexão, descarte de pacotes antigos, nova partida e login. Próximo passo — Instrumentar exclusivamente o ensaio de FPS para separar o tempo de desenho no JavaScript dos intervalos entre quadros, com ordem normal e inversa no mesmo cenário.
+
+💬 USUÁRIO • Preservar atualizações posteriores da main e as branches adicionais.
+💬 ASSISTENTE • Os seis jogos progressivos de 9405824 passaram nas quatro velocidades, incluindo o jogo 4. A temporada terminou com 1.520 partidas em 6 minutos e 28 segundos reais para duas horas virtuais. Também detectei outra atualização da main e uma sétima branch adicional.
+Próximo passo — Integrar 5cedfd6 sem alterar a política de edição recebida e manter a sétima branch adicional fora de qualquer publicação.

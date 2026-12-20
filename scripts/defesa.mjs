@@ -4,7 +4,7 @@ import {runRadarRegression} from './radar-regression.mjs'
 const read=file=>fs.readFileSync(file,'utf8')
 const app=read('src/App.jsx')
 const worker=read('src/radar-worker.js')
-const root=process.env.SERIE==='apoio'?'apoio':'defesa'
+const root=process.env.SERIE==='impulso'?'impulso':process.env.SERIE==='apoio'?'apoio':'defesa'
 const seeds=JSON.parse(read(root+'/sementes.json'))
 const hook=' if(AUDIT){q.games++;continue}'
 const code=runRadarRegression.toString().replace('wrist:flight?.wristRead','impact:flight?.gloveImpact,wrist:flight?.wristRead')

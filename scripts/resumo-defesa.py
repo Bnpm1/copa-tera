@@ -2,7 +2,7 @@
 import csv,json,collections,math
 from pathlib import Path
 import os
-root=Path('apoio' if os.getenv('SERIE')=='apoio' else 'defesa')
+root=Path('impulso' if os.getenv('SERIE')=='impulso' else 'apoio' if os.getenv('SERIE')=='apoio' else 'defesa')
 seeds=json.loads((root/'sementes.json').read_text())
 def table(name,columns,rows):
  with (root/name).open('w',newline='') as f:

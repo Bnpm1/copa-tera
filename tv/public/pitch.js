@@ -233,7 +233,7 @@ function shirtSprite(canvas,dye,kit,ink,number){
  return layers
 }
 let reducedMotion
-export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
+export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
  const groundKey=ground?[ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|'):'plain'
  const cached=stadiumTextures.get(canvas)
  if(cached?.key===groundKey)m.pitchTexture=cached.texture
@@ -272,38 +272,6 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const view=camera(canvas,m)
   ctx.translate(-view.x,-view.y);ctx.scale(view.zoom,view.zoom)
  }else replayCamera.delete(canvas)
- // Use already visible poses. Replay traces stop at the current sample.
- if(!party&&(c.highlight||m.tv?.replayZoom)){
-  const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
-  const mirror=(m.tv?.half===2||c.minute>(c.firstEnd??45))?-1:1
-  if(actor&&p){
-   const face=m.angles?.[id]?.head??(actor.i?Math.PI:0)
-   const heading=Math.atan2(Math.sin(face),mirror*Math.cos(face))
-   const half=.91+(actor.p.vis??actor.p.ovr??65)*.009
-   ctx.save();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,170,heading-half,heading+half);ctx.closePath()
-   ctx.fillStyle='#a8ffdc25';ctx.fill();ctx.strokeStyle='#adffdb88';ctx.lineWidth=1.4;ctx.stroke()
-   if(m.tv?.replayZoom||m.owner===id){
-    const routes=c.specs.filter(z=>z.i===actor.i&&z.id!==id&&m.players[z.id]).map(z=>{
-     const q=m.players[z.id],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)
-     const gap=Math.min(...c.specs.filter(x=>x.i!==z.i&&m.players[x.id]).map(x=>{
-      const v=m.players[x.id],t=clamp(((v.x-p.x)*dx+(v.y-p.y)*dy)/(d*d||1),0,1)
-      return Math.hypot(v.x-p.x-dx*t,v.y-p.y-dy*t)
-     }))
-     return {q,d,gap,visible:Math.cos(Math.atan2(dy,dx)-heading)>Math.cos(half)}
-    }).filter(r=>r.visible&&r.d<320).sort((a,b)=>b.gap-a.gap).slice(0,3)
-    ctx.setLineDash([7,6]);ctx.lineWidth=2.5
-    for(const r of routes){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(r.q.x,r.q.y);ctx.strokeStyle=r.gap>22?'#a2ffe8':'#ffd58d';ctx.stroke()}
-   }
-   ctx.restore()
-  }
-  if(m.pathView){
-   const {trace,from,to,progress}=m.pathView,X=x=>mirror===1?x:1000-x
-   ctx.save();ctx.strokeStyle='#ffe39b';ctx.lineWidth=3;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(X(from.x),from.y);ctx.lineTo(X(to.x),to.y);ctx.stroke()
-   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(X(from.x),from.y)
-   for(let j=1;j<=Math.floor(progress*12);j++)ctx.lineTo(X(trace[j][0]),trace[j][1])
-   ctx.lineTo(m.ball.x,m.ball.y);ctx.strokeStyle='#9afbec';ctx.stroke();ctx.restore()
-  }
- }
  let positions=m.players;
  if(party){
   const t=clamp(party.progress*1.6,0,1),ease=t*t*(3-2*t);
@@ -325,6 +293,39 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   }
  }
  ctx.drawImage(m.pitchTexture,0,0);
+ // Use already visible poses. Replay traces stop at the current sample.
+ if(!party&&(c.highlight||m.tv?.replayZoom)){
+  const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
+  const mirror=(m.tv?.half===2||c.minute>(c.firstEnd??45))?-1:1
+  if(actor&&p){
+   const face=m.angles?.[id]?.head??(actor.i?Math.PI:0)
+   const heading=Math.atan2(Math.sin(face),mirror*Math.cos(face))
+   const half=.91+(actor.p.vis??actor.p.ovr??65)*.009
+   ctx.save();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,170,heading-half,heading+half);ctx.closePath()
+   ctx.fillStyle='#a8ffdc25';ctx.fill();ctx.strokeStyle='#adffdb88';ctx.lineWidth=1.4;ctx.stroke()
+   if(m.tv?.replayZoom||m.owner===id||c.highlight){
+    const routes=c.specs.filter(z=>z.i===actor.i&&z.id!==id&&m.players[z.id]).map(z=>{
+     const q=m.players[z.id],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)
+     const gap=Math.min(...c.specs.filter(x=>x.i!==z.i&&m.players[x.id]).map(x=>{
+      const v=m.players[x.id],t=clamp(((v.x-p.x)*dx+(v.y-p.y)*dy)/(d*d||1),0,1)
+      return Math.hypot(v.x-p.x-dx*t,v.y-p.y-dy*t)
+     }))
+     return {q,d,gap,visible:Math.cos(Math.atan2(dy,dx)-heading)>Math.cos(half)}
+    }).filter(r=>r.visible&&r.d<320).sort((a,b)=>b.gap-a.gap).slice(0,3)
+    ctx.setLineDash([7,6]);ctx.lineWidth=2.5
+    for(const r of routes){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(r.q.x,r.q.y);ctx.strokeStyle=r.gap>22?'#a2ffe8':'#ffd58d';ctx.stroke()}
+   }
+   ctx.restore()
+  }
+  if(m.pathView){
+   const {trace,from,to,progress}=m.pathView,X=x=>mirror===1?x:1000-x
+   ctx.save();ctx.strokeStyle='#ffe39b';ctx.lineWidth=3;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(X(from.x),from.y);ctx.lineTo(X(to.x),to.y);ctx.stroke()
+   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(X(from.x),from.y)
+   for(let j=1;j<=Math.floor(progress*12);j++)ctx.lineTo(X(trace[j][0]),trace[j][1])
+   ctx.lineTo(m.ball.x,m.ball.y);ctx.strokeStyle='#9afbec';ctx.stroke();ctx.restore()
+  }
+ }
+
  if(party&&!quiet){
   ctx.save()
   const confetti=c.ground?.color||'#fcd34d'
@@ -392,7 +393,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ids.push(id);dots.push(dot)
  }
  positions=points
- const smallPitch=canvas.clientWidth<520,gap=smallPitch?31:25
+ const smallPitch=(c.displayWidth||canvas.clientWidth)<520,gap=smallPitch?31:25
  for(let k=0;k<6;k++){
  let separated=false
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
@@ -420,14 +421,16 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  const rising=m.rising?.id===z.id?m.rising.amount:0
  const angle=m.angles?.[z.id],mirror=(m.tv?.half===2||c.minute>(c.firstEnd??45))?-1:1
- const step=gait.get(z.id)||{x:v.x,y:v.y,t:stamp,phase:0,dir:z.i?Math.PI:0}
+ const step=gait.get(z.id)||{x:v.x,y:v.y,t:stamp,phase:z.j*.87,dir:z.i?Math.PI:0}
  const dx=v.x-step.x,dy=v.y-step.y,travel=Math.hypot(dx,dy)
  const running=!quiet&&!waiting&&!moving&&stamp-step.t<150&&travel>.08&&travel<24
  if(running){
-  step.phase=(step.phase+travel*.16)%(Math.PI*2)
+  step.phase=(step.phase+travel*clamp(.176-(step.speed??105)*.00015,.137,.176))%(Math.PI*2)
   const turn=Math.atan2(dy,dx)-step.dir
   const maxTurn=clamp((stamp-step.t)*.018,.12,1.35)
-  step.dir+=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-maxTurn,maxTurn)
+  const arc=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-maxTurn,maxTurn)
+  step.bank=(step.bank||0)*.6+arc*.4
+  step.dir+=arc
  }else if(travel>=24)step.dir=angle?.run??(z.i?Math.PI:0)
  const paceNow=running?travel*1000/Math.max(6,stamp-step.t):0
  step.speed=(step.speed??paceNow)*.64+paceNow*.36
@@ -437,7 +440,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const pace=clamp(step.speed/105,.4,1)
   const swing=Math.sin(step.phase)
   const lean=clamp((paceNow-step.speed)/80,-1,1)
-  ctx.translate(lean*1.7,Math.sin(2*step.phase)*pace*.68)
+  ctx.translate(lean*1.7,(step.bank||0)*pace*3+Math.sin(2*step.phase)*pace*.68)
   for(const sign of [-1,1]){
    ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
    ctx.beginPath();ctx.moveTo(-2,sign*4);const lift=Math.max(0,-sign*Math.cos(step.phase))
@@ -472,6 +475,10 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   ctx.restore()
  }
  if(rising&&!moving){
+  const brace=clamp(rising,0,1)
+  ctx.save();ctx.translate(v.x,v.y);ctx.lineCap='round';ctx.strokeStyle=kit.keeper;ctx.lineWidth=5
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(7,9);ctx.lineTo(8+9*brace,12);ctx.stroke()
+  circle(8+9*brace,12,3.5,'white','#132137');ctx.restore()
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(rising*.92);ctx.scale(1+rising*.62,1-rising*.31);ctx.translate(-v.x,-v.y)
  }
  if(moving){
@@ -503,11 +510,19 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    limb(-2,-5,-12,-13,-18,-6,kit.ink)
   }
   if(kick){
-   const angle=2.25-(f.kind==='shot'?2.72:2.26)*Math.sin(Math.PI*u/.49)
-   limb(4,5,11,6,11+13*Math.cos(angle),6+13*Math.sin(angle),kit.ink)
-   limb(-5,-4,-11,-6,-15,-8,kit.ink)
+   // A locked ankle drives a shot. A pass opens the hip and presents the instep.
+   const shot=f.kind==='shot',cross=f.kind==='cross'
+   const t=clamp(u/.49,0,1),swing=Math.sin(Math.PI*Math.sqrt(t)),plant=1-t*t
+   const angle=(shot?2.38:1.84)-(shot?2.93:cross?2.32:1.8)*swing
+   const knee=6+7*swing,side=shot?6:9
+   limb(2,5,knee,side,knee+13*Math.cos(angle),side+11*Math.sin(angle),kit.ink)
+   limb(-3,-4,-2,-9,-6+plant*9,-11,kit.ink)
+   limb(0,-6,-6,-12,-12*swing,-12-6*plant,kit.trim)
   }
-  if(jump)circle(11,0,6,kit.trim,'#0b1425')
+  if(jump){
+   for(const side of [-1,1])limb(-2,side*4,3,side*9,-8-6*stretch,side*10,kit.ink)
+   circle(11+stretch*3,0,6,kit.trim,'#0b1425')
+  }
   ctx.rotate(-aim);ctx.rotate((slide?1.2:dive?1.08:jump?.18:-.38)*stretch);ctx.translate(-v.x,-v.y)
  }
  const dye=keeper?kit.keeper:kit.tint,ink=keeper?kit.keeperInk:kit.ink
@@ -538,7 +553,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  if(selected){ctx.beginPath();ctx.arc(v.x,v.y,16,0,Math.PI*2);ctx.strokeStyle='#fef08a';ctx.lineWidth=2.6;ctx.stroke();active={z,v};}if(moving||rising)ctx.restore()}
  if(m.contact){for(const id of [m.contact.victim,m.contact.opponent]){const p=positions[id];if(p&&c.byId[id]){ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();}}}
- if(active&&!party){const compact=canvas.clientWidth<520;
+ if(active&&!party){const compact=smallPitch;
  const touch=c.highlight?null:m.flight?.header;
  const name=(touch?(touch.outcome==='clearance'?'CORTE · ':'CABEÇADA · '):'')+active.z.p.name;
  ctx.font=compact?'bold 26px system-ui, sans-serif':'bold 16px system-ui, sans-serif';

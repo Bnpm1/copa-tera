@@ -581,3 +581,9 @@ body :is(input,button,select,summary,a):focus-visible{outline:3px solid #91fff3;
 #stats th,#desk thead th,#cup thead th{background:#142b40;color:#bbf8e9}
 #desk tbody tr:focus-within,#cup tbody tr:focus-within{background:#213d50}
 @media(max-width:540px){#compose textarea,#lobby input{font-size:16px}#roomChat .chat-title button{min-height:42px;min-width:42px}}
+
+#screen .tv-follow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px 16px;background:linear-gradient(110deg,#062f39,#0b1a30);border:1px solid #235260;border-radius:14px;padding:13px 16px;color:#9ffade;font-weight:800}
+#screen .tv-follow small{grid-column:1/-1;color:#bfcede;font-weight:450}
+#screen .tv-follow select{min-width:0;width:100%;min-height:44px;padding:8px;border:1px solid #4b7688;background:#081727;color:white;border-radius:8px}
+#screen.compact .tv-follow{display:none}
+@media(max-width:580px){#screen .tv-follow{grid-template-columns:minmax(0,1fr);font-size:15px}}

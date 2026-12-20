@@ -657,8 +657,21 @@ heatSelect.setAttribute('aria-label','Mapa do espectador')
 heatCanvas.width=1000;heatCanvas.height=550
 viewerHeat.append(node('summary','Mapa de ocupação'),heatSelect,heatCanvas,node('small','Amostras desde sua entrada. Mandante ataca para a direita.'))
 $('#screen').append(viewerHeat)
+// Selection is local to this viewer. Never enqueue it on the relay.
+const trackPlayer=document.createElement('select')
+const focusPanel=node('label','Acompanhar em campo')
+focusPanel.className='tv-follow'
+trackPlayer.setAttribute('aria-label','Acompanhar em campo')
+focusPanel.append(trackPlayer,node('small','O destaque mostra opções de passe a partir da posição recebida.'))
+viewerHeat.before(focusPanel)
+trackPlayer.onchange=()=>{
+ const id=Number(trackPlayer.value)
+ if(id){heatSelect.selectedIndex=id+1;drawHeat()}
+ if(current&&info&&!info.finished)paint(performance.now())
+}
 let bins=[],heatAt=-Infinity
 function resetHeat(data){
+ trackPlayer.replaceChildren(new Option('Seguir a bola',0),...specs.map(z=>new Option(data.teams[z.i].name+' · '+z.p.name,z.id)))
  bins=Array.from({length:24},()=>Array(40).fill(0));heatAt=-Infinity
  heatSelect.replaceChildren(...[...data.teams.map(t=>t.name),...specs.map(z=>data.teams[z.i].name+' · '+z.p.name)].map((name,j)=>new Option(name,j)))
  drawHeat()
@@ -771,7 +784,17 @@ function paint(now){
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
   flight:flight?{jump,save:pose.save,from:{x:flight[0],y:flight[1]},height,curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null}:(jump||height?{from:{x:ball[0],y:ball[1]},height,jump,progress:k,kind:'landing'}:null),
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
- drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground})
+ const id=Number(trackPlayer.value)
+ // TV positions already include the change of ends. Estimate facing
+ // from the last two received positions, falling back to the ball.
+ if(id&&players[id]){
+  const j=(id-1)*2,p=players[id]
+  const dx=pose.xy[j]-previous.xy[j],dy=pose.xy[j+1]-previous.xy[j+1]
+  const heading=previous.xy[j]>=0&&Math.hypot(dx,dy)>1?Math.atan2(dy,dx):Math.atan2(m.ball.y-p.y,m.ball.x-p.x)
+  const head=pose.half===2?Math.PI-heading:heading
+  m.angles={[id]:{head,torso:head,run:head}}
+ }
+ drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null})
  texture=m.pitchTexture
 }
 function updateClock(now){
