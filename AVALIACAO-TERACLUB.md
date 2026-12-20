@@ -1,5 +1,14 @@
 # TeraClub · Verificação da expansão
 
+## Revisão de posições após c7d51f3
+
+[Captura do TTS após trocar Fubuki de ZAG para LD](avaliacao-teraclub/continuacao/tts-posicoes.png). O ensaio usa o emulador, sem dados da competição real. A posição natural permanece ZAG até uma edição explícita. O teste também alterou posição natural e pé, salvou e verificou a persistência após recarga. Para reproduzir, use os emuladores e o build de teste descritos no guia. Antes das trocas, com uma segunda instância local do mesmo backend em PORT=8901, execute `node scripts/club-positions.mjs ../acessos-demo.jsonl`.
+
+- Na revisão passaram 153 combinações de formação e largura, 45 telas, mouse, toque emulado, 85 combinações na Copa, proposta, contraproposta, arquivo e reabertura. O backend recusou mudança de atributo escondida em edição de posição, conversão de goleiro e mudança de pé de atleta recebido. O carregamento sob demanda de Competições reduziu a entrada do TeraClub a 11,63 kB gzip.
+- Após remover a transição do fundo dos botões, axe em 1440×900 imediatamente após trocar de aba registrou 111 verificações de contraste aprovadas, 170 inconclusivas e zero violações detectadas. Não equivale a auditoria completa.
+- Em convite isolado no Render, sem competição oficial, o espectador viu ENCERRADA 6.533 ms depois de pular o amistoso. O organizador conseguiu encerrar o canal. O teste consultou #status com intervalo de 250 ms e trouxe o espectador para frente. A espera anterior dependia do ciclo de animação em aba oculta ou procurava o texto em #phase. Uma repetição bem-sucedida não exclui atrasos maiores.
+- Firefox 162 em Linux abriu e fechou o PiP no ensaio local. Safari e sessão prolongada em dispositivos físicos continuam sem certificação. Gemini permanece desligado até o titular configurar a chave restrita no Render pelo procedimento do guia.
+
 ## Entrega em produção · 20/12/2026
 
 [Merge 33c5c7e](https://github.com/Bnpm1/copa-tera/commit/33c5c7e2f1a3730f4b9a9a65df8fe7fed9de2529) · [Medições e arquivos alterados](avaliacao-teraclub/continuacao/testes.json) · [42 respostas HTTPS](avaliacao-teraclub/continuacao/render.txt) · [Operação](TERACLUB.md)

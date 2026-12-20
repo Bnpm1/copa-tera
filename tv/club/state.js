@@ -61,7 +61,14 @@ function roster(raw, old, full) {
       check(['E', 'D'].includes(row.foot))
       player.foot = row.foot
     }
-    if (!full || (full !== 'admin' && old?.traded?.includes(id))) deny(JSON.stringify(prior) === JSON.stringify(player))
+    if (full !== 'admin' && old?.traded?.includes(id)) {
+      deny(JSON.stringify(prior) === JSON.stringify(player))
+    } else if (!full) {
+      // Only position and preferred foot are editable outside full registration.
+      deny((prior.pos === 'GOL') === (pos === 'GOL') && prior.name === name &&
+        prior.heightCm === player.heightCm && prior.weightKg === player.weightKg &&
+        JSON.stringify(prior.detail) === JSON.stringify(detail))
+    }
     return player
   })
   check(players.filter((p) => p.pos === 'GOL').length === 1, 'Mantenha exatamente um goleiro.')

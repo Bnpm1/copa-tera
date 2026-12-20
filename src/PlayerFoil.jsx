@@ -22,7 +22,10 @@ export function PlayerPortrait({p,team,art}){
 export function PlayerFoil({team,p,pos,captain,number,art}){
  return <span className="player-foil" data-club={team.id} data-long={p.name.length>16}>
   <PlayerPortrait art={art} p={p} team={team}/>
-  {number!=null&&<em className="foil-number">#{number}{pos!==p.pos?" ↺ "+p.pos:""}</em>}
+  {/* The TTS sheet has a position printed inside the portrait itself. */}
+  {art?.name===p.name&&art.column>=0&&String(p.id).startsWith('TTS-')&&
+   <span className="foil-slot" aria-hidden="true">{pos}</span>}
+  {number!=null&&<em className="foil-number">#{number}</em>}
   <small>{p.ovr} · {pos}{captain?' ★':''}</small><b>{p.name}</b>
  </span>
 }
