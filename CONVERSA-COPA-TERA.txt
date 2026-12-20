@@ -5136,3 +5136,17 @@ Próximo passo — Executar build completo, reconexão e matriz, sem alterar as 
 PEDIDO • Corrigir pressão, laterais e volantes sem favorecer sementes.
 ASSISTENTE • A média do 9×11 caiu de 37,65 para 30,55 dm, e o fechamento em jogo aberto chegou a 93,04%. O build, o WebKit e as 605 medições passaram. Já a pressão, os laterais e os volantes pioraram nos 30 jogos comparáveis. Vou investigar essas três regressões antes da publicação.
 Próximo passo — Comparar em separado uma versão que conserva o autor real da perda mesmo quando o adversário já domina a bola, planeja a retomada pela trajetória e abre o recuo do volante. Descartar se não melhorar.
+
+PEDIDO • Demonstrar benefício real nas transições.
+ASSISTENTE • A alternativa de perseguição aumentou a recuperação para 355/1191 mas só sustentou 14/40 sequências dos volantes. Próximo passo — Testar um passe de primeira com apoio curto, sem condução adicional quando o volante já identificou um receptor livre.
+
+PEDIDO • Preservar a validação independente, estudar variações e evitar regressões.
+ASSISTENTE • A versão com passe de primeira melhorou a pressão para 368 recuperações em 1.212 perdas e os laterais para 35 em 115. Os volantes completaram mais sequências, mas a taxa caiu para 21 em 55. Vou manter essa experiência separada até verificar o efeito no conjunto. A temporada do navegador chegou à 15ª rodada.
+Próximo passo — Verificar as seis partidas progressivas, as seis completas e os 18 cenários antes de decidir a incorporação. Reunir os 58 casos e os contatos das séries novas com a versão exata do motor.
+
+PEDIDO • Melhorar a física, a continuidade e a recuperação pós-perda. Repetir a auditoria ao mudar o motor.
+ASSISTENTE • A primeira bateria de 500 jogos terminou. Nos 300 comparáveis, as interseções caíram de 46 para 24, os rebotes ao ataque de 53/180 para 27/152 e as defesas consecutivas subiram de 4 para 7. As defesas de corpo caíram de 147 para 134. Vou testar a versão com passe de primeira em outra bateria, com novas sementes reservadas.
+Próximo passo — Guardar o primeiro conjunto e reservar mais quatro lotes sem ajuste sobre eles. Avaliar a mesma versão que passou nos 12 jogos e nos 18 cenários.
+
+PEDIDO • Preservar alterações posteriores.
+ASSISTENTE • A main avançou para cb44db6 durante os testes, com alterações do TeraClub. Vou integrar esses commits e preservar os dois históricos. A branch adicional feature/teraclub ficará no SHA que recebeu do outro trabalho.

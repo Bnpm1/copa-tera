@@ -4,7 +4,8 @@ import {runRadarRegression} from './radar-regression.mjs'
 const read=file=>fs.readFileSync(file,'utf8')
 const app=read('src/App.jsx')
 const worker=read('src/radar-worker.js')
-const seeds=JSON.parse(read('defesa/sementes.json'))
+const root=process.env.SERIE==='apoio'?'apoio':'defesa'
+const seeds=JSON.parse(read(root+'/sementes.json'))
 const hook=' if(AUDIT){q.games++;continue}'
 const code=runRadarRegression.toString().replace('wrist:flight?.wristRead','impact:flight?.gloveImpact,wrist:flight?.wristRead')
 assert.equal(code.split(hook).length,2)
@@ -21,7 +22,7 @@ const run=Function('return '+code.replace(hook,`
  }`))()
 for(const index of process.argv.slice(2).map(Number)){
  const {seed,mode,stress}=seeds[index]
- const file='defesa/lotes/'+index+'.jsonl'
+ const file=root+'/lotes/'+index+'.jsonl'
  const partial=fs.existsSync(file)?read(file).trim().split('\n').filter(Boolean).map(JSON.parse):[]
  if(partial.length===25&&!process.env.RECHECK)continue
  globalThis.recordGame=(item,failures)=>{

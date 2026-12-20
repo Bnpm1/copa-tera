@@ -1181,7 +1181,7 @@ function* playMinutes(home,away,opts={}){
    if(p===carrier||p.pos==='GOL')continue
    const v=at(p,side),dist=distance(ball,v),gain=depthOf(v)-depthOf(ball)
    const path=lane(ball,v,foes)
-   if(dist<44||dist>155+scan*195||depthOf(v)>off||path.space<31||path.gap<16||gain< -92)continue
+   if(dist<44||dist>155+scan*195||depthOf(v)>off||path.space<31||path.gap<16||gain< (pivotTouch?-162:-92))continue
    if(!seesLane(carrier,field.angles?.[carrier.id]?.head,v.x-ball.x,v.y-ball.y,true))continue
    // Test a third response: the closest defender commits, the next
    // two protect the return route and the central outlet.
@@ -1238,7 +1238,7 @@ function* playMinutes(home,away,opts={}){
      if(worst>18)outlet=Math.max(outlet,Math.min(worst,48)*.38+clamp(depthOf(dest)-depthOf(next),-80,120)*.12)
     }
    }
-   const pivotLane=pivotTouch&&gain>15&&path.gap>23?Math.min(32,12+gain*.12):0
+   const pivotLane=pivotTouch&&path.gap>23?Math.max(0,34-dist*.16):0
    // A pivot under pressure needs a clean first touch at the far end.
    const lossRisk=pivotTouch?interceptionRisk(ball,v,rivals.map(q=>({...at(q,1-side),speed:55+.68*ability(q,'pace'),read:ability(q,'defend')})),ability(carrier,'pass')):0
    // Estimate separation at reception, not just at the time of release.
@@ -2626,11 +2626,14 @@ function radarPlanner(home,away,interval=true,compile=null){
    const line=foes.map(v=>attackDepth(v.x,side)).sort((a,b)=>b-a)[1]??950;
    const maxDepth=Math.max(500,line,attackDepth(state.ball.x,side));
    const options=[b,...[-1,0,1].map(i=>bound(receiver.x+dir(side)*(i?10:24),receiver.y+22*i)),receiver];
+   if(byId[state.owner].p.pos==='VOL'){
+    for(const i of [-1,0,1])options.push(bound(receiver.x-dir(side)*18,receiver.y+i*14))
+   }
    let best=-Infinity;
    for(const q of options){
     const gain=(q.x-receiver.x)*dir(side);
     if(gain>0&&attackDepth(q.x,side)>maxDepth)continue;
-    const open=lane(state.ball,q,foes);
+    const open=lane(state.ball,byId[state.owner].p.pos==='VOL'?radarFoot(q,side):q,foes);
     const score=open.space*.32+Math.min(60,open.gap)*.46+gain*pace*.006-interceptionRisk(state.ball,q,foes,skill)*52;
     if(score>best){b=q;best=score;}
    }
@@ -2922,7 +2925,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   }
   if(intervalStart||e.restartInfo){rotation=null;loss=null}
   else if(currentPlay.side!=null&&currentPlay.side!==e.side&&['passMiss','tackle','dribble','pass','build'].includes(currentPlay.type)){
-   loss={side:currentPlay.side,k:e.minute*4,loser:state.owner||currentPlay.player}
+   loss={side:currentPlay.side,k:e.minute*4,loser:sides[state.owner]===currentPlay.side?state.owner:currentPlay.passer||currentPlay.player}
   }
   if(intervalStart)sightings.clear()
   for(const [id,cue] of openings)if(e.minute-cue.minute>2)openings.delete(id)
@@ -3005,19 +3008,22 @@ function radarPlanner(home,away,interval=true,compile=null){
    if(pose.owner!==winner)return false
    const runner=byId[winner],start=pose.ball
    const reach=z=>radarDistance(pose.players[z.id],start)/(64+ability(z.p,'pace')*.72)+.003*(100-bodies[z.id].react)
-   const pursuers=team(side).filter(z=>z.p.pos!=='GOL'&&!tactics[side]?.booked?.includes(z.id)&&reach(z)<1.12)
+   const pursuers=team(side).filter(z=>z.p.pos!=='GOL'&&!tactics[side]?.booked?.includes(z.id)&&reach(z)<1.25)
     .sort((a,b)=>reach(a)-reach(b))
    if(!pursuers.length)return false
-   loss={side,k:k+j}
+   const lastCarrier=[e.passer,e.player].find(id=>sides[id]===side&&pose.players[id])
+   loss={side,k:k+j,loser:lastCarrier}
    state={players:clone(pose.players),ball:{...start},owner:winner}
    const lead=pursuers[0],v=pose.players[lead.id],sign=Math.sign(start.y-v.y)||1
    const escape=bound(start.x-d*32,start.y+sign*clamp((ability(runner.p,'dribble')-30)*.41,6,25))
    const chase=[]
-   carry(chase,1-side,winner,escape,'Pressão de '+lead.p.name+' • saída de '+runner.p.name,k+j,480)
+   carry(chase,1-side,winner,escape,'Pressão de '+lead.p.name+' • saída de '+runner.p.name,k+j,610)
    const move=chase[0]
    move.duelRun=true;move.shield=bodies[winner].balance>55;move.containOnly=tactics[side]?.booked
-   move.end.players[lead.id]=bound(escape.x-d*13,escape.y-sign*10)
-   if(pursuers[1])move.end.players[pursuers[1].id]=bound(escape.x-d*52,lerpRadar(escape.y,275,.31))
+   // Intercept in front of the dribbler's next stride, not behind the ball.
+   const approach=clamp((v.x-start.x)*d/68,-1,1)
+   move.end.players[lead.id]=bound(escape.x-d*(9-approach*7),escape.y-sign*5)
+   if(pursuers[1])move.end.players[pursuers[1].id]=bound(escape.x-d*33,lerpRadar(escape.y,275,.16))
    phase(chase,LIVE_PHASE_MS[j])
    const end=settle()
    state={players:clone(end.players),ball:{...end.ball},owner:end.owner}
@@ -3246,7 +3252,14 @@ function radarPlanner(home,away,interval=true,compile=null){
    const direct=radarDistance(start,finish)
    const link=e.minute<=90?options.filter(o=>o.a+o.b<direct+155).sort((u,v)=>
     (v.space-u.space)-.18*(v.a+v.b-u.a-u.b)+.16*(ability(v.z.p,'pass')-ability(u.z.p,'pass')))[0]:options.find(v=>directLane.gap<25&&v.space>directLane.gap+12&&v.a+v.b<radarDistance(start,finish)+98)
-   if(link&&e.type==='pass'&&!e.restartInfo&&state.owner===passer.id&&ability(passer.p,'pass')>45&&(link.space>directLane.gap+9||pressure<56&&link.space>31||e.intent==='escape'&&link.space>directLane.gap-4)){
+   if(e.type==='pass'&&passer.p.pos==='VOL'&&state.owner===passer.id&&!e.restartInfo&&direct<220&&directLane.gap>20&&directLane.space>26){
+    // Protect the receiving angle. The supporting player leaves the marker's shadow
+    // while the pivot sets the ball under the standing foot.
+    const support=clone(state.players)
+    const lean=Math.sign(finish.y-start.y)||1
+    support[actor.id]=bound(finish.x-d*8,finish.y+lean*12)
+    add(b,support,state.ball,passer.id,'Passe de primeira • '+passer.p.name,'hold',180,true)
+   }else if(link&&e.type==='pass'&&!e.restartInfo&&state.owner===passer.id&&ability(passer.p,'pass')>45&&(link.space>directLane.gap+9||pressure<56&&link.space>31||e.intent==='escape'&&link.space>directLane.gap-4)){
     const wall=bound(start.x+d*72,start.y+(link.v.y<start.y?36:-36))
     const triangle=direct>135||lane(link.v,wall,foes).gap<23||lane(wall,finish,foes).gap<20||lane(start,wall,foes).space<38
     e.combo=triangle?'Triangulação':'Tabela'
@@ -3382,7 +3395,7 @@ function radarPlanner(home,away,interval=true,compile=null){
      const channel=lane(start,direct,opponents)
      const legal=attackDepth(direct.x,side)<=off&&inSight(direct)&&channel.space>32
      const committed=cue?.side===side&&legal
-     const planned=legal&&actor.id===e.plannedReceiver&&channel.gap>23
+     const planned=legal&&actor.id===e.plannedReceiver&&channel.gap>23&&passerNow.pos!=='VOL'
      if(committed){e.usedOpening=true;openings.delete(actor.id)}
      const targetSeen=recallLane(actor)
      const known=targetSeen&&lane(start,targetSeen,opponents)
@@ -3396,7 +3409,7 @@ function radarPlanner(home,away,interval=true,compile=null){
        (v.x-start.x)*d> -38&&radarDistance(pose.players[cue.guard]||v,v)>42
       // Use the six as a bounce option only if another teammate
       // is already free on the opposite shoulder.
-      const relay=z.p.pos==='VOL'&&!v.uncertainty&&dist<230&&route.space>36&&route.gap>18&&attackDepth(start.x,side)<650&&
+      const relay=z.p.pos==='VOL'&&passerNow.pos!=='VOL'&&!v.uncertainty&&dist<230&&route.space>36&&route.gap>18&&attackDepth(start.x,side)<650&&
        team(side).some(t=>{
         if(t===z||t.id===pose.owner||t.p.pos==='GOL')return false
         const u=pose.players[t.id]
@@ -3404,7 +3417,7 @@ function radarPlanner(home,away,interval=true,compile=null){
         const out=lane(v,u,opponents)
         return out.gap>22&&out.space>35
        })
-      return {z,v,dist,free,quality:(relay?38:0)+(free?46:0)+Math.min(60,route.space,route.gap)-(v.uncertainty||0)+clamp((v.x-start.x)*d,-100,120)*.08-dist*.04}
+      return {z,v,dist,free,quality:(relay?38:0)+(free?46:0)+(passerNow.pos==='VOL'&&route.gap>27&&dist<170?31:0)+Math.min(60,route.space,route.gap)-(v.uncertainty||0)+clamp((v.x-start.x)*d,-100,120)*.08-dist*.04}
      }).filter(o=>o&&o.dist>45&&o.dist<300&&attackDepth(pose.players[o.z.id].x,side)<=off&&o.quality>threshold+(o.free?3:e.overload?7:14)).sort((a,b)=>b.quality-a.quality)[0]
      if(best){
       const creative=trait(passerNow)==='Criativo'||detailValue(passerNow.detail,'vis')>77

@@ -1,0 +1,8 @@
+{
+  loss: 1191,
+  return5: 355,
+  wide: 124,
+  wideReturn: 37,
+  vol: 40,
+  volNext: 14
+}
