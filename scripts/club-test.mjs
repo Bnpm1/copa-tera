@@ -10,9 +10,13 @@ import { getAuth, connectAuthEmulator, signInWithEmailAndPassword } from 'fireba
 import { getFirestore, connectFirestoreEmulator, doc, getDocFromServer, setDoc } from 'firebase/firestore'
 import { assertFails } from '@firebase/rules-unit-testing'
 import { demo, db } from '../tv/club/service.js'
-import { readImage } from '../tv/club/image.js'
+import { preview, readImage } from '../tv/club/image.js'
 import { tacticalLineup, TACTICS } from '../tv/club/model.js'
 assert(demo)
+assert.deepEqual(preview({players:[{name:'Exemplo',pos:'CA',ovr:'80',uncertain:false,
+  attributes:{acc:' 71 ',spd:'?',fin:'83–85',ref:true}}]}).players[0],
+  {name:'Exemplo',pos:'CA',ovr:80,uncertain:false,attributes:{acc:71}})
+assert(preview({players:[{name:'Exemplo',pos:'CA',ovr:null,uncertain:false}]}).players[0].uncertain)
 const file = process.argv[2]
 const credentials = readFileSync(file, 'utf8')
   .trim()
@@ -84,12 +88,15 @@ try {
   await deny(a.send({ action: 'edit', team: y }), 403)
   const edit = (team, actor = a) => actor.send({ action: 'edit', team })
   await deny(edit({ ...x, players: x.players.slice(1) }), 400)
+  // Repeated demo runs may have exchanged the first outfielder.
+  const editable = x.players.findIndex(p => p.pos !== 'GOL' && !x.traded?.includes(p.id))
+  assert(editable >= 0)
   const fake = structuredClone(x)
-  fake.players[1].name = 'Outro'
+  fake.players[editable].name = 'Outro'
   await deny(edit(fake), 403)
   const masked = structuredClone(x)
-  masked.players[1].pos = 'VOL'
-  masked.players[1].detail[0] = masked.players[1].detail[0] === 90 ? 80 : 90
+  masked.players[editable].pos = 'VOL'
+  masked.players[editable].detail[0] = masked.players[editable].detail[0] === 90 ? 80 : 90
   await deny(edit(masked), 403)
   const keeper = structuredClone(x)
   keeper.players[0].pos = 'LD'
@@ -97,9 +104,9 @@ try {
   await deny(edit(keeper), 403)
   const policy = async (full) => admin.send({ action: 'policy', version: (await read()).version, full })
   await policy(true)
-  fake.players[1].name = y.players[1].name
+  fake.players[editable].name = y.players[1].name
   await deny(edit(fake), 400)
-  fake.players[1].name = x.players[1].name
+  fake.players[editable].name = x.players[editable].name
   fake.players[0].pos = 'CA'
   await deny(edit(fake), 400)
   await deny(a.send({ action: 'image', image: '/9j/AA==' }), 503)
@@ -131,6 +138,24 @@ try {
         ],
       }),
     }))
+  const ai = async (enabled, actor = admin) =>
+    actor.send({ action: 'aiPolicy', enabled, version: (await read()).version })
+  await deny(ai(true, a), 403)
+  await ai(false)
+  await deny(scan(), 403)
+  assert.equal((await read()).full, true)
+  await policy(false)
+  await ai(true)
+  assert.equal((await read()).full, false)
+  await deny(edit(masked), 403)
+  await toggle('permission', first.id)
+  await deny(scan(), 403)
+  await toggle('permission', first.id)
+  await toggle('freeze')
+  await deny(scan(), 403)
+  await deny(ai(false), 409)
+  await toggle('freeze')
+  console.log('IA independente, bloqueio individual, congelamento, notas protegidas OK')
   await db.doc('teraUsage/images').delete()
   assert.deepEqual((await scan()).players, [
     { name: 'Sem posição', pos: '', ovr: null, uncertain: true, attributes: { fin: 80 } },

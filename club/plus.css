@@ -206,3 +206,36 @@
 @media (prefers-reduced-motion:reduce){
  .club *, .club *::before, .club *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Team colours frame the artwork. Text keeps a stable dark backdrop. */
+.club .hero {
+  position: relative;
+  background:
+    linear-gradient(105deg, #061322e6 14%, #081528de 65%, #07111fe0),
+    repeating-linear-gradient(119deg, var(--kit) 0 63px, var(--trim) 64px 130px);
+}
+.club .hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: linear-gradient(110deg,var(--kit) 48%,#fff 48% 49%,var(--trim) 49%);
+}
+.club .hero img {
+  background: radial-gradient(closest-side, #ffffff30, transparent);
+  filter: drop-shadow(0 4px 6px #0009);
+}
+.club .hero :is(p,small) {color:#e3edf9}
+.club .hero .metrics {background:#051222b8;border:1px solid #ffffff38;padding:14px;border-radius:15px}
+.club .pitch button.card[aria-pressed=true] .player-foil>b {
+  background:#042c32;color:white;border-color:#9dffea;
+}
+.club .pending-trade, .club .trade-summary {
+  padding:14px;border-inline-start:4px solid #60eed4;background:#092637;border-radius:10px;color:#eefaff;
+}
+.club .pending-trade>small {display:block;color:#85ffe0;font-weight:800;margin-bottom:6px}
+@media (prefers-reduced-motion:no-preference) {
+  .club .hero img,.club .pending-trade {animation:club-arrive .24s ease-out}
+  .club .pitch button.card[aria-pressed=true] .player-foil>b {animation:club-arrive .18s ease-out}
+}
+@keyframes club-arrive {from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}

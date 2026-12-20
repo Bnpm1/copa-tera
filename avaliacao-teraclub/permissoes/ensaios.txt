@@ -1,0 +1,70 @@
+## backend19
+Permissões, congelamento, cota e bloqueio de edição OK
+IA independente, bloqueio individual, congelamento, notas protegidas OK
+Gemini simulado, acesso recusado, cota e resposta truncada OK
+OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução
+IDs incompatíveis rejeitados e par antigo resolvido OK
+Convite de sala ativa, remoção no encerramento e backup privado OK
+OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso
+## browser20
+Sessão persistente e dois presidentes
+45 visualizações das abas
+Duas alterações e confirmações na Copa após reconexão
+Prévia tática sem edição de nomes ou notas OK
+IA desligada e prévia simulada corrigida e descartada
+Proposta, contraproposta, aceite, notificação e histórico pela interface
+Bloqueio, pré-jogo, 22 titulares da TV
+PiP Fechar PiP
+Fechamento e miniatura local sem suporte nativo OK
+Quadros com rAF suspenso 103
+Placar, arquivo e reabertura OK
+## access19
+Leitura dos avisos sincronizada entre abas OK
+Conflito entre abas, escolha das duas versões, descarte e edição simultânea OK
+LIM permaneceu conectado após fechar e reabrir o Chromium
+Troca, senha anterior recusada, restauração e bloqueio administrativo OK
+Administrador alternou entre 13 clubes com 143 retratos
+## themes19
+360 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+768 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+1440 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+## wk19
+27.2 360 800 5 abas OK
+27.2 390 844 5 abas OK
+27.2 768 1024 5 abas OK
+27.2 1024 768 5 abas OK
+27.2 1280 720 5 abas OK
+27.2 1366 768 5 abas OK
+27.2 1440 900 5 abas OK
+27.2 1600 900 5 abas OK
+27.2 1920 1080 5 abas OK
+## pwa19c
+{ installabilityErrors: [] }
+Instalado
+standalone [ false, true ]
+## pip18retry
+180s frames 6630
+162.0.1 Fechar PiP
+closed
+## cards19
+360 800 5 abas, mouse, toque e goleiro OK
+390 844 5 abas, mouse, toque e goleiro OK
+768 1024 5 abas, mouse, toque e goleiro OK
+1024 768 5 abas, mouse, toque e goleiro OK
+1280 720 5 abas, mouse, toque e goleiro OK
+1366 768 5 abas, mouse, toque e goleiro OK
+1440 900 5 abas, mouse, toque e goleiro OK
+1600 900 5 abas, mouse, toque e goleiro OK
+1920 1080 5 abas, mouse, toque e goleiro OK
+153 combinações de formação e largura OK
+## next19
+Avisos, filtros, radar, histórico, desfazer/refazer, recarga, descarte e tela cheia OK
+Formação alterada e restaurada pelo administrador com sincronização OK
+Auditoria, bloqueios entre sessões, backup, dois recortes, consumo e indisponibilidade OK
+Arquivo, confronto, escopo do aplicativo, abertura offline e retorno OK
+## model19
+
+
+Cadastro, titulares, OVR, trocas, restauração e migração OK
+IDs, legados, nomes reutilizados, inversão, ambiguidades e vagas abertas OK
+Falta sob marcação, jogo 4, semente 2139472303 OK

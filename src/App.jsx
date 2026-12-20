@@ -6617,7 +6617,8 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
   <a className="text-amber-300" href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
   <a href="/">Carreira privada</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn>
   {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg})=>({id,name,pos,detail,foot,heightCm,weightKg}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
-  {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger atributos e nomes':'Liberar edição completa e IA'}</Btn>}
+  {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger atributos e nomes':'Liberar edição completa'}</Btn>}
+  {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline||shared.frozen} onClick={()=>command({action:'aiPolicy',enabled:!(shared.allowAI??shared.full)})}>{(shared.allowAI??shared.full)?'Bloquear leitura por IA':'Liberar leitura por IA'}</Btn>}
   {shared?.phase==='closed'&&<Btn disabled={publishing||official.offline} onClick={async()=>{
    if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))
   }}>Reabrir preparação</Btn>}

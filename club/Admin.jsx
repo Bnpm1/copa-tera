@@ -37,11 +37,16 @@ export default function Admin({ session, act, run, busy, visit }) {
         <button disabled={blocked} onClick={() => act({ action: 'freeze', version: s.version })}>
           {s.frozen ? 'Descongelar preparação' : 'Congelar preparação'}
         </button>
+        <button disabled={blocked || s.frozen} onClick={() => act({
+          action: 'aiPolicy', enabled: !(s.allowAI ?? s.full), version: s.version,
+        })}>
+          {(s.allowAI ?? s.full) ? 'Bloquear leitura por IA' : 'Liberar leitura por IA'}
+        </button>
         <button onClick={() => download(s)}>Baixar backup atual</button>
         <button onClick={() => run(async () => show(await audit()))}>Consultar auditoria</button>
       </div>
       <p>
-        Cada início de Copa salva uma cópia automática. O congelamento manual também bloqueia as trocas. Use
+        A leitura por IA permite montar a escalação. A edição de nomes e notas é independente e está {s.full ? "liberada" : "protegida"}. Cada início de Copa salva uma cópia automática. O congelamento manual também bloqueia as trocas. Use
         Abrir Copa para iniciar o campeonato.
       </p>
       <select

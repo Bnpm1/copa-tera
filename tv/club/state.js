@@ -249,11 +249,17 @@ export function change(state, cmd, actor) {
       else blocked.add(cmd.id)
       s.blocked=[...blocked]
     }
-  } else if (['policy', 'start', 'finish', 'reopen', 'report'].includes(action)) {
+  } else if (['aiPolicy', 'policy', 'start', 'finish', 'reopen', 'report'].includes(action)) {
     deny(admin)
     stale(cmd.version === s.version)
+    if (action === 'aiPolicy') {
+      stale(s.phase === 'preparation' && !s.frozen)
+      check(typeof cmd.enabled === 'boolean')
+      s.allowAI = cmd.enabled
+    }
     if (action === 'policy') {
       stale(s.phase === 'preparation')
+      s.allowAI ??= s.full === true
       s.full = cmd.full === true
     }
     if (action === 'start') {
@@ -262,6 +268,7 @@ export function change(state, cmd, actor) {
       s.frozen = false
       s.phase = 'running'
       s.full = false
+      s.allowAI = false
       s.run = randomUUID()
       report(s, cmd.report)
       check(
