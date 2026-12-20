@@ -1,0 +1,88 @@
+
+> copa-tera@3.1.0 prebuild
+> node scripts/voz.cjs && node scripts/balance.mjs 100 0 5 --formations=6
+
+{ gap: 0, w: 31, d: 27, l: 42, gf: 1.57, ga: 1.82 }
+{ gap: 5, w: 26, d: 27, l: 47, gf: 1.32, ga: 1.68 }
+┌─────────┬────────────────────┬───────┬─────────────────────┬──────────────────────┐
+│ (index) │ formation          │ games │ share               │ margin               │
+├─────────┼────────────────────┼───────┼─────────────────────┼──────────────────────┤
+│ 0       │ '4-3-3'            │ 204   │ 0.5367647058823529  │ 0.17647058823529413  │
+│ 1       │ '4-4-2'            │ 204   │ 0.4387254901960784  │ -0.15196078431372548 │
+│ 2       │ '4-2-3-1'          │ 204   │ 0.48284313725490197 │ -0.08823529411764706 │
+│ 3       │ '4-3-2-1'          │ 204   │ 0.5269607843137255  │ 0.07352941176470588  │
+│ 4       │ '5-2-1-2'          │ 204   │ 0.4852941176470588  │ -0.08823529411764706 │
+│ 5       │ '3-5-2'            │ 204   │ 0.46078431372549017 │ -0.17647058823529413 │
+│ 6       │ '3-4-3'            │ 204   │ 0.571078431372549   │ 0.31862745098039214  │
+│ 7       │ '4-1-4-1'          │ 204   │ 0.47794117647058826 │ 0.04411764705882353  │
+│ 8       │ '4-1-2-3'          │ 204   │ 0.46568627450980393 │ -0.1323529411764706  │
+│ 9       │ '4-3-3 ofensivo'   │ 204   │ 0.5245098039215687  │ 0.20098039215686275  │
+│ 10      │ '4-3-3 defensivo'  │ 204   │ 0.5514705882352942  │ 0.19607843137254902  │
+│ 11      │ '4-3-3 falso 9'    │ 204   │ 0.5245098039215687  │ 0.0784313725490196   │
+│ 12      │ '4-4-2 losango'    │ 204   │ 0.49264705882352944 │ 0.029411764705882353 │
+│ 13      │ '4-4-2 defensivo'  │ 204   │ 0.49754901960784315 │ 0.004901960784313725 │
+│ 14      │ '4-2-3-1 ofensivo' │ 204   │ 0.5294117647058824  │ 0.05392156862745098  │
+│ 15      │ '3-4-3 ofensivo'   │ 204   │ 0.5416666666666666  │ 0.05392156862745098  │
+│ 16      │ '5-4-1 defensivo'  │ 204   │ 0.5122549019607843  │ 0.08823529411764706  │
+└─────────┴────────────────────┴───────┴─────────────────────┴──────────────────────┘
+
+> copa-tera@3.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1628 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/studio-clock-BJA1H1VO.js                0.04 kB
+dist/index.html                                     0.86 kB │ gzip:   0.42 kB
+dist/club/index.html                                1.32 kB │ gzip:   0.55 kB
+dist/assets/JRF-9pWyt8Xt.webp                       4.22 kB
+dist/assets/IJU-3R3VDE7f.webp                       4.34 kB
+dist/assets/MBJ-UoALJ_nj.webp                       7.76 kB
+dist/assets/XPP-D2Q4BICx.webp                      10.36 kB
+dist/assets/Narracao-CNKrKgW2.js                   13.04 kB
+dist/assets/TTS-CvVD0vk6.webp                      16.29 kB
+dist/assets/CFC-Chu_XLNe.webp                      17.73 kB
+dist/assets/PAR-DcKjHglK.webp                      23.86 kB
+dist/assets/SLF-D1hGieri.webp                      25.94 kB
+dist/assets/MLB-CqPoxlzi.webp                      28.38 kB
+dist/assets/lim-escudo-FqjBqGkJ.webp               73.40 kB
+dist/assets/REU-BTa2equo.webp                      77.00 kB
+dist/assets/KMK-C2hDJ1Zs.webp                      82.51 kB
+dist/assets/GDF-BQvr3Oey.webp                      93.66 kB
+dist/assets/limoeiro-DIFKQzMB.webp                101.12 kB
+dist/assets/cartoon-efWwclzA.webp                 174.65 kB
+dist/assets/live-engine-BOKJqmSk.js               220.51 kB
+dist/assets/titulares-CYr3EswZ.webp               534.06 kB
+dist/assets/session-X4TxyXG1.css                    1.21 kB │ gzip:   0.59 kB
+dist/assets/broadcast-CI365KS0.css                 10.21 kB │ gzip:   3.40 kB
+dist/assets/club-CzhSFBLE.css                      11.69 kB │ gzip:   3.83 kB
+dist/assets/index-p4KWJYEM.css                    196.84 kB │ gzip:  44.40 kB
+dist/assets/cloud-save-D9qWFUuI.js                  1.38 kB │ gzip:   0.77 kB
+dist/assets/Museum-CDu8_Lbi.js                      2.76 kB │ gzip:   1.32 kB
+dist/assets/Admin-COkM88KS.js                       3.74 kB │ gzip:   1.80 kB
+dist/assets/PlayerFoil-1vxtjsCV.js                  3.94 kB │ gzip:   1.99 kB
+dist/assets/session-DjTYyIIk.js                     4.24 kB │ gzip:   2.12 kB
+dist/assets/Trades-DbCAI7mJ.js                      5.39 kB │ gzip:   2.15 kB
+dist/assets/Competitions-DzlSGfdY.js                6.04 kB │ gzip:   2.43 kB
+dist/assets/Lineup-CzBArFzv.js                      6.09 kB │ gzip:   2.47 kB
+dist/assets/Import-6wPtUGCn.js                      7.00 kB │ gzip:   3.02 kB
+dist/assets/Narracao-BNF5XcB6.js                   10.20 kB │ gzip:   4.46 kB
+dist/assets/clubs-COjqtcHn.js                      11.34 kB │ gzip:   5.17 kB
+dist/assets/virtual_tera-competition-BF5BagRV.js   14.95 kB │ gzip:   5.31 kB
+dist/assets/virtual_tera-studio-DpJEF4Hu.js        16.74 kB │ gzip:   6.48 kB
+dist/assets/club-s13jyG9x.js                       29.56 kB │ gzip:  11.49 kB
+dist/assets/broadcast-DU5MOXWJ.js                  32.21 kB │ gzip:  13.75 kB
+dist/assets/physics-D_3N-Sx8.js                    36.43 kB │ gzip:  15.57 kB
+dist/assets/virtual_tera-matchday-C26kzG19.js      40.25 kB │ gzip:  14.78 kB
+dist/assets/virtual_tera-reports-BIUUkwTB.js       43.48 kB │ gzip:  14.36 kB
+dist/assets/virtual_tera-archive-X3PZ4OIB.js       45.13 kB │ gzip:  14.15 kB
+dist/assets/virtual_tera-squads-BDw0YVG5.js        59.66 kB │ gzip:  17.73 kB
+dist/assets/virtual_tera-replay-ctkldbAg.js        83.98 kB │ gzip:  34.02 kB
+dist/assets/club-deps-CfG-acZQ.js                 155.18 kB │ gzip:  48.35 kB
+dist/assets/vendor-BVJQxjfW.js                    166.18 kB │ gzip:  53.85 kB
+dist/assets/firebase-club-D7TyOqJI.js             231.58 kB │ gzip:  56.00 kB
+dist/assets/index-Cswx8xdQ.js                     272.92 kB │ gzip: 103.86 kB
+dist/assets/firestore-club-CbBEZMmY.js            335.78 kB │ gzip:  78.04 kB
+✓ built in 1m 44s

@@ -5202,3 +5202,14 @@ ASSISTENTE
 Vou parar agora o teste em tempo real. Vou simular as duas horas sem esperas e registrar no TXT que, daqui em diante, testes prolongados devem usar tempo acelerado.
 
 Próximo passo — Remover as esperas reais, registrar relógio virtual e duração efetiva separados. Integrar as correções de pênaltis e os históricos já recebidos da main sem editar o TeraClub.
+
+ASSISTENTE • Confirmei que o processo em tempo real parou. Ele havia registrado 1.150 partidas. O novo roteiro usa o relógio virtual do Chromium e separa o tempo simulado do tempo efetivamente gasto. Também preservei as novas correções de pênaltis que chegaram pela main.
+Próximo passo — Publicar somente FutTera e Tera TV, com a avaliação por critério e tela. A versão 9fbb9bb já estava integrada na main. As novas branches de terceiros ficam fora de qualquer envio.
+
+ASSISTENTE • O código já está publicado em 7fcd81c nas 11 branches. Conferi os SHAs e as cinco branches adicionais ficaram intactas, incluindo a nova branch de histórico do TeraClub. Estou fechando o relatório com os resultados finais.
+PEDIDO • Registrar notas, resultados de cada amostra e limites reais.
+ASSISTENTE • Próximo passo — Comparar os 500 jogos da primeira versão com os 500 da segunda sem misturar as amostras. Usar somente os números da segunda para representar o motor de apoio.
+
+ASSISTENTE • O teste acelerado terminou. O navegador simulou duas horas em 3 minutos e 12 segundos, com 38 rodadas e 1.520 partidas. Na versão publicada, os gols com interseção caíram de 46 para 21 no grupo principal e de 12 para 9 no independente.
+PEDIDO • Validar a navegação responsiva.
+ASSISTENTE • Próximo passo — Corrigir o roteiro adicional de 360 px para abrir o menu Mais antes de procurar Mercado e Almanaque. Nenhuma espera dos roteiros originais foi modificada.

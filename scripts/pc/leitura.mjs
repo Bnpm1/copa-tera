@@ -8,7 +8,11 @@ try{
   const p=await browser.newPage({viewport:{width,height:850}})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  const click=name=>p.getByRole('button',{name,exact:true}).last().click()
+  const click=async name=>{
+   const button=p.getByRole('button',{name,exact:true}).last()
+   if(width===360&&['Mercado','Almanaque'].includes(name)&&!await button.isVisible())await p.locator('.menu-more').click()
+   await button.click()
+  }
   const check=async label=>{
    assert.deepEqual(errors,[])
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label)

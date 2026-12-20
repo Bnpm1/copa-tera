@@ -1,0 +1,21 @@
+O volante recebeu opções de recuo e passe de primeira / Comprovar redução das interceptações em mais formações
+O marcador memoriza botes perdidos por adversário e ajusta o alcance / Separar causalmente o efeito da memória e da cobertura
+48 de 48 em repouso e 44 após queda, antes 47 e 38 / Recuperar quatro bolas em 360 ms sem antecipar a trajetória
+A corrida considera orientação, reação e fadiga e a comparação da melhor saída foi corrigida / Medir a direção de cada sobra em outros elencos
+A rotina de forças preserva a ordem dos pares e o controle de movimento / Validar frenagem de atletas cansados na chuva
+21 oportunidades pareadas sem recepção em nenhum grupo / Demonstrar que o deslocamento do marcador cria vantagem efetiva
+Volantes completaram 21 de 55 sequências contra 24 de 52 / Corrigir a queda proporcional nos passes seguintes
+A passada usa aceleração, apoio e retorno do pé / Conferir inversões com ângulos de câmera e zoom
+30,99 dm no 9×11 e seis testes extras com outros expulsos / Resolver os cenários que ainda excedem Campo Vivo
+Teste de 208 cobranças com contato, sincronização de probabilidade e acompanhamento da bola / Rever excesso de defesas nos desempates
+A tomada de risco continua dependente do perfil / Diferenciar decisões de substituição e reação a cartões
+Implementada projeção do impacto com velocidade do goleiro / Investigar mudanças de direção após contato de raspão
+O marcador adapta a tentativa de bote após erros no duelo / Isolar a contribuição do pé dominante
+1.998 de 2.163 amostras fechadas em jogo aberto / Melhorar a transição após uma interceptação desviada
+37 triangulações em 12 partidas contra 60 / Recuperar combinações de terceiro homem e trocas longas
+As trajetórias de luva passaram a registrar componentes de velocidade / Medir e corrigir todos os desvios tangenciais antes da linha
+Precisão da cabeçada varia com distância e desequilíbrio / Validar altura e domínio em contato com dois zagueiros
+45 de 46 saídas curtas fechadas, 51 preparações medidas / Recuperar a saída restante e diminuir distância até a bola
+Coberturas e refletores distintos nos 13 estádios / Isolar influência psicológica de mando e torcida
+Calendário simulado no navegador com 80 clubes / Comparar acesso, queda e finanças sob várias temporadas
+368 de 1.212 recuperações, laterais 35 de 115 / Melhorar continuidade dos volantes e manter a cobertura se a pressão falhar
