@@ -29,7 +29,7 @@ export async function readImage(token, cmd, request = fetch) {
     const user = await member(tx, token)
     const state = JSON.parse((await tx.get(db.doc('teraClub/current'))).data()?.data || 'null')
     check(
-      state?.phase === 'preparation' && (user.role === 'admin' || state.full),
+      state?.phase === 'preparation' && !state.frozen && !state.blocked?.includes(user.club) && (user.role === 'admin' || state.full),
       'Edição de elenco bloqueada.',
       403,
     )

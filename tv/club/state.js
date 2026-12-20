@@ -161,6 +161,7 @@ function proposal(s, cmd, actor, parent) {
   const a = club(s, cmd.from),
     b = club(s, cmd.to)
   check(a && b && a !== b)
+  deny(!s.blocked?.includes(a.id)&&!s.blocked?.includes(b.id))
   deny(actor.role === 'admin' || actor.club === a.id)
   if (parent) check(parent.to === a.id && parent.from === b.id)
   stale(a.version === cmd.a && b.version === cmd.b)
@@ -217,7 +218,19 @@ export function change(state, cmd, actor) {
   check(state, 'A organização ainda não publicou os clubes.')
   const s = structuredClone(state)
   let archive = null
-  if (['policy', 'start', 'finish', 'reopen', 'report'].includes(action)) {
+  if (action==='freeze'||action==='permission') {
+    deny(admin)
+    stale(s.phase==='preparation' && s.version===cmd.version)
+    if(action==='freeze') s.frozen=!s.frozen
+    else {
+      stale(!s.frozen)
+      check(ids.includes(cmd.id))
+      const blocked=new Set(s.blocked||[])
+      if(blocked.has(cmd.id)) blocked.delete(cmd.id)
+      else blocked.add(cmd.id)
+      s.blocked=[...blocked]
+    }
+  } else if (['policy', 'start', 'finish', 'reopen', 'report'].includes(action)) {
     deny(admin)
     stale(cmd.version === s.version)
     if (action === 'policy') {
@@ -227,6 +240,7 @@ export function change(state, cmd, actor) {
     if (action === 'start') {
       stale(s.phase === 'preparation')
       check(!s.nextEdition || cmd.report?.edition >= s.nextEdition, 'O número da edição já foi utilizado.')
+      s.frozen = false
       s.phase = 'running'
       s.full = false
       s.run = randomUUID()
@@ -263,6 +277,8 @@ export function change(state, cmd, actor) {
     }
   } else if (action !== 'seed') {
     check(s.phase === 'preparation', 'Edição e trocas bloqueadas pelo campeonato.', 409)
+    stale(!s.frozen)
+    deny(admin || !s.blocked?.includes(actor.club))
     if (action === 'edit') {
       const old = club(s, cmd.team?.id)
       deny(old && (admin || actor.club === old.id))
@@ -300,7 +316,7 @@ export function change(state, cmd, actor) {
   for (const o of s.offers) {
     if (
       o.status === 'pending' &&
-      (s.phase !== 'preparation' || club(s, o.from).version !== o.a || club(s, o.to).version !== o.b)
+      (s.phase !== 'preparation' || s.blocked?.includes(o.from) || s.blocked?.includes(o.to) || club(s, o.from).version !== o.a || club(s, o.to).version !== o.b)
     ) {
       o.status = 'expired'
       o.resolved = Date.now()

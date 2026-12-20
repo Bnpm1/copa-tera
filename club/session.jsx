@@ -104,7 +104,15 @@ export default function Session({ children, admin = false }) {
                 if (seq !== id) return
                 wait(false)
                 setSession({
-                  member,
+                  member, uid:user.uid,
+                  async audit(cursor){
+                    const rows=await getDocs(query(collection(db,'teraAudit'),orderBy('at','desc'),...(cursor?[startAfter(cursor)]:[]),limit(30)))
+                    return rows.docs.map(d=>({...d.data(),cursor:d}))
+                  },
+                  async backup(key){
+                    const snap=await getDoc(doc(db,'teraAudit','backup-'+key))
+                    return snap.exists()?JSON.parse(snap.data().data):archive(key)
+                  },
                   send,
                   archive,
                   trades,

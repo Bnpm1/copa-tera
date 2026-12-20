@@ -425,6 +425,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     </>
   )
 }
+const Admin=React.lazy(()=>import('./Admin').catch(()=>({default:()=> <p>Recarregue para abrir o painel.</p>})))
 const Competitions = React.lazy(() => import('./Competitions').catch(() => ({
   default: () => <section role="alert">Não foi possível carregar as competições. Confira a conexão e recarregue.</section>,
 })))
@@ -440,7 +441,7 @@ function Club({ session }) {
   const current = state.clubs.find((t) => t.id === id),
     team = draft || { ...current, groundName: current.groundName || stadiumNames[id] },
     stale = draft && draft.version !== current.version
-  const locked = busy || offline || state.phase !== 'preparation' || !!stale,
+  const locked = state.frozen || (!admin && state.blocked?.includes(id)) || busy || offline || state.phase !== 'preparation' || !!stale,
     full = state.full || admin
   const [back,remember]=useState([]),[next,forward]=useState([])
   function clear(){remember([]);forward([]);setDraft(null)}
@@ -515,6 +516,9 @@ function Club({ session }) {
         </div>
       </header>
       <main>
+        {admin&&<React.Suspense fallback={<p>Carregando painel…</p>}><Admin {...{session,act,run}} busy={busy||!!draft} visit={key=>{switchClub(key);clear();setFocus(null);tab(0)}}/></React.Suspense>}
+        {state.frozen&&<p className="warn">Preparação congelada pela organização.</p>}
+        {!admin&&state.blocked?.includes(id)&&<p className="warn">Edições e propostas suspensas pela organização.</p>}
         <div className="hero">
           <img src={badge(team)} alt={'Escudo de ' + team.name} />
           <div>
