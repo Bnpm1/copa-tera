@@ -1,0 +1,31 @@
+1. Pedido — Preservar os amistosos e o trabalho posterior a 6dcc53e.
+Resposta — Há 23 commits, incluindo Campo Vivo e TeraClub. Foram processados os 21 arquivos de referência e conferido o fim dos registros. Prompt provisório enviado na conversa.
+Próximo passo — Instalar o lockfile localmente, testar os caminhos em Chromium e verificar os instrumentos do motor.
+
+2. Pedido — Recuperar o volante e o lateral, criar vantagens de terceiro homem e ajustar a pressão e a aprendizagem.
+Resposta — Na base o teste de desenvolvimento expirou aos 20 s no resultado rápido. O terceiro marcador mirava a mesma ameaça do segundo. O plano de saída podia ser descartado na revisão do passe.
+Próximo passo — Separar funções na pressão, avaliar interceptações, manter a devolução segura e movimentar apoios antes da recepção. Repetir os testes após integrar a física.
+
+3. Pedido — Resolver as defesas pela trajetória, revisar recuperação, rebotes, contato e xG.
+Resposta — O plano de pênalti ainda condicionava o mergulho ao resultado. O teste de mãos começava depois de 56% do voo. A leitura anterior de posição já é um mapa de jogadores.
+Próximo passo — Corrigir a leitura e lançar faltas e bolas aéreas no mesmo percurso de contato, separar direção da defesa de pênalti, medir os pares e iniciar a amostragem. Medir em paralelo a memória do relay.
+
+4. Pedido — Comparar 300 + 100 e reservar mais 100, validar o jogo 4 e as quatro velocidades.
+Resposta — Piloto sem falhas em três jogos. Nos 48 pares a segunda defesa passou de 34 a 38. A bateria real ainda precisa ser apurada.
+Próximo passo — Congelar o motor, rodar lotes com parâmetros históricos e reservar sementes aleatórias independentes. Registrar cada lote concluído.
+
+5. Pedido — Tornar perceptíveis as mudanças em gestão, classificação, acessibilidade e navegação.
+Resposta — As telas anteriores oferecem filtros isolados. O confronto perde a seleção, a inspeção da cópia não mostra diferenças e a troca mostra só as vagas.
+Próximo passo — Construir comparadores de recuperação e titulares, balanço de confronto por competição, evolução do almanaque, navegação por teclas e identidade por modo.
+
+6. Pedido — Agilizar o encerramento, preservar a main e informar o que foi de fato medido.
+Resposta — Vou dar prioridade ao build e aos fluxos de produção. As baterias extensas ficam identificadas pelo estágio alcançado.
+Próximo passo — Finalizar apresentação de gestão, gramado e TV, testar e publicar com verificação das referências.
+
+7. Pedido — Conferir o jogo 4, WebKit e a matriz das telas.
+Resposta — As seis partidas progressivas da semente 9405824 passaram nas quatro velocidades. WebKit alcançou a desconexão, mas excedeu 30 segundos sob carga.
+Próximo passo — Repetir WebKit e medir a geometria em 11 tamanhos com uma sessão por aplicação, reaproveitando o cenário de review.mjs.
+
+8. Pedido — Encerrar imediatamente, sem repetições.
+Resposta — Encerramento parcial com o commit b4db180. Não atribuir notas novas nem considerar completas as amostras iniciadas.
+Próximo passo — Publicar evidências disponíveis e verificar onze referências, preservando as quatro adicionais.
