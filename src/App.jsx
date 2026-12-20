@@ -1749,6 +1749,11 @@ function* playMinutes(home,away,opts={}){
     +(-0.44887)*(Math.min(4,range/100)-2)+(-0.114695)*(Math.min(60,arc)/30-1)
     +(0.302524)*(Math.min(100,c?.gap??50)/50-1)+(0.211287)*Number(!!followUp)
    action.xG=+clamp(1/(1+Math.exp(-logOdds)),.001,.999).toFixed(4)
+   // Keep the kick and the match report on the same calibrated probability.
+   if(penaltyKick&&action.penaltyPlan){
+    action.penaltyPlan.beforeCalibration=action.penaltyPlan.probability
+    action.penaltyPlan.probability=action.xG
+   }
   }
   if(contactRead){
    action.creationXG=chanceValue(origin,side,contactRead.gap,!!delivery,false)
