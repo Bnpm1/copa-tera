@@ -24,3 +24,4 @@ Vou começar pelo novo TXT com os dois balões da conversa, antes de alterar o c
 Etapa 1 — Base remota 3b0922e incorporada, bundle verificado. Radar por sete categorias, comparação, consulta de OVR por edição, histórico de 30 edições locais do rascunho, revisão, destaque de vagas, improvisação e tela cheia. Preparando painel e permissões.
 Etapa 2 — Painel, bloqueio individual ou geral no servidor, auditoria paginada, backup automático no início e restauração apenas das vagas com mesmos IDs. Recuperação assistida preservada. Próxima etapa — trocas.
 Etapa 3 — Filtros de posição e OVR, caixas de propostas, barras, duas confirmações e apresentação do recebido. Próxima etapa — múltiplos prints com corte local e cota, sem ativar API paga.
+Etapa 4 — Até três recortes locais enviados juntos em uma chamada. Mostro consumo autenticado, vínculo atual e revisão. A ativação real ainda depende da chave restrita do titular. Não alterei faturamento nem credenciais.

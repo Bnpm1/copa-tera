@@ -3,12 +3,13 @@ import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model
 import { fields, options, compress } from './editor'
 
 export default function Import({ team, patch, send, run, tab, blocked, admin }) {
-  const [image, setImage] = useState(''),
+  const [images, setImages] = useState([]),[usage,setUsage]=useState(null),
     [draft, setDraft] = useState(null)
   const update = (i, delta) =>
     setDraft({ ...draft, players: draft.players.map((p, j) => (i === j ? { ...p, ...delta } : p)) })
   async function scan() {
-    const result = await send({ action: 'image', image: image.split(',')[1] })
+    const image=await combine(images)
+    const result = await send({ action: 'image', image }).finally(()=>send({action:'usage'}).then(setUsage).catch(()=>{}))
     const used = new Set()
     const players = result.players.map((p) => {
       const match =
@@ -38,18 +39,32 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
       <input
         aria-label="Imagem do elenco"
         disabled={blocked}
-        type="file"
+        type="file" multiple
         accept="image/png,image/jpeg,image/webp"
         onChange={(e) =>
           run(async () => {
             setDraft(null)
-            setImage('')
-            setImage(await compress(e.target.files[0]))
+            setImages([])
+            const files=Array.from(e.target.files)
+            if(files.length>3)throw Error('Selecione até três imagens.')
+            const batch=[]
+            for(const file of files) batch.push({src:await compress(file),cuts:[0,0,0,0]})
+            setImages(batch)
           })
         }
       />
-      {image && <img className="preview" src={image} alt="Imagem escolhida" />}
-      <button disabled={!image || blocked} onClick={() => run(scan)}>
+      <p>Até três prints em uma leitura. Selecione juntos e recorte antes de enviar.</p>
+      {images.map(({src,cuts},i)=><article key={i}>
+        <img className="preview" src={src} style={{clipPath:'inset('+cuts.join('% ')+'%)'}} alt={'Print '+(i+1)}/>
+        <details><summary>Recortar print {i+1}</summary>{['Topo','Direita','Base','Esquerda'].map((l,j)=>
+          <label key={j}>{l} · {cuts[j]}%<input type="range" min="0" max={95-cuts[(j+2)%4]} value={cuts[j]} onChange={e=>{
+            setDraft(null)
+            setImages(images.map((item,k)=>i===k?{src,cuts:cuts.map((n,m)=>j===m?Number(e.target.value):n)}:item))
+          }}/></label>)}</details>
+      </article>)}
+      <button onClick={()=>run(async()=>setUsage(await send({action:'usage'})))}>Consultar cota</button>
+      {usage&&<p>{usage.enabled?'Leituras de hoje':'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 no grupo · UTC</p>}
+      <button disabled={!images.length || blocked} onClick={() => run(scan)}>
         Ler imagem
       </button>{' '}
       <button onClick={() => tab(1)}>Editar manualmente</button>
@@ -97,6 +112,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
                 ))}
               </select>
             </div>
+            {p.id&&<p>Cadastro atual · {team.players.find(x=>x.id===p.id)?.name} · {team.players.find(x=>x.id===p.id)?.pos} · OVR {team.players.find(x=>x.id===p.id)?.ovr}</p>}
             {p.attributes && Object.keys(p.attributes).length > 0 && (
               <details>
                 <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
@@ -151,4 +167,25 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
       )}
     </section>
   )
+}
+
+async function combine(images){
+ const parts=await Promise.all(images.map(async ({src,cuts:[top,right,bottom,left]})=>{
+   const img=new Image()
+   img.src=src
+   await img.decode()
+   const x=img.width*left/100,y=img.height*top/100
+   const w=img.width*(100-left-right)/100,h=img.height*(100-top-bottom)/100
+   return {img,x,y,w,h}
+ }))
+ const canvas=document.createElement('canvas')
+ canvas.width=Math.ceil(Math.max(...parts.map(p=>p.w)))
+ canvas.height=Math.ceil(parts.reduce((a,p)=>a+p.h,0))
+ let y=0
+ for(const p of parts){
+   canvas.getContext('2d').drawImage(p.img,p.x,p.y,p.w,p.h,0,y,p.w,p.h)
+   y+=p.h
+ }
+ const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
+ return (await compress(file)).split(',')[1]
 }
