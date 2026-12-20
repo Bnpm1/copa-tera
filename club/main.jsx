@@ -431,6 +431,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
     </>
   )
 }
+const Museum=React.lazy(()=>import('./Museum').catch(()=>({default:()=> <p>Recarregue para acessar a sala de troféus.</p>})))
 const Admin=React.lazy(()=>import('./Admin').catch(()=>({default:()=> <p>Recarregue para abrir o painel.</p>})))
 const Competitions = React.lazy(() => import('./Competitions').catch(() => ({
   default: () => <section role="alert">Não foi possível carregar as competições. Confira a conexão e recarregue.</section>,
@@ -662,6 +663,9 @@ function Club({ session }) {
             </section>
           </div>
         )}
+        {page===0&&<React.Suspense fallback={<p>Carregando campanha…</p>}>
+          <Museum key={id} {...{team,state,titles,run}} archive={session.archive}/>
+        </React.Suspense>}
         {page === 1 && <Lineup key={id} initial={focus} session={session} history={history} {...{ team, patch, locked, full, admin }} />}
         {page === 2 && (
           <React.Suspense fallback={<section role="status">Carregando importação…</section>}>

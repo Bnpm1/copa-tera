@@ -26,3 +26,8 @@
 .club .control {padding:14px 18px;border:1px solid #406279;border-radius:16px;background:#0c2336;margin-bottom:15px}
 .club .control summary {color:#89f5d1;cursor:pointer;font-weight:bold}
 .club .control .actions {margin:12px 0}
+.club .hero {background:linear-gradient(95deg,#041628ee,#0b2238b0),repeating-linear-gradient(120deg,var(--kit) 0 42px,var(--trim) 42px 80px);border-bottom:3px solid var(--kit)}
+.club .arena {border-radius:14px;background:radial-gradient(ellipse at 65% 130%,var(--kit),#04111f 78%);padding:18px}
+.club .arena svg {width:100%;display:block;max-width:520px;margin:auto}
+.club .museum {margin-top:18px}
+.club .museum strong {display:flex;gap:8px;align-items:center;color:#ffe0a1}
