@@ -90,7 +90,7 @@
   @keyframes reveal {
     from {
       transform: translateY(12px);
-      opacity: 0.2;
+      opacity: 1;
     }
   }
 }
@@ -136,13 +136,13 @@
 }
 .club .hero {
   background:
-    linear-gradient(95deg, #041628ee, #0b2238b0),
+    linear-gradient(95deg, #041628ee, #0b2238df),
     repeating-linear-gradient(120deg, var(--kit) 0 42px, var(--trim) 42px 80px);
   border-bottom: 3px solid var(--kit);
 }
 .club .arena {
   border-radius: 14px;
-  background: radial-gradient(ellipse at 65% 130%, var(--kit), #04111f 78%);
+  background: linear-gradient(#04111fea,#04111f88),radial-gradient(ellipse at 65% 130%, var(--kit), #04111f 78%);
   padding: 18px;
 }
 .club .arena svg {
@@ -185,4 +185,24 @@
 .club .honors article {
   flex: 0 0 158px;
   text-align: center;
+}
+.club .conflict {border:2px solid #ffcf84;background:#201b17;color:#fff4da;margin:12px 0}
+.club .conflict p {color:#ffdfad}
+.club :is(button,input,select,summary,a):focus-visible{outline:3px solid #ffdc84;outline-offset:3px}
+.club :is(button,input,select):disabled{opacity:1;color:#b7cada;background:#16283b;border-color:#465b70}
+.club .pitch button.card[data-away=true] .player-foil[data-club]>small{
+ background:linear-gradient(90deg,#ffb058,#ffdaa3,#ffb058);color:#241400
+}
+.club .pitch button.card[data-drag=target] .player-foil>b{
+ background:#075441;color:#fff;border-color:white
+}
+.club .pitch button.card[data-drag=moving]{opacity:1}
+.club .pitch button.card:focus-visible {z-index:4}
+.club .pitch button.card[aria-pressed=true] .player-foil>b {border-block:2px solid #87ffda}
+@media (prefers-reduced-motion:no-preference) {
+ .club .pitch button.card:not([data-drag=moving]) .player-foil {transition:scale .17s ease}
+ .club .squad-deck button:hover .player-foil {scale:1.04}
+}
+@media (prefers-reduced-motion:reduce){
+ .club *, .club *::before, .club *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

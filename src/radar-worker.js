@@ -632,11 +632,23 @@ function* bakeRadarPaths(frames){
    const remain=seg.samplesCount*2-k
    const incoming=seg.lineStop.impactSpeed
    const drift=seg.openFlight?0:Math.sign(y-275||1)*Math.min(48,remain*seg.duration/(2*seg.samplesCount)*incoming*.56)
+   // A shootout catch moves with the diving keeper after first contact.
+   // Gradually draw the ball to the chest, without changing the incoming flight.
+   const keeper=seg.shootout&&seg.openFlight?seg.ids.indexOf(seg.diver):-1
+   const pose=seg.lineStop.pose
+   let endX=x,endY=y
    for(let j=1;j<=remain;j++){
     const t=j/remain
-    seg.xyz.set([x,y+drift*t,height*(1-t*t)],(k+j)*3)
+    if(keeper>=0){
+     const step=(k+j)/2,index=(Math.floor(step)*seg.ids.length+keeper)*2
+     const at=i=>step%1?(seg.samples[i]+seg.samples[i+seg.ids.length*2])/2:seg.samples[i]
+     const tuck=t*t*(3-2*t)
+     endX=at(index)+(x-pose.x)*(1-tuck)-8*tuck
+     endY=at(index+1)+(y-pose.y)*(1-tuck)
+    }else endY=y+drift*t
+    seg.xyz.set([endX,endY,height*(1-t*t)],(k+j)*3)
    }
-   seg.ballEnd={x,y:y+drift}
+   seg.ballEnd={x:endX,y:endY}
   }
   const save=seg.kind==='shot'&&!seg.cut&&!seg.shootout&&seg.keeperAction?.contact!=null
   const tail=save?seg.duration*(1-seg.keeperAction.contact):0

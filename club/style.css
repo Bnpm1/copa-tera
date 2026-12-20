@@ -396,7 +396,6 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .club button {
     transition:
-
       outline-color 0.18s;
   }
 }

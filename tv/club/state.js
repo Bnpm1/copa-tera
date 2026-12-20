@@ -1,3 +1,4 @@
+import { fixtureIds } from './fixtures.js'
 import { randomUUID } from 'node:crypto'
 import { ids, POS, TACTICS, DETAIL_KEYS, calculateOverall, tacticalLineup } from './model.js'
 
@@ -198,11 +199,24 @@ function report(s, r) {
       Array.isArray(r.table) &&
       Array.isArray(r.ranking),
   )
+  const normalize = game => {
+    const clubIds = fixtureIds(game, s.clubs)
+    if (game.clubIds !== undefined) {
+      check(Array.isArray(game.clubIds) && game.clubIds.length === 2 &&
+        clubIds.every((id,i) => id ? s.clubs.find(c => c.id === id).name === game.names[i]
+          : game.clubIds[i] === null && !game.score) &&
+        (!clubIds[0] || clubIds[0] !== clubIds[1]), 'Identidade do confronto inválida.')
+    }
+    // Older organizers can still publish and finish a running competition.
+    const {clubIds: ignored, ...rest} = game
+    return clubIds.every(Boolean) ? {...rest,clubIds} : game
+  }
+  r = {...r, games:r.games.map(normalize)}
   check(Buffer.byteLength(JSON.stringify(r)) <= 140000)
   if (s.report) {
     stale(r.edition === s.report.edition && r.games.length === s.report.games.length)
     for (const [i, g] of s.report.games.entries())
-      if (g.score) stale(JSON.stringify(r.games[i]) === JSON.stringify(g))
+      if (g.score) stale(JSON.stringify(r.games[i]) === JSON.stringify(normalize(g)))
   }
   s.report = r
 }

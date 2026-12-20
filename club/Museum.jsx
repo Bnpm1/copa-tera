@@ -1,3 +1,4 @@
+import { fixtureIds } from '../tv/club/fixtures'
 import React, { useState } from 'react'
 import { stadiumNames } from '../tv/club/model'
 import { Trophy } from 'lucide-react'
@@ -5,11 +6,12 @@ import { Trophy } from 'lucide-react'
 export default function Museum({ team, state, titles, run, archive }) {
   const [past, open] = useState(null)
   const report = past?.report || state.report
-  const club = past?.clubs.find((c) => c.id === team.id) || state.clubs.find((c) => c.id === team.id)
-  const games = (report?.games || []).filter((g) => g.score && g.names.includes(club.name))
-  const form = games.map((g) =>
-    Math.sign(g.score[g.names.indexOf(club.name)] - g.score[1 - g.names.indexOf(club.name)]),
-  )
+  const clubs = past?.clubs || state.clubs
+  const games = (report?.games || []).filter(g => g.score && fixtureIds(g, clubs).includes(team.id))
+  const form = games.map(g => {
+    const i = fixtureIds(g, clubs).indexOf(team.id)
+    return Math.sign(g.score[i] - g.score[1-i])
+  })
   const wins = form.filter((v) => v === 1).length,
     draws = form.filter((v) => v === 0).length
   const top = [...team.players].sort((a, b) => b.ovr - a.ovr).slice(0, 3)
