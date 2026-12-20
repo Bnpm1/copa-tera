@@ -76,8 +76,20 @@ try {
   await p.getByText(/Preparação congelada/).waitFor()
   await button(a, 'Descongelar preparação').click()
   await p.getByText(/Preparação congelada/).waitFor({ state: 'detached' })
+  const formation=p.getByLabel('Formação')
+  const before=await formation.inputValue()
+  const alternate=before==='4-4-2'?'4-3-3':'4-4-2'
+  await formation.selectOption(alternate)
+  await button(p,'Salvar alterações').click()
+  await p.getByText('Clube atualizado.',{exact:true}).waitFor()
+  assert.equal(await formation.inputValue(),alternate)
   await a.getByLabel('Backup de escalações').selectOption({ index: 1 })
   await button(a, 'Restaurar IJU').waitFor()
+  a.once('dialog',d=>d.accept())
+  await button(a,'Restaurar IJU').click()
+  await p.waitForFunction(f=>document.querySelector('.two section select')?.value===f,before)
+  assert.equal(await formation.inputValue(),before)
+  console.log('Formação alterada e restaurada pelo administrador com sincronização OK')
   await nav(a, 2)
   await a
     .getByLabel('Imagem do elenco')
@@ -103,6 +115,7 @@ try {
     await p.setViewportSize({ width, height: 900 })
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
+  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/arquivo.png',fullPage:true})
   const scope = await p.evaluate(async () => (await navigator.serviceWorker.ready).scope)
   assert.equal(scope, base + '/club/')
   await p.context().setOffline(true)
