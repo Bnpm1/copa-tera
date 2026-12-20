@@ -20,6 +20,11 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
   const [position, filter] = useState(''),
     [minimum, min] = useState(0),
     [box, inbox] = useState('all')
+  const [pendingOnly, setPendingOnly] = useState(false)
+  const visible = state.offers
+    .filter(o => box === 'all' ? admin || [o.to, o.from].includes(team.id) : o[box] === team.id)
+    .filter(o => !pendingOnly || o.status === 'pending')
+    .sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending'))
   const others = state.clubs.filter((t) => t.id !== team.id)
   const [to, setTo] = useState(others[0].id),
     [out, setOut] = useState(team.players[1].id),
@@ -29,6 +34,10 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
   const left = team.players.find((p) => p.id === out)
   const right = rival.players.find((p) => p.id === want)
   const incompatible = left && right && (left.pos === 'GOL') !== (right.pos === 'GOL')
+  const duplicate = state.offers.some(o => o.status === 'pending' && o.from === team.id &&
+    o.out === out && o.want === want)
+  const unavailable = state.blocked?.includes(to) || state.blocked?.includes(team.id)
+  const stale = counter && !state.offers.some(o => o.id === counter && o.status === 'pending')
   const list = (t, value, select) =>
     t.players
       .filter((p) => (!position || position === p.pos) && p.ovr >= minimum)
@@ -77,6 +86,12 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
             </div>
           ))}
         </div>
+        {left && right && <p className="trade-summary" role="status">
+          Sai {left.name} · Entra {right.name} · Diferença de OVR {right.ovr > left.ovr ? '+' : ''}{right.ovr - left.ovr}
+        </p>}
+        {unavailable && <p className="warn">Trocas suspensas para um dos clubes.</p>}
+        {duplicate && <p className="warn">Você já enviou esta proposta. Consulte as pendentes.</p>}
+        {stale && <p className="warn">Esta proposta já foi encerrada. Cancele a contraproposta para continuar.</p>}
         {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
         {left && right && (
           <details>
@@ -120,7 +135,7 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
         </div>
         <button
           className="primary"
-          disabled={locked || !left || !right || incompatible}
+          disabled={locked || !left || !right || incompatible || duplicate || unavailable || !!stale}
           onClick={() =>
             act(
               {
@@ -164,11 +179,11 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
             </button>
           ))}
         </div>
-        {!state.offers.length && <p>Ainda não há propostas.</p>}
-        {state.offers
-          .filter((o) => (box === 'all' ? admin || [o.to, o.from].includes(team.id) : o[box] === team.id))
-          .map((o) => (
-            <article key={o.id}>
+        <button aria-pressed={pendingOnly} onClick={() => setPendingOnly(!pendingOnly)}>Somente pendentes</button>
+        {!visible.length && <p role="status">Nenhuma proposta neste filtro.</p>}
+        {visible.map((o) => (
+            <article key={o.id} className={o.status === 'pending' ? 'pending-trade' : ''}>
+              {o.status === 'pending' && o.to === team.id && <small>Aguardando sua resposta</small>}
               <b>
                 {o.from} · {o.names[0]} ⇄ {o.to} · {o.names[1]}
               </b>
