@@ -1,6 +1,6 @@
-import React,{useState} from 'react'
-import {fields,options} from './editor'
-import {POS} from '../tv/club/model'
+import React, { useState } from 'react'
+import { fields, options } from './editor'
+import { POS } from '../tv/club/model'
 const status = {
   pending: 'Pendente',
   counter: 'Contraproposta',
@@ -8,7 +8,7 @@ const status = {
   reject: 'Recusada',
   expired: 'Desatualizada',
 }
-export default function Trades({ Card,badge, state, team, locked, act, admin, trades, run }) {
+export default function Trades({ Card, badge, state, team, locked, act, admin, trades, run }) {
   const [history, showHistory] = useState(null),
     [more, setMore] = useState(false)
   const fetchOlder = () =>
@@ -17,51 +17,85 @@ export default function Trades({ Card,badge, state, team, locked, act, admin, tr
       setMore(rows.length === 30)
       showHistory([...(history || []), ...rows])
     })
-  const [position,filter]=useState(''),[minimum,min]=useState(0),[box,inbox]=useState('all')
+  const [position, filter] = useState(''),
+    [minimum, min] = useState(0),
+    [box, inbox] = useState('all')
   const others = state.clubs.filter((t) => t.id !== team.id)
   const [to, setTo] = useState(others[0].id),
     [out, setOut] = useState(team.players[1].id),
     [want, setWant] = useState(''),
     [counter, setCounter] = useState(null)
   const rival = others.find((t) => t.id === to)
-  const left = team.players.find(p => p.id === out)
-  const right = rival.players.find(p => p.id === want)
+  const left = team.players.find((p) => p.id === out)
+  const right = rival.players.find((p) => p.id === want)
   const incompatible = left && right && (left.pos === 'GOL') !== (right.pos === 'GOL')
   const list = (t, value, select) =>
-    t.players.filter(p=>(!position||position===p.pos)&&p.ovr>=minimum).map((p) => (
-      <button key={p.id} aria-pressed={p.id === value} onClick={() => select(p.id)}>
-        <small>{p.pos}</small>
-        {p.name}
-        <strong>{p.ovr}</strong>
-      </button>
-    ))
+    t.players
+      .filter((p) => (!position || position === p.pos) && p.ovr >= minimum)
+      .map((p) => (
+        <button key={p.id} aria-pressed={p.id === value} onClick={() => select(p.id)}>
+          <small>{p.pos}</small>
+          {p.name}
+          <strong>{p.ovr}</strong>
+        </button>
+      ))
   return (
     <>
       <section>
         <h2>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
         <p>Escolha um titular de cada clube. Goleiros só podem trocar entre si.</p>
         <div className="cols">
-          <label>Filtrar posição<select value={position} onChange={e=>filter(e.target.value)}><option value="">Todas</option>{options(POS)}</select></label>
-          <label>OVR mínimo · {minimum}<input type="range" min="0" max="99" value={minimum} onChange={e=>min(Number(e.target.value))}/></label>
+          <label>
+            Filtrar posição
+            <select value={position} onChange={(e) => filter(e.target.value)}>
+              <option value="">Todas</option>
+              {options(POS)}
+            </select>
+          </label>
+          <label>
+            OVR mínimo · {minimum}
+            <input
+              type="range"
+              min="0"
+              max="99"
+              value={minimum}
+              onChange={(e) => min(Number(e.target.value))}
+            />
+          </label>
         </div>
         <div className="comparison">
-          {[[team, left],[rival, right]].map(([club,player]) =>
+          {[
+            [team, left],
+            [rival, right],
+          ].map(([club, player]) => (
             <div key={club.id}>
               {player ? <Card team={club} player={player} /> : <img alt="" src={badge(club)} />}
               <b>{player?.name || 'Escolha um titular'}</b>
-              <small>{club.id} · {player ? player.pos + ' · ' + player.ovr : 'Destino'}</small>
-            </div>)}
+              <small>
+                {club.id} · {player ? player.pos + ' · ' + player.ovr : 'Destino'}
+              </small>
+            </div>
+          ))}
         </div>
         {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
-        {left && right && <details>
-          <summary>Comparar os 31 atributos</summary>
-          {fields.map(([key,label],i) =>
-            <div className="compare-stat" key={key}>
-              <b data-best={left.detail[i] > right.detail[i]}>{Math.round(left.detail[i])}</b>
-              <span className="duel" style={{'--l':left.detail[i]+'%','--r':right.detail[i]+'%'}} data-ahead={left.detail[i]>=right.detail[i]}>{label}</span>
-              <b data-best={right.detail[i] > left.detail[i]}>{Math.round(right.detail[i])}</b>
-            </div>)}
-        </details>}
+        {left && right && (
+          <details>
+            <summary>Comparar os 31 atributos</summary>
+            {fields.map(([key, label], i) => (
+              <div className="compare-stat" key={key}>
+                <b data-best={left.detail[i] > right.detail[i]}>{Math.round(left.detail[i])}</b>
+                <span
+                  className="duel"
+                  style={{ '--l': left.detail[i] + '%', '--r': right.detail[i] + '%' }}
+                  data-ahead={left.detail[i] >= right.detail[i]}
+                >
+                  {label}
+                </span>
+                <b data-best={right.detail[i] > left.detail[i]}>{Math.round(right.detail[i])}</b>
+              </div>
+            ))}
+          </details>
+        )}
         <div className="cols">
           <div>
             <b>{team.name}</b>
@@ -112,10 +146,27 @@ export default function Trades({ Card,badge, state, team, locked, act, admin, tr
       </section>
       <section>
         <h2>Propostas e histórico</h2>
-        <div className="actions">{[['all','Todas'],['to','Recebidas'],['from','Enviadas']].map(([key,name])=><button key={key} aria-pressed={box===key} onClick={()=>inbox(key)}>{name} · {state.offers.filter(o=>o.status==='pending'&&(key==='all'?(admin||[o.to,o.from].includes(team.id)):o[key]===team.id)).length}</button>)}</div>
+        <div className="actions">
+          {[
+            ['all', 'Todas'],
+            ['to', 'Recebidas'],
+            ['from', 'Enviadas'],
+          ].map(([key, name]) => (
+            <button key={key} aria-pressed={box === key} onClick={() => inbox(key)}>
+              {name} ·{' '}
+              {
+                state.offers.filter(
+                  (o) =>
+                    o.status === 'pending' &&
+                    (key === 'all' ? admin || [o.to, o.from].includes(team.id) : o[key] === team.id),
+                ).length
+              }
+            </button>
+          ))}
+        </div>
         {!state.offers.length && <p>Ainda não há propostas.</p>}
         {state.offers
-          .filter(o=>box==='all'?(admin||[o.to,o.from].includes(team.id)):o[box]===team.id)
+          .filter((o) => (box === 'all' ? admin || [o.to, o.from].includes(team.id) : o[box] === team.id))
           .map((o) => (
             <article key={o.id}>
               <b>
@@ -130,7 +181,10 @@ export default function Trades({ Card,badge, state, team, locked, act, admin, tr
                   <button
                     disabled={locked}
                     onClick={() => {
-                      if (confirm(o.from+' · '+o.names[0]+' ⇄ '+o.to+' · '+o.names[1]+'?') && confirm('Concluir agora? As duas escalações precisarão de nova confirmação.'))
+                      if (
+                        confirm(o.from + ' · ' + o.names[0] + ' ⇄ ' + o.to + ' · ' + o.names[1] + '?') &&
+                        confirm('Concluir agora? As duas escalações precisarão de nova confirmação.')
+                      )
                         act({ action: 'accept', id: o.id })
                     }}
                   >

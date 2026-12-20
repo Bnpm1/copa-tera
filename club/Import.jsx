@@ -3,27 +3,48 @@ import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model
 import { fields, options, compress } from './editor'
 
 export default function Import({ team, patch, send, run, tab, blocked, admin }) {
-  const [images, setImages] = useState([]),[usage,setUsage]=useState(null),
+  const [images, setImages] = useState([]),
+    [usage, setUsage] = useState(null),
     [draft, setDraft] = useState(null)
   const update = (i, delta) =>
     setDraft({ ...draft, players: draft.players.map((p, j) => (i === j ? { ...p, ...delta } : p)) })
   async function scan() {
-    const image=await combine(images)
-    const result = await send({ action: 'image', image }).finally(()=>send({action:'usage'}).then(setUsage).catch(()=>{}))
+    const image = await combine(images)
+    const result = await send({ action: 'image', image }).finally(() =>
+      send({ action: 'usage' })
+        .then(setUsage)
+        .catch(() => {}),
+    )
     const used = new Set()
     const players = result.players.map((p) => {
-      const match =
-        team.players.find((x) => !p.uncertain && (admin || !team.traded?.includes(x.id)) && x.name.toLowerCase() === p.name.toLowerCase() && !used.has(x.id))
+      const match = team.players.find(
+        (x) =>
+          !p.uncertain &&
+          (admin || !team.traded?.includes(x.id)) &&
+          x.name.toLowerCase() === p.name.toLowerCase() &&
+          !used.has(x.id),
+      )
       if (match) used.add(match.id)
       return { ...p, id: match?.id || '' }
     })
     setDraft({ ...result, version: team.version, players })
   }
-  const invalid = draft?.players.some(p => {
-    const current = team.players.find(x => x.id === p.id)
-    return !current || (!admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
+  const invalid = draft?.players.some((p) => {
+    const current = team.players.find((x) => x.id === p.id)
+    return (
+      !current || (!admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
+    )
   })
-  const duplicates = draft && new Set(draft.players.map(p => p.name.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))).size !== draft.players.length
+  const duplicates =
+    draft &&
+    new Set(
+      draft.players.map((p) =>
+        p.name
+          .normalize('NFKD')
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]/gu, ''),
+      ),
+    ).size !== draft.players.length
   return (
     <section>
       <h2>Leitura do elenco</h2>
@@ -39,31 +60,65 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
       <input
         aria-label="Imagem do elenco"
         disabled={blocked}
-        type="file" multiple
+        type="file"
+        multiple
         accept="image/png,image/jpeg,image/webp"
         onChange={(e) =>
           run(async () => {
             setDraft(null)
             setImages([])
-            const files=Array.from(e.target.files)
-            if(files.length>3)throw Error('Selecione até três imagens.')
-            const batch=[]
-            for(const file of files) batch.push({src:await compress(file),cuts:[0,0,0,0]})
+            const files = Array.from(e.target.files)
+            if (files.length > 3) throw Error('Selecione até três imagens.')
+            const batch = []
+            for (const file of files) batch.push({ src: await compress(file), cuts: [0, 0, 0, 0] })
             setImages(batch)
           })
         }
       />
       <p>Até três prints em uma leitura. Selecione juntos e recorte antes de enviar.</p>
-      {images.map(({src,cuts},i)=><article key={i}>
-        <img className="preview" src={src} style={{clipPath:'inset('+cuts.join('% ')+'%)'}} alt={'Print '+(i+1)}/>
-        <details><summary>Recortar print {i+1}</summary>{['Topo','Direita','Base','Esquerda'].map((l,j)=>
-          <label key={j}>{l} · {cuts[j]}%<input type="range" min="0" max={95-cuts[(j+2)%4]} value={cuts[j]} onChange={e=>{
-            setDraft(null)
-            setImages(images.map((item,k)=>i===k?{src,cuts:cuts.map((n,m)=>j===m?Number(e.target.value):n)}:item))
-          }}/></label>)}</details>
-      </article>)}
-      <button onClick={()=>run(async()=>setUsage(await send({action:'usage'})))}>Consultar cota</button>
-      {usage&&<p>{usage.enabled?'Leituras de hoje':'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 no grupo · UTC</p>}
+      {images.map(({ src, cuts }, i) => (
+        <article key={i}>
+          <img
+            className="preview"
+            src={src}
+            style={{ clipPath: 'inset(' + cuts.join('% ') + '%)' }}
+            alt={'Print ' + (i + 1)}
+          />
+          <details>
+            <summary>Recortar print {i + 1}</summary>
+            {['Topo', 'Direita', 'Base', 'Esquerda'].map((l, j) => (
+              <label key={j}>
+                {l} · {cuts[j]}%
+                <input
+                  type="range"
+                  min="0"
+                  max={95 - cuts[(j + 2) % 4]}
+                  value={cuts[j]}
+                  onChange={(e) => {
+                    setDraft(null)
+                    setImages(
+                      images.map((item, k) =>
+                        i === k
+                          ? { src, cuts: cuts.map((n, m) => (j === m ? Number(e.target.value) : n)) }
+                          : item,
+                      ),
+                    )
+                  }}
+                />
+              </label>
+            ))}
+          </details>
+        </article>
+      ))}
+      <button onClick={() => run(async () => setUsage(await send({ action: 'usage' })))}>
+        Consultar cota
+      </button>
+      {usage && (
+        <p>
+          {usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18
+          no grupo · UTC
+        </p>
+      )}
       <button disabled={!images.length || blocked} onClick={() => run(scan)}>
         Ler imagem
       </button>{' '}
@@ -82,62 +137,103 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
             </select>
           </label>
           {draft.players.map((p, i) => (
-            <div key={i}><div className="row">
-              <strong className={p.uncertain ? 'warn' : ''}>
-                {p.uncertain ? 'Revisar' : 'OVR'} {p.ovr ?? '?'}
-              </strong>
-              <input
-                aria-label={'Nome lido ' + (i + 1)}
-                value={p.name}
-                onChange={(e) => update(i, { name: e.target.value })}
-              />
-              <select
-                aria-label={'Posição lida ' + (i + 1)}
-                value={p.pos}
-                onChange={(e) => update(i, { pos: e.target.value })}
-              >
-                <option value="">?</option>
-                {options(POS)}
-              </select>
-              <select
-                aria-label={'Vincular ao titular ' + (i + 1)}
-                value={p.id}
-                onChange={(e) => update(i, { id: e.target.value })}
-              >
-                <option value="">Vincular ao titular…</option>
-                {team.players.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {p.id&&<p>Cadastro atual · {team.players.find(x=>x.id===p.id)?.name} · {team.players.find(x=>x.id===p.id)?.pos} · OVR {team.players.find(x=>x.id===p.id)?.ovr}</p>}
-            {p.attributes && Object.keys(p.attributes).length > 0 && (
-              <details>
-                <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
-                <div className="cols">
-                  {fields.filter(([key]) => Object.hasOwn(p.attributes, key)).map(([key, label]) =>
-                    <label key={key}>
-                      <span><input type="checkbox" checked={!!p.apply?.[key]} onChange={e => update(i, { apply: { ...p.apply, [key]: e.target.checked } })} /> {label}</span>
-                      <input type="number" min="10" max="99" value={p.attributes[key]}
-                        onChange={e => update(i, { attributes: { ...p.attributes, [key]: e.target.value } })} />
-                    </label>)}
-                </div>
-              </details>
-            )}
+            <div key={i}>
+              <div className="row">
+                <strong className={p.uncertain ? 'warn' : ''}>
+                  {p.uncertain ? 'Revisar' : 'OVR'} {p.ovr ?? '?'}
+                </strong>
+                <input
+                  aria-label={'Nome lido ' + (i + 1)}
+                  value={p.name}
+                  onChange={(e) => update(i, { name: e.target.value })}
+                />
+                <select
+                  aria-label={'Posição lida ' + (i + 1)}
+                  value={p.pos}
+                  onChange={(e) => update(i, { pos: e.target.value })}
+                >
+                  <option value="">?</option>
+                  {options(POS)}
+                </select>
+                <select
+                  aria-label={'Vincular ao titular ' + (i + 1)}
+                  value={p.id}
+                  onChange={(e) => update(i, { id: e.target.value })}
+                >
+                  <option value="">Vincular ao titular…</option>
+                  {team.players.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {p.id && (
+                <p>
+                  Cadastro atual · {team.players.find((x) => x.id === p.id)?.name} ·{' '}
+                  {team.players.find((x) => x.id === p.id)?.pos} · OVR{' '}
+                  {team.players.find((x) => x.id === p.id)?.ovr}
+                </p>
+              )}
+              {p.attributes && Object.keys(p.attributes).length > 0 && (
+                <details>
+                  <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
+                  <div className="cols">
+                    {fields
+                      .filter(([key]) => Object.hasOwn(p.attributes, key))
+                      .map(([key, label]) => (
+                        <label key={key}>
+                          <span>
+                            <input
+                              type="checkbox"
+                              checked={!!p.apply?.[key]}
+                              onChange={(e) => update(i, { apply: { ...p.apply, [key]: e.target.checked } })}
+                            />{' '}
+                            {label}
+                          </span>
+                          <input
+                            type="number"
+                            min="10"
+                            max="99"
+                            value={p.attributes[key]}
+                            onChange={(e) =>
+                              update(i, { attributes: { ...p.attributes, [key]: e.target.value } })
+                            }
+                          />
+                        </label>
+                      ))}
+                  </div>
+                </details>
+              )}
             </div>
           ))}
-          {draft.version !== team.version && <p className="warn">Elenco alterado. Leia a imagem novamente.</p>}
-          {invalid && <p className="warn">Vincule cada linha a um titular. Mantenha o goleiro e não altere atletas recebidos em troca.</p>}
+          {draft.version !== team.version && (
+            <p className="warn">Elenco alterado. Leia a imagem novamente.</p>
+          )}
+          {invalid && (
+            <p className="warn">
+              Vincule cada linha a um titular. Mantenha o goleiro e não altere atletas recebidos em troca.
+            </p>
+          )}
           {duplicates && <p className="warn">Corrija os nomes repetidos.</p>}
           <p>Somente as linhas vinculadas serão alteradas. Complete os demais dados no campo.</p>
           <button
             disabled={
               blocked ||
-              invalid || duplicates || draft.version !== team.version ||
-              draft.players.some(p => Object.entries(p.apply || {}).some(([key, enabled]) => enabled &&
-                !(Number.isInteger(+p.attributes[key]) && +p.attributes[key] >= 10 && +p.attributes[key] <= 99))) ||
+              invalid ||
+              duplicates ||
+              draft.version !== team.version ||
+              draft.players.some((p) =>
+                Object.entries(p.apply || {}).some(
+                  ([key, enabled]) =>
+                    enabled &&
+                    !(
+                      Number.isInteger(+p.attributes[key]) &&
+                      +p.attributes[key] >= 10 &&
+                      +p.attributes[key] <= 99
+                    ),
+                ),
+              ) ||
               !draft.players.length ||
               draft.players.some((p) => !p.name.trim() || !p.pos || !p.id) ||
               new Set(draft.players.map((p) => p.id)).size !== draft.players.length
@@ -146,13 +242,13 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
               const players = team.players.map((p) => {
                 const row = draft.players.find((x) => x.id === p.id)
                 if (!row) return p
-                const detail = p.detail.map((value, i) => row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value)
+                const detail = p.detail.map((value, i) =>
+                  row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
+                )
                 return { ...p, name: row.name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
               })
               const formation = draft.formation || team.formation
-              const order = tacticalLineup({ ...team, formation, players }).map(
-                (z) => z.player?.id,
-              )
+              const order = tacticalLineup({ ...team, formation, players }).map((z) => z.player?.id)
               patch({
                 players,
                 formation,
@@ -169,23 +265,27 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
   )
 }
 
-async function combine(images){
- const parts=await Promise.all(images.map(async ({src,cuts:[top,right,bottom,left]})=>{
-   const img=new Image()
-   img.src=src
-   await img.decode()
-   const x=img.width*left/100,y=img.height*top/100
-   const w=img.width*(100-left-right)/100,h=img.height*(100-top-bottom)/100
-   return {img,x,y,w,h}
- }))
- const canvas=document.createElement('canvas')
- canvas.width=Math.ceil(Math.max(...parts.map(p=>p.w)))
- canvas.height=Math.ceil(parts.reduce((a,p)=>a+p.h,0))
- let y=0
- for(const p of parts){
-   canvas.getContext('2d').drawImage(p.img,p.x,p.y,p.w,p.h,0,y,p.w,p.h)
-   y+=p.h
- }
- const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
- return (await compress(file)).split(',')[1]
+async function combine(images) {
+  const parts = await Promise.all(
+    images.map(async ({ src, cuts: [top, right, bottom, left] }) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      const x = (img.width * left) / 100,
+        y = (img.height * top) / 100
+      const w = (img.width * (100 - left - right)) / 100,
+        h = (img.height * (100 - top - bottom)) / 100
+      return { img, x, y, w, h }
+    }),
+  )
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.ceil(Math.max(...parts.map((p) => p.w)))
+  canvas.height = Math.ceil(parts.reduce((a, p) => a + p.h, 0))
+  let y = 0
+  for (const p of parts) {
+    canvas.getContext('2d').drawImage(p.img, p.x, p.y, p.w, p.h, 0, y, p.w, p.h)
+    y += p.h
+  }
+  const file = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.93))
+  return (await compress(file)).split(',')[1]
 }

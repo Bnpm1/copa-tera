@@ -48,6 +48,7 @@ try {
       await a.setViewportSize({ width, height })
       for (const nav of await a.locator('nav button').all()) {
         await nav.click()
+        await a.locator("main section:not([role=status])").first().waitFor()
         const layout = await a.evaluate(() => ({
           w: document.documentElement.scrollWidth,
           visible: !!document.querySelector('main section'),
@@ -133,6 +134,7 @@ try {
       .first()
       .waitFor()
     await click(a, 'Minha escalação')
+    await a.locator(".pitch").waitFor()
     assert.equal(await a.locator('.card').count(), 11)
     console.log('Proposta, contraproposta, aceite, notificação e histórico pela interface')
     await click(host, 'Transmitir na TERA TV')

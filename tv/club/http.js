@@ -34,14 +34,22 @@ export async function clubHTTP(req, res, path, live) {
       chunks.push(chunk)
     }
     const cmd = JSON.parse(Buffer.concat(chunks).toString())
-    if(cmd.action==='broadcast' && cmd.channel!==null)
-      check(/^[a-f0-9]{64}$/.test(cmd.channel) && live(cmd.channel),'Use o link de espectador de uma transmissão ativa.')
-    if(cmd.action==='usage'){
-      const user=await db.runTransaction(tx=>member(tx,token))
-      const usage=(await db.doc('teraUsage/images').get()).data()
-      const today=usage?.day===new Date().toISOString().slice(0,10)?usage:null
-      return res.end(JSON.stringify({used:today?.users?.[user.club||'admin']||0,total:today?.total||0,
-        enabled:!!process.env.GEMINI_API_KEY&&process.env.TERA_FREE_AI==='1'}))
+    if (cmd.action === 'broadcast' && cmd.channel !== null)
+      check(
+        /^[a-f0-9]{64}$/.test(cmd.channel) && live(cmd.channel),
+        'Use o link de espectador de uma transmissão ativa.',
+      )
+    if (cmd.action === 'usage') {
+      const user = await db.runTransaction((tx) => member(tx, token))
+      const usage = (await db.doc('teraUsage/images').get()).data()
+      const today = usage?.day === new Date().toISOString().slice(0, 10) ? usage : null
+      return res.end(
+        JSON.stringify({
+          used: today?.users?.[user.club || 'admin'] || 0,
+          total: today?.total || 0,
+          enabled: !!process.env.GEMINI_API_KEY && process.env.TERA_FREE_AI === '1',
+        }),
+      )
     }
     const output = cmd.action === 'image' ? await readImage(token, cmd) : await transact(token, cmd)
     res.end(JSON.stringify(output))
