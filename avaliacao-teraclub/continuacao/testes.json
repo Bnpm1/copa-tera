@@ -1,0 +1,387 @@
+{
+  "commit": "33c5c7e2f1a3730f4b9a9a65df8fe7fed9de2529",
+  "base": "54104bf",
+  "data": "2026-12-20",
+  "producao": {
+    "render": 42,
+    "config": 200,
+    "origem": "https://copa-tera.onrender.com",
+    "demo": false,
+    "freeTier": true,
+    "regiao": "southamerica-east1",
+    "regrasIdenticas": true,
+    "contasComLoginReal": 14,
+    "clubes": 13,
+    "ids": 143,
+    "versaoInicial": 1,
+    "estadoBytes": 31531,
+    "painelOrganizador": true,
+    "presidentesNoChromium": 2,
+    "reabertura": true,
+    "presidenteNoPainel": "recusado",
+    "consultaMembroAlheio": 403,
+    "politicaPorPresidente": 403,
+    "semAutenticacao": 403,
+    "ia": 503,
+    "recuperacaoAdmin": "código validado sem envio de e-mail ou alteração",
+    "chat": "2 perfis de teste, Enter, Shift+Enter, pausa, 5 larguras, reconexão e encerramento",
+    "pip": "abriu, fechou e passou na alternativa com suporte desativado",
+    "quadrosEm3500ms": {
+      "abaOculta": 107,
+      "retorno": 129,
+      "minimizada": 93,
+      "restaurada": 96
+    },
+    "observacao": "Primeiro ensaio com janela passou nas quatro medições. Após pular ao fim, a sobreposição bloqueou a tentativa imediata de abrir o painel para fechar o convite. O navegador foi encerrado.",
+    "outrosEnsaios3500ms": [
+      [
+        101,
+        156,
+        96,
+        175
+      ],
+      [
+        93,
+        151,
+        101,
+        167
+      ],
+      [
+        91,
+        157,
+        101,
+        160
+      ]
+    ],
+    "fimAntecipado": "As medições de visibilidade passaram. Os passos adicionais de fechamento após Pular p/ Fim não terminaram no tempo do teste público. Chat encerrou o canal em ensaio distinto."
+  },
+  "local": {
+    "buildGzipKB": {
+      "Copa": 149.13,
+      "Club": 11.99,
+      "Import": 2.21
+    },
+    "gestos": [
+      "360 800 5 abas, mouse, toque e goleiro OK",
+      "390 844 5 abas, mouse, toque e goleiro OK",
+      "768 1024 5 abas, mouse, toque e goleiro OK",
+      "1024 768 5 abas, mouse, toque e goleiro OK",
+      "1280 720 5 abas, mouse, toque e goleiro OK",
+      "1366 768 5 abas, mouse, toque e goleiro OK",
+      "1440 900 5 abas, mouse, toque e goleiro OK",
+      "1600 900 5 abas, mouse, toque e goleiro OK",
+      "1920 1080 5 abas, mouse, toque e goleiro OK"
+    ],
+    "pares": [
+      "360 800 CFC 4-3-3 OK",
+      "390 844 CFC 4-3-3 OK",
+      "768 1024 CFC 4-3-3 OK",
+      "1024 768 CFC 4-3-3 OK",
+      "1280 720 CFC 4-3-3 OK",
+      "1366 768 CFC 4-3-3 OK",
+      "1440 900 CFC 4-3-3 OK",
+      "1600 900 CFC 4-3-3 OK",
+      "1920 1080 CFC 4-3-3 OK"
+    ],
+    "formacoes": "153 combinações de formação e largura OK",
+    "sessoes": [
+      "LIM permaneceu conectado após fechar e reabrir o Chromium",
+      "Troca, senha anterior recusada, restauração e bloqueio administrativo OK",
+      "Administrador alternou entre 13 clubes com 143 retratos"
+    ],
+    "interface": [
+      "Sessão persistente e dois presidentes",
+      "45 visualizações das abas",
+      "Duas alterações e confirmações na Copa após reconexão",
+      "IA desligada e prévia simulada corrigida e descartada",
+      "Proposta, contraproposta, aceite, notificação e histórico pela interface",
+      "Bloqueio, pré-jogo, 22 titulares da TV",
+      "PiP Fechar PiP",
+      "Fechamento e miniatura local sem suporte nativo OK",
+      "Quadros com rAF suspenso 102",
+      "Placar, arquivo e reabertura OK"
+    ],
+    "emuladores": [
+      "OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução",
+      "OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso"
+    ],
+    "saves": {
+      "temporadas": 3,
+      "partidas": 4560,
+      "bytes": 9592321,
+      "verificado": true
+    },
+    "tvSoak": {
+      "seconds": 65.924,
+      "requested": 65,
+      "match": 1,
+      "distinct": 1,
+      "samples": 3,
+      "offline": 0,
+      "rows": [
+        {
+          "frames": 756,
+          "bytes": 972844,
+          "connections": 1,
+          "gap": 3274,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972914,
+          "connections": 1,
+          "gap": 3282,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972792,
+          "connections": 1,
+          "gap": 3280,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972832,
+          "connections": 1,
+          "gap": 3281,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972656,
+          "connections": 1,
+          "gap": 3280,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972874,
+          "connections": 1,
+          "gap": 3276,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972656,
+          "connections": 1,
+          "gap": 3274,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972715,
+          "connections": 1,
+          "gap": 3280,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972757,
+          "connections": 1,
+          "gap": 3276,
+          "party": 52,
+          "replay": 0
+        },
+        {
+          "frames": 756,
+          "bytes": 972690,
+          "connections": 1,
+          "gap": 3274,
+          "party": 52,
+          "replay": 0
+        }
+      ],
+      "errors": 0
+    },
+    "latenciaLocalMs": {
+      "amostras": 410,
+      "mediana": 35.633,
+      "p95": 78
+    },
+    "redes": {
+      "watchers": [
+        {
+          "delay": 15,
+          "frames": 139,
+          "connections": 1
+        },
+        {
+          "delay": 185,
+          "frames": 120,
+          "connections": 2
+        }
+      ],
+      "times": [
+        "04:32",
+        "04:32"
+      ]
+    },
+    "relay": 72000,
+    "dezPaginas": 6781,
+    "velocidades": [
+      {
+        "speed": 0.5,
+        "received": 22506,
+        "player": 2.791995702002421,
+        "ball": 27.866610414616286,
+        "roundedPlayer": 4.47213595499958,
+        "resumed": 9990,
+        "durationMs": 201149,
+        "phases": 372
+      },
+      {
+        "speed": 1,
+        "received": 10714,
+        "player": 2.958499788744287,
+        "ball": 29.5370970306833,
+        "roundedPlayer": 3.6055512754639896,
+        "resumed": 27265,
+        "durationMs": 104094,
+        "phases": 372
+      },
+      {
+        "speed": 2,
+        "received": 5462,
+        "player": 2.9580524420638725,
+        "ball": 29.53506951490041,
+        "roundedPlayer": 3.3541019662496847,
+        "resumed": 35649,
+        "durationMs": 50262,
+        "phases": 372
+      },
+      {
+        "speed": 4,
+        "received": 2985,
+        "player": 2.790353125054246,
+        "ball": 27.858360199408718,
+        "roundedPlayer": 3.0207614933986426,
+        "resumed": 40014,
+        "durationMs": 33148,
+        "phases": 372
+      }
+    ],
+    "radar": {
+      "antes": {
+        "games": 24,
+        "minutes": 2271,
+        "phases": 9243,
+        "samples": 511020,
+        "goals": 51,
+        "failures": {
+          "positionNotReady": 1,
+          "missingAerialContest": 1
+        },
+        "maxPlayerStep1x": 2.957186518008178
+      },
+      "depois": {
+        "games": 24,
+        "minutes": 2258,
+        "phases": 9134,
+        "samples": 505641,
+        "goals": 56,
+        "failures": {},
+        "maxPlayerStep1x": 2.957186518008178
+      },
+      "outraSemente": {
+        "games": 12,
+        "minutes": 1122,
+        "phases": 4539,
+        "samples": 250627,
+        "goals": 20,
+        "failures": {},
+        "maxPlayerStep1x": 2.957362266524048
+      }
+    },
+    "axeContrasteEstavel": [
+      [
+        [],
+        [
+          14
+        ],
+        [
+          58
+        ]
+      ],
+      [
+        [],
+        [
+          8
+        ],
+        [
+          54
+        ]
+      ],
+      [
+        [],
+        [
+          7
+        ],
+        [
+          16
+        ]
+      ],
+      [
+        [],
+        [
+          74
+        ],
+        [
+          23
+        ]
+      ],
+      [
+        [],
+        [
+          9
+        ],
+        [
+          17
+        ]
+      ]
+    ]
+  },
+  "arquivosCodigoEHistorico": [
+    ".gitignore",
+    "AVALIACAO-TERACLUB.md",
+    "CONVERSA-COPA-TERA.txt",
+    "TERACLUB.md",
+    "avaliacao-teraclub/cartas-cfc.jpg",
+    "club/Import.jsx",
+    "club/editor.jsx",
+    "club/main.jsx",
+    "club/session.jsx",
+    "club/style.css",
+    "package-lock.json",
+    "package.json",
+    "scripts/cards.cjs",
+    "scripts/club-access.mjs",
+    "scripts/club-browser.mjs",
+    "scripts/club-cards.mjs",
+    "scripts/club-compare.mjs",
+    "scripts/club-layout.mjs",
+    "scripts/club-model.mjs",
+    "scripts/club-test.mjs",
+    "scripts/club-viewports.mjs",
+    "scripts/single-save.cjs",
+    "scripts/tv-background.mjs",
+    "src/App.jsx",
+    "src/PlayerFoil.jsx",
+    "src/index.css",
+    "src/radar-worker.js",
+    "tv/club/accounts.js",
+    "tv/club/image.js",
+    "tv/club/model.js",
+    "tv/club/service.js",
+    "tv/club/state.js",
+    "tv/public/lineup.css"
+  ]
+}

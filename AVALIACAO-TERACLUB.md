@@ -1,5 +1,47 @@
 # TeraClub · Verificação da expansão
 
+## Entrega em produção · 20/12/2026
+
+[Merge 33c5c7e](https://github.com/Bnpm1/copa-tera/commit/33c5c7e2f1a3730f4b9a9a65df8fe7fed9de2529) · [Medições e arquivos alterados](avaliacao-teraclub/continuacao/testes.json) · [42 respostas HTTPS](avaliacao-teraclub/continuacao/render.txt) · [Operação](TERACLUB.md)
+
+O Render publicou os dois serviços. Comparei byte a byte as três entradas da Copa, todos os arquivos JS e CSS compilados e os arquivos públicos da TV. O endpoint de configuração passou de 503 para 200 com a origem da Copa. O Firebase confirmou a base gratuita, as regras e os vínculos. A carga inicial foi feita uma vez pelo administrador a partir do cadastro da Copa, sem tocar em saves particulares.
+
+### Pontuação comparável
+
+A referência é a matriz de dez itens por dimensão da avaliação original, mantida abaixo como histórico. Cada item exige evidência. Uma nota de cobertura em Chromium não representa satisfação dos presidentes nem certificação em todos os dispositivos.
+
+| Dimensão | 54104bf | Publicação | Fundamento e limite |
+|---|---:|---:|---|
+| Visual | 8 | 8 | As oito características anteriores permanecem e o recorte agora coincide com a Copa. A análise automatizada de contraste em 1440×900 teve 112 elementos aprovados e 168 inconclusivos após as transições. A primeira amostra detectou contraste baixo na transição da navegação. Faltam inspeção completa e opinião dos presidentes. |
+| Responsividade | 10 | 10 | Todos os cinco tamanhos originais e quatro novos passaram nos dois critérios. 45 vistas e 153 combinações de posição, sem estouro, com onze IDs, um goleiro e limite de 1% de interseção. Somente Chromium. |
+| Funcionalidade | 9 | 9 | Nove fluxos demonstrados novamente. Gemini real permanece desligado. |
+| Desempenho | 8 | 8 | Entradas da Copa e do TeraClub em 149,13 e 11,99 kB gzip. Importação sob demanda em 2,21 kB. As dependências são adicionais. Mantidos os demais critérios. Faltam saldo medido e duração prolongada em aparelho físico. |
+| Segurança | 9 | 10 | Dez verificações da matriz. Com o Firebase real, as regras barraram a leitura de vínculo alheio e o acesso sem autenticação. A API recusou função administrativa ao presidente. Regras de escrita e concorrência testadas em emuladores. A nota mede estes testes, sem auditoria independente. |
+| Integração | 9 | 9 | Os 14 logins reais leram o mesmo cadastro. A prova de campeonato completo até reabertura com edições e trocas foi local. Nenhuma partida fictícia entrou no histórico oficial. |
+
+A meta conjunta de 9,50 não foi comprovada.
+
+### Evidência por área
+
+| Área | Evidência | Limite |
+|---|---|---|
+| [Meu clube](avaliacao-teraclub/continuacao/1440-0.png) | Onze retratos por clube, troca de senha, alternância entre 13 clubes e reentrada em perfil persistente. | Troca de senha em emulador. Código real de recuperação administrativa validado sem envio de e-mail. |
+| [Minha escalação](avaliacao-teraclub/continuacao/1440-1.png) | Mesmo componente de Times, nove comparações diretas do CFC, arraste por mouse e toque simulado, clique, proteção do goleiro. [Celular](avaliacao-teraclub/continuacao/360-1.png) · [Tablet](avaliacao-teraclub/continuacao/768-1.png). | As posições e o tamanho das cartas se adaptam ao campo. Falta toque em aparelho físico. |
+| [Importar por IA](avaliacao-teraclub/continuacao/1440-2.png) | Compressão, campos reconhecidos, incerteza, vínculo manual, prévia, descarte, 429 simulado e indisponibilidade real 503. | Sem inferência real. A permissão ampla para gestão de APIs foi bloqueada. |
+| [Central de trocas](avaliacao-teraclub/continuacao/1440-3.png) | Comparação de 31 atributos, contraproposta, histórico, proteção de recebidos, duplicidade, disputa pelo mesmo jogador e IDs preservados. | Operações mutáveis em emuladores. Apelidos completamente diferentes ainda exigem conferência humana. |
+| [Competições](avaliacao-teraclub/continuacao/1440-4.png) | Preparação, bloqueio, placar, arquivo de escalações e reabertura. | A página pública está em preparação. Rankings dependem dos resultados enviados. |
+| CopaTera | Painel real autorizado, presidente bloqueado. 85 vistas de Times, três saídas de amistoso até Liga e Copa, 4.560 jogos restaurados, 9.592.321 bytes conferidos. | A restauração foi local. Não houve migração de usuários nem de históricos particulares. |
+| [TeraTV](avaliacao-teraclub/continuacao/tv.png) | No Render, dois perfis de ensaio, histórico, Enter e Shift+Enter, retorno do nick, cinco larguras, abertura e fechamento do PiP, miniatura forçada e encerramento. | Chromium em Linux. A miniatura fica dentro da página. Safari, outros sistemas e suspensão do computador não certificados. |
+
+**Motor.** O marcador travava entre companheiros no escanteio. O desvio agora afasta um jogador livre quando a obstrução persiste. Com a mesma semente de 24 jogos, positionNotReady e missingAerialContest passaram de uma ocorrência cada para zero. O pico de deslocamento manteve 2,95719. Foram 505.641 amostras e 56 gols contra 511.020 e 51. Outra semente somou 12 jogos e 250.627 amostras sem falhas. O teste de regressão manteve as mesmas asserções. O balanceamento completo também passou.
+
+**Transmissão.** Em convites de ensaio na versão pública, com Chromium em janela num display Linux virtual, foram 107 quadros ao trocar a aba, 129 ao voltar, 93 minimizado e 96 ao restaurar em janelas de 3,5 s. Os estados de visibilidade e foco foram consultados diretamente. Na primeira execução, o clique adicional para fechar o convite ocorreu sob uma sobreposição após o apito final. O navegador fechou e a TV encerra salas órfãs após 90 segundos. Nas repetições, a entrega dos quadros continuou nas quatro situações, mas o teste acoplado ao fim antecipado do amistoso não confirmou encerramento. Na última observação, dois segundos após pular, a TV ainda mostrava PAUSADA. A Copa pausa enquanto calcula lances restantes. O teste local de fim antecipado até Liga e Copa passou. A suíte separada de chat encerrou o canal pelas ações da interface.
+
+Localmente, o relay acelerado entregou 72.000 quadros e as quatro velocidades totalizaram 41.667. Dez páginas receberam 6.781 até o jogo seguinte em teste separado. Outro ensaio de 65,924 segundos mediu 7.560 quadros e 9.727.730 bytes com dez espectadores. A latência local de 410 amostras teve mediana de 35,63 ms e p95 de 78 ms. Com atrasos simulados de 15 e 185 ms, o espectador lento reconectou e os dois relógios pausaram em 04:32. A TV preserva WebSocket e WebRTC. Não há sinal de que o worker consiga impedir descarte de aba pelo sistema.
+
+## Registro histórico da versão anterior · substituído pela entrega acima
+
+
 Referência de 19/12/2026. Base Git [6dcc53e](https://github.com/Bnpm1/copa-tera/commit/6dcc53e), código [c57ef0b](https://github.com/Bnpm1/copa-tera/commit/c57ef0b), merge [34d4292](https://github.com/Bnpm1/copa-tera/commit/34d4292). [Operação, contas, cotas, rollback e testes](TERACLUB.md) · [Resultados medidos](avaliacao-teraclub/testes.json).
 
 ## Antes e depois

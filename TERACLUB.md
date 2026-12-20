@@ -2,7 +2,31 @@
 
 A Copa privada fica em `/`. O modo presencial fica em `/?oficial` e exige a conta administrativa. Os presidentes entram em `/club/`. O espectador continua usando o convite da TeraTV. As duas entradas HTML saem do mesmo build Vite. Não há um terceiro processo nem um segundo banco de dados.
 
-## Ativação em produção
+## Operação atual · 20/12/2026
+
+**Ativo em produção.** [Presidentes](https://copa-tera.onrender.com/club/) · [Organização](https://copa-tera.onrender.com/?oficial) · [Copa privada](https://copa-tera.onrender.com/) · [TeraTV](https://tera-tv.onrender.com/). Para entrar numa partida, o espectador usa o convite gerado pelo organizador.
+
+O projeto `copatera-845ef` está no Spark. O Firestore padrão Standard em São Paulo confirmou `freeTier=true`. Os provedores anônimo e e-mail/senha estão ativos. A API da TV respondeu 200 com a origem da Copa. Os 14 acessos foram criados e verificados. **Não repita o provisionamento nem a publicação inicial.** O cadastro inicial saiu da base oficial da Copa no código, com 143 IDs e o histórico incorporado. Não houve importação de carreiras particulares. A preparação começou com edição completa desativada.
+
+1. Entregue privadamente um bloco por presidente. No TeraClub, use a sigla, entre e clique em **Meu clube → Alterar senha**. Use **Sair** em dispositivos compartilhados. Uma sessão no mesmo perfil pode continuar aberta.
+2. Na organização, use o e-mail da conta do Render. Para recuperar, preencha o e-mail e abra **Recuperar acesso**. Para presidentes, confirme a identidade fora do jogo e use a recuperação assistida descrita adiante. O servidor permanente não pode criar contas nem trocar senhas por terceiros. Gere uma autorização temporária apenas durante a manutenção e remova-a ao fim.
+3. A escalação usa o mesmo `PlayerFoil` da aba Times. Toque em duas cartas ou arraste uma para a outra. O goleiro não troca com um atleta de linha. Confira a ficha, salve o rascunho e confirme a escalação. Depois de uma troca, o presidente não pode renomear nem reescrever o atleta recebido, mesmo pela importação. O organizador deve conferir nomes antes de liberar edições e encerrar a janela de cadastro antes das trocas.
+4. A TV executa com Usuário do Cloud Datastore e Leitor do Firebase Authentication. A identidade temporária foi removida. A chave de execução fica nos segredos da TV. Programe a rotação antes de 17/12/2036 e antecipe em caso de suspeita de exposição. A conta de dados tem alcance no banco inteiro, por isso nunca forneça a chave a clientes. O SDK Admin ignora regras de cliente.
+
+### Importação gratuita ainda desligada
+
+A autorização automática não permitiu conceder administração ampla de APIs. Estes passos são para o titular da conta e dispensam outra identidade de administração. Não envie chaves pelo chat.
+
+1. Abra [Google AI Studio](https://aistudio.google.com/api-keys) com a mesma conta. Acesse **Projects / Projetos → Import projects / Importar projetos**, selecione somente `copatera-845ef` caso ainda não apareça e confira o nível **Free**. Se exigir cartão, faturamento ou mudança de plano, pare. Avalie pessoalmente eventuais termos e o uso de dados pelo provedor.
+2. Em **API Keys / Chaves de API → Create API key**, selecione esse projeto. Use uma chave própria para o TeraClub. Confira no Google Cloud em **APIs e serviços → Credenciais → nome da chave → Restrições de API → Restringir chave** que apenas **Generative Language API** está selecionada. Salve. Se o modelo `gemini-3.1-flash-lite` ou a cota gratuita estiverem indisponíveis, mantenha a integração desligada.
+3. No [Render](https://dashboard.render.com/), abra **My Workspace → tera-tv → Environment → Edit**. Adicione `GEMINI_API_KEY` e cole a chave diretamente ali. Adicione `TERA_FREE_AI` com valor `1`. Preserve as demais variáveis. Selecione **Save and deploy** e aguarde **Live**. Não use variáveis VITE. Para desativar, retire a chave e a flag da TV e reimplante.
+4. Entre como organizador no TeraClub em preparação. Use **Importar por IA** com um JPEG de nomes fictícios e posições visíveis. Confira a prévia e descarte o teste. Verifique cada vínculo, inclusive o goleiro, antes de aplicar dados autorizados ao rascunho. A leitura tem cota compartilhada, não envie documentos ou fotos pessoais. **Editar manualmente** continua disponível sem Gemini.
+
+### Orçamento no primeiro cadastro
+
+O estado inicial ocupou 31.531 bytes. Para 14 sessões e 100 alterações de tamanho semelhante, a distribuição seria de 44,1 MB em 1.400 entregas, mais abertura, reconexões, leituras de permissões, índices e protocolo. Estime 200 gravações para 100 alterações simples, além de arquivos, histórico e auditorias adicionais. Na TV, dez espectadores consumiram cerca de 9,7 MB de mensagens no ensaio local de 66 segundos. A taxa varia com a partida, velocidade, replays e WebRTC. Confira **Firestore → Uso** e **Render → Billing → Usage** antes dos eventos. Não houve leitura de saldo restante da conta nem contratação.
+
+## Referência para uma implantação nova
 
 1. Confirme o projeto Firebase correto e o plano Spark. Se o projeto já tiver Firestore, use o banco padrão existente. Não habilite faturamento, Storage, Functions, SMS, exportação gerenciada ou PITR. Em Authentication, habilite E-mail/senha e mantenha Anônimo para os saves antigos. Adicione o domínio da Copa aos domínios autorizados. Registre um aplicativo web se necessário e separe os valores públicos `projectId`, `apiKey` e `appId`.
 2. No console do Firestore, copie as regras em produção como backup. Compare-as com [firestore.rules](firestore.rules). Se existirem regras extras, preserve-as após revisão e verifique se nenhuma permissão genérica permite escrever nos caminhos `tera*`. Publique a versão revisada. Alternativa via CLI autenticada, se o arquivo corresponde a todas as regras do projeto, é `firebase deploy --only firestore:rules --project SEU_ID`.
@@ -120,4 +144,4 @@ O teste de recuperação rotaciona a senha de REU. Recomece com emuladores vazio
 
 ## Reversão
 
-Desative a API removendo TERA_PROJECT do backend da TV e reimplante o serviço. Guarde o backup da organização e as regras anteriores. Para reverter o código, crie branch a partir da main atual, reverta o merge com `git revert -m 1 SHA_DO_MERGE`, execute os testes e integre por atualização normal. Se necessário, republique o build anterior de 6dcc53e. Não apague coleções, usuários ou saves. O bundle inicial contém todo o histórico Git anterior, sem dados do Firebase.
+Desative a API removendo TERA_PROJECT do backend da TV e reimplante o serviço. Guarde o backup da organização e as regras anteriores. Para reverter o código, crie branch a partir da main atual, reverta o merge com `git revert -m 1 SHA_DO_MERGE`, execute os testes e integre por atualização normal. Para esta entrega, o merge é 33c5c7e e a base anterior é 54104bf. Revise a compatibilidade com os atletas já negociados antes de reabrir a escrita numa versão antiga. Em emergência, deixe o serviço oficial fechado até restaurar as proteções. Não apague coleções, usuários ou saves. O bundle inicial contém todo o histórico Git anterior, sem dados do Firebase.
