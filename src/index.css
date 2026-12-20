@@ -1868,3 +1868,66 @@ button.ft-feature:hover{border-color:#77efdc}
 .ft-recent span{font:700 12px/1.6 system-ui;font-variant-numeric:tabular-nums;padding:.15rem .38rem;border-radius:.35rem;color:#dce7ff;background:#31415e}
 .ft-recent [data-result=Vitória]{background:#104339;color:#8af7ce}
 .ft-recent [data-result=Derrota]{background:#552339;color:#ffc5d2}
+
+/* Campo Vivo • consultation and team tools */
+.tera-shell{--cv:#ffd37a;--cv-veil:#44321c;--cv-cool:#5de2d4}
+.tera-shell[data-series]{--cv:#8ff1c1;--cv-veil:#123e43;--cv-cool:#c7aaff}
+.tera-shell[data-tab=friendly]{--cv:#9fdcff;--cv-veil:#183558}
+.tera-shell[data-tab=market]{--cv:#85efcc;--cv-veil:#133c38}
+.tera-shell .topline{background:linear-gradient(109deg,var(--cv-veil),#0d1421 52%,#0b1220);border-bottom:1px solid #ffffff19}
+.tera-shell button.cv-brand span{color:var(--cv)}
+.tera-shell[data-series] .tera-logo{color:#092c26;background:#90efc3;border-radius:50% 50% 50% 8%}
+.cv-brand:focus-visible,.tera-shell :is(button,select,input,a,summary):focus-visible{outline:3px solid var(--cv);outline-offset:2px}
+.cv-depth,.cv-bins,.cv-podium>div,.cv-jump,.cv-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cv-pair>*{min-width:0}
+.cv-compare,.cv-projection,.cv-archive,.cv-inspect,.cv-podium{margin:14px 0;padding:clamp(12px,2vw,22px);border:1px solid #b6d7ff29;border-radius:18px;background:linear-gradient(128deg,#142139,#101623 65%,var(--cv-veil));font-size:14px;overflow-wrap:anywhere}
+:is(.cv-compare,.cv-projection)>header,.cv-inspect,.cv-pair label,.cv-slot,.cv-archive{display:flex;align-items:center;gap:12px}
+:is(.cv-compare,.cv-projection)>header{justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+:is(.cv-compare,.cv-projection,.cv-depth,.cv-podium,.cv-archive) small,.cv-inspect span{color:#b9ccdd;font-size:12px}
+.cv-pair select{min-width:0;flex:1}
+.cv-split{display:flex;justify-content:space-between;gap:8px;position:relative;padding:10px 0 6px;color:#dae6f5;font-variant-numeric:tabular-nums}
+.cv-split:after{content:'';position:absolute;inset:auto 0 0;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--cv) var(--split),var(--cv-cool) var(--split))}
+.cv-split b{color:var(--cv)}.cv-split b:last-child{color:var(--cv-cool)}
+.cv-slot{display:grid;grid-template-columns:42px 1fr 1fr;padding:12px 0;border-top:1px solid #ffffff1a}
+.cv-slot b,.cv-projection h4{color:var(--cv);font-weight:800}
+.cv-slot del{color:#bfc9d7}
+.cv-depth{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.cv-depth article,.cv-podium article,.cv-jump button,.cv-bins button{border-radius:13px;background:#121d30;border:1px solid #bed8ff24;padding:14px;display:grid;gap:6px;font-size:13px;text-align:left;overflow-wrap:anywhere}
+.cv-depth progress{width:100%;height:6px;accent-color:#5fe6bc}.cv-depth [data-short=true] progress{accent-color:#f9a873}
+.cv-depth [data-short=true]{background:#342328}
+.cv-jump{margin-top:12px}.cv-jump button{display:flex;align-items:center}
+.cv-jump button:hover,.cv-bins button:hover{border-color:var(--cv)}
+.cv-bins{grid-template-columns:repeat(5,minmax(0,1fr));margin-block:16px}
+.cv-bins button{background:linear-gradient(0deg,#4b7dae44 var(--portion),transparent var(--portion)),#101a29}
+.cv-bins b,.cv-podium b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.cv-bins [aria-pressed=true]{border-color:var(--cv);color:var(--cv)}
+.cv-podium>div{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.cv-podium article:first-child{background:linear-gradient(135deg,var(--cv-veil),#131e30);border-color:var(--cv)}
+.cv-podium article{position:relative}.cv-podium b{position:absolute;top:14px;right:14px;color:var(--cv)}
+.cv-archive{justify-content:space-evenly;text-align:center;background:radial-gradient(ellipse at bottom,var(--cv-veil),#0c1524 85%)}
+.cv-archive strong{display:block;color:var(--cv);font:900 clamp(30px,5vw,64px)/1.25 system-ui}
+@media(max-width:720px){
+ .cv-bins{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cv-bins button{padding:9px}
+ .cv-depth{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cv-inspect{align-items:stretch;flex-direction:column}
+ .cv-pair,.cv-podium>div{grid-template-columns:minmax(0,1fr)}
+ .cv-podium article{padding-right:105px}
+ .cv-podium b{font-size:17px}
+ .cv-archive>*{min-width:0}
+ .cv-jump button{padding:9px}
+}
+.cv-calendar,.cv-dynasty{display:grid;grid-template-columns:repeat(auto-fit,minmax(43px,1fr));gap:5px;margin:14px 0}
+.cv-calendar button,.cv-dynasty button,.cv-horizon>div{padding:8px;border:1px solid #3b506b;background:#101a2c;border-radius:9px;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.cv-calendar progress,.cv-dynasty progress{display:block;width:100%;height:5px;margin-top:6px;accent-color:var(--cv)}
+.cv-calendar [aria-current],.cv-dynasty [aria-pressed=true]{color:var(--cv);border-color:var(--cv);background:var(--cv-veil)}
+.cv-calendar [data-done=true]{border-bottom:3px solid var(--cv)}
+.cv-horizon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;margin-block:12px}
+.cv-horizon b,.cv-horizon small{display:block}.cv-horizon b{color:var(--cv);font-size:18px}.cv-horizon small{color:#ccdae8}
+.cv-dynasty{grid-template-columns:repeat(auto-fit,minmax(min(100%,196px),1fr))}
+.cv-dynasty button{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:10px;text-align:left}
+.cv-dynasty progress{grid-column:1/-1}
+.cv-edition{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:24px;margin-block:20px;padding:24px;border-top:4px solid var(--cv);background:linear-gradient(100deg,#15233b,#101723);border-radius:4px 4px 18px 18px;overflow-wrap:anywhere}
+.cv-edition h3{font:bold clamp(22px,3vw,36px)/1.13 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+.cv-edition small{letter-spacing:.08em;text-transform:uppercase;color:var(--cv)}.cv-edition label,.cv-edition span{color:#c1d4eb;font-size:13px}
+.cv-edition select{width:100%;margin-top:10px}
+@media(max-width:700px){.cv-edition{grid-template-columns:1fr;gap:16px;padding:14px}.cv-calendar{grid-template-columns:repeat(6,minmax(0,1fr))}}

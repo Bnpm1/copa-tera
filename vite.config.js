@@ -48,7 +48,9 @@ function deferredScreens(){
  const groups={
   squads:'TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
   archive:'RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
-  reports:'MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  reports:'ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  competition:'Standings Bracket ClubRoute MatchCard Stages GameList NextStage FormStrip DerbyForm',
+  matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard ReplayPitch FriendlyForm FavoritePairs',
   studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
  }
  const modules=new Map()
@@ -62,6 +64,7 @@ function deferredScreens(){
    const bindings=new Set(),functions=new Map(),exposed=new Set()
    for(const statement of body){
     const node=statement.declaration||statement
+    if(node.type==='ClassDeclaration'&&node.id)bindings.add(node.id.name)
     if(node.type==='FunctionDeclaration'&&node.id){
      bindings.add(node.id.name)
      if(node===statement)functions.set(node.id.name,node)

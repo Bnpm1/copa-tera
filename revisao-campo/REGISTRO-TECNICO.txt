@@ -249,3 +249,43 @@ Próximo passo — Projetar a posição no plano do goleiro, prever o desvio lat
 Solicitação — Preservar todos os trabalhos novos na publicação.
 Resposta — O TeraClub recebeu posições naturais e de escalação e um painel de competições.
 Próximo passo — Usar os arquivos atuais sem editar o cadastro e preparar publicação por avanço simples a partir desse SHA.
+
+58 • Precisão de lançamento e saída da base
+Solicitação — Corrigir o excesso de gols em trajetória livre, sem maquiar o xG.
+Resposta — A variante K gerou 52 gols contra 32,88 xG nos 18 jogos de desenvolvimento. A regra anterior usava a conversão esperada também para colocar a bola no alvo.
+Próximo passo — Separar precisão da probabilidade de gol, resolver os contatos rasos por direção normal e testar sem usar a série inédita na calibração.
+
+59 • Renderização da partida e carregamento
+Solicitação — Investigar 1× e 2×, memória e tamanho do pacote.
+Resposta — As consultas e a montagem dinâmica de narração passaram. O canvas ainda solicita 1,4 vezes a largura até em telas de densidade normal.
+Próximo passo — Ajustar por densidade real, isolar desenho e detalhes, reagir a quadros lentos sem alterar a velocidade da partida e testar módulos em produção.
+
+60 • Motor integrado
+Solicitação — Priorizar IA e goleiros, validar nos dois formatos antes de publicar.
+Resposta — A nova combinação obteve 47 e 34 defesas no ensaio pareado, 92,61% de fechamento aberto e 44 de 44 saídas curtas. Resultados amplos ainda em execução.
+Próximo passo — Unir o motor aos painéis, repetir os fluxos e conferir especificamente as diferenças nas cobranças, contatos, saídas e Liga.
+
+61 • Interações das telas
+Solicitação — Conferir o uso efetivo dos componentes além da abertura em 605 tamanhos e telas.
+Resposta — A matriz não exercita as escolhas dos novos controles.
+Próximo passo — Testar mercado, histórico, comparação, artilharia, calendário e filtros em Chromium, repetir as formações e procurar cortes móveis.
+
+62 • Continuidade da posse e apoio ao volante
+Solicitação — Preservar as recuperações e tornar o volante uma saída efetiva.
+Resposta — O passe perdido ainda podia entregar a posse seguinte à equipe que acabara de sofrer o contrabote. A leitura antes do passe não criava um apoio para o volante depois de receber.
+Próximo passo — Consultar a posse física, escalonar dois apoios e comparar a trajetória de devolução curta no momento da soltura.
+
+63 • Geometria da defesa
+Solicitação — Aumentar defesas reais, recuperação e segurança na segunda bola.
+Resposta — Nos primeiros cem jogos da trajetória livre só dois chutes após sobra terminaram em defesa. A projeção linear com efeito aponta para fora do alcance. Faltava contato ao longo do antebraço.
+Próximo passo — Projetar a curva da bola com duas leituras, varrer o antebraço e habilitar movimento precoce de fechamento nas sobras. Medir defesas, gols e Brier.
+
+64 • Entrega incremental
+Solicitação — Agilizar a entrega sem perder o progresso.
+Resposta — TV publicada em d410551. O pacote de 350,54 kB passou em produção, painel indisponível, consultas, projeções e 605 verificações de layout. O relógio de 20 segundos expirou na primeira simulação depois de uma saída com ensaios concorrentes.
+Próximo passo — Publicar a etapa validada, repetir sem concorrência e manter experimentos de goleiro isolados.
+
+65 • Contato na falta
+Solicitação — Corrigir regressões antes de encerrar.
+Resposta — O teste de 24 partidas encontrou dois contatos curtos abaixo de 19,9 dm. Interrompi a publicação antes da atualização da referência.
+Próximo passo — Abrir espaço entre companheiros e priorizar o deslocamento radial do marcador na disputa. Repetir o cenário e a bateria padrão.
