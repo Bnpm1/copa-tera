@@ -1,0 +1,21 @@
+.club .pitch { background: radial-gradient(ellipse at 48% 40%,#74ddb12e,transparent 63%),repeating-linear-gradient(#125c4b 0 9%,#104e42 9% 18%); box-shadow:inset 0 0 70px #001019ac,0 12px 34px #0003 }
+.club .pitch[data-picking=true] .card[data-movable=true][aria-pressed=false] {filter:drop-shadow(0 0 4px #ffd892aa)}
+.club .pitch .card[data-away=true] .player-foil>small {color:#321b00;background:#ffbd70}
+.club .pitch-panel:fullscreen,.club .pitch-panel.wide {background:#061420;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:8px}
+.club .pitch-panel.wide {position:fixed;inset:0;z-index:99}
+.club .pitch-panel:is(:fullscreen,.wide) .pitch {width:min(100%,calc((100dvh - 148px)*.81));margin:0}
+.club .pitch-panel:is(:fullscreen,.wide) .move-hint {min-height:0;font-size:13px}
+.club .player-focus>.player-foil {height:clamp(165px,15vw,225px)}
+.club .grades>div {display:grid;grid-template-columns:28px 1fr 28px;align-items:center;text-align:center;margin:6px 0;font-size:13px}
+.club .grades span {padding:6px 0;border-block:1px solid #355066;background:linear-gradient(var(--a,#74e5c8) 0 0) left top/var(--amount) 3px no-repeat,linear-gradient(var(--b,#ffb193) 0 0) right bottom/var(--other) 3px no-repeat}
+.club .grades [data-win="1"] {--a:#74f2bc;--b:#ff8484}
+.club .grades [data-win="-1"] {--b:#74f2bc;--a:#ff8484}
+.club .grades {margin:12px 0}
+.club .scout svg {max-width:390px;display:block;margin:auto;width:100%}
+.club footer {flex-wrap:wrap}
+.club footer details {flex-basis:100%;max-height:28vh;overflow:auto}
+@media(prefers-reduced-motion:no-preference){
+ .club .pitch button.card:not([data-drag=moving]) {transition:left .23s ease,top .23s ease}
+ .club .arrival {animation:reveal .45s ease-out}
+ @keyframes reveal {from {transform:translateY(12px);opacity:.2}}
+}

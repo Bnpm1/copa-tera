@@ -21,6 +21,8 @@ import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
 import { fields, options, compress } from './editor'
 import './style.css'
+import './plus.css'
+import {Scout,Review} from './Scout'
 
 // A failed optional download must not interrupt an unsaved lineup.
 const Import = React.lazy(() => import('./Import').catch(() => ({
@@ -47,7 +49,7 @@ function Card({ team, player: p, pos = p.pos, index }) {
   const number = squadNo(team, p, index ?? team.players.indexOf(p))
   return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
 }
-function Pitch({ team, selected, select, swap, locked }) {
+function Pitch({ team, selected, select, swap, locked, move: picking }) {
   const coords = lineupCoordinates(team)
   const pointer = useRef(null), dragged = useRef(false)
   const [drag, setDrag] = useState(null)
@@ -79,7 +81,7 @@ function Pitch({ team, selected, select, swap, locked }) {
     setDrag(null)
   }
   return (
-    <div className="pitch" aria-label="Onze titulares">
+    <div className="pitch" data-picking={picking} aria-label="Onze titulares">
       <div className="lines"><i /></div>
       {tacticalLineup(team).map(({ player: p, pos }, i) => {
         const [x, y] = coords[i]
@@ -91,7 +93,7 @@ function Pitch({ team, selected, select, swap, locked }) {
             style={{ left: x + '%', top: y + '%', translate: moving ? drag.dx + 'px ' + drag.dy + 'px' : undefined }}
             key={p.id}
             data-player={p.id}
-            data-slot={pos}
+            data-slot={pos} data-away={pos!==p.pos}
             data-drag={moving ? 'moving' : drag?.target === p.id && i ? 'target' : undefined}
             data-movable={!locked && i !== 0}
             aria-pressed={selected === p.id}
@@ -110,7 +112,9 @@ function Pitch({ team, selected, select, swap, locked }) {
     </div>
   )
 }
-function Lineup({ team, patch, full, locked, initial, admin }) {
+function Lineup({ team, patch, full, locked, initial, admin, session, history }) {
+  const panel=useRef(null)
+  const [wide,expand]=useState(false)
   const [selected, select] = useState(initial || team.manualXI.ids[0]),
     [move, setMove] = useState(false)
   useEffect(() => {
@@ -142,13 +146,22 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
   }
   return (
     <div className="two">
-      <div className="pitch-panel">
+      <div ref={panel} className={'pitch-panel'+(wide?' wide':'')}>
+        <div className="actions">
+          <button disabled={locked||!history.back} onClick={history.undo}>Desfazer</button>
+          <button disabled={locked||!history.next} onClick={history.redo}>Refazer</button>
+          <button onClick={async()=>{
+            if(document.fullscreenElement)return document.exitFullscreen()
+            if(wide)return expand(false)
+            try{await panel.current.requestFullscreen()}catch{expand(true)}
+          }}>Tela cheia / sair</button>
+        </div>
         <p role="status" className="move-hint">
           {locked ? 'Escalação bloqueada' : move
             ? player.name + ' · ' + fieldPos + ' — toque em outra carta para trocar ou na mesma para cancelar.'
             : 'Toque em duas cartas para trocar de posição ou arraste uma sobre a outra.'}
         </p>
-        <Pitch {...{ team, selected, swap, locked }} select={choose} />
+        <Pitch {...{ team, selected, swap, locked, move }} select={choose} />
       </div>
       <section>
         <label>
@@ -186,7 +199,8 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
               <option key={z.player.id} value={z.player.id}>{z.pos} · {z.player.name}</option>)}
           </select>
         </label>
-        <p>A troca muda a função no gramado. A posição natural define o cálculo do OVR.</p>
+        <p>Faixa laranja indica improvisação. A posição natural define o cálculo do OVR.</p>
+        <Scout {...{team,player}} archive={session.archive} state={session.state} run={history.run}/>
         {!full && <p>Nome e atributos protegidos pela organização.</p>}
         {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
         <fieldset disabled={locked || protectedPlayer}>
@@ -428,7 +442,13 @@ function Club({ session }) {
     stale = draft && draft.version !== current.version
   const locked = busy || offline || state.phase !== 'preparation' || !!stale,
     full = state.full || admin
+  const [back,remember]=useState([]),[next,forward]=useState([])
+  function clear(){remember([]);forward([]);setDraft(null)}
+  const history={run,back:back.length,next:next.length,
+    undo(){forward([draft,...next]);setDraft(back.at(-1));remember(back.slice(0,-1))},
+    redo(){remember([...back,draft]);setDraft(next[0]);forward(next.slice(1))}}
   const patch = (delta) => {
+    remember([...back.slice(-29),draft]);forward([])
     notify('')
     setDraft({ ...team, ...delta })
   }
@@ -482,7 +502,7 @@ function Club({ session }) {
                   if (draft && !confirm('Descartar alterações do clube atual?')) return
                   setFocus(null)
                   switchClub(e.target.value)
-                  setDraft(null)
+                  clear()
                 }}
               >
                 {options(ids)}
@@ -631,7 +651,7 @@ function Club({ session }) {
             </section>
           </div>
         )}
-        {page === 1 && <Lineup key={id} initial={focus} {...{ team, patch, locked, full, admin }} />}
+        {page === 1 && <Lineup key={id} initial={focus} session={session} history={history} {...{ team, patch, locked, full, admin }} />}
         {page === 2 && (
           <React.Suspense fallback={<section role="status">Carregando importação…</section>}>
             <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />
@@ -653,17 +673,18 @@ function Club({ session }) {
         )}
         {(page < 2 || draft) && (
           <footer>
-            {draft && <button onClick={() => setDraft(null)}>Descartar rascunho</button>}
+            {draft&&<Review {...{current,team}}/>}
+            {draft && <button onClick={clear}>Descartar rascunho</button>}
             <button
               disabled={locked || !draft}
-              onClick={() => act({ action: 'edit', team }, () => setDraft(null))}
+              onClick={() => act({ action: 'edit', team }, clear)}
             >
               Salvar alterações
             </button>
             <button
               className="primary"
               disabled={locked}
-              onClick={() => act({ action: 'edit', team, confirm: true }, () => setDraft(null))}
+              onClick={() => act({ action: 'edit', team, confirm: true }, clear)}
             >
               <Check size={18} /> Confirmar escalação
             </button>

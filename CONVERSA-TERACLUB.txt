@@ -21,3 +21,4 @@ quero que implemente todas essas melhorias no TeraClub pra chegar a 10, seguindo
 Prompt de continuidade inicial
 Continue em Bnpm1/copa-tera a partir da main conferida em 148caca, verificando antes o HEAD remoto e o novo TXT da branch TeraClub. Preserve todos os dados, acessos e recursos existentes. Siga a ordem combinada de escalação, administração, trocas, IA gratuita, Meu clube, competições, notificações, desempenho/PWA e auditoria. Registre cada etapa, teste em emuladores, não reinicialize produção e não habilite cobrança. Integre sem force push, confira os dois deploys e apresente notas com evidências e pendências.
 Vou começar pelo novo TXT com os dois balões da conversa, antes de alterar o código.
+Etapa 1 — Base remota 3b0922e incorporada, bundle verificado. Radar por sete categorias, comparação, consulta de OVR por edição, histórico de 30 edições locais do rascunho, revisão, destaque de vagas, improvisação e tela cheia. Preparando painel e permissões.
