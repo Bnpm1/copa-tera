@@ -22,6 +22,7 @@ import '../tv/public/lineup.css'
 import { fields, options, compress } from './editor'
 import './style.css'
 import './plus.css'
+import Inbox from "./Inbox"
 import {Scout,Review} from './Scout'
 
 // A failed optional download must not interrupt an unsaved lineup.
@@ -442,7 +443,14 @@ function Club({ session }) {
   const [id, switchClub] = useState(member.club || ids[0]),
     [page, tab] = useState(0),
     [focus, setFocus] = useState(null),
-    [draft, setDraft] = useState(null),
+    [draft, update] = useState(()=>{
+      try{
+        const value=JSON.parse(localStorage.getItem('tc:draft:'+session.uid+':'+id))
+        if(value?.id===id&&value.version===state.clubs.find(t=>t.id===id).version&&value.players?.length===11&&tacticalLineup(value).every(x=>x.player))return value
+      }catch{}
+      return null
+    }),
+    [storageError,failed]=useState(false),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
   const current = state.clubs.find((t) => t.id === id),
@@ -451,6 +459,15 @@ function Club({ session }) {
   const locked = state.frozen || (!admin && state.blocked?.includes(id)) || busy || offline || state.phase !== 'preparation' || !!stale,
     full = state.full || admin
   const [back,remember]=useState([]),[next,forward]=useState([])
+  function setDraft(value){
+    update(value)
+    const key='tc:draft:'+session.uid+':'+id
+    try{
+      if(value)localStorage.setItem(key,JSON.stringify(value))
+      else localStorage.removeItem(key)
+      failed(false)
+    }catch{failed(true)}
+  }
   function clear(){remember([]);forward([]);setDraft(null)}
   const history={run,back:back.length,next:next.length,
     undo(){forward([draft,...next]);setDraft(back.at(-1));remember(back.slice(0,-1))},
@@ -461,7 +478,8 @@ function Club({ session }) {
     setDraft({ ...team, ...delta })
   }
   useEffect(() => {
-    if (offline) notify('Sem conexão. O rascunho fica nesta aba até você reconectar.')
+    if (offline) notify('Sem conexão. Aguarde para salvar.')
+    else notify(msg=>msg.startsWith('Sem conexão.')?'Conexão restabelecida.':msg)
   }, [offline])
   const offers = state.offers.filter((o) => [o.from, o.to].includes(id)),
     pending = offers.filter((o) => o.status === 'pending' && o.to === id).length
@@ -518,7 +536,7 @@ function Club({ session }) {
               </select>
             </>
           )}
-          <button onClick={logout}>
+          <button onClick={()=>{if(!draft||confirm('Sair e descartar o rascunho?')){clear();logout()}}}>
             <LogOut size={16} /> Sair
           </button>
         </div>
@@ -527,6 +545,8 @@ function Club({ session }) {
         {admin&&<React.Suspense fallback={<p>Carregando painel…</p>}><Admin {...{session,act,run}} busy={busy||!!draft} visit={key=>{switchClub(key);clear();setFocus(null);tab(0)}}/></React.Suspense>}
         {state.frozen&&<p className="warn">Preparação congelada pela organização.</p>}
         {!admin&&state.blocked?.includes(id)&&<p className="warn">Edições e propostas suspensas pela organização.</p>}
+        <Inbox key={id} {...{session,offers,current,tab}}/>
+        {storageError&&<p role="alert">O armazenamento local falhou. Salve antes de sair.</p>}
         <div className="hero">
           <img src={badge(team)} alt={'Escudo de ' + team.name} />
           <div>
@@ -711,5 +731,5 @@ function Club({ session }) {
   )
 }
 createRoot(document.getElementById('root')).render(
-  <Session>{(session) => <Club session={session} />}</Session>,
+  <Session>{(session) => <Club key={session.uid} session={session} />}</Session>,
 )
