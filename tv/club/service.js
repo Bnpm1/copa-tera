@@ -34,12 +34,13 @@ export async function transact(token, cmd) {
     const current = db.doc('teraClub/current')
     const snapshot = (await tx.get(current)).data()
     const before = snapshot ? JSON.parse(snapshot.data) : null
-    const { state, archive } = change(before, cmd, user)
+    const { state, archive, resolved } = change(before, cmd, user)
     tx.set(current, { version: state.version, data: JSON.stringify(state) })
     if (archive) tx.create(db.doc('teraArchives/' + archive.run), { data: JSON.stringify(archive) })
-    const offer = state.offers.find((o) => o.id === cmd.id) || null
-    if (cmd.action === 'accept')
-      tx.create(db.doc('teraTrades/' + offer.id), { ...offer, version: state.version })
+    const offer = cmd.action === 'offer' ? state.offers[0] :
+      resolved.find(o => o.id === cmd.id) || null
+    for (const row of resolved)
+      tx.create(db.doc('teraTrades/' + row.id), { ...row, version: state.version })
     tx.create(db.collection('teraAudit').doc(), {
       version: state.version,
       action: cmd.action,

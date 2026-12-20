@@ -61,7 +61,7 @@ function roster(raw, old, full) {
       check(['E', 'D'].includes(row.foot))
       player.foot = row.foot
     }
-    if (!full) deny(JSON.stringify(prior) === JSON.stringify(player))
+    if (!full || (full !== 'admin' && old?.traded?.includes(id))) deny(JSON.stringify(prior) === JSON.stringify(player))
     return player
   })
   check(players.filter((p) => p.pos === 'GOL').length === 1, 'Mantenha exatamente um goleiro.')
@@ -84,6 +84,7 @@ function roster(raw, old, full) {
     formation: raw.formation,
     players,
     crestData,
+    ...(old?.traded && { traded: old.traded }),
     official: true,
     version: (old?.version || 0) + 1,
     confirmed: false,
@@ -144,6 +145,8 @@ const club = (s, id) => s.clubs.find((t) => t.id === id)
 function swap(team, give, take) {
   team.players = team.players.map((p) => (p.id === give.id ? take : p))
   team.manualXI.ids = team.manualXI.ids.map((id) => (id === give.id ? take.id : id))
+  // Keep incoming players tied to their traded identity even if registration is reopened.
+  team.traded = [...(team.traded || []).filter(id => id !== give.id), take.id]
   team.version++
   team.confirmed = false
 }
@@ -238,7 +241,7 @@ export function change(state, cmd, actor) {
         if (cmd.evolution) {
           const ratings = new Map(cmd.evolution.map((p) => [p.id, p.detail]))
           s.clubs = s.clubs.map((t) =>
-            roster({ ...t, players: t.players.map((p) => ({ ...p, detail: ratings.get(p.id) })) }, t, true),
+            roster({ ...t, players: t.players.map((p) => ({ ...p, detail: ratings.get(p.id) })) }, t, 'admin'),
           )
         }
         s.phase = 'closed'
@@ -257,7 +260,7 @@ export function change(state, cmd, actor) {
       const old = club(s, cmd.team?.id)
       deny(old && (admin || actor.club === old.id))
       stale(cmd.team.version === old.version)
-      const updated = roster(cmd.team, old, admin || s.full)
+      const updated = roster(cmd.team, old, admin ? 'admin' : s.full)
       if (
         cmd.confirm &&
         JSON.stringify({ ...updated, version: old.version, confirmed: old.confirmed }) === JSON.stringify(old)
@@ -286,14 +289,20 @@ export function change(state, cmd, actor) {
       o.admin = admin
     }
   }
-  for (const o of s.offers)
+  const resolved = []
+  for (const o of s.offers) {
     if (
       o.status === 'pending' &&
       (s.phase !== 'preparation' || club(s, o.from).version !== o.a || club(s, o.to).version !== o.b)
-    )
+    ) {
       o.status = 'expired'
+      o.resolved = Date.now()
+    }
+    if (o.status !== 'pending' && state.offers.some(old => old.id === o.id && old.status === 'pending'))
+      resolved.push(o)
+  }
   s.offers = s.offers.filter((o, i) => i < 100 || o.status === 'pending')
   s.version++
   validate(s)
-  return { state: s, archive }
+  return { state: s, archive, resolved }
 }

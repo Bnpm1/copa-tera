@@ -6,7 +6,9 @@ const app=file('src/App.jsx'),balance=file('scripts/balance.mjs');
 const seasons=Number(process.argv[2]||200);
 if(!Number.isInteger(seasons)||seasons<1)throw Error('Temporadas inválidas');
 const source=Function('s',balance.slice(balance.indexOf('const line='),balance.indexOf('let seed='))+';return source')(app);
-const sim=source+'\n'+app.split('\n').find(l=>l.startsWith('function compactResult('));
+const explain=app.match(/^function explainPlay\(e\)\{[\s\S]*?^\}/m);
+if(!explain)throw Error('Função explainPlay ausente no simulador');
+const sim=[source,explain[0],app.split('\n').find(l=>l.startsWith('function compactResult('))].join('\n');
 const storage=app.slice(app.indexOf('const blocks=new WeakMap'),app.indexOf('function unpackLocal'));
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});

@@ -90,13 +90,13 @@ try {
       json: async () => ({
         candidates: [
           {
-            content: { parts: [{ text: JSON.stringify({ players: [{ name: 'Sem posição', pos: '?' }] }) }] },
+            content: { parts: [{ text: JSON.stringify({ players: [{ name: 'Sem posição', pos: '?', attributes: { fin: 80, short: 101, madeUp: 94, ref: null } }] }) }] },
           },
         ],
       }),
     }))
   await db.doc('teraUsage/images').delete()
-  assert.deepEqual((await scan()).players, [{ name: 'Sem posição', pos: '', ovr: null, uncertain: true }])
+  assert.deepEqual((await scan()).players, [{ name: 'Sem posição', pos: '', ovr: null, uncertain: true, attributes: { fin: 80 } }])
   await deny(scan(), 429)
   await policy(false)
   const offer = (a, b) => ({
@@ -112,6 +112,7 @@ try {
   const stale = (await read()).offers[0]
   await edit(x)
   await deny(b.send({ action: 'accept', id: stale.id }), 409)
+  assert.equal((await getDocFromServer(doc(a.store,'teraTrades',stale.id))).data().status, 'expired')
   await deny(edit(x), 409)
   const next = (await read()).clubs[0]
   await a.send(offer(next, y))
@@ -129,14 +130,22 @@ try {
   const after = await read(),
     accepted = after.offers.find((o) => o.status === 'accept')
   await deny(admin.send({ action: 'accept', id: accepted.id }), 409)
+  assert.equal((await getDocFromServer(doc(a.store,'teraTrades',id))).data().status, 'counter')
+  assert.equal((await getDocFromServer(doc(a.store,'teraTrades',accepted.id))).data().status, 'accept')
   const sorted = (s) => s.clubs.flatMap((t) => t.players).sort((p, q) => p.id.localeCompare(q.id))
   assert.deepEqual(sorted(after), sorted(original))
   assert(after.clubs.every((t) => new Set(t.manualXI.ids).size === 11 && t.players.length === 11))
   console.log(
     'OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução',
   )
+  await policy(true)
+  const changed = structuredClone(after.clubs[1])
+  const received = changed.players.find(p => changed.traded.includes(p.id))
+  received.detail[0] = received.detail[0] === 90 ? 80 : 90
+  await deny(edit(changed, b), 403)
+  await policy(false)
   const report = { edition: after.nextEdition || 99, table: [], ranking: [], games: [{ names: ['A', 'B'] }] }
-  const start = await admin.send({ action: 'start', version: after.version, report })
+  const start = await admin.send({ action: 'start', version: (await read()).version, report })
   await deny(edit(after.clubs[0]), 409)
   await deny(a.send(offer(...after.clubs)), 409)
   report.games[0].score = [2, 0]
