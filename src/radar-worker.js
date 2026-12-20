@@ -7,7 +7,7 @@ function spreadRadar(players,ids,sides,anchors=[],distance=45,passes=8){
  const fixed=new Set(anchors.filter(Boolean));
  for(let k=0;k<passes;k++)for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=players[ids[i]],b=players[ids[j]];if(!a||!b)continue;const same=sides[ids[i]]===sides[ids[j]],minimum=same?distance:25;
-  let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=minimum||fixed.has(ids[i])&&fixed.has(ids[j]))continue;
+  if(Math.abs(b.x-a.x)>minimum||Math.abs(b.y-a.y)>minimum)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=minimum||fixed.has(ids[i])&&fixed.has(ids[j]))continue;
   if(d<.001){const angle=(i*2.399963+j*.71)%6.283;dx=Math.cos(angle)*.001;dy=Math.sin(angle)*.001;d=.001;}
   const push=(minimum-d)/Math.max(d,.001),fa=fixed.has(ids[i])?0:fixed.has(ids[j])?1:.5,fb=fixed.has(ids[j])?0:fixed.has(ids[i])?1:.5;
   a.x=clamp(a.x-dx*push*fa,32,968);a.y=clamp(a.y-dy*push*fa,25,525);b.x=clamp(b.x+dx*push*fb,32,968);b.y=clamp(b.y+dy*push*fb,25,525);
@@ -69,8 +69,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const support=clamp((model.balance+model.agility+model.react)/300,.15,.95)
   const crossed=reverse&&rising&&!sameSide
   // A planted forearm is available before the hips can rise.
-  const plantCost=crossed?.34-.22*support:floor||sameSide?.065:.20
-  const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+rising*plantCost)
+  // A planted arm can move before the keeper has finished standing up.
+  const plantCost=(crossed?.34-.22*support:floor||sameSide?.065:.20)*(1-.48*support)
+  const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+Math.min(rising,720)*plantCost)
   const hipAtContact=seg.openFlight?lerpRadar(startY,seg.end.players[seg.diver].y,fraction):startY
   const shift=clamp((predictedY-hipAtContact)*(seg.openFlight?.87:.45),-14,14)
   const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
@@ -153,7 +154,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const contactReady=part==='mãos'?elapsed>=hand.begin:part==='corpo'||elapsed>=begin
    // Require greater penetration for fast, hard shots than slow rolling balls.
    const impactSpeed=k?Math.hypot(x-out[k*3-3],y-out[k*3-2])*n/seg.duration:0
-   const blockDepth=clamp(impactSpeed*7.5+(reverse?.65:0)-(seg.readyBlock?.9:0),1.5,3.7)
+   const blockDepth=clamp(impactSpeed*(part==='mãos'?6.2:7.5)+(reverse?.65:0)-(seg.readyBlock?.9:0),1.5,3.7)
    // An extended palm can turn a frontal shot even without full compression.
    // Project relative velocity onto the contact normal, ignoring grazes.
    let turned=false
@@ -165,11 +166,22 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     const rate=6*phase*(1-phase)/hand.reachMs
     const vx=(x-out[k*3-3])*n/seg.duration,vy=(y-out[k*3-2])*n/seg.duration
     const vz=(height-out[k*3-1])*n/seg.duration
-    const approach=((hand.push*.78*rate-vx)*nx+(hand.shift*rate-vy)*ny+((hand.z-12)*rate-vz)*nz)/len
-    const reboundX=vx+Math.max(0,approach)*1.32*nx/len
-    const exitY=vy+Math.max(0,approach)*1.32*ny/len
+    // Include the keeper's translation. Reconstruct the sphere entry
+    // rather than reflecting at the deepest sampled point of the glove.
+    const step=2*width,dt=seg.duration/n
+    const drift=i=>offset>=step?(seg.samples[i]-seg.samples[i-step])/(2*dt):0
+    const ux=vx-drift(offset)-hand.push*.78*rate
+    const uy=vy-drift(offset+1)-hand.shift*rate
+    const uz=vz-(hand.z-12)*rate
+    const dot=nx*ux+ny*uy+nz*uz,sq=ux*ux+uy*uy+uz*uz
+    const entry=clamp((dot+Math.sqrt(Math.max(0,dot*dot+sq*(36-len*len))))/Math.max(.000001,sq),0,dt)
+    const ax=nx-ux*entry,ay=ny-uy*entry,az=nz-uz*entry
+    const impulse=1.35*Math.max(0,-ax*ux-ay*uy-az*uz)/Math.max(.01,ax*ax+ay*ay+az*az)
+    const reboundX=vx+impulse*ax,exitY=vy+impulse*ay,exitZ=vz+impulse*az
     const flightToLine=(defendsLeft?25-x:975-x)/(reboundX||.00001)
-    turned=vx*reboundX<0||flightToLine>0&&flightToLine<600&&Math.abs(y+exitY*flightToLine-275)>45
+    const overBar=height+exitZ*flightToLine-.00004905*flightToLine**2>24.4
+    turned=vx*reboundX<0||flightToLine>0&&flightToLine<600&&(overBar||Math.abs(y+exitY*flightToLine-275)>45)
+    if(!seg.gloveImpact)seg.gloveImpact={elapsed,entry,ux,uy,uz,reboundX,exitY,exitZ,turned}
    }
    if(seg.openFlight&&part!=='mãos'&&overlap<0&&front>0){
     const tangent=Math.abs(dy-(part==='corpo'?lean:lead*5))
@@ -380,7 +392,44 @@ function bootContact(seg,ps,carrier,elapsed,prior){
  }
  return best
 }
+// All contacts use the same pose and pre-impact velocity snapshot.
+// Keep pair order stable because a player may receive several impulses.
+function accumulateImpulses(seg,ids,current,momentum,force,points){
+ for(let i=0;i<ids.length;i++)points[i]=current[ids[i]]
+ for(let i=0;i<ids.length;i++){
+  const a=points[i],ai=ids[i]
+  for(let j=i+1;j<ids.length;j++){
+   const b=points[j]
+   let dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy
+   if(d>=2601)continue
+   const bi=ids[j],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28
+   if(d>=gap*gap)continue
+   d=Math.hypot(dx,dy);if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;const A=seg.bodies?.[ai],B=seg.bodies?.[bi]
+     const va=momentum[ai],vb=momentum[bi]
+     // Tangential friction uses the same pre-impact velocities for
+     // every pair. No player gets an extra kick from the iteration order.
+     const slip=((vb?.x||0)-(va?.x||0))*(-dy/d)+((vb?.y||0)-(va?.y||0))*(dx/d)
+     const closing=Math.max(0,((va?.x||0)-(vb?.x||0))*dx/d+((va?.y||0)-(vb?.y||0))*dy/d)
+     // Accumulate all normal impulses from the same velocity snapshot.
+     const impulse=(self,other)=>{
+      if(!self||!other||same)return push
+      const ratio=other.mass/(other.mass+self.mass)
+      const yielding=clamp(1+(65-self.balance)*.005+(self.fatigue||0)*.18,.75,1.4)
+      return Math.min(.21,ratio*yielding*(push*1.7+closing*1.08))
+     }
+     if(!same&&A&&B&&d<23&&closing>.005){
+      const drag=clamp(slip*.32,-closing*.22,closing*.22)*(1-d/23)
+      const gain=drag/(A.mass+B.mass)
+      if(!pa){force[ai].x-=gain*B.mass*dy/d;force[ai].y+=gain*B.mass*dx/d}
+      if(!pb){force[bi].x+=gain*A.mass*dy/d;force[bi].y-=gain*A.mass*dx/d}
+     }
+     if(!pa){const f=impulse(A,B);force[ai].x-=dx/d*f;force[ai].y-=dy/d*f}
+     if(!pb){const f=impulse(B,A);force[bi].x+=dx/d*f;force[bi].y+=dy/d*f}}
+ }
+}
 function* bakeRadarPaths(frames){
+ const points=[]
+
  const recovery={},angles={}
  const rotate=(a,b,limit)=>a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-limit,limit)
  let momentum={};const offsets={};let previous=null,prevBall=null;
@@ -420,27 +469,7 @@ function* bakeRadarPaths(frames){
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
    let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
    if(k>0){const force={};for(const id of ids)force[id]={x:-offsets[id].x*.025,y:-offsets[id].y*.025};
-    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;if(d>=gap*gap)continue;d=Math.hypot(dx,dy);if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;const A=seg.bodies?.[ai],B=seg.bodies?.[bi]
-     const va=momentum[ai],vb=momentum[bi]
-     // Tangential friction uses the same pre-impact velocities for
-     // every pair. No player gets an extra kick from the iteration order.
-     const slip=((vb?.x||0)-(va?.x||0))*(-dy/d)+((vb?.y||0)-(va?.y||0))*(dx/d)
-     const closing=Math.max(0,((va?.x||0)-(vb?.x||0))*dx/d+((va?.y||0)-(vb?.y||0))*dy/d)
-     // Accumulate all normal impulses from the same velocity snapshot.
-     const impulse=(self,other)=>{
-      if(!self||!other||same)return push
-      const ratio=other.mass/(other.mass+self.mass)
-      const yielding=clamp(1+(65-self.balance)*.005+(self.fatigue||0)*.18,.75,1.4)
-      return Math.min(.21,ratio*yielding*(push*1.7+closing*1.08))
-     }
-     if(!same&&A&&B&&d<23&&closing>.005){
-      const drag=clamp(slip*.32,-closing*.22,closing*.22)*(1-d/23)
-      const gain=drag/(A.mass+B.mass)
-      if(!pa){force[ai].x-=gain*B.mass*dy/d;force[ai].y+=gain*B.mass*dx/d}
-      if(!pb){force[bi].x+=gain*A.mass*dy/d;force[bi].y-=gain*A.mass*dx/d}
-     }
-     if(!pa){const f=impulse(A,B);force[ai].x-=dx/d*f;force[ai].y-=dy/d*f}
-     if(!pb){const f=impulse(B,A);force[bi].x+=dx/d*f;force[bi].y+=dy/d*f}}
+    accumulateImpulses(seg,ids,current,momentum,force,points)
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;if(id===contactId||id===stationary||id===carrier&&seg.kind==='carry'||id===duel?.opponent||id===aftermath?.opponent||ready?.targets[id]||locked?.has(id)){o.x=0;o.y=0;o.vx=0;o.vy=0;vx=0;vy=0;}const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
    }
    if(previous&&k)for(const id in recovery){
@@ -637,6 +666,17 @@ function* bakeRadarPaths(frames){
     seg.xyz.set([x,y+drift*t,height*(1-t*t)],(k+j)*3)
    }
    seg.ballEnd={x,y:y+drift}
+   // On a dead-ball save the keeper draws the ball against the chest.
+   // Preserve the entire incoming trajectory and the impact sample.
+   if(seg.shootout&&remain>0){
+    const end=previous[seg.diver]
+    const tuck={x:end.x-7,y:end.y}
+    for(let j=1;j<=remain;j++){
+     const u=j/remain,t=u*u*(3-2*u)
+     seg.xyz.set([lerpRadar(x,tuck.x,t),lerpRadar(y,tuck.y,t),lerpRadar(height,10,t)],(k+j)*3)
+    }
+    seg.ballEnd=tuck
+   }
   }
   const save=seg.kind==='shot'&&!seg.cut&&!seg.shootout&&seg.keeperAction?.contact!=null
   const tail=save?seg.duration*(1-seg.keeperAction.contact):0

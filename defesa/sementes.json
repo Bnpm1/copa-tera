@@ -1,0 +1,102 @@
+[
+  {
+    "seed": 67451891,
+    "mode": "full",
+    "stress": false
+  },
+  {
+    "seed": 67455204,
+    "mode": "live",
+    "stress": false
+  },
+  {
+    "seed": 67458517,
+    "mode": "full",
+    "stress": true
+  },
+  {
+    "seed": 67461830,
+    "mode": "live",
+    "stress": true
+  },
+  {
+    "seed": 67465143,
+    "mode": "full",
+    "stress": false
+  },
+  {
+    "seed": 67468456,
+    "mode": "live",
+    "stress": false
+  },
+  {
+    "seed": 67471769,
+    "mode": "full",
+    "stress": true
+  },
+  {
+    "seed": 67475082,
+    "mode": "live",
+    "stress": true
+  },
+  {
+    "seed": 67478395,
+    "mode": "full",
+    "stress": false
+  },
+  {
+    "seed": 67481708,
+    "mode": "live",
+    "stress": false
+  },
+  {
+    "seed": 67485021,
+    "mode": "full",
+    "stress": true
+  },
+  {
+    "seed": 67488334,
+    "mode": "live",
+    "stress": true
+  },
+  {
+    "seed": 83471663,
+    "mode": "full",
+    "stress": false
+  },
+  {
+    "seed": 83474976,
+    "mode": "live",
+    "stress": false
+  },
+  {
+    "seed": 83478289,
+    "mode": "full",
+    "stress": true
+  },
+  {
+    "seed": 83481602,
+    "mode": "live",
+    "stress": true
+  },
+  {
+    "seed": 1443313299,
+    "mode": "full",
+    "stress": false
+  },
+  {
+    "seed": 3178299780,
+    "mode": "live",
+    "stress": false
+  },
+  {
+    "seed": 1813710318,
+    "mode": "full",
+    "stress": true
+  },
+  {
+    "seed": 55044249,
+    "mode": "live",
+    "stress": true
+  }
+]

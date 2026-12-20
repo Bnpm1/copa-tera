@@ -567,3 +567,17 @@ body :is(input,button,select,summary,a):focus-visible{outline:3px solid #91fff3;
 @media(prefers-reduced-motion:reduce){#lobby .art,#pre h1,.score{animation:none!important;transition:none!important}}
 #recover-signal:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#412f1d;color:#ffecbd;border-bottom:2px solid #ffbe5c;padding:12px}
 #recover-signal button{background:#ffce7d;color:#211a15;min-height:44px;padding:8px 16px;border-radius:8px}
+
+/* Shared broadcast controls retain focus when live data changes. */
+:focus-visible{outline:3px solid #ffdc79;outline-offset:3px}
+#roomChat .chat-title{background:linear-gradient(110deg,#153d50,#162335);border-bottom:1px solid #36637a;padding:10px 14px}
+#roomChat #compose{padding:12px;background:#0a1927;border-top:1px solid #25495b}
+#roomChat #chatText{font:inherit;line-height:1.45;min-width:0;resize:vertical}
+#lobby input,#compose textarea{caret-color:#7ff3ca}
+#lobby:focus-within{border-color:#76e8c5}
+#pre em{color:#8af6cb}
+#waiting:not([hidden]),#next:not([hidden]){border-inline-start:4px solid #66ecc0;padding-inline-start:clamp(10px,2vw,22px)}
+#stats table,#desk table,#cup table{font-variant-numeric:tabular-nums}
+#stats th,#desk thead th,#cup thead th{background:#142b40;color:#bbf8e9}
+#desk tbody tr:focus-within,#cup tbody tr:focus-within{background:#213d50}
+@media(max-width:540px){#compose textarea,#lobby input{font-size:16px}#roomChat .chat-title button{min-height:42px;min-width:42px}}

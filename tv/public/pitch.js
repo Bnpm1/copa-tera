@@ -47,13 +47,27 @@ function stadiumPitch(p,ground){
   p.fillRect(j*pitch,-610,pitch,1220)
  }
  p.restore()
- const depth=42+style%5*11
- p.fillStyle='#051e2d30'
- for(let x=-130;x<1050;x+=112){
-  p.beginPath();p.moveTo(x,20);p.lineTo(x+108,20)
-  p.lineTo(x+159,depth);p.lineTo(x+51,depth+12);p.fill()
+ // Roof bays, overhang, projection, arch and floodlight positions.
+ const roofs={
+  LIM:[7,64,34,22,[160,500,840]],KMK:[12,87,-24,0,[100,900]],
+  MBJ:[5,110,48,-26,[225,775]],REU:[10,55,-55,14,[90,355,645,910]],
+  CFC:[4,104,26,36,[125,875]],PAR:[8,70,-18,49,[210,500,790]],
+  JRF:[14,97,54,-12,[80,920]],MLB:[3,72,14,0,[190,810]],
+  XPP:[6,92,-47,39,[100,370,630,900]],IJU:[11,116,30,-32,[250,750]],
+  GDF:[9,80,65,17,[120,500,880]],SLF:[15,58,-36,32,[285,715]],
+  TTS:[5,90,76,42,[110,320,680,890]]
  }
- for(const x of [105,895]){
+ const [bays,depth,slant,arch,lights]=roofs[ground.club]||[8,75,51,12,[105,895]]
+ const bay=950/bays
+ p.fillStyle=ground.night?'#0615261c':'#051e2d38'
+ for(let i=-1;i<=bays;i++){
+  const x=25+i*bay
+  p.beginPath();p.moveTo(x,20);p.lineTo(x+bay-2,20)
+  p.lineTo(x+bay+slant-2,depth)
+  p.quadraticCurveTo(x+bay*.5+slant,depth+arch,x+slant,depth)
+  p.closePath();p.fill()
+ }
+ for(const x of lights){
   const y=style%2?60:490
   const light=p.createRadialGradient(x,y,4,x,y,380)
   light.addColorStop(0,'#fffce825');light.addColorStop(1,'#fffce800')
@@ -233,7 +247,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   p.fillStyle='#0e2732';p.fillRect(x,228,21,94)
   p.beginPath()
   for(let k=0;k<22;k+=5){p.moveTo(x+k,228);p.lineTo(x+k,322)}
-  for(let k=0;k<95;k+=6){p.moveTo(x,228+k);p.lineTo(x+21,228+k)}
+  for(let k=0;k<95;k+=6){p.moveTo(x,228+k);p.quadraticCurveTo(x+10,231+k,x+21,228+k)}
   p.strokeStyle='#e2f7ff88';p.lineWidth=1;p.stroke()
  }
  // Cache lighting with the turf. Do not consume the match RNG.
@@ -420,16 +434,19 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  step.x=v.x;step.y=v.y;step.t=stamp;gait.set(z.id,step)
  if(running&&(!c.light||selected||Math.abs(v.x-m.ball.x)<250)&&m.stride?.id!==z.id){
   ctx.save();ctx.translate(v.x,v.y);ctx.rotate(step.dir);ctx.lineCap='round'
-  const swing=Math.sin(step.phase)
   const pace=clamp(step.speed/105,.4,1)
+  const swing=Math.sin(step.phase)
+  const lean=clamp((paceNow-step.speed)/80,-1,1)
+  ctx.translate(lean*1.7,Math.sin(2*step.phase)*pace*.68)
   for(const sign of [-1,1]){
    ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
    ctx.beginPath();ctx.moveTo(-2,sign*4);const lift=Math.max(0,-sign*Math.cos(step.phase))
-   const toe=sign*swing*(9+6*pace)-4-lift*5
+   // The foot folds under the thigh on return, then extends to plant.
+   const toe=sign*swing*(7+8*pace)-3-lift*(4+4*pace)-lean*2
    ctx.lineTo(sign*swing*7+lift*4,sign*6);ctx.lineTo(toe,sign*(6+lift*3));ctx.stroke()
    ctx.fillStyle=kit.ink;ctx.fillRect(toe-2,sign*(6+lift*3)-2,6,4)
    ctx.lineWidth=3.5;ctx.strokeStyle=kit.ink
-   ctx.beginPath();ctx.moveTo(0,sign*7);ctx.lineTo(-sign*swing*6-3,sign*12);ctx.lineTo(-sign*swing*11+2,sign*13);ctx.stroke()
+   ctx.beginPath();ctx.moveTo(0,sign*7);ctx.lineTo(-sign*swing*(3+4*pace)-3,sign*12);ctx.lineTo(-sign*swing*(6+6*pace)+2,sign*(14-3*pace));ctx.stroke()
   }
   ctx.restore()
  }

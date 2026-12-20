@@ -1,12 +1,25 @@
 import {liveWindow,planLiveMatch} from './App.jsx'
-let advance
+let advance,prepared
 self.onmessage=({data})=>{
  try{
   const {a,b,options,progressive,drain}=data
-  if(progressive)advance=liveWindow(a,b,options)
-  const match=advance?advance(drain):planLiveMatch(a,b,options)
-  const buffers=match.timeline.flatMap(f=>f.segments.map(s=>s.samples.buffer))
-  // Keep the last sample readable across window boundaries (including half-time).
-  self.postMessage(match,match.complete===false?[]:buffers)
+  if(progressive){
+   prepared=null
+   advance=liveWindow(a,b,options)
+  }
+  // Prepare the next window on this thread while the current minute is on air.
+  // Never send the new result until the viewer asks for the next minute.
+  let match=prepared||(advance?advance(drain):planLiveMatch(a,b,options))
+  if(prepared&&drain&&!prepared.complete){
+   const rest=advance(true)
+   match={...rest,timeline:prepared.timeline.concat(rest.timeline),
+    playbackBudget:prepared.playbackBudget.concat(rest.playbackBudget)}
+  }
+  prepared=null
+  // Only release buffers when the generator no longer needs the previous pose.
+  const buffers=match.complete===false?[]:match.timeline.flatMap(f=>f.segments.flatMap(s=>
+   s.xyz?[s.samples.buffer,s.xyz.buffer]:[s.samples.buffer]))
+  self.postMessage(match,[...new Set(buffers)])
+  if(match.complete===false)prepared=advance(false)
  }catch(err){self.postMessage({error:String(err)})}
 }

@@ -1975,3 +1975,37 @@ button.ft-feature:hover{border-color:#77efdc}
 .rt-summary strong{font-size:24px}
 .rt-byline{margin-top:12px;padding:12px;border-top:1px solid #649fb2}
 @media(max-width:600px){.rt-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-summary span{font-size:13px}.rt-form>div{grid-template-columns:1fr}}
+
+/* Controls shared by the club archive, market and match history. */
+.tera-shell[data-large=true] :is(.text-xs,.text-sm,small,input,select,button,td,th){font-size:max(1rem,16px)!important;line-height:1.45;overflow-wrap:anywhere}
+.tera-shell[data-contrast=true] :is(.text-zinc-400,.text-slate-400,.text-zinc-500,small,label){color:#fafcff!important}
+.tera-shell[data-contrast=true] :is(input,select,button,summary){outline:1px solid #aec9d5;outline-offset:-1px}
+.tera-shell[data-quiet=true] :is(button,section,article,dialog,header,nav,.ct-box){transition:none!important;animation:none!important}
+.tera-shell :focus-visible{outline:3px solid #ffde78!important;outline-offset:2px}
+.df-reader,.df-archive,.df-scout,.df-duel,.df-draft{--accent:#74edc8;min-width:0;margin:14px 0;padding:clamp(12px,2vw,22px);border-radius:16px;border:1px solid #365265;background:linear-gradient(115deg,#102e39,#101b2d 68%);color:#f6faff}
+[data-series] :is(.df-archive,.df-duel,.df-draft,.df-scout){--accent:#e8bcff;background:linear-gradient(115deg,#342249,#111d34 75%)}
+.df-reader{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.df-reader legend,.df-archive label,.df-draft strong{font-weight:800;color:var(--accent)}
+.df-reader label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.df-reader input{width:20px;height:20px;accent-color:var(--accent)}
+.df-reader button{text-decoration:underline;text-underline-offset:4px}
+.df-scout>*,.df-duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,22%) minmax(0,1fr);gap:8px;align-items:center;text-align:center;overflow-wrap:anywhere}
+.df-scout>*{padding:8px 0}
+.df-scout span,.df-draft>div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.df-scout b,.df-duel strong{font-variant-numeric:tabular-nums}
+.df-scout meter{min-width:0;width:100%;height:14px}
+.df-scout span:first-child meter{direction:rtl}
+.df-scout meter::-webkit-meter-optimum-value{background:var(--accent)}
+.df-scout span:last-child meter::-webkit-meter-optimum-value{background:#ffc568}
+.df-scout header,.df-draft>div{border-bottom:1px solid #436177;padding-block:10px}
+.df-archive{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2fr);gap:24px;align-items:center}
+.df-archive select{display:block;margin-top:10px;max-width:100%;width:100%}
+.df-scroll{overflow:auto;max-height:260px}
+.df-scroll caption{font-size:13px;padding:4px;color:#c3d6e7}
+.df-scroll table{width:100%;text-align:center;font-variant-numeric:tabular-nums}
+.df-scroll :is(th,td){padding:7px;border-bottom:1px solid #375366;white-space:nowrap}
+.df-scroll thead th{position:sticky;top:0;background:#142737;color:var(--accent)}
+.df-duel strong,.df-duel progress{display:block;width:100%;accent-color:var(--accent);font-size:1.6rem}
+.df-duel progress{height:10px;margin-top:8px}
+.df-duel small{grid-column:1/-1}
+@media(max-width:680px){.df-archive{grid-template-columns:minmax(0,1fr);gap:12px}.df-scout small{font-size:11px}.df-scout span{gap:3px}.df-scroll :is(th,td){padding:5px}}

@@ -4907,3 +4907,232 @@ O teste final de produção passou com o ajuste de qualidade, incluindo abertura
 
 ASSISTENTE • Entrega técnica
 O FutTera recebeu mudanças de leitura de passe, disputa de rebote, contato nos desempates ao vivo, xG, painéis, reconexão e carregamento do replay. Foram concluídas 600 partidas, 605 medições de tela, WebKit com reconexão, duas horas de relay, o build de produção e os fluxos de amistosos com prazo ampliado. As 76 notas e as pendências individuais estão em AVALIACAO-RETOMADA.md e retomada/notas.html. Médias mantidas em 9,710 de IA, 9,590 de visual, 9,444 de responsividade e 9,538 geral. Os 50 pedidos seguem parcialmente concluídos. Prioridades abertas incluem 46 gols com margem negativa no grupo principal, quatro defesas consecutivas, 53 de 180 rebotes para o ataque, corridas falsas, variação de FPS, Windows e Safari. Nenhum aumento de nota foi aplicado.
+
+FutTera • defesa após 3b0922e
+
+USUÁRIO
+Continue o desenvolvimento do FutTera no repositório
+Bnpm1/copa-tera diretamente na main.
+
+Último commit publicado e verificado:
+3b0922e054b44ea92bd7cd562f668a0a01a59eae
+
+Commits desta rodada:
+5daa200 — motor, interface e replay
+53209d2 — calibração do xG e 600 partidas
+4532045 — qualidade adaptativa
+3b0922e — relatório, histórico e evidências
+
+As 11 branches foram sincronizadas e verificadas.
+Preserve as quatro branches adicionais e qualquer
+alteração posterior.
+
+LEITURA OBRIGATÓRIA
+
+Leia integralmente:
+
+CONVERSA-COPA-TERA.txt
+AVALIACAO-CAMPO-VIVO.md
+AVALIACAO-VIRADA.md
+AVALIACAO-RETOMADA.md
+retomada/REGISTRO-TECNICO.txt
+retomada/notas.md
+retomada/amostras.json
+retomada/calibracao.json
+retomada/contatos-41.csv
+retomada/chutes.csv
+retomada/xg.csv
+retomada/jogos.csv
+retomada/pares.json
+retomada/transicoes.txt
+retomada/live.txt
+retomada/full.txt
+retomada/fps-adaptativo.txt
+retomada/relay.txt
+retomada/navegacao.txt
+retomada/matriz/chromium.json
+
+Leia também os 50 pedidos originais registrados
+no histórico e preserve todas as funcionalidades.
+
+ATUALIZE O TXT COM MEU BALÃO E SEU BALÃO.
+
+Registre os pedidos, respostas e próximos passos
+antes de cada bloco de alterações.
+
+Continue os 50 itens ainda parcialmente concluídos.
+
+PRIORIDADE ABSOLUTA — MOTOR
+
+1. Resolver as 46 interseções em gols na bateria
+principal e as 12 independentes.
+
+2. Preservar as 147 defesas de corpo e melhorar
+as quatro defesas consecutivas.
+
+3. Reduzir os 53 rebotes ao ataque em 180.
+
+4. Melhorar recuperação do goleiro em 360 e 620 ms.
+Resultados atuais:
+360 ms — 11/12 e 5/12.
+620 ms — 12/12 e 9/12.
+1050 ms — 12/12 e 12/12.
+1750 ms — 12/12 e 12/12.
+
+5. Recalibrar fisicamente cabeçadas, faltas,
+pênaltis e finalizações.
+Foram 183 gols em 330 cabeçadas,
+37 em 117 faltas e 84 em 160 pênaltis.
+
+6. Melhorar a pressão pós-perda de 352/1181,
+laterais de 38/125 e volantes de 24/52.
+
+7. Demonstrar vantagem real das corridas falsas.
+Os 12 pares dirigidos produziram 15 situações
+comparáveis sem vantagem comprovada.
+
+8. Preservar a média de 37,65 do 9×11 e corrigir
+as 11 regressões individuais contra Campo Vivo.
+
+9. Aprofundar aprendizagem por jogador e adversário,
+planejamento, trocas posicionais, treinadores,
+movimentação, colisões e inteligência sem bola.
+
+10. Preservar a correção da semente 9405824,
+especialmente o jogo 4.
+
+CALIBRAÇÃO
+
+Foram executadas 600 partidas e auditadas
+7.229 finalizações.
+
+300 comparáveis — 756 gols e 756,075 xG.
+100 independentes — 223 gols e 229,501 xG.
+100 adicionais — 244 gols e 230,985 xG.
+100 inéditas — 225 gols e 240,998 xG.
+
+Brier:
+Principal 0,130782.
+Independente 0,126959.
+Adicional 0,125383.
+Inédito 0,121138.
+
+Crie outra amostra realmente inédita.
+Não reutilize os lotes já examinados como
+validação cega.
+
+VISUAL E DESEMPENHO
+
+Reconstrua individualmente as 55 telas,
+especialmente as inferiores a 9,60.
+
+Evolua jogadores articulados, movimentos,
+estádios, gramado, torcida, iluminação,
+transmissão, apresentações e premiações.
+
+Investigue profundamente o desempenho.
+Última medição adaptativa:
+0,5× — 20,20 FPS.
+1× — 22,58 FPS.
+2× — 20,59 FPS.
+4× — 20,54 FPS.
+
+Meta de 60 FPS estáveis.
+Pacote inicial atual de 272,19 kB
+e 103,54 kB gzip.
+
+PRESERVAÇÃO
+
+Preserve os 13 clubes oficiais, todos os jogadores,
+identidades, escudos, retratos, 17 formações,
+apresentações dos dois times, campeonatos,
+Liga Tera com 80 clubes, saves, históricos,
+mercado, Tera TV, login automático, apostas,
+carteiras, saldos e navegação após amistosos.
+
+VALIDAÇÕES
+
+Repita os cinco testes de amistosos e navegação.
+Corrija também os timeouts nos limites originais.
+
+Execute partidas completas e progressivas,
+300 comparáveis, 100 independentes e pelo menos
+100 realmente inéditas.
+
+Repita os 30 jogos da semente 7831451,
+9×11 com expulsões diferentes, segunda defesa,
+auditoria de gols, 55 telas em 11 resoluções,
+WebKit com reconexão, FPS e build completo.
+
+O teste de duas horas de relay com dez espectadores
+e 2.160.000 entregas foi concluído.
+Falta validar campeonatos prolongados no cliente.
+
+Valide Windows nativo e Safari real quando disponíveis.
+
+NOTAS ATUAIS
+
+IA 9,710
+Visual 9,590
+Responsividade 9,444
+Geral 9,538
+
+METAS
+
+IA 9,90 ou superior.
+Visual 9,80 ou superior.
+Responsividade 9,85 ou superior.
+Geral 9,85 ou superior.
+
+Meta definitiva de 10 em tudo.
+
+Não aumente notas artificialmente.
+Reavalie individualmente os 21 critérios da IA
+e as 55 telas, mostrando notas anteriores,
+atuais, diferenças, evidências e pendências.
+
+Publique diretamente na main, sincronize as
+outras dez branches e confira os SHAs remotos.
+
+Preserve as quatro branches adicionais.
+
+Entregue o relatório completo, histórico atualizado,
+resultados dos testes, commits e novo prompt
+de continuidade diretamente na conversa.
+
+Trabalhe autonomamente e priorize melhorias
+estruturais perceptíveis durante as partidas.
+
+ASSISTENTE
+Vou conferir as 15 branches, ler o histórico e as evidências e registrar seu pedido no TXT. Começo pelos gols com interseção e pela recuperação dos goleiros.
+
+Registro de bloco • Pedido 1 a 5. Próximo passo — Analisar os 58 contatos, calcular o impacto relativo entre luva e bola, testar o apoio após queda e a saída da sobra.
+ASSISTENTE • As 11 branches continuam em 3b0922e, e as quatro adicionais estão intactas. Dos 58 gols sinalizados, 26 vieram de chutes fortes. O cálculo do impacto desconsiderava a velocidade do corpo do goleiro.
+
+PEDIDO • Melhorar rebotes, cobranças, pressão pós-perda, compensação, aprendizado, passes e corridas falsas. Preservar a série 9405824.
+ASSISTENTE • Nos 48 pares de segunda defesa, o goleiro passou de 38 para 44 defesas após mergulho. Em 360 ms, melhorou de 5 para 8 em 12. Em 620 ms, de 9 para 12. Também encontrei um erro nos rebotes. A ordenação alterava a referência usada para comparar a melhor saída.
+Próximo passo — Corrigir a comparação e a disputa, reduzir a precisão de cabeçadas desequilibradas e faltas distantes, adaptar bote ao erro anterior e direcionar a pressão por posição. Congelar quatro novos lotes.
+
+PEDIDO • Melhorar desempenho em computadores modestos, sem perder física, apresentação e replay.
+ASSISTENTE • Próximo passo — Separar a resolução de impulsos da rotina que gera os quadros, evitar consultas repetidas por identidade entre jogadores distantes e comparar o resultado com o motor congelado. Reduzir a espera inicial da transmissão sem alterar as janelas da auditoria.
+
+PEDIDO • Validar campeonatos prolongados no cliente e guardar as medições.
+ASSISTENTE • A nova rotina de colisões reproduziu a primeira partida auditada e os 48 pares de defesa sem alterar os resultados. Vou usá-la nos lotes restantes, com conferência automática dos jogos já gravados. As quatro sementes inéditas ficaram separadas das anteriores.
+Próximo passo — Simular as quatro divisões no Chromium durante duas horas reais, alternando classificação e rodadas, registrando uso de memória e erros. As interrupções 143 foram reinicializações controladas dos três coletores de jogos.
+
+PEDIDO • Preservar 9405824, jogo 4, e corrigir as regressões.
+ASSISTENTE • O teste progressivo detectou duas falhas. O pênalti em jogo ainda exibia a probabilidade anterior à calibração. Em um desempate, a bola ficou longe demais do goleiro após o contato. Vou corrigir as duas causas sem alterar os limites dos testes e repetir a semente 9405824.
+
+PEDIDO • Reconstruir telas, melhorar legibilidade, mercado, histórico, almanaque e edição, preservar saves e agilizar acesso.
+ASSISTENTE • Próximo passo — Criar controles locais de leitura, comparação simultânea dos dois atletas, consulta das campanhas por edição e balanço de confrontos. Permitir conferir mudanças do elenco antes de gravar. Preparar a transmissão por uma primeira janela menor no navegador e antecipar a seguinte sem revelar o resultado.
+
+PEDIDO • Dar identidade aos 13 estádios, melhorar movimentos, gramado, clima, redes e uso da TV.
+ASSISTENTE • Próximo passo — Incorporar recortes de cobertura, profundidade e refletores específicos de cada estádio à textura existente, variar a passada e o apoio pela velocidade e reforçar a leitura das áreas da transmissão.
+
+PEDIDO • Validar WebKit, matriz e produção.
+ASSISTENTE • Os seis jogos progressivos da semente 9405824, incluindo o jogo 4, passaram sem falhas após as correções. Nos 208 desempates dirigidos, houve 107 gols, 83 defesas e 18 chutes para fora. A frequência de defesas continua alta. A temporada no navegador já completou duas rodadas das quatro divisões.
+Próximo passo — Executar build completo, reconexão e matriz, sem alterar as esperas dos cinco roteiros de navegação. Medir esses roteiros sem as simulações pesadas concorrentes.
+
+PEDIDO • Corrigir pressão, laterais e volantes sem favorecer sementes.
+ASSISTENTE • A média do 9×11 caiu de 37,65 para 30,55 dm, e o fechamento em jogo aberto chegou a 93,04%. O build, o WebKit e as 605 medições passaram. Já a pressão, os laterais e os volantes pioraram nos 30 jogos comparáveis. Vou investigar essas três regressões antes da publicação.
+Próximo passo — Comparar em separado uma versão que conserva o autor real da perda mesmo quando o adversário já domina a bola, planeja a retomada pela trajetória e abre o recuo do volante. Descartar se não melhorar.
