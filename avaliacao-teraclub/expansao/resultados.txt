@@ -60,3 +60,56 @@ natural OK Liga, Copa, primeira partida
 2 [[],[9],[18]]
 3 [[],[79],[26]]
 4 [[],[9],[17]]
+## Firefox emulador
+162.0.1 360 800 5 abas OK
+162.0.1 390 844 5 abas OK
+162.0.1 768 1024 5 abas OK
+162.0.1 1024 768 5 abas OK
+162.0.1 1280 720 5 abas OK
+162.0.1 1366 768 5 abas OK
+162.0.1 1440 900 5 abas OK
+162.0.1 1600 900 5 abas OK
+162.0.1 1920 1080 5 abas OK
+## Chromium Times × TeraClub
+360 800 CFC 4-3-3 OK
+390 844 CFC 4-3-3 OK
+768 1024 CFC 4-3-3 OK
+1024 768 CFC 4-3-3 OK
+1280 720 CFC 4-3-3 OK
+1366 768 CFC 4-3-3 OK
+1440 900 CFC 4-3-3 OK
+1600 900 CFC 4-3-3 OK
+1920 1080 CFC 4-3-3 OK
+## Chromium com gerenciador de janelas local, frames por 3,5 s
+Outra aba hidden false 102
+Retorno visible true 161
+Minimizada hidden false 92
+Restaurada visible true 175
+Pular p/ Fim
+## Render sem login, largura, altura, sem overflow, escopo e ms
+login [ 360, 800 ] true https://copa-tera.onrender.com/club/ 685.6999999999534
+login [ 768, 1024 ] true https://copa-tera.onrender.com/club/ 1685.8999999999069
+login [ 1440, 900 ] true https://copa-tera.onrender.com/club/ 586.8000000000466
+Print fictício, único JPEG, resposta simulada, 11 vínculos, 20 atributos, duplicação por nome e ID bloqueada, descarte OK
+Canal aberto
+10 online 2026-12-20T13:52:10.732Z
+Pausa sincronizada 03:15
+Espectador reconectado
+Após a queda [
+  'PAUSADA', 'PAUSADA',
+  'PAUSADA', 'PAUSADA',
+  'PAUSADA', 'PAUSADA',
+  'PAUSADA', 'PAUSADA',
+  'PAUSADA', 'PAUSADA'
+] [
+  83, 84, 83, 83, 83,
+  83, 83, 83, 83, 83
+]
+Organizador reconectado
+Fim 84.809 s [{"frames":570,"bytes":1237781,"connections":1,"party":17,"replay":8},{"frames":571,"bytes":1251944,"connections":2,"party":17,"replay":8},{"frames":570,"bytes":1237721,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237860,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237942,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237876,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237932,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237939,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237761,"connections":1,"party":17,"replay":8},{"frames":570,"bytes":1237805,"connections":1,"party":17,"replay":8}]
+Segundo jogo 1 : 0 erros []
+{"speed":0.5,"received":22266,"player":2.7866036675494477,"ball":21.07241087298752,"roundedPlayer":4.47213595499958,"resumed":9516,"durationMs":168174,"phases":368}
+{"speed":1,"received":10594,"player":2.9531110713957323,"ball":22.223449349729613,"roundedPlayer":3.6055512754639896,"resumed":4535,"durationMs":94608,"phases":368}
+{"speed":2,"received":5396,"player":2.952518331865198,"ball":22.217134153621153,"roundedPlayer":3.2015621187164243,"resumed":2320,"durationMs":49074,"phases":368}
+{"speed":4,"received":2940,"player":2.7851217432995714,"ball":20.934894346819625,"roundedPlayer":3.0103986446980735,"resumed":1267,"durationMs":28304,"phases":368}
+{ seasons: 200, matches: 304000, bytes: 636505545, verified: true }
