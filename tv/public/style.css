@@ -543,3 +543,15 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
  #roomChat #chatText{height:74px}
  #roomChat>small:last-child{display:none}
 }
+
+#roomChat .chat-lookup{display:flex;min-width:0;gap:6px;align-items:center}
+.chat-lookup input{min-width:0;flex:1;padding:9px;background:#081526;color:white;border:1px solid #486380;border-radius:10px;font-size:14px}
+.chat-lookup button{padding:8px;font-size:12px;color:#81f1dc}
+#roomChat #messages article[hidden]{display:none}
+#roomChat .chat-lookup :focus-visible{outline:2px solid #81f1dc}
+#screen #bug{box-shadow:0 6px 24px #00132b66;border-left:4px solid #55e1ca}
+@media(max-height:540px){#roomChat:not([hidden]){overflow-y:auto}#roomChat #messages{min-height:110px}}
+.report-pager{display:flex;justify-content:space-between;gap:8px;margin-block:12px}
+.report-pager button{font-size:13px;padding:10px;min-width:0}
+.tv-rank-query{width:100%;padding:12px;background:#091628;color:#f7fbff;border:1px solid #3c6484;border-radius:12px;margin-bottom:8px}
+#desk .rank[hidden]{display:none}
