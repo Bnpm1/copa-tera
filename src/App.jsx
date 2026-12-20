@@ -6019,7 +6019,7 @@ function studioCup(t,teams,edition,session){
  const champion=championId?name(championId):null;
  const rank=new Map();
  for(const g of games)for(const p of g.result?.stats||[]){
-  const x=rank.get(p.id)||{name:p.name,team:p.team,g:0,a:0,j:0};
+  const x=rank.get(p.id)||{playerId:p.id,name:p.name,team:p.team,g:0,a:0,j:0};
   x.j++;x.g+=p.g;x.a+=p.a;rank.set(p.id,x)
  }
  return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name})=>[id,name]),awards:champion?editionAwards(t):[],goals:champion?goalLog(t).slice(-120):[],goalClips:champion?goalLog(t,true).slice(-120).map((c,i,a)=>i>=a.length-60?c:null):[],highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};

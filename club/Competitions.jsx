@@ -1,7 +1,12 @@
 import { fixtureIds, sameFixture } from '../tv/club/fixtures'
+import { athlete, rankingById } from './retrospect'
 import React, { useState } from 'react'
 import { phaseName } from './session'
 import { tacticalLineup } from '../tv/club/model'
+
+const totals = ({g,a,j}) =>
+  [g + (g === 1 ? ' gol' : ' gols'), a + (a === 1 ? ' assistência' : ' assistências'),
+    j + (j === 1 ? ' jogo' : ' jogos')].join(' · ')
 
 export default function Competitions({ state, archive, run, admin, act, Card, busy }) {
   const [sort, setSort] = useState('g')
@@ -17,6 +22,9 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
     if (!stages.has(g.stage)) stages.set(g.stage, [])
     stages.get(g.stage).push({ ...g, n: i + 1 })
   })
+  const [search, setSearch] = useState('')
+  const previous = other && rankingById(other.report,other.clubs)
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
   const leaders = report?.ranking.slice().sort((a, b) => b[sort] - a[sort] || a.name.localeCompare(b.name))
   return (
     <section>
@@ -194,11 +202,10 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
               .sort((a, b) => b.g + b.a - a.g - a.a || a.name.localeCompare(b.name))
               .slice(0, 11)
               .map((p, i) => {
-                const t = clubs.find((c) => [c.name, c.id].includes(p.team)),
-                  matches = t?.players.filter((x) => x.name === p.name)
+                const match = athlete(p, clubs)
                 return (
                   <article key={i}>
-                    {matches?.length === 1 ? <Card team={t} player={matches[0]} /> : p.name}
+                    {match ? <Card team={match.team} player={match.player} /> : p.name}
                     <div>
                       {p.team} · {p.g + p.a}
                     </div>
@@ -214,11 +221,23 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
               Assistências
             </button>
           </div>
-          {leaders.map((p, i) => (
-            <p key={i}>
-              {i + 1}. <b>{p.name}</b> · {p.team} · {p.g} gols · {p.a} assistências · {p.j} jogos
-            </p>
-          ))}
+          <label>Buscar atleta ou clube
+            <input type="search" value={search} onChange={e=>setSearch(e.target.value)} />
+          </label>
+          {other && <p>Comparação com a Copa #{other.report.edition}. A lista inclui quem marcou ou deu assistência.</p>}
+          {leaders.map((p, i) => {
+            if (!normalize(p.name+' '+p.team).includes(normalize(search.trim()))) return null
+            const prior = previous?.get(athlete(p,clubs)?.player.id)
+            return <article key={i} className="player-record">
+              <b>{i+1}. {p.name} · {p.team}</b>
+              <p>{totals(p)}</p>
+              <span>{p.g+p.a} {p.g+p.a===1 ? 'participação' : 'participações'} · {p.j ? ((p.g+p.a)/p.j).toFixed(2).replace('.',',') : '—'} por jogo</span>
+              {other && (prior ? <p>Copa #{other.report.edition} · {totals(prior)} · Variação de participações {p.g+p.a>prior.g+prior.a ? '+' : ''}{p.g+p.a-prior.g-prior.a}</p>
+                : <p>Sem registro comparável nessa edição.</p>)}
+            </article>
+          })}
+          {!leaders.some(p=>normalize(p.name+' '+p.team).includes(normalize(search.trim()))) &&
+            <p>Nenhum atleta encontrado neste ranking.</p>}
         </>
       )}
       {past && (
