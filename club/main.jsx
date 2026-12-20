@@ -684,7 +684,7 @@ function Club({ session }) {
         )}
         {page === 4 && (
           <React.Suspense fallback={<section role="status">Carregando competições…</section>}>
-            <Competitions {...{ state, run }} archive={session.archive} />
+            <Competitions {...{ state, run, admin, act, Card, busy }} archive={session.archive} />
           </React.Suspense>
         )}
         {(page < 2 || draft) && (

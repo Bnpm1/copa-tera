@@ -218,7 +218,12 @@ export function change(state, cmd, actor) {
   check(state, 'A organização ainda não publicou os clubes.')
   const s = structuredClone(state)
   let archive = null
-  if (action==='freeze'||action==='permission') {
+  if(action==='broadcast'){
+    deny(admin)
+    stale(s.phase==='running'&&s.version===cmd.version)
+    check(cmd.channel===null||typeof cmd.channel==='string'&&/^[a-f0-9]{64}$/.test(cmd.channel))
+    s.channel=cmd.channel
+  } else if (action==='freeze'||action==='permission') {
     deny(admin)
     stale(s.phase==='preparation' && s.version===cmd.version)
     if(action==='freeze') s.frozen=!s.frozen
@@ -254,6 +259,7 @@ export function change(state, cmd, actor) {
       stale(s.phase === 'running' && cmd.run === s.run)
       report(s, cmd.report)
       if (action === 'finish') {
+        delete s.channel
         archive = { clubs: structuredClone(s.clubs), report: s.report, run: s.run }
         const { edition, champion, championId } = s.report
         s.nextEdition = edition + 1

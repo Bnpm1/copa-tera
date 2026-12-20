@@ -27,7 +27,7 @@ const server=createServer((req,res)=>{
   res.setHeader('Vary','Origin')
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
   if(!club){res.writeHead(503);return res.end(JSON.stringify({error:'A organização ainda não ativou o TeraClub.'}))}
-  return club(req,res,path)
+  return club(req,res,path,key=>!!rooms.get(key)?.owner)
  }
  if(path==='/healthz')return res.end('ok')
  if(!assets.has(file)){res.writeHead(404);return res.end()}

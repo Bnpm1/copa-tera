@@ -31,3 +31,8 @@
 .club .arena svg {width:100%;display:block;max-width:520px;margin:auto}
 .club .museum {margin-top:18px}
 .club .museum strong {display:flex;gap:8px;align-items:center;color:#ffe0a1}
+.club .rounds,.club .honors{display:flex;gap:12px;overflow:auto;padding:10px 0;align-items:flex-start}
+.club .rounds>div{flex:1 0 min(330px,95%)}
+.club .rounds details{background:#071c2d;padding:12px;border-left:3px solid #4bd9b0;margin:10px 0;overflow-wrap:anywhere}
+.club .rounds summary{cursor:pointer;color:#a5f9ed}
+.club .honors article{flex:0 0 158px;text-align:center}

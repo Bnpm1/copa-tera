@@ -26,3 +26,4 @@ Etapa 2 — Painel, bloqueio individual ou geral no servidor, auditoria paginada
 Etapa 3 — Filtros de posição e OVR, caixas de propostas, barras, duas confirmações e apresentação do recebido. Próxima etapa — múltiplos prints com corte local e cota, sem ativar API paga.
 Etapa 4 — Até três recortes locais enviados juntos em uma chamada. Mostro consumo autenticado, vínculo atual e revisão. A ativação real ainda depende da chave restrita do titular. Não alterei faturamento nem credenciais.
 Etapa 5 — Banner, prévia de estádio, troféus, destaques e resultados por edição. Próximo bloco — competições.
+Etapa 6 — Chave navegável, fichas, comparação por edição, destaques por participação em gols e convite da TV verificado contra a sala ativa, removido no encerramento.
