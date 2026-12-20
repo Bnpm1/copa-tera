@@ -267,6 +267,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
       setMore(rows.length === 30)
       showHistory([...(history || []), ...rows])
     })
+  const [position,filter]=useState(''),[minimum,min]=useState(0),[box,inbox]=useState('all')
   const others = state.clubs.filter((t) => t.id !== team.id)
   const [to, setTo] = useState(others[0].id),
     [out, setOut] = useState(team.players[1].id),
@@ -277,7 +278,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
   const right = rival.players.find(p => p.id === want)
   const incompatible = left && right && (left.pos === 'GOL') !== (right.pos === 'GOL')
   const list = (t, value, select) =>
-    t.players.map((p) => (
+    t.players.filter(p=>(!position||position===p.pos)&&p.ovr>=minimum).map((p) => (
       <button key={p.id} aria-pressed={p.id === value} onClick={() => select(p.id)}>
         <small>{p.pos}</small>
         {p.name}
@@ -289,6 +290,10 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
       <section>
         <h2>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
         <p>Escolha um titular de cada clube. Goleiros só podem trocar entre si.</p>
+        <div className="cols">
+          <label>Filtrar posição<select value={position} onChange={e=>filter(e.target.value)}><option value="">Todas</option>{options(POS)}</select></label>
+          <label>OVR mínimo · {minimum}<input type="range" min="0" max="99" value={minimum} onChange={e=>min(Number(e.target.value))}/></label>
+        </div>
         <div className="comparison">
           {[[team, left],[rival, right]].map(([club,player]) =>
             <div key={club.id}>
@@ -303,7 +308,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
           {fields.map(([key,label],i) =>
             <div className="compare-stat" key={key}>
               <b data-best={left.detail[i] > right.detail[i]}>{Math.round(left.detail[i])}</b>
-              <span>{label}</span>
+              <span className="duel" style={{'--l':left.detail[i]+'%','--r':right.detail[i]+'%'}} data-ahead={left.detail[i]>=right.detail[i]}>{label}</span>
               <b data-best={right.detail[i] > left.detail[i]}>{Math.round(right.detail[i])}</b>
             </div>)}
         </details>}
@@ -357,9 +362,10 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
       </section>
       <section>
         <h2>Propostas e histórico</h2>
+        <div className="actions">{[['all','Todas'],['to','Recebidas'],['from','Enviadas']].map(([key,name])=><button key={key} aria-pressed={box===key} onClick={()=>inbox(key)}>{name} · {state.offers.filter(o=>o.status==='pending'&&(key==='all'?(admin||[o.to,o.from].includes(team.id)):o[key]===team.id)).length}</button>)}</div>
         {!state.offers.length && <p>Ainda não há propostas.</p>}
         {state.offers
-          .filter((o) => admin || [o.to, o.from].includes(team.id))
+          .filter(o=>box==='all'?(admin||[o.to,o.from].includes(team.id)):o[box]===team.id)
           .map((o) => (
             <article key={o.id}>
               <b>
@@ -374,7 +380,7 @@ function Trades({ state, team, locked, act, admin, trades, run }) {
                   <button
                     disabled={locked}
                     onClick={() => {
-                      if (confirm('Confirmar a troca dos dois titulares?'))
+                      if (confirm(o.from+' · '+o.names[0]+' ⇄ '+o.to+' · '+o.names[1]+'?') && confirm('Concluir agora? As duas escalações precisarão de nova confirmação.'))
                         act({ action: 'accept', id: o.id })
                     }}
                   >
@@ -459,6 +465,7 @@ function Club({ session }) {
   const offers = state.offers.filter((o) => [o.from, o.to].includes(id)),
     pending = offers.filter((o) => o.status === 'pending' && o.to === id).length
   const recent = offers.find((o) => o.status === 'accept')
+  const arrival=recent&&current.players.find(p=>p.id===(recent.from===id?recent.want:recent.out))
   async function run(fn) {
     if (busy) return
     wait(true)
@@ -661,6 +668,7 @@ function Club({ session }) {
             <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />
           </React.Suspense>
         )}
+        {page===3&&arrival&&<div className="arrival" key={recent.id}><Card player={arrival} team={current}/><div><small>Chegou por troca</small><h2>{arrival.name}</h2>{arrival.pos} · {arrival.ovr} OVR</div></div>}
         {page === 3 && (
           <Trades
             key={id + current.version}

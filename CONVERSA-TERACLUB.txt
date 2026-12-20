@@ -23,3 +23,4 @@ Continue em Bnpm1/copa-tera a partir da main conferida em 148caca, verificando a
 Vou começar pelo novo TXT com os dois balões da conversa, antes de alterar o código.
 Etapa 1 — Base remota 3b0922e incorporada, bundle verificado. Radar por sete categorias, comparação, consulta de OVR por edição, histórico de 30 edições locais do rascunho, revisão, destaque de vagas, improvisação e tela cheia. Preparando painel e permissões.
 Etapa 2 — Painel, bloqueio individual ou geral no servidor, auditoria paginada, backup automático no início e restauração apenas das vagas com mesmos IDs. Recuperação assistida preservada. Próxima etapa — trocas.
+Etapa 3 — Filtros de posição e OVR, caixas de propostas, barras, duas confirmações e apresentação do recebido. Próxima etapa — múltiplos prints com corte local e cota, sem ativar API paga.

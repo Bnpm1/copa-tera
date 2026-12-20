@@ -114,9 +114,13 @@ try {
     await click(b, 'Contrapropor')
     await b.locator('.list').first().locator('button').nth(3).click()
     await click(b, 'Enviar contraproposta')
-    a.once('dialog', (d) => d.accept())
+    let confirmations=0
+    const approve=d=>{confirmations++;return d.accept()}
+    a.on('dialog',approve)
     await click(a, 'Aceitar')
     await button(a, 'Aceitar').waitFor({ state: 'detached' })
+    a.off('dialog',approve)
+    assert.equal(confirmations,2)
     await a.getByText('Operação registrada.', { exact: true }).waitFor()
     await b
       .locator('.bar')

@@ -19,3 +19,10 @@
  .club .arrival {animation:reveal .45s ease-out}
  @keyframes reveal {from {transform:translateY(12px);opacity:.2}}
 }
+.club .duel {display:block;padding:5px 0;--x:#ff8087;--y:#76f1bf;background:linear-gradient(var(--x) 0 0) left top/var(--l) 3px no-repeat,linear-gradient(var(--y) 0 0) right bottom/var(--r) 3px no-repeat}
+.club .duel[data-ahead=true] {--x:#76f1bf;--y:#ff8087}
+.club .arrival {display:flex;align-items:center;gap:20px;background:radial-gradient(circle at left,#175049,#0b2435 62%);padding:18px;border-radius:18px;margin-bottom:16px}
+.club .arrival>.player-foil {height:135px}
+.club .control {padding:14px 18px;border:1px solid #406279;border-radius:16px;background:#0c2336;margin-bottom:15px}
+.club .control summary {color:#89f5d1;cursor:pointer;font-weight:bold}
+.club .control .actions {margin:12px 0}
