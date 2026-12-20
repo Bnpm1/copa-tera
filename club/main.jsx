@@ -6,7 +6,6 @@ import {
   ids,
   TACTICS,
   POS,
-  DETAIL_GROUPS,
   calculateOverall,
   tacticalLineup,
   lineupCoordinates,
@@ -20,12 +19,21 @@ import crests from '../src/official-crests'
 import { PlayerFoil } from '../src/PlayerFoil'
 import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
+import { fields, options, compress } from './editor'
 import './style.css'
+
+// A failed optional download must not interrupt an unsaved lineup.
+const Import = React.lazy(() => import('./Import').catch(() => ({
+  default: ({ tab }) => (
+    <section>
+      <p role="alert">Não foi possível carregar a importação. Confira a conexão e recarregue após salvar seu rascunho.</p>
+      <button onClick={() => tab(1)}>Editar manualmente</button>
+    </section>
+  ),
+})))
 
 const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de trocas', 'Competições']
 const icons = [Shield, LayoutGrid, ScanLine, ArrowRightLeft, Trophy]
-const fields = DETAIL_GROUPS.flatMap(([, list]) => list)
-const options = (values) => values.map((v) => <option key={v}>{v}</option>)
 const overall = (t) => (t.players.reduce((n, p) => n + p.ovr, 0) / 11).toFixed(1).replace('.', ',')
 const badge = (t) => t.crestData || (t.id === 'LIM' ? limBadge : crests[t.id])
 function Card({ team, player: p, pos = p.pos, index }) {
@@ -38,25 +46,6 @@ function Card({ team, player: p, pos = p.pos, index }) {
   }
   const number = squadNo(team, p, index ?? team.players.indexOf(p))
   return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
-}
-async function compress(file, crest) {
-  if (!file || file.size > 10485760 || !['image/webp', 'image/jpeg', 'image/png'].includes(file.type))
-    throw Error('Use JPG, PNG ou WebP de até 10 MB.')
-  const img = await createImageBitmap(file)
-  const canvas = document.createElement('canvas')
-  try {
-    for (const max of crest ? [200, 150, 110] : [1600, 1280, 900]) {
-      const rate = Math.min(1, max / Math.max(img.width, img.height))
-      canvas.width = Math.max(1, img.width * rate)
-      canvas.height = Math.max(1, img.height * rate)
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-      const result = canvas.toDataURL(crest ? 'image/webp' : 'image/jpeg', 0.82)
-      if (result.length < (crest ? 38000 : 700000)) return result
-    }
-    throw Error('Reduza a imagem antes de enviar.')
-  } finally {
-    img.close()
-  }
 }
 function Pitch({ team, selected, select, swap, locked }) {
   const coords = lineupCoordinates(team)
@@ -242,156 +231,6 @@ function Lineup({ team, patch, full, locked, initial, admin }) {
         </fieldset>
       </section>
     </div>
-  )
-}
-function Import({ team, patch, send, run, tab, blocked, admin }) {
-  const [image, setImage] = useState(''),
-    [draft, setDraft] = useState(null)
-  const update = (i, delta) =>
-    setDraft({ ...draft, players: draft.players.map((p, j) => (i === j ? { ...p, ...delta } : p)) })
-  async function scan() {
-    const result = await send({ action: 'image', image: image.split(',')[1] })
-    const used = new Set()
-    const players = result.players.map((p) => {
-      const match =
-        team.players.find((x) => !p.uncertain && (admin || !team.traded?.includes(x.id)) && x.name.toLowerCase() === p.name.toLowerCase() && !used.has(x.id))
-      if (match) used.add(match.id)
-      return { ...p, id: match?.id || '' }
-    })
-    setDraft({ ...result, version: team.version, players })
-  }
-  const invalid = draft?.players.some(p => {
-    const current = team.players.find(x => x.id === p.id)
-    return !current || (!admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
-  })
-  const duplicates = draft && new Set(draft.players.map(p => p.name.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''))).size !== draft.players.length
-  return (
-    <section>
-      <h2>Leitura do elenco</h2>
-      <p>
-        Recorte só os titulares. A imagem será enviada ao Gemini gratuito e poderá ser usada pelo Google para
-        melhorar produtos. Evite dados pessoais.
-      </p>
-      <p>
-        O OVR serve para conferência. Só nomes reconhecidos com segurança recebem um vínculo automático.
-        Confira a identidade de cada atleta e marque os atributos visíveis que deseja aplicar.
-      </p>
-      {blocked && <p className="warn">A importação exige edição completa liberada na preparação.</p>}
-      <input
-        aria-label="Imagem do elenco"
-        disabled={blocked}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        onChange={(e) =>
-          run(async () => {
-            setDraft(null)
-            setImage('')
-            setImage(await compress(e.target.files[0]))
-          })
-        }
-      />
-      {image && <img className="preview" src={image} alt="Imagem escolhida" />}
-      <button disabled={!image || blocked} onClick={() => run(scan)}>
-        Ler imagem
-      </button>{' '}
-      <button onClick={() => tab(1)}>Editar manualmente</button>
-      {draft && (
-        <>
-          <h3>Prévia · {draft.players.length} de 11</h3>
-          <label>
-            Formação identificada
-            <select
-              value={draft.formation}
-              onChange={(e) => setDraft({ ...draft, formation: e.target.value })}
-            >
-              <option value="">Manter atual</option>
-              {options(Object.keys(TACTICS))}
-            </select>
-          </label>
-          {draft.players.map((p, i) => (
-            <div key={i}><div className="row">
-              <strong className={p.uncertain ? 'warn' : ''}>
-                {p.uncertain ? 'Revisar' : 'OVR'} {p.ovr ?? '?'}
-              </strong>
-              <input
-                aria-label={'Nome lido ' + (i + 1)}
-                value={p.name}
-                onChange={(e) => update(i, { name: e.target.value })}
-              />
-              <select
-                aria-label={'Posição lida ' + (i + 1)}
-                value={p.pos}
-                onChange={(e) => update(i, { pos: e.target.value })}
-              >
-                <option value="">?</option>
-                {options(POS)}
-              </select>
-              <select
-                aria-label={'Vincular ao titular ' + (i + 1)}
-                value={p.id}
-                onChange={(e) => update(i, { id: e.target.value })}
-              >
-                <option value="">Vincular ao titular…</option>
-                {team.players.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {p.attributes && Object.keys(p.attributes).length > 0 && (
-              <details>
-                <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
-                <div className="cols">
-                  {fields.filter(([key]) => Object.hasOwn(p.attributes, key)).map(([key, label]) =>
-                    <label key={key}>
-                      <span><input type="checkbox" checked={!!p.apply?.[key]} onChange={e => update(i, { apply: { ...p.apply, [key]: e.target.checked } })} /> {label}</span>
-                      <input type="number" min="10" max="99" value={p.attributes[key]}
-                        onChange={e => update(i, { attributes: { ...p.attributes, [key]: e.target.value } })} />
-                    </label>)}
-                </div>
-              </details>
-            )}
-            </div>
-          ))}
-          {draft.version !== team.version && <p className="warn">Elenco alterado. Leia a imagem novamente.</p>}
-          {invalid && <p className="warn">Vincule cada linha a um titular. Mantenha o goleiro e não altere atletas recebidos em troca.</p>}
-          {duplicates && <p className="warn">Corrija os nomes repetidos.</p>}
-          <p>Somente as linhas vinculadas serão alteradas. Complete os demais dados no campo.</p>
-          <button
-            disabled={
-              blocked ||
-              invalid || duplicates || draft.version !== team.version ||
-              draft.players.some(p => Object.entries(p.apply || {}).some(([key, enabled]) => enabled &&
-                !(Number.isInteger(+p.attributes[key]) && +p.attributes[key] >= 10 && +p.attributes[key] <= 99))) ||
-              !draft.players.length ||
-              draft.players.some((p) => !p.name.trim() || !p.pos || !p.id) ||
-              new Set(draft.players.map((p) => p.id)).size !== draft.players.length
-            }
-            onClick={() => {
-              const players = team.players.map((p) => {
-                const row = draft.players.find((x) => x.id === p.id)
-                if (!row) return p
-                const detail = p.detail.map((value, i) => row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value)
-                return { ...p, name: row.name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
-              })
-              const formation = draft.formation || team.formation
-              const order = tacticalLineup({ ...team, formation, players }).map(
-                (z) => z.player?.id,
-              )
-              patch({
-                players,
-                formation,
-                manualXI: { formation, ids: order.every(Boolean) ? order : team.manualXI.ids },
-              })
-              tab(1)
-            }}
-          >
-            Aplicar ao rascunho
-          </button>
-        </>
-      )}
-    </section>
   )
 }
 const status = {
@@ -862,7 +701,11 @@ function Club({ session }) {
           </div>
         )}
         {page === 1 && <Lineup key={id} initial={focus} {...{ team, patch, locked, full, admin }} />}
-        {page === 2 && <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />}
+        {page === 2 && (
+          <React.Suspense fallback={<section role="status">Carregando importação…</section>}>
+            <Import key={id} {...{ team, patch, send, run, tab, admin }} blocked={locked || !full} />
+          </React.Suspense>
+        )}
         {page === 3 && (
           <Trades
             key={id + current.version}
