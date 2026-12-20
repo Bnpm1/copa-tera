@@ -1,0 +1,83 @@
+## tabsprod12
+Conflito entre abas, escolha das duas versões, descarte e edição simultânea OK
+## axe12
+0 [[],[16],[72]]
+1 [[],[13],[58]]
+2 [[],[9],[18]]
+3 [[],[79],[26]]
+4 [[],[10],[18]]
+## layout12
+153 combinações de formação e largura OK
+## cardsfinal12
+360 800 5 abas, mouse, toque e goleiro OK
+390 844 5 abas, mouse, toque e goleiro OK
+768 1024 5 abas, mouse, toque e goleiro OK
+1024 768 5 abas, mouse, toque e goleiro OK
+1280 720 5 abas, mouse, toque e goleiro OK
+1366 768 5 abas, mouse, toque e goleiro OK
+1440 900 5 abas, mouse, toque e goleiro OK
+1600 900 5 abas, mouse, toque e goleiro OK
+1920 1080 5 abas, mouse, toque e goleiro OK
+## access12
+LIM permaneceu conectado após fechar e reabrir o Chromium
+Troca, senha anterior recusada, restauração e bloqueio administrativo OK
+Administrador alternou entre 13 clubes com 143 retratos
+## positions12
+TTS · estádio, clique, seletor, posição natural, pé, proteção e persistência OK
+## fixture12
+Print fictício, único JPEG, resposta simulada, 11 vínculos, 20 atributos, duplicação por nome e ID bloqueada, descarte OK
+## backend12
+Permissões, congelamento, cota e bloqueio de edição OK
+Gemini simulado, acesso recusado, cota e resposta truncada OK
+OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução
+IDs incompatíveis rejeitados e par antigo resolvido OK
+Convite de sala ativa, remoção no encerramento e backup privado OK
+OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso
+## browser12
+Sessão persistente e dois presidentes
+45 visualizações das abas
+Duas alterações e confirmações na Copa após reconexão
+IA desligada e prévia simulada corrigida e descartada
+Proposta, contraproposta, aceite, notificação e histórico pela interface
+Bloqueio, pré-jogo, 22 titulares da TV
+PiP Fechar PiP
+Fechamento e miniatura local sem suporte nativo OK
+Quadros com rAF suspenso 103
+Placar, arquivo e reabertura OK
+## nextprod12
+Avisos, filtros, radar, histórico, desfazer/refazer, recarga, descarte e tela cheia OK
+Formação alterada e restaurada pelo administrador com sincronização OK
+Auditoria, bloqueios entre sessões, backup, dois recortes, consumo e indisponibilidade OK
+Arquivo, confronto, escopo do aplicativo, abertura offline e retorno OK
+## pip12ff
+90s frames 2277
+162.0.1 Fechar PiP
+closed
+## pwalog13
+{ installabilityErrors: [] }
+Instalado
+standalone [ false, true ]
+## bg12
+Transmitir na TERA TV
+Criar transmissão
+Amistoso
+Rodar Jogo Ao Vivo
+Pular
+Outra aba hidden false 94
+Retorno visible true 167
+Minimizada hidden false 105
+Restaurada visible true 125
+Pular p/ Fim
+## wk14log
+27.2 360 800 5 abas OK
+27.2 390 844 5 abas OK
+27.2 768 1024 5 abas OK
+27.2 1024 768 5 abas OK
+27.2 1280 720 5 abas OK
+27.2 1366 768 5 abas OK
+27.2 1440 900 5 abas OK
+27.2 1600 900 5 abas OK
+27.2 1920 1080 5 abas OK
+Falta sob marcação, jogo 4, semente 2139472303 OK
+IDs, legados, nomes reutilizados, inversão, ambiguidades e vagas abertas OK
+208 cobranças na versão combinada · 107 gols, 83 defesas e 18 para fora

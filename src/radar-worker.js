@@ -585,6 +585,24 @@ function* bakeRadarPaths(frames){
   ready.targets[r]={x:ready.side===0?ahead:1000-ahead,y:p.y};delete waypoints[r];
  }
  for(const [id,target] of Object.entries(ready.targets)){const from=previous[id],waiting=ready.kind==='shootout'&&ready.waiting.includes(id);if(waiting&&radarDistance(from,{x:500,y:275})<=65){wanted[id]={...from};continue;}if(!waiting&&radarDistance(from,target)<4){wanted[id]={...target};continue;}if(k%12===0||!waypoints[id]||radarDistance(from,waypoints[id])<6){const obstacles=ids.filter(j=>j!==id&&seg.sides[j]===seg.sides[id]).map(j=>previous[j]);let dest=target;if(waiting){const options=[];for(let dx=-60;dx<=60;dx+=6)for(let dy=-60;dy<=60;dy+=6){const p={x:500+dx,y:275+dy};if(Math.hypot(dx,dy)<=61&&obstacles.every(o=>radarDistance(p,o)>=22))options.push(p);}options.sort((a,b)=>radarDistance(from,a)-radarDistance(from,b));dest=options[0]||target;}waypoints[id]=radarRoute(from,dest,obstacles,ready.kind==='shootout'?20.05:ready.kind==='wall'?29:35.2);}wanted[id]=waypoints[id];}const fixed=Object.keys(ready.targets);for(const id of ids){if(fixed.includes(id)||id===stationary)continue;for(const tid of fixed){if(seg.sides[id]!==seg.sides[tid])continue;const p=previous[id],t=ready.targets[tid],dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy);if(d<45){const angle=d>.01?Math.atan2(dy,dx):ids.indexOf(id)*2.4;wanted[id]={x:clamp(t.x+Math.cos(angle)*51,32,968),y:clamp(t.y+Math.sin(angle)*51,25,525)};continue;}const from=previous[tid],vx=t.x-from.x,vy=t.y-from.y,len=Math.hypot(vx,vy);if(len<45)continue;const ux=vx/len,uy=vy/len,along=(p.x-from.x)*ux+(p.y-from.y)*uy,lateral=-(p.x-from.x)*uy+(p.y-from.y)*ux;if(along>0&&along<Math.min(len,105)&&Math.abs(lateral)<42){const sign=lateral<0?-1:1,offset=52-Math.abs(lateral);wanted[id]={x:clamp(p.x-uy*sign*offset,32,968),y:clamp(p.y+ux*sign*offset,25,525)};}}}
+ // A free-kick runner at minimum separation can be pinned by a teammate
+ // already in position. Slide around that obstacle, keeping the original target.
+ if(ready.kind==='freeKick'&&k>=96){
+  for(const id of ready.runners){
+   const p=previous[id],goal=ready.targets[id]
+   if(inside(p)||id===stationary)continue
+   const blocker=ids.find(j=>{
+    if(j===id||seg.sides[j]!==ready.side)return false
+    const q=previous[j],d=radarDistance(p,q)
+    return d>0&&d<38&&(goal.x-p.x)*(q.x-p.x)+(goal.y-p.y)*(q.y-p.y)>0
+   })
+   if(!blocker)continue
+   const q=previous[blocker],d=radarDistance(p,q),nx=(p.x-q.x)/d,ny=(p.y-q.y)/d
+   const turn=(goal.y-p.y)*nx-(goal.x-p.x)*ny>=0?1:-1
+   wanted[id]={x:p.x-ny*turn*32,y:p.y+nx*turn*32}
+   delete waypoints[id]
+  }
+ }
  // A marker can be wedged between an assigned defender and a spare teammate
  // just behind the route. Let the spare step out before recomputing the path.
  if(k>=96&&ready.marker&&ready.kind!=='cross'){

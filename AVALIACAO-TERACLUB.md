@@ -1,5 +1,31 @@
 # TeraClub · Verificação da expansão
 
+## Validação após cb44db6 · 9,00 de 10
+
+Esta seção atualiza as avaliações anteriores. Uso a mesma escala de cinco quesitos de até dois pontos por área, com o mesmo peso. A nota é uma estimativa técnica, não uma certificação. Total de 99/110 frente aos 95/110 anteriores. Mantive as notas sem evidência de avanço e registrei apenas os acréscimos abaixo.
+
+| Área | Anterior | Atual | Evidência e limite |
+|---|---:|---:|---|
+| Escalação | 9 | 9 | Teclado, foco, contraste e movimento reduzido aprimorados. Faltam aparelhos físicos. |
+| Organização | 9 | 9 | Login real da organização, permissões e restauração no emulador. Recuperação assistida. |
+| Trocas | 9 | 9 | Concorrência e contrapropostas verificadas localmente. Falta teste de uso pelos presidentes. |
+| Importação | 6,5 | 8,5 | Integração +1 e evidência +1. Resposta 200 real após um 503. A amostra sintética não representa a diversidade de prints reais. |
+| Meu clube | 9 | 9 | Arena com camada escura para cores claras. Faltam mais personalizações reais. |
+| Competições | 8,5 | 9 | Integração +0,5. Confrontos via ID e cadastro congelado. Não há como identificar sem ambiguidade todos os legados incompletos. |
+| Avisos e rascunhos | 8,5 | 9 | Proteção +0,5. Duas abas disputaram o mesmo rascunho. Não há fusão automática entre dispositivos. |
+| Responsividade | 9 | 9 | Cinco abas e nove tamanhos em Chromium e WebKit Linux. WebKit não certifica Safari ou iOS. |
+| Segurança e dados | 9 | 9 | Escopo de backend mantido e erros do provedor tratados sem retornar detalhes privados. Falta revisão independente. |
+| Desempenho e instalação | 8,5 | 9 | Integração +0,5. Instalação em perfil temporário Chromium e janela standalone verificadas. Não medi desempenho em rede celular. |
+| Copa e TV | 9 | 9,5 | Evidência +0,5. PiP abriu e fechou no Firefox 162 com 2.277 quadros de rede em 90 segundos. Chromium recebeu 94 quadros em outra aba e 105 minimizado, em janelas de 3,5 segundos. Falta ensaio físico prolongado. |
+
+### Evidências da versão
+
+- [Teste real de IA](avaliacao-teraclub/sincronizacao/gemini.json). No projeto de produção, a organização leu o [print fictício](avaliacao-teraclub/expansao/elenco-ficticio.png) sem aplicar a prévia. Formação 4-3-3, 11/11 nomes exatos, 11/11 posições, 11/11 OVR, 20/20 notas, 2/2 ausências respeitadas e nenhum atributo adicional. A primeira chamada falhou com 503 genérico, sem causa confirmada. A segunda respondeu 200 após a troca da chave, a publicação e o intervalo entre tentativas. A aferição usa scripts/club-accuracy.mjs com o JSON de resposta. Não requer upload de credenciais. As duas tentativas contam para os limites internos de três por conta e dezoito por grupo no dia UTC.
+- [Resultados locais](avaliacao-teraclub/sincronizacao/ensaios.txt) e [captura da escalação](avaliacao-teraclub/sincronizacao/escalacao.webp). A bateria do TeraClub inclui 153 combinações de largura e formação, 143 retratos, edição concorrente e reconexão. O axe encontrou 127 elementos aprovados e 192 inconclusivos em cinco telas a 1440 × 900. Sem reprovações automáticas, ainda há gradientes e animações a conferir manualmente.
+- [Radar antes e depois do primeiro merge](avaliacao-teraclub/sincronizacao/radar.json). No lote original, 13 divergências na probabilidade dos pênaltis, duas defesas sem posse final e 106 amostras de posse distante passaram a zero. O ensaio separado de 208 cobranças verificou o contato real do goleiro. A versão concorrente 7fcd81c manteve essas correções e mostrou uma ocorrência adicional em uma falta. A nova rota contorna o companheiro sem deslocamento instantâneo e sem relaxar a condição de chegada.
+
+- [Regressão combinada](avaliacao-teraclub/sincronizacao/radar-combinado.json). Nas 24 partidas com quatro velocidades, positionNotReady passou de uma ocorrência a zero. A execução corrigida teve 1.054.541 amostras de renderização e nenhuma falha. O lote mudou de 63 para 61 gols e de 9 para 38 cobranças de desempate. Os totais descrevem esses ensaios, sem comprovar equivalência estatística da jogabilidade. O caso isolado pode ser repetido com `node scripts/club-free-kick.mjs`.
+
 ## Revisão de posições após c7d51f3
 
 [Captura do TTS após trocar Fubuki de ZAG para LD](avaliacao-teraclub/continuacao/tts-posicoes.png). O ensaio usa o emulador, sem dados da competição real. A posição natural permanece ZAG até uma edição explícita. O teste também alterou posição natural e pé, salvou e verificou a persistência após recarga. Para reproduzir, use os emuladores e o build de teste descritos no guia. Antes das trocas, com uma segunda instância local do mesmo backend em PORT=8901, execute `node scripts/club-positions.mjs ../acessos-demo.jsonl`.

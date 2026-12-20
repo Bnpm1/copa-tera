@@ -5202,3 +5202,11 @@ ASSISTENTE
 Vou parar agora o teste em tempo real. Vou simular as duas horas sem esperas e registrar no TXT que, daqui em diante, testes prolongados devem usar tempo acelerado.
 
 Próximo passo — Remover as esperas reais, registrar relógio virtual e duração efetiva separados. Integrar as correções de pênaltis e os históricos já recebidos da main sem editar o TeraClub.
+
+💬 Usuário · continua
+💬 Assistente · A main recebeu o merge 9fbb9bb e depois o trabalho concorrente 7fcd81c, que preserva a integração. Ambos os serviços Render estão ativos nesse commit. Fiz fast-forward, branch feature/teraclub-validacao-gemini e novo bundle verificado. Repetindo regressão, build, comparação publicada e leitura fictícia sem salvar.
+
+Etapa de publicação — Gemini respondeu 200 na segunda tentativa. 11 nomes, posições e OVR corretos, 20 atributos corretos, 2 omissões respeitadas, sem gravação de elenco. Render em 7fcd81c conferido em 56 recursos. A regressão combinada preservou as correções anteriores e apontou positionNotReady na falta n=4, fase 233. Ajustei o desvio lateral do atleta bloqueado, mantendo destinos e checagem de colisões. Repetindo 24 partidas e ensaio específico antes de integrar.
+
+💬 Usuário · continua
+💬 Assistente · A correção passou no cenário isolado e no lote de 24 jogos com quatro velocidades, 1.054.541 amostras de renderização e zero falhas. Os totais de gols e cobranças do lote mudaram, conforme radar-combinado.json. Build aprovado. Vou integrar sobre 7fcd81c e comparar a publicação nos dois serviços.

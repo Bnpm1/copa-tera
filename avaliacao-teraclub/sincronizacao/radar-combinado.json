@@ -1,0 +1,26 @@
+{
+  "7fcd81c": {
+    "games": 24,
+    "samples": 507849,
+    "renderSamples": 1026686,
+    "failures": {
+      "positionNotReady": 1
+    },
+    "maxPossessionGap": 20.988366482699618,
+    "maxPlayerStep1x": 2.957344446349629,
+    "goals": 63,
+    "penalties": 9,
+    "sha256": "82adbc113c1759f8a97ef3195de2feb7fdb643fb18ec00cad16bca444d156e98"
+  },
+  "correcao": {
+    "games": 24,
+    "samples": 513690,
+    "renderSamples": 1054541,
+    "failures": {},
+    "maxPossessionGap": 20.974647329866816,
+    "maxPlayerStep1x": 2.9573542180553827,
+    "goals": 61,
+    "penalties": 38,
+    "sha256": "31834c4011c39f222886f8fc459864ce6f390801e9506c5b0a0f633458d1c3b3"
+  }
+}

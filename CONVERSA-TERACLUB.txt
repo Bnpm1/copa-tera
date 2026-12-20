@@ -57,3 +57,11 @@ Etapa 5 — Chromium instalado e aberto em janela standalone no perfil de teste,
 Etapa 6 — regressão original de 24 jogos sem falhas após a correção, 70 gols e 1.080.802 amostras de renderização antes e depois. 208 cobranças e série de goleiros aprovadas. WebKit Linux 27.2 confirmou as 45 visualizações. Etapa 7 — build, API emulada e compatibilidade de identidade aprovados. Finalizando ensaio integrado e mensagem por causa de erro da IA.
 
 Etapa 7 — b358a16 corrige o radar. Regressões de contas, senhas emuladas, histórico, propostas, fases, restauração, transmissão, cards, conflitos e imagem simulada passaram. Arquivo inicial 11,93 kB gzip. Build validado. Integrar a partir de cb44db6 e inspecionar a publicação antes de repetir a leitura fictícia.
+
+💬 Usuário · continua
+💬 Assistente · A main recebeu o merge 9fbb9bb e depois o trabalho concorrente 7fcd81c, que preserva a integração. Ambos os serviços Render estão ativos nesse commit. Fiz fast-forward, branch feature/teraclub-validacao-gemini e novo bundle verificado. Repetindo regressão, build, comparação publicada e leitura fictícia sem salvar.
+
+Etapa de publicação — Gemini respondeu 200 na segunda tentativa. 11 nomes, posições e OVR corretos, 20 atributos corretos, 2 omissões respeitadas, sem gravação de elenco. Render em 7fcd81c conferido em 56 recursos. A regressão combinada preservou as correções anteriores e apontou positionNotReady na falta n=4, fase 233. Ajustei o desvio lateral do atleta bloqueado, mantendo destinos e checagem de colisões. Repetindo 24 partidas e ensaio específico antes de integrar.
+
+💬 Usuário · continua
+💬 Assistente · A correção passou no cenário isolado e no lote de 24 jogos com quatro velocidades, 1.054.541 amostras de renderização e zero falhas. Os totais de gols e cobranças do lote mudaram, conforme radar-combinado.json. Build aprovado. Vou integrar sobre 7fcd81c e comparar a publicação nos dois serviços.
