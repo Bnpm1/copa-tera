@@ -100,3 +100,39 @@ A Copa e a TV abriram. **O TeraClub e a administração estão publicados, mas s
 Em 360×800, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1600×900 e 1920×1080, scripts/club-compare.mjs verificou nomes, retratos e recortes dos onze atletas. Os botões têm fundo transparente, sem imagem, borda ou sombra retangular. O tamanho e a posição variam conforme o campo. As 17 formações passaram nas nove resoluções no TeraClub.
 
 O ensaio de duas sessões, as 14 contas e as trocas usaram Auth e Firestore emulados. A TeraTV local passou com dez espectadores, reconexão, segundo jogo e PiP. Em ensaio acelerado separado, o relay entregou 72.000 quadros para dez espectadores no total. A API pública respondeu 503 com a origem da Copa. A ativação e a validação em produção dependem da sessão administrativa.
+
+## Expansão após 3b0922e
+
+Código funcional em 7fcf17b. [Capturas e resultados](avaliacao-teraclub/expansao/). Testes de escrita apenas no projeto descartável demo-copa-tera. As telas de campeonatos mostram partidas locais. O JSON de npm run test:radar, da primeira chave até a última sem quebra de linha nem avisos do npm, tem SHA-256 a520669d23b6ee2bc6fbaa9d89a9b2a2bc564458fba7acf2e049a7bd83fae3f8 em 3b0922e e na expansão. A suíte de 24 partidas falhou com 13 ocorrências de penaltyResult, 2 de penalty e 106 de detached. O motor permanece intacto. Não houve positionNotReady nem missingAerialContest nesse recorte.
+
+### Nota após a publicação · 8,64 de 10
+
+A estimativa de maturidade anterior era 7,86. Para tornar a reavaliação verificável, usei cinco quesitos de 0 a 2 por área, em passos de 0,5. Dois pontos indicam que o fluxo central funcionou no cenário testado. Um ponto indica demonstração parcial. Zero indica ausência de comprovação. A média é simples, 95 pontos em 110 possíveis. Trata-se de uma avaliação técnica com julgamento qualitativo. A régua histórica de cobertura de aceitação no início deste documento permanece separada. A comparação com a estimativa anterior é indicativa.
+
+| Área | Fluxo | Proteções | Clareza | Integração | Evidência | Nota | Limite observado |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Minha escalação | 2 | 2 | 2 | 2 | 1 | 9 | 153 combinações e gestos emulados. Falta testar toque prolongado em aparelhos reais. |
+| Organização | 2 | 2 | 1,5 | 2 | 1,5 | 9 | O bloqueio chega à segunda sessão e o backup restaurou a formação. Recuperação assistida e restauração limitada ao elenco compatível. |
+| Trocas | 2 | 2 | 1,5 | 2 | 1,5 | 9 | Concorrência e expiração verificadas. Falta observar presidentes reais usando filtros e confirmação dupla. |
+| Importar por IA | 1,5 | 2 | 1,5 | 1 | 0,5 | 6,5 | Corte, envio local, revisão simulada e limites passaram. Sem inferência real nem índice de acerto. |
+| Meu clube | 2 | 2 | 1,5 | 2 | 1,5 | 9 | Estádio e 143 retratos conferidos. Faltam testes de leitura das cores escolhidas pelos presidentes. |
+| Competições | 2 | 2 | 1,5 | 1,5 | 1,5 | 8,5 | O arquivo local e a origem dos jogos são navegáveis. Renomeações podem quebrar o histórico por nome. Os destaques premiam participação em gols. |
+| Avisos e rascunhos | 2 | 1,5 | 1,5 | 2 | 1,5 | 8,5 | Recarregar, desfazer, refazer e descartar passaram. Falta resolver edições concorrentes em duas abas da mesma conta. |
+| Responsividade | 2 | 2 | 1,5 | 2 | 1,5 | 9 | Cinco abas em nove resoluções em Chromium e Firefox. Safari e tablets físicos pendentes. |
+| Segurança e dados | 2 | 2 | 1,5 | 2 | 1,5 | 9 | Regras, revogação, proibição de edição cruzada e backups privados passaram localmente. Sem auditoria independente. |
+| Desempenho e instalação | 2 | 2 | 1,5 | 1,5 | 1,5 | 8,5 | Entrada de 11,49 kB gzip, sem contar dependências compartilhadas. Fallback offline testado. Instalação pelo sistema operacional e partida a frio ainda pendentes. |
+| Integração Copa e TV | 2 | 2 | 1,5 | 2 | 1,5 | 9 | Copa local, TeraClub e TV sincronizados. Falta sessão prolongada em hardware real. As falhas preexistentes do motor seguem abertas. |
+
+### Evidências e alcance
+
+- [Resultados de teste](avaliacao-teraclub/expansao/resultados.txt), [41 arquivos do merge](avaliacao-teraclub/expansao/arquivos.txt), [55 recursos conferidos](avaliacao-teraclub/expansao/render.txt) e [tela pública](avaliacao-teraclub/expansao/entrada-render.webp). A API devolveu HTTP 200 para a origem da Copa com demo falso e o projeto esperado. Na conferência final usei um perfil descartável com as autoridades de certificação do ambiente de teste. O login carregou e o serviço de instalação ficou pronto nas três larguras públicas. Não foi feito novo login com senha real.
+- [Meu clube](avaliacao-teraclub/expansao/1440-0.webp), [escalação](avaliacao-teraclub/expansao/1440-1.webp), [radar](avaliacao-teraclub/expansao/radar.webp), [importação](avaliacao-teraclub/expansao/1440-2.webp), [trocas](avaliacao-teraclub/expansao/1440-3.webp), [competições](avaliacao-teraclub/expansao/1440-4.webp), [partida arquivada](avaliacao-teraclub/expansao/arquivo.webp), [celular](avaliacao-teraclub/expansao/360-1.webp) e [tablet](avaliacao-teraclub/expansao/768-1.webp).
+- O teste de contraste axe em Chromium a 1440 × 900 somou 126 elementos aprovados, nenhum reprovado automaticamente e 191 inconclusivos. As colunas no registro são violações, aprovações e itens incompletos. Falta inspeção manual de gradientes, cartas e transições.
+- O Chromium com gerenciador de janelas no Linux recebeu 102 quadros em outra aba, 161 no retorno, 92 minimizado e 175 restaurado em amostras de 3,5 segundos. São entregas de rede, sem garantia de FPS de desenho. O teste separado com animação suspensa recebeu 103 quadros. PiP abriu e fechou em Chromium e Firefox 162.0.1. Miniatura alternativa verificada no Chromium. Suspensão do aparelho e descarte de abas pelo sistema não têm garantia de continuidade.
+- A ingestão de prints reais depende da chave restrita no Render. A suíte usa imagens artificiais, simulação de resposta, cota e edição manual. Nenhum resultado simulado foi contabilizado como reconhecimento real.
+
+No ensaio adicional com [print fictício](avaliacao-teraclub/expansao/elenco-ficticio.png), o navegador produziu um JPEG, recebeu uma resposta simulada com 11 linhas e apresentou 20 atributos. O teste exigiu que nomes e vínculos duplicados impedissem aplicar a prévia. O rascunho final foi descartado. O teste de dez páginas da TV registrou 5.701 entregas, uma reconexão de espectador, reconexão do organizador, pausa, segundo jogo e encerramento. Este total depende do ritmo do navegador e da partida. O ensaio separado de relay acelerado entregou 72.000 de 72.000 quadros a dez clientes.
+
+A suíte tv-frames recebeu 22.266, 10.594, 5.396 e 2.940 quadros nas velocidades 0,5×, 1×, 2× e 4×, respectivamente. Foram 41.196 no total. As quatro verificações de sequência e de posição após reconexão passaram. O limite por passo normalizado permaneceu abaixo de 3. A quantidade de amostras varia com a linha do tempo do motor.
+
+O teste single-save.cjs compactou e recuperou 200 temporadas, 304.000 súmulas e 636.505.545 bytes em armazenamento local. Conferiu a ordem e o conteúdo por hash. A carga reaproveita 1.520 partidas simuladas com identificadores de edição distintos. Não representa 304 mil simulações nem teste de uso da nuvem.

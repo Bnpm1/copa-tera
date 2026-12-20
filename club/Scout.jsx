@@ -1,0 +1,149 @@
+import React, { useState } from 'react'
+import { DETAIL_GROUPS, tacticalLineup } from '../tv/club/model'
+
+function grades(p) {
+  let i = 0
+  return DETAIL_GROUPS.map(([, group]) =>
+    Math.round(group.reduce((sum) => sum + p.detail[i++], 0) / group.length),
+  )
+}
+function point(i, r) {
+  const a = (i * 2 * Math.PI) / DETAIL_GROUPS.length - Math.PI / 2
+  return [150 + Math.cos(a) * r, 132 + Math.sin(a) * r]
+}
+const polygon = (values) => values.map((v, i) => point(i, v * 0.91).join(',')).join(' ')
+export function Bars({ a, b }) {
+  let i = 0
+  return DETAIL_GROUPS.map(([name, group]) => (
+    <div className="grades" key={name}>
+      <small>{name}</small>
+      {group.map(([key, label]) => {
+        const x = Math.round(a.detail[i]),
+          y = b && Math.round(b.detail[i])
+        i++
+        return (
+          <div key={key}>
+            <b>{x}</b>
+            <span
+              style={{ '--amount': x + '%', '--other': (y || 0) + '%' }}
+              data-win={b ? Math.sign(x - y) : 0}
+            >
+              {label}
+            </span>
+            <b>{y}</b>
+          </div>
+        )
+      })}
+    </div>
+  ))
+}
+export function Scout({ team, player, archive, state, run }) {
+  const [id, set] = useState(''),
+    [past, save] = useState(null)
+  const rival = team.players.find((p) => p.id === id && p.id !== player.id)
+  const values = grades(player)
+  return (
+    <details className="scout">
+      <summary>Radar e comparação · 31 atributos</summary>
+      <select aria-label="Comparar titular" value={rival?.id || ''} onChange={(e) => set(e.target.value)}>
+        <option value="">Escolher outro titular</option>
+        {team.players
+          .filter((p) => p.id !== player.id)
+          .map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} · {p.ovr}
+            </option>
+          ))}
+      </select>
+      <p>
+        <b style={{ color: '#7fffd6' }}>{player.name}</b>{' '}
+        {rival && <b style={{ color: '#ffbe82' }}>× {rival.name}</b>}
+      </p>
+      <svg viewBox="0 0 300 264" role="img" aria-label="Médias por categoria">
+        {[25, 50, 75, 100].map((r) => (
+          <polygon key={r} points={polygon(values.map(() => r))} stroke="#38576d" fill="none" />
+        ))}
+        <polygon points={polygon(values)} stroke="#77ffdb" fill="#36d5b444" strokeWidth="2" />
+        {rival && (
+          <polygon points={polygon(grades(rival))} stroke="#ffbe82" fill="#fca45922" strokeWidth="2" />
+        )}
+        {values.map((v, i) => {
+          const [x, y] = point(i, 112)
+          return (
+            <text key={i} x={x} y={y} textAnchor="middle" fontSize="10" fill="white">
+              {DETAIL_GROUPS[i][0]} {v}
+            </text>
+          )
+        })}
+      </svg>
+      <h3>Evolução na Copa</h3>
+      {state.archives.length ? (
+        <select
+          aria-label="Consultar edição"
+          value={past?.run || ''}
+          onChange={(e) => {
+            const key = e.target.value
+            key ? run(async () => save(await archive(key))) : save(null)
+          }}
+        >
+          <option value="">Comparar com uma edição</option>
+          {state.archives.map((a) => (
+            <option key={a.id} value={a.id}>
+              Copa #{a.edition}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <p>Aguardando a primeira escalação arquivada.</p>
+      )}
+      {past &&
+        past.clubs
+          .flatMap((c) => c.players)
+          .filter((p) => p.id === player.id)
+          .map((p) => (
+            <p key={p.id}>
+              OVR {p.ovr} → {player.ovr} · {p.pos} → {player.pos}
+            </p>
+          ))}
+      <Bars a={player} b={rival} />
+    </details>
+  )
+}
+export function Review({ current, team }) {
+  const before = tacticalLineup(current)
+  const changes = ['name', 'coach', 'creator', 'groundName', 'color', 'bg', 'crestData', 'formation'].flatMap(
+    (k, i) =>
+      current[k] !== team[k]
+        ? [
+            [
+              'Clube',
+              'Técnico',
+              'Presidente',
+              'Estádio',
+              'Cor principal',
+              'Segunda cor',
+              'Escudo',
+              'Formação',
+            ][i] +
+              ' · ' +
+              (k === 'crestData' ? 'alterado' : team[k] || 'padrão'),
+          ]
+        : [],
+  )
+  tacticalLineup(team).forEach(({ player: p, pos }, i) => {
+    const old = before.find((x) => x.player.id === p.id)
+    if (!old) return
+    if (before[i].player.id !== p.id || old.pos !== pos)
+      changes.push(p.name + ' · ' + old.pos + ' → ' + pos + ' (vaga ' + (i + 1) + ')')
+    if (JSON.stringify(old.player) !== JSON.stringify(p))
+      changes.push(p.name + ' · ficha alterada · OVR ' + old.player.ovr + ' → ' + p.ovr)
+  })
+  return (
+    <details>
+      <summary>Revisar alterações ({changes.length})</summary>
+      {changes.map((x, i) => (
+        <p key={i}>{x}</p>
+      ))}
+    </details>
+  )
+}

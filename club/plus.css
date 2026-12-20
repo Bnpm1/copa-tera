@@ -1,0 +1,188 @@
+.club .pitch {
+  background:
+    radial-gradient(ellipse at 48% 40%, #74ddb12e, transparent 63%),
+    repeating-linear-gradient(#125c4b 0 9%, #104e42 9% 18%);
+  box-shadow:
+    inset 0 0 70px #001019ac,
+    0 12px 34px #0003;
+}
+.club .pitch[data-picking='true'] .card[data-movable='true'][aria-pressed='false'] {
+  filter: drop-shadow(0 0 4px #ffd892aa);
+}
+.club .pitch .card[data-away='true'] .player-foil > small {
+  color: #321b00;
+  background: #ffbd70;
+}
+.club .pitch-panel:fullscreen,
+.club .pitch-panel.wide {
+  background: #061420;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 8px;
+}
+.club .pitch-panel.wide {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
+.club .pitch-panel:is(:fullscreen, .wide) .pitch {
+  width: min(100%, calc((100dvh - 148px) * 0.81));
+  margin: 0;
+}
+.club .pitch-panel:is(:fullscreen, .wide) .move-hint {
+  min-height: 0;
+  font-size: 13px;
+}
+.club .player-focus > .player-foil {
+  height: clamp(165px, 15vw, 225px);
+}
+.club .grades > div {
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  align-items: center;
+  text-align: center;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.club .grades span {
+  padding: 6px 0;
+  border-block: 1px solid #355066;
+  background:
+    linear-gradient(var(--a, #74e5c8) 0 0) left top/var(--amount) 3px no-repeat,
+    linear-gradient(var(--b, #ffb193) 0 0) right bottom/var(--other) 3px no-repeat;
+}
+.club .grades [data-win='1'] {
+  --a: #74f2bc;
+  --b: #ff8484;
+}
+.club .grades [data-win='-1'] {
+  --b: #74f2bc;
+  --a: #ff8484;
+}
+.club .grades {
+  margin: 12px 0;
+}
+.club .scout svg {
+  max-width: 390px;
+  display: block;
+  margin: auto;
+  width: 100%;
+}
+.club footer {
+  flex-wrap: wrap;
+}
+.club footer details {
+  flex-basis: 100%;
+  max-height: 28vh;
+  overflow: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .club .pitch button.card:not([data-drag='moving']) {
+    transition:
+      left 0.23s ease,
+      top 0.23s ease;
+  }
+  .club .arrival {
+    animation: reveal 0.45s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      transform: translateY(12px);
+      opacity: 0.2;
+    }
+  }
+}
+.club .duel {
+  display: block;
+  padding: 5px 0;
+  --x: #ff8087;
+  --y: #76f1bf;
+  background:
+    linear-gradient(var(--x) 0 0) left top/var(--l) 3px no-repeat,
+    linear-gradient(var(--y) 0 0) right bottom/var(--r) 3px no-repeat;
+}
+.club .duel[data-ahead='true'] {
+  --x: #76f1bf;
+  --y: #ff8087;
+}
+.club .arrival {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: radial-gradient(circle at left, #175049, #0b2435 62%);
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+.club .arrival > .player-foil {
+  height: 135px;
+}
+.club .control {
+  padding: 14px 18px;
+  border: 1px solid #406279;
+  border-radius: 16px;
+  background: #0c2336;
+  margin-bottom: 15px;
+}
+.club .control summary {
+  color: #89f5d1;
+  cursor: pointer;
+  font-weight: bold;
+}
+.club .control .actions {
+  margin: 12px 0;
+}
+.club .hero {
+  background:
+    linear-gradient(95deg, #041628ee, #0b2238b0),
+    repeating-linear-gradient(120deg, var(--kit) 0 42px, var(--trim) 42px 80px);
+  border-bottom: 3px solid var(--kit);
+}
+.club .arena {
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 65% 130%, var(--kit), #04111f 78%);
+  padding: 18px;
+}
+.club .arena svg {
+  width: 100%;
+  display: block;
+  max-width: 520px;
+  margin: auto;
+}
+.club .museum {
+  margin-top: 18px;
+}
+.club .museum strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #ffe0a1;
+}
+.club .rounds,
+.club .honors {
+  display: flex;
+  gap: 12px;
+  overflow: auto;
+  padding: 10px 0;
+  align-items: flex-start;
+}
+.club .rounds > div {
+  flex: 1 0 min(330px, 95%);
+}
+.club .rounds details {
+  background: #071c2d;
+  padding: 12px;
+  border-left: 3px solid #4bd9b0;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.club .rounds summary {
+  cursor: pointer;
+  color: #a5f9ed;
+}
+.club .honors article {
+  flex: 0 0 158px;
+  text-align: center;
+}

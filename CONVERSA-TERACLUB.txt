@@ -1,0 +1,44 @@
+TERACLUB • Continuação
+💬 Usuário
+e o que falta melhorar nesse Teraclub pra chegar a 10
+
+💬 Assistente — proposta consolidada do balão anterior
+Estimativa de maturidade 7,86/10. Ordem sugerida
+1. Escalação e fichas. Cartas maiores, iluminação, movimento, destinos, desfazer/refazer, comparação, improvisação, 31 atributos por categoria, radar, evolução, tela cheia e revisão.
+2. Administração. Painel com 13 clubes, permissões individuais, restauração, recuperação segura, auditoria, propostas, backups, congelamento e validação.
+3. Trocas diretas de titulares. Comparação, filtros, caixa de entrada e saída, notificações, histórico, apresentação, confirmação dupla e intervenção auditada. Sem dinheiro ou reservas.
+4. IA gratuita. Múltiplos prints, recorte, incertezas, comparação, consumo e correção.
+5. Meu clube. Banner, escudo, estádio, troféus, resultados, estatísticas, destaques e prévia.
+6. Competições. Chave, tabela, rankings, seleção, campeões, confrontos, partidas, escalações e TV.
+7. Notificações, rascunhos locais, conexão e sincronização.
+8. Desempenho, PWA e carregamento.
+9. Auditoria, regressões e avaliação honesta.
+
+💬 Usuário
+quero que implemente todas essas melhorias no TeraClub pra chegar a 10, seguindo essa ordem que você sugeriu, sem perder nada do que já temos, mantendo tudo gratuito. Teste tudo e publique na main e no Render, quero que você antes de fazer qualque alteração crie um novo txt na branch do teraclub com meu balao seu balao, quero que voce após terminar tudo analise e de uma nota de 1 a 10 depois das alterações e fale o que falta pra chegar a 10 novamente, e me de um prompt para continuar caso meu limite acabe antes, o prompt tem que ser mandado no inicio da conversa de agora, e também um prompt depois que terminar contendo as proximas melhorias caso depois da analise tu identifique.
+
+💬 Assistente
+Prompt de continuidade inicial
+Continue em Bnpm1/copa-tera a partir da main conferida em 148caca, verificando antes o HEAD remoto e o novo TXT da branch TeraClub. Preserve todos os dados, acessos e recursos existentes. Siga a ordem combinada de escalação, administração, trocas, IA gratuita, Meu clube, competições, notificações, desempenho/PWA e auditoria. Registre cada etapa, teste em emuladores, não reinicialize produção e não habilite cobrança. Integre sem force push, confira os dois deploys e apresente notas com evidências e pendências.
+Vou começar pelo novo TXT com os dois balões da conversa, antes de alterar o código.
+Etapa 1 — Base remota 3b0922e incorporada, bundle verificado. Radar por sete categorias, comparação, consulta de OVR por edição, histórico de 30 edições locais do rascunho, revisão, destaque de vagas, improvisação e tela cheia. Preparando painel e permissões.
+Etapa 2 — Painel, bloqueio individual ou geral no servidor, auditoria paginada, backup automático no início e restauração apenas das vagas com mesmos IDs. Recuperação assistida preservada. Próxima etapa — trocas.
+Etapa 3 — Filtros de posição e OVR, caixas de propostas, barras, duas confirmações e apresentação do recebido. Próxima etapa — múltiplos prints com corte local e cota, sem ativar API paga.
+Etapa 4 — Até três recortes locais enviados juntos em uma chamada. Mostro consumo autenticado, vínculo atual e revisão. A ativação real ainda depende da chave restrita do titular. Não alterei faturamento nem credenciais.
+Etapa 5 — Banner, prévia de estádio, troféus, destaques e resultados por edição. Próximo bloco — competições.
+Etapa 6 — Chave navegável, fichas, comparação por edição, destaques por participação em gols e convite da TV verificado contra a sala ativa, removido no encerramento.
+Etapa 7 — Avisos derivados da assinatura atual, leitura por conta e clube, rascunho com versão local, limpeza e reconexão.
+Etapa 8 — Manifesto, instalação, ícones próprios e fallback de rede restrito a /club/. Carregamento das trocas sob demanda. Iniciando bateria em demo local.
+Etapa 9 — Os testes passaram em 153 combinações, 45 telas, transações, senhas, reconexão, troca, placar, arquivo, PiP e 92 quadros sob suspensão de animação. Na revisão das capturas encontrei repetição de Avisos ao trocar de aba por colisão de chaves React. Separei as chaves e adicionei uma asserção para cada navegação. Nova rodada obrigatória antes da publicação.
+Validação — testes de contas e 143 retratos, 31 atributos, rascunho, tela cheia, avisos, backup, convites reais WebSocket locais, IA simulada e dois recortes. Entrada de 11,49 kB gzip. O radar apontou 121 ocorrências. Separada a main 3b0922e em worktree para repetição independente, sem mexer no motor.
+Servidor e interface validados. Restauração efetiva de formação do IJU em duas sessões no emulador. A suíte de 24 jogos também falhou na base 3b0922e, com relatório idêntico. Preparando merge de 7fcf17b e evidências. Nenhum dado de produção modificado pelos testes.
+
+💬 Assistente · integração
+A etapa de código terminou em 7fcf17b. Commit a41f179 com restauração efetiva, guia e evidências. Merge 317b4ef em main, sem force push. O Render ativou 317b4ef em ambos os serviços. Os 55 recursos testados coincidem byte a byte. O endpoint público /club/config respondeu com o projeto esperado e demo falso. Testei o formulário público e o escopo /club/ em 360, 768 e 1440, sem autenticação de produção. No Chromium a primeira tentativa pública não reconheceu o certificado do proxy local. Repeti com as autoridades de certificação do ambiente de teste em perfil descartável, com validação TLS.
+O Chromium em ambiente com janelas entregou 102 quadros em outra aba e 92 minimizado em 3,5 segundos cada. Abertura e fechamento de PiP em Chromium e Firefox. As abas em Firefox também passaram nos nove tamanhos. A primeira execução do Firefox no isolamento falhou ao abrir página, e a repetição autorizada com perfil temporário funcionou. Aguardando regressão de salvamento, ensaio com dez páginas e verificação de velocidades antes da avaliação final.
+
+💬 Assistente · entrega
+O TeraClub está publicado no merge 317b4ef. Estimativa de maturidade de 7,86 para 8,64/10. A régua e as pendências estão em AVALIACAO-TERACLUB.md. Testes finais de dez páginas, quatro velocidades com 41.196 quadros e salvamento com 200 temporadas e 304.000 súmulas recuperadas passaram. Print sintético adicionado para aferição futura. O uso do Gemini real continua condicionado à chave restrita e gratuita pelo titular no Render. As ocorrências do radar estão documentadas, sem alterações no motor.
+
+Prompt final de continuidade
+Continue em Bnpm1/copa-tera. Confira o HEAD remoto e a publicação 317b4ef, leia CONVERSA-TERACLUB.txt, o fim de CONVERSA-COPA-TERA.txt, TERACLUB.md, AVALIACAO-TERACLUB.md e avaliacao-teraclub/expansao. Crie branch e backup. Preserve o trabalho concorrente, o Firebase Spark, os 14 acessos, os 13 clubes e os dados privados. Sem seed, redefinições, cobrança, campeonato oficial de teste ou force push. Priorize o Gemini gratuito apenas com chave restrita configurada pelo titular no Render e print fictício, sem salvar. Teste precisão e omissões. Migre confrontos para IDs estáveis com compatibilidade histórica. Resolva conflitos de rascunho entre abas. Confira contraste, instalação, Safari, toque e PiP prolongado em dispositivos físicos. Investigue separadamente penaltyResult, penalty e detached reproduzidos na base 3b0922e sem enfraquecer testes. Atualize os dois registros, evidências e notas antes de integrar e verificar os dois deploys.

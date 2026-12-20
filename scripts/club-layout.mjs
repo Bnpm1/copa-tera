@@ -16,6 +16,7 @@ try {
   await p.locator('[name=password]').press('Enter')
   await p.locator('nav button').nth(1).click()
   const s = p.getByLabel('Formação')
+  await s.waitFor()
   const list = await s.locator('option').allTextContents()
   const rows = []
   for (const [width, height] of viewports) {

@@ -28,7 +28,8 @@ import './access.css'
 const localPreview = ['127.0.0.1', 'localhost'].includes(location.hostname)
 const api =
   (import.meta.env.VITE_TERA_API ||
-    (import.meta.env.DEV || localPreview ? 'http://127.0.0.1:8899' : 'https://tera-tv.onrender.com')) + '/club/'
+    (import.meta.env.DEV || localPreview ? 'http://127.0.0.1:8899' : 'https://tera-tv.onrender.com')) +
+  '/club/'
 async function call(path, options) {
   const res = await fetch(api + path, { ...options, signal: AbortSignal.timeout(35000) })
   const data = await res.json()
@@ -105,6 +106,22 @@ export default function Session({ children, admin = false }) {
                 wait(false)
                 setSession({
                   member,
+                  uid: user.uid,
+                  async audit(cursor) {
+                    const rows = await getDocs(
+                      query(
+                        collection(db, 'teraAudit'),
+                        orderBy('at', 'desc'),
+                        ...(cursor ? [startAfter(cursor)] : []),
+                        limit(30),
+                      ),
+                    )
+                    return rows.docs.map((d) => ({ ...d.data(), cursor: d }))
+                  },
+                  async backup(key) {
+                    const snap = await getDoc(doc(db, 'teraAudit', 'backup-' + key))
+                    return snap.exists() ? JSON.parse(snap.data().data) : archive(key)
+                  },
                   send,
                   archive,
                   trades,
