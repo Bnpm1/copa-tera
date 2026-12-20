@@ -1931,3 +1931,31 @@ button.ft-feature:hover{border-color:#77efdc}
 .cv-edition small{letter-spacing:.08em;text-transform:uppercase;color:var(--cv)}.cv-edition label,.cv-edition span{color:#c1d4eb;font-size:13px}
 .cv-edition select{width:100%;margin-top:10px}
 @media(max-width:700px){.cv-edition{grid-template-columns:1fr;gap:16px;padding:14px}.cv-calendar{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* Gestão de competição */
+.v-skip{position:fixed;z-index:1200;top:8px;left:8px;padding:12px;background:#fff;color:#10182a;transform:translateY(-160%)}
+.v-skip:focus{transform:none}
+.tera-shell{--v-brand:#ffce67;--v-base:#302416;--v-bg:#0d1221}
+.tera-shell[data-series]{--v-brand:#6ff2cd;--v-base:#103f41;--v-bg:#091c25}
+.tera-shell[data-tab=friendly]{--v-brand:#9ad9ff;--v-base:#153865;--v-bg:#0b1631}
+#root .tera-shell{background:radial-gradient(ellipse at 85% 0,var(--v-base),transparent 48rem),var(--v-bg)}
+#root .tera-shell .section-intro{border:0;border-inline-start:5px solid var(--v-brand);padding:clamp(14px,2vw,26px);border-radius:0 18px 18px 0;background:repeating-linear-gradient(115deg,transparent 0 30px,#ffffff06 31px 32px),linear-gradient(108deg,var(--v-base),var(--v-bg))}
+#root .tera-shell[data-series] .section-intro h2{letter-spacing:.02em;text-transform:uppercase}
+.tera-shell :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--v-brand);outline-offset:3px}
+.v-review,.v-balance,.v-ledger,.v-seasons{display:grid;gap:12px;background:#0b172a;color:#eef5ff;border:1px solid #36506a;border-radius:14px;padding:16px;margin-block:14px;min-width:0;font-variant-numeric:tabular-nums}
+.v-review,.v-balance header,.v-balance footer,.v-seasons header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.v-review button,.v-balance button{background:#21405b;border-radius:8px;padding:10px;color:#effaff}
+.v-balance>div{display:flex;border-radius:8px;overflow:hidden;height:12px}
+.v-balance i{background:#4bdaba}.v-balance i:nth-child(2){background:#91a8c1}.v-balance i:last-child{background:#ff8897}
+.v-balance footer,.v-seasons header span,.v-ledger small{font-size:.86rem;color:#bdd0e5}
+.v-balance footer b{color:white;font-size:1.1rem}
+.v-ledger>*:not(small){display:grid;grid-template-columns:minmax(0,1fr) 50px 50px;gap:6px;border-bottom:1px solid #284059;padding-bottom:6px}
+.v-ledger [data-diff=true] b:last-child{color:#ffc562}
+.v-seasons>div{max-height:245px;overflow:auto}
+.v-seasons button{display:grid;width:100%;grid-template-columns:50px minmax(30px,1fr) 48px 74px;align-items:center;gap:5px;min-height:44px}
+.v-seasons meter{width:100%}.v-seasons button[aria-pressed=true]{color:#83f5d8;background:#123545}
+.v-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-block:10px}
+.v-units>div{display:grid;justify-items:center;background:#0d1928;padding:7px 0;border-radius:8px}
+.v-units [data-sign="1"]{color:#76ecc1}.v-units [data-sign="-1"]{color:#ff97a4}
+.tera-main table thead th{position:sticky;top:0;background:#142137;z-index:2}
+@media(max-width:520px){.v-seasons,.v-balance,.v-ledger{padding:10px}.v-units{grid-template-columns:repeat(2,1fr)}.v-balance footer{gap:4px;font-size:.75rem}}

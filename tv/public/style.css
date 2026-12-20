@@ -555,3 +555,13 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
 .report-pager button{font-size:13px;padding:10px;min-width:0}
 .tv-rank-query{width:100%;padding:12px;background:#091628;color:#f7fbff;border:1px solid #3c6484;border-radius:12px;margin-bottom:8px}
 #desk .rank[hidden]{display:none}
+
+/* Transmissão */
+body #lobby,body #pre{border-top:4px solid #48f4cf;background:radial-gradient(ellipse at 90% 0,#234779,transparent 62%),linear-gradient(130deg,#071e32,#09243a)}
+body #match .score{background:linear-gradient(115deg,#113c53 0 33%,#081426 33% 67%,#332561 67%);border-bottom:2px solid #66efde}
+body #score{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:white}
+body #clock{color:#8dffe9;font-variant-numeric:tabular-nums}
+body nav [aria-selected=true],body nav button.active{box-shadow:inset 0 -3px #63ffe0}
+body :is(input,button,select,summary,a):focus-visible{outline:3px solid #91fff3;outline-offset:2px}
+#roomChat{border-inline-start:2px solid #52ded6}
+@media(prefers-reduced-motion:reduce){#lobby .art,#pre h1,.score{animation:none!important;transition:none!important}}

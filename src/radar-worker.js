@@ -66,7 +66,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   // across before the feet have taken the full load.
   const support=clamp((model.balance+model.agility+model.react)/300,.15,.95)
   const crossed=reverse&&rising&&!sameSide
-  const plantCost=crossed?.49-.22*support:floor?.12:sameSide?.12:.32
+  // A planted forearm is available before the hips can rise.
+  const plantCost=crossed?.34-.22*support:floor||sameSide?.065:.20
   const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+rising*plantCost)
   const hipAtContact=seg.openFlight?lerpRadar(startY,seg.end.players[seg.diver].y,fraction):startY
   const shift=clamp((predictedY-hipAtContact)*(seg.openFlight?.87:.45),-14,14)
@@ -102,7 +103,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   // Retain the nearest legacy candidate until the WHOLE sweep has been
   // checked. A loose reach envelope can no longer mask a later wrist touch.
   let nearest=null
-  for(let k=Math.floor(n*.56);j>=0&&k<=n;k++){
+  for(let k=1;j>=0&&k<=n;k++){
    // Ball samples run at twice the player frequency.
    const offset=(Math.floor(k/2)*width+j)*2
    const coord=i=>k%2?(seg.samples[i]+seg.samples[i+width*2])/2:seg.samples[i]
@@ -174,7 +175,10 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     turned=tangent<rad*.61&&impactSpeed<.55
    }
    if(seg.testLine&&beforeLine&&pitchSide&&contactReady&&(turned||overlap< -blockDepth)&&!seg.lineStop){
-    seg.lineStop={k,x,y,height,part,impactSpeed,penetration:-overlap,hand:hand.sign<0?'E':'D',contact:k/n,reach:[left,right],wristPlan:seg.wristPlan,corner:true,style:'desvio para escanteio'}
+    const stride=width*2,dt=seg.duration/seg.samplesCount
+    const speed=i=>offset>=stride?(seg.samples[i]-seg.samples[i-stride])*1000/dt:0
+    const pose={x:coord(offset),y:coord(offset+1),vx:speed(offset),vy:speed(offset+1)}
+    seg.lineStop={k,x,y,height,part,impactSpeed,pose,reversal:!!reverse,penetration:-overlap,hand:hand.sign<0?'E':'D',contact:k/n,reach:[left,right],wristPlan:seg.wristPlan,corner:true,style:'desvio para escanteio'}
    }
    if(beforeLine&&elapsed>=begin&&pitchSide&&(!seg.wristRead||handMargin<seg.wristRead.handMargin)){
     seg.wristRead={elapsed,handMargin,handZ,height}
@@ -213,6 +217,7 @@ function intercept(seg,endpoint){
  const n=seg.ids.length,steps=seg.samplesCount
  for(let k=1;k<=steps*2;k++){
   const u=k/(steps*2),x=seg.xyz[k*3],y=seg.xyz[k*3+1],height=seg.xyz[k*3+2]
+  if(shot&&seg.lineStop&&u>=seg.lineStop.contact)break
   if(shot&&(u>.94||u<.045))continue
   const row=Math.floor(k/2)*2*n,next=Math.ceil(k/2)*2*n
   for(let j=0;j<n;j++){
@@ -273,13 +278,27 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
   }
   // Two teammates can enter this phase closer than the normal spacing.
   // Permit gradual separation, never a step further into the other player.
-  const clearsMate=(p,other)=>{
-   const gap=radarDistance(p,other)
-   if(gap>=minGap-.00001)return true
-   const old=radarDistance(from,other)
-   return old<minGap-.001&&gap>old
+  // The same short list is valid for every alternative step. No
+  // candidate can move by more than step from this starting point.
+  const obstacles=[]
+  for(const other of ids){
+   if(id===other)continue
+   const p=current[other],same=sides[id]===sides[other]
+   if(!same&&(!momentum||anchors.includes(id)))continue
+   const gap=same?minGap:16,r=gap+step
+   if(Math.abs(p.x-from.x)>r||Math.abs(p.y-from.y)>r)continue
+   const old=radarDistance(from,p)
+   if(old<=r)obstacles.push({p,old,same})
   }
-  const allowed=p=>(id!==forwardCarrier||(sides[id]===0?p.x-from.x:from.x-p.x)>=-.00001)&&(!duel||id!==duel.opponent||!current[duel.victim]||radarDistance(p,current[duel.victim])>=Math.min(21,radarDistance(from,current[duel.victim]))-.00001)&&ids.every(other=>other===id||(sides[other]!==sides[id]?(!momentum||anchors.includes(id)||radarDistance(p,current[other])>=Math.min(16,radarDistance(from,current[other]))-.00001):clearsMate(p,current[other])));
+  const allowed=p=>{
+   if(id===forwardCarrier&&(sides[id]===0?p.x-from.x:from.x-p.x)<-.00001)return false
+   if(duel&&id===duel.opponent&&current[duel.victim]&&radarDistance(p,current[duel.victim])<Math.min(21,radarDistance(from,current[duel.victim]))-.00001)return false
+   for(const o of obstacles){
+    const gap=radarDistance(p,o.p)
+    if(o.same?gap<minGap-.00001&&!(o.old<minGap-.001&&gap>o.old):gap<Math.min(16,o.old)-.00001)return false
+   }
+   return true
+  }
   const direct={x:clamp(from.x+Math.cos(angle)*step,32,968),y:clamp(from.y+Math.sin(angle)*step,25,525)};if(allowed(direct)){current[id]=direct;continue;}let best=null,score=-Infinity;
   for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=radarDistance(from,goal)-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best)current[id]=best;
  }
@@ -390,7 +409,7 @@ function* bakeRadarPaths(frames){
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
    let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
    if(k>0){const force={};for(const id of ids)force[id]={x:-offsets[id].x*.025,y:-offsets[id].y*.025};
-    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=gap)continue;if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;const A=seg.bodies?.[ai],B=seg.bodies?.[bi]
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ai=ids[i],bi=ids[j],a=current[ai],b=current[bi],same=seg.sides[ai]===seg.sides[bi],gap=same?51:28;let dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy;if(d>=gap*gap)continue;d=Math.hypot(dx,dy);if(d<1){const ang=(i*2.399963+j*.71)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}const push=(gap-d)/gap*.15,pa=seg.end.owner===ai||seg.start.owner===ai,pb=seg.end.owner===bi||seg.start.owner===bi;const A=seg.bodies?.[ai],B=seg.bodies?.[bi]
      const va=momentum[ai],vb=momentum[bi]
      // Tangential friction uses the same pre-impact velocities for
      // every pair. No player gets an extra kick from the iteration order.
