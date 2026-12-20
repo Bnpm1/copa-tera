@@ -1,0 +1,338 @@
+{
+  "treino": {
+    "total": {
+      "n": 3681,
+      "goals": 756,
+      "oldXG": 623.451,
+      "xG": 756.075,
+      "before": 0.149078,
+      "after": 0.130782
+    },
+    "técnicas": {
+      "cabeça": {
+        "n": 330,
+        "goals": 183,
+        "oldXG": 68.992,
+        "xG": 175.558,
+        "before": 0.36486,
+        "after": 0.244742
+      },
+      "cavadinha": {
+        "n": 147,
+        "goals": 66,
+        "oldXG": 60.088,
+        "xG": 66.966,
+        "before": 0.244101,
+        "after": 0.24599
+      },
+      "colocada": {
+        "n": 171,
+        "goals": 32,
+        "oldXG": 28.565,
+        "xG": 34.266,
+        "before": 0.144083,
+        "after": 0.141273
+      },
+      "coxa": {
+        "n": 61,
+        "goals": 21,
+        "oldXG": 10.65,
+        "xG": 19.54,
+        "before": 0.241079,
+        "after": 0.211147
+      },
+      "forte": {
+        "n": 1261,
+        "goals": 103,
+        "oldXG": 132.345,
+        "xG": 107.91,
+        "before": 0.071697,
+        "after": 0.070897
+      },
+      "free": {
+        "n": 117,
+        "goals": 37,
+        "oldXG": 7.482,
+        "xG": 30.252,
+        "before": 0.27668,
+        "after": 0.215173
+      },
+      "peito": {
+        "n": 361,
+        "goals": 82,
+        "oldXG": 52.868,
+        "xG": 83.109,
+        "before": 0.175217,
+        "after": 0.168893
+      },
+      "pen": {
+        "n": 160,
+        "goals": 84,
+        "oldXG": 129.311,
+        "xG": 88.444,
+        "before": 0.329639,
+        "after": 0.249734
+      },
+      "rasteira": {
+        "n": 1073,
+        "goals": 148,
+        "oldXG": 133.15,
+        "xG": 150.029,
+        "before": 0.106569,
+        "after": 0.104326
+      }
+    }
+  },
+  "independente": {
+    "total": {
+      "n": 1191,
+      "goals": 223,
+      "oldXG": 190.789,
+      "xG": 229.501,
+      "before": 0.1437,
+      "after": 0.126959
+    },
+    "técnicas": {
+      "cabeça": {
+        "n": 102,
+        "goals": 56,
+        "oldXG": 20.77,
+        "xG": 53.645,
+        "before": 0.36675,
+        "after": 0.248605
+      },
+      "cavadinha": {
+        "n": 40,
+        "goals": 12,
+        "oldXG": 16.136,
+        "xG": 18.129,
+        "before": 0.189091,
+        "after": 0.203071
+      },
+      "colocada": {
+        "n": 41,
+        "goals": 13,
+        "oldXG": 7.16,
+        "xG": 8.593,
+        "before": 0.231938,
+        "after": 0.216394
+      },
+      "coxa": {
+        "n": 19,
+        "goals": 5,
+        "oldXG": 3.143,
+        "xG": 5.866,
+        "before": 0.198014,
+        "after": 0.187582
+      },
+      "forte": {
+        "n": 419,
+        "goals": 42,
+        "oldXG": 45.292,
+        "xG": 37.341,
+        "before": 0.084538,
+        "after": 0.083787
+      },
+      "free": {
+        "n": 28,
+        "goals": 9,
+        "oldXG": 1.702,
+        "xG": 6.957,
+        "before": 0.286135,
+        "after": 0.223046
+      },
+      "peito": {
+        "n": 114,
+        "goals": 25,
+        "oldXG": 16.329,
+        "xG": 26.153,
+        "before": 0.178221,
+        "after": 0.170583
+      },
+      "pen": {
+        "n": 46,
+        "goals": 22,
+        "oldXG": 36.884,
+        "xG": 25.195,
+        "before": 0.366469,
+        "after": 0.26372
+      },
+      "rasteira": {
+        "n": 382,
+        "goals": 39,
+        "oldXG": 43.372,
+        "xG": 47.621,
+        "before": 0.084542,
+        "after": 0.084716
+      }
+    }
+  },
+  "extra": {
+    "total": {
+      "n": 1177,
+      "goals": 244,
+      "oldXG": 187.739,
+      "xG": 230.985,
+      "before": 0.145979,
+      "after": 0.125383
+    },
+    "técnicas": {
+      "cabeça": {
+        "n": 109,
+        "goals": 69,
+        "oldXG": 22.194,
+        "xG": 57.498,
+        "before": 0.40915,
+        "after": 0.235657
+      },
+      "cavadinha": {
+        "n": 39,
+        "goals": 16,
+        "oldXG": 17.197,
+        "xG": 19.319,
+        "before": 0.229844,
+        "after": 0.241833
+      },
+      "colocada": {
+        "n": 60,
+        "goals": 10,
+        "oldXG": 9.871,
+        "xG": 11.986,
+        "before": 0.133226,
+        "after": 0.128392
+      },
+      "coxa": {
+        "n": 25,
+        "goals": 8,
+        "oldXG": 4.141,
+        "xG": 7.943,
+        "before": 0.230627,
+        "after": 0.203986
+      },
+      "forte": {
+        "n": 425,
+        "goals": 41,
+        "oldXG": 47.026,
+        "xG": 37.974,
+        "before": 0.080401,
+        "after": 0.079546
+      },
+      "free": {
+        "n": 33,
+        "goals": 11,
+        "oldXG": 1.943,
+        "xG": 8.154,
+        "before": 0.288016,
+        "after": 0.21825
+      },
+      "peito": {
+        "n": 115,
+        "goals": 28,
+        "oldXG": 16.397,
+        "xG": 26.238,
+        "before": 0.184606,
+        "after": 0.174577
+      },
+      "pen": {
+        "n": 41,
+        "goals": 26,
+        "oldXG": 33.022,
+        "xG": 22.574,
+        "before": 0.255555,
+        "after": 0.234444
+      },
+      "rasteira": {
+        "n": 330,
+        "goals": 35,
+        "oldXG": 35.948,
+        "xG": 39.299,
+        "before": 0.088225,
+        "after": 0.087746
+      }
+    }
+  },
+  "inédita": {
+    "total": {
+      "n": 1180,
+      "goals": 225,
+      "oldXG": 193.493,
+      "xG": 240.998,
+      "before": 0.140533,
+      "after": 0.121138
+    },
+    "técnicas": {
+      "cabeça": {
+        "n": 126,
+        "goals": 74,
+        "oldXG": 26.659,
+        "xG": 67.879,
+        "before": 0.375919,
+        "after": 0.236595
+      },
+      "cavadinha": {
+        "n": 40,
+        "goals": 13,
+        "oldXG": 16.532,
+        "xG": 18.518,
+        "before": 0.227867,
+        "after": 0.253295
+      },
+      "colocada": {
+        "n": 62,
+        "goals": 10,
+        "oldXG": 10.777,
+        "xG": 12.597,
+        "before": 0.123246,
+        "after": 0.117532
+      },
+      "coxa": {
+        "n": 15,
+        "goals": 3,
+        "oldXG": 2.162,
+        "xG": 4.149,
+        "before": 0.164634,
+        "after": 0.165769
+      },
+      "forte": {
+        "n": 412,
+        "goals": 36,
+        "oldXG": 44.755,
+        "xG": 36.641,
+        "before": 0.074396,
+        "after": 0.074244
+      },
+      "free": {
+        "n": 26,
+        "goals": 8,
+        "oldXG": 1.699,
+        "xG": 6.884,
+        "before": 0.270585,
+        "after": 0.209706
+      },
+      "peito": {
+        "n": 113,
+        "goals": 25,
+        "oldXG": 16.697,
+        "xG": 25.938,
+        "before": 0.171817,
+        "after": 0.164913
+      },
+      "pen": {
+        "n": 41,
+        "goals": 21,
+        "oldXG": 32.829,
+        "xG": 22.434,
+        "before": 0.335584,
+        "after": 0.253914
+      },
+      "rasteira": {
+        "n": 345,
+        "goals": 35,
+        "oldXG": 41.383,
+        "xG": 45.957,
+        "before": 0.082252,
+        "after": 0.081565
+      }
+    }
+  }
+}

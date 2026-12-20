@@ -7,10 +7,12 @@ const cut=source.indexOf(" if(!process.env.PC_VIEW&&[5,10].includes(i))")
 const end=source.indexOf("await page.route(url+'tv/public/index.html'")
 if(cut<0||end<0||!source.includes(hook))throw Error('Fixture mudou')
 const generated=(source.slice(0,cut)+'}\n'+source.slice(end))
+ .replace('await page.goto(initial)','page.setDefaultTimeout(180000);await page.goto(initial)').replace('timeout:40000','timeout:180000')
  .replace(hook,hook+`
  const cases=[[1366,768],[360,800],[390,844],[911,512],[1024,768],[1093,614],[1280,720],[1280,800],[1440,900],[1536,864],[1920,1080]]
  await page.setViewportSize({width:1366,height:768})
  await page.evaluate(async({i,src})=>{await eval(src)(i)},{i,src:'('+fn+')'})
+ if(i===0)await page.waitForFunction(()=>document.querySelector("button")&&!document.body.innerText.includes("Carregando competições"),null,{timeout:180000})
  for(const [width,height] of cases){
  await page.setViewportSize({width,height})
  `)

@@ -1739,6 +1739,17 @@ function* playMinutes(home,away,opts={}){
    action.xG=+clamp(contactRead.setPiece!=null?contactRead.setPiece*(contactRead.screened?.64:.84):adjusted,.001,contactRead.onTarget*(1-contactRead.deny)).toFixed(4)
   }
   if(penaltyKick&&penaltyPlan?.probability)action.xG=penaltyPlan.probability
+  // Regularised log odds fitted on the 300 reference fixtures only.
+  if(opts.radar){
+   const c=contactRead,dx=c?Math.max(1,side?c.x-25:975-c.x):0,dy=c?c.y-275:0
+   const range=c?Math.round(Math.hypot(dx,dy)):200,arc=c?Math.round(Math.atan2(90*dx,dx*dx+dy*dy-2025)*180/Math.PI):30
+   const kind=penaltyKick?'pen':delivery?.control||(directFreeKick?'free':finishStyle||'other')
+   const p=clamp(action.xG,.001,.999)
+   const logOdds=-0.15092+0.630655*Math.log(p/(1-p))+({"pen":-0.555773,"free":0.843597,"cabeça":0.930129,"rasteira":-0.253534,"colocada":-0.283273,"forte":-0.613737,"peito":-0.13849,"coxa":0.182478}[kind]??0)
+    +(-0.44887)*(Math.min(4,range/100)-2)+(-0.114695)*(Math.min(60,arc)/30-1)
+    +(0.302524)*(Math.min(100,c?.gap??50)/50-1)+(0.211287)*Number(!!followUp)
+   action.xG=+clamp(1/(1+Math.exp(-logOdds)),.001,.999).toFixed(4)
+  }
   if(contactRead){
    action.creationXG=chanceValue(origin,side,contactRead.gap,!!delivery,false)
    action.blockedInFlight=!!contactRead.block

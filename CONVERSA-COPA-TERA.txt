@@ -4843,3 +4843,56 @@ REGISTRO TÉCNICO • As entradas de bloco com o pedido abreviado sintetizam a s
 ASSISTENTE • O build do Vite passou. O pacote inicial caiu de 352,22 para 271,57 kB. No teste de 208 pênaltis, encurtar o voo da bola mudou só uma defesa. Vou verificar como o goleiro inicia a reação e manter essa experiência fora da versão publicada.
 PEDIDO DO USUÁRIO • Validar xG de forma inédita e preservar os resultados tradicionais.
 ASSISTENTE • Próximo passo — Congelar a versão de referência e reservar quatro novos lotes para validação após definir a calibração somente com os 300 jogos. A prévia da terceira série servirá como controle extra.
+
+PEDIDO DO USUÁRIO • Preservar amistosos e validar as telas.
+ASSISTENTE • A matriz final passou nas 605 combinações. O WebKit também passou com descarte de pacotes, reconexão, nova partida e login. O teste gerencial excedeu 30 segundos ao abrir a página com as simulações em paralelo. Vou repeti-lo com mais tempo para carregar e as mesmas verificações.
+
+PEDIDO DO USUÁRIO • Auditar individualmente as telas.
+ASSISTENTE • A primeira medição em 1366×768 ainda mostrava “Carregando competições…”. Próximo passo — Esperar a tela inicial real e repetir a matriz. Não usar o estado provisório como prova do menu.
+
+PEDIDO DO USUÁRIO • Corrigir xG por contexto e manter amostra independente.
+ASSISTENTE • Próximo passo — Fixar um modelo logístico regularizado com o xG anterior, técnica, espaço, ângulo, distância e segunda finalização. Validar em lotes completos separados e medir também a versão sem ajuste. Nenhum rótulo de defesa ou trajetória final entra no cálculo em campo.
+
+PEDIDO DO USUÁRIO • Verificar regressões de amistoso, transições e FPS.
+ASSISTENTE • Nos 30 jogos da semente 7831451, a equipe recuperou 352 de 1.181 perdas em cinco segundos, ou 29,81%. Os laterais ficaram em 38/125 e os volantes em 24/52. Esses dois índices continuam abaixo das referências. A navegação gerencial passou em 1366 e 360 px. Vou isolar os testes de amistoso para distinguir lentidão de falha funcional.
+
+PEDIDO DO USUÁRIO • Separar testes da Liga, Copa e TV.
+ASSISTENTE • Com menos carga, os testes originais de produção e consultas passaram. Confirmei abertura da partida, placar final, retorno à Série D, confronto entre clubes e súmula filtrada. Os dois roteiros de amistosos ainda precisam concluir as saídas rápida, pulada e natural.
+Próximo passo — Medir as notas por tela, conferindo 11 resoluções por índice e descrevendo o limite que impede o 10. Deixar os lotes 20 a 23 sem consulta até congelar os coeficientes.
+
+PEDIDO DO USUÁRIO • Conferir o 9×11 com expulsões diferentes.
+ASSISTENTE • Nos 18 cenários de 9×11, a distância média entre defesa e meio ficou em 37,65. Os três casos prioritários ficaram abaixo dos limites pedidos. Alguns pioraram em relação à versão Campo Vivo, então vou mostrar as duas comparações no relatório.
+Próximo passo — Deslocar as expulsões para outro par de atletas e confirmar as seis combinações de lado e placar. Separar o navegador do servidor de desenvolvimento durante a navegação.
+
+ASSISTENTE • Em produção, os três caminhos de amistoso passaram com o prazo de espera ampliado. Os testes confirmaram a Liga, a Copa com 13 clubes e a primeira partida. Vou registrar também os tempos excedidos na configuração original, porque eles importam para a avaliação de desempenho.
+PEDIDO DO USUÁRIO • Notas detalhadas e o que falta melhorar.
+ASSISTENTE • Próximo passo — Gerar o quadro das 55 telas com opção de filtrar por produto, nota e pendência, sem converter ausência de transbordamento em aprovação estética.
+
+ASSISTENTE • A matriz foi refeita com o menu já carregado. As 605 medições passaram sem excesso horizontal nem botões cortados. Nas corridas falsas, os 12 pares de partidas produziram 15 situações comparáveis e nenhuma vantagem nas recepções. Esse item continua aberto.
+ASSISTENTE • O roteiro de desenvolvimento também passou nas três saídas de amistoso com espera ampliada. Os seis cenários extras de expulsão de defensores terminaram sem falhas. Já registrei 338 jogos e conferi as médias das 76 notas individuais. Mantive as notas anteriores e detalhei o que falta em cada item.
+PEDIDO DO USUÁRIO • Revisar desempenho, arquivos salvos e rede.
+ASSISTENTE • Próximo passo — Verificar as migrações existentes, o painel de notas e as medições de memória e rede. Manter a coleta de partidas separada do teste de FPS.
+
+ASSISTENTE • A validação de armazenamento recuperou 6.080 súmulas com os dados conferidos. Foram quatro edições montadas a partir de uma temporada simulada. Cadastro, titulares, trocas, restauração e migração também passaram. A coleta chegou a 530 partidas e as 15 branches remotas continuam sem alterações posteriores.
+PEDIDO DO USUÁRIO • Publicar notas e validar os controles.
+ASSISTENTE • Próximo passo — Conferir o HTML com Chromium usando conteúdo servido em memória. O navegador bloqueou o protocolo file. Revisar a diferença entre amostras antes de instalar o ajuste.
+
+ASSISTENTE • As 600 partidas terminaram. Separei 300 para calibrar o xG, 100 independentes, 100 de controle e 100 inéditas reservadas para a avaliação final. No teste de rede, os espectadores com 15 e 185 ms de atraso chegaram ao mesmo tempo de jogo após a reconexão.
+PEDIDO DO USUÁRIO • Calibração independente por contexto.
+ASSISTENTE • Próximo passo — Instalar os coeficientes estimados nos lotes 0 a 11 e só então abrir as métricas dos lotes inéditos. Comparar os dois valores usando exatamente as mesmas finalizações.
+
+ASSISTENTE • Na amostra inédita, o ajuste reduziu o Brier de 0,140533 para 0,121138. Ainda superestimou os gols, com 241 xG para 225 gols. Na bateria principal, as defesas de corpo subiram para 147, mas houve só quatro defesas consecutivas e 46 gols com interseção. Vou destacar essas regressões no relatório.
+PEDIDO DO USUÁRIO • Garantir que o xG não defina o gol e documentar as evidências.
+ASSISTENTE • Próximo passo — Conferir a previsão do motor contra a fórmula de avaliação, gerar o CSV por chute e repetir partidas com as mesmas sementes. Verificar que as trajetórias e os placares continuem iguais.
+
+USUÁRIO
+pode continuar
+
+ASSISTENTE
+Vou retomar do ponto em que parei, conferir os arquivos preservados e concluir o build e a publicação. A medição de FPS ficou muito abaixo da meta e precisa aparecer na avaliação.
+
+Próximo passo — Conferir as quatro velocidades sem carga simultânea de retransmissão e repetir o teste de produção com o xG instalado. O build completo e o teste de duas horas terminaram com sucesso.
+
+ASSISTENTE • Confirmei o build completo e as duas horas de transmissão com dez espectadores e 2.160.000 entregas. O pacote inicial final ficou em 272,19 kB, ou 103,54 kB gzip. As 600 partidas, as notas e a matriz estão preservadas no projeto.
+PEDIDO DO USUÁRIO • Publicar relatório, notas, falas, resultados e limites.
+ASSISTENTE • Próximo passo — Consolidar os 50 itens, separar os testes com espera ampliada e comparar o SHA remoto das 11 branches sem modificar as quatro adicionais.
