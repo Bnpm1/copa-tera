@@ -42,3 +42,18 @@ O TeraClub está publicado no merge 317b4ef. Estimativa de maturidade de 7,86 pa
 
 Prompt final de continuidade
 Continue em Bnpm1/copa-tera. Confira o HEAD remoto e a publicação 317b4ef, leia CONVERSA-TERACLUB.txt, o fim de CONVERSA-COPA-TERA.txt, TERACLUB.md, AVALIACAO-TERACLUB.md e avaliacao-teraclub/expansao. Crie branch e backup. Preserve o trabalho concorrente, o Firebase Spark, os 14 acessos, os 13 clubes e os dados privados. Sem seed, redefinições, cobrança, campeonato oficial de teste ou force push. Priorize o Gemini gratuito apenas com chave restrita configurada pelo titular no Render e print fictício, sem salvar. Teste precisão e omissões. Migre confrontos para IDs estáveis com compatibilidade histórica. Resolva conflitos de rascunho entre abas. Confira contraste, instalação, Safari, toque e PiP prolongado em dispositivos físicos. Investigue separadamente penaltyResult, penalty e detached reproduzidos na base 3b0922e sem enfraquecer testes. Atualize os dois registros, evidências e notas antes de integrar e verificar os dois deploys.
+
+💬 Usuário · continuar de cb44db6, preservar dados, Spark e contas. Conferir Gemini gratuito, confrontos por ID, rascunhos entre abas, contraste e animações, instalação e dispositivos, radar e regressões. Publicar com segurança e avaliar.
+💬 Assistente · main remota cb44db6 verificada, branch feature/teraclub-historico-sync e bundle base-cb44db6.bundle conferido. Li os registros e evidências. Etapa 1 — O Render não tem GEMINI_API_KEY nem TERA_FREE_AI. Informei ao titular como configurar sem expor segredo. Nenhuma mudança em produção. Etapa 2 — vincular confrontos aos IDs congelados com leitura retrocompatível.
+
+Etapa 2 — IDs no relatório da Copa, comparação por par sem ordem, histórico antigo pelo nome único no arquivo correspondente. Seis casos locais aprovados. Etapa 3 — separar edições simultâneas e impedir sobrescrita silenciosa.
+
+Etapa 3 — 3a7e183 registrou a etapa anterior. Rascunhos com Web Locks, detecção de mudança e escolha explícita. Primeira rodada com duas abas no Chromium aprovada, teste simultâneo ajustado para usar barreira. Etapa 4 — contraste, foco e movimento reduzido.
+
+Etapas 3 e 4 — 5a9615a. Teste determinístico de disputa aprovado. Reforcei contraste, foco visível, bordas e movimento reduzido. Layout 153/153, axe sem reprovações automáticas. Titular mostrou Gemini API como única API. Orientei salvar e configurar no Render sem compartilhar chave. Etapa 5 — validar instalação e PiP em navegadores de laboratório.
+
+Etapa 5 — Chromium instalado e aberto em janela standalone no perfil de teste, PiP Firefox 90 s com 2.277 quadros de rede, minimização e retorno OK. Não há iPhone ou Safari físico. Titular confirmou substituição e gravação da chave. Login de produção e cota ativos. Uma leitura fictícia devolveu 503 sem aplicar nada. Vou melhorar o diagnóstico seguro. Etapa 6 — o rastreamento separou 13 probabilidades não sincronizadas após calibração e duas defesas de disputa nas quais a bola ficou parada no ponto de contato enquanto o goleiro completava o salto.
+
+Etapa 6 — regressão original de 24 jogos sem falhas após a correção, 70 gols e 1.080.802 amostras de renderização antes e depois. 208 cobranças e série de goleiros aprovadas. WebKit Linux 27.2 confirmou as 45 visualizações. Etapa 7 — build, API emulada e compatibilidade de identidade aprovados. Finalizando ensaio integrado e mensagem por causa de erro da IA.
+
+Etapa 7 — b358a16 corrige o radar. Regressões de contas, senhas emuladas, histórico, propostas, fases, restauração, transmissão, cards, conflitos e imagem simulada passaram. Arquivo inicial 11,93 kB gzip. Build validado. Integrar a partir de cb44db6 e inspecionar a publicação antes de repetir a leitura fictícia.

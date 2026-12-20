@@ -19,6 +19,11 @@ const page = async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 950 } })
   const p = await context.newPage()
   p.setDefaultTimeout(18000)
+  if (process.env.TEST_API_PORT) {
+    const port=Number(process.env.TEST_API_PORT)
+    assert((await fetch('http://127.0.0.1:'+port+'/club/config',{headers:{Origin:base}}).then(r=>r.json())).demo)
+    await p.route('http://127.0.0.1:8899/club/**', route=>route.continue({url:route.request().url().replace(':8899/',':'+port+'/')}))
+  }
   p.on('pageerror', (e) => errors.push(e.stack))
   return p
 }

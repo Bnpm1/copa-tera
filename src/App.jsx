@@ -1751,7 +1751,11 @@ function* playMinutes(home,away,opts={}){
     +(-0.44887)*(Math.min(4,range/100)-2)+(-0.114695)*(Math.min(60,arc)/30-1)
     +(0.302524)*(Math.min(100,c?.gap??50)/50-1)+(0.211287)*Number(!!followUp)
    action.xG=+clamp(1/(1+Math.exp(-logOdds)),.001,.999).toFixed(4)
-   if(penaltyKick&&penaltyPlan)penaltyPlan.probability=action.xG
+   // Keep the kick and the match report on the same calibrated probability.
+   if(penaltyKick&&action.penaltyPlan){
+    action.penaltyPlan.beforeCalibration=action.penaltyPlan.probability
+    action.penaltyPlan.probability=action.xG
+   }
   }
   if(contactRead){
    action.creationXG=chanceValue(origin,side,contactRead.gap,!!delivery,false)
@@ -6439,7 +6443,7 @@ const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=use
  },[rosterKey,ready,busy,official?.offline,data.clubRoster])
  function publicReport(t,edition){
   const {games,ranking,format,table,champion,championId}=studioCup(t,cupTeams,edition,null)
-  return {edition,format,ranking,table,champion,championId,games:games.map(({stage,names,score,pen,from})=>({stage,names,score,pen,from}))}
+  return {edition,format,ranking,table,champion,championId,games:games.map(({stage,names,score,pen,from,clubIds})=>({stage,names,score,pen,from,clubIds}))}
  }
  const finishedCount=data.tournament?.games.filter(g=>g.result).length||0
  const publishedCount=shared?.report?.games.filter(g=>g.score).length||0

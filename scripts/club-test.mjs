@@ -136,6 +136,18 @@ try {
     { name: 'Sem posição', pos: '', ovr: null, uncertain: true, attributes: { fin: 80 } },
   ])
   await deny(scan(), 429)
+  for (const [result, expected] of [
+    [{ ok: false, status: 403 }, 503],
+    [{ ok: false, status: 429 }, 429],
+    [{ ok: true, json: async () => ({ candidates: [{ finishReason: 'MAX_TOKENS' }] }) }, 422],
+  ]) {
+    await db.doc('teraUsage/images').delete()
+    await deny(
+      readImage(identity, { image: '/9j/AA==' }, async () => result),
+      expected,
+    )
+  }
+  console.log('Gemini simulado, acesso recusado, cota e resposta truncada OK')
   await policy(false)
   const offer = (a, b) => ({
     action: 'offer',
@@ -187,7 +199,21 @@ try {
   await deny(edit(changed, b), 403)
   await policy(false)
   const report = { edition: after.nextEdition || 99, table: [], ranking: [], games: [{ names: ['A', 'B'] }] }
+  const clubs = after.clubs.slice(0, 2)
+  const pair = clubs.map((c) => c.id)
+  report.games[0].names = clubs.map((c) => c.name)
+  await deny(
+    admin.send({
+      action: 'start',
+      version: (await read()).version,
+      report: { ...report, games: [{ ...report.games[0], clubIds: [...pair].reverse() }] },
+    }),
+    400,
+  )
   const start = await admin.send({ action: 'start', version: (await read()).version, report })
+  assert.deepEqual((await read()).report.games[0].clubIds, pair)
+  report.games[0].clubIds = pair
+  console.log('IDs incompatíveis rejeitados e par antigo resolvido OK')
   const backup = JSON.parse((await db.doc('teraAudit/backup-' + start.run).get()).data().data)
   assert.deepEqual(backup.clubs, after.clubs)
   await assertFails(getDocFromServer(doc(a.store, 'teraAudit', 'backup-' + start.run)))
