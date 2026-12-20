@@ -5335,3 +5335,36 @@ Próximo passo — Carregar o estúdio ao abrir ou retomar um canal ativo. Confe
 💬 USUÁRIO • Preservar atualizações posteriores da main e as branches adicionais.
 💬 ASSISTENTE • Os seis jogos progressivos de 9405824 passaram nas quatro velocidades, incluindo o jogo 4. A temporada terminou com 1.520 partidas em 6 minutos e 28 segundos reais para duas horas virtuais. Também detectei outra atualização da main e uma sétima branch adicional.
 Próximo passo — Integrar 5cedfd6 sem alterar a política de edição recebida e manter a sétima branch adicional fora de qualquer publicação.
+
+💬 USUÁRIO • Reavaliar os 21 critérios e as 55 telas com evidências e pendências. Não aumentar artificialmente.
+💬 ASSISTENTE • As primeiras 436 combinações de tela e resolução passaram sem rolagem horizontal indevida ou botões cortados. Essa verificação mede o layout. Estou conferindo separadamente as ações dos controles novos e os fluxos de navegação.
+Próximo passo — Cruzar os 605 registros com a avaliação de Apoio, mostrar limites por tela e separar os resultados das simulações por coorte.
+
+💬 USUÁRIO • Preservar a usabilidade no celular e a transmissão.
+💬 ASSISTENTE • Com os controles recolhidos a matriz aprovou 605 casos. Ao abrir os controles em 360 px, a verificação adicional detectou largura excedente na TV. Os cenários da Liga não alteraram o placar salvo, e o histórico abriu a súmula nos dois tamanhos.
+Próximo passo — Medir os elementos que excederam a largura com os controles abertos e corrigir o layout. Repetir a mesma verificação.
+
+💬 USUÁRIO • Verificar a TV no celular.
+💬 ASSISTENTE • A captura de 1.208 px revelou que o roteiro de controles carregava /style.css do servidor de desenvolvimento do FutTera. A matriz já usava a raiz da TV corretamente. Próximo passo — Usar a mesma raiz para os recursos do ensaio adicional e comprovar o estilo carregado. Não mascarar o resultado com overflow oculto.
+
+💬 USUÁRIO • Melhorar pressão após perda, laterais e volantes.
+💬 ASSISTENTE • O primeiro grupo de 30 jogos registrou 344 de 1.178 recuperações, 31 de 120 para laterais e 14 de 34 continuidades de volante. A proporção dos volantes subiu e as recuperações caíram.
+Próximo passo — Testar em memória uma variante em que o segundo perseguidor ataca a saída oposta e o volante procura uma devolução curta. Não incorporar uma variante que apenas transfira a regressão, nem usar a amostra cega para escolhê-la.
+
+💬 USUÁRIO • Investigar e resolver as 40 interseções remanescentes.
+💬 ASSISTENTE • A série nova altera a sequência de jogo. Comparar apenas os totais não identifica os mesmos chutes. Próximo passo — Reproduzir cada partida antiga pela semente de início armazenada, conferir o chute contra os dados publicados e recalcular o contato com a nova luva sobre as mesmas posições. Manter este ensaio separado da amostra inédita.
+
+💬 USUÁRIO • Repetir os cinco testes de navegação nos limites originais.
+💬 ASSISTENTE • Os três caminhos de amistoso passaram em produção. No servidor de desenvolvimento, o resultado rápido ultrapassou os 20 segundos originais sob carga. Próximo passo — Antecipar a inicialização do motor ao abrir o amistoso e reduzir cálculos repetidos de colisão, mantendo o limite do teste e a simulação completa. Comparar dados da trajetória com a versão anterior.
+
+💬 USUÁRIO • Divulgar comparação, erros e limites de cada item.
+💬 ASSISTENTE • O resultado rápido e o amistoso pulado passaram no servidor de desenvolvimento com o limite original. O encerramento natural ainda está em andamento. Também comecei a reproduzir os 40 chutes antigos com as posições originais dos jogadores, para separar o efeito da nova luva das mudanças no restante da partida.
+Próximo passo — Gerar tabelas para as 18 situações de inferioridade, contatos históricos e desvios das previsões por técnica. Separar tentativas que falharam de aprovações posteriores.
+
+💬 USUÁRIO • Investigar FPS e evitar regressões nos computadores modestos.
+💬 ASSISTENTE • Os cinco testes de navegação passaram nos limites originais. No ensaio de FPS, inverter a ordem das velocidades mudou o resultado de 0,5× de 10,20 para 22,11 FPS. A ordem e o trecho da partida influenciam a medição.
+Próximo passo — Comparar o custo de composição de canvas no mesmo trecho. Revalidar o worker após a otimização e repetir o build. Registrar as duas ordens e qualquer tentativa descartada.
+
+💬 USUÁRIO • Preservar evidências intermediárias sem concluir o trabalho apenas por criar um diagnóstico.
+💬 ASSISTENTE • A alternativa de desenhar por CPU teve piora em todas as velocidades na ordem inversa. Ela fica apenas no teste. A simulação de duas horas usou 388,345 segundos reais, houve 605 verificações de geometria sem corte e o teste de desenvolvimento voltou a passar sem mudar os limites.
+Próximo passo — Registrar as alterações, os dados já completos e conferir a equivalência da simulação após a otimização de colisões.

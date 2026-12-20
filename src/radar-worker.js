@@ -262,10 +262,13 @@ function intercept(seg,endpoint){
  }
 }
 function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null){
- const current={}
+ // Index each position once. The ordered resolver updates the same
+ // scratch points, so later players still see the accepted earlier moves.
+ const current={},positions=[]
  for(const id of ids){
   const p=previous[id]||wanted[id]
   current[id]={x:p.x,y:p.y}
+  positions.push(current[id])
  }
  const order=[],free=[]
  for(const id of ids)(anchors.includes(id)?order:free).push(id)
@@ -285,12 +288,13 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const prior=momentum?.[id]||{x:0,y:0};
    // Brake before a reversal. Project velocity onto the new run to avoid
    // cutting sideways at full speed when a passing option changes.
-   const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
+   const incoming=Math.hypot(prior.x,prior.y)
+   const alignment=(prior.x*dx+prior.y*dy)/(len*(incoming||1));
    const turn=clamp((1-alignment)*.5,0,1);
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const traction=clamp(1+((body?.balance??65)-65)*.004-((body?.mass??76)-76)*.003-(body?.fatigue||0)*.12,.70,1.17)
-   const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*traction*len
+   const braking=momentum&&incoming**2>2*.00012*traction*len
    const runSpeed=clamp(.041+((body?.acc??65)-65)*.00024-(body?.fatigue||0)*.008,.027,.052)
    const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011*traction : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
@@ -309,11 +313,11 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
   // candidate can move by more than step from this starting point.
   const obstacles=[]
   const fixed=anchors.includes(id)
-  for(const other of ids){
-   if(id===other)continue
-   const q=current[other]
+  for(let j=0;j<positions.length;j++){
+   const q=positions[j]
+   if(q===from)continue
    if(Math.abs(q.x-from.x)>minGap+step||Math.abs(q.y-from.y)>minGap+step)continue
-   const p=current[other],same=sides[id]===sides[other]
+   const p=q,same=sides[id]===sides[ids[j]]
    if(!same&&(!momentum||fixed))continue
    const gap=same?minGap:16,r=gap+step
    if(Math.abs(p.x-from.x)>r||Math.abs(p.y-from.y)>r)continue
@@ -329,8 +333,8 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    }
    return true
   }
-  const direct={x:clamp(from.x+Math.cos(angle)*step,32,968),y:clamp(from.y+Math.sin(angle)*step,25,525)};if(allowed(direct)){current[id]=direct;continue;}let best=null,score=-Infinity;
-  for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=radarDistance(from,goal)-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best)current[id]=best;
+  const direct={x:clamp(from.x+Math.cos(angle)*step,32,968),y:clamp(from.y+Math.sin(angle)*step,25,525)};if(allowed(direct)){from.x=direct.x;from.y=direct.y;continue;}let best=null,score=-Infinity;
+  for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=len-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best){from.x=best.x;from.y=best.y;}
  }
  return current;
 }
@@ -435,7 +439,7 @@ function accumulateImpulses(seg,ids,current,momentum,force,points){
  }
 }
 function* bakeRadarPaths(frames){
- const points=[]
+ const points=[],force=Object.create(null)
 
  const recovery={},angles={}
  const rotate=(a,b,limit)=>a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-limit,limit)
@@ -475,7 +479,12 @@ function* bakeRadarPaths(frames){
    for(const id of ids)if(!offsets[id])offsets[id]={x:0,y:0,vx:0,vy:0};
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
    let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
-   if(k>0){const force={};for(const id of ids)force[id]={x:-offsets[id].x*.025,y:-offsets[id].y*.025};
+   if(k>0){
+    for(const id of ids){
+     const f=force[id]??={x:0,y:0}
+     f.x=-offsets[id].x*.025
+     f.y=-offsets[id].y*.025
+    }
     accumulateImpulses(seg,ids,current,momentum,force,points)
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;if(id===contactId||id===stationary||id===carrier&&seg.kind==='carry'||id===duel?.opponent||id===aftermath?.opponent||ready?.targets[id]||locked?.has(id)){o.x=0;o.y=0;o.vx=0;o.vy=0;vx=0;vy=0;}const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
    }

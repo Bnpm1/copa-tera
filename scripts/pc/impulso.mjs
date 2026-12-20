@@ -19,15 +19,18 @@ try{
  const errors=[]
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  await page.route(url,r=>r.fulfill({contentType:'text/html',body:read('index.html').replace('/src/main.jsx','/scripts/pc/screens.jsx')}))
- await page.route(url+'tv/public/index.html',r=>r.fulfill({contentType:'text/html',body:read('tv/public/index.html')}))
+ await page.route(url+'tv/public/index.html',r=>r.fulfill({contentType:'text/html',body:read('tv/public/index.html').replaceAll('="/','="./')}))
  await page.goto(url)
  await page.waitForFunction(()=>window.ready)
  const packets=await page.evaluate(()=>window.packets)
  const screen=i=>page.evaluate(i=>window.run(i),i)
  const capture=async(name,width)=>{
   assert.deepEqual(errors,[])
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name)
   await page.screenshot({path:'impulso/'+name+'-'+width+'.png'})
+  if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)){
+   console.error(await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,...Array.from(document.querySelectorAll('body *')).filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.id,e.className?.toString(),e.getBoundingClientRect().right])]))
+   assert.fail(name)
+  }
  }
  for(const width of [1366,360]){
   await page.setViewportSize({width,height:850})
@@ -60,6 +63,7 @@ try{
  assert.equal(await player.locator('option').count(),23)
  await player.selectOption('10')
  assert.equal(await page.getByLabel('Mapa do espectador').inputValue(),'11')
+ assert.equal(await page.locator('#screen .tv-follow').evaluate(el=>getComputedStyle(el).display),'grid')
  await capture('tv',360)
  await player.selectOption('0')
  assert.deepEqual(errors,[])

@@ -29,6 +29,13 @@ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try{
 const p=await b.newPage({viewport:{width:1440,height:900}})
 p.on('pageerror',e=>console.log(e.message.slice(0,140)))
+// Test-only CPU raster experiment, applied to the field and its textures.
+if(process.env.PC_RASTER==='cpu')await p.addInitScript(()=>{
+ const get=HTMLCanvasElement.prototype.getContext
+ HTMLCanvasElement.prototype.getContext=function(kind,opts){
+  return get.call(this,kind,kind==='2d'?{...opts,willReadFrequently:true}:opts)
+ }
+})
 await p.goto(v.resolvedUrls.local[0]);await p.waitForFunction(()=>window.startLocal!=null)
 await p.waitForTimeout(900);await p.evaluate(()=>startLocal())
 if(process.env.PC_FPS){

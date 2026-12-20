@@ -6468,10 +6468,15 @@ export function planLiveMatch(a,b,options){
  return {result,timeline,playbackBudget:makePlaybackBudget(timeline,result.events)};
 }
 export default function CopaTera({createEngine,official}){
- const preparing=useRef(false);
+ const preparing=useRef(false),standby=useRef(null)
+ function takeWorker(){
+  const worker=standby.current||createEngine()
+  standby.current=null
+  return worker
+ }
  function startStream(a,b,options){
   return new Promise((resolve,reject)=>{
-   const worker=createEngine()
+   const worker=takeWorker()
    let pending=true,started=false,disposed=false
    const stream={
     complete:false,skipping:false,ready:0,
@@ -6507,7 +6512,7 @@ export default function CopaTera({createEngine,official}){
  }
  async function prepare(a,b,options){
   if(!createEngine)return planLiveMatch(a,b,options);
-  const worker=createEngine();
+  const worker=takeWorker();
   try{
    return await new Promise((resolve,reject)=>{
     worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data);
@@ -6520,6 +6525,20 @@ export default function CopaTera({createEngine,official}){
  const [reading,Reading]=useStoredFilter('reading-tools',{contrast:false,large:false,quiet:false})
  const [catalog,Catalog]=useStoredFilter('athlete-comparison',{});
 const [ready,Ready]=useState(false),[data,rawSet]=useState(load),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('thirteenDouble'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[config,Config]=useState(()=>{try{return localStorage.getItem(CLOUD)||''}catch{return ''}}),[status,Status]=useState('Modo local'),[notice,Notice]=useState('');const cloud=useRef(null),dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
+ // Warm the module only. No match or RNG is started on this screen.
+ useEffect(()=>{
+  if(!createEngine||tab!=='friendly'||preparing.current||standby.current)return
+  let worker
+  try{worker=createEngine()}catch{return}
+  standby.current=worker
+  const release=()=>{
+   if(standby.current!==worker)return
+   standby.current=null
+   worker.terminate()
+  }
+  worker.onerror=release
+  return release
+ },[tab,createEngine])
  const restored=useRef(null);
  const setData=fn=>rawSet(old=>{const next=typeof fn==='function'?fn(old):fn;return next===old?old:{...(official||next.teams===old.teams?next:syncedCup(next)),updatedAt:Date.now()};});
  useEffect(()=>{
