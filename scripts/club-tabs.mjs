@@ -45,6 +45,8 @@ try {
   // Race both inputs against a held writer lock so the test doesn't depend on browser scheduling.
   await a.getByText(/^Avisos/).click()
   await a.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('tc:seen:')))
+  await b.getByText(/^Avisos/).filter({hasNotText:'Novidades'}).waitFor()
+  console.log('Leitura dos avisos sincronizada entre abas OK')
   const key = await a.evaluate(() =>
     Object.keys(localStorage)
       .find((k) => k.startsWith('tc:seen:'))

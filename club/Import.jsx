@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model'
 import { fields, options, compress } from './editor'
 
-export default function Import({ team, patch, send, run, tab, blocked, admin }) {
+export default function Import({ team, patch, send, run, tab, blocked, admin, full }) {
   const [images, setImages] = useState([]),
     [usage, setUsage] = useState(null),
     [draft, setDraft] = useState(null)
@@ -19,8 +19,8 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
     const players = result.players.map((p) => {
       const match = team.players.find(
         (x) =>
-          !p.uncertain &&
-          (admin || !team.traded?.includes(x.id)) &&
+          !p.uncertain && p.ovr != null &&
+          (!full || admin || !team.traded?.includes(x.id)) &&
           x.name.toLowerCase() === p.name.toLowerCase() &&
           !used.has(x.id),
       )
@@ -32,7 +32,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
   const invalid = draft?.players.some((p) => {
     const current = team.players.find((x) => x.id === p.id)
     return (
-      !current || (!admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
+      !current || (full && !admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
     )
   })
   const duplicates =
@@ -54,9 +54,11 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
       </p>
       <p>
         O OVR serve para conferência. Só nomes reconhecidos com segurança recebem um vínculo automático.
-        Confira a identidade de cada atleta e marque os atributos visíveis que deseja aplicar.
+        Confira a identidade de cada atleta.
+        {full ? ' Marque os atributos visíveis que deseja aplicar.' :
+          ' Apenas formação e vagas serão aplicadas. Nomes, posições naturais e notas ficam protegidos.'}
       </p>
-      {blocked && <p className="warn">A importação exige edição completa liberada na preparação.</p>}
+      {blocked && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
       <input
         aria-label="Imagem do elenco"
         disabled={blocked}
@@ -126,6 +128,13 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
       {draft && (
         <>
           <h3>Prévia · {draft.players.length} de 11</h3>
+          <p role="status">
+            {draft.players.filter(p => p.ovr != null).length} OVR lidos ·{' '}
+            {draft.players.reduce((n,p) => n + Object.keys(p.attributes || {}).length, 0)} atributos lidos ·{' '}
+            {draft.players.filter(p => p.uncertain).length} para revisar
+          </p>
+          {!draft.players.some(p => Object.keys(p.attributes || {}).length) &&
+            <p className="warn">Nenhuma nota individual lida. Os atributos cadastrados serão preservados.</p>}
           <label>
             Formação identificada
             <select
@@ -144,6 +153,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
                 </strong>
                 <input
                   aria-label={'Nome lido ' + (i + 1)}
+                  readOnly={!full}
                   value={p.name}
                   onChange={(e) => update(i, { name: e.target.value })}
                 />
@@ -178,7 +188,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
               {p.attributes && Object.keys(p.attributes).length > 0 && (
                 <details>
                   <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
-                  <div className="cols">
+                  <fieldset disabled={!full} className="cols">
                     {fields
                       .filter(([key]) => Object.hasOwn(p.attributes, key))
                       .map(([key, label]) => (
@@ -202,7 +212,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
                           />
                         </label>
                       ))}
-                  </div>
+                  </fieldset>
                 </details>
               )}
             </div>
@@ -212,7 +222,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
           )}
           {invalid && (
             <p className="warn">
-              Vincule cada linha a um titular. Mantenha o goleiro e não altere atletas recebidos em troca.
+              Vincule cada linha a um titular. Mantenha o goleiro. {full && 'Não altere atletas recebidos em troca.'}
             </p>
           )}
           {duplicates && <p className="warn">Corrija os nomes repetidos.</p>}
@@ -235,7 +245,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
                 ),
               ) ||
               !draft.players.length ||
-              draft.players.some((p) => !p.name.trim() || !p.pos || !p.id) ||
+              draft.players.some((p) => (full && !p.name.trim()) || !p.pos || !p.id) ||
               new Set(draft.players.map((p) => p.id)).size !== draft.players.length
             }
             onClick={() => {
@@ -248,16 +258,16 @@ export default function Import({ team, patch, send, run, tab, blocked, admin }) 
                 return { ...p, name: row.name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
               })
               const formation = draft.formation || team.formation
-              const order = tacticalLineup({ ...team, formation, players }).map((z) => z.player?.id)
+              const order = tacticalLineup({ ...team, manualXI: null, formation, players }).map((z) => z.player?.id)
               patch({
-                players,
+                ...(full && { players }),
                 formation,
                 manualXI: { formation, ids: order.every(Boolean) ? order : team.manualXI.ids },
               })
               tab(1)
             }}
           >
-            Aplicar ao rascunho
+            {full ? 'Aplicar ao rascunho' : 'Aplicar apenas escalação'}
           </button>
         </>
       )}
