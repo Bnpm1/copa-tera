@@ -1,0 +1,2 @@
+3:30:10 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+[{"speed":0.5,"draws":76,"fps":15.00967729193988,"p95":177.70000000018626},{"speed":1,"draws":154,"fps":30.72135333545665,"p95":56.700000000186265},{"speed":2,"draws":84,"fps":16.797312430011825,"p95":189.40000000037253},{"speed":4,"draws":37,"fps":6.834259960471647,"p95":472}]
