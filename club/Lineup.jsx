@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { fields, options } from './editor'
 import { TACTICS, POS, calculateOverall, tacticalLineup, lineupCoordinates } from '../tv/club/model'
 import { Scout } from './Scout'
-function Pitch({ Card, team, selected, select, swap, locked, move: picking }) {
+function Pitch({ crest, Card, team, selected, select, swap, locked, move: picking }) {
   const coords = lineupCoordinates(team)
   const pointer = useRef(null),
     dragged = useRef(false)
@@ -39,6 +39,7 @@ function Pitch({ Card, team, selected, select, swap, locked, move: picking }) {
   }
   return (
     <div className="pitch" role="group" data-picking={picking} aria-label="Onze titulares">
+      <img className="pitch-crest" src={crest} alt="" draggable="false" />
       <div className="lines">
         <i />
       </div>
@@ -79,7 +80,7 @@ function Pitch({ Card, team, selected, select, swap, locked, move: picking }) {
     </div>
   )
 }
-export default function Lineup({ Card, team, patch, full, locked, initial, admin, session, history }) {
+export default function Lineup({ crest, Card, team, patch, full, locked, initial, admin, session, history }) {
   const panel = useRef(null)
   const [wide, expand] = useState(false)
   const [selected, select] = useState(initial || team.manualXI.ids[0]),
@@ -151,7 +152,7 @@ export default function Lineup({ Card, team, patch, full, locked, initial, admin
           <b key={player.id}>{player.name}</b>
           <span>{fieldPos} · {player.ovr} OVR</span>
         </div>
-        <Pitch Card={Card} {...{ team, selected, swap, locked, move }} select={choose} />
+        <Pitch crest={crest} Card={Card} {...{ team, selected, swap, locked, move }} select={choose} />
         <details className="field-list">
           <summary>Ver os 11 em lista</summary>
           <p>{locked ? 'Selecione para consultar a ficha.' : 'Toque em dois jogadores de linha para trocar. Toque de novo no primeiro para cancelar.'}</p>

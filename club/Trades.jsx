@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { fields, options } from './editor'
+import { differences, filterHistory } from './exchange'
 import { POS } from '../tv/club/model'
 const status = {
   pending: 'Pendente',
@@ -8,7 +9,7 @@ const status = {
   reject: 'Recusada',
   expired: 'Desatualizada',
 }
-export default function Trades({ Card, badge, state, team, locked, act, admin, trades, run }) {
+export default function Trades({ Card, badge, state, team, locked, act, admin, trades, run, request }) {
   const [history, showHistory] = useState(null),
     [more, setMore] = useState(false)
   const fetchOlder = () =>
@@ -21,6 +22,18 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
     [minimum, min] = useState(0),
     [box, inbox] = useState('all')
   const [pendingOnly, setPendingOnly] = useState(false)
+  const [query,search]=useState('')
+  const [decision,setDecision]=useState('')
+  const [own,mine]=useState(false)
+  const matches=filterHistory(history || [],state.clubs,team.id,query,decision,own)
+  const proposals=React.useRef(null)
+  React.useEffect(()=>{
+    if (!request) return
+    inbox('to')
+    setPendingOnly(true)
+    proposals.current?.focus()
+  },[request])
+  const sent=state.offers.filter(o=>o.status==='pending' && o.from===team.id).length
   const visible = state.offers
     .filter(o => box === 'all' ? admin || [o.to, o.from].includes(team.id) : o[box] === team.id)
     .filter(o => !pendingOnly || o.status === 'pending')
@@ -33,9 +46,12 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
   const rival = others.find((t) => t.id === to)
   const left = team.players.find((p) => p.id === out)
   const right = rival.players.find((p) => p.id === want)
+  const changes=left && right ? differences(fields,left,right) : []
   const incompatible = left && right && (left.pos === 'GOL') !== (right.pos === 'GOL')
   const duplicate = state.offers.some(o => o.status === 'pending' && o.from === team.id &&
     o.out === out && o.want === want)
+  const received = state.offers.some(o => o.status === 'pending' && o.to === team.id &&
+    o.from === to && o.out === want && o.want === out)
   const unavailable = state.blocked?.includes(to) || state.blocked?.includes(team.id)
   const stale = counter && !state.offers.some(o => o.id === counter && o.status === 'pending')
   const list = (t, value, select) =>
@@ -51,7 +67,7 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
   return (
     <>
       <section>
-        <h2>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
+        <h2 id="trade-preview" tabIndex={-1}>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
         <p>Escolha um titular de cada clube. Goleiros só podem trocar entre si.</p>
         <div className="cols">
           <label>
@@ -89,7 +105,15 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
         {left && right && <p className="trade-summary" role="status">
           Sai {left.name} · Entra {right.name} · Diferença de OVR {right.ovr > left.ovr ? '+' : ''}{right.ovr - left.ovr}
         </p>}
+        {changes.length>0 && <div className="trade-deltas">
+          <strong>Com a chegada de {right.name}</strong>
+          <p>{changes.filter(x=>x.delta>0).length} atributos sobem · {changes.filter(x=>x.delta<0).length} caem · {changes.filter(x=>!x.delta).length} iguais</p>
+          {changes.filter(x=>x.delta).slice(0,4).map(({name,delta})=>
+            <span key={name} data-gain={delta>0}>{name} {delta>0?'+':''}{delta}</span>)}
+        </div>}
+        <p role="status">{sent} de 6 propostas enviadas em aberto{sent>=6 && ' · Aguarde uma resposta antes de enviar outra.'}</p>
         {unavailable && <p className="warn">Trocas suspensas para um dos clubes.</p>}
+        {received && <p role="status">Você já recebeu esta oferta. Responda em Propostas e histórico ou escolha outros jogadores.</p>}
         {duplicate && <p className="warn">Você já enviou esta proposta. Consulte as pendentes.</p>}
         {stale && <p className="warn">Esta proposta já foi encerrada. Cancele a contraproposta para continuar.</p>}
         {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
@@ -135,7 +159,7 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
         </div>
         <button
           className="primary"
-          disabled={locked || !left || !right || incompatible || duplicate || unavailable || !!stale}
+          disabled={locked || sent>=6 || !left || !right || incompatible || received || duplicate || unavailable || !!stale}
           onClick={() =>
             act(
               {
@@ -160,7 +184,7 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
         {counter && <button onClick={() => setCounter(null)}>Cancelar</button>}
       </section>
       <section>
-        <h2>Propostas e histórico</h2>
+        <h2 tabIndex={-1} ref={proposals}>Propostas e histórico</h2>
         <div className="actions">
           {[
             ['all', 'Todas'],
@@ -191,6 +215,16 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
                 {status[o.status]} {o.admin ? '· intervenção administrativa' : ''} ·{' '}
                 {new Date(o.at).toLocaleString('pt-BR')}
               </p>
+              {o.status==='pending' && [o.from,o.to].includes(team.id) && !counter &&
+                <button onClick={()=>{
+                  const sentByUs=o.from===team.id
+                  setTo(sentByUs?o.to:o.from)
+                  setOut(sentByUs?o.out:o.want)
+                  setWant(sentByUs?o.want:o.out)
+                  filter('')
+                  min(0)
+                  document.getElementById('trade-preview')?.focus()
+                }}>Conferir jogadores</button>}
               {o.status === 'pending' && (admin || o.to === team.id) && (
                 <div className="actions">
                   <button
@@ -235,7 +269,19 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
         {history && (
           <>
             <h3>Histórico de propostas encerradas</h3>
-            {history.map((o) => (
+            <label>Buscar por jogador ou clube
+              <input type="search" value={query} onChange={e=>search(e.target.value)} />
+            </label>
+            <label>Resultado da negociação
+              <select value={decision} onChange={e=>setDecision(e.target.value)}>
+                <option value="">Todos os resultados</option>
+                {Object.entries(status).filter(([k])=>k!=='pending').map(([k,v])=>
+                  <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <button aria-pressed={own} onClick={()=>mine(!own)}>Só do {team.id}</button>
+            <p role="status">{matches.length} de {history.length} registros carregados{more?' · Carregue mais para ampliar a busca.':''}</p>
+            {matches.map((o) => (
               <article key={o.id}>
                 #{o.version} · {status[o.status]} · {o.from} {o.names[0]} ⇄ {o.to} {o.names[1]} ·{' '}
                 {new Date(o.resolved).toLocaleString('pt-BR')}

@@ -8,7 +8,7 @@ const labels = {
   reject: 'Recusada',
   expired: 'Expirada',
 }
-export default function Inbox({ session, offers, current, tab }) {
+export default function Inbox({ session, offers, current, tab, pendingTrades }) {
   const { state, uid, offline } = session
   const key = 'tc:seen:' + uid + ':' + current.id
   const incoming = offers.filter(o => o.status === 'pending' && o.to === current.id)
@@ -51,7 +51,7 @@ export default function Inbox({ session, offers, current, tab }) {
       }}
     >
       <summary aria-live="polite">
-        Avisos {read !== stamp ? '· Novidades' : ''} ·{' '}
+        Avisos {incoming.length>0 && '· '+incoming.length+' para responder '} {read !== stamp ? '· Novidades' : ''} ·{' '}
         {offline ? 'Reconectando…' : 'Sincronizado · v' + state.version}
       </summary>
       <p>
@@ -59,7 +59,7 @@ export default function Inbox({ session, offers, current, tab }) {
         {state.frozen || state.blocked?.includes(current.id) ? '· Edição suspensa' : ''}
       </p>
       {state.phase === 'preparation' && <p>Permissões dos presidentes · IA {(state.allowAI ?? state.full) ? 'liberada' : 'bloqueada'} · Atributos {state.full ? 'editáveis' : 'protegidos'}</p>}
-      {incoming.length > 0 && <button className="primary" onClick={() => tab(3)}>
+      {incoming.length > 0 && <button className="primary" onClick={pendingTrades}>
         Aguardando resposta · {incoming.length}
       </button>}
       {state.report && (

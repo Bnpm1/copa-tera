@@ -27,6 +27,12 @@ try {
   const text = await p.locator('.local-reading pre').allTextContents()
   console.log(text.join('\n'))
   assert(text.every(s=>s.includes('OVR')))
+  if (tables) {
+    assert.match(text[0],/Jade Celeste · ∅ · .*71.* · 79/)
+    assert.match(text[0],/Kiko Nuvem · 70 · .* · ∅/)
+    assert.match(text[1],/Kiko Nuvem · ∅ · CA/)
+    assert.match(text[1],/∅ · Jade Celeste · 79 · PD · 71/)
+  }
   if (!compact && !tables) {
     assert(text[0].includes('71') && text[2].includes('Íris') && text[2].includes('68'))
     assert(text[2].split('\n').some(line=>line.includes('Kiko') && line.includes('⚠') && line.includes('?')))

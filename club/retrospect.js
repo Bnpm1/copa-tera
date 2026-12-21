@@ -49,3 +49,20 @@ export function evolution(editions, id) {
     }
   }).sort((a,b)=>a.edition-b.edition)
 }
+
+export function highlights(report) {
+  const played=(report?.games || []).filter(g=>Array.isArray(g.score))
+  const records=(report?.ranking || []).filter(p=>Number.isFinite(p.g) && Number.isFinite(p.a))
+  const goals=played.reduce((n,g)=>n+g.score[0]+g.score[1],0)
+  const best=(rows,score)=>{
+    const high=rows.reduce((v,r)=>Math.max(v,score(r)),0)
+    return high>0 ? rows.filter(r=>score(r)===high) : []
+  }
+  return {
+    games:played.length, goals,
+    average:played.length?goals/played.length:null,
+    biggest:best(played,g=>Math.abs(g.score[0]-g.score[1])),
+    scorers:best(records,p=>p.g),
+    creators:best(records,p=>p.a),
+  }
+}
