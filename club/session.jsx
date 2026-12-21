@@ -49,7 +49,7 @@ async function connect() {
   return { auth, db }
 }
 export const phaseName = { preparation: 'Preparação', running: 'Em andamento', closed: 'Encerrado' }
-export default function Session({ children, admin = false }) {
+export default function Session({ children, admin = false, career = false }) {
   const [auth, setAuth] = useState(),
     [session, setSession] = useState(),
     [loading, wait] = useState(true),
@@ -84,6 +84,12 @@ export default function Session({ children, admin = false }) {
             const member = (await getDoc(doc(db, 'teraMembers', user.uid))).data()
             if (!alive || seq !== id) return
             if (!member || (admin && member.role !== 'admin')) return fail()
+            if (career) {
+              if (member.role !== 'admin') return fail()
+              setSession({ uid: user.uid, db, logout: () => signOut(auth) })
+              wait(false)
+              return
+            }
             const send = async (command) => {
               const token = await user.getIdToken()
               if (!alive || id !== seq || auth.currentUser?.uid !== user.uid)
@@ -179,7 +185,7 @@ export default function Session({ children, admin = false }) {
         <ShieldCheck size={46} />
         <small>COPA TERA　/　{admin ? 'ORGANIZAÇÃO' : 'PRESIDENTES'}</small>
         <h1>
-          Tera<span>Club</span>
+          {career ? <>Fut<span>Tera</span></> : <>Tera<span>Club</span></>}
         </h1>
         {loading ? (
           <p role="status">Conectando…</p>

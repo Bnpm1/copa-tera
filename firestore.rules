@@ -7,6 +7,16 @@ service cloud.firestore {
     && request.auth.token.auth_time >= get(/databases/$(database)/documents/teraMembers/$(request.auth.uid)).data.since
     && get(/databases/$(database)/documents/teraMembers/$(request.auth.uid)).data.role in ['admin','president'];
   }
+  function owner(uid) {
+   return request.auth != null && request.auth.uid == uid && member()
+    && get(/databases/$(database)/documents/teraMembers/$(uid)).data.role == 'admin';
+  }
+  match /futTeraPrivate/{uid} {
+   allow get, create, update: if owner(uid);
+   match /parts/{part} {
+    allow get, create, delete: if owner(uid);
+   }
+  }
   // A credencial do clube nunca abre a carreira de outro usuário.
   match /copaTeraUsers/{uid} {
    allow read, write: if request.auth != null && request.auth.uid == uid;
