@@ -1,3 +1,4 @@
+import { balance, daily } from './quota.js'
 import { auth, transact, demo, db, member } from './service.js'
 import { check, ClubError } from './state.js'
 import { readImage } from './image.js'
@@ -42,16 +43,15 @@ export async function clubHTTP(req, res, path, live) {
     if (cmd.action === 'usage') {
       const user = await db.runTransaction((tx) => member(tx, token))
       const usage = (await db.doc('teraUsage/images').get()).data()
-      const today = usage?.day === new Date().toISOString().slice(0, 10) ? usage : null
+      const now = Date.now()
       return res.end(
         JSON.stringify({
-          used: today?.users?.[user.club || 'admin'] || 0,
-          total: today?.total || 0,
+          ...balance(daily(usage, now), user.club || 'admin', now),
           enabled: !!process.env.GEMINI_API_KEY && process.env.TERA_FREE_AI === '1',
         }),
       )
     }
-    const output = cmd.action === 'image' ? await readImage(token, cmd) : await transact(token, cmd)
+    const output = ['image','imageWait','imageCancel'].includes(cmd.action) ? await readImage(token, cmd) : await transact(token, cmd)
     res.end(JSON.stringify(output))
   } catch (error) {
     if (!(error instanceof ClubError)) console.error('TeraClub', error.code || error.name)

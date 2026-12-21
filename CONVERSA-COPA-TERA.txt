@@ -5552,3 +5552,10 @@ Próximo passo — fechar o roteiro de desenvolvimento e repetir a medição de 
 💬 USUÁRIO • continue — publicar diretamente na main, sincronizar somente as dez branches autorizadas e preservar todas as adicionais.
 💬 ASSISTENTE • Os cinco testes de navegação passaram na versão integrada com emuladores. No servidor de desenvolvimento, os três modos também concluíram a primeira partida da Copa, sem reter mensagens do motor. A medição isolada terminou abaixo de 60 FPS. Também encontrei uma atualização do TeraClub na main.
 Próximo passo — preservar a entrega concorrente, publicar a revisão dos 40 gols e os registros de navegação e desempenho, conferir os 11 SHAs e manter abertas as regressões do motor.
+
+💬 Usuário • Implementar reserva diária dos 13 clubes, cinco extras, contador, renovação e fila automática. Manter OCR gratuito, sem ampliar cota. Testar e publicar na main e Render.
+💬 Assistente • Branch feature/teraclub-cotas sobre b599a4f, backup antes-cotas.bundle e branch local de segurança. Vou preservar o contador existente e cobrar a administração das extras. A fila só guarda identificadores e prazos, sem imagens. Reversão por revert do merge, sem restaurar dados ou alterar contas.
+
+Resultado parcial • A simulação no Firestore recebeu 13 pedidos concorrentes e processou um imediato e doze na fila por ordem de entrada, com cinco extras intactas. Testados o limite de três, a virada UTC e as cinco extras antes das demais reservas. Build e testes de integração, incluindo 45 combinações de abas e larguras, passaram. O teste de recuperação anterior havia rotacionado o acesso descartável REU, então usei a versão atual do arquivo do emulador. Nenhuma conta real alterada.
+
+Validação da fila • Teste de navegador a 360 e 1280 px com Firebase emulado, HTTP da TeraTV e provedor simulado. Três prints por leitura, cancelamento sem débito, retomada automática em 15.305 ms e saldo distinto para presidente e administração. Confirmada a proteção da última extra em disputa. OCR local, TV, carteiras, permissões e recuperação aprovados nos testes aplicáveis. Sem novos pedidos ao Gemini real.

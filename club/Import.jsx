@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import { queuedReading } from './reading-queue'
+import React, { useState, useEffect, useRef } from 'react'
 import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model'
 import { fields, options, compress } from './editor'
 
@@ -9,6 +10,19 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
   const [local, showText] = useState(null)
   const [issuesOnly, filterIssues] = useState(false)
   const [reading, step] = useState(null)
+  const active = useRef(null)
+  const [queue, setQueue] = useState(null)
+  const [now, tick] = useState(Date.now)
+  useEffect(() => () => active.current?.abort(), [])
+  useEffect(() => {
+    if (!usage && !queue) return
+    const timer = setInterval(() => tick(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [usage, queue])
+  const reset = usage?.resetAt
+  const seconds = Math.max(0, Math.ceil((reset - now)/1000))
+  const clock = [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60]
+    .map(n=>String(n).padStart(2,'0')).join(':')
   async function localScan() {
     step(0)
     filterIssues(false)
@@ -25,12 +39,23 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
   const update = (i, delta) =>
     setDraft({ ...draft, players: draft.players.map((p, j) => (i === j ? { ...p, ...delta } : p)) })
   async function scan() {
-    const image = await combine(images)
-    const result = await send({ action: 'image', image }).finally(() =>
-      send({ action: 'usage' })
-        .then(setUsage)
-        .catch(() => {}),
-    )
+    const controller = new AbortController()
+    active.current = controller
+    let result
+    try {
+      const image = await combine(images)
+      result = await queuedReading(send, image, controller.signal, entry => {
+        if (entry) setUsage({ ...entry, enabled:true })
+        tick(Date.now())
+        setQueue(entry && { ...entry, next:Date.now()+entry.waitMs })
+      })
+    } catch (error) {
+      if (controller.signal.aborted) return
+      throw error
+    } finally {
+      active.current = null
+      await send({action:'usage'}).then(setUsage).catch(()=>setUsage(null))
+    }
     const used = new Set()
     const players = result.players.map((p) => {
       const match = team.players.find(
@@ -74,7 +99,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
         {full ? ' Marque os atributos visíveis que deseja aplicar.' :
           ' Apenas formação e vagas serão aplicadas. Nomes, posições naturais e notas ficam protegidos.'}
       </p>
-      {blocked && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
+      {blocked && !queue && !active.current && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
       <input
         aria-label="Imagem do elenco"
         disabled={blocked}
@@ -134,12 +159,24 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
       <button onClick={() => run(async () => setUsage(await send({ action: 'usage' })))}>
         Consultar cota
       </button>
-      {usage && (
-        <p>
-          {usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18
-          no grupo · UTC
-        </p>
-      )}
+      <div className="reading-balance">
+        <strong>1 leitura por clube + 5 extras por dia</strong>
+        <p>Até 3 prints juntos contam como uma leitura. Renovação às 21h de Brasília.</p>
+        {usage && (!reset || seconds > 0 ? <>
+          <p>{usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 no grupo · UTC</p>
+          {reset && <>
+            <p>{admin ? 'Administração usa apenas extras' : usage.reserved ? 'Sua reserva está disponível' : 'Reserva utilizada'} · {usage.extras}/5 extras restantes</p>
+            {usage.pendingExtras > 0 && <p>Extras em fila · {usage.pendingExtras}</p>}
+            <p>Renova em <b>{clock}</b></p>
+          </>}
+        </> : <p>Dia renovado. Consulte a cota novamente.</p>)}
+        {queue && <div>
+          <p role="status">Fila do Gemini · posição {queue.position}</p>
+          <p>{queue.position === 1 ? 'Envio em '+Math.max(0, Math.ceil((queue.next-now)/1000))+' s.' :
+            'Há '+(queue.position-1)+' à frente. Intervalo mínimo de 15 s entre leituras.'} Mantenha esta aba aberta.</p>
+          <button onClick={()=>active.current?.abort()}>Sair da fila</button>
+        </div>}
+      </div>
       <button disabled={!images.length || blocked} onClick={() => run(scan)}>
         Ler imagem
       </button>{' '}
