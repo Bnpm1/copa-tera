@@ -6,8 +6,8 @@ export default {
  plugins:[deferredScreens(),{
   name:'club-local-language',apply:'build',
   generateBundle(){
-   this.emitFile({type:'asset',fileName:'club/ocr-v1/eng.traineddata.gz',
-    source:readFileSync('node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz')})
+   for(const lang of ['eng','por'])this.emitFile({type:'asset',fileName:'club/ocr-v1/'+lang+'.traineddata.gz',
+    source:readFileSync('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz')})
   }
  },{
   // Keep the raw source executable by the offline match and migration suites.

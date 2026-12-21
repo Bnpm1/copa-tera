@@ -1,3 +1,4 @@
+import { evolution } from './retrospect'
 import React, { useState } from 'react'
 import { DETAIL_GROUPS, tacticalLineup } from '../tv/club/model'
 
@@ -40,6 +41,13 @@ export function Bars({ a, b }) {
 export function Scout({ team, player, archive, state, run }) {
   const [id, set] = useState(''),
     [past, save] = useState(null)
+  const [history, remember] = useState([])
+  async function consult(key) {
+    const entry = history.find(x=>x.run===key) || await archive(key)
+    remember(prev=>[entry,...prev.filter(x=>x.run!==key)].slice(0,5))
+    save(entry)
+  }
+  const series = evolution(history,player.id)
   const rival = team.players.find((p) => p.id === id && p.id !== player.id)
   const values = grades(player)
   return (
@@ -83,7 +91,7 @@ export function Scout({ team, player, archive, state, run }) {
           value={past?.run || ''}
           onChange={(e) => {
             const key = e.target.value
-            key ? run(async () => save(await archive(key))) : save(null)
+            key ? run(() => consult(key)) : save(null)
           }}
         >
           <option value="">Comparar com uma edição</option>
@@ -105,6 +113,19 @@ export function Scout({ team, player, archive, state, run }) {
               OVR {p.ovr} → {player.ovr} · {p.pos} → {player.pos}
             </p>
           ))}
+      {past && <section className="evolution" aria-label="Evolução individual">
+        <h4>Histórico de {player.name}</h4>
+        <p>Escolha até cinco edições para comparar. As barras mostram a nota geral de 0 a 100.</p>
+        {series.map(point=><div key={point.run}>
+          <strong>#{point.edition} · {point.club || 'Sem vínculo'}</strong>
+          {Number.isFinite(point.ovr) && <meter min="0" max="100" value={point.ovr} aria-label={'OVR na Copa '+point.edition}/>}
+          <b>{point.ovr ?? '—'}</b>
+          <small>{point.contributions == null ? 'Sem registro no ranking' :
+            point.contributions+' em gols e assistências · '+point.games+' jogo(s)'}</small>
+        </div>)}
+        <div><strong>Agora · {team.id}</strong><meter min="0" max="100" value={player.ovr} aria-label="Nota atual"/><b>{player.ovr}</b></div>
+        <button type="button" onClick={()=>{remember([]);save(null)}}>Limpar comparação</button>
+      </section>}
       <Bars a={player} b={rival} />
     </details>
   )

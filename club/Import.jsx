@@ -142,11 +142,11 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
         Ler imagem
       </button>{' '}
       <button disabled={!images.length || blocked} onClick={() => run(localScan)}>Ler neste aparelho</button>
-      <p>Leitura local experimental · baixa cerca de 7 MB na primeira vez. O print fica no aparelho e não consome cota. Confira números e acentos.</p>
-      {reading !== null && <p role="status">{reading ? 'Lendo recorte ' + reading + ' de ' + images.length : 'Preparando leitura local…'}</p>}
+      <p>Leitura local experimental · baixa cerca de 9 MB na primeira vez. O print fica no aparelho e não consome cota. Confira números e acentos.</p>
+      {reading !== null && <p role="status">{reading ? 'Conferindo texto · etapa ' + reading + ' de ' + images.length * 2 : 'Preparando leitura local…'}</p>}
       {local && <div className="local-reading">
         <h3>Conferência local</h3>
-        <p>Texto aproximado, sem alterar o elenco ou a prévia do Gemini.</p>
+        <p>⚠ indica dúvida. Compare as alternativas entre colchetes com o print. Mesmo números sem aviso podem conter erros. Nada é aplicado ao elenco.</p>
         {local.map((text,i) => <pre key={i}>{text}</pre>)}
         <button onClick={() => showText(null)}>Limpar leitura</button>
       </div>}
