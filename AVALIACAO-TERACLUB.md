@@ -1,5 +1,30 @@
 # TeraClub · Verificação da expansão
 
+## Conferência sobre 36f4a73 · 21/12/2026 · 9,36 de 10
+
+Mantive 103 de 110 nas mesmas onze áreas com peso igual. A nota é uma avaliação técnica. As melhorias reduziram trabalho de revisão, mas esses ensaios não medem o uso de imagens variadas pelos presidentes em seus aparelhos.
+
+[Publicação conferida](avaliacao-teraclub/conferencia/render.txt) em 3650b28 para CopaTera e TeraClub. A TeraTV segue ativa em 3a0880b com a mesma árvore Git de tv/. Oitenta recursos coincidiram byte a byte. Login administrativo em produção, seis imagens sintéticas em dois lotes de OCR, lacunas, filtro e 11 cartas a 360 px verificados. Zero chamadas de ação durante as leituras.
+
+| Área | Antes | Agora | Evidência e limite |
+|---|---:|---:|---|
+| Meu clube | 9,5 | 9,5 | [Escudo e estádio](avaliacao-teraclub/conferencia/hero-360.png), 13 clubes em três larguras. Falta observação de uso. |
+| Escalação | 9,5 | 9,5 | [Campo](avaliacao-teraclub/conferencia/campo.png) com escudo e alternativa em lista. 153 combinações. Persistem nomes pequenos na carta compacta. |
+| Importação | 9 | 9 | Duas novas tabelas com lacunas e ordem variável. Ainda há alternativas numéricas incorretas. |
+| Trocas | 9,5 | 9,5 | [Impacto da troca](avaliacao-teraclub/conferencia/troca.png), filtros, contraproposta, aceite e concorrência em demonstração. Busca limitada às páginas carregadas. |
+| Competições | 9,5 | 9,5 | [Recordes](avaliacao-teraclub/conferencia/recordes.png), empates e gráficos. Rankings incompletos limitam séries históricas. |
+| Organização | 9,5 | 9,5 | Bloqueios, restauração e permissões independentes. Recuperação do presidente ainda assistida. |
+| Avisos e rascunhos | 9,5 | 9,5 | Atalho para recebidas, leitura e conflito de versões entre abas. Sem fusão entre dispositivos. |
+| Responsividade | 9,5 | 9,5 | 45 combinações de abas e largura. Sem celular físico. |
+| Segurança | 9 | 9 | Rejeição de sessão antiga, isolamento, revogação no emulador e descarte de respostas tardias. Sem auditoria externa. |
+| Desempenho e instalação | 9 | 9 | Instalação em perfil limpo do Chromium e abertura independente. Custo de OCR e bateria em aparelhos ainda desconhecido. |
+| Copa e TV | 9,5 | 9,5 | Três saídas do amistoso, reconexão, outra aba e minimização. Contagem de quadros na rede não mede fluidez percebida. |
+
+- [Ensaios e resultado da sala](avaliacao-teraclub/conferencia/ensaios.txt), [partidas](avaliacao-teraclub/conferencia/jogos.json) e [quadros](avaliacao-teraclub/conferencia/quadros.jsonl). As 32 sementes e as 24 partidas foram verificadas antes da integração de ac43edf. O motor permaneceu igual. Depois da integração passaram os três caminhos atualizados de amistoso, inclusive o pedido de pular durante o processamento. A recuperação de 200 temporadas é local, em IndexedDB.
+- [OCR](avaliacao-teraclub/conferencia/ocr.txt), [compacto](avaliacao-teraclub/conferencia/ocr-compacto.txt) e [tabelas](avaliacao-teraclub/conferencia/ocr-tabelas.txt). Linhas marcadas caíram de 15 para 9 e de 13 para 10 nos dois primeiros lotes. A contagem inclui títulos e não mede precisão. Em Favo Azul permanece a disputa 75/79. Duas tabelas novas verificam colunas vazias sem deslocar os valores seguintes. Três repetições da versão portátil excederam 24 s sob carga. A versão SIMD passou no mesmo limite. O tempo de uma execução não garante desempenho em aparelhos reais. A cota pessoal era 3/3 e a coletiva 3/18 UTC. Nenhum pedido novo ao Gemini ou envio de imagem real.
+- [Contraste](avaliacao-teraclub/conferencia/contraste.txt) e [axe](avaliacao-teraclub/conferencia/axe.txt). Em cinco abas a 1440 px houve 138 verificações aprovadas, 204 inconclusivas e nenhuma violação automática. Inspeção manual parcial. [Controle com a própria edição](avaliacao-teraclub/conferencia/controle.png) para confirmar a igualdade das barras. Um arquivo sem gols expôs uma premissa do teste, que agora exige ranking vazio nesse caso e ainda exige outra edição com artilharia.
+- [PiP no Firefox](avaliacao-teraclub/conferencia/firefox.txt) aberto por 300 segundos e fechado. Os 3.519 quadros foram contados no WebSocket, sem medição de cada imagem exibida. [Janelas](avaliacao-teraclub/conferencia/janela.txt) e [rede simulada](avaliacao-teraclub/conferencia/rede.json). Sem aparelhos físicos, bateria ou rede celular real. Safari excluído pelo titular.
+
 ## Rodada de 21/12/2026 sobre 89b7d83 · 9,36 de 10
 
 Estimativa técnica com as mesmas onze áreas e pesos iguais. A soma passou de 102,5 para 103 de 110. Atribuí meio ponto em **uso** na responsividade pela alternativa de escalação com texto legível, operável por teclado a 360 px. Os resultados do Gemini continuam restritos a tabelas sintéticas. Mantive as notas de importação e desempenho.

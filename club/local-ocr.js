@@ -1,14 +1,16 @@
 // Loaded only on demand. Language files and engine are served by this build.
 import { createWorker, PSM } from 'tesseract.js'
 import workerPath from 'tesseract.js/dist/worker.min.js?url'
-import corePath from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
+import { simd } from 'wasm-feature-detect'
+import accelerated from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url'
+import portable from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
 import { review } from './ocr-review'
 
 async function read(images, progress, lang, factor) {
   const langPath = import.meta.env.DEV ? '/node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int' : '/club/ocr-v1'
 
   const worker = await createWorker(lang, 1, {
-    langPath, workerPath, corePath, cacheMethod: 'none', workerBlobURL: false,
+    langPath, workerPath, corePath: await simd().catch(()=>false) ? accelerated : portable, cacheMethod: 'none', workerBlobURL: false,
     errorHandler: () => {},
   })
   try {
@@ -27,7 +29,7 @@ async function read(images, progress, lang, factor) {
       canvas.height = Math.max(1, Math.round(h*scale))
       canvas.getContext('2d').drawImage(img,img.width*left/100,img.height*top/100,w,h,0,0,canvas.width,canvas.height)
       const result = await worker.recognize(canvas, {}, {tsv:true})
-      text.push(result.data.tsv)
+      text.push({tsv:result.data.tsv,scale:canvas.width/w})
     }
     return text
   } finally {
@@ -38,5 +40,5 @@ async function read(images, progress, lang, factor) {
 export async function transcribe(images, progress) {
   const first = await read(images, progress, 'por', 1.25)
   const second = await read(images, i=>progress(i+images.length), 'eng', 2.5)
-  return first.map((tsv,i)=>review(tsv,second[i]))
+  return first.map(({tsv,scale},i)=>review(tsv,second[i].tsv,[scale,second[i].scale]))
 }
