@@ -88,10 +88,14 @@ test('future real title is not erased while publication is pending',()=>{
 test('query oficial canonicalizes to the shared root app and storage',()=>{
   const entry=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8')
   const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
+  const career=readFileSync(new URL('../src/private-career.js',import.meta.url),'utf8')
+  const rules=readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')
   assert(!entry.includes('officialMode'));assert(entry.includes('<Private'))
   assert(entry.includes("url.searchParams.delete('oficial')"))
   assert(entry.includes('<Session admin>'));assert(entry.includes('official={session}'))
-  assert(app.includes("const LOCAL='copa-tera-oficial-v1'"))
+  assert(career.includes("'futTeraPrivate', 'shared-admin'"))
+  assert(rules.includes('match /futTeraPrivate/shared-admin')&&rules.includes('allow create, update: if admin() && validCareerIndex()'))
+  assert(app.includes("Entre com qualquer conta de administrador"))
 })
 test('existing action authorization still rejects presidents starting a Cup',()=>{
   assert.throws(()=>change(fixture().state,{action:'start',version:17},{role:'president',club:'KMK'}),/Acesso não autorizado/)
