@@ -10,10 +10,11 @@ before(async () => {
     projectId: 'demo-copa-tera',
     firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
   })
-  await env.withSecurityRulesDisabled(async ({ firestore }) => {
-    await setDoc(doc(firestore(), 'teraMembers/admin-a'), { role: 'admin', since: 1 })
-    await setDoc(doc(firestore(), 'teraMembers/admin-b'), { role: 'admin', since: 1 })
-    await setDoc(doc(firestore(), 'teraMembers/president'), { role: 'president', since: 1 })
+  await env.withSecurityRulesDisabled(async context => {
+    const firestore = context.firestore()
+    await setDoc(doc(firestore, 'teraMembers/admin-a'), { role: 'admin', since: 1 })
+    await setDoc(doc(firestore, 'teraMembers/admin-b'), { role: 'admin', since: 1 })
+    await setDoc(doc(firestore, 'teraMembers/president'), { role: 'president', since: 1 })
   })
 })
 after(async () => env?.cleanup())
