@@ -1,13 +1,13 @@
 // One explicit alignment of the two historical sources. Never infer by offset.
-export const EDITION_ALIGNMENT = 'copa-1-5-v1'
+export const EDITION_ALIGNMENT = 'copa-1-5-v2'
 export const FIRST_TITLES = [
-  { edition: 1, championId: 'KMK', champion: 'Kamikaze FC', creator: 'STARK' },
-  { edition: 2, championId: 'REU', champion: 'Red Eyes United', creator: 'ARTHUR e ADRIEL' },
+  { edition: 1, championId: 'REU', champion: 'Red Eyes United', creator: 'ARTHUR e ADRIEL' },
+  { edition: 2, championId: 'KMK', champion: 'Kamikaze FC', creator: 'STARK' },
   { edition: 3, championId: 'JRF', champion: 'Jalimrabei F.C.', creator: 'FRANCISCO' },
   { edition: 4, championId: 'KMK', champion: 'Kamikaze FC', creator: 'STARK' },
   { edition: 5, championId: 'MBJ', champion: 'Banhaball Club', creator: 'FERNANDÃO' },
 ]
-export const OFFICIAL_EDITIONS = { 5: 2, 6: 3, 7: 4, 8: 5 }
+export const OFFICIAL_EDITIONS = { 5: 1, 6: 3, 7: 4, 8: 5 }
 
 // Only used after the server alignment is confirmed. Keep the original browser
 // save as a separate backup before calling this function.
