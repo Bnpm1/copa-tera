@@ -5368,3 +5368,12 @@ Próximo passo — Comparar o custo de composição de canvas no mesmo trecho. R
 💬 USUÁRIO • Preservar evidências intermediárias sem concluir o trabalho apenas por criar um diagnóstico.
 💬 ASSISTENTE • A alternativa de desenhar por CPU teve piora em todas as velocidades na ordem inversa. Ela fica apenas no teste. A simulação de duas horas usou 388,345 segundos reais, houve 605 verificações de geometria sem corte e o teste de desenvolvimento voltou a passar sem mudar os limites.
 Próximo passo — Registrar as alterações, os dados já completos e conferir a equivalência da simulação após a otimização de colisões.
+
+💬 USUÁRIO • Relatório completo, notas e resultados, sem ocultar regressões.
+💬 ASSISTENTE • No 9×11, a distância média entre defesa e meio caiu de 30,99 para 29,75 dm. Dois dos três casos antigos foram corrigidos, um permaneceu acima da referência e surgiu outra regressão. Oito partidas recalculadas após a otimização de colisões produziram registros idênticos aos da bateria em andamento.
+Próximo passo — Documentar o que mudou no campo e nas telas, os limites dos ensaios e o que ainda falta dos 50 pedidos.
+
+💬 USUÁRIO • continue
+💬 ASSISTENTE • Vou conferir quais simulações terminaram e retomar apenas as que faltarem. O build final passou com 254,39 kB no pacote principal e 96,63 kB com gzip.
+Os 500 jogos terminaram com 6.141 finalizações auditadas. Os cinco testes de navegação passaram, incluindo a repetição isolada de produção. Vou integrar a carreira privada que entrou na main durante os testes e conferir se o build continua passando.
+Próximo passo — preservar c2d3172, conferir a integração sem editar TeraClub e fechar as avaliações.
