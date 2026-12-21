@@ -1,4 +1,5 @@
 import {validateCareer} from './private-career.js';
+import {EDITION_ALIGNMENT,FIRST_TITLES,alignOfficialSave,preserveOfficialSave,sharedHistory} from '../tv/club/editions.js';
 import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
@@ -355,19 +356,19 @@ function migrateIdentity(d){
  };
  return {...d,identityV2:true,teams:d.teams.map(refresh),league:d.league&&{...d.league,clubs:d.league.clubs.map(refresh)}};
 }
-const HISTORY=[{edition:7,champion:'Kamikaze FC',championId:'KMK',creator:'STARK'}];
+const HISTORY=FIRST_TITLES.map(t=>({...t})).reverse();
 function restartCompetitions(d){
- const saved=d.history.find(h=>Number(h.edition)===7);
+ const saved=HISTORY.map(title=>({...d.history.find(h=>Number(h.edition)===title.edition&&h.championId===title.championId),...title}));
  const teams=d.teams.map(t=>({...t,players:t.players.map(p=>({...athlete(p.id,p.name,p.pos,p.initialOvr??p.ovr,p.story),foot:p.foot}))}));
- const cupArchive=(Number(d.edition)===7?saveCupArchive(d):d.cupArchive||[]).filter(x=>Number(x.edition)===7&&x.gameId!=='RESET');
- const removed=k=>k?.startsWith('league:')||k?.startsWith('cup:')&&!k.startsWith('cup:7:');
+ const cupArchive=saveCupArchive(d).filter(x=>Number(x.edition)>=1&&Number(x.edition)<=5&&x.gameId!=='RESET');
+ const removed=k=>k?.startsWith('league:')||k?.startsWith('cup:')&&!/^cup:[1-5]:/.test(k);
  const pool=resolveBetTickets(d.pool||emptyPool(),removed);
- return {...d,teams,league:newLeague(teams),tournament:null,edition:8,transfers:[],history:[{...saved,...HISTORY[0]}],cupArchive,cancelledCups:[],
- news:(d.news||[]).filter(n=>n.context==='Copa #7'),pool:{...pool,tickets:pool.tickets.filter(ticket=>!(ticket.legs||[ticket]).every(l=>removed(l.matchKey)))},updatedAt:Date.now()};
+ return {...d,teams,league:newLeague(teams),tournament:null,edition:6,transfers:[],history:saved,cupArchive,cancelledCups:[],
+ news:(d.news||[]).filter(n=>/^Copa #[1-5](?:$|\s)/.test(n.context)),pool:{...pool,tickets:pool.tickets.filter(ticket=>!(ticket.legs||[ticket]).every(l=>removed(l.matchKey)))},updatedAt:Date.now()};
 }
 const FORMATS={double:'8 Times • Mata-Mata + Repescagem',ten:'10 Times • Escolha Manual da Preliminar',tenDouble:'10 Times • Preliminar + Repescagem',twelve:'12 Times • Preliminar + Mata-Mata',twelveDouble:'12 Times • Preliminar + Repescagem',thirteen:'13 Times • Preliminar + Mata-Mata',thirteenDouble:'13 Times • Preliminar + Repescagem',league:'Pontos Corridos'};
-const EMPTY=()=>({version:4,cartoonV2:true,postersV1:true,identityV2:true,banhaball:true,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
-const LOCAL=typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('oficial')?'copa-tera-oficial-v1':'copa-tera-v4';
+const EMPTY=()=>({version:4,cartoonV2:true,postersV1:true,identityV2:true,banhaball:true,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,editionAlignment:EDITION_ALIGNMENT,edition:6,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
+const LOCAL='copa-tera-oficial-v1';
 // Read legacy saves once. Immutable blocks are compressed only when changed.
 const blocks=new WeakMap();
 async function encodeGames(rows,archived=false){
@@ -6668,7 +6669,23 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  const shared=official?.state
  const [publishing,publish]=useState(false),[retrySync,retryReport]=useState(0)
  const rosterKey=shared?.clubs.map(c=>c.version).join('/')
- const synchronized=shared&&data.clubRoster===rosterKey
+ const synchronized=shared&&data.clubRoster===rosterKey&&(shared.editionAlignment!==EDITION_ALIGNMENT||data.editionAlignment===EDITION_ALIGNMENT)
+ useEffect(()=>{
+  if(!shared||ready!==true||busy||official.offline)return;
+  let active=true;
+  const synchronize=async()=>{
+   if(shared.editionAlignment===EDITION_ALIGNMENT&&data.editionAlignment!==EDITION_ALIGNMENT)await preserveOfficialSave(data);
+   if(!active)return;
+   setData(d=>{
+    const aligned=alignOfficialSave(d,shared),history=sharedHistory(aligned,shared);
+    const edition=!aligned.tournament&&shared.phase==='preparation'?shared.nextEdition:aligned.edition;
+    if(aligned===d&&edition===d.edition&&JSON.stringify(history)===JSON.stringify(d.history))return d;
+    return {...aligned,edition,history};
+   });
+  };
+  synchronize().catch(()=>{if(active)Notice('Não foi possível preservar o backup e alinhar o histórico. Exporte uma cópia antes de continuar.');});
+  return()=>{active=false;};
+ },[shared?.version,ready,busy,official?.offline,data.editionAlignment,data.history,data.tournament])
  useEffect(()=>{
   if(!shared||synchronized||ready!==true||busy||official.offline)return
   // Mirror by player ID, retaining the League's independent training and the Cup's local history.
@@ -6682,7 +6699,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
      return {...updated,skill:overallExact(updated.pos,updated.detail)}
     })}
    })
-   return {...saveClubs(d,false,clubs),clubRoster:rosterKey,edition:!d.tournament&&shared.phase==='preparation'?Math.max(d.edition,shared.nextEdition||0):d.edition}
+   return {...saveClubs(d,false,clubs),clubRoster:rosterKey,edition:!d.tournament&&shared.phase==='preparation'?shared.nextEdition||d.edition:d.edition}
   })
  },[rosterKey,ready,busy,official?.offline,data.clubRoster])
  function publicReport(t,edition){
@@ -6712,7 +6729,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   finally{publish(false)}
  }
  async function createCup(tt){
-  const edition=official?Math.max(data.edition,shared?.nextEdition||0):data.tournament?.games.every(g=>g.result)?data.edition+1:data.edition
+  const edition=official?(shared?.nextEdition||data.edition):data.tournament?.games.every(g=>g.result)?data.edition+1:data.edition
   let run
   if(official){
    SetupOpen(false)
@@ -6727,7 +6744,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  const control=official&&<Panel className="p-4 mb-4">
   <div className="flex flex-wrap gap-3 items-center"><strong>TeraClub · {official.offline?'Reconectando…':({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[shared?.phase]||'Configuração'}</strong>
   <a className="text-amber-300" href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
-  <a href="/">Carreira privada</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn>
+  <a href="/club/" target="_blank" rel="noopener">Histórico compartilhado ↗</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn>
   {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg})=>({id,name,pos,detail,foot,heightCm,weightKg}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
   {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger atributos e nomes':'Liberar edição completa'}</Btn>}
   {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline||shared.frozen} onClick={()=>command({action:'aiPolicy',enabled:!(shared.allowAI??shared.full)})}>{(shared.allowAI??shared.full)?'Bloquear leitura por IA':'Liberar leitura por IA'}</Btn>}
@@ -6895,7 +6912,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
    backup();const clean=restartCompetitions(data);
    if(!career){await writes;await persist(clean);}
    session?.stream?.dispose();Session(null);FriendlyResult(null);Selected('');Div('D');Round(1);Mode('league');Tab('cup');View('bracket');Step(0);Paused(false);
-   rawSet(clean);closeReset();Notice('Liga reiniciada. A Copa começa na edição #8 com o título do Kamikaze FC registrado na #7.');
+   rawSet(clean);closeReset();Notice('Liga reiniciada. A Copa começa na edição #6 com os cinco títulos históricos preservados.');
   }catch(e){ResetError('Falha ao reiniciar. Seu progresso foi mantido. '+e.message);}finally{Batch('');}
  }
  const onPlayer=(p,t)=>Card({p,t});
@@ -6948,9 +6965,9 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  Award(null)
 }}/>}{resetOpen&&<Modal title="Reiniciar competições" onClose={closeReset}>
  <div className="space-y-4 text-sm text-zinc-300">
- <div className="flex items-center gap-4 rounded-xl bg-zinc-950 p-4"><TeamCrest team={teamOf(data.teams,'KMK')} size={58}/><div><div className="text-xs font-bold uppercase tracking-wider text-amber-300">Título preservado • #7</div><strong className="text-lg text-white">Kamikaze FC</strong></div></div>
+ <div className="flex items-center gap-4 rounded-xl bg-zinc-950 p-4"><TeamCrest team={teamOf(data.teams,'KMK')} size={58}/><div><div className="text-xs font-bold uppercase tracking-wider text-amber-300">Títulos preservados • #1 a #5</div><strong className="text-lg text-white">Kamikaze (2), Red Eyes, Jalimrabei e Banhaball</strong></div></div>
  <p className="ct-box">Serão reiniciados {data.tournament?.games.filter(g=>g.result).length||0} jogos da edição atual e {data.league?.archive?.length||0} temporadas concluídas, além da Liga em andamento.</p><p><b>Liga Tera</b> volta à temporada 1. As quatro séries terão 38 rodadas e os clubes oficiais vão começar na Série D com OVR de 50 a 60.</p>
- <p><b>Copa Tera</b> volta à edição #8. Só a #7 permanece no histórico. Os elencos da Copa mantêm nomes e escudos e voltam ao OVR inicial.</p>
+ <p><b>Copa Tera</b> volta à edição #6. As cinco primeiras edições permanecem no histórico. Os elencos da Copa mantêm nomes e escudos e voltam ao OVR inicial.</p>
  <p>Os jogos e as notícias das competições removidas serão apagados. Os saldos da TERA TV são mantidos. Antes disso, o navegador vai baixar um backup. Os amistosos ficam salvos.</p>
  {resetError&&<p role="alert" className="text-red-300">{resetError}</p>}
  <div className="flex flex-wrap gap-2"><Btn gold disabled={busy||ready!==true||(career && data!==confirmed.current)} onClick={restart}><RotateCcw size={16}/>Baixar backup e reiniciar</Btn><Btn onClick={closeReset}>Cancelar</Btn></div></div></Modal>}
