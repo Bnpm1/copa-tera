@@ -304,16 +304,41 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    ctx.save();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,170,heading-half,heading+half);ctx.closePath()
    ctx.fillStyle='#a8ffdc25';ctx.fill();ctx.strokeStyle='#adffdb88';ctx.lineWidth=1.4;ctx.stroke()
    if(m.tv?.replayZoom||m.owner===id||c.highlight){
-    const routes=c.specs.filter(z=>z.i===actor.i&&z.id!==id&&m.players[z.id]).map(z=>{
-     const q=m.players[z.id],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)
-     const gap=Math.min(...c.specs.filter(x=>x.i!==z.i&&m.players[x.id]).map(x=>{
-      const v=m.players[x.id],t=clamp(((v.x-p.x)*dx+(v.y-p.y)*dy)/(d*d||1),0,1)
-      return Math.hypot(v.x-p.x-dx*t,v.y-p.y-dy*t)
-     }))
-     return {q,d,gap,visible:Math.cos(Math.atan2(dy,dx)-heading)>Math.cos(half)}
-    }).filter(r=>r.visible&&r.d<320).sort((a,b)=>b.gap-a.gap).slice(0,3)
-    ctx.setLineDash([7,6]);ctx.lineWidth=2.5
-    for(const r of routes){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(r.q.x,r.q.y);ctx.strokeStyle=r.gap>22?'#a2ffe8':'#ffd58d';ctx.stroke()}
+    // A player can close a long lane before the ball arrives. Mark the
+    // interception point, not the defender's feet. Only use the visible frame.
+    const routes=[],cos=Math.cos(heading),sin=Math.sin(heading),limit=Math.cos(half)
+    for(const z of c.specs){
+     const q=m.players[z.id]
+     if(z.i!==actor.i||z.id===id||!q)continue
+     const dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy
+     if(!d2||d2>=320*320)continue
+     const d=Math.sqrt(d2)
+     if((dx*cos+dy*sin)<d*limit)continue
+     let gap=Infinity,cut
+     for(const rival of c.specs){
+      const v=m.players[rival.id]
+      if(rival.i===actor.i||!v)continue
+      const t=clamp(((v.x-p.x)*dx+(v.y-p.y)*dy)/d2,0,1)
+      const x=p.x+t*dx,y=p.y+t*dy
+      // Decimetres. Allow 180 ms to react to a 22 m/s pass.
+      const reach=Math.max(0,t*d/220-.18)*(46+.35*(rival.p?.pace??65))
+      const clear=Math.hypot(v.x-x,v.y-y)-reach
+      if(clear<gap){gap=clear;cut={x,y}}
+     }
+     routes.push({q,gap,cut})
+    }
+    routes.sort((a,b)=>b.gap-a.gap)
+    for(const r of routes.slice(0,3)){
+     const risky=r.gap<12
+     ctx.setLineDash(risky?[6,6]:[]);ctx.lineWidth=risky?2:3
+     ctx.strokeStyle=risky?'#ffcf75':'#a2ffe8'
+     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(r.q.x,r.q.y);ctx.stroke()
+     if(risky){
+      const {x,y}=r.cut
+      ctx.setLineDash([]);ctx.lineWidth=3;ctx.beginPath()
+      ctx.moveTo(x-5,y-5);ctx.lineTo(x+5,y+5);ctx.moveTo(x+5,y-5);ctx.lineTo(x-5,y+5);ctx.stroke()
+     }
+    }
    }
    ctx.restore()
   }
@@ -441,12 +466,13 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const swing=Math.sin(step.phase)
   const lean=clamp((paceNow-step.speed)/80,-1,1)
   ctx.translate(lean*1.7,(step.bank||0)*pace*3+Math.sin(2*step.phase)*pace*.68)
-  for(const sign of [-1,1]){
+  for(let sign=-1;sign<=1;sign+=2){
    ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
    ctx.beginPath();ctx.moveTo(-2,sign*4);const lift=Math.max(0,-sign*Math.cos(step.phase))
    // The foot folds under the thigh on return, then extends to plant.
-   const toe=sign*swing*(7+8*pace)-3-lift*(4+4*pace)-lean*2
-   ctx.lineTo(sign*swing*7+lift*4,sign*6);ctx.lineTo(toe,sign*(6+lift*3));ctx.stroke()
+   const outside=clamp(-sign*(step.bank||0),-.6,.6)
+   const toe=sign*swing*(7+8*pace+outside*4)-3-lift*(4+4*pace)-lean*2
+   ctx.lineTo(sign*swing*7+lift*4,sign*(6+outside*3));ctx.lineTo(toe,sign*(6+lift*3));ctx.stroke()
    ctx.fillStyle=kit.ink;ctx.fillRect(toe-2,sign*(6+lift*3)-2,6,4)
    ctx.lineWidth=3.5;ctx.strokeStyle=kit.ink
    ctx.beginPath();ctx.moveTo(0,sign*7);ctx.lineTo(-sign*swing*(3+4*pace)-3,sign*12);ctx.lineTo(-sign*swing*(6+6*pace)+2,sign*(14-3*pace));ctx.stroke()

@@ -2046,3 +2046,8 @@ button.ft-feature:hover{border-color:#77efdc}
  @keyframes imp-rise{0%{opacity:0;transform:translateY(30px) scale(.8)}75%{opacity:1;transform:translateY(-5px) scale(1.04)}100%{transform:none}}
 }
 @media(max-width:520px){.imp-pair{gap:6px}.imp-box select{font-size:16px}.imp-winner{gap:8px}.imp-links button{flex-grow:1}.imp-hist{gap:3px}}
+.ft-pages>button{flex:1 1 240px;overflow-wrap:anywhere}
+.ft-pages>nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;flex:1 0 100%;border-top:1px solid #405470;padding-top:10px}
+.ft-pages>nav span{font-size:13px;font-variant-numeric:tabular-nums;color:#cbe4fa}
+.ft-pages>nav button:disabled{opacity:.55}
+.ft-pages button:focus-visible{outline:3px solid #8affdd;outline-offset:2px}

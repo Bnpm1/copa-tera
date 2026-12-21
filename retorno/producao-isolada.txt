@@ -1,0 +1,32 @@
+Port 4173 is in use, trying another one...
+Jogadores Jogadores
+
+143 atletas en
+Times Central de Times
+
+Elencos
+Mercado Mercado de trocas
+
+Copa T
+Histórico Histórico de Partidas
+
+Re
+Almanaque Almanaque
+
+Copa tradicion
+Impacto & Dados Impacto & Dados
+
+Desempen
+Imprensa Imprensa Tera
+
+Copa #8
+
+G
+Hall da Fama Copa #7 · Kamikaze FC
+Hal
+Artilharia & Elencos Artilharia & Elencos
+Arti
+Campeonato COPA TRADICIONAL
+Edição #
+{ memoryKiB: [ 6737, 6861, 6912, 6934 ] }
+worker, abertura, placar final OK

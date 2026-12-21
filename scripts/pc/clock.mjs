@@ -1,3 +1,4 @@
+import {abrirCarreira} from './carreira-local.mjs'
 import {createServer} from 'vite'
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)('playwright')
@@ -36,7 +37,7 @@ if(process.env.PC_RASTER==='cpu')await p.addInitScript(()=>{
   return get.call(this,kind,kind==='2d'?{...opts,willReadFrequently:true}:opts)
  }
 })
-await p.goto(v.resolvedUrls.local[0]);await p.waitForFunction(()=>window.startLocal!=null)
+await abrirCarreira(p,v.resolvedUrls.local[0]);await p.waitForFunction(()=>window.startLocal!=null)
 await p.waitForTimeout(900);await p.evaluate(()=>startLocal())
 if(process.env.PC_FPS){
  await p.waitForSelector('.pitch-wrap canvas',{timeout:60000})

@@ -94,6 +94,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const hands=[-1,1].map(sign=>{
    const far=shift*sign<0
    const trailing=rising&&seg.fallSide&&sign!==seg.fallSide
+   // The free hand starts extending while the loaded elbow still
+   // carries the trunk. Neither the ball trajectory nor the hip clock changes.
+   const extension=trailing&&crossed&&!far?elbow:0
    const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(100,rising*(crossed?.09*(1-elbow):.21)):0)
    if(basket)return {sign,begin:begin+delay,reachMs,push:push*.58,shift:sign*3,z:arrivalZ+1}
    if(lowBlock)return {sign,begin:begin+delay,reachMs,push:push*.55,shift:sign*2,z:9}
@@ -101,7 +104,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     const brace=readAt+Math.max(0,begin-readAt)*.75
     return {sign,begin:brace,reachMs:reachMs*.91,push:push*.9,shift:-1.5,z:arrivalZ}
    }
-   return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94)*(trailing?1-elbow*.24:1),
+   return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94)*(trailing?1-elbow*.24:1)*(1-extension*.24),
     push:push*(far?.87:1),shift:clamp(shift-sign*2,-14,14),z:clamp(projected+(far?1.6:-.4),1,24)}
   })
   seg.wristPlan.hands=hands
@@ -182,7 +185,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     // The palm is flatter than the fingertips. As the ball loads the
     // glove, rotate the normal toward the forearm, retaining edge grazes.
     const load=clamp(-handMargin/2,0,1)*clamp(phase*2,0,1)
-    const palmX=ax+Math.sign(push)*load*2
+    // Compression flattens the glove. A set wrist resists sideways
+    // rotation more strongly than a hand that has only just started to reach.
+    const palmX=ax+Math.sign(push)*load*(2+phase*model.balance*.035)
     const impulse=1.35*Math.max(0,-palmX*ux-ay*uy-az*uz)/Math.max(.01,palmX*palmX+ay*ay+az*az)
     const reboundX=vx+impulse*palmX,exitY=vy+impulse*ay,exitZ=vz+impulse*az
     const flightToLine=(defendsLeft?25-x:975-x)/(reboundX||.00001)

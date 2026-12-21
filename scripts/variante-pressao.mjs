@@ -1,9 +1,12 @@
 // Independent tactical experiment. No live game or save is changed by this script.
+import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {runRadarRegression} from './radar-regression.mjs'
 import assert from 'node:assert/strict'
-let app=readFileSync('src/App.jsx','utf8')
-const worker=readFileSync('src/radar-worker.js','utf8')
+// Reproduce the experiment against the version before adoption.
+const previous=file=>execFileSync('git',['show','c6385937e56b52846fb0388ace676ff0b8d9212e:'+file],{encoding:'utf8',maxBuffer:8*1024*1024})
+let app=previous('src/App.jsx')
+const worker=previous('src/radar-worker.js')
 function swap(before,after){
  assert.equal(app.split(before).length,2)
  app=app.replace(before,after)

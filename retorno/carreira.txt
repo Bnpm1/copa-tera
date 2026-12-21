@@ -1,0 +1,13 @@
+✔ empresa → casa, revisão desatualizada e relógio adiantado (3134.799386ms)
+✔ duas inicializações simultâneas não substituem o primeiro save (688.665589ms)
+✔ gravações em fila, blocos grandes e remoção de blocos antigos (3603.031678ms)
+✔ falha de leitura e dados inválidos bloqueiam gravação (314.127149ms)
+✔ falha transitória permite nova tentativa (231.257527ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12907.34536

@@ -1,7 +1,8 @@
+import {abrirCarreira} from './carreira-local.mjs'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
-const server=await preview({preview:{host:'127.0.0.1'}})
+const server=await preview({build:{outDir:process.env.PC_DIST||'dist'},preview:{host:'127.0.0.1'}})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try{
  const p=await browser.newPage({viewport:{width:1440,height:900}})
@@ -9,7 +10,7 @@ try{
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
  p.on('response',r=>{if(r.url().includes('assets/')&&r.status()>=400)errors.push(r.url())})
  const click=name=>p.getByRole('button',{name,exact:true}).last().click({timeout:15000})
- await p.goto(server.resolvedUrls.local[0])
+ await abrirCarreira(p,server.resolvedUrls.local[0])
  const cdp=await p.context().newCDPSession(p)
  const heap=async()=>{await cdp.send('HeapProfiler.collectGarbage');return Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize/1024)}
  const nav=['Jogadores','Times','Mercado','Histórico','Almanaque','Impacto & Dados','Imprensa','Hall da Fama','Artilharia & Elencos','Campeonato']
