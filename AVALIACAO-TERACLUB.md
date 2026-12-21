@@ -4,6 +4,8 @@
 
 Mantive 103 de 110 nas mesmas onze áreas com peso igual. A nota é uma avaliação técnica. As melhorias reduziram trabalho de revisão, mas esses ensaios não medem o uso de imagens variadas pelos presidentes em seus aparelhos.
 
+[Publicação conferida](avaliacao-teraclub/conferencia/render.txt) em 3650b28 para CopaTera e TeraClub. A TeraTV segue ativa em 3a0880b com a mesma árvore Git de tv/. Oitenta recursos coincidiram byte a byte. Login administrativo em produção, seis imagens sintéticas em dois lotes de OCR, lacunas, filtro e 11 cartas a 360 px verificados. Zero chamadas de ação durante as leituras.
+
 | Área | Antes | Agora | Evidência e limite |
 |---|---:|---:|---|
 | Meu clube | 9,5 | 9,5 | [Escudo e estádio](avaliacao-teraclub/conferencia/hero-360.png), 13 clubes em três larguras. Falta observação de uso. |

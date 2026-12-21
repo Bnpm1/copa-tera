@@ -4,6 +4,8 @@
 
 Em **Importar por IA**, escolha até três recortes e use **Ler neste aparelho**. O navegador baixa apenas o motor compatível com o aparelho, com aceleração SIMD quando disponível. O processamento local compara português e inglês. Em tabelas reconhecidas com NOME e OVR, a posição horizontal ajuda a reconstruir as colunas mesmo quando a ordem muda. O sinal ∅ indica uma lacuna. Use **Só linhas para conferir** para ver alertas e volte à lista inteira antes de decidir. Confira também os números sem marcação. O OCR não grava no elenco nem concede edição de atributos.
 
+Versão conferida em 3650b28, com TeraTV em 3a0880b sem mudanças na pasta tv/. Veja os [testes de publicação](avaliacao-teraclub/conferencia/render.txt).
+
 Em **Avisos**, abra as propostas recebidas e use **Conferir jogadores** para ver a troca pela perspectiva do seu clube. O resumo separa ganhos, perdas e empates e mostra as quatro maiores variações. Expanda a comparação para conferir os 31 atributos. Responda na proposta original. A busca por nome, sigla ou jogador e os filtros de resultado e clube se aplicam aos registros já carregados. Carregue mais para incluir páginas anteriores.
 
 Em **Competições**, abra **Recordes da edição** para ver médias, goleadas e líderes empatados. Compare outra edição para ver barras de gols e assistências quando o atleta estiver identificado nos dois rankings. A ausência de registro não vale zero.
