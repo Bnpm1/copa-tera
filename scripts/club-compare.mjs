@@ -14,6 +14,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 try {
   const copa = await browser.newPage({ reducedMotion: 'reduce' })
   await copa.goto(origin)
+  await (await import('./demo-career.cjs')).default(copa)
   await copa.locator('nav').getByRole('button', { name: 'Times', exact: true }).first().click()
   if (process.env.CLUB_ID) await copa.getByLabel('Clube em edição').selectOption(process.env.CLUB_ID)
   const id = await copa.locator('.ft-lineup').getAttribute('data-club')
