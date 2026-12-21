@@ -1,0 +1,46 @@
+Jogadores Jogadores
+
+143 atletas en
+Times Central de Times
+
+Elencos
+Mercado Mercado de trocas
+
+Copa T
+Histórico Histórico de Partidas
+
+Re
+Almanaque Almanaque
+
+Copa tradicion
+Impacto & Dados Impacto & Dados
+
+Desempen
+Imprensa Imprensa Tera
+
+Copa #8
+
+G
+Hall da Fama Copa #7 · Kamikaze FC
+Hal
+Artilharia & Elencos Artilharia & Elencos
+Arti
+Campeonato COPA TRADICIONAL
+Edição #
+{ memoryKiB: [ 6773, 6891, 6946, 6969 ] }
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText(/TRANSMISSÃO ENCERRADA/).first() to be visible
+
+    at /workspace/copa-tera/scripts/pc/producao.mjs:36:53 {
+  log: [
+    '  - waiting for getByText(/TRANSMISSÃO ENCERRADA/).first() to be visible'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

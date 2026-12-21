@@ -3,11 +3,20 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {readFileSync,appendFileSync} from 'node:fs'
-const exportsForTest='EMPTY,makeTournament,newLeague,simulate,sides,studioCup,studioInfo,studioReport,TACTICS,openingSlots,LiveShape,Bracket,Setup,Arena,Live,MatchPreview,ResultDetails,ArchiveReplay,PlayerCatalog,PlayerCard,TeamsEditor,Market,MatchHistory,Records,Impact,Press,Hall,Roster,TacticalPitch,SavePanel,Studio,Podium,Campaign,Standings,RoundDesk,LeagueRatings'
+const exportsForTest='compactResult,EMPTY,makeTournament,newLeague,simulate,sides,studioCup,studioInfo,studioReport,TACTICS,openingSlots,LiveShape,Bracket,Setup,Arena,Live,MatchPreview,ResultDetails,ArchiveReplay,PlayerCatalog,PlayerCard,TeamsEditor,Market,MatchHistory,Records,Impact,Press,Hall,Roster,TacticalPitch,SavePanel,Studio,Podium,Campaign,Standings,RoundDesk,LeagueRatings'
 const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{
  name:'campo-vivo',enforce:'pre',transform(s,id){
   if(id.endsWith('/scripts/pc/screens.jsx'))return s+`
     const pending=Object.entries(league.fixtures).flatMap(([div,cup])=>cup.games.map(g=>({div,cup,g}))).sort((a,b)=>a.g.round-b.g.round)
+    window.compactSeason=()=>{
+     let chars=0
+     for(const {g} of pending){
+      g.result=A.compactResult(g.result)
+      if(g.result.stats.length!==22)throw Error('Súmula compacta incompleta')
+      chars+=JSON.stringify(g.result).length
+     }
+     return chars
+    }
     window.releaseResults=()=>{for(const {g} of pending)delete g.result}
     let retainedChars=0
     window.roundBatch=i=>{
@@ -69,6 +78,8 @@ try{
  await checkpoint('temporada')
  await page.evaluate(()=>window.run(1))
  await checkpoint('fora da tabela')
+ console.log('Caracteres compactados',await page.evaluate(()=>window.compactSeason()))
+ await checkpoint('arquivo da Liga')
  await page.evaluate(()=>window.releaseResults())
  await checkpoint('sem resultados sintéticos')
  console.log('38 rodadas concluídas',games)

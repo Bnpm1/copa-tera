@@ -1,0 +1,21 @@
+O volante pondera devolução curta e segurança da linha / Medir ganho por alternativa em posse pressionada.
+Sem nova comparação controlada de adversários / Isolar decisão após dois duelos contra o mesmo marcador.
+48/48 após queda e 12/12 aos 360 ms / Confirmar o efeito nos rebotes de partidas completas e testar outros atributos.
+O goleiro compara ponto inicial, meio e fim da sobra / Medir devoluções centrais e coberturas em disputa tripla.
+Passada externa e interna diferem na curva visual / Isolar distância de frenagem na física.
+Comparação dirigida mantém a exigência de mesmo defensor / Demonstrar recepções e finalizações adicionais em pares equivalentes.
+A devolução curta depende de risco e distância / Isolar perda no primeiro toque sob pressão.
+Apoio do pé muda com o giro e a velocidade / Quantificar deslizamento e erro angular.
+O segundo perseguidor passa a fechar a linha por faixa / Preservar a média e cada caso de inferioridade.
+Apoio do cotovelo permite estender o braço livre / Medir saídas de gol por ângulo e velocidade.
+Sem comparação controlada de treinadores / Diferenciar ritmo e substituições mantendo o elenco idêntico.
+Resposta da luva varia com equilíbrio e fase de extensão / Rever desvios tangenciais e colisões simultâneas.
+Sem teste novo de drible / Comparar retenção de posse por lado e adversário.
+A transmissão mostra risco estimado de corte / Confrontar a estimativa com interceptações no motor.
+O volante pode devolver ao passador em corredor livre / Verificar efeito em triangulações e terceiro homem.
+Nova compressão da luva com apoio do punho / Separar bolas tangenciais das que atravessam a mão em movimento.
+O ajuste de recuperação inclui bolas colocadas / Isolar contatos no alto e disputas de cabeceio.
+Rotina anterior de reposição mantida / Validar cobranças sob diferentes bloqueios.
+Sem teste controlado de mando ou torcida / Comparar decisões com carga emocional e atributos iguais.
+Temporada virtual testa execução e memória / Comparar distribuição de pontos em temporadas independentes.
+Segundo perseguidor considera distância lateral e saída projetada / Validar recuperação e proteção do corredor após perda.

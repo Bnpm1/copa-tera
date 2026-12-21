@@ -1,0 +1,44 @@
+FutTera • Retorno após c638593
+💬 USUÁRIO • Continue o desenvolvimento do FutTera e Tera TV em Bnpm1/copa-tera, diretamente na main. NÃO ALTERE O TERACLUB. Preserve também a carreira privada autenticada pelo Firebase incorporada em c2d3172. Resolver a validação da entrada autenticada e repetir os cinco testes de navegação completos na versão integrada.
+💬 ASSISTENTE • Vou conferir a main e as branches, ler os registros da rodada Impulso e começar pela entrada autenticada. Vou usar a orientação do ambiente Cloud para verificar os serviços locais, sem alterar o TeraClub.
+Próximo passo — executar Auth e Firestore emulados com dados sintéticos e regras do projeto, verificar o fluxo de importação e adaptar os testes ao isolamento por conta.
+
+💬 USUÁRIO • Preservar 160 defesas corporais, recuperar segundas defesas, reduzir rebotes e interseções, recuperar pressão, laterais, volantes e triangulações. Criar outra amostra realmente inédita e repetir os 500 jogos no motor final.
+💬 ASSISTENTE • A entrada consulta a configuração na porta 8899 antes de mostrar o login. Preparei os cinco testes para usar contas descartáveis nos emuladores do Firebase, com as regras do projeto. A configuração local será simulada pelo Playwright.
+Próximo passo — separar apoio do cotovelo e recuperação do quadril nas inversões, avaliar a disputa no trajeto do rebote e incorporar a pressão por faixa. Reservar quatro sementes novas antes da medição.
+
+💬 USUÁRIO • Investigar renderização, composição, intervalos de quadros e memória. Usar relógio virtual e scripts/pc/temporada-cliente.mjs. Continuar a reconstrução individual das 55 telas.
+💬 ASSISTENTE • Os 48 pares de segunda defesa passaram, inclusive os 12 chutes aos 360 ms após queda. As duas falhas anteriores eram inversões para o lado oposto. Ajustei o alcance do braço livre durante o apoio no cotovelo.
+Próximo passo — separar o que fica retido nas súmulas do custo da interface, instrumentar a transmissão autenticada e revisar a leitura de campo.
+
+💬 USUÁRIO • Preservar a autenticação, saves privados, importação dos saves antigos e funcionalidades desenvolvidas por terceiros.
+💬 ASSISTENTE • A regra de leitura da carreira verifica a data de ingresso do membro. Vou cadastrar esse campo nas contas descartáveis e conferir a persistência após recarregar. Não vou mudar as regras.
+Próximo passo — testar a restauração com os dois emuladores e o cliente de produção.
+
+💬 USUÁRIO • Preservar saves antigos e privados. Repetir os cinco testes e conferir a versão integrada.
+💬 ASSISTENTE • O login já chegou à tela de criação da carreira. O Playwright fechava automaticamente a confirmação. O teste agora aceita apenas a confirmação esperada para a conta descartável com 13 clubes.
+Próximo passo — confirmar a leitura do save importado após recarregar, mantendo a cópia local byte a byte. Medir as rotas do cliente com o pacote novo.
+
+💬 USUÁRIO • 300 comparáveis, 100 independentes, 100 realmente inéditas. 30 jogos com semente 7831451. 9×11 com expulsões diferentes. Segunda defesa. Partidas completas e progressivas.
+💬 ASSISTENTE • A conta descartável entrou, criou a carreira no Firestore emulado e passou pelo teste de painel indisponível. Mesmo com a falha provocada no painel, o menu, a Liga e a criação da Copa permaneceram acessíveis.
+Próximo passo — manter as baterias reproduzíveis, preservar a variante histórica e registrar os resultados por lote sem misturar amostras.
+
+💬 USUÁRIO • Continuar a reconstrução individual das 55 telas e preservar o histórico filtrado, súmulas e campeonatos.
+💬 ASSISTENTE • O painel de gols e a galeria de campeões cortavam a seleção depois do sexto item. Vou disponibilizar a seleção inteira com paginação, atalhos por placar e indicação de posição para leitores de tela.
+Próximo passo — conferir uma seleção com mais de seis resultados e a troca de filtro, sem alterar os dados persistidos.
+
+💬 USUÁRIO • Resolver as 24 interseções principais, 12 independentes e quatro inéditas. Reavaliar individualmente os 21 critérios de inteligência e as 55 telas.
+💬 ASSISTENTE • O histórico e as rodadas agora permitem filtrar pelo placar exato e abrir partidas além das seis primeiras. A galeria de campeões também ganhou paginação.
+Próximo passo — conferir as mesmas trajetórias do Impulso no modelo novo, preservar dados brutos por jogo e comparar as avaliações com as evidências disponíveis.
+
+💬 USUÁRIO • Não aumentar artificialmente. Apresentar notas anteriores, atuais, diferenças, evidências e tudo que falta para atingir 10.
+💬 ASSISTENTE • O histórico e as rodadas agora permitem filtrar pelo placar exato e abrir partidas além das seis primeiras. A galeria de campeões também ganhou paginação. A seleção do 14º e do 15º resultado passou em 360 e 1.366 px.
+Próximo passo — vincular as observações aos resultados efetivos da matriz e distinguir conferência de geometria de fluxo funcional.
+
+💬 USUÁRIO • Investigar crescimento de memória. Proibido realizar testes de duas horas reais.
+💬 ASSISTENTE • A temporada sintética retém os resultados brutos, enquanto a Liga usa compactResult ao fechar a rodada. Vou medir o mesmo conjunto bruto e compactado antes de liberar a amostra, sem tocar em saves.
+Próximo passo — comparar heap após coleta nos dois estados e registrar o volume das súmulas.
+
+💬 USUÁRIO • Cinco testes de navegação, matriz de 605 combinações, WebKit, FPS, memória e build.
+💬 ASSISTENTE • A matriz terminou com conteúdo visível e sem cortes detectados nas 605 combinações. O build completo passou. O arquivo principal ficou em 256,07 kB e 97,34 kB com gzip, um pequeno aumento. O teste de produção passou com o limite original de 30 segundos quando pausei as simulações. O de consultas também passou, incluindo retorno à Série D, confronto e abertura da súmula filtrada. A falha sob carga continua registrada.
+Próximo passo — preservar as medições em retorno, validar os dois roteiros de amistosos e manter os novos lotes separados das amostras de Impulso.
