@@ -32,22 +32,26 @@ test('one exact historical list, next edition 6, all source data untouched',()=>
   assert.deepEqual(plan.archives[3].report.games,[])
   assert.deepEqual(plan.archives[4].source,{mode:'official',edition:8,run:'run8'})
   assert.deepEqual(plan.archives[4].report.games,input.archives.run8.report.games)
-  assert.deepEqual(plan.archives[0].report.games[0].score,[2,1])
+  assert.deepEqual(plan.archives.slice(0,3).map(a=>a.report.games),[[],[],[]])
+  assert.deepEqual(plan.archives[0].source,{mode:'declared-title',edition:1,run:null})
 })
 test('abort instead of guessing when sources differ, are missing, running or already migrated',()=>{
   for(const mutate of [
     f=>f.state.phase='running',
-    f=>f.privateData.history[0].championId='MBJ',
-    f=>f.privateData.history=[],
     f=>f.state.archives.push({id:'run9',edition:9}),
     f=>delete f.archives.run8,
     f=>f.state.nextEdition=10,
     f=>f.state.titles.push({edition:9,championId:'KMK'}),
     f=>f.state.editionAlignment=EDITION_ALIGNMENT,
-    f=>f.privateData.tournament={games:[{}]},
     f=>f.archives.run8.report.championId='KMK',
     f=>f.state.titles.find(t=>t.edition===8).championId='KMK',
   ]){const input=fixture();mutate(input);assert.throws(()=>alignmentPlan(input))}
+})
+test('missing or divergent private spreadsheet history does not change declared titles or invent games',()=>{
+  const input=fixture();input.privateData.history[1].championId='MBJ';input.privateData.history=[]
+  const plan=alignmentPlan(input)
+  assert.deepEqual(plan.state.titles.map(t=>t.championId),['KMK','REU','JRF','KMK','MBJ'])
+  assert.deepEqual(plan.archives.slice(0,3).map(a=>a.report.games),[[],[],[]])
 })
 test('an existing historical title without games does not invent a campaign',()=>{
   const input=fixture();input.privateData.cupArchive=[]
