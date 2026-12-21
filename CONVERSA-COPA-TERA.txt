@@ -5506,3 +5506,19 @@ Próximo passo — fazer a interface reavaliar o pedido a cada resposta aceita e
 💬 USUÁRIO • continue
 💬 ASSISTENTE • Vou retomar pela correção do amistoso pulado e conferir quais testes terminaram antes da interrupção. Vou aproveitar os resultados salvos e repetir apenas o que faltar.
 Próximo passo — consolidar os 500 jogos e os 1.520 jogos virtuais já encerrados, reter uma resposta real até o clique de pular e integrar 36f4a73 sem sobrescrever o desenvolvimento posterior.
+
+💬 USUÁRIO • Reavaliar individualmente os 21 critérios de inteligência e as 55 telas. Mostrar evidências e pendências.
+💬 ASSISTENTE • Recuperei os 500 jogos e a temporada virtual completa. Os alertas de interseção caíram de 40 para 36, mas as defesas corporais caíram de 160 para 137 e as consecutivas de seis para duas na amostra principal. Também encontrei alterações posteriores na main e preservei o trabalho dos dois lados.
+Próximo passo — publicar as tabelas por grupo, técnica e expulsão e distinguir o motor avaliado da integração posterior.
+
+💬 USUÁRIO • Relatório completo, notas, resultados e histórico atualizado. Não aumentar artificialmente.
+💬 ASSISTENTE • Consegui reproduzir a condição do travamento segurando uma resposta real do motor até depois do clique em “Pular p/ Fim”. Com a correção, o jogo terminou, a Liga abriu e o teste criou a Copa de 13 clubes e concluiu a primeira partida.
+Próximo passo — separar o teste dirigido do fluxo normal, conferir diferenças de cada bateria e preservar as evidências no repositório.
+
+💬 USUÁRIO • Continue os 50 pedidos originais do histórico. Preservar todas as funcionalidades e entregar as pendências.
+💬 ASSISTENTE • O build integrado passou pelos testes de produção, painel indisponível e consultas, incluindo súmula filtrada e retorno à Série D. Também confirmei que as quatro sementes inéditas não aparecem nos arquivos de sementes das rodadas anteriores.
+Próximo passo — identificar a situação de cada pedido e distinguir a redução de alertas em novas partidas das trajetórias antigas reproduzidas.
+
+💬 USUÁRIO • Publicar os resultados e o registro técnico. Manter todos os dados e preservar as branches adicionais.
+💬 ASSISTENTE • O teste integrado do amistoso pulado passou pela Liga, pela criação da Copa e pela primeira partida. Estou verificando os modos rápido e natural e reproduzindo os 40 chutes antigos para distinguir mudanças no contato da luva de mudanças na sequência dos jogos.
+Próximo passo — conferir arquivos, comparar os lotes e publicar o histórico e os dados concluídos.
