@@ -80,10 +80,11 @@ test('future real title is not erased while publication is pending',()=>{
   assert.equal(sharedHistory(data,shared)[0].edition,6)
   shared.titles.push(data.history[0]);assert.equal(sharedHistory(data,shared).length,6)
 })
-test('both entry URLs use the same authenticated app and storage',()=>{
+test('query oficial canonicalizes to the shared root app and storage',()=>{
   const entry=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8')
   const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
   assert(!entry.includes('officialMode'));assert(!entry.includes('<Private'))
+  assert(entry.includes("url.searchParams.delete('oficial')"))
   assert(entry.includes('<Session admin>'));assert(entry.includes('official={session}'))
   assert(app.includes("const LOCAL='copa-tera-oficial-v1'"))
 })
