@@ -3,9 +3,14 @@ import {createServer} from 'vite'
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)('playwright')
 const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{name:'clock',enforce:'pre',transform(s,id){if(id.endsWith('/src/App.jsx')){
+ if(process.env.PC_FPS&&process.env.PC_FULL_DETAIL==='1'){
+  const gate='if(frames>=60||stalls>=5)'
+  if(!s.includes(gate))throw Error('Controle de qualidade não encontrado')
+  s=s.replace(gate,'if(false)')
+ }
  if(process.env.PC_FPS)s=s.replace('  drawBroadcast(canvasNode.current,m,c);',`  const tPaint=performance.now()
   drawBroadcast(canvasNode.current,m,c)
-  window.drawCost?.push([performance.now()-tPaint,c.light,canvasNode.current.width]);`)
+  window.drawCost?.push([performance.now()-tPaint,c.light,canvasNode.current.width,tPaint]);`)
  return s.replace(" const setData=fn=>rawSet",` window.startLocal=()=>{
  const teams=EMPTY().teams,home=teams.at(-1),away=teams[0]
  let seed=121299;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -44,21 +49,20 @@ await p.waitForTimeout(900);await p.evaluate(()=>startLocal())
 if(process.env.PC_FPS){
  await p.waitForSelector('.pitch-wrap canvas',{timeout:60000})
  const samples=await p.evaluate(async reverse=>{
-  const canvas=document.querySelector('.pitch-wrap canvas'),ctx=canvas.getContext('2d')
-  const draw=ctx.drawImage.bind(ctx),series=[]
-  let times=[]
-  ctx.drawImage=(...args)=>{if(args[0].width===1000&&args[0].height===550)times.push(performance.now());return draw(...args)}
+  // Record one completed field draw regardless of texture size or camera zoom.
+  const series=[]
   for(const speed of (reverse?[4,2,1,.5]:[.5,1,2,4])){
    setPlayback(speed)
    await new Promise(r=>setTimeout(r,650))
-   window.drawCost=[];times=[]
+   window.drawCost=[]
    const start=performance.now()
    await new Promise(r=>setTimeout(r,5000))
+   const elapsed=performance.now()-start,times=window.drawCost.map(row=>row[3])
    const intervals=times.slice(1).map((v,i)=>v-times[i]).sort((a,b)=>a-b)
    if(intervals.length<2)throw Error('Canvas sem atualização')
    const costs=window.drawCost.map(row=>row[0]).sort((a,b)=>a-b)
    if(!costs.length)throw Error('Medição do desenho indisponível')
-   series.push({speed,jsMedian:costs[Math.floor(costs.length*.5)],js95:costs[Math.floor(costs.length*.95)],light:window.drawCost.filter(row=>row[1]).length,width:window.drawCost.at(-1)[2],draws:times.length,fps:1000*times.length/(performance.now()-start),p95:intervals[Math.floor(intervals.length*.95)]})
+   series.push({speed,jsMedian:costs[Math.floor(costs.length*.5)],js95:costs[Math.floor(costs.length*.95)],light:window.drawCost.filter(row=>row[1]).length,width:window.drawCost.at(-1)[2],draws:times.length,fps:1000*times.length/elapsed,p95:intervals[Math.floor(intervals.length*.95)]})
   }
   return series
  },process.env.PC_REVERSE==='1')

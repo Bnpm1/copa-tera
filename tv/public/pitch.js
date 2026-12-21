@@ -205,32 +205,39 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
 const stadiumTextures=new WeakMap(),shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
 function shirtSprite(canvas,dye,kit,ink,number){
  let sheet=shirtSheets.get(canvas)
- if(!sheet){sheet=new Map();shirtSheets.set(canvas,sheet)}
- const key=dye+'|'+kit.trim+'|'+ink+'|'+number
- if(sheet.has(key))return sheet.get(key)
- const badge=document.createElement('canvas')
- badge.width=badge.height=72
- const ctx=badge.getContext('2d')
- ctx.translate(36,36);ctx.scale(2,2)
- ctx.save();ctx.rotate(Math.PI/2)
-  ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
-  ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
-  ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
-  ctx.fillStyle=kit.trim;ctx.fillRect(-8,8,16,2)
-  ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(0,-7);ctx.lineTo(4,-11);ctx.stroke()
- ctx.fillStyle='#ffffff1c';ctx.fillRect(-8,-7,6,14)
- ctx.fillStyle='#09142633';ctx.fillRect(5,-7,3,14)
- ctx.restore()
- const digits=document.createElement('canvas')
- digits.width=digits.height=48
- const type=digits.getContext('2d')
- type.translate(24,24);type.scale(2,2)
- type.fillStyle=ink;type.font='900 12.48px system-ui';type.textAlign='center';type.textBaseline='middle'
- type.fillText(number,0,.6,18.24)
- if(sheet.size>=224)sheet.delete(sheet.keys().next().value)
- const layers={badge,digits}
- sheet.set(key,layers)
- return layers
+ if(!sheet){sheet={shirts:new Map(),numbers:new Map()};shirtSheets.set(canvas,sheet)}
+ // The shirt rotates independently of the number. Reuse each texture across
+ // the lineup, including players sharing a number color on opposing teams.
+ const kitKey=dye+'|'+kit.trim,numberKey=ink+'|'+number
+ let badge=sheet.shirts.get(kitKey),digits=sheet.numbers.get(numberKey)
+ if(!badge){
+  badge=document.createElement('canvas')
+  badge.width=badge.height=72
+  const ctx=badge.getContext('2d')
+  ctx.translate(36,36);ctx.scale(2,2)
+  ctx.save();ctx.rotate(Math.PI/2)
+   ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
+   ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
+   ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
+   ctx.fillStyle=kit.trim;ctx.fillRect(-8,8,16,2)
+   ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(0,-7);ctx.lineTo(4,-11);ctx.stroke()
+  ctx.fillStyle='#ffffff1c';ctx.fillRect(-8,-7,6,14)
+  ctx.fillStyle='#09142633';ctx.fillRect(5,-7,3,14)
+  ctx.restore()
+  if(sheet.shirts.size>=32)sheet.shirts.clear()
+  sheet.shirts.set(kitKey,badge)
+ }
+ if(!digits){
+  digits=document.createElement('canvas')
+  digits.width=digits.height=48
+  const type=digits.getContext('2d')
+  type.translate(24,24);type.scale(2,2)
+  type.fillStyle=ink;type.font='900 12.48px system-ui';type.textAlign='center';type.textBaseline='middle'
+  type.fillText(number,0,.6,18.24)
+  if(sheet.numbers.size>=224)sheet.numbers.clear()
+  sheet.numbers.set(numberKey,digits)
+ }
+ return {badge,digits}
 }
 let reducedMotion
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
@@ -292,7 +299,23 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    ctx.scale(zoom,zoom);
   }
  }
- ctx.drawImage(m.pitchTexture,0,0);
+ // Scale the static field only once at the actual backing-store resolution.
+ // Camera cuts and goal celebrations sample the original texture directly.
+ if(!party&&!m.tv?.replayZoom&&w&&h&&w<=1500&&h<=825&&(w!==1000||h!==550)){
+  const entry=stadiumTextures.get(canvas)
+  let scaled=entry.scaled
+  if(!scaled||scaled.width!==w||scaled.height!==h){
+   scaled=document.createElement('canvas')
+   scaled.width=w;scaled.height=h
+   const field=scaled.getContext('2d',{alpha:false})
+   field.setTransform(w/1000,0,0,h/550,0,0)
+   field.drawImage(entry.texture,0,0)
+   entry.scaled=scaled
+  }
+  ctx.resetTransform()
+  ctx.drawImage(scaled,0,0)
+  ctx.setTransform(w/1000,0,0,h/550,0,0)
+ }else ctx.drawImage(m.pitchTexture,0,0);
  // Use already visible poses. Replay traces stop at the current sample.
  if(!party&&(c.highlight||m.tv?.replayZoom)){
   const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
