@@ -16,9 +16,10 @@ try {
   await p.fill('[name=password]',user.password)
   await p.press('[name=password]','Enter')
   await p.locator('nav button').nth(2).click()
+  const tables = process.argv.includes('--tables')
   const compact = process.argv.includes('--compact')
   const prefix = compact ? 'precisao/compacto' : 'permissoes/parte'
-  await p.getByLabel('Imagem do elenco').setInputFiles([0,1,2].map(i=>'avaliacao-teraclub/'+prefix+i+'.jpg'))
+  await p.getByLabel('Imagem do elenco').setInputFiles(tables ? ['avaliacao-teraclub/conferencia/vazios.jpg','avaliacao-teraclub/conferencia/invertida.jpg','avaliacao-teraclub/precisao/colunas.png'] : [0,1,2].map(i=>'avaliacao-teraclub/'+prefix+i+'.jpg'))
   await p.locator('.preview').nth(2).waitFor()
   calls.length = 0
   await p.getByText('Ler neste aparelho',{exact:true}).click()
@@ -26,10 +27,15 @@ try {
   const text = await p.locator('.local-reading pre').allTextContents()
   console.log(text.join('\n'))
   assert(text.every(s=>s.includes('OVR')))
-  if (!compact) {
+  if (!compact && !tables) {
     assert(text[0].includes('71') && text[2].includes('Íris') && text[2].includes('68'))
     assert(text[2].split('\n').some(line=>line.includes('Kiko') && line.includes('⚠') && line.includes('?')))
   }
+  const filter=p.getByRole('button',{name:'Só linhas para conferir'})
+  await filter.click()
+  assert.equal(await filter.getAttribute('aria-pressed'),'true')
+  await filter.click()
+  assert.deepEqual(await p.locator('.local-reading pre').allTextContents(),text)
   assert.deepEqual(calls,[])
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await p.getByText('Limpar leitura',{exact:true}).click()

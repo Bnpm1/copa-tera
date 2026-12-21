@@ -27,7 +27,7 @@ async function read(images, progress, lang, factor) {
       canvas.height = Math.max(1, Math.round(h*scale))
       canvas.getContext('2d').drawImage(img,img.width*left/100,img.height*top/100,w,h,0,0,canvas.width,canvas.height)
       const result = await worker.recognize(canvas, {}, {tsv:true})
-      text.push(result.data.tsv)
+      text.push({tsv:result.data.tsv,scale:canvas.width/w})
     }
     return text
   } finally {
@@ -38,5 +38,5 @@ async function read(images, progress, lang, factor) {
 export async function transcribe(images, progress) {
   const first = await read(images, progress, 'por', 1.25)
   const second = await read(images, i=>progress(i+images.length), 'eng', 2.5)
-  return first.map((tsv,i)=>review(tsv,second[i]))
+  return first.map(({tsv,scale},i)=>review(tsv,second[i].tsv,[scale,second[i].scale]))
 }
