@@ -1,0 +1,64 @@
+vite v6.4.6 building for production...
+transforming...
+✓ 1663 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/studio-clock-BJA1H1VO.js                  0.04 kB
+dist/index.html                                       0.86 kB │ gzip:  0.41 kB
+dist/club/index.html                                  1.32 kB │ gzip:  0.55 kB
+dist/assets/JRF-9pWyt8Xt.webp                         4.22 kB
+dist/assets/IJU-3R3VDE7f.webp                         4.34 kB
+dist/assets/MBJ-UoALJ_nj.webp                         7.76 kB
+dist/assets/XPP-D2Q4BICx.webp                        10.36 kB
+dist/assets/Narracao-Co4fgWNU.js                     13.04 kB
+dist/assets/TTS-CvVD0vk6.webp                        16.29 kB
+dist/assets/CFC-Chu_XLNe.webp                        17.73 kB
+dist/assets/PAR-DcKjHglK.webp                        23.86 kB
+dist/assets/SLF-D1hGieri.webp                        25.94 kB
+dist/assets/MLB-CqPoxlzi.webp                        28.38 kB
+dist/assets/lim-escudo-FqjBqGkJ.webp                 73.40 kB
+dist/assets/REU-BTa2equo.webp                        77.00 kB
+dist/assets/KMK-C2hDJ1Zs.webp                        82.51 kB
+dist/assets/GDF-BQvr3Oey.webp                        93.66 kB
+dist/assets/limoeiro-DIFKQzMB.webp                  101.12 kB
+dist/assets/worker.min-32WLk7pY.js                  111.31 kB
+dist/assets/cartoon-efWwclzA.webp                   174.65 kB
+dist/assets/live-engine-CJygercQ.js                 222.55 kB
+dist/assets/titulares-CYr3EswZ.webp                 534.06 kB
+dist/club/ocr-v1/eng.traineddata.gz               2,952.87 kB
+dist/assets/tesseract-core-lstm.wasm-DhgzXyTR.js  3,896.48 kB
+dist/assets/session-X4TxyXG1.css                      1.21 kB │ gzip:  0.59 kB
+dist/assets/broadcast-CI365KS0.css                   10.21 kB │ gzip:  3.40 kB
+dist/assets/club-Cd5ap7Vd.css                        15.88 kB │ gzip:  4.78 kB
+dist/assets/index--upbWj6m.css                      200.62 kB │ gzip: 45.29 kB
+dist/assets/local-ocr-D-XL5Erx.js                     0.87 kB │ gzip:  0.57 kB
+dist/assets/retrospect-CHo4lTsV.js                    1.13 kB │ gzip:  0.60 kB
+dist/assets/Private-CR-dX3zi.js                       2.89 kB │ gzip:  1.49 kB
+dist/assets/Museum-DqKrSucu.js                        3.47 kB │ gzip:  1.57 kB
+dist/assets/PlayerFoil-DnCrzGC-.js                    3.94 kB │ gzip:  1.99 kB
+dist/assets/Admin-BbOfNgki.js                         4.07 kB │ gzip:  1.91 kB
+dist/assets/session-CZCelMYq.js                       4.86 kB │ gzip:  2.37 kB
+dist/assets/Lineup-BMoftBES.js                        6.32 kB │ gzip:  2.53 kB
+dist/assets/Trades-CYSVNVhf.js                        6.45 kB │ gzip:  2.50 kB
+dist/assets/Competitions-BL9H_G17.js                  7.14 kB │ gzip:  2.84 kB
+dist/assets/text-reader-C00v6rLA.js                   8.80 kB │ gzip:  4.29 kB
+dist/assets/Import-goky2nLK.js                        8.94 kB │ gzip:  3.73 kB
+dist/assets/Narracao-BZs901Zk.js                     10.20 kB │ gzip:  4.46 kB
+dist/assets/clubs-COjqtcHn.js                        11.34 kB │ gzip:  5.17 kB
+dist/assets/virtual_tera-host-BWSk4Xrj.js            15.78 kB │ gzip:  6.89 kB
+dist/assets/virtual_tera-studio-cZFfxN_W.js          16.75 kB │ gzip:  6.49 kB
+dist/assets/virtual_tera-competition-DNplPQfs.js     18.65 kB │ gzip:  6.66 kB
+dist/assets/club-DSjUAjiV.js                         31.20 kB │ gzip: 12.15 kB
+dist/assets/broadcast-CwKZONjS.js                    32.74 kB │ gzip: 13.97 kB
+dist/assets/physics-DAHQaLJ7.js                      37.61 kB │ gzip: 16.05 kB
+dist/assets/virtual_tera-matchday-DRrSsZ3O.js        40.28 kB │ gzip: 14.79 kB
+dist/assets/virtual_tera-reports-RyVX_SxG.js         45.65 kB │ gzip: 14.96 kB
+dist/assets/virtual_tera-archive-C7EFo6oS.js         48.13 kB │ gzip: 15.00 kB
+dist/assets/virtual_tera-squads-kZs8Q-hJ.js          63.69 kB │ gzip: 19.07 kB
+dist/assets/virtual_tera-replay-B2Mcja-8.js          84.32 kB │ gzip: 34.13 kB
+dist/assets/club-deps-CfG-acZQ.js                   155.18 kB │ gzip: 48.35 kB
+dist/assets/vendor-0nXW3F6C.js                      172.79 kB │ gzip: 56.33 kB
+dist/assets/firebase-club-C_M0hFnl.js               231.58 kB │ gzip: 56.00 kB
+dist/assets/index-almy7AKA.js                       255.40 kB │ gzip: 97.14 kB
+dist/assets/firestore-club-CkCkBohV.js              350.42 kB │ gzip: 81.07 kB
+✓ built in 41.53s

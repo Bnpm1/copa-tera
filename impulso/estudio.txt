@@ -1,0 +1,1 @@
+Estúdio em produção, carga sob demanda, Escape e retomada automática em socket local OK

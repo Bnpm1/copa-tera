@@ -1,0 +1,21 @@
+57 triangulações e uma tabela em 12 jogos / Comparar escolhas com alternativas sob pressão e recuperar a frequência das tabelas.
+A auditoria dos 500 jogos não isolou memória / Medir se o mesmo jogador adapta a decisão a cada rival sem generalizar para outros.
+46/48 após queda, 10/12 aos 360 ms, seis consecutivas / Recuperar as duas inversões e demonstrar ganho em sequências naturais.
+41/185 rebotes ao ataque contra 32/169 / Reduzir devoluções centrais e medir disputas com três ou mais concorrentes.
+Deslocamento máximo de 2,958 dm por passo a 1× no progressivo / Quantificar freada, curva e fadiga por atributo em cada velocidade.
+Uma recepção em cada condição em 18 situações / Converter o espaço adicional em passes recebidos e finalizações.
+14/34 continuidades do volante, sem isolamento do primeiro toque / Separar domínio orientado, bola alta e perda por pressão.
+Movimento verificado em quatro velocidades, sem medida angular / Medir rotação antes do toque e deslizamento dos pés em vídeo.
+9×11 em 29,75 com duas regressões contra Campo Vivo / Rever 723580 cenário 1 e 98193 cenário 0 sem perder os demais.
+160 defesas corporais incluem situações além do mano a mano / Separar tempo de saída e fechamento de ângulo por distância.
+Sem comparação controlada entre técnicos nesta rodada / Fixar elenco e variar técnico para medir risco, ritmo e substituições.
+Oito repetições equivalentes após otimização / Validar impulso, equilíbrio e conservação de movimento em colisões múltiplas.
+Sem amostra dirigida de drible / Medir escolha de lado e retenção contra defensores com atributos distintos.
+344 recuperações em 1178 perdas, indicador indireto / Medir cortes de linhas separadamente e recuperar pressão pós-perda.
+37 para 57 triangulações, antes eram 60 / Ampliar combinações de terceiro homem e trocas com compensação.
+40 gols sinalizados na nova amostra e 11 bloqueios na reprodução estática dos 40 antigos / Distinguir desvios parciais e falhas de contato em trajetórias contínuas.
+Finalizações por técnica no CSV, sem auditoria específica da disputa / Separar impulsão, marcação e qualidade do cruzamento nas cabeçadas.
+Reposição destravada em 9405824 / Comparar variação de rotinas por adversário e resistência à pressão curta.
+Sem ensaio isolando torcida / Comparar decisões sob pressão em casa e fora com os mesmos atributos.
+1520 jogos em 38 rodadas virtuais comprovam execução / Comparar distribuição de pontos, acesso e rebaixamento em várias temporadas.
+31/120 recuperações dos laterais e 14/34 continuidades do volante / Recuperar a faixa lateral e medir reorganização após expulsões e substituições.

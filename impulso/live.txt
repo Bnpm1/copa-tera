@@ -1,0 +1,7317 @@
+{
+  "formations": {
+    "4-3-3": 2,
+    "4-4-2": 1,
+    "3-5-2": 2,
+    "4-2-3-1": 1,
+    "4-3-3 defensivo": 1,
+    "4-3-2-1": 2,
+    "3-4-3 ofensivo": 1,
+    "5-2-1-2": 1,
+    "4-1-2-3": 1
+  },
+  "intents": {
+    "escape": 55,
+    "link": 12,
+    "reset": 27,
+    "run": 8,
+    "switch": 1
+  },
+  "games": 6,
+  "minutes": 565,
+  "phases": 2290,
+  "segments": 3024,
+  "samples": 128015,
+  "renderSamples": 263508,
+  "possessedSamples": 77070,
+  "passes": 342,
+  "misses": 13,
+  "goals": 9,
+  "penalties": 10,
+  "reds": 3,
+  "physical": 48,
+  "penaltyFouls": 3,
+  "confirmed": 48,
+  "types": {
+    "foul": 25,
+    "yellow": 19,
+    "injury": 4
+  },
+  "failures": {
+    "reset": 1
+  },
+  "examples": [
+    {
+      "kind": "reset",
+      "n": 1,
+      "i": 85,
+      "detail": 311.10745288100935
+    }
+  ],
+  "maxContactGap": 25.921180845503656,
+  "minContactGap": 23.99996655775465,
+  "minContactMs": 179.99999999999886,
+  "maxPossessionGap": 20.954506688227006,
+  "maxBoundary": 0.00003062066981211138,
+  "maxPlayerStep1x": 2.95969873165565,
+  "maxBallStep1x": 29.552754813325286,
+  "regulationMin": 180000,
+  "regulationMax": 180000,
+  "addedMin": 4000,
+  "addedMax": 14000,
+  "windows": 565,
+  "addedCounts": {
+    "2": 2,
+    "4": 2,
+    "6": 1,
+    "7": 1
+  },
+  "scenarios": {
+    "three": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "reach": [
+      18.16,
+      21.46,
+      21.35,
+      13.76
+    ],
+    "press": [
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        3,
+        3,
+        3
+      ]
+    ]
+  },
+  "audit": [
+    {
+      "n": 0,
+      "startSeed": 9405824,
+      "openings": 0,
+      "completedOpenings": 0,
+      "reviews": 0,
+      "shootout": [],
+      "dives": 6,
+      "claims": 0,
+      "midfield": [
+        564,
+        0,
+        1
+      ],
+      "contests": [
+        {
+          "event": 5,
+          "players": [
+            "1-1",
+            "0-10",
+            "1-2"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 7,
+          "players": [
+            "0-3",
+            "1-10",
+            "0-4"
+          ],
+          "winner": "0-4",
+          "stable": "0-4"
+        },
+        {
+          "event": 12,
+          "players": [
+            "0-7",
+            "1-9",
+            "1-10"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 13,
+          "players": [
+            "1-9",
+            "0-7",
+            "1-10"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 25,
+          "players": [
+            "1-6",
+            "0-6",
+            "1-8"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        },
+        {
+          "event": 33,
+          "players": [
+            "1-10",
+            "0-7",
+            "1-6"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        },
+        {
+          "event": 36,
+          "players": [
+            "0-5",
+            "1-6",
+            "0-4"
+          ],
+          "winner": "0-5",
+          "stable": "0-5"
+        },
+        {
+          "event": 42,
+          "players": [
+            "0-5",
+            "1-10",
+            "0-3"
+          ],
+          "winner": "0-5",
+          "stable": "0-5"
+        },
+        {
+          "event": 45,
+          "players": [
+            "0-9",
+            "1-1",
+            "1-2"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 50,
+          "players": [
+            "0-2",
+            "1-8",
+            "0-3"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 53,
+          "players": [
+            "1-6",
+            "0-2",
+            "1-7"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        },
+        {
+          "event": 54,
+          "players": [
+            "0-2",
+            "1-7",
+            "0-6"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 56,
+          "players": [
+            "0-2",
+            "1-7",
+            "1-6"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 63,
+          "players": [
+            "0-2",
+            "1-6",
+            "0-7"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 65,
+          "players": [
+            "0-7",
+            "1-5",
+            "0-10"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 66,
+          "players": [
+            "1-4",
+            "0-8",
+            "1-6"
+          ],
+          "winner": "1-4",
+          "stable": "1-4"
+        },
+        {
+          "event": 68,
+          "players": [
+            "1-8",
+            "0-4",
+            "0-6"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 71,
+          "players": [
+            "1-3",
+            "0-4",
+            "1-4"
+          ],
+          "winner": "1-3",
+          "stable": "1-3"
+        },
+        {
+          "event": 75,
+          "players": [
+            "0-3",
+            "1-8",
+            "0-5"
+          ],
+          "winner": "0-3",
+          "stable": "0-3"
+        },
+        {
+          "event": 78,
+          "players": [
+            "0-3",
+            "1-4",
+            "1-6"
+          ],
+          "winner": "0-3",
+          "stable": "0-3"
+        },
+        {
+          "event": 84,
+          "players": [
+            "0-7",
+            "1-7",
+            "0-6"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 91,
+          "players": [
+            "1-6",
+            "0-10",
+            "1-5"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        }
+      ],
+      "drama": false,
+      "extra": 0,
+      "shots": [
+        {
+          "wrist": {
+            "elapsed": 659.6351351351351,
+            "handMargin": 57.66692529603551,
+            "handZ": 10.183145008390461,
+            "height": 10.897887229919434
+          },
+          "gloves": {
+            "margin": 54.434437812955146,
+            "left": 90.68567940623198,
+            "right": 78.91348121664169,
+            "height": 10.734649658203125,
+            "reach": 21.47904340368654,
+            "u": 0.7567567567567568
+          },
+          "raw": 0.0853,
+          "creation": 0.098,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "forte",
+          "range": 305,
+          "arc": 17,
+          "gap": 90,
+          "xg": 0.0771,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.051,
+          "creation": 0.064,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "LE",
+          "kind": "forte",
+          "range": 373,
+          "arc": 14,
+          "gap": 63,
+          "xg": 0.0427,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.1725,
+          "creation": 0.094,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "free",
+          "range": 307,
+          "arc": 16,
+          "gap": 82,
+          "xg": 0.1417,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 437.49999999999994,
+            "handMargin": -4.612097157060921,
+            "handZ": 10.585431675226125,
+            "height": 10.46902847290039
+          },
+          "gloves": {
+            "margin": -2.9584021895297674,
+            "left": 31.472350529914948,
+            "right": 21.520641214156772,
+            "height": 10.660329818725586,
+            "reach": 21.47904340368654,
+            "u": 0.5441176470588235
+          },
+          "raw": 0.309,
+          "creation": 0.142,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "PD",
+          "kind": "forte",
+          "range": 147,
+          "arc": 33,
+          "gap": 3,
+          "xg": 0.1275,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.1401,
+          "creation": 0.082,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "forte",
+          "range": 306,
+          "arc": 17,
+          "gap": 55,
+          "xg": 0.0694,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.0431,
+          "creation": 0.066,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "LE",
+          "kind": "forte",
+          "range": 308,
+          "arc": 16,
+          "gap": 19,
+          "xg": 0.0391,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 362.5,
+            "handMargin": 45.72101093832319,
+            "handZ": 9.040644773744802,
+            "height": 8.020951271057129
+          },
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-8": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-4": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 38.827153314418524,
+            "left": 75.29835987551566,
+            "right": 63.30619671810506,
+            "height": 10.033053398132324,
+            "reach": 21.47904340368654,
+            "u": 0.6333333333333333
+          },
+          "raw": 0.197,
+          "creation": 0.168,
+          "post": 0,
+          "inFlight": false,
+          "duel": -19,
+          "header": true,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "peito",
+          "range": 102,
+          "arc": 39,
+          "gap": 55,
+          "xg": 0.2444,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 600,
+            "handMargin": 4.832751948999773,
+            "handZ": 10.366036279096768,
+            "height": 10.926128387451172
+          },
+          "gloves": {
+            "margin": -1.6777765611770974,
+            "left": 22.801266842509442,
+            "right": 34.772359826514084,
+            "height": 10.607024192810059,
+            "reach": 21.47904340368654,
+            "u": 0.7794117647058824
+          },
+          "raw": 0.191,
+          "creation": 0.093,
+          "post": null,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "forte",
+          "range": 252,
+          "arc": 20,
+          "gap": 31,
+          "xg": 0.0846,
+          "result": "goal",
+          "pre": "shot"
+        }
+      ],
+      "saves": [
+        [],
+        []
+      ],
+      "rebounds": [
+        {
+          "kind": "passMiss",
+          "m": 6,
+          "won": "1-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 8,
+          "won": "0-4",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 13,
+          "won": "0-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 14,
+          "won": "1-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 26,
+          "won": "1-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 34,
+          "won": "1-10",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 37,
+          "won": "0-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 43,
+          "won": "0-5",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "tackle",
+          "m": 46,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 51,
+          "won": "0-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 54,
+          "won": "1-6",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 55,
+          "won": "0-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 57,
+          "won": "0-2",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 64,
+          "won": "0-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 66,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 67,
+          "won": "1-4",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 69,
+          "won": "1-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 72,
+          "won": "1-3",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 76,
+          "won": "0-3",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 79,
+          "won": "0-3",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 85,
+          "won": "0-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 92,
+          "won": "1-6",
+          "attack": false,
+          "next": false,
+          "shot": false
+        }
+      ],
+      "decoys": [
+        {
+          "guard": "0-3",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 41,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 8,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 8,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -17,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-1",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 72,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -21,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-6",
+          "runner": "1-8",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 29,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-8",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 80,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -83,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -4,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -4,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-5",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -16,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -145,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 85,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -31,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-5",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 11,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -79,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 21,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -48,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -4,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -14,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 26,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 9,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-8",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -4,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -33,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-8",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -137,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-8",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 7,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-8",
+          "runner": "0-8",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -38,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-7",
+          "runner": "0-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -79,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-7",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 14,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        }
+      ]
+    },
+    {
+      "n": 1,
+      "startSeed": 2076757810,
+      "openings": 0,
+      "completedOpenings": 0,
+      "reviews": 0,
+      "shootout": [],
+      "dives": 14,
+      "claims": 0,
+      "midfield": [
+        828,
+        0,
+        1
+      ],
+      "contests": [
+        {
+          "event": 0,
+          "players": [
+            "0-8",
+            "1-9",
+            "0-7"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 2,
+          "players": [
+            "1-4",
+            "0-9",
+            "1-6"
+          ],
+          "winner": "1-4",
+          "stable": "1-4"
+        },
+        {
+          "event": 3,
+          "players": [
+            "1-6",
+            "0-9",
+            "1-4"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        },
+        {
+          "event": 4,
+          "players": [
+            "1-6",
+            "0-9",
+            "1-4"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        },
+        {
+          "event": 13,
+          "players": [
+            "1-5",
+            "0-2",
+            "1-10"
+          ],
+          "winner": "1-5",
+          "stable": "1-5"
+        },
+        {
+          "event": 15,
+          "players": [
+            "1-9",
+            "0-3",
+            "0-2"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 17,
+          "players": [
+            "1-2",
+            "0-4",
+            "1-10"
+          ],
+          "winner": "1-2",
+          "stable": "1-2"
+        },
+        {
+          "event": 19,
+          "players": [
+            "1-9",
+            "0-7",
+            "1-5"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 21,
+          "players": [
+            "1-7",
+            "0-5",
+            "1-10"
+          ],
+          "winner": "1-7",
+          "stable": "1-7"
+        },
+        {
+          "event": 23,
+          "players": [
+            "1-1",
+            "0-9",
+            "1-3"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 26,
+          "players": [
+            "1-5",
+            "0-10",
+            "1-2"
+          ],
+          "winner": "1-5",
+          "stable": "1-5"
+        },
+        {
+          "event": 29,
+          "players": [
+            "1-9",
+            "0-3",
+            "1-7"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 34,
+          "players": [
+            "0-2",
+            "1-9",
+            "0-1"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 50,
+          "players": [
+            "1-9",
+            "0-2",
+            "0-1"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 52,
+          "players": [
+            "1-9",
+            "0-2",
+            "1-10"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 58,
+          "players": [
+            "1-9",
+            "0-3",
+            "1-10"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 59,
+          "players": [
+            "1-10",
+            "0-1",
+            "1-9"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        },
+        {
+          "event": 61,
+          "players": [
+            "1-9",
+            "0-1",
+            "1-10"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 65,
+          "players": [
+            "0-6",
+            "1-7",
+            "1-5"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 70,
+          "players": [
+            "1-7",
+            "0-2",
+            "1-9"
+          ],
+          "winner": "1-7",
+          "stable": "1-7"
+        },
+        {
+          "event": 72,
+          "players": [
+            "0-7",
+            "1-3",
+            "1-10"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 74,
+          "players": [
+            "1-1",
+            "0-9",
+            "1-3"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 77,
+          "players": [
+            "1-10",
+            "0-6",
+            "0-10"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        },
+        {
+          "event": 83,
+          "players": [
+            "0-10",
+            "1-9",
+            "1-10"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 87,
+          "players": [
+            "1-1",
+            "0-9",
+            "1-2"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 88,
+          "players": [
+            "0-5",
+            "1-2",
+            "1-1"
+          ],
+          "winner": "0-5",
+          "stable": "0-5"
+        },
+        {
+          "event": 90,
+          "players": [
+            "0-5",
+            "1-2",
+            "1-3"
+          ],
+          "winner": "1-2",
+          "stable": "1-2"
+        }
+      ],
+      "drama": true,
+      "extra": 0,
+      "shots": [
+        {
+          "wrist": {
+            "elapsed": 312.5,
+            "handMargin": 44.50523524863095,
+            "handZ": 8.945714806778582,
+            "height": 7.054133415222168
+          },
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-1": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-2": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 35.98329206405433,
+            "left": 74.6599672254867,
+            "right": 62.66733546774087,
+            "height": 9.605452537536621,
+            "reach": 23.684043403686537,
+            "u": 0.6
+          },
+          "raw": 0.09,
+          "creation": 0.136,
+          "post": 0,
+          "inFlight": false,
+          "duel": -19,
+          "header": true,
+          "followUp": false,
+          "pos": "LD",
+          "kind": "peito",
+          "range": 102,
+          "arc": 40,
+          "gap": 15,
+          "xg": 0.1619,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 350,
+            "handMargin": 48.27041198007097,
+            "handZ": 12.755604530506542,
+            "height": 14.892518043518066
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "1-9": {
+              "lift": 1,
+              "at": 750
+            },
+            "0-4": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 44.43549390517402,
+            "left": 68.91453730886056,
+            "right": 80.60177914974153,
+            "height": 14.680445671081543,
+            "reach": 21.47904340368654,
+            "u": 0.4411764705882353
+          },
+          "raw": 0.23,
+          "creation": 0.146,
+          "post": 0,
+          "inFlight": false,
+          "duel": 41,
+          "header": true,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "cabeça",
+          "range": 97,
+          "arc": 43,
+          "gap": 15,
+          "xg": 0.4529,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "touch": "após domínio de peito",
+          "peaks": {
+            "1-2": {
+              "lift": 1,
+              "at": 750
+            },
+            "0-4": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "raw": 0.203,
+          "creation": 0.143,
+          "post": 0,
+          "inFlight": true,
+          "duel": 29,
+          "header": true,
+          "followUp": false,
+          "pos": "ZAG",
+          "kind": "peito",
+          "range": 97,
+          "arc": 43,
+          "gap": 10,
+          "xg": 0.1945,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 936.1036376953125,
+            "y": 266.4136962890625,
+            "height": 9.861162185668945,
+            "left": 8.12737807438357,
+            "right": 4.922701016867748,
+            "margin": -21.76134238681879,
+            "elapsed": 737.5,
+            "reactionMs": 60.8125,
+            "handZ": 8.999999651140023,
+            "handMargin": 7.876743444781608,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 712.5,
+            "handMargin": 2.3825595130321453,
+            "handZ": 8.999999651140023,
+            "height": 10.153775215148926
+          },
+          "gloves": {
+            "margin": -21.76134238681879,
+            "left": 8.12737807438357,
+            "right": 4.922701016867748,
+            "height": 9.861162185668945,
+            "reach": 23.684043403686537,
+            "u": 0.8676470588235294
+          },
+          "raw": 0.0248,
+          "creation": 0.047,
+          "post": null,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MC",
+          "kind": "forte",
+          "range": 415,
+          "arc": 12,
+          "gap": 42,
+          "xg": 0.0291,
+          "result": "save",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 575,
+            "handMargin": 53.41176985622061,
+            "handZ": 1.383673158169083,
+            "height": 1.7886821031570435
+          },
+          "gloves": {
+            "margin": 48.27330074099556,
+            "left": 74.9573441446821,
+            "right": 86.74694248266906,
+            "height": 1.7778910398483276,
+            "reach": 23.684043403686537,
+            "u": 0.7352941176470589
+          },
+          "raw": 0.0421,
+          "creation": 0.07,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "rasteira",
+          "range": 304,
+          "arc": 17,
+          "gap": 26,
+          "xg": 0.0572,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.136,
+          "creation": 0.107,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "forte",
+          "range": 232,
+          "arc": 22,
+          "gap": 39,
+          "xg": 0.088,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 450,
+            "handMargin": 21.433116165918868,
+            "handZ": 13.1659962152362,
+            "height": 14.037433624267578
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "1-2": {
+              "lift": 1,
+              "at": 750
+            },
+            "0-6": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 6.6581737875634595,
+            "left": 31.13721719125,
+            "right": 42.304863376608516,
+            "height": 11.812797546386719,
+            "reach": 21.47904340368654,
+            "u": 0.7647058823529411
+          },
+          "raw": 0.208,
+          "creation": 0.146,
+          "post": null,
+          "inFlight": false,
+          "duel": 41,
+          "header": true,
+          "followUp": false,
+          "pos": "ZAG",
+          "kind": "cabeça",
+          "range": 97,
+          "arc": 43,
+          "gap": 15,
+          "xg": 0.4413,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 612.5,
+            "handMargin": 35.879715359072655,
+            "handZ": 10.108079153365777,
+            "height": 10.88430404663086
+          },
+          "gloves": {
+            "margin": 32.56652860198484,
+            "left": 59.25057200567138,
+            "right": 70.79848737950418,
+            "height": 10.692840576171875,
+            "reach": 23.684043403686537,
+            "u": 0.7647058823529411
+          },
+          "raw": 0.0412,
+          "creation": 0.079,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MD",
+          "kind": "forte",
+          "range": 302,
+          "arc": 17,
+          "gap": 44,
+          "xg": 0.0482,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 612.5,
+            "handMargin": 50.84615091084246,
+            "handZ": 10.047074526765654,
+            "height": 10.88430404663086
+          },
+          "gloves": {
+            "margin": 51.39452932434569,
+            "left": 86.7456445651077,
+            "right": 75.87357272803223,
+            "height": 10.767660140991211,
+            "reach": 21.47904340368654,
+            "u": 0.75
+          },
+          "raw": 0.048,
+          "creation": 0.042,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "ME",
+          "kind": "forte",
+          "range": 387,
+          "arc": 13,
+          "gap": 6,
+          "xg": 0.0265,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 612.5,
+            "handMargin": 55.559445681632674,
+            "handZ": 10.162455626749276,
+            "height": 10.88430404663086
+          },
+          "gloves": {
+            "margin": 49.569777036980746,
+            "left": 88.10252713769073,
+            "right": 76.25382044066728,
+            "height": 10.692840576171875,
+            "reach": 23.684043403686537,
+            "u": 0.7647058823529411
+          },
+          "raw": 0.0372,
+          "creation": 0.065,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MD",
+          "kind": "forte",
+          "range": 307,
+          "arc": 16,
+          "gap": 17,
+          "xg": 0.038,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.0755,
+          "creation": 0.068,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "rasteira",
+          "range": 307,
+          "arc": 16,
+          "gap": 25,
+          "xg": 0.0654,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 375,
+            "handMargin": 61.96748715866775,
+            "handZ": 8.41958607821845,
+            "height": 7.60822868347168
+          },
+          "gloves": {
+            "margin": 53.87692241735963,
+            "left": 90.33319214112389,
+            "right": 78.35596582104617,
+            "height": 9.255287170410156,
+            "reach": 21.47904340368654,
+            "u": 0.5588235294117647
+          },
+          "raw": 0.39,
+          "creation": 0.158,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "colocada",
+          "range": 154,
+          "arc": 20,
+          "gap": 65,
+          "xg": 0.2721,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.0882,
+          "creation": 0.072,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "rasteira",
+          "range": 321,
+          "arc": 16,
+          "gap": 44,
+          "xg": 0.0746,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.0529,
+          "creation": 0.088,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "MD",
+          "kind": "forte",
+          "range": 304,
+          "arc": 16,
+          "gap": 66,
+          "xg": 0.0587,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 612.5,
+            "handMargin": 73.79443209899371,
+            "handZ": 1.3643965268142733,
+            "height": 1.7830836772918701
+          },
+          "gloves": {
+            "margin": 71.6595806098251,
+            "left": 96.13862401351165,
+            "right": 107.83213201176886,
+            "height": 1.762515664100647,
+            "reach": 21.47904340368654,
+            "u": 0.7647058823529411
+          },
+          "raw": 0.0588,
+          "creation": 0.049,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "rasteira",
+          "range": 390,
+          "arc": 13,
+          "gap": 33,
+          "xg": 0.046,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 65.88829040527344,
+            "y": 246.79083251953125,
+            "height": 1.762515664100647,
+            "left": 19.810123231317597,
+            "right": 30.312746713212317,
+            "margin": -4.668920172368942,
+            "elapsed": 650,
+            "reactionMs": 95.8125,
+            "handZ": 1.3682533840724975,
+            "handMargin": 7.011140050398181,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 600,
+            "handMargin": -5.085635919331575,
+            "handZ": 1.3682533840724975,
+            "height": 1.7866131067276
+          },
+          "gloves": {
+            "margin": -4.668920172368942,
+            "left": 19.810123231317597,
+            "right": 30.312746713212317,
+            "height": 1.762515664100647,
+            "reach": 21.47904340368654,
+            "u": 0.7647058823529411
+          },
+          "raw": 0.154,
+          "creation": 0.111,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "rasteira",
+          "range": 212,
+          "arc": 23,
+          "gap": 27,
+          "xg": 0.1185,
+          "result": "post",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 850,
+            "handMargin": 184.9439308376293,
+            "handZ": 7.600000330861953,
+            "height": 8
+          },
+          "gloves": {
+            "margin": 184.6474731081051,
+            "left": 214.43880498200681,
+            "right": 211.33151651179162,
+            "height": 8,
+            "reach": 23.684043403686537,
+            "u": 1
+          },
+          "raw": 0.0392,
+          "creation": 0.064,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MD",
+          "kind": "forte",
+          "range": 316,
+          "arc": 16,
+          "gap": 21,
+          "xg": 0.0376,
+          "result": "block",
+          "pre": "shot"
+        }
+      ],
+      "saves": [
+        [
+          {
+            "k": 56,
+            "x": 918.00537109375,
+            "y": 264.66436767578125,
+            "height": 10.283584594726562,
+            "part": "corpo",
+            "impactSpeed": 0.48831971299314914,
+            "pose": {
+              "x": 934.3649291992188,
+              "y": 264.4938049316406,
+              "vx": 13.3935546875,
+              "vy": 4.781494140625
+            },
+            "reversal": false,
+            "penetration": 0.5866826232903346,
+            "hand": "D",
+            "contact": 0.8235294117647058,
+            "reach": [
+              17.568638758567623,
+              17.451749538933615
+            ],
+            "wristPlan": {
+              "begin": 137.5,
+              "reachMs": 205.6431153353733,
+              "shift": 8.048928241303756,
+              "push": -18.204,
+              "projected": 10.221376932925342,
+              "duration": 850,
+              "hands": [
+                {
+                  "sign": -1,
+                  "begin": 163.75,
+                  "reachMs": 205.6431153353733,
+                  "push": -10.55832,
+                  "shift": -3,
+                  "z": 8.999999651140023
+                },
+                {
+                  "sign": 1,
+                  "begin": 137.5,
+                  "reachMs": 205.6431153353733,
+                  "push": -10.55832,
+                  "shift": 3,
+                  "z": 8.999999651140023
+                }
+              ]
+            },
+            "corner": false,
+            "style": "desvio",
+            "surfaceContact": true,
+            "chain": 1,
+            "residual": 0,
+            "recoveryMs": 564.9092882729942,
+            "ricochet": true,
+            "index": 23,
+            "keeper": "1-0",
+            "spill": true,
+            "m": 24,
+            "range": 415,
+            "ms": 162808.812627259,
+            "interval": null,
+            "trace": [
+              {
+                "dt": 0,
+                "id": null
+              },
+              {
+                "dt": 1342,
+                "id": "1-1"
+              }
+            ],
+            "touches": [],
+            "control": [
+              null,
+              null,
+              "1-1"
+            ]
+          }
+        ],
+        []
+      ],
+      "rebounds": [
+        {
+          "kind": "tackle",
+          "m": 1,
+          "won": "0-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 3,
+          "won": "1-4",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 4,
+          "won": "1-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 5,
+          "won": "1-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 14,
+          "won": "1-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 16,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "choice": "pass",
+          "kind": "block",
+          "m": 18,
+          "won": "1-2",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 20,
+          "won": "1-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 22,
+          "won": "1-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "save",
+          "m": 24,
+          "won": "1-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 27,
+          "won": "1-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 30,
+          "won": "1-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 35,
+          "won": "0-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 51,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 53,
+          "won": "1-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "choice": "pass",
+          "kind": "block",
+          "m": 59,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 60,
+          "won": "1-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "tackle",
+          "m": 62,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 66,
+          "won": "0-6",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 71,
+          "won": "1-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 73,
+          "won": "0-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 75,
+          "won": "1-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 78,
+          "won": "1-10",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 84,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 88,
+          "won": "1-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 89,
+          "won": "0-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "tackle",
+          "m": 91,
+          "won": "1-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        }
+      ],
+      "decoys": [
+        {
+          "guard": "1-5",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 33,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 5,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -41,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 19,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-6",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-8",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -5,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-7",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 4,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -14,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 45,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 18,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 6,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -22,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-8",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 163,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 8,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 0,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 10,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -69,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -14,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-8",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 8,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -90,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-6",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 7,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 31,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-1",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -50,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 14,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -9,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -195,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "startSeed": 1224649834,
+      "openings": 0,
+      "completedOpenings": 0,
+      "reviews": 0,
+      "shootout": [],
+      "dives": 9,
+      "claims": 1,
+      "midfield": [
+        752,
+        2,
+        1
+      ],
+      "contests": [
+        {
+          "event": 3,
+          "players": [
+            "1-5",
+            "0-7",
+            "1-3"
+          ],
+          "winner": "1-5",
+          "stable": "1-5"
+        },
+        {
+          "event": 4,
+          "players": [
+            "0-7",
+            "1-7",
+            "1-5"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 5,
+          "players": [
+            "0-10",
+            "1-4",
+            "0-7"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 8,
+          "players": [
+            "0-3",
+            "1-8",
+            "0-2"
+          ],
+          "winner": "0-3",
+          "stable": "0-3"
+        },
+        {
+          "event": 12,
+          "players": [
+            "0-6",
+            "1-6",
+            "0-10"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 21,
+          "players": [
+            "1-2",
+            "0-10",
+            "1-1"
+          ],
+          "winner": "1-2",
+          "stable": "1-2"
+        },
+        {
+          "event": 24,
+          "players": [
+            "1-2",
+            "0-8",
+            "0-10"
+          ],
+          "winner": "1-2",
+          "stable": "1-2"
+        },
+        {
+          "event": 27,
+          "players": [
+            "0-1",
+            "1-7",
+            "0-2"
+          ],
+          "winner": "0-1",
+          "stable": "0-1"
+        },
+        {
+          "event": 31,
+          "players": [
+            "0-8",
+            "1-9",
+            "0-7"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 41,
+          "players": [
+            "0-8",
+            "1-1",
+            "0-10"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 46,
+          "players": [
+            "0-10",
+            "1-5",
+            "0-1"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 52,
+          "players": [
+            "0-7",
+            "1-8",
+            "0-5"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 59,
+          "players": [
+            "0-7",
+            "1-7",
+            "0-10"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 61,
+          "players": [
+            "0-10",
+            "1-6",
+            "1-1"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 62,
+          "players": [
+            "1-7",
+            "0-8",
+            "0-6"
+          ],
+          "winner": "1-7",
+          "stable": "1-7"
+        },
+        {
+          "event": 64,
+          "players": [
+            "0-8",
+            "1-10",
+            "0-6"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 70,
+          "players": [
+            "0-5",
+            "1-10",
+            "0-6"
+          ],
+          "winner": "0-5",
+          "stable": "0-5"
+        },
+        {
+          "event": 74,
+          "players": [
+            "0-9",
+            "1-1",
+            "0-10"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 80,
+          "players": [
+            "0-6",
+            "1-6",
+            "0-10"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 86,
+          "players": [
+            "1-1",
+            "0-10",
+            "0-1"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 87,
+          "players": [
+            "0-6",
+            "1-3",
+            "1-9"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 89,
+          "players": [
+            "1-1",
+            "0-10",
+            "1-4"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 92,
+          "players": [
+            "0-10",
+            "1-1",
+            "0-1"
+          ],
+          "winner": "0-1",
+          "stable": "0-1"
+        }
+      ],
+      "drama": false,
+      "extra": 0,
+      "shots": [
+        {
+          "raw": 0.0853,
+          "creation": 0.07,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "ME",
+          "kind": "rasteira",
+          "range": 303,
+          "arc": 17,
+          "gap": 25,
+          "xg": 0.069,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 630.608108108108,
+            "handMargin": 66.32635398366217,
+            "handZ": 10.249419194196717,
+            "height": 10.960277557373047
+          },
+          "gloves": {
+            "margin": 60.96409824026146,
+            "left": 99.43146712943829,
+            "right": 87.648141643948,
+            "height": 10.798348426818848,
+            "reach": 23.684043403686537,
+            "u": 0.7432432432432432
+          },
+          "raw": 0.0421,
+          "creation": 0.078,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "forte",
+          "range": 304,
+          "arc": 17,
+          "gap": 44,
+          "xg": 0.0475,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 946.4075317382812,
+            "y": 316.732666015625,
+            "height": 15.283493995666504,
+            "left": 26.693716217696068,
+            "right": 14.861282184493374,
+            "margin": -9.617761219193165,
+            "elapsed": 662.5,
+            "reactionMs": 82.875,
+            "handZ": 16.78570845335709,
+            "handMargin": 14.569653070050062,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 625,
+            "handMargin": 11.419642190272974,
+            "handZ": 16.78570845335709,
+            "height": 15.243246078491211
+          },
+          "gloves": {
+            "margin": -10.316731140592669,
+            "left": 25.768439900144887,
+            "right": 14.16231226309387,
+            "height": 15.274914741516113,
+            "reach": 21.47904340368654,
+            "u": 0.7941176470588235
+          },
+          "raw": 0.171,
+          "creation": 0.13,
+          "post": null,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "free",
+          "range": 226,
+          "arc": 22,
+          "gap": 68,
+          "xg": 0.2774,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 845.0243902439024,
+            "handMargin": 81.80424738686567,
+            "handZ": 9.5454968419593,
+            "height": 10.234235763549805
+          },
+          "gloves": {
+            "margin": 75.1717806511455,
+            "left": 101.85582405483204,
+            "right": 113.74408577234148,
+            "height": 10.005817413330078,
+            "reach": 23.684043403686537,
+            "u": 0.8536585365853658
+          },
+          "raw": 0.017,
+          "creation": 0.029,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "forte",
+          "range": 511,
+          "arc": 10,
+          "gap": 34,
+          "xg": 0.0265,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.1009,
+          "creation": 0.082,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "forte",
+          "range": 289,
+          "arc": 18,
+          "gap": 40,
+          "xg": 0.0612,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 337.5,
+            "handMargin": 43.370273776027446,
+            "handZ": 13.398879940270916,
+            "height": 15.507007598876953
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "0-3": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-1": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 39.76080714694577,
+            "left": 64.23985055063231,
+            "right": 75.87494674973675,
+            "height": 15.27431869506836,
+            "reach": 21.47904340368654,
+            "u": 0.4264705882352941
+          },
+          "raw": 0.202,
+          "creation": 0.146,
+          "post": 0,
+          "inFlight": false,
+          "duel": 46,
+          "header": true,
+          "followUp": false,
+          "pos": "ZAG",
+          "kind": "cabeça",
+          "range": 97,
+          "arc": 43,
+          "gap": 15,
+          "xg": 0.4381,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 957.8843383789062,
+            "y": 299.6162109375,
+            "height": 11.384296417236328,
+            "left": 11.126905609152972,
+            "right": 1.1429967283143767,
+            "margin": -23.336046675372163,
+            "elapsed": 587.5,
+            "reactionMs": 82.875,
+            "handZ": 13.452724280409397,
+            "handMargin": 10.390243871995327,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 487.49999999999994,
+            "handMargin": -2.1567334615488885,
+            "handZ": 13.452724280409397,
+            "height": 9.986403465270996
+          },
+          "gloves": {
+            "margin": -23.336046675372163,
+            "left": 11.126905609152972,
+            "right": 1.1429967283143767,
+            "height": 11.384296417236328,
+            "reach": 21.47904340368654,
+            "u": 0.6911764705882353
+          },
+          "matched": true,
+          "header": false,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "pen",
+          "range": null,
+          "arc": null,
+          "xg": 0.6066,
+          "result": "save"
+        },
+        {
+          "wrist": {
+            "elapsed": 300,
+            "handMargin": 58.057074355246584,
+            "handZ": 14.139307652238035,
+            "height": 15.577717781066895
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "0-5": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-4": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 50.4805010336233,
+            "left": 74.85518320981991,
+            "right": 86.67730071498003,
+            "height": 15.66260051727295,
+            "reach": 21.374682176196618,
+            "u": 0.3382352941176471
+          },
+          "raw": 0.413,
+          "creation": 0.164,
+          "post": 0,
+          "inFlight": false,
+          "duel": 36,
+          "header": true,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "cabeça",
+          "range": 100,
+          "arc": 45,
+          "gap": 32,
+          "xg": 0.5575,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 959.6043090820312,
+            "y": 295.49053955078125,
+            "height": 11.503365516662598,
+            "left": 24.565848724173666,
+            "right": 12.570852544486984,
+            "margin": -11.908190859199555,
+            "elapsed": 600,
+            "reactionMs": 82.875,
+            "handZ": 11.177052488969297,
+            "handMargin": 12.111615610285497,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 475,
+            "handMargin": -4.500146544188089,
+            "handZ": 11.177052488969297,
+            "height": 9.748481750488281
+          },
+          "gloves": {
+            "margin": -11.908190859199555,
+            "left": 24.565848724173666,
+            "right": 12.570852544486984,
+            "height": 11.503365516662598,
+            "reach": 21.47904340368654,
+            "u": 0.7058823529411765
+          },
+          "matched": true,
+          "header": false,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "pen",
+          "range": null,
+          "arc": null,
+          "xg": 0.6066,
+          "result": "save"
+        },
+        {
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-1": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-2": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "raw": 0.327,
+          "creation": 0.136,
+          "post": 0,
+          "inFlight": true,
+          "duel": 38,
+          "header": true,
+          "followUp": false,
+          "pos": "LD",
+          "kind": "peito",
+          "range": 102,
+          "arc": 40,
+          "gap": 15,
+          "xg": 0.2318,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 400,
+            "handMargin": 21.734696946459824,
+            "handZ": 11.38852275610968,
+            "height": 9.229325294494629
+          },
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-8": {
+              "lift": 1,
+              "at": 863
+            },
+            "1-6": {
+              "lift": 1,
+              "at": 863
+            }
+          },
+          "gloves": {
+            "margin": 3.084220890446563,
+            "left": 39.5033670622057,
+            "right": 27.563264294133102,
+            "height": 10.511289596557617,
+            "reach": 21.47904340368654,
+            "u": 0.6333333333333333
+          },
+          "raw": 0.448,
+          "creation": 0.163,
+          "post": null,
+          "inFlight": false,
+          "duel": 34,
+          "header": true,
+          "followUp": false,
+          "pos": "MEI",
+          "kind": "peito",
+          "range": 98,
+          "arc": 49,
+          "gap": 17,
+          "xg": 0.2613,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-6": {
+              "lift": 1,
+              "at": 957
+            },
+            "1-9": {
+              "lift": 1,
+              "at": 957
+            }
+          },
+          "raw": 0.314,
+          "creation": 0.114,
+          "post": 0,
+          "inFlight": true,
+          "duel": 22,
+          "header": true,
+          "followUp": false,
+          "pos": "VOL",
+          "kind": "peito",
+          "range": 122,
+          "arc": 34,
+          "gap": 11,
+          "xg": 0.2127,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.519,
+          "creation": 0.246,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "forte",
+          "range": 71,
+          "arc": 45,
+          "gap": 26,
+          "xg": 0.2354,
+          "result": "block",
+          "pre": "shot"
+        }
+      ],
+      "saves": [
+        [
+          {
+            "k": 38,
+            "x": 942.8425903320312,
+            "y": 296.2595520019531,
+            "height": 9.796093940734863,
+            "part": "mãos",
+            "impactSpeed": 0.1404980384750825,
+            "pose": {
+              "x": 959.6300659179688,
+              "y": 294.3548583984375,
+              "vx": -18.77197265625,
+              "vy": 1.331787109375
+            },
+            "reversal": false,
+            "penetration": 1.852402217882429,
+            "hand": "E",
+            "contact": 0.5588235294117647,
+            "reach": [
+              18.68584275412736,
+              17.41976098996766
+            ],
+            "wristPlan": {
+              "begin": 137.5,
+              "reachMs": 215.236378597953,
+              "shift": 7.616163821748347,
+              "push": -18.204,
+              "projected": 11.852724280409397,
+              "duration": 850,
+              "hands": [
+                {
+                  "sign": -1,
+                  "begin": 179.5,
+                  "reachMs": 245.36947160166642,
+                  "push": -15.837480000000001,
+                  "shift": 9.616163821748348,
+                  "z": 13.452724280409397
+                },
+                {
+                  "sign": 1,
+                  "begin": 137.5,
+                  "reachMs": 202.32219588207582,
+                  "push": -18.204,
+                  "shift": 5.616163821748347,
+                  "z": 11.452724280409397
+                }
+              ]
+            },
+            "corner": true,
+            "style": "desvio para escanteio",
+            "surfaceContact": true,
+            "chain": 1,
+            "residual": 0,
+            "recoveryMs": 1547.6840060231546,
+            "exitY": 339,
+            "crossY": 338.89788425429185,
+            "index": 39,
+            "keeper": "1-0",
+            "spill": false,
+            "m": 40,
+            "range": null,
+            "ms": 217354.3477453418,
+            "interval": null
+          },
+          {
+            "k": 35,
+            "x": 937.8375244140625,
+            "y": 291.7008056640625,
+            "height": 9.156163215637207,
+            "part": "mãos",
+            "impactSpeed": 0.14058944152976302,
+            "pose": {
+              "x": 961.0863342285156,
+              "y": 274.2065734863281,
+              "vx": -8.57177734375,
+              "vy": 16.683349609375
+            },
+            "reversal": false,
+            "penetration": 0.5419874854384421,
+            "hand": "D",
+            "contact": 0.5147058823529411,
+            "reach": [
+              33.17489278152978,
+              26.090456853040557
+            ],
+            "wristPlan": {
+              "begin": 137.5,
+              "reachMs": 216.6147375551535,
+              "shift": 14,
+              "push": -18.204,
+              "projected": 11.577052488969297,
+              "duration": 850,
+              "hands": [
+                {
+                  "sign": -1,
+                  "begin": 179.5,
+                  "reachMs": 246.94080081287498,
+                  "push": -15.837480000000001,
+                  "shift": 14,
+                  "z": 13.177052488969297
+                },
+                {
+                  "sign": 1,
+                  "begin": 137.5,
+                  "reachMs": 203.6178533018443,
+                  "push": -18.204,
+                  "shift": 12,
+                  "z": 11.177052488969297
+                }
+              ]
+            },
+            "corner": true,
+            "style": "desvio para escanteio",
+            "surfaceContact": true,
+            "chain": 1,
+            "residual": 0,
+            "recoveryMs": 1674.0125380977508,
+            "exitY": 339,
+            "crossY": 338.9009496979554,
+            "index": 45,
+            "keeper": "1-0",
+            "spill": false,
+            "m": 46,
+            "range": null,
+            "ms": 250501.58500007802,
+            "interval": null
+          }
+        ],
+        []
+      ],
+      "rebounds": [
+        {
+          "kind": "block",
+          "m": 4,
+          "won": "1-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 5,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 6,
+          "won": "0-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 9,
+          "won": "0-3",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 13,
+          "won": "0-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 22,
+          "won": "1-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 25,
+          "won": "1-2",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 28,
+          "won": "0-1",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 32,
+          "won": "0-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 42,
+          "won": "0-8",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "choice": "recycle",
+          "kind": "block",
+          "m": 47,
+          "won": "0-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "clearance",
+          "m": 53,
+          "won": "0-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 60,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 62,
+          "won": "0-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 63,
+          "won": "1-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 65,
+          "won": "0-8",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 71,
+          "won": "0-5",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 75,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 81,
+          "won": "0-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "tackle",
+          "m": 87,
+          "won": "0-10",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "choice": "recycle",
+          "kind": "block",
+          "m": 88,
+          "won": "0-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "choice": "pass",
+          "kind": "block",
+          "m": 90,
+          "won": "0-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 93,
+          "won": "0-1",
+          "attack": true,
+          "next": true,
+          "shot": false
+        }
+      ],
+      "decoys": [
+        {
+          "guard": "1-8",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 0,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-6",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -4,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -46,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-7",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 65,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 10,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 165,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 49,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -28,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 5,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 139,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 10,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 99,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 5,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 7,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 28,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-8",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -50,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-8",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 111,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -32,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-7",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -136,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -175,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 50,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -19,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "startSeed": 196232309,
+      "openings": 0,
+      "completedOpenings": 0,
+      "reviews": 0,
+      "shootout": [],
+      "dives": 13,
+      "claims": 1,
+      "midfield": [
+        663,
+        0,
+        1
+      ],
+      "contests": [
+        {
+          "event": 1,
+          "players": [
+            "1-9",
+            "0-5",
+            "1-6"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 3,
+          "players": [
+            "1-8",
+            "0-7",
+            "1-9"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 4,
+          "players": [
+            "1-8",
+            "0-3",
+            "0-2"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 8,
+          "players": [
+            "1-6",
+            "0-6",
+            "1-9"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        },
+        {
+          "event": 9,
+          "players": [
+            "1-9",
+            "0-4",
+            "1-8"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 13,
+          "players": [
+            "1-1",
+            "0-10",
+            "1-2"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 14,
+          "players": [
+            "1-1",
+            "0-10",
+            "1-2"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 18,
+          "players": [
+            "1-5",
+            "0-10",
+            "1-2"
+          ],
+          "winner": "1-5",
+          "stable": "1-5"
+        },
+        {
+          "event": 23,
+          "players": [
+            "1-5",
+            "0-9",
+            "1-6"
+          ],
+          "winner": "1-5",
+          "stable": "1-5"
+        },
+        {
+          "event": 25,
+          "players": [
+            "1-9",
+            "0-2",
+            "0-3"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 26,
+          "players": [
+            "1-9",
+            "0-1",
+            "1-10"
+          ],
+          "winner": "1-9",
+          "stable": "1-9"
+        },
+        {
+          "event": 29,
+          "players": [
+            "1-10",
+            "0-1",
+            "1-8"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        },
+        {
+          "event": 30,
+          "players": [
+            "1-8",
+            "0-1",
+            "1-10"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 34,
+          "players": [
+            "1-8",
+            "0-2",
+            "1-10"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 39,
+          "players": [
+            "1-3",
+            "0-9",
+            "1-6"
+          ],
+          "winner": "1-3",
+          "stable": "1-3"
+        },
+        {
+          "event": 42,
+          "players": [
+            "1-6",
+            "0-10",
+            "1-5"
+          ],
+          "winner": "1-6",
+          "stable": "1-6"
+        },
+        {
+          "event": 59,
+          "players": [
+            "1-5",
+            "0-6",
+            "1-10"
+          ],
+          "winner": "1-5",
+          "stable": "1-5"
+        },
+        {
+          "event": 62,
+          "players": [
+            "1-2",
+            "0-9",
+            "1-3"
+          ],
+          "winner": "1-2",
+          "stable": "1-2"
+        },
+        {
+          "event": 71,
+          "players": [
+            "1-3",
+            "0-10",
+            "1-2"
+          ],
+          "winner": "1-3",
+          "stable": "1-3"
+        },
+        {
+          "event": 72,
+          "players": [
+            "0-3",
+            "1-8",
+            "1-9"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 74,
+          "players": [
+            "1-8",
+            "0-4",
+            "1-9"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 76,
+          "players": [
+            "1-8",
+            "0-4",
+            "1-9"
+          ],
+          "winner": "1-8",
+          "stable": "1-8"
+        },
+        {
+          "event": 81,
+          "players": [
+            "1-1",
+            "0-10",
+            "1-5"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 84,
+          "players": [
+            "1-10",
+            "0-9",
+            "1-3"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        }
+      ],
+      "drama": true,
+      "extra": 0,
+      "shots": [
+        {
+          "raw": 0.382,
+          "creation": 0.127,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "forte",
+          "range": 178,
+          "arc": 28,
+          "gap": 16,
+          "xg": 0.136,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 928,
+            "handMargin": 222.51057247915733,
+            "handZ": 7.60000013313695,
+            "height": 8
+          },
+          "gloves": {
+            "margin": 223.4490242786366,
+            "left": 246.76697768987174,
+            "right": 246.66806768232314,
+            "height": 8,
+            "reach": 20.219043403686538,
+            "u": 1
+          },
+          "raw": 0.2029,
+          "creation": 0.07,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MC",
+          "kind": "forte",
+          "range": 308,
+          "arc": 17,
+          "gap": 28,
+          "xg": 0.0658,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 287.5,
+            "handMargin": 25.970146276102604,
+            "handZ": 9.031733741465677,
+            "height": 8.390950202941895
+          },
+          "gloves": {
+            "margin": -5.2156618693271,
+            "left": 18.003381534359438,
+            "right": 25.014152119190985,
+            "height": 11.285382270812988,
+            "reach": 20.219043403686538,
+            "u": 0.5147058823529411
+          },
+          "raw": 0.454,
+          "creation": 0.16,
+          "post": null,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "colocada",
+          "range": 140,
+          "arc": 19,
+          "gap": 58,
+          "xg": 0.2926,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.0304,
+          "creation": 0.061,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "ATA",
+          "kind": "forte",
+          "range": 364,
+          "arc": 14,
+          "gap": 50,
+          "xg": 0.0369,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 537.5,
+            "handMargin": 87.39664329493903,
+            "handZ": 10.383958302388736,
+            "height": 10.970281600952148
+          },
+          "gloves": {
+            "margin": 84.58203693381039,
+            "left": 107.80108033749693,
+            "right": 119.71071921910296,
+            "height": 10.926128387451172,
+            "reach": 20.219043403686538,
+            "u": 0.7058823529411765
+          },
+          "raw": 0.322,
+          "creation": 0.094,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "forte",
+          "range": 259,
+          "arc": 19,
+          "gap": 40,
+          "xg": 0.112,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 387.50000000000006,
+            "handMargin": -4.072219986295131,
+            "handZ": 11.98985270652504,
+            "height": 10.494280815124512
+          },
+          "touch": "após domínio de peito",
+          "peaks": {
+            "1-10": {
+              "lift": 1,
+              "at": 750
+            },
+            "0-3": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": -2.0385840923524086,
+            "left": 21.18045931133413,
+            "right": 31.299763755198985,
+            "height": 10.931929588317871,
+            "reach": 20.219043403686538,
+            "u": 0.55
+          },
+          "raw": 0.365,
+          "creation": 0.114,
+          "post": null,
+          "inFlight": false,
+          "duel": 45,
+          "header": true,
+          "followUp": false,
+          "pos": "PD",
+          "kind": "peito",
+          "range": 122,
+          "arc": 34,
+          "gap": 11,
+          "xg": 0.2253,
+          "result": "save",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 450,
+            "handMargin": 19.41477633345365,
+            "handZ": 13.254985535565634,
+            "height": 14.085709571838379
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "1-3": {
+              "lift": 1,
+              "at": 750
+            },
+            "0-8": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 4.89206010011473,
+            "left": 28.111103503801267,
+            "right": 39.088742866871094,
+            "height": 11.847663879394531,
+            "reach": 20.219043403686538,
+            "u": 0.7647058823529411
+          },
+          "raw": 0.259,
+          "creation": 0.146,
+          "post": null,
+          "inFlight": false,
+          "duel": 63,
+          "header": true,
+          "followUp": false,
+          "pos": "ZAG",
+          "kind": "cabeça",
+          "range": 97,
+          "arc": 43,
+          "gap": 15,
+          "xg": 0.4675,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 721.081081081081,
+            "handMargin": 11.840456520977654,
+            "handZ": 9.719489141291087,
+            "height": 10.579389572143555
+          },
+          "gloves": {
+            "margin": 7.860078069960508,
+            "left": 31.079121473647046,
+            "right": 43.05010111063862,
+            "height": 10.028719902038574,
+            "reach": 20.219043403686538,
+            "u": 0.8513513513513513
+          },
+          "raw": 0.1294,
+          "creation": 0.086,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "PD",
+          "kind": "forte",
+          "range": 290,
+          "arc": 18,
+          "gap": 50,
+          "xg": 0.0702,
+          "result": "post",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 475,
+            "handMargin": 20.299215172002555,
+            "handZ": 11.56171616119214,
+            "height": 10.203215599060059
+          },
+          "touch": "após domínio de peito",
+          "peaks": {
+            "1-1": {
+              "lift": 1,
+              "at": 750
+            },
+            "0-7": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": -2.6543538337713954,
+            "left": 31.628380533214973,
+            "right": 20.564689569915142,
+            "height": 11.762923240661621,
+            "reach": 20.219043403686538,
+            "u": 0.7666666666666667
+          },
+          "raw": 0.222,
+          "creation": 0.132,
+          "post": null,
+          "inFlight": false,
+          "duel": 76,
+          "header": true,
+          "followUp": false,
+          "pos": "ZAG",
+          "kind": "peito",
+          "range": 102,
+          "arc": 39,
+          "gap": 10,
+          "xg": 0.1987,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 562.5,
+            "handMargin": 50.19995158779775,
+            "handZ": 9.947849103593088,
+            "height": 10.985614776611328
+          },
+          "gloves": {
+            "margin": 51.41154014809668,
+            "left": 74.63058355178322,
+            "right": 85.75225917390244,
+            "height": 10.926128387451172,
+            "reach": 20.219043403686538,
+            "u": 0.7058823529411765
+          },
+          "raw": 0.151,
+          "creation": 0.098,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MC",
+          "kind": "forte",
+          "range": 273,
+          "arc": 19,
+          "gap": 59,
+          "xg": 0.0876,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 942,
+            "handMargin": 220.21795383915295,
+            "handZ": 7.60000013313695,
+            "height": 8
+          },
+          "gloves": {
+            "margin": 217.14344562854865,
+            "left": 244.0794890322352,
+            "right": 244.36960180943666,
+            "height": 8,
+            "reach": 23.93604340368654,
+            "u": 1
+          },
+          "raw": 0.0265,
+          "creation": 0.062,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "ATA",
+          "kind": "forte",
+          "range": 310,
+          "arc": 16,
+          "gap": 11,
+          "xg": 0.0344,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 587.5,
+            "handMargin": 57.86185552222079,
+            "handZ": 9.963287736185327,
+            "height": 10.956955909729004
+          },
+          "gloves": {
+            "margin": 57.65210685794277,
+            "left": 80.87115026162931,
+            "right": 92.32612326645402,
+            "height": 10.831480979919434,
+            "reach": 20.219043403686538,
+            "u": 0.7352941176470589
+          },
+          "raw": 0.1205,
+          "creation": 0.076,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MD",
+          "kind": "forte",
+          "range": 301,
+          "arc": 17,
+          "gap": 38,
+          "xg": 0.06,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 562.5,
+            "handMargin": 65.37042579097096,
+            "handZ": 10.288057004317638,
+            "height": 10.985614776611328
+          },
+          "gloves": {
+            "margin": 65.47811258096395,
+            "left": 100.18534060406702,
+            "right": 88.6971559846505,
+            "height": 10.926128387451172,
+            "reach": 20.219043403686538,
+            "u": 0.7058823529411765
+          },
+          "raw": 0.2711,
+          "creation": 0.09,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "PE",
+          "kind": "forte",
+          "range": 288,
+          "arc": 18,
+          "gap": 56,
+          "xg": 0.1008,
+          "result": "shot",
+          "pre": "shot"
+        }
+      ],
+      "saves": [
+        [],
+        [
+          {
+            "k": 29,
+            "x": 66.44972229003906,
+            "y": 292.4866027832031,
+            "height": 10.02761459350586,
+            "part": "mãos",
+            "impactSpeed": 0.20787387183409267,
+            "pose": {
+              "x": 44.86844444274902,
+              "y": 308.4451446533203,
+              "vx": 1.672821044921875,
+              "vy": -10.85693359375
+            },
+            "reversal": false,
+            "penetration": 1.5163216453529795,
+            "hand": "E",
+            "contact": 0.48333333333333334,
+            "reach": [
+              23.849830479325423,
+              30.851570766743343
+            ],
+            "wristPlan": {
+              "begin": 127.0625,
+              "reachMs": 268.6992635326252,
+              "shift": -14,
+              "push": 18.204,
+              "projected": 12.38985270652504,
+              "duration": 750,
+              "hands": [
+                {
+                  "sign": -1,
+                  "begin": 127.0625,
+                  "reachMs": 252.57730772066768,
+                  "push": 18.204,
+                  "shift": -12,
+                  "z": 11.98985270652504
+                },
+                {
+                  "sign": 1,
+                  "begin": 126.546875,
+                  "reachMs": 244.51632981468893,
+                  "push": 16.3836,
+                  "shift": -1.5,
+                  "z": 14.000001420675522
+                }
+              ]
+            },
+            "corner": true,
+            "style": "desvio para escanteio",
+            "surfaceContact": true,
+            "chain": 1,
+            "residual": 0,
+            "recoveryMs": 1864.9834737470073,
+            "exitY": 339,
+            "crossY": 338.72114717521947,
+            "index": 37,
+            "keeper": "0-0",
+            "spill": false,
+            "m": 38,
+            "range": 122,
+            "ms": 187303.09353866358,
+            "interval": null
+          }
+        ]
+      ],
+      "rebounds": [
+        {
+          "kind": "passMiss",
+          "m": 2,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 4,
+          "won": "1-8",
+          "attack": true,
+          "next": true,
+          "shot": true
+        },
+        {
+          "choice": "recycle",
+          "kind": "block",
+          "m": 5,
+          "won": "1-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "choice": "recycle",
+          "kind": "block",
+          "m": 9,
+          "won": "1-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 10,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 14,
+          "won": "1-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 15,
+          "won": "1-1",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 19,
+          "won": "1-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 24,
+          "won": "1-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "tackle",
+          "m": 26,
+          "won": "1-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 27,
+          "won": "1-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 30,
+          "won": "1-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 31,
+          "won": "1-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 35,
+          "won": "1-8",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 40,
+          "won": "1-3",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 43,
+          "won": "1-6",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 60,
+          "won": "1-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 63,
+          "won": "1-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 72,
+          "won": "1-3",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 73,
+          "won": "1-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 75,
+          "won": "1-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 77,
+          "won": "1-8",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 82,
+          "won": "1-1",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 85,
+          "won": "1-10",
+          "attack": false,
+          "next": false,
+          "shot": false
+        }
+      ],
+      "decoys": [
+        {
+          "guard": "0-10",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 7,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-5",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -6,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 4,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-1",
+          "runner": "1-8",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -150,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-7",
+          "runner": "0-8",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 9,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-7",
+          "runner": "0-8",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 6,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 36,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-1",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -12,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -133,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-5",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-8",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 23,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-10",
+          "runner": "0-8",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 50,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 80,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-10",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 11,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-8",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -9,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-6",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -44,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -15,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -5,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -5,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-4",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 0,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-10",
+          "runner": "0-5",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -53,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-6",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 11,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-6",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 12,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-2",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 23,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -14,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-6",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 0,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-1",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 4,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "startSeed": 1545601136,
+      "openings": 0,
+      "completedOpenings": 0,
+      "reviews": 0,
+      "shootout": [],
+      "dives": 10,
+      "claims": 1,
+      "midfield": [
+        552,
+        0,
+        0
+      ],
+      "contests": [
+        {
+          "event": 2,
+          "players": [
+            "0-8",
+            "1-10",
+            "0-10"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 4,
+          "players": [
+            "0-9",
+            "1-5",
+            "0-10"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 6,
+          "players": [
+            "0-9",
+            "1-4",
+            "1-0"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 8,
+          "players": [
+            "0-7",
+            "1-1",
+            "0-2"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 10,
+          "players": [
+            "0-2",
+            "1-0",
+            "0-7"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 12,
+          "players": [
+            "0-10",
+            "1-2",
+            "0-2"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 19,
+          "players": [
+            "0-6",
+            "1-2",
+            "0-9"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 27,
+          "players": [
+            "0-1",
+            "1-5",
+            "0-10"
+          ],
+          "winner": "0-1",
+          "stable": "0-1"
+        },
+        {
+          "event": 29,
+          "players": [
+            "0-10",
+            "1-4",
+            "0-9"
+          ],
+          "winner": "0-10",
+          "stable": "0-10"
+        },
+        {
+          "event": 32,
+          "players": [
+            "0-9",
+            "1-0",
+            "0-10"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 34,
+          "players": [
+            "0-9",
+            "1-0",
+            "0-10"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 40,
+          "players": [
+            "0-9",
+            "1-5",
+            "0-10"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 41,
+          "players": [
+            "0-9",
+            "1-5",
+            "0-10"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 44,
+          "players": [
+            "0-6",
+            "1-10",
+            "0-8"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 50,
+          "players": [
+            "0-3",
+            "1-10",
+            "0-4"
+          ],
+          "winner": "0-3",
+          "stable": "0-3"
+        },
+        {
+          "event": 52,
+          "players": [
+            "0-7",
+            "1-9",
+            "0-8"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 54,
+          "players": [
+            "0-7",
+            "1-8",
+            "0-8"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 56,
+          "players": [
+            "0-9",
+            "1-3",
+            "0-6"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 58,
+          "players": [
+            "0-9",
+            "1-3",
+            "0-6"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 61,
+          "players": [
+            "0-9",
+            "1-4",
+            "1-2"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 67,
+          "players": [
+            "0-7",
+            "1-10",
+            "0-6"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 69,
+          "players": [
+            "0-9",
+            "1-4",
+            "0-8"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 72,
+          "players": [
+            "0-8",
+            "1-7",
+            "0-9"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 80,
+          "players": [
+            "0-7",
+            "1-8",
+            "0-4"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 82,
+          "players": [
+            "0-4",
+            "1-8",
+            "0-6"
+          ],
+          "winner": "0-4",
+          "stable": "0-4"
+        },
+        {
+          "event": 83,
+          "players": [
+            "0-4",
+            "1-6",
+            "0-6"
+          ],
+          "winner": "0-4",
+          "stable": "0-4"
+        },
+        {
+          "event": 89,
+          "players": [
+            "0-8",
+            "1-7",
+            "0-9"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 91,
+          "players": [
+            "0-8",
+            "1-9",
+            "0-9"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        }
+      ],
+      "drama": false,
+      "extra": 0,
+      "shots": [
+        {
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-2": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-1": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "raw": 0.255,
+          "creation": 0.143,
+          "post": 0,
+          "inFlight": true,
+          "duel": 67,
+          "header": true,
+          "followUp": false,
+          "pos": "ZAG",
+          "kind": "peito",
+          "range": 97,
+          "arc": 43,
+          "gap": 10,
+          "xg": 0.2091,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 1525.5967741935483,
+            "handMargin": 60.76963495478502,
+            "handZ": 13.599999602695588,
+            "height": 13.927275657653809
+          },
+          "gloves": {
+            "margin": 58.804429015308514,
+            "left": 93.1045983027604,
+            "right": 81.45647241899505,
+            "height": 14,
+            "reach": 19.652043403686537,
+            "u": 1
+          },
+          "raw": 0.487,
+          "creation": 0.17,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "colocada",
+          "range": 148,
+          "arc": 16,
+          "gap": 105,
+          "xg": 0.3584,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 212.5,
+            "handMargin": 93.50599231254907,
+            "handZ": 10.534894139421125,
+            "height": 4.441760063171387
+          },
+          "gloves": {
+            "margin": 77.19895842150544,
+            "left": 111.73539225723114,
+            "right": 99.85100182519197,
+            "height": 8.46047592163086,
+            "reach": 19.652043403686537,
+            "u": 0.5147058823529411
+          },
+          "raw": 0.238,
+          "creation": 0.139,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "colocada",
+          "range": 119,
+          "arc": 7,
+          "gap": 55,
+          "xg": 0.2539,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 325,
+            "handMargin": 17.171733406845906,
+            "handZ": 8.941129670626152,
+            "height": 7.300023555755615
+          },
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-10": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-5": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 12.289150205237444,
+            "left": 34.94119360892398,
+            "right": 46.89856424974441,
+            "height": 9.387466430664062,
+            "reach": 19.652043403686537,
+            "u": 0.5833333333333334
+          },
+          "raw": 0.485,
+          "creation": 0.165,
+          "post": 0,
+          "inFlight": false,
+          "duel": 57,
+          "header": true,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "peito",
+          "range": 91,
+          "arc": 42,
+          "gap": 36,
+          "xg": 0.3076,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 936.4185180664062,
+            "y": 253.0050506591797,
+            "height": 1.7404872179031372,
+            "left": 11.69404619006869,
+            "right": 20.256867529698972,
+            "margin": -10.957997213617848,
+            "elapsed": 675,
+            "reactionMs": 123.125,
+            "handZ": 9,
+            "handMargin": 8.051881724367497,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 637.5,
+            "handMargin": 1.7438107598286319,
+            "handZ": 9,
+            "height": 1.7710349559783936
+          },
+          "gloves": {
+            "margin": -10.957997213617848,
+            "left": 11.69404619006869,
+            "right": 20.256867529698972,
+            "height": 1.7404872179031372,
+            "reach": 19.652043403686537,
+            "u": 0.7941176470588235
+          },
+          "raw": 0.1098,
+          "creation": 0.07,
+          "post": null,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "rasteira",
+          "range": 300,
+          "arc": 17,
+          "gap": 23,
+          "xg": 0.0754,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.0245,
+          "creation": 0.05,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "LD",
+          "kind": "forte",
+          "range": 362,
+          "arc": 14,
+          "gap": 16,
+          "xg": 0.0282,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "raw": 0.1235,
+          "creation": 0.082,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "MC",
+          "kind": "rasteira",
+          "range": 333,
+          "arc": 15,
+          "gap": 76,
+          "xg": 0.0996,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 419.945945945946,
+            "handMargin": 47.11257981562758,
+            "handZ": 23.321253790964253,
+            "height": 39.140586853027344
+          },
+          "gloves": {
+            "margin": 52.83311516319209,
+            "left": 84.9853999053363,
+            "right": 75.48515856687862,
+            "height": 39.50914764404297,
+            "reach": 19.652043403686537,
+            "u": 0.47297297297297297
+          },
+          "raw": 0.305,
+          "creation": 0.092,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": true,
+          "pos": "CA",
+          "kind": "cavadinha",
+          "range": 234,
+          "arc": 21,
+          "gap": 16,
+          "xg": 0.3023,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 512.5,
+            "handMargin": 29.858745124620967,
+            "handZ": 14.725402774608353,
+            "height": 13.45875358581543
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "0-10": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-1": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": 9.387621802664253,
+            "left": 43.51488565408589,
+            "right": 32.03966520635079,
+            "height": 12.010842323303223,
+            "reach": 19.652043403686537,
+            "u": 0.75
+          },
+          "raw": 0.236,
+          "creation": 0.132,
+          "post": null,
+          "inFlight": false,
+          "duel": 74,
+          "header": true,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "cabeça",
+          "range": 102,
+          "arc": 39,
+          "gap": 10,
+          "xg": 0.4467,
+          "result": "goal",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 512.5,
+            "handMargin": 52.22058466554698,
+            "handZ": 1.375620972722107,
+            "height": 1.764747142791748
+          },
+          "gloves": {
+            "margin": 53.95278732538385,
+            "left": 87.79819608375092,
+            "right": 76.60483072907039,
+            "height": 1.7840980291366577,
+            "reach": 19.652043403686537,
+            "u": 0.6470588235294118
+          },
+          "raw": 0.176,
+          "creation": 0.109,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MEI",
+          "kind": "rasteira",
+          "range": 218,
+          "arc": 23,
+          "gap": 28,
+          "xg": 0.1222,
+          "result": "shot",
+          "pre": "shot"
+        }
+      ],
+      "saves": [
+        [],
+        []
+      ],
+      "rebounds": [
+        {
+          "kind": "passMiss",
+          "m": 3,
+          "won": "0-8",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 5,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 7,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "choice": "pass",
+          "kind": "block",
+          "m": 9,
+          "won": "0-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 11,
+          "won": "0-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "choice": "recycle",
+          "kind": "block",
+          "m": 13,
+          "won": "0-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 20,
+          "won": "0-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 28,
+          "won": "0-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 30,
+          "won": "0-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 33,
+          "won": "0-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 35,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 41,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 42,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": true
+        },
+        {
+          "kind": "passMiss",
+          "m": 45,
+          "won": "0-6",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 51,
+          "won": "0-3",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 53,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 55,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "choice": "shot",
+          "kind": "block",
+          "m": 57,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": true
+        },
+        {
+          "kind": "passMiss",
+          "m": 59,
+          "won": "0-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 62,
+          "won": "0-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 68,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 70,
+          "won": "0-9",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "clearance",
+          "m": 73,
+          "won": "0-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 81,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 83,
+          "won": "0-4",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 84,
+          "won": "0-4",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 90,
+          "won": "0-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 92,
+          "won": "0-8",
+          "attack": false,
+          "next": false,
+          "shot": false
+        }
+      ],
+      "decoys": [
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -27,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 16,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 4,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-3",
+          "runner": "1-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -67,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -106,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -9,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -77,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -57,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 3,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 9,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 27,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "startSeed": 3040265616,
+      "openings": 0,
+      "completedOpenings": 0,
+      "reviews": 0,
+      "shootout": [
+        {
+          "matched": false,
+          "outcome": "goal"
+        },
+        {
+          "matched": false,
+          "outcome": "goal"
+        },
+        {
+          "matched": false,
+          "outcome": "goal"
+        },
+        {
+          "matched": true,
+          "outcome": "save"
+        },
+        {
+          "matched": true,
+          "outcome": "wide"
+        },
+        {
+          "matched": false,
+          "outcome": "goal"
+        },
+        {
+          "matched": false,
+          "outcome": "goal"
+        },
+        {
+          "matched": false,
+          "outcome": "goal"
+        },
+        {
+          "matched": true,
+          "outcome": "save"
+        },
+        {
+          "matched": true,
+          "outcome": "goal"
+        }
+      ],
+      "dives": 9,
+      "claims": 0,
+      "midfield": [
+        694,
+        0,
+        0
+      ],
+      "contests": [
+        {
+          "event": 2,
+          "players": [
+            "1-1",
+            "0-6",
+            "1-0"
+          ],
+          "winner": "1-1",
+          "stable": "1-1"
+        },
+        {
+          "event": 3,
+          "players": [
+            "1-0",
+            "0-6",
+            "1-1"
+          ],
+          "winner": "1-0",
+          "stable": "1-0"
+        },
+        {
+          "event": 7,
+          "players": [
+            "0-9",
+            "1-2",
+            "1-5"
+          ],
+          "winner": "0-9",
+          "stable": "0-9"
+        },
+        {
+          "event": 10,
+          "players": [
+            "0-8",
+            "1-8",
+            "0-7"
+          ],
+          "winner": "0-8",
+          "stable": "0-8"
+        },
+        {
+          "event": 24,
+          "players": [
+            "1-4",
+            "0-9",
+            "1-0"
+          ],
+          "winner": "1-4",
+          "stable": "1-4"
+        },
+        {
+          "event": 33,
+          "players": [
+            "0-1",
+            "1-5",
+            "1-2"
+          ],
+          "winner": "0-1",
+          "stable": "0-1"
+        },
+        {
+          "event": 41,
+          "players": [
+            "0-5",
+            "1-5",
+            "1-6"
+          ],
+          "winner": "0-5",
+          "stable": "0-5"
+        },
+        {
+          "event": 44,
+          "players": [
+            "1-3",
+            "0-9",
+            "1-2"
+          ],
+          "winner": "1-3",
+          "stable": "1-3"
+        },
+        {
+          "event": 49,
+          "players": [
+            "0-6",
+            "1-6",
+            "0-4"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 50,
+          "players": [
+            "0-4",
+            "1-6",
+            "0-6"
+          ],
+          "winner": "0-4",
+          "stable": "0-4"
+        },
+        {
+          "event": 58,
+          "players": [
+            "1-10",
+            "0-10",
+            "0-4"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        },
+        {
+          "event": 67,
+          "players": [
+            "0-7",
+            "1-5",
+            "0-9"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 68,
+          "players": [
+            "0-7",
+            "1-6",
+            "1-5"
+          ],
+          "winner": "0-7",
+          "stable": "0-7"
+        },
+        {
+          "event": 75,
+          "players": [
+            "0-2",
+            "1-8",
+            "0-3"
+          ],
+          "winner": "0-2",
+          "stable": "0-2"
+        },
+        {
+          "event": 79,
+          "players": [
+            "0-6",
+            "1-6",
+            "0-7"
+          ],
+          "winner": "0-6",
+          "stable": "0-6"
+        },
+        {
+          "event": 93,
+          "players": [
+            "1-10",
+            "0-9",
+            "1-4"
+          ],
+          "winner": "1-10",
+          "stable": "1-10"
+        }
+      ],
+      "drama": true,
+      "extra": 0,
+      "shots": [
+        {
+          "touch": "cabeceio direto",
+          "peaks": {
+            "0-6": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-1": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "raw": 0.124,
+          "creation": 0.136,
+          "post": 0,
+          "inFlight": true,
+          "duel": 1,
+          "header": true,
+          "followUp": false,
+          "pos": "MC",
+          "kind": "cabeça",
+          "range": 97,
+          "arc": 43,
+          "gap": 2,
+          "xg": 0.3734,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 615.7894736842105,
+            "handMargin": 50.3446584242736,
+            "handZ": 1.3826022241627527,
+            "height": 1.7865608930587769
+          },
+          "gloves": {
+            "margin": 48.82105593589186,
+            "left": 74.2450993395784,
+            "right": 85.68505284939282,
+            "height": 1.7856782674789429,
+            "reach": 22.42404340368654,
+            "u": 0.7105263157894737
+          },
+          "raw": 0.0431,
+          "creation": 0.062,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MEI",
+          "kind": "rasteira",
+          "range": 307,
+          "arc": 17,
+          "gap": 7,
+          "xg": 0.0506,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "touch": "após domínio de peito",
+          "peaks": {
+            "0-9": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-4": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "raw": 0.122,
+          "creation": 0.136,
+          "post": 0,
+          "inFlight": true,
+          "duel": 3,
+          "header": true,
+          "followUp": false,
+          "pos": "CA",
+          "kind": "peito",
+          "range": 102,
+          "arc": 40,
+          "gap": 15,
+          "xg": 0.1725,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 946.2297973632812,
+            "y": 259.05108642578125,
+            "height": 17.73904800415039,
+            "left": 11.898264193018855,
+            "right": 20.258054180158805,
+            "margin": -13.525779210667684,
+            "elapsed": 387.5,
+            "reactionMs": 66.1875,
+            "handZ": 18.28861637615856,
+            "handMargin": 1.2970444588641143,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 350,
+            "handMargin": -4.723415615042038,
+            "handZ": 17.24995520110891,
+            "height": 17.982616424560547
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "0-4": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-1": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": -13.525779210667684,
+            "left": 11.898264193018855,
+            "right": 20.258054180158805,
+            "height": 17.73904800415039,
+            "reach": 22.42404340368654,
+            "u": 0.45588235294117646
+          },
+          "raw": 0.145,
+          "creation": 0.132,
+          "post": 0,
+          "inFlight": false,
+          "duel": -3,
+          "header": true,
+          "followUp": false,
+          "pos": "ME",
+          "kind": "cabeça",
+          "range": 102,
+          "arc": 39,
+          "gap": 10,
+          "xg": 0.3962,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 943.4046020507812,
+            "y": 289.9847717285156,
+            "height": 17.573652267456055,
+            "left": 25.35239080223517,
+            "right": 16.637795201134175,
+            "margin": -8.786248202552365,
+            "elapsed": 362.5,
+            "reactionMs": 66.1875,
+            "handZ": 16.331750813623177,
+            "handMargin": 0.31436581584435785,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 362.5,
+            "handMargin": 0.31436581584435785,
+            "handZ": 16.331750813623177,
+            "height": 17.573652267456055
+          },
+          "touch": "cabeceio direto",
+          "peaks": {
+            "0-4": {
+              "lift": 1,
+              "at": 750
+            },
+            "1-3": {
+              "lift": 1,
+              "at": 750
+            }
+          },
+          "gloves": {
+            "margin": -8.786248202552365,
+            "left": 25.35239080223517,
+            "right": 16.637795201134175,
+            "height": 17.573652267456055,
+            "reach": 22.42404340368654,
+            "u": 0.4264705882352941
+          },
+          "raw": 0.149,
+          "creation": 0.146,
+          "post": 0,
+          "inFlight": false,
+          "duel": 0,
+          "header": true,
+          "followUp": false,
+          "pos": "ME",
+          "kind": "cabeça",
+          "range": 97,
+          "arc": 43,
+          "gap": 15,
+          "xg": 0.4076,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "window": {
+            "x": 937.4766845703125,
+            "y": 259.27239990234375,
+            "height": 9.02489185333252,
+            "left": 16.79723506419913,
+            "right": 28.53382358226523,
+            "margin": -8.626808339487411,
+            "elapsed": 425,
+            "reactionMs": 66.1875,
+            "handZ": 8.651196629181875,
+            "handMargin": 10.391399031082994,
+            "begin": 137.5
+          },
+          "wrist": {
+            "elapsed": 325,
+            "handMargin": -1.2119266872231282,
+            "handZ": 8.684888917086358,
+            "height": 7.26572847366333
+          },
+          "gloves": {
+            "margin": -8.626808339487411,
+            "left": 16.79723506419913,
+            "right": 28.53382358226523,
+            "height": 9.02489185333252,
+            "reach": 22.42404340368654,
+            "u": 0.5
+          },
+          "matched": true,
+          "header": false,
+          "followUp": false,
+          "pos": "ME",
+          "kind": "pen",
+          "range": null,
+          "arc": null,
+          "xg": 0.5402,
+          "result": "save"
+        },
+        {
+          "raw": 0.048,
+          "creation": 0.062,
+          "post": 0,
+          "inFlight": true,
+          "header": false,
+          "followUp": false,
+          "pos": "PD",
+          "kind": "forte",
+          "range": 339,
+          "arc": 15,
+          "gap": 33,
+          "xg": 0.0386,
+          "result": "block",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 732.1621621621622,
+            "handMargin": 77.003635292638,
+            "handZ": 14.88376716975089,
+            "height": 15.251847267150879
+          },
+          "gloves": {
+            "margin": 67.18993764491505,
+            "left": 104.53610612471468,
+            "right": 92.61398104860159,
+            "height": 15.079915046691895,
+            "reach": 22.42404340368654,
+            "u": 0.8648648648648649
+          },
+          "raw": 0.039,
+          "creation": 0.046,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MD",
+          "kind": "colocada",
+          "range": 424,
+          "arc": 12,
+          "gap": 46,
+          "xg": 0.0496,
+          "result": "shot",
+          "pre": "shot"
+        },
+        {
+          "wrist": {
+            "elapsed": 575,
+            "handMargin": 51.99576433796116,
+            "handZ": 1.3786928500340903,
+            "height": 1.7886821031570435
+          },
+          "gloves": {
+            "margin": 49.77301159536377,
+            "left": 86.76208537408425,
+            "right": 75.19705499905031,
+            "height": 1.7830836772918701,
+            "reach": 22.42404340368654,
+            "u": 0.7205882352941176
+          },
+          "raw": 0.0608,
+          "creation": 0.074,
+          "post": 0,
+          "inFlight": false,
+          "header": false,
+          "followUp": false,
+          "pos": "MEI",
+          "kind": "rasteira",
+          "range": 303,
+          "arc": 17,
+          "gap": 35,
+          "xg": 0.067,
+          "result": "shot",
+          "pre": "shot"
+        }
+      ],
+      "saves": [
+        [
+          {
+            "k": 26,
+            "x": 923.5642700195312,
+            "y": 263.58807373046875,
+            "height": 7.26572847366333,
+            "part": "mãos",
+            "impactSpeed": 0.14798496250168483,
+            "pose": {
+              "x": 940.8577880859375,
+              "y": 283.0449523925781,
+              "vx": 0.6982421875,
+              "vy": -14.605712890625
+            },
+            "reversal": false,
+            "penetration": 1.2119266872231282,
+            "hand": "E",
+            "contact": 0.38235294117647056,
+            "reach": [
+              22.417998958982405,
+              31.137305040988394
+            ],
+            "wristPlan": {
+              "begin": 137.5,
+              "reachMs": 211.99401685409063,
+              "shift": -11.039792681005656,
+              "push": -18.204,
+              "projected": 9.051196629181876,
+              "duration": 850,
+              "hands": [
+                {
+                  "sign": -1,
+                  "begin": 137.5,
+                  "reachMs": 199.2743758428452,
+                  "push": -18.204,
+                  "shift": -9.039792681005656,
+                  "z": 8.651196629181875
+                },
+                {
+                  "sign": 1,
+                  "begin": 172.75,
+                  "reachMs": 241.6731792136633,
+                  "push": -15.837480000000001,
+                  "shift": -13.039792681005656,
+                  "z": 10.651196629181875
+                }
+              ]
+            },
+            "corner": true,
+            "style": "desvio para escanteio",
+            "surfaceContact": true,
+            "chain": 1,
+            "residual": 0,
+            "recoveryMs": 1523.8357624173063,
+            "exitY": 211,
+            "crossY": 211.0439213336697,
+            "index": 71,
+            "keeper": "1-0",
+            "spill": false,
+            "m": 72,
+            "range": null,
+            "ms": 387928.3073391013,
+            "interval": null
+          }
+        ],
+        []
+      ],
+      "rebounds": [
+        {
+          "kind": "block",
+          "m": 3,
+          "won": "1-1",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 4,
+          "won": "1-0",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 8,
+          "won": "0-9",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 11,
+          "won": "0-8",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 25,
+          "won": "1-4",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 34,
+          "won": "0-1",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 42,
+          "won": "0-5",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 45,
+          "won": "1-3",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 50,
+          "won": "0-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 51,
+          "won": "0-4",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 59,
+          "won": "1-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 68,
+          "won": "0-7",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 69,
+          "won": "0-7",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "block",
+          "m": 76,
+          "won": "0-2",
+          "attack": false,
+          "next": false,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 80,
+          "won": "0-6",
+          "attack": true,
+          "next": true,
+          "shot": false
+        },
+        {
+          "kind": "passMiss",
+          "m": 94,
+          "won": "1-10",
+          "attack": true,
+          "next": true,
+          "shot": false
+        }
+      ],
+      "decoys": [
+        {
+          "guard": "1-9",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 6,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -51,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 11,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": false,
+          "followed": false,
+          "shift": -34,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-9",
+          "runner": "1-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -8,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 12,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -27,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 21,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 32,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 9,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-10",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 6,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -4,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "0-7",
+          "runner": "1-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 48,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-4",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-5",
+          "runner": "0-10",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 10,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-9",
+          "sameGuard": false,
+          "followed": false,
+          "shift": 89,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 3,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -3,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-2",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": -12,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-1",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 1,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": true,
+          "shift": 35,
+          "returned": true,
+          "following": false,
+          "continuation": false
+        },
+        {
+          "guard": "1-3",
+          "runner": "0-9",
+          "sameGuard": true,
+          "followed": false,
+          "shift": 2,
+          "returned": false,
+          "following": false,
+          "continuation": false
+        }
+      ]
+    }
+  ],
+  "paired": {
+    "rapid": [
+      3,
+      0,
+      3
+    ],
+    "radar": [
+      2,
+      1,
+      3
+    ],
+    "goals": [
+      38,
+      9
+    ]
+  },
+  "ai": {
+    "lineLeader": 288,
+    "xG": 12.855500000000003,
+    "shots": 70,
+    "scanned": 178,
+    "progressive": 40,
+    "rechecked": 100,
+    "cover": 96,
+    "lookAway": 22,
+    "pressUnit": 158,
+    "curved": 113,
+    "swap": 37,
+    "changes": 48,
+    "bootHit": 18,
+    "remembered": 2,
+    "blindPass": 22,
+    "overload": 12,
+    "slowPlay": 19,
+    "recuos": 4,
+    "keeperAction": 5,
+    "corpo desvio": 1,
+    "trap": 10,
+    "mãos desvio para escanteio": 4,
+    "cornerHold": 1
+  },
+  "poorTouches": 8,
+  "originalReceiver": 30,
+  "turnarounds": 28,
+  "airSamples": 908,
+  "readDribble": 27,
+  "drive": 27,
+  "desarmado": 19,
+  "ricochets": 14,
+  "Triangulação": 27,
+  "duel_chute": 7,
+  "cobertura": 6,
+  "corte": 3,
+  "offBall": {
+    "open": {
+      "n": 1043,
+      "attack": 7265,
+      "defend": 8247,
+      "gap": 36090.76924624647,
+      "closed": 956,
+      "multiple": 1024
+    },
+    "setup": {
+      "n": 25,
+      "attack": 205,
+      "defend": 231,
+      "gap": 1137.92975398771,
+      "closed": 23,
+      "multiple": 25
+    },
+    "release": {
+      "n": 23,
+      "attack": 146,
+      "defend": 187,
+      "gap": 816.5630890140741,
+      "closed": 22,
+      "multiple": 23
+    }
+  },
+  "regPadding": -10559,
+  "rates": {
+    "normal-0.5": {
+      "frames": 67760,
+      "ballPeak": 27.83003873352401,
+      "playerPeak": 2.790440610754343,
+      "addedPeak": 1.898494487218568
+    },
+    "normal-1": {
+      "frames": 32261,
+      "ballPeak": 29.490245012939376,
+      "playerPeak": 2.9578670473984783,
+      "addedPeak": 2.012404156446513
+    },
+    "normal-2": {
+      "frames": 16400,
+      "ballPeak": 29.46049205330272,
+      "playerPeak": 2.957867047398224,
+      "addedPeak": 2.0124041564322104
+    },
+    "normal-4": {
+      "frames": 8968,
+      "ballPeak": 27.783237441859075,
+      "playerPeak": 2.7904406107528317,
+      "addedPeak": 1.8984944871321565
+    },
+    "drama-0.5": {
+      "frames": 74695,
+      "ballPeak": 27.879564810790413,
+      "playerPeak": 2.792168615524118,
+      "addedPeak": 2.0651835561537837
+    },
+    "drama-1": {
+      "frames": 35539,
+      "ballPeak": 29.552754813325286,
+      "playerPeak": 2.95969873165565,
+      "addedPeak": 2.1890944218949513
+    },
+    "drama-2": {
+      "frames": 18045,
+      "ballPeak": 29.55225189499445,
+      "playerPeak": 2.9596987298469313,
+      "addedPeak": 2.1890907090576133
+    },
+    "drama-4": {
+      "frames": 9840,
+      "ballPeak": 27.878019027077105,
+      "playerPeak": 2.792168559260609,
+      "addedPeak": 2.0639904994119895
+    }
+  },
+  "movement": 816467.5623430364,
+  "steps": 1472791,
+  "ballPeak": {
+    "n": 1,
+    "i": 94,
+    "t": 17.666666666666668,
+    "budget": 518,
+    "from": {
+      "x": 563.6583862304688,
+      "y": 223.49862670898438,
+      "z": 0
+    },
+    "to": {
+      "x": 592.907149467845,
+      "y": 227.72652998843972,
+      "z": 2.1121815101870083
+    },
+    "segments": [
+      [
+        "shot",
+        850,
+        null,
+        {
+          "x": 563.6583862304688,
+          "y": 223.49862670898438
+        },
+        {
+          "x": 918.00537109375,
+          "y": 264.66436767578125
+        }
+      ],
+      [
+        "clear",
+        350,
+        null,
+        {
+          "x": 918.00537109375,
+          "y": 264.66436767578125
+        },
+        {
+          "x": 832.1521587611608,
+          "y": 282.8464426749093
+        }
+      ],
+      [
+        "roll",
+        278,
+        null,
+        {
+          "x": 832.1521587611608,
+          "y": 282.8464426749093
+        },
+        {
+          "x": 795.5026611458424,
+          "y": 290.6080985509734
+        }
+      ],
+      [
+        "roll",
+        134,
+        null,
+        {
+          "x": 795.5026611458424,
+          "y": 290.6080985509734
+        },
+        {
+          "x": 783.4565902482051,
+          "y": 293.1592259636215
+        }
+      ]
+    ]
+  },
+  "peak": {
+    "n": 1,
+    "i": 85,
+    "t": 565.3333333333334,
+    "move": 2.95969873165565,
+    "budget": 724,
+    "p": "0-5",
+    "kinds": [
+      "clear",
+      "reset"
+    ],
+    "duration": 19015.088259131062
+  },
+  "acceleration": {
+    "0-0": {
+      "peak": 8926.8283841674,
+      "count": 63220,
+      "sum": 7176230.650622428
+    },
+    "0-1": {
+      "peak": 11080.280292793748,
+      "count": 63220,
+      "sum": 13136820.72697546
+    },
+    "0-3": {
+      "peak": 13800.658611534069,
+      "count": 63220,
+      "sum": 10432985.865715064
+    },
+    "0-2": {
+      "peak": 13829.24971282231,
+      "count": 63220,
+      "sum": 11170261.618664308
+    },
+    "0-4": {
+      "peak": 12466.79794632197,
+      "count": 63220,
+      "sum": 13411192.143833516
+    },
+    "0-5": {
+      "peak": 18965.943461115312,
+      "count": 63220,
+      "sum": 13692433.867886037
+    },
+    "0-6": {
+      "peak": 14390.720063366054,
+      "count": 63220,
+      "sum": 15574479.370982617
+    },
+    "0-7": {
+      "peak": 11012.680599281355,
+      "count": 61902,
+      "sum": 14814817.262726547
+    },
+    "0-8": {
+      "peak": 13010.916405373524,
+      "count": 63220,
+      "sum": 14826842.770333558
+    },
+    "0-9": {
+      "peak": 11744.131647781736,
+      "count": 63220,
+      "sum": 15178729.411662217
+    },
+    "0-10": {
+      "peak": 16825.31610910153,
+      "count": 63220,
+      "sum": 15885420.14330404
+    },
+    "1-0": {
+      "peak": 14601.203918872265,
+      "count": 63220,
+      "sum": 8082928.720322758
+    },
+    "1-1": {
+      "peak": 14864.971735507861,
+      "count": 63220,
+      "sum": 13847704.95974259
+    },
+    "1-3": {
+      "peak": 21151.753182502074,
+      "count": 63220,
+      "sum": 12238300.74615272
+    },
+    "1-2": {
+      "peak": 14002.09725142535,
+      "count": 63220,
+      "sum": 12106829.033816068
+    },
+    "1-4": {
+      "peak": 12848.845727305808,
+      "count": 63220,
+      "sum": 14746939.314591752
+    },
+    "1-5": {
+      "peak": 16785.3540784869,
+      "count": 63220,
+      "sum": 16073923.975821363
+    },
+    "1-6": {
+      "peak": 14224.857756733642,
+      "count": 63220,
+      "sum": 15678597.880069667
+    },
+    "1-7": {
+      "peak": 14474.172945654995,
+      "count": 51419,
+      "sum": 12524965.033970624
+    },
+    "1-8": {
+      "peak": 14826.295599702824,
+      "count": 63220,
+      "sum": 13700871.659959387
+    },
+    "1-9": {
+      "peak": 11695.969643866261,
+      "count": 58530,
+      "sum": 13364056.687320368
+    },
+    "1-10": {
+      "peak": 13050.727370654726,
+      "count": 63220,
+      "sum": 14956989.787654003
+    }
+  },
+  "scans": 309,
+  "pé": 280,
+  "reviews": 172,
+  "flights": 609,
+  "rising": 135,
+  "restarts": 109,
+  "goalKicks": 28,
+  "rolling": 272,
+  "threeWay": 140,
+  "secondBalls": 140,
+  "coxa": 23,
+  "interceptions": 135,
+  "screenBlocks": 22,
+  "deflections": 119,
+  "boundaryExits": 30,
+  "attackWins": 71,
+  "boxReady": 28,
+  "missedClaims": 1,
+  "jumpChanges": 5,
+  "aerial": 30,
+  "freeKick": 12,
+  "headerStyles": {
+    "defensivo": 10,
+    "potência": 6,
+    "direcionado": 3
+  },
+  "landings": {
+    "direct": 19,
+    "peito": 11
+  },
+  "headers": 19,
+  "extensions": 49,
+  "buildCuts": 40,
+  "earlyTackles": 8,
+  "counterRecoveries": 10,
+  "walls": 2,
+  "wallBlocks": 1,
+  "extended": 1264,
+  "shortRestarts": 17,
+  "peito": 4,
+  "redirects": 22,
+  "freeKickShots": 7,
+  "scorerPositions": {
+    "ATA": 4,
+    "ZAG": 3,
+    "MEI": 2
+  },
+  "scorerKinds": {
+    "openPlay": 3,
+    "corner": 3,
+    "direct": 1,
+    "cross": 1,
+    "freeKick": 1
+  },
+  "padding": 10559,
+  "addedPeak": 2.1890944218949513,
+  "cross": 5,
+  "duel_recuo": 4,
+  "missedTackle": 3,
+  "cercar": 14,
+  "habitReads": 6,
+  "encadeado": 5,
+  "returns": 8,
+  "duel_passe": 2,
+  "shortCorners": 3,
+  "corner": 13,
+  "handReads": 7,
+  "offsides": 3,
+  "kicks": {
+    "save": 3
+  },
+  "punch": 2,
+  "duel_contorno": 2,
+  "cabeça": 2,
+  "catch": 1,
+  "bote": 1,
+  "cutReads": 2,
+  "headerBlocks": 1,
+  "shootoutSetups": 10,
+  "shootoutSegments": 30,
+  "meanPlayerStep1x": 0.5543675663030507
+}

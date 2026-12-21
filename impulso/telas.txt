@@ -1,0 +1,55 @@
+Abertura do FutTera e menu / Testar perda de conexão antes de abrir um painel
+Chaveamento com a competição em andamento / Aproveitar mais espaço na semifinal em telas baixas
+Sorteio de preliminar para 13 clubes / Cobrir teclado em todos os formatos
+Saída rápida, pulada e natural em scripts separados / Reduzir tempo de primeira partida em equipamento modesto
+Campo com sobreposição tática acima do gramado / Sustentar 60 FPS inclusive no zoom
+Apresentação com as linhas da formação / Examinar transições das 17 formações em aparelho físico
+Súmula e placar com dados simulados / Atalho entre notas e lances sem perder rolagem
+Traçado visível após a textura de campo / Conferir o ponto de início de cada replay
+Catálogo com escudos e atributos / Navegar por todo o catálogo apenas com teclado
+Retrato e identidade da carta / Testar nomes personalizados muito longos
+Uniformes e identidade do clube / Comparação lado a lado do kit antes de salvar
+Escalação de teste preservada / Mostrar o motivo da substituição de titular
+Atalhos por setor com contagem imediata / Transferir a navegação entre campos de um atleta pelo teclado
+Comparação de ganhos e perdas em cinco atributos / Mostrar impacto por função do atleta na formação
+Distribuição de gols com atalhos para a súmula / Paginar as partidas dentro de cada faixa de gols
+Aproveitamento, gols a favor e contra por edição / Identificar campanhas interrompidas em saves antigos
+Produção por setor acompanha os filtros / Acrescentar participação por 90 minutos com tempo válido
+Placar com os dois escudos na manchete / Considerar a força do adversário no texto
+Campeão mais recente e acesso às edições / Comparar sequências de diferentes torneios
+Alternância entre gols e assistências por setor / Fixar posição ao mudar de critério
+Escalação em campo / Testar troca por teclado em telas pequenas
+Inscrições com formulário existente / Tratar erro de validação junto ao campo correspondente
+A matriz monta o painel de save. A prévia de leitura fica no diálogo completo / Conferir recuperação offline de saves grandes
+Carregamento do transmissor sob demanda / Retomar após suspensão de aba em Safari
+Elevação da taça respeita movimento reduzido / Conferir todas as premiações sob zoom
+Campanha e temporada em andamento / Comparar automaticamente edições completas consecutivas
+Placar hipotético do próximo jogo sem gravar resultados / Projetar vários jogos da rodada juntos
+Histograma por total de gols abre partidas da rodada / Separar partidas simuladas e pendentes no filtro por clube
+Seleção de notas por partida / Destacar variação da nota em relação às últimas cinco
+Amistoso com retorno à Série D / Repetir retorno após trocar de divisão durante temporada
+Campo da Liga com controle adaptativo / Medir velocidade de troca de times na mesma sessão
+Busca de jogadores na Liga / Persistir seleção entre divisões sem ocultar resultados
+Atalhos no elenco de clubes da Liga / Confirmar trocas pendentes ao sair do editor
+Variação de atributos dos atletas da Liga / Conferir desequilíbrio financeiro em várias temporadas
+Distribuição de placares na seleção da Liga / Ampliar navegação entre rodadas pela súmula
+Gráfico de rendimento por temporada / Diferenciar divisões em campanhas com acesso
+Participação por setor no recorte da Liga / Normalizar percentuais por minutos efetivos
+Manchete com placar da divisão / Criar linha do tempo de notícias por clube
+Galeria de títulos com filtros de edição / Mostrar aproveitamento das quatro divisões na mesma visão
+Produção ofensiva agrupada por setor / Preservar seleção entre filtros de temporada
+Entrada do espectador e apelido / Confirmar reconexão no Safari de dispositivo físico
+Sala antes do início da transmissão / Anunciar o início para leitores de tela
+Escalações transmitidas no navegador / Conferir retratos em zoom de 150% no Windows
+Seleção de jogador conectada ao mapa de ocupação / Transmitir orientação real em vez de estimar pela trajetória
+Chat na tela de transmissão / Conferir teclado virtual e mensagens longas em Safari
+Chaveamento da transmissão / Acesso por teclado diretamente a cada etapa
+Estatísticas da transmissão / Conferir resumo ao voltar da tela cheia
+Consulta ao elenco na transmissão / Comparar titulares e reservas ao vivo
+Estatísticas na súmula / Fixar títulos ao rolar relatórios extensos
+Eventos da partida / Manter posição após abrir e fechar replay
+Notas dos atletas / Verificar alinhamento de apelidos compostos
+Artilharia no espectador / Preservar posição ao alternar divisão
+Interface de apostas sem movimentação real / Conferir saldo após reconexão em ambiente de testes isolado
+Fim da transmissão / Facilitar a volta à sala em orientação horizontal
+Final e premiação da TV / Rever a taça e o pódio em Windows nativo

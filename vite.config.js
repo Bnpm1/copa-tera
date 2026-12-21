@@ -54,12 +54,13 @@ export default {
 // local bindings and function bodies stay intact.
 function deferredScreens(){
  const groups={
-  squads:'TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
-  archive:'RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
-  reports:'ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
-  competition:'SplitForm Standings Bracket ClubRoute MatchCard Stages GameList NextStage FormStrip DerbyForm',
+  squads:'Comparison TacticalPitch BadgePreview SkillDelta TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
+  archive:'DuelBalance SeasonGraph ClubTimeline RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
+  reports:'UnitStats GoalMix ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  competition:'Race Forecast FixtureForecast SplitForm Standings Bracket ClubRoute MatchCard Stages GameList NextStage FormStrip DerbyForm',
   matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard FriendlyForm FavoritePairs',
   replay:'ReplayPitch radarPlanner buildRadarTimeline planLiveMatch liveWindow',
+  host:'Studio sendStudio publicStats studioReport studioInfo studioFrame',
   studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
  }
  const modules=new Map()
@@ -71,7 +72,7 @@ function deferredScreens(){
    if(!id.endsWith('/src/App.jsx'))return
    // The worker is built separately by Vite. The page only needs the
    // synchronous planner when replay data predates timelines, or as fallback.
-   const planner=new Set(['radarPlanner','buildRadarTimeline','planLiveMatch','liveWindow'])
+   const planner=new Set(['sendStudio','publicStats','studioReport','studioInfo','studioFrame','radarPlanner','buildRadarTimeline','planLiveMatch','liveWindow'])
    const fallback='return planLiveMatch('
    if(!code.includes(fallback))this.error('Verifique a preparação sem Worker')
    code=code.replace(fallback,'return (await import("virtual:tera-replay.js")).planLiveMatch(')

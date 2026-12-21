@@ -2009,3 +2009,40 @@ button.ft-feature:hover{border-color:#77efdc}
 .df-duel progress{height:10px;margin-top:8px}
 .df-duel small{grid-column:1/-1}
 @media(max-width:680px){.df-archive{grid-template-columns:minmax(0,1fr);gap:12px}.df-scout small{font-size:11px}.df-scout span{gap:3px}.df-scroll :is(th,td){padding:5px}}
+
+/* FutTera — consult the numbers without leaving the current filter. */
+.imp-box,.imp-preview{--tone:#6ee7c2;min-width:0;margin:14px 0;padding:clamp(12px,2vw,22px);border:1px solid #314864;border-radius:16px;background:linear-gradient(125deg,#133037,#0b1929 67%);color:#eff8ff;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+[data-series] .imp-box,.imp-league{--tone:#d0afff;background:linear-gradient(125deg,#2f2550,#101a2e 67%)}
+.imp-box summary,.imp-box>strong,.imp-box label,.imp-preview small{cursor:pointer;font-weight:800;color:var(--tone)}
+.imp-box>strong,.imp-preview small{cursor:default}
+.imp-box summary{padding:10px 0}
+.imp-box select{display:block;max-width:100%;width:100%;margin:8px 0}
+.imp-big,.imp-preview b{display:block;font-weight:850;letter-spacing:-.03em;font-size:clamp(18px,3vw,28px);margin:5px 0}
+.imp-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.imp-pair label{display:grid;align-content:space-between;justify-items:center;text-align:center;gap:6px}
+.imp-hist{display:grid;gap:5px;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
+.imp-hist button,.imp-links button{border:1px solid #405470;border-radius:10px;background:#111d30;color:#d2e4f6;min-height:44px;font-size:clamp(11px,1.5vw,14px);padding:7px 12px;overflow-wrap:anywhere}
+.imp-hist button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;padding:7px 0}
+.imp-hist b{font-size:16px;color:white}
+.imp-hist span,.imp-row i b{display:block;width:56%;background:var(--tone);border-radius:4px}
+.imp-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0;min-width:0}
+.imp-links button{max-width:100%;text-align:left}
+:is(.imp-hist,.imp-links) button:is(:hover,[aria-pressed=true]):enabled{background:#244a58;color:white;border-color:#8affdd}
+.imp-hist button:disabled{opacity:.56}
+.imp-row{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4em;gap:6px;align-items:center;margin:10px 0;font-size:14px}
+.imp-row i{background:#ffffff18;height:9px;border-radius:6px;overflow:hidden}
+.imp-row i b{height:100%}.imp-row strong{text-align:right}
+.imp-row .imp-zero{background:linear-gradient(to right,#ffffff12 49.6%,#eee 49.6% 50.4%,#ffffff12 50.4%)}
+.imp-trade{--tone:#92ccff;background:linear-gradient(115deg,#152e4c,#0b1628)}
+.imp-hall,.imp-archive{--tone:#ffd176;background:radial-gradient(ellipse at 8% 0%,#543c24,#171e30 70%)}
+.imp-winner,.imp-headline{display:flex;gap:15px;align-items:center;margin-top:12px;overflow-wrap:anywhere}
+.imp-winner strong,.imp-headline b{font-size:clamp(20px,3vw,32px);font-weight:900;letter-spacing:-.035em}
+.imp-headline{font-variant-numeric:tabular-nums;justify-content:center;padding:12px 0;border-block:1px solid #8aa0af55;margin-bottom:14px}
+.df-archive .df-scroll{grid-column:1/-1}
+.df-reader .imp-preview{grid-column:1/-1;margin:0}
+.imp-lift{filter:drop-shadow(0 8px 17px #fbbf2460)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.quiet-view) .podium .imp-lift{animation:imp-rise 1s cubic-bezier(.25,.8,.3,1) both}
+ @keyframes imp-rise{0%{opacity:0;transform:translateY(30px) scale(.8)}75%{opacity:1;transform:translateY(-5px) scale(1.04)}100%{transform:none}}
+}
+@media(max-width:520px){.imp-pair{gap:6px}.imp-box select{font-size:16px}.imp-winner{gap:8px}.imp-links button{flex-grow:1}.imp-hist{gap:3px}}

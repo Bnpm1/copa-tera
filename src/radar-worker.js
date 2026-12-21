@@ -70,7 +70,10 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const crossed=reverse&&rising&&!sameSide
   // A planted forearm is available before the hips can rise.
   // A planted arm can move before the keeper has finished standing up.
-  const plantCost=(crossed?.34-.22*support:floor||sameSide?.065:.20)*(1-.48*support)
+  // Roll onto the loaded elbow first. A reversing reach uses the
+  // unloaded arm while the hips are still on the original side.
+  const elbow=crossed?clamp(support*(1-model.fatigue),0,.85):0
+  const plantCost=(crossed?.34-.22*support:floor||sameSide?.065:.20)*(1-.48*support)*(1-elbow*.82)
   const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+Math.min(rising,720)*plantCost)
   const hipAtContact=seg.openFlight?lerpRadar(startY,seg.end.players[seg.diver].y,fraction):startY
   const shift=clamp((predictedY-hipAtContact)*(seg.openFlight?.87:.45),-14,14)
@@ -91,14 +94,14 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const hands=[-1,1].map(sign=>{
    const far=shift*sign<0
    const trailing=rising&&seg.fallSide&&sign!==seg.fallSide
-   const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(100,rising*(crossed?.09:.21)):0)
+   const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(100,rising*(crossed?.09*(1-elbow):.21)):0)
    if(basket)return {sign,begin:begin+delay,reachMs,push:push*.58,shift:sign*3,z:arrivalZ+1}
    if(lowBlock)return {sign,begin:begin+delay,reachMs,push:push*.55,shift:sign*2,z:9}
    if(gathering&&sign===1){
     const brace=readAt+Math.max(0,begin-readAt)*.75
     return {sign,begin:brace,reachMs:reachMs*.91,push:push*.9,shift:-1.5,z:arrivalZ}
    }
-   return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94),
+   return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94)*(trailing?1-elbow*.24:1),
     push:push*(far?.87:1),shift:clamp(shift-sign*2,-14,14),z:clamp(projected+(far?1.6:-.4),1,24)}
   })
   seg.wristPlan.hands=hands
@@ -143,7 +146,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    // Lean toward the supporting leg before impact. The axis follows
    // the pre-planned stance, never the measured ball coordinate.
    const lean=basket?plant*3:0
-   const chest=Math.hypot(front-(basket?3+7*plant:3),dy-lean,Math.max(0,Math.abs(height-11)-4))-7
+   const chest=Math.hypot(front-(basket?3+7*plant:3),dy-lean,Math.max(0,Math.abs(height-11)-4))-(7+plant*clamp(1-Math.abs(height-13)/6,0,1))
    // A low shot can hit the planted shin between ankle and knee.
    const shin=lowBlock?Math.min(...[-1,1].map(sign=>{
     const knee=sign*(sign===lead?5+stride*.6:5)
@@ -176,8 +179,12 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
     const dot=nx*ux+ny*uy+nz*uz,sq=ux*ux+uy*uy+uz*uz
     const entry=clamp((dot+Math.sqrt(Math.max(0,dot*dot+sq*(36-len*len))))/Math.max(.000001,sq),0,dt)
     const ax=nx-ux*entry,ay=ny-uy*entry,az=nz-uz*entry
-    const impulse=1.35*Math.max(0,-ax*ux-ay*uy-az*uz)/Math.max(.01,ax*ax+ay*ay+az*az)
-    const reboundX=vx+impulse*ax,exitY=vy+impulse*ay,exitZ=vz+impulse*az
+    // The palm is flatter than the fingertips. As the ball loads the
+    // glove, rotate the normal toward the forearm, retaining edge grazes.
+    const load=clamp(-handMargin/2,0,1)*clamp(phase*2,0,1)
+    const palmX=ax+Math.sign(push)*load*2
+    const impulse=1.35*Math.max(0,-palmX*ux-ay*uy-az*uz)/Math.max(.01,palmX*palmX+ay*ay+az*az)
+    const reboundX=vx+impulse*palmX,exitY=vy+impulse*ay,exitZ=vz+impulse*az
     const flightToLine=(defendsLeft?25-x:975-x)/(reboundX||.00001)
     const overBar=height+exitZ*flightToLine-.00004905*flightToLine**2>24.4
     turned=vx*reboundX<0||flightToLine>0&&flightToLine<600&&(overBar||Math.abs(y+exitY*flightToLine-275)>45)
@@ -255,10 +262,13 @@ function intercept(seg,endpoint){
  }
 }
 function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null){
- const current={}
+ // Index each position once. The ordered resolver updates the same
+ // scratch points, so later players still see the accepted earlier moves.
+ const current={},positions=[]
  for(const id of ids){
   const p=previous[id]||wanted[id]
   current[id]={x:p.x,y:p.y}
+  positions.push(current[id])
  }
  const order=[],free=[]
  for(const id of ids)(anchors.includes(id)?order:free).push(id)
@@ -278,12 +288,13 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const prior=momentum?.[id]||{x:0,y:0};
    // Brake before a reversal. Project velocity onto the new run to avoid
    // cutting sideways at full speed when a passing option changes.
-   const alignment=(prior.x*dx+prior.y*dy)/(len*(Math.hypot(prior.x,prior.y)||1));
+   const incoming=Math.hypot(prior.x,prior.y)
+   const alignment=(prior.x*dx+prior.y*dy)/(len*(incoming||1));
    const turn=clamp((1-alignment)*.5,0,1);
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const traction=clamp(1+((body?.balance??65)-65)*.004-((body?.mass??76)-76)*.003-(body?.fatigue||0)*.12,.70,1.17)
-   const braking=momentum&&Math.hypot(prior.x,prior.y)**2>2*.00012*traction*len
+   const braking=momentum&&incoming**2>2*.00012*traction*len
    const runSpeed=clamp(.041+((body?.acc??65)-65)*.00024-(body?.fatigue||0)*.008,.027,.052)
    const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011*traction : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
@@ -302,11 +313,11 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
   // candidate can move by more than step from this starting point.
   const obstacles=[]
   const fixed=anchors.includes(id)
-  for(const other of ids){
-   if(id===other)continue
-   const q=current[other]
+  for(let j=0;j<positions.length;j++){
+   const q=positions[j]
+   if(q===from)continue
    if(Math.abs(q.x-from.x)>minGap+step||Math.abs(q.y-from.y)>minGap+step)continue
-   const p=current[other],same=sides[id]===sides[other]
+   const p=q,same=sides[id]===sides[ids[j]]
    if(!same&&(!momentum||fixed))continue
    const gap=same?minGap:16,r=gap+step
    if(Math.abs(p.x-from.x)>r||Math.abs(p.y-from.y)>r)continue
@@ -322,8 +333,8 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    }
    return true
   }
-  const direct={x:clamp(from.x+Math.cos(angle)*step,32,968),y:clamp(from.y+Math.sin(angle)*step,25,525)};if(allowed(direct)){current[id]=direct;continue;}let best=null,score=-Infinity;
-  for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=radarDistance(from,goal)-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best)current[id]=best;
+  const direct={x:clamp(from.x+Math.cos(angle)*step,32,968),y:clamp(from.y+Math.sin(angle)*step,25,525)};if(allowed(direct)){from.x=direct.x;from.y=direct.y;continue;}let best=null,score=-Infinity;
+  for(const scale of [1,.65,.32])for(const turn of [0,.52,-.52,1.05,-1.05,1.57,-1.57]){const p={x:clamp(from.x+Math.cos(angle+turn)*step*scale,32,968),y:clamp(from.y+Math.sin(angle+turn)*step*scale,25,525)};if(!allowed(p))continue;const value=len-radarDistance(p,goal)-Math.abs(turn)*.07;if(value>score){score=value;best=p;}if(turn===0&&scale===1){best=p;score=Infinity;break;}}if(best){from.x=best.x;from.y=best.y;}
  }
  return current;
 }
@@ -428,7 +439,7 @@ function accumulateImpulses(seg,ids,current,momentum,force,points){
  }
 }
 function* bakeRadarPaths(frames){
- const points=[]
+ const points=[],force=Object.create(null)
 
  const recovery={},angles={}
  const rotate=(a,b,limit)=>a+clamp(Math.atan2(Math.sin(b-a),Math.cos(b-a)),-limit,limit)
@@ -468,7 +479,12 @@ function* bakeRadarPaths(frames){
    for(const id of ids)if(!offsets[id])offsets[id]={x:0,y:0,vx:0,vy:0};
    if(k===0&&previous){for(const id of ids)if(previous[id]){offsets[id].x=previous[id].x-base[id].x;offsets[id].y=previous[id].y-base[id].y;}}
    let current={};for(const id of ids)current[id]={x:base[id].x+offsets[id].x,y:base[id].y+offsets[id].y};
-   if(k>0){const force={};for(const id of ids)force[id]={x:-offsets[id].x*.025,y:-offsets[id].y*.025};
+   if(k>0){
+    for(const id of ids){
+     const f=force[id]??={x:0,y:0}
+     f.x=-offsets[id].x*.025
+     f.y=-offsets[id].y*.025
+    }
     accumulateImpulses(seg,ids,current,momentum,force,points)
     for(const id of ids){const o=offsets[id],anchor=id===seg.end.owner||id===seg.start.owner&&['carry','contact','hold'].includes(seg.kind);let vx=anchor?-o.x*.008:force[id].x,vy=anchor?-o.y*.008:force[id].y;if(id===contactId||id===stationary||id===carrier&&seg.kind==='carry'||id===duel?.opponent||id===aftermath?.opponent||ready?.targets[id]||locked?.has(id)){o.x=0;o.y=0;o.vx=0;o.vy=0;vx=0;vy=0;}const cap=anchor?.055:.085,mag=Math.hypot(vx,vy);if(mag>cap){vx*=cap/mag;vy*=cap/mag;}const blend=1-Math.exp(-dt/130);o.vx+=(vx-o.vx)*blend;o.vy+=(vy-o.vy)*blend;o.x=clamp(o.x+o.vx*dt,-55,55);o.y=clamp(o.y+o.vy*dt,-55,55);current[id]={x:clamp(base[id].x+o.x,32,968),y:clamp(base[id].y+o.y,25,525)};o.x=current[id].x-base[id].x;o.y=current[id].y-base[id].y;}
    }
@@ -477,7 +493,7 @@ function* bakeRadarPaths(frames){
     const reflex=seg.bodies?.[id]?.react||60
     const rising=recovery[id]
     const sameSide=rising.side&&Math.sign(seg.end.ball.y-previous[id].y)===rising.side
-    const brace=seg.parry&&sameSide?.16:.58-reflex*.002
+    const brace=seg.parry&&sameSide?.16:.49-reflex*.002
     const plant=clamp((k*dt-rising.ms*brace)/(440-reflex*1.65),0,1)
     const gain=plant*plant*(3-2*plant)
     if(seg.kind==='roll'&&seg.chasers?.includes(id)){
@@ -647,6 +663,24 @@ function* bakeRadarPaths(frames){
     if(id===arrivalId||id===stationary||seg.sides[id]!==seg.sides[arrivalId])continue;
     const p=previous[id];
     if(radarDistance(p,target)<120)wanted[id]={...p,[axis]:p[axis]+Math.sign(mid-target[axis])*36};
+   }
+  }
+ }
+ // A thrower can be wedged *at the origin* between the boundary
+ // and a pair of teammates. Open a corridor from the outside in.
+ // Use the last 12 actual positions, not the nominal segment velocity.
+ if(seg.kind==='reset'&&k>=96){
+  const j=extra.length-24*ids.length+2*ids.indexOf(arrivalId)
+  const stuck=Math.hypot(a.x-extra[j],a.y-extra[j+1])<6
+  const edge=Math.min(a.x-32,968-a.x,a.y-25,525-a.y)
+  if(stuck&&edge<24&&radarDistance(a,target)>50){
+   const axis=Math.min(a.x-32,968-a.x)===edge?'x':'y'
+   const sign=Math.sign((axis==='x'?500:275)-a[axis])
+   for(const id of ids){
+    if(id===arrivalId||id===stationary||seg.sides[id]!==seg.sides[arrivalId])continue
+    const p=previous[id]
+    if(radarDistance(p,a)<108&&(p[axis]-a[axis])*sign<84)
+     wanted[id]={...p,[axis]:p[axis]+sign*38}
    }
   }
  }

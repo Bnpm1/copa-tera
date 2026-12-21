@@ -54,7 +54,7 @@ try{
   if(i%8===0)await session.send('HeapProfiler.collectGarbage')
   const {usedSize}=await session.send('Runtime.getHeapUsage')
   const sample={i,virtualMs,realMs:Math.round(performance.now()-begin),games,chars,usedSize,batch}
-  appendFileSync('apoio/temporada.jsonl',JSON.stringify(sample)+'\n')
+  appendFileSync(process.env.TEMPORADA_LOG||'apoio/temporada.jsonl',JSON.stringify(sample)+'\n')
  }
  assert.equal(games,1520)
  console.log('38 rodadas concluídas',games)

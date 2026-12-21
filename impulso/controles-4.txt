@@ -1,0 +1,28 @@
+1366 projeção sem mutação, setores, placares e abertura da súmula OK
+360 projeção sem mutação, setores, placares e abertura da súmula OK
+[
+  360,
+  1208,
+  [ 'IMG', '', 'lim-badge', 919 ],
+  [ 'IMG', '', '', 422 ],
+  [ 'CANVAS', '', '', 1208 ],
+  [ 'IMG', '', 'lim-badge', 919 ],
+  [ 'IMG', '', '', 422 ],
+  [ 'CANVAS', '', '', 1008 ]
+]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: tv
+    at capture (file:///workspace/copa-tera/scripts/pc/impulso.mjs:32:11)
+    at async file:///workspace/copa-tera/scripts/pc/impulso.mjs:66:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: undefined,
+  operator: 'fail',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

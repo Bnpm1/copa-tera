@@ -1,0 +1,41 @@
+grupo,lote,semente,jogo,chute,técnica,ms,profundidade_dm,primeiro_impacto,inspeção
+comparável,0,67451891,14,6,peito,362.5,0.27813,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,1,67455204,9,8,pen,350,0.02644,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,1,67455204,16,4,peito,362.5,0.78447,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,2,67458517,7,3,peito,262.5,0.07172,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,3,67461830,12,12,peito,425,0.33091,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,3,67461830,17,1,peito,350,0.9814,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,3,67461830,18,11,forte,662.5,2.03357,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,3,67461830,24,3,peito,312.5,0.19267,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,3,67461830,24,5,forte,650,2.07947,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,4,67465143,6,10,peito,325,0.6847,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,5,67468456,2,5,pen,400,0.16568,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,5,67468456,12,10,pen,250,1.30619,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,6,67471769,2,3,pen,275,1.18896,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,7,67475082,4,17,forte,662.5,2.11456,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,7,67475082,24,5,forte,675,0.53108,sem primeiro impacto registrado,verificar fase de reação e parte ativa
+comparável,8,67478395,19,8,peito,362.5,0.65318,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,10,67485021,23,2,peito,287.5,1.14468,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,11,67488334,3,10,forte,662.5,1.9432,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,11,67488334,7,4,forte,637.5,1.48408,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,11,67488334,17,5,pen,250,0.57285,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,11,67488334,18,5,peito,375,0.36932,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,11,67488334,19,14,coxa,362.5,0.22145,sem inversão ou saída projetada,rever trajetória tangencial
+comparável,11,67488334,22,0,forte,662.5,1.58485,sem inversão ou saída projetada,rever compressão e instante de entrada
+comparável,11,67488334,22,6,forte,662.5,1.50847,sem inversão ou saída projetada,rever compressão e instante de entrada
+independente,13,83474976,0,3,forte,612.5,1.48916,sem inversão ou saída projetada,rever compressão e instante de entrada
+independente,13,83474976,10,4,forte,637.5,1.98882,sem inversão ou saída projetada,rever compressão e instante de entrada
+independente,13,83474976,19,10,pen,337.5,0.66163,sem inversão ou saída projetada,rever trajetória tangencial
+independente,14,83478289,0,4,pen,462.49999999999994,0.44177,sem inversão ou saída projetada,rever trajetória tangencial
+independente,14,83478289,0,9,peito,312.5,0.1866,sem inversão ou saída projetada,rever trajetória tangencial
+independente,14,83478289,9,6,forte,696.4230769230769,1.41391,sem inversão ou saída projetada,rever compressão e instante de entrada
+independente,14,83478289,9,9,forte,650,0.25156,sem inversão ou saída projetada,rever trajetória tangencial
+independente,14,83478289,12,15,pen,337.5,0.82317,sem inversão ou saída projetada,rever trajetória tangencial
+independente,14,83478289,15,0,forte,662.5,0.39718,sem primeiro impacto registrado,verificar fase de reação e parte ativa
+independente,14,83478289,20,5,colocada,675,0.10914,sem inversão ou saída projetada,rever trajetória tangencial
+independente,15,83481602,1,1,peito,350,0.42747,sem inversão ou saída projetada,rever trajetória tangencial
+independente,15,83481602,18,4,forte,662.5,0.1252,sem inversão ou saída projetada,rever trajetória tangencial
+inédita,16,606897014,4,6,rasteira,462.49999999999994,1.43045,sem inversão ou saída projetada,rever compressão e instante de entrada
+inédita,17,2467113969,1,6,coxa,350,0.50667,sem inversão ou saída projetada,rever trajetória tangencial
+inédita,17,2467113969,17,3,peito,312.5,0.02181,sem inversão ou saída projetada,rever trajetória tangencial
+inédita,19,1644415629,0,2,forte,587.5,0.48298,sem inversão ou saída projetada,rever trajetória tangencial
