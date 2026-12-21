@@ -6,6 +6,20 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
   const [images, setImages] = useState([]),
     [usage, setUsage] = useState(null),
     [draft, setDraft] = useState(null)
+  const [local, showText] = useState(null)
+  const [reading, step] = useState(null)
+  async function localScan() {
+    step(0)
+    showText(null)
+    try {
+      const { transcribe } = await import('./local-ocr')
+      showText(await transcribe(images, step))
+    } catch {
+      throw Error('Leitura local indisponível. Tente um recorte menor ou confira manualmente.')
+    } finally {
+      step(null)
+    }
+  }
   const update = (i, delta) =>
     setDraft({ ...draft, players: draft.players.map((p, j) => (i === j ? { ...p, ...delta } : p)) })
   async function scan() {
@@ -49,7 +63,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
     <section>
       <h2>Leitura do elenco</h2>
       <p>
-        Recorte só os titulares. A imagem será enviada ao Gemini gratuito e poderá ser usada pelo Google para
+        Recorte só os titulares. O botão Ler imagem envia os recortes ao Gemini gratuito. O Google pode usar o conteúdo para
         melhorar produtos. Evite dados pessoais.
       </p>
       <p>
@@ -68,6 +82,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
         onChange={(e) =>
           run(async () => {
             setDraft(null)
+            showText(null)
             setImages([])
             const files = Array.from(e.target.files)
             if (files.length > 3) throw Error('Selecione até três imagens.')
@@ -92,12 +107,14 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
               <label key={j}>
                 {l} · {cuts[j]}%
                 <input
+                  disabled={blocked}
                   type="range"
                   min="0"
                   max={95 - cuts[(j + 2) % 4]}
                   value={cuts[j]}
                   onChange={(e) => {
                     setDraft(null)
+                    showText(null)
                     setImages(
                       images.map((item, k) =>
                         i === k
@@ -124,6 +141,15 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
       <button disabled={!images.length || blocked} onClick={() => run(scan)}>
         Ler imagem
       </button>{' '}
+      <button disabled={!images.length || blocked} onClick={() => run(localScan)}>Ler neste aparelho</button>
+      <p>Leitura local experimental · baixa cerca de 7 MB na primeira vez. O print fica no aparelho e não consome cota. Confira números e acentos.</p>
+      {reading !== null && <p role="status">{reading ? 'Lendo recorte ' + reading + ' de ' + images.length : 'Preparando leitura local…'}</p>}
+      {local && <div className="local-reading">
+        <h3>Conferência local</h3>
+        <p>Texto aproximado, sem alterar o elenco ou a prévia do Gemini.</p>
+        {local.map((text,i) => <pre key={i}>{text}</pre>)}
+        <button onClick={() => showText(null)}>Limpar leitura</button>
+      </div>}
       <button onClick={() => tab(1)}>Editar manualmente</button>
       {draft && (
         <>

@@ -49,11 +49,12 @@ async function connect() {
   return { auth, db }
 }
 export const phaseName = { preparation: 'Preparação', running: 'Em andamento', closed: 'Encerrado' }
-export default function Session({ children, admin = false }) {
+export default function Session({ children, admin = false, career = false }) {
   const [auth, setAuth] = useState(),
     [session, setSession] = useState(),
     [loading, wait] = useState(true),
-    [error, alert] = useState('')
+    [error, alert] = useState(''),
+    [recovering, recover] = useState(false)
   useEffect(() => {
     let alive = true,
       stop,
@@ -74,6 +75,7 @@ export default function Session({ children, admin = false }) {
           const id = ++seq
           unsubscribe?.()
           setSession(null)
+          alert('')
           if (!user) {
             wait(false)
             return
@@ -82,15 +84,25 @@ export default function Session({ children, admin = false }) {
             const member = (await getDoc(doc(db, 'teraMembers', user.uid))).data()
             if (!alive || seq !== id) return
             if (!member || (admin && member.role !== 'admin')) return fail()
-            const send = async (command) =>
-              call('action', {
+            if (career) {
+              if (member.role !== 'admin') return fail()
+              setSession({ uid: user.uid, db, logout: () => signOut(auth) })
+              wait(false)
+              return
+            }
+            const send = async (command) => {
+              const token = await user.getIdToken()
+              if (!alive || id !== seq || auth.currentUser?.uid !== user.uid)
+                throw Error('A conta mudou. Reabra o clube antes de continuar.')
+              return call('action', {
                 method: 'POST',
                 headers: {
-                  Authorization: 'Bearer ' + (await user.getIdToken()),
+                  Authorization: 'Bearer ' + token,
                   'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(command),
               })
+            }
             const archive = async (id) => JSON.parse((await getDoc(doc(db, 'teraArchives', id))).data().data)
             async function trades(cursor) {
               const constraints = [orderBy('version', 'desc')]
@@ -131,10 +143,10 @@ export default function Session({ children, admin = false }) {
                   offline: snap.metadata.fromCache,
                 })
               },
-              fail,
+              () => { if (seq === id) fail() },
             )
           } catch {
-            fail()
+            if (seq === id) fail()
           }
         })
       })
@@ -173,7 +185,7 @@ export default function Session({ children, admin = false }) {
         <ShieldCheck size={46} />
         <small>COPA TERA　/　{admin ? 'ORGANIZAÇÃO' : 'PRESIDENTES'}</small>
         <h1>
-          Tera<span>Club</span>
+          {career ? <>Fut<span>Tera</span></> : <>Tera<span>Club</span></>}
         </h1>
         {loading ? (
           <p role="status">Conectando…</p>
@@ -203,14 +215,18 @@ export default function Session({ children, admin = false }) {
               </p>
               <button
                 type="button"
+                disabled={recovering}
                 onClick={async (e) => {
-                  const email = e.target.form.elements.login.value.trim()
-                  if (!email.includes('@')) return alert('Preencha o e-mail da administração acima.')
+                  const email = e.currentTarget.form.elements.login.value.trim().toLowerCase()
+                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith('.invalid')) return alert('Preencha o e-mail da administração acima.')
+                  recover(true)
                   try {
                     await sendPasswordResetEmail(auth, email)
-                    alert('Verifique a caixa de entrada do administrador.')
+                    alert('Se o endereço estiver cadastrado, verifique a caixa de entrada e o spam. Não compartilhe o link.')
                   } catch {
-                    alert('Confira o e-mail e tente novamente.')
+                    alert('Não foi possível solicitar a recuperação. Confira a conexão e tente mais tarde.')
+                  } finally {
+                    recover(false)
                   }
                 }}
               >

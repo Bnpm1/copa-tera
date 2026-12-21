@@ -1,0 +1,22 @@
+5cedfd6 e versão atual · leitura nos dois sentidos, backup, checkpoint e blocos compartilhados OK
+Compactadas 20
+Compactadas 40
+Compactadas 60
+Compactadas 80
+Compactadas 100
+Compactadas 120
+Compactadas 140
+Compactadas 160
+Compactadas 180
+Compactadas 200
+Recuperadas 20
+Recuperadas 40
+Recuperadas 60
+Recuperadas 80
+Recuperadas 100
+Recuperadas 120
+Recuperadas 140
+Recuperadas 160
+Recuperadas 180
+Recuperadas 200
+{ seasons: 200, matches: 304000, bytes: 601699406, verified: true }

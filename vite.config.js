@@ -1,8 +1,15 @@
+import { readFileSync } from 'node:fs'
 // Keep the original data URIs for development. Production gets cacheable WebP files.
 let clubSource
 export default {
  worker:{format:'es'},
  plugins:[deferredScreens(),{
+  name:'club-local-language',apply:'build',
+  generateBundle(){
+   this.emitFile({type:'asset',fileName:'club/ocr-v1/eng.traineddata.gz',
+    source:readFileSync('node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz')})
+  }
+ },{
   // Keep the raw source executable by the offline match and migration suites.
   name:'club-data',apply:'build',enforce:'pre',
   resolveId(id){if(id==='virtual:clubs')return '\0clubs.js'},
@@ -37,6 +44,7 @@ export default {
   if(id.includes('/node_modules/@firebase/firestore/')||id.includes('/node_modules/firebase/firestore/'))return 'firestore-club';
   if(/\/node_modules\/(re2js|idb|tslib)\//.test(id))return 'club-deps';
   if(id.includes('/node_modules/@firebase/')||id.includes('/node_modules/firebase/'))return 'firebase-club';
+  if(id.includes('/node_modules/tesseract.js/'))return 'text-reader';
   if(id.includes('/node_modules/'))return 'vendor';
  }}}}
 };
