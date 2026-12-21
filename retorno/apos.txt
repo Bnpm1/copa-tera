@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Timeout 20000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:5173/", waiting until "load"
+
+    at abrirCarreira (/workspace/copa-tera/scripts/pc/carreira-local.mjs:22:13)
+    at async file:///workspace/copa-tera/scripts/apos-amistoso.mjs:16:3 {
+  log: [
+    '  - navigating to "http://127.0.0.1:5173/", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

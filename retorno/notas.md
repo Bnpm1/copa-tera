@@ -4,27 +4,27 @@ As notas são avaliações editoriais provisórias. As colunas de tela mostram a
 
 |Critério|Anterior|Atual|Δ|Evidência|Para chegar a 10|
 |---|---|---|---|---|---|
-|Escolha de passe|9,85|9,85|0,00|O volante pondera devolução curta e segurança da linha|Medir ganho por alternativa em posse pressionada.|
+|Escolha de passe|9,85|9,85|0,00|19 continuidades em 45 saídas do volante contra 14 em 34|Recuperar volume e medir o ganho sobre o passe alternativo sob pressão.|
 |Memória dos duelos|9,50|9,50|0,00|Sem nova comparação controlada de adversários|Isolar decisão após dois duelos contra o mesmo marcador.|
-|Recuperação do goleiro|9,80|9,80|0,00|48/48 após queda e 12/12 aos 360 ms|Confirmar o efeito nos rebotes de partidas completas e testar outros atributos.|
-|Segunda bola|9,80|9,80|0,00|O goleiro compara ponto inicial, meio e fim da sobra|Medir devoluções centrais e coberturas em disputa tripla.|
-|Inércia|9,75|9,75|0,00|Passada externa e interna diferem na curva visual|Isolar distância de frenagem na física.|
-|Corrida falsa|9,65|9,65|0,00|Comparação dirigida mantém a exigência de mesmo defensor|Demonstrar recepções e finalizações adicionais em pares equivalentes.|
+|Recuperação do goleiro|9,80|9,80|0,00|48/48 após queda, incluindo 12/12 aos 360 ms, mas duas sequências em 300 jogos contra seis|Recuperar as sequências naturais e variar os atributos dos goleiros.|
+|Segunda bola|9,80|9,80|0,00|33/167 sobras ao ataque, antes 41/185. Houve 18/63 no independente|Reduzir as devoluções também fora do lote principal.|
+|Inércia|9,75|9,75|0,00|Máximo de 2,958 dm por passo no progressivo e 2,957 no completo|Isolar frenagem, troca de direção e fadiga.|
+|Corrida falsa|9,65|9,65|0,00|Uma recepção em cada condição nos 18 lances pareados. Espaço médio de 69,65 contra 67,44 dm|Converter a abertura em mais recepções e chances de gol.|
 |Domínio de bola|9,75|9,75|0,00|A devolução curta depende de risco e distância|Isolar perda no primeiro toque sob pressão.|
 |Orientação corporal|9,55|9,55|0,00|Apoio do pé muda com o giro e a velocidade|Quantificar deslizamento e erro angular.|
-|Decisão defensiva|9,95|9,95|0,00|O segundo perseguidor passa a fechar a linha por faixa|Preservar a média e cada caso de inferioridade.|
-|Cara a cara|9,70|9,70|0,00|Apoio do cotovelo permite estender o braço livre|Medir saídas de gol por ângulo e velocidade.|
+|Decisão defensiva|9,95|9,95|0,00|Média de 29,68 no 9×11 contra 29,75. Ainda há dois cenários acima de Campo Vivo|Corrigir 723580 cenário 1 e 98193 cenário 0.|
+|Cara a cara|9,70|9,70|0,00|Inversões de rasteira e colocada cobertas aos 360 ms. Nenhum isolamento de 1×1|Medir saída do gol contra portador por ângulo e velocidade.|
 |Personalidade dos técnicos|9,55|9,55|0,00|Sem comparação controlada de treinadores|Diferenciar ritmo e substituições mantendo o elenco idêntico.|
-|Contato físico|9,80|9,80|0,00|Resposta da luva varia com equilíbrio e fase de extensão|Rever desvios tangenciais e colisões simultâneas.|
+|Contato físico|9,80|9,80|0,00|137 defesas de corpo em 300 jogos, antes 160|Recuperar o volume sem transformar contatos tangenciais em encaixes.|
 |Dribles|9,60|9,60|0,00|Sem teste novo de drible|Comparar retenção de posse por lado e adversário.|
-|Interceptações|9,70|9,70|0,00|A transmissão mostra risco estimado de corte|Confrontar a estimativa com interceptações no motor.|
-|Construção coletiva|9,90|9,90|0,00|O volante pode devolver ao passador em corredor livre|Verificar efeito em triangulações e terceiro homem.|
-|Bloqueios|9,75|9,75|0,00|Nova compressão da luva com apoio do punho|Separar bolas tangenciais das que atravessam a mão em movimento.|
-|Bola aérea|9,80|9,80|0,00|O ajuste de recuperação inclui bolas colocadas|Isolar contatos no alto e disputas de cabeceio.|
-|Bolas paradas|9,90|9,90|0,00|Rotina anterior de reposição mantida|Validar cobranças sob diferentes bloqueios.|
+|Interceptações|9,70|9,70|0,00|A TV estima a zona de corte. A pressão recuperou 328/1156, antes 344/1178|Verificar a previsão do corte em campo e recuperar pressão.|
+|Construção coletiva|9,90|9,90|0,00|57 triangulações e duas tabelas nos 12 jogos. Impulso tinha 57 e uma|Superar 60 e medir vantagem do terceiro homem.|
+|Bloqueios|9,75|9,75|0,00|17, 9 e 10 gols com sobreposição nas três amostras|Separar os toques de raspão das falhas de intercepção.|
+|Bola aérea|9,80|9,80|0,00|141/335 cabeçadas convertidas e 151,95 xG na principal|Isolar impulsão, pressão no cabeceio e altura do cruzamento.|
+|Bolas paradas|9,90|9,90|0,00|23/111 faltas e 71/134 pênaltis na principal. 9405824 completou seis jogos|Ajustar a previsão de conversão e comparar bloqueios por formação.|
 |Torcida e pressão|9,30|9,30|0,00|Sem teste controlado de mando ou torcida|Comparar decisões com carga emocional e atributos iguais.|
-|Equilíbrio da Liga|9,50|9,50|0,00|Temporada virtual testa execução e memória|Comparar distribuição de pontos em temporadas independentes.|
-|Adaptação coletiva|9,80|9,80|0,00|Segundo perseguidor considera distância lateral e saída projetada|Validar recuperação e proteção do corredor após perda.|
+|Equilíbrio da Liga|9,50|9,50|0,00|38 rodadas e 1520 jogos simulados em quatro divisões|Comparar a distribuição de pontos e acesso em temporadas independentes.|
+|Adaptação coletiva|9,80|9,80|0,00|Laterais recuperaram 44/132. Pressão geral caiu para 28,37%|Melhorar a perda central preservando o ganho lateral e a cobertura.|
 
 ## 55 telas
 

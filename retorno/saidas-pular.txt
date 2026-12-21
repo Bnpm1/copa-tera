@@ -1,0 +1,21 @@
+pular Amistoso
+pular Rodar Jogo Ao Vivo
+pular Pular
+pular Velocidade 4 vezes
+pular Tela cheia
+pular Pular p/ Fim
+pular worker encerrado
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 360000ms exceeded.
+Call log:
+  - waiting for getByText(/TRANSMISSÃO ENCERRADA/).first()
+
+    at /workspace/copa-tera/scripts/pc/saidas-amistoso.mjs:41:55 {
+  log: [ '  - waiting for getByText(/TRANSMISSÃO ENCERRADA/).first()' ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

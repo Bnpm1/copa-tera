@@ -1,0 +1,30 @@
+10:44:52 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+Port 5173 is in use, trying another one...
+pular Amistoso
+pular Rodar Jogo Ao Vivo
+pular Pular
+pular Velocidade 4 vezes
+pular Tela cheia
+pular Pular p/ Fim
+Após pular [ true, true, " TERA TV● AO VIVO • Copa • Amistoso1º tempo • 5'" ]
+pular Motor drenando
+pular Fim do cálculo
+pular worker encerrado
+pular Liga Tera
+pular Copa tradicional
+pular Criar campeonato
+pular Sortear preliminar
+pular Criar campeonato
+pular Resultado Rápido
+pular worker encerrado
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 20000ms exceeded.
+    at /workspace/copa-tera/scripts/apos-amistoso.mjs:71:11 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

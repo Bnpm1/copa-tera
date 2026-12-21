@@ -6552,7 +6552,6 @@ export default function CopaTera({createEngine,official,career}){
     if(!started){started=true;resolve({...data,stream});return}
     Session(old=>old?.stream!==stream?old:{...old,result:data.result,
      timeline:old.timeline.concat(data.timeline),playbackBudget:old.playbackBudget.concat(data.playbackBudget)})
-    if(stream.skipping&&!stream.complete)stream.pump(Infinity)
    }
    worker.postMessage({a,b,options:{...options,earlyOpening:true},progressive:true})
   })
@@ -6574,7 +6573,7 @@ export default function CopaTera({createEngine,official,career}){
 const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.initial:load()),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('thirteenDouble'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[status,Status]=useState(career?'Firebase sincronizado':'Modo local'),[notice,Notice]=useState('');const dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
  // Warm the module only. No match or RNG is started on this screen.
  useEffect(()=>{
-  if(!createEngine||tab!=='friendly'||preparing.current||standby.current)return
+  if(!createEngine||!ready||!['friendly','cup'].includes(tab)||preparing.current||standby.current)return
   let worker
   try{worker=createEngine()}catch{return}
   standby.current=worker
@@ -6585,7 +6584,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   }
   worker.onerror=release
   return release
- },[tab,createEngine])
+ },[tab,createEngine,ready])
  const restored=useRef(null);
  const setData=fn=>rawSet(old=>{const next=typeof fn==='function'?fn(old):fn;return next===old?old:{...(official||next.teams===old.teams?next:syncedCup(next)),updatedAt:Date.now()};});
  useEffect(()=>{
@@ -6726,7 +6725,13 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  completeRef.current=s.result.id;s.stream?.dispose();const r=s.result;rememberField(s);Session({...s,done:true});Paused(false);if(s.kind==='demo')return;if(s.kind==='friendly'){FriendlyResult(r);setData(d=>{const lg=s.mode==='league'&&d.league;const e=develop(lg?d.league.clubs:d.teams,r,lg?d.league.news:d.news,'Amistoso');return {...d,...(lg?{league:{...d.league,clubs:e.clubs,news:e.news}}:{teams:e.clubs,news:e.news}),pool:closeFriendlyPool(d.pool,s.poolKey,d.friendlyDraft,r),friendlyDraft:uid(),friendlies:[{...compactResult(r),mode:s.mode},...d.friendlies]};});}else if(s.mode==='league'){setData(d=>{const e=develop(d.league.clubs,r,d.league.news,`Temporada ${d.league.season} • Série ${s.div} • ${r.stage.replace(/^Série . • /,'')}`);return {...d,pool:settlePool(d.pool,s.poolKey,r),league:{...d.league,clubs:e.clubs,news:e.news,fixtures:{...d.league.fixtures,[s.div]:applyResult(d.league.fixtures[s.div],s.matchId,compactResult(r))}}};});}else{setData(d=>{const e=develop(d.teams,r,d.news,`Copa #${d.edition} • ${r.stage}`);return finishEdition({...d,teams:e.clubs,news:e.news,pool:settlePool(d.pool,s.poolKey,r),tournament:applyResult(d.tournament,s.matchId,r)});});}}
  React.useLayoutEffect(()=>{
   if(!session||session.done||session.opening)return
-  if(session.stream?.skipping){if(session.stream.complete)finish(session);return}
+  // A skip may race an already requested minute. Recheck on every committed
+  // window, after pending has cleared. pump coalesces duplicate requests.
+  if(session.stream?.skipping){
+   if(session.stream.complete)finish(session)
+   else session.stream.pump(Infinity)
+   return
+  }
   if(!paused&&session.stream&&step>=session.timeline.length-2)session.stream.pump(session.timeline.length)
   const main=session.result.events.length*4,total=main+session.result.penalties.length*3,key=session.result.id+':'+step;const clock=phaseClock.current;if(clock.key!==key){clock.remaining=phaseDuration(clock,key,matchStepBudget(session,step)+extraBroadcast(step,session.result.events[Math.floor(step/4)]?.type,session.result.firstEnd),performance.now());clock.key=key;clock.frozen=false;clock.drawKey=null;}clock.running=false;if(paused)return;const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
  async function launch(a,b,g,quick,max,kind='cup'){if(official&&!isLeague&&kind==='cup'&&(!synchronized||shared.phase!=='running'||data.clubRun!==shared.run||pendingResult||official.offline))return Notice('Aguarde a sincronização da edição oficial.');

@@ -26,6 +26,8 @@ const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{name:'
  },[step,session])
  const setData=fn=>rawSet`)}}}]})
 await v.listen()
+ // Compile the dev-only JSX graph separately from the browser navigation.
+ await Promise.all(['/src/main.jsx','/src/App.jsx','/src/Private.jsx','/src/index.css','/club/session.jsx'].map(id=>v.transformRequest(id)))
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try{
 const p=await b.newPage({viewport:{width:1440,height:900}})

@@ -1,0 +1,7 @@
+10:43:39 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+{"label":"temporada","usedSize":183283028}
+{"label":"fora da tabela","usedSize":183094760}
+Caracteres compactados 38172942
+{"label":"arquivo da Liga","usedSize":35351928}
+{"label":"sem resultados sintéticos","usedSize":12411292}
+38 rodadas concluídas 1520
