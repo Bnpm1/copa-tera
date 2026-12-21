@@ -4,35 +4,16 @@ const requireThat = (value, message) => { if (!value) throw Error(message) }
 const champion = (row, id, source) => requireThat(row?.championId === id, 'Campeão divergente ou ausente: ' + source)
 const OFFICIAL_CHAMPIONS = { 7: 'KMK', 8: 'MBJ' }
 
-function privateArchive(data, sourceEdition, title) {
-  const history = data.history.filter(h => Number(h.edition) === sourceEdition)
-  requireThat(history.length === 1, 'Histórico privado ambíguo: ' + sourceEdition)
-  champion(history[0], title.championId, 'privada #' + sourceEdition)
-  const indexed = new Map()
-  for (const row of data.cupArchive || []) if (Number(row.edition) === sourceEdition && row.result) indexed.set(row.result.id || row.gameId, row.result)
-  if (Number(data.edition) === sourceEdition) for (const game of data.tournament?.games || []) if (game.result) indexed.set(game.result.id || game.id, game.result)
-  const results = [...indexed.values()]
-  const ranking = new Map()
-  const games = results.map(r => {
-    requireThat(r.teams?.length === 2 && r.score?.length === 2, 'Partida privada inválida.')
-    for (const p of r.stats || []) {
-      const row = ranking.get(p.id) || { playerId: p.id, name: p.name, team: p.team, g: 0, a: 0, j: 0 }
-      row.g += p.g || 0; row.a += p.a || 0; row.j++; ranking.set(p.id, row)
-    }
-    return { stage: r.stage, clubIds: r.teams, names: r.teams.map((id, i) => r.teamSnapshot?.[i]?.name || data.teams.find(t => t.id === id)?.name || id), score: r.score, ...(r.pen && { pen: r.pen }) }
-  })
-  const run = EDITION_ALIGNMENT + '-private-' + sourceEdition
-  return { run, clubs: structuredClone(data.teams), source: { mode: 'private', edition: sourceEdition },
+function declaredTitleArchive(title) {
+  return { run: EDITION_ALIGNMENT + '-title-' + title.edition, source: { mode: 'declared-title', edition: title.edition, run: null },
     report: { edition: title.edition, championId: title.championId, champion: title.champion,
-      format: results.length ? 'Histórico importado' : 'Título histórico · sem partidas registradas', games, ranking: [...ranking.values()], table: [] } }
+      format: 'Título histórico · sem partidas registradas', games: [], ranking: [], table: [] } }
 }
 
 export function alignmentPlan({ state, privateData, archives }) {
-  requireThat(state && privateData?.version === 4 && Array.isArray(privateData.history), 'Informe os dois históricos completos.')
+  requireThat(state, 'Histórico oficial ausente.')
   requireThat(!state.editionAlignment, 'Histórico já alinhado. Nenhuma alteração necessária.')
   requireThat(['closed', 'preparation'].includes(state.phase), 'Encerre a edição em andamento antes de migrar.')
-  requireThat(!privateData.tournament?.games?.some(g => !g.result), 'Há uma Copa privada em andamento. Preserve e conclua antes de migrar.')
-  requireThat(privateData.history.length === 3 && privateData.history.every(h => [7,8,9].includes(Number(h.edition))), 'Histórico privado diferente de 7, 8 e 9. Revisão manual necessária.')
   requireThat((state.titles || []).every(h => [7,8].includes(Number(h.edition))), 'Há títulos oficiais fora de 7 e 8. Revisão manual necessária.')
   requireThat((state.archives || []).every(h => [7,8].includes(Number(h.edition))), 'Há arquivos oficiais fora de 7 e 8.')
   requireThat((state.nextEdition || 0) <= 9, 'A competição avançou. Não reduzir a edição automaticamente.')
@@ -42,7 +23,7 @@ export function alignmentPlan({ state, privateData, archives }) {
     requireThat(rows.length === 1, 'Título oficial ausente ou duplicado: ' + old)
     champion(rows[0], id, 'oficial #' + old)
   }
-  const imported = [7,8,9].map((n, i) => privateArchive(privateData, n, titles[i]))
+  const imported = titles.slice(0, 3).map(declaredTitleArchive)
   const retained = []
   for (const entry of state.archives || []) {
     const old = archives[entry.id]
