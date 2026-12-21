@@ -9,13 +9,13 @@ function fixture() {
   const clubs = [...new Map(FIRST_TITLES.map(t => [t.championId, { id:t.championId, name:t.champion, players:[] }])).values()]
   const privateData = { version:4, edition:9, teams:clubs, history:FIRST_TITLES.slice(0,3).map((t,i)=>({...t,edition:i+7})),
     cupArchive:FIRST_TITLES.slice(0,3).map((t,i)=>({edition:i+7,gameId:'F',result:{id:'game'+i,edition:i+7,stage:'Final',teams:[t.championId,'MBJ'],score:[2,1],stats:[]}})) }
-  const officialTitles = [5,6,7,8].map((edition, i) => ({ ...FIRST_TITLES[i+1], edition }))
-  const archives = Object.fromEntries(officialTitles.map(t => ['run'+t.edition, {
+  const officialTitles = [7,8].map((edition, i) => ({ ...FIRST_TITLES[i+3], edition }))
+  const archives = Object.fromEntries(officialTitles.filter(t => t.edition === 8).map(t => ['run'+t.edition, {
     run:'run'+t.edition, clubs,
     report:{edition:t.edition,champion:t.champion,championId:t.championId,games:[{stage:'Final',names:['A','B'],score:[2,1]}],ranking:[],table:[]},
   }]))
   const state = {version:17,nextEdition:9,phase:'closed',clubs,offers:[{status:'pending'}],titles:officialTitles,
-    archives:[5,6,7,8].map(n=>({id:'run'+n,edition:n})),run:'run8',report:archives.run8.report}
+    archives:[{id:'run8',edition:8}],run:'run8',report:archives.run8.report}
   return {state,privateData,archives}
 }
 test('one exact historical list, next edition 6, all source data untouched',()=>{
@@ -28,7 +28,8 @@ test('one exact historical list, next edition 6, all source data untouched',()=>
   assert.deepEqual(plan.state.clubs,input.state.clubs)
   assert.deepEqual(plan.state.offers,input.state.offers)
   assert.deepEqual(plan.archives.map(a=>a.report.edition),[1,2,3,4,5])
-  assert.deepEqual(plan.archives[3].source,{mode:'official',edition:7,run:'run7'})
+  assert.deepEqual(plan.archives[3].source,{mode:'official-title',edition:7,run:null})
+  assert.deepEqual(plan.archives[3].report.games,[])
   assert.deepEqual(plan.archives[4].source,{mode:'official',edition:8,run:'run8'})
   assert.deepEqual(plan.archives[4].report.games,input.archives.run8.report.games)
   assert.deepEqual(plan.archives[0].report.games[0].score,[2,1])
@@ -38,7 +39,7 @@ test('abort instead of guessing when sources differ, are missing, running or alr
     f=>f.state.phase='running',
     f=>f.privateData.history[0].championId='MBJ',
     f=>f.privateData.history=[],
-    f=>delete f.archives.run7,
+    f=>f.state.archives.push({id:'run9',edition:9}),
     f=>delete f.archives.run8,
     f=>f.state.nextEdition=10,
     f=>f.state.titles.push({edition:9,championId:'KMK'}),
@@ -55,14 +56,14 @@ test('an existing historical title without games does not invent a campaign',()=
   assert.match(plan.archives[0].report.format,/sem partidas/)
   assert.equal(plan.state.titles[0].championId,'KMK')
 })
-test('official cache renumbers old titles 5-8 to canonical 2-5 and preserves the source',()=>{
+test('official cache renumbers titles 7-8 to canonical 4-5 and preserves the source',()=>{
   const input=fixture(), shared=alignmentPlan(input).state
   const old={edition:8,clubRun:'run8',history:input.state.titles,cupArchive:[{edition:7,result:{edition:7,id:'original',score:[1,0]}}],
     tournament:{games:[{id:'F',result:{edition:8,id:'final',score:[2,0]}}]},teams:input.state.clubs,league:{season:8}}
   const copy=structuredClone(old), next=alignOfficialSave(old,shared)
   assert.deepEqual(old,copy)
   assert.equal(next.edition,5);assert.equal(next.clubRun,shared.run)
-  assert.deepEqual(next.history.map(t=>t.edition),[2,3,4,5])
+  assert.deepEqual(next.history.map(t=>t.edition),[4,5])
   assert.equal(next.cupArchive[0].edition,4)
   assert.deepEqual(next.tournament.games[0].result,{edition:5,id:'final',score:[2,0]})
   assert.strictEqual(next.teams,old.teams);assert.strictEqual(next.league,old.league)
