@@ -42,8 +42,7 @@ export function alignmentPlan({ state, privateData, archives }) {
     requireThat(rows.length === 1, 'Título oficial ausente ou duplicado: ' + old)
     champion(rows[0], id, 'oficial #' + old)
   }
-  const missingTitle = { run: EDITION_ALIGNMENT + '-title-1', clubs: structuredClone(state.clubs), source: { mode: 'historical-title', edition: null }, report: { edition: 1, championId: titles[0].championId, champion: titles[0].champion, format: 'Título histórico · progresso perdido', games: [], ranking: [], table: [] } }
-  const imported = [missingTitle, ...[7,8,9].map((n, i) => privateArchive(privateData, n, titles[i + 1]))]
+  const imported = [7,8,9].map((n, i) => privateArchive(privateData, n, titles[i]))
   const retained = []
   for (const entry of state.archives || []) {
     const old = archives[entry.id]
@@ -52,14 +51,14 @@ export function alignmentPlan({ state, privateData, archives }) {
     const edition = OFFICIAL_EDITIONS[entry.edition]
     requireThat(expected && edition, 'Edição oficial não mapeada: ' + entry.edition)
     champion(old.report, expected, 'arquivo oficial #' + entry.edition)
-    // Official #5/#6/#7 duplicate canonical titles 1/3/4. Preserve their
-    // source documents, while the shared record uses lost-title 1 and private 7-9.
-    if (Number(entry.edition) < 8) continue
+    // Official #5/#6 duplicate the Red Eyes/Jalimrabei titles imported from the private career.
+    // Preserve their source documents but publish one canonical archive for each title.
+    if (Number(entry.edition) < 7)
     retained.push({ ...old, run: EDITION_ALIGNMENT + '-' + entry.id,
       source: { mode: 'official', edition: entry.edition, run: entry.id },
       report: { ...old.report, edition } })
   }
-  requireThat(retained.length === 1 && retained[0].report.edition === 5, 'É necessário o arquivo oficial completo do Banhaball #8.')
+  requireThat(retained.length === 2 && [4,5].every(n => retained.some(a => a.report.edition === n)), 'São necessários os arquivos oficiais completos do Kamikaze #7 e do Banhaball #8.')
   if (state.report) {
     const edition = OFFICIAL_EDITIONS[state.report.edition]
     requireThat(edition === 5, 'A edição oficial atual não corresponde ao último título.')
