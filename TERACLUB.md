@@ -169,6 +169,10 @@ npm run build
 
 O teste de recuperação rotaciona a senha de REU. Recomece com emuladores vazios e outro arquivo para repetir a bateria inteira. Para testar o build local, inicie `npm run preview -- --host 127.0.0.1` e use `TEST_PORT=4173 node scripts/club-browser.mjs ../acessos-demo.jsonl`. Após mudanças nas formações ou no cálculo de OVR, regenere o módulo com `node scripts/club-model.mjs` e verifique o diff.
 
+### Salvamento de carreiras longas
+
+A rodada ativa continua usando blocos de até dez jogos. Temporadas arquivadas usam até 80. A leitura aceita os dois tamanhos sem migração manual. Para testar em um perfil temporário persistente do Chromium, use `TEST_PERSISTENT=1 node scripts/single-save.cjs 200`. O perfil é descartado ao fechar. O modo padrão continua anônimo e pode ter cota reduzida. `node scripts/club-save-compat.mjs` exige o commit 5cedfd6 acessível localmente. Confira os resultados antes de qualquer mudança futura no formato de arquivos.
+
 ## Reversão
 
 Desative a API removendo TERA_PROJECT do backend da TV e reimplante o serviço. Guarde o backup da organização e as regras anteriores. Para reverter o código, crie branch a partir da main atual, reverta o merge com `git revert -m 1 SHA_DO_MERGE`, execute os testes e integre por atualização normal. Para esta entrega, o merge é 33c5c7e e a base anterior é 54104bf. Revise a compatibilidade com os atletas já negociados antes de reabrir a escrita numa versão antiga. Em emergência, deixe o serviço oficial fechado até restaurar as proteções. Não apague coleções, usuários ou saves. O bundle inicial contém todo o histórico Git anterior, sem dados do Firebase.
