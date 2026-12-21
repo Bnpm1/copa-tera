@@ -1,0 +1,17 @@
+4:40:23 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Timeout 30000ms exceeded.
+Call log:
+  - navigating to "http://127.0.0.1:5173/", waiting until "load"
+
+    at /workspace/copa-tera/scripts/pc/impulso.mjs:23:13 {
+  log: [
+    '  - navigating to "http://127.0.0.1:5173/", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

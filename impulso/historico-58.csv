@@ -1,0 +1,59 @@
+grupo,lote,semente,jogo,chute,técnica,margem_dm,ms,faixa,inspeção
+comparável,1,67455204,9,2,peito,-0.6799900229818041,425,rasante,verificar ângulo de saída
+comparável,1,67455204,17,4,pen,-1.368808732030672,412.5,profundo,verificar entrada e impulso relativo
+comparável,1,67455204,19,7,pen,-1.4168929034432356,350,profundo,verificar entrada e impulso relativo
+comparável,2,67458517,0,4,forte,-0.006398999763621127,650,rasante,verificar ângulo de saída
+comparável,2,67458517,4,8,pen,-0.23692890909126785,387.5,rasante,verificar ângulo de saída
+comparável,2,67458517,15,2,colocada,-2.5784307632550627,625,profundo,verificar entrada e impulso relativo
+comparável,2,67458517,20,11,peito,-0.1011834154318132,375,rasante,verificar ângulo de saída
+comparável,2,67458517,23,3,forte,-0.24746397428812195,637.5,rasante,verificar ângulo de saída
+comparável,3,67461830,2,12,pen,-1.461679308420936,500,profundo,verificar entrada e impulso relativo
+comparável,3,67461830,7,3,peito,-0.593135303203006,337.5,rasante,verificar ângulo de saída
+comparável,3,67461830,17,5,forte,-1.4949501145431405,687.5,profundo,verificar entrada e impulso relativo
+comparável,3,67461830,23,9,forte,-2.557652289504677,662.5,profundo,verificar entrada e impulso relativo
+comparável,3,67461830,24,5,peito,-1.6672314141609217,362.5,profundo,verificar entrada e impulso relativo
+comparável,4,67465143,8,4,coxa,-0.52492867551077,337.5,rasante,verificar ângulo de saída
+comparável,4,67465143,12,4,peito,-0.6594743200281092,362.5,rasante,verificar ângulo de saída
+comparável,4,67465143,16,2,peito,-0.8808302897987295,325,rasante,verificar ângulo de saída
+comparável,4,67465143,19,5,peito,-0.8100266632100306,362.5,rasante,verificar ângulo de saída
+comparável,6,67471769,6,7,forte,-1.829590722948617,650,profundo,verificar entrada e impulso relativo
+comparável,6,67471769,7,10,peito,-0.4576858386603364,287.5,rasante,verificar ângulo de saída
+comparável,6,67471769,8,5,forte,-0.9065760930331201,650,rasante,verificar ângulo de saída
+comparável,7,67475082,0,8,forte,-1.4558042781638632,550,profundo,verificar entrada e impulso relativo
+comparável,7,67475082,3,14,forte,-1.720775274344188,637.5,profundo,verificar entrada e impulso relativo
+comparável,7,67475082,9,13,pen,-1.3735266125362342,262.5,profundo,verificar entrada e impulso relativo
+comparável,7,67475082,16,7,forte,-0.14111794057828853,575,rasante,verificar ângulo de saída
+comparável,7,67475082,18,3,forte,-2.2611858063395895,700,profundo,verificar entrada e impulso relativo
+comparável,7,67475082,19,16,cabeça,-0.043643036518193234,450,rasante,verificar ângulo de saída
+comparável,8,67478395,11,14,forte,-1.461784184040626,562.5,profundo,verificar entrada e impulso relativo
+comparável,8,67478395,15,5,forte,-0.09889962384891504,625,rasante,verificar ângulo de saída
+comparável,9,67481708,1,2,coxa,-1.1366070161665345,337.5,profundo,verificar entrada e impulso relativo
+comparável,9,67481708,3,5,pen,-0.9313537829834218,375,rasante,verificar ângulo de saída
+comparável,9,67481708,9,2,forte,-0.003556606807480378,650,rasante,verificar ângulo de saída
+comparável,9,67481708,9,13,pen,-0.4420282144229519,287.5,rasante,verificar ângulo de saída
+comparável,9,67481708,12,10,pen,-1.0133340892428535,475,profundo,verificar entrada e impulso relativo
+comparável,9,67481708,20,5,forte,-1.4281833201217733,412.5,profundo,verificar entrada e impulso relativo
+comparável,10,67485021,4,9,coxa,-0.3093702091017789,300,rasante,verificar ângulo de saída
+comparável,10,67485021,5,1,forte,-0.6156360290928191,637.5,rasante,verificar ângulo de saída
+comparável,10,67485021,6,8,peito,-0.1343955358998974,287.5,rasante,verificar ângulo de saída
+comparável,10,67485021,8,4,forte,-0.0056419550614101865,650,rasante,verificar ângulo de saída
+comparável,10,67485021,8,5,forte,-0.6943372439401401,662.5,rasante,verificar ângulo de saída
+comparável,10,67485021,11,13,forte,-0.3030784446536563,562.5,rasante,verificar ângulo de saída
+comparável,10,67485021,17,5,cabeça,-0.1218953642674796,425,rasante,verificar ângulo de saída
+comparável,11,67488334,7,7,forte,-0.5788781318272198,600,rasante,verificar ângulo de saída
+comparável,11,67488334,11,18,forte,-0.14864862777215126,587.5,rasante,verificar ângulo de saída
+comparável,11,67488334,13,1,colocada,-1.6188001878235596,612.5,profundo,verificar entrada e impulso relativo
+comparável,11,67488334,18,5,peito,-1.2674606549404075,362.5,profundo,verificar entrada e impulso relativo
+comparável,11,67488334,19,5,peito,-0.769517555265792,350,rasante,verificar ângulo de saída
+independente,12,83471663,22,0,colocada,-1.2879091099973863,734.3108108108107,profundo,verificar entrada e impulso relativo
+independente,13,83474976,1,7,peito,-0.9230913708335065,337.5,rasante,verificar ângulo de saída
+independente,13,83474976,15,2,forte,-0.7800061038299964,687.5,rasante,verificar ângulo de saída
+independente,13,83474976,18,5,coxa,-0.19999460891738874,412.50000000000006,rasante,verificar ângulo de saída
+independente,13,83474976,19,3,colocada,-0.42333568330012383,600,rasante,verificar ângulo de saída
+independente,13,83474976,20,2,peito,-0.5094433778505785,400,rasante,verificar ângulo de saída
+independente,14,83478289,8,9,forte,-1.6809743781606281,675,profundo,verificar entrada e impulso relativo
+independente,14,83478289,18,9,peito,-0.9896828284680739,325,rasante,verificar ângulo de saída
+independente,14,83478289,19,20,forte,-1.7969720554255773,625,profundo,verificar entrada e impulso relativo
+independente,14,83478289,23,1,forte,-0.8658840113603601,562.5,rasante,verificar ângulo de saída
+independente,15,83481602,7,11,forte,-0.4900849195744783,537.5,rasante,verificar ângulo de saída
+independente,15,83481602,12,24,forte,-0.9168852879692855,625,rasante,verificar ângulo de saída

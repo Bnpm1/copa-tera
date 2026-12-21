@@ -5398,3 +5398,11 @@ Próximo passo — Documentar o que mudou no campo e nas telas, os limites dos e
 💬 ASSISTENTE • Vou conferir quais simulações terminaram e retomar apenas as que faltarem. O build final passou com 254,39 kB no pacote principal e 96,63 kB com gzip.
 Os 500 jogos terminaram com 6.141 finalizações auditadas. Os cinco testes de navegação passaram, incluindo a repetição isolada de produção. Vou integrar a carreira privada que entrou na main durante os testes e conferir se o build continua passando.
 Próximo passo — preservar c2d3172, conferir a integração sem editar TeraClub e fechar as avaliações.
+
+💬 USUÁRIO • Reavaliar individualmente os 21 critérios e as 55 telas com evidências e pendências.
+💬 ASSISTENTE • Vou separar os resultados da versão testada dos experimentos e manter as notas provisórias onde falta evidência.
+Próximo passo — consolidar as 76 linhas, documentar limites de validação e verificar os destinos remotos.
+
+💬 USUÁRIO • Publicar na main, sincronizar somente as outras dez branches autorizadas e conferir os SHAs. Não altere o TeraClub.
+💬 ASSISTENTE • O build integrado passou com 255,40 kB no arquivo principal e 97,14 kB com gzip. Os cinco testes da carreira privada também passaram. A nova entrada exige sessão. Na repetição integrada a consulta local falhou antes da abertura de Jogadores. Preservei a autenticação.
+Próximo passo — publicar as evidências com as limitações e verificar as 11 referências sem forçar atualização.

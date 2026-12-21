@@ -1,0 +1,4 @@
+comparável 300 [3643, 639, 671.1019, 0.120528] Counter({'goal': 204, 'save': 176, 'wide': 22})
+independente 100 [1250, 224, 220.4927, 0.12821] Counter({'goal': 91, 'save': 59, 'wide': 15})
+inédita 100 [1248, 213, 223.4838, 0.118738] Counter({'goal': 41, 'save': 37, 'wide': 5})
+Anomalias 0
