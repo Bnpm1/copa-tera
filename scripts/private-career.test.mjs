@@ -17,18 +17,18 @@ function fixture() {
       next.forEach((v,k) => docs.set(k,v))
     },
   }
-  return { docs, api, pc: () => privateCareer(api,'db','admin') }
+  return { docs, api, pc: uid => privateCareer(api,'db',uid) }
 }
 const career = { version:4, teams:[{ id:'LIM', players:[] }], history:[{ edition:8,championId:'LIM' }], updatedAt:1 }
 
 test('empresa → casa, revisão desatualizada e relógio adiantado', async () => {
-  const { pc } = fixture(), office=pc(), home=pc()
+  const { pc } = fixture(), office=pc('admin-office'), home=pc('admin-home')
   assert.equal(await office.read(),null)
   await office.write(career)
   assert.deepEqual(await home.read(),career)
   await home.write({...career,edition:9})
   await assert.rejects(office.write({...career,updatedAt:99999}), /Outro PC/)
-  assert.equal((await pc().read()).edition,9)
+  assert.equal((await pc('admin-third-device').read()).edition,9)
 })
 test('duas inicializações simultâneas não substituem o primeiro save', async () => {
   const {pc}=fixture(), a=pc(), b=pc()

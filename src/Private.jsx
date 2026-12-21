@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { doc, getDocFromServer, runTransaction, Bytes, serverTimestamp } from 'firebase/firestore'
-import App, { initialCareer, legacyCareer, prepareCareer } from './App.jsx'
+import App, { initialCareer, prepareCareer } from './App.jsx'
 import { privateCareer } from './private-career.js'
 
 const api = { doc, getDocFromServer, runTransaction, Bytes, serverTimestamp }
 const button = 'rounded-xl border border-zinc-600 px-4 py-3 font-semibold hover:border-amber-400 disabled:opacity-50'
 
-export default function Private({ session, engine }) {
-  const [store] = useState(() => privateCareer(api, session.db, session.uid))
+export default function Private({ session, engine, official }) {
+  const [store] = useState(() => privateCareer(api, session.db))
   const [data, open] = useState(null)
   const [empty, setEmpty] = useState(false)
   const [waiting, wait] = useState(true)
@@ -29,8 +29,7 @@ export default function Private({ session, engine }) {
     fail('')
     try {
       const value = prepareCareer(await source())
-      if (!window.confirm('Criar a carreira no Firebase com ' + value.history.length +
-        ' edições concluídas e ' + value.teams.length + ' clubes? A cópia antiga ficará intacta.')) return
+      if (!window.confirm('Publicar no Firebase o progresso já incluído nesta atualização: edições 1–5, próxima edição 6 e ' + value.teams.length + ' clubes? A carreira será compartilhada entre os administradores.')) return
       const first = { ...value, updatedAt: Date.now() }
       await store.write(first)
       open(first)
@@ -39,21 +38,15 @@ export default function Private({ session, engine }) {
     } finally { wait(false) }
   }
 
-  if (data) return <App createEngine={engine} career={{ store, initial: data, logout: session.logout }} />
+  if (data) return <App createEngine={engine} official={official} career={{ store, initial: data, logout: session.logout }} />
   return <main className="min-h-screen bg-zinc-950 px-6 py-24 text-zinc-100">
     <section className="mx-auto max-w-xl space-y-5 rounded-2xl border border-zinc-700 bg-zinc-900 p-7">
       <p className="text-sm font-bold text-amber-400">FUTTERA · CARREIRA PRIVADA</p>
-      <h1 className="text-2xl font-bold">{waiting ? 'Conectando ao Firebase…' : empty ? 'Escolha seu progresso inicial' : 'Carreira indisponível'}</h1>
+      <h1 className="text-2xl font-bold">{waiting ? 'Conectando ao Firebase…' : empty ? 'Carregar progresso publicado' : 'Carreira indisponível'}</h1>
       {empty && <>
-        <p>O Firebase ainda está vazio. Para manter o último campeão, abra o FutTera no navegador em que terminou a Copa e importe o progresso uma vez.</p>
+        <p>O Firebase ainda está vazio. Vou usar como base o progresso publicado com a atualização das edições: títulos 1–5, próxima edição 6 e o estado de clubes sincronizado com o TeraClub. Depois de criado, qualquer administrador verá e continuará essa mesma carreira.</p>
         <div className="flex flex-wrap gap-3">
-          <button disabled={waiting} className={button + ' bg-amber-400 text-zinc-950'} onClick={() => start(legacyCareer)}>Importar deste navegador</button>
-          <button disabled={waiting} className={button} onClick={() => start(initialCareer)}>Iniciar nova carreira</button>
-          <label className={button}>Importar backup JSON<input className="sr-only" type="file" accept=".json" disabled={waiting} onChange={e => {
-            const file = e.target.files[0]
-            e.target.value = ''
-            if (file) start(async () => JSON.parse(await file.text()))
-          }}/></label>
+          <button disabled={waiting} className={button + ' bg-amber-400 text-zinc-950'} onClick={() => start(initialCareer)}>Usar progresso publicado · Edições 1–5</button>
         </div>
       </>}
       {error && <p role="alert" className="text-red-300">{error}</p>}
