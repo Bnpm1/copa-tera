@@ -34,3 +34,4 @@ scripts/single-save.cjs
 src/App.jsx
 tv/club/service.js
 vite.config.js
+avaliacao-teraclub/leitura-local/render.txt

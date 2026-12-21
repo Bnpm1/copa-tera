@@ -20,6 +20,8 @@ Estimativa técnica de 102,5 pontos em 110, com as mesmas onze áreas e pesos ig
 
 ### Evidências e reprodução
 
+[Publicação de 68fb8c5](avaliacao-teraclub/leitura-local/render.txt) nos dois serviços Render. Conferidos 62 recursos, login real e leitura local dos três recortes em produção. Após consultar a cota, o teste bloqueou o endpoint de ações e registrou zero tentativas durante a leitura. Cota consultada em 21/12 UTC de 1/3 pessoal e 1/18 do grupo.
+
 - [Escalação](avaliacao-teraclub/leitura-local/escalacao.png), [galeria](avaliacao-teraclub/leitura-local/galeria.png) e [comparação](avaliacao-teraclub/leitura-local/comparacao.png) em 360 px. São capturas do ambiente demo.
 - [Gemini](avaliacao-teraclub/leitura-local/gemini.json). Em 21/12 UTC, nova sessão real na versão 0cae059, após uma abertura expirar antes do login. Cota inicial 0/3 e 0/18. Uma chamada com três partes da pasta permissoes, HTTP 200. O comando `node scripts/club-accuracy.mjs resposta-privada.json --fragments` confirmou 4-3-3, 11 nomes, 11 posições, 10/10 OVR, 20/20 atributos, três omissões preservadas e uma linha incerta. A prévia foi descartada. A API de imagem permaneceu igual nesta entrega.
 - [Texto local dos três recortes](avaliacao-teraclub/leitura-local/ocr-e-interface.txt). A leitura no dispositivo perdeu acentos, leu um ponto de interrogação como 2 e trocou 75 por 79 em uma linha. Não alimenta o elenco. O teste de navegador monitorou a ausência de chamadas à API de ações durante a leitura.
