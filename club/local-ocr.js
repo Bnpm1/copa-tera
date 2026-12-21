@@ -1,14 +1,16 @@
 // Loaded only on demand. Language files and engine are served by this build.
 import { createWorker, PSM } from 'tesseract.js'
 import workerPath from 'tesseract.js/dist/worker.min.js?url'
-import corePath from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
+import { simd } from 'wasm-feature-detect'
+import accelerated from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url'
+import portable from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
 import { review } from './ocr-review'
 
 async function read(images, progress, lang, factor) {
   const langPath = import.meta.env.DEV ? '/node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int' : '/club/ocr-v1'
 
   const worker = await createWorker(lang, 1, {
-    langPath, workerPath, corePath, cacheMethod: 'none', workerBlobURL: false,
+    langPath, workerPath, corePath: await simd().catch(()=>false) ? accelerated : portable, cacheMethod: 'none', workerBlobURL: false,
     errorHandler: () => {},
   })
   try {

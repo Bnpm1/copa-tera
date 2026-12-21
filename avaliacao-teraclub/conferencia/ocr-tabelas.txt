@@ -1,0 +1,41 @@
+Seleção fictícia - 4-3-3
+POS · NOME · ACC · SPD · OVR
+GOL · Alfa do Vale · 60 · 80 · 70
+LD · Beto Lunar · 61 · 79 · 71
+ZAG · Ciro Dourado · 62 · 78 · 72
+⚠ ZAG · Duna Norte · 63 · 77 · 73
+LE · Eco da Serra · 64 · 76 · 74
+⚠ VOL · Favo Azul · 65 · 75 · [75 / is]
+MC · Giro Solar · 66 · 74 · 76
+⚠ MEI · Hera Verde · 67 · [3 / 73] · [77 / 4]
+⚠ PE · Íris do Sul · 68 · [72 / 7] · 78
+⚠ PD · Jade Celeste · ∅ · [71 / FL] · 79
+⚠ CA · Kiko Nuvem · 70 · [? / +] · ∅
+Seleção fictícia - 4-3-3
+ACC · NOME · OVR · POS · SPD
+⚠ [70 / 7O] · Kiko Nuvem · ∅ · CA · ?
+⚠ ∅ · Jade Celeste · 79 · PD · 71
+68 · Íris do Sul · 78 · PE · 72
+67 · Hera Verde · 77 · MEI · 73
+66 · Giro Solar · 76 · MC · 74
+⚠ [65 / [o]] · Favo Azul · 75 · VOL · 75
+64 · Eco da Serra · 74 · LE · 76
+⚠ 63 · Duna Norte · 73 · ZAG · [77 / Lr]
+⚠ 62 · Ciro Dourado · [72 / T2] · ZAG · 78
+⚠ 61 · Beto Lunar · [71 / Tl] · LD · 79
+⚠ 60 · Alfa do Vale · [70 / 7O] · GOL · 80
+4-3-3 - Seleção fictícia
+POS · NOME · SPD · ACC · OVR
+⚠ GOL · Alfa do Vale · 80 · [60 / E)] · 70
+LD · Beto Lunar · 79 · 61 · 71
+⚠ ZAG · Ciro Dourado · 78 · 62 · [72 / 12]
+⚠ ZAG · Duna Norte · 77 · 63 · 73
+LE · Eco da Serra · 76 · 64 · 74
+VOL · Favo Azul · 75 · 65 · 75
+⚠ MC · Giro Solar · 74 · [66 / E)] · 76
+MEI · Hera Verde · 73 · 67 · 77
+⚠ PE · [Íris do Sul / fris do Sul] · [72 / 7n] · 68 · 78
+⚠ PD · Jade Celeste · 71 · — · 79
+⚠ CA · Kiko Nuvem · [? / 2] · [70 / E)] · [? / 7]
+Motor local simd
+3 recortes locais, sem envio e sem estouro horizontal OK

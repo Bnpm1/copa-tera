@@ -1,0 +1,19 @@
+Equipe fictícia - 4-3-3 - Titulares
+NOME · POS · OVR · ACC · SPD
+Alfa do Vale · GOL · 70 · 60 · 80
+⚠ Beto Lunar · LD · [71 / a.] · 61 · [79 / ré)]
+⚠ Ciro Dourado · ZAG · [72 / TR] · 62 · 78
+⚠ Duna Norte · ZAG · 73 · [63 / [5X]] · [77 / FE]
+Equipe fictícia - 4-3-3 - Titulares
+NOME · POS · OVR · ACC · SPD
+⚠ Eco da Serra · LE · 74 · 64 · 76
+⚠ Favo Azul · VOL · 75 · 65 · [75 / 79]
+Giro Solar · MC · 76 · 66 · 74
+⚠ Hera Verde · MEI · [77 / TO] · 67 · [73 / 7B]
+Equipe fictícia - 4-3-3 - Titulares
+NOME · POS · OVR · ACC · SPD
+⚠ Íris do Sul · PE · 78 · [68 / 3:] · 72
+⚠ Jade Celeste · PD · 79 · — · 71
+⚠ Kiko Nuvem · CA · [? / 2] · 70 · ?
+Motor local simd
+3 recortes locais, sem envio e sem estouro horizontal OK

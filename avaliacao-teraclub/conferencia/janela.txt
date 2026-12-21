@@ -1,0 +1,10 @@
+Transmitir na TERA TV
+Criar transmissão
+Amistoso
+Rodar Jogo Ao Vivo
+Pular
+Outra aba hidden false 88
+Retorno visible true 33
+Minimizada hidden false 78
+Restaurada visible true 41
+Pular p/ Fim

@@ -8,6 +8,12 @@ const user = JSON.parse(readFileSync(process.argv[2],'utf8').split('\n')[0])
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try {
   const p = await browser.newPage({viewport:{width:360,height:800}})
+  const portable=process.argv.includes('--portable')
+  if(portable)await p.addInitScript(()=>{WebAssembly.validate=()=>false})
+  const engines=new Set()
+  p.on('request',r=>{
+    if(r.url().includes('tesseract-core-'))engines.add(r.url().includes('-simd-')?'simd':'portable')
+  })
   const calls = []
   p.on('request',r=>{if(r.url().endsWith('/club/action') || r.url().startsWith('https:')) calls.push(r.method())})
   p.on('pageerror',e=>console.log(e.stack?.slice(0,400)))
@@ -43,6 +49,8 @@ try {
   await filter.click()
   assert.deepEqual(await p.locator('.local-reading pre').allTextContents(),text)
   assert.deepEqual(calls,[])
+  assert.deepEqual([...engines],[portable?'portable':'simd'])
+  console.log('Motor local',...engines)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await p.getByText('Limpar leitura',{exact:true}).click()
   assert.equal(await p.locator('.local-reading').count(),0)
