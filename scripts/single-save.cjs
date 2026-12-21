@@ -11,7 +11,8 @@ if(!explain)throw Error('Função explainPlay ausente no simulador');
 const sim=[source,explain[0],app.split('\n').find(l=>l.startsWith('function compactResult('))].join('\n');
 const storage=app.slice(app.indexOf('const blocks=new WeakMap'),app.indexOf('function unpackLocal'));
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+ const options={executablePath:process.env.CHROMIUM_PATH};
+ const b=process.env.TEST_PERSISTENT==='1'?await chromium.launchPersistentContext('',options):await chromium.launch(options);
  try{
   const page=await b.newPage();
   page.on('console',m=>console.log(m.text()));

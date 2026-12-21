@@ -1,4 +1,4 @@
-import { fixtureIds } from '../tv/club/fixtures'
+import { campaign } from './retrospect'
 import React, { useState } from 'react'
 import { stadiumNames } from '../tv/club/model'
 import { Trophy } from 'lucide-react'
@@ -7,13 +7,10 @@ export default function Museum({ team, state, titles, run, archive }) {
   const [past, open] = useState(null)
   const report = past?.report || state.report
   const clubs = past?.clubs || state.clubs
-  const games = (report?.games || []).filter(g => g.score && fixtureIds(g, clubs).includes(team.id))
-  const form = games.map(g => {
-    const i = fixtureIds(g, clubs).indexOf(team.id)
-    return Math.sign(g.score[i] - g.score[1-i])
-  })
-  const wins = form.filter((v) => v === 1).length,
-    draws = form.filter((v) => v === 0).length
+  const { matches, scored, conceded, clean } = campaign(report,clubs,team.id)
+  const games = matches.map(m=>m.game)
+  const wins = matches.filter(m=>m.result==='V').length
+  const draws = matches.filter(m=>m.result==='E').length
   const top = [...team.players].sort((a, b) => b.ovr - a.ovr).slice(0, 3)
   return (
     <section className="museum">
@@ -41,12 +38,15 @@ export default function Museum({ team, state, titles, run, archive }) {
         </svg>
       </div>
       <h3>Sala de troféus</h3>
-      <div className="actions">
-        {titles.map((t) => (
-          <strong key={t.edition}>
-            <Trophy color="#ffdc87" /> Copa #{t.edition}
-          </strong>
-        ))}
+      <div className="trophy-wall">
+        {[...titles].sort((a,b)=>b.edition-a.edition).map((t) => {
+          const entry = state.archives.find(a=>a.edition===t.edition)
+          const cup = <><Trophy size={30} aria-hidden="true" /><strong>Copa #{t.edition}</strong></>
+          return entry ? <button key={t.edition} aria-pressed={past?.run===entry.id}
+            onClick={()=>run(async()=>open(await archive(entry.id)))}>
+            {cup}<small>Ver campanha</small></button> :
+            <div key={t.edition}>{cup}<small>Campeão</small></div>
+        })}
         {!titles.length && 'Em busca do primeiro título'}
       </div>
       <h3>Destaques por OVR</h3>
@@ -55,7 +55,7 @@ export default function Museum({ team, state, titles, run, archive }) {
           {p.name} · {p.pos} · <b>{p.ovr}</b>
         </p>
       ))}
-      <h3>Campanha</h3>
+      <h3>Campanha {report && '· Copa #' + report.edition}</h3>
       <select
         aria-label="Campanha da edição"
         value={past?.run || ''}
@@ -77,6 +77,12 @@ export default function Museum({ team, state, titles, run, archive }) {
             {wins} V · {draws} E · {games.length - wins - draws} D ·{' '}
             {Math.round(((3 * wins + draws) * 100) / (3 * games.length))}% de aproveitamento no tempo de jogo
           </p>
+          <p>Gols a favor {scored} · Contra {conceded} · Saldo {scored - conceded} · Jogos sem sofrer gols {clean}</p>
+          <div className="form-strip" aria-label="Últimos cinco jogos, do mais recente ao mais antigo">
+            {matches.slice(-5).reverse().map(({result},i)=><b key={i} data-result={result}>
+              {result === 'V' ? 'Vitória' : result === 'E' ? 'Empate' : 'Derrota'}
+            </b>)}
+          </div>
           {games
             .slice(-5)
             .reverse()

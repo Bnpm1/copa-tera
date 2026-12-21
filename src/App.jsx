@@ -367,12 +367,15 @@ function restartCompetitions(d){
 const FORMATS={double:'8 Times • Mata-Mata + Repescagem',ten:'10 Times • Escolha Manual da Preliminar',tenDouble:'10 Times • Preliminar + Repescagem',twelve:'12 Times • Preliminar + Mata-Mata',twelveDouble:'12 Times • Preliminar + Repescagem',thirteen:'13 Times • Preliminar + Mata-Mata',thirteenDouble:'13 Times • Preliminar + Repescagem',league:'Pontos Corridos'};
 const EMPTY=()=>({version:4,cartoonV2:true,postersV1:true,identityV2:true,banhaball:true,expanded12:true,sharedClubs:true,ratingModel:1,rules38:true,edition:8,teams:INITIAL_TEAMS(),history:HISTORY,tournament:null,friendlies:[],league:null,pool:emptyPool(),friendlyDraft:uid(),updatedAt:0});
 const LOCAL=typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('oficial')?'copa-tera-oficial-v1':'copa-tera-v4';const CLOUD='copa-tera-firebase-config';
-// Read legacy saves once. Immutable 10-game blocks are compressed only when changed.
+// Read legacy saves once. Immutable blocks are compressed only when changed.
 const blocks=new WeakMap();
-async function encodeGames(rows){
+async function encodeGames(rows,archived=false){
+ // The active fixtures keep fine-grained updates. Immutable archives use
+ // fewer blobs so long careers fit the browser's file descriptor budget.
+ const size=archived?80:10;
  const result=[];
- for(let i=0;i<rows.length;i+=10){
-  const part=rows.slice(i,i+10);
+ for(let i=0;i<rows.length;i+=size){
+  const part=rows.slice(i,i+size);
   let cache=blocks.get(part[0]);
   if(!cache||cache.part.length!==part.length||part.some((g,j)=>cache.part[j]!==g)){
    const raw=new Blob([JSON.stringify(part)]);
@@ -425,7 +428,7 @@ async function transformSave(d,convert){
  for(const k of DIVS)fixtures[k]={...l.fixtures[k],games:await convert(l.fixtures[k].games)};
  const seasons=l.archive||[];
  for(let i=0;i<seasons.length;i+=2){
-  const batch=await Promise.all(seasons.slice(i,i+2).map(async a=>({...a,matches:await convert(a.matches||[])})));
+  const batch=await Promise.all(seasons.slice(i,i+2).map(async a=>({...a,matches:await convert(a.matches||[],convert===encodeGames)})));
   archive.push(...batch);
  }
  return {...d,league:{...l,fixtures,archive}};
@@ -6019,7 +6022,7 @@ function studioCup(t,teams,edition,session){
  const champion=championId?name(championId):null;
  const rank=new Map();
  for(const g of games)for(const p of g.result?.stats||[]){
-  const x=rank.get(p.id)||{name:p.name,team:p.team,g:0,a:0,j:0};
+  const x=rank.get(p.id)||{playerId:p.id,name:p.name,team:p.team,g:0,a:0,j:0};
   x.j++;x.g+=p.g;x.a+=p.a;rank.set(p.id,x)
  }
  return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name})=>[id,name]),awards:champion?editionAwards(t):[],goals:champion?goalLog(t).slice(-120):[],goalClips:champion?goalLog(t,true).slice(-120).map((c,i,a)=>i>=a.length-60?c:null):[],highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};

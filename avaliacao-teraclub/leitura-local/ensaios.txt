@@ -1,0 +1,122 @@
+## backend21
+Permissões, congelamento, cota e bloqueio de edição OK
+IA independente, bloqueio individual, congelamento, notas protegidas OK
+Gemini simulado, acesso recusado, cota e resposta truncada OK
+OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução
+IDs incompatíveis rejeitados e par antigo resolvido OK
+Convite de sala ativa, remoção no encerramento e backup privado OK
+OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso
+## access22
+Solicitação única ao emulador, sigla e endereços inválidos recusados OK
+LIM permaneceu conectado após fechar e reabrir o Chromium
+Troca, senha anterior recusada, restauração e bloqueio administrativo OK
+Administrador alternou entre 13 clubes com 143 retratos
+Leitura dos avisos sincronizada entre abas OK
+Conflito entre abas, escolha das duas versões, descarte e edição simultânea OK
+## browser22
+Sessão persistente e dois presidentes
+45 visualizações das abas
+Duas alterações e confirmações na Copa após reconexão
+Prévia tática sem edição de nomes ou notas OK
+IA desligada e prévia simulada corrigida e descartada
+Proposta, contraproposta, aceite, notificação e histórico pela interface
+Bloqueio, pré-jogo, 22 titulares da TV
+PiP Fechar PiP
+Fechamento e miniatura local sem suporte nativo OK
+Quadros com rAF suspenso 102
+Placar, arquivo e reabertura OK
+## gallery24
+Troféu vinculado à edição arquivada OK
+Campanha, ficha selecionada, busca individual e comparação em 360 px OK
+## cards22
+360 800 5 abas, mouse, toque e goleiro OK
+390 844 5 abas, mouse, toque e goleiro OK
+768 1024 5 abas, mouse, toque e goleiro OK
+1024 768 5 abas, mouse, toque e goleiro OK
+1280 720 5 abas, mouse, toque e goleiro OK
+1366 768 5 abas, mouse, toque e goleiro OK
+1440 900 5 abas, mouse, toque e goleiro OK
+1600 900 5 abas, mouse, toque e goleiro OK
+1920 1080 5 abas, mouse, toque e goleiro OK
+## layout23
+153 combinações de formação e largura OK
+## wk22
+27.2 360 800 5 abas OK
+27.2 390 844 5 abas OK
+27.2 768 1024 5 abas OK
+27.2 1024 768 5 abas OK
+27.2 1280 720 5 abas OK
+27.2 1366 768 5 abas OK
+27.2 1440 900 5 abas OK
+27.2 1600 900 5 abas OK
+27.2 1920 1080 5 abas OK
+## model21
+Cadastro, titulares, OVR, trocas, restauração e migração OK
+IDs, legados, nomes reutilizados, inversão, ambiguidades e vagas abertas OK
+Falta sob marcação, jogo 4, semente 2139472303 OK
+Campanha, inversão, empate, ID após mudança, homônimos, legados ambíguos OK
+## axe22log
+0 [[],[16],[72]]
+1 [[],[13],[58]]
+2 [[],[9],[19]]
+3 [[],[80],[27]]
+4 [[],[15],[20]]
+360 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+768 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+1440 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+## pwa22
+{ installabilityErrors: [] }
+Instalado
+standalone [ false, true ]
+## bg22
+Transmitir na TERA TV
+Criar transmissão
+Amistoso
+Rodar Jogo Ao Vivo
+Pular
+Outra aba hidden false 102
+Retorno visible true 114
+Minimizada hidden false 95
+Restaurada visible true 112
+Pular p/ Fim
+## pip21retry
+240s frames 7488
+162.0.1 Fechar PiP
+closed
+## friendly24
+rápido OK Liga, Copa, primeira partida
+pular OK Liga, Copa, primeira partida
+natural OK Liga, Copa, primeira partida
+## private22
+Visão, xG, mapas, passes, recorte ao vivo e replay passaram.
+Firestore OK: Unicode, chunks, isolation, stale writes, cleanup, missing chunk
+## tv24
+Replay OK 1
+TV OK: late join, two viewers, write rejected, pause, end, isolation
+## Perfis, chat e transmissão em demo
+OK • mesma origem, dois perfis, aba duplicada, chat, organização, pausa, 5 larguras, reconexão, limpeza e encerramento
+Nicks distintos, 1.000 cada
+Mesmo perfil em outra aba, após F5 e após recuperar o registro local
+Saldo restaurado em novo convite 975 erros []
+Pausa sincronizada 04:01
+Organizador reconectado
+Segundo jogo 0 : 1 erros []
+## Comparação visual e posições
+OK · perfis isolados, saldo, odds, repetição, encerramento, classificação, múltipla e anulação
+{
+  realSeconds: 70.86832021800001,
+  simulatedSeconds: 7200,
+  viewers: 10,
+  frames: 72000
+}
+360 800 CFC 4-3-3 OK
+390 844 CFC 4-3-3 OK
+768 1024 CFC 4-3-3 OK
+1024 768 CFC 4-3-3 OK
+1280 720 CFC 4-3-3 OK
+1366 768 CFC 4-3-3 OK
+1440 900 CFC 4-3-3 OK
+1600 900 CFC 4-3-3 OK
+1920 1080 CFC 4-3-3 OK
+TTS emulador · preparado ZAG
+TTS · estádio, clique, seletor, posição natural, pé, proteção e persistência OK

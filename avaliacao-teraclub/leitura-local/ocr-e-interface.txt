@@ -1,0 +1,25 @@
+Equipe ficticia - 4-3-3 - Titulares
+
+Nome Pos OVR ACC SPD
+Alfa do Vale GOL 70 60 80
+Beto Lunar LD a. 61 79
+Ciro Dourado ZAG 72 62 78
+Duna Norte ZAG 73 63 77
+Equipe ficticia - 4-3-3 - Titulares
+
+Nome Pos OVR ACC SPD
+Eco da Serra LE 74 64 76
+Favo Azul VOL 75 65 79
+Giro Solar MC 76 66 74
+Hera Verde MEI 77 67 73
+Equipe ficticia - 4-3-3 - Titulares
+
+Nome Pos OVR ACC SPD
+iris do Sul PE 78 3: 72
+Jade Celeste PD 79 — 71
+Kiko Nuvem CA 2 70 ?
+3 recortes locais, sem envio e sem estouro horizontal OK
+Avisos, filtros, radar, histórico, desfazer/refazer, recarga, descarte e tela cheia OK
+Formação alterada e restaurada pelo administrador com sincronização OK
+Auditoria, bloqueios entre sessões, backup, dois recortes, consumo e indisponibilidade OK
+Arquivo, confronto, escopo do aplicativo, abertura offline e retorno OK

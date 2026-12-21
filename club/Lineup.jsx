@@ -60,6 +60,7 @@ function Pitch({ Card, team, selected, select, swap, locked, move: picking }) {
             data-away={pos !== p.pos}
             data-drag={moving ? 'moving' : drag?.target === p.id && i ? 'target' : undefined}
             data-movable={!locked && i !== 0}
+            aria-label={p.name + ' · ' + pos + ' · ' + p.ovr + ' OVR'}
             aria-pressed={selected === p.id}
             onPointerDown={(e) => start(e, p.id)}
             onPointerMove={move}
@@ -146,6 +147,10 @@ export default function Lineup({ Card, team, patch, full, locked, initial, admin
                 ' — toque em outra carta para trocar ou na mesma para cancelar.'
               : 'Toque em duas cartas para trocar de posição ou arraste uma sobre a outra.'}
         </p>
+        <div className="readable-player" aria-live="polite" aria-atomic="true">
+          <b key={player.id}>{player.name}</b>
+          <span>{fieldPos} · {player.ovr} OVR</span>
+        </div>
         <Pitch Card={Card} {...{ team, selected, swap, locked, move }} select={choose} />
       </div>
       <section>

@@ -1,6 +1,7 @@
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getAuth } from 'firebase-admin/auth'
+import { ids } from './model.js'
 import { change, check } from './state.js'
 
 const env = process.env
@@ -22,7 +23,9 @@ export const auth = getAuth(app),
 export async function member(tx, token) {
   const user = (await tx.get(db.doc('teraMembers/' + token.uid))).data()
   check(
-    user && ['admin', 'president'].includes(user.role) && token.auth_time >= user.since,
+    user && ((user.role === 'admin' && user.club === null) ||
+      (user.role === 'president' && ids.includes(user.club))) &&
+      Number.isSafeInteger(user.since) && token.auth_time >= user.since,
     'Acesso revogado. Entre novamente.',
     403,
   )

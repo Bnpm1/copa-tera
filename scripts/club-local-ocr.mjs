@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+const origin = 'http://127.0.0.1:4173'
+const config = await fetch('http://127.0.0.1:8899/club/config',{headers:{Origin:origin}})
+assert((await config.json()).demo)
+const user = JSON.parse(readFileSync(process.argv[2],'utf8').split('\n')[0])
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+try {
+  const p = await browser.newPage({viewport:{width:360,height:800}})
+  const calls = []
+  p.on('request',r=>{if(r.url().endsWith('/club/action') || r.url().startsWith('https:')) calls.push(r.method())})
+  p.on('pageerror',e=>console.log(e.stack?.slice(0,400)))
+  await p.goto(origin+'/club/')
+  await p.fill('[name=login]',user.login)
+  await p.fill('[name=password]',user.password)
+  await p.press('[name=password]','Enter')
+  await p.locator('nav button').nth(2).click()
+  await p.getByLabel('Imagem do elenco').setInputFiles([0,1,2].map(i=>'avaliacao-teraclub/permissoes/parte'+i+'.jpg'))
+  await p.locator('.preview').nth(2).waitFor()
+  calls.length = 0
+  await p.getByText('Ler neste aparelho',{exact:true}).click()
+  await p.locator('.local-reading pre').nth(2).waitFor({timeout:24000})
+  const text = await p.locator('.local-reading pre').allTextContents()
+  console.log(text.join('\n'))
+  assert(text.every(s=>s.includes('OVR')))
+  assert.deepEqual(calls,[])
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await p.getByText('Limpar leitura',{exact:true}).click()
+  assert.equal(await p.locator('.local-reading').count(),0)
+  console.log('3 recortes locais, sem envio e sem estouro horizontal OK')
+} finally {await browser.close()}
