@@ -1,5 +1,15 @@
 # TeraClub · Guia de operação
 
+## Cotas de leitura por imagem
+
+Cada clube tem uma primeira leitura diária reservada. As cinco extras são compartilhadas por ordem de entrada. A administração só usa extras, mesmo quando está visualizando um clube. Mantêm-se os limites de três leituras por conta e 18 para o grupo. Se cada presidente enviar três prints juntos uma vez, os 13 clubes usam 13 leituras para 39 prints e sobram cinco extras, desde que ninguém tenha usado extras antes.
+
+Use **Consultar cota** para ver o consumo, a reserva, as extras ainda não debitadas, quantas delas estão em fila e o tempo até a renovação às 21h de Brasília (00h UTC). Os limites são internos. A disponibilidade do Gemini depende do Google. Uma tentativa encaminhada ao provedor pode gastar cota mesmo em caso de erro. **Ler neste aparelho** continua disponível sem cota do Gemini, conforme as permissões do clube.
+
+O TeraClub respeita um intervalo mínimo de 15 segundos entre autorizações de leitura. Aguarde com a aba aberta. **Sair da fila** cancela a espera sem gastar cota. Depois do envio ao Gemini, a tentativa já foi debitada. Uma vaga sem contato por 35 segundos expira, inclusive se o navegador suspender a aba. A fila é diária e não passa da meia-noite UTC. Se a vaga expirar, entre novamente. Não há reenvio automático em caso de erro do provedor.
+
+O Firestore mantém os contadores diários existentes e guarda apenas os identificadores e o prazo das vagas. Nenhum print é salvo na fila. No dia da atualização, leituras anteriores já contam para os limites. A reserva interna depende do saldo ainda disponível nesse primeiro dia.
+
 ## Conferência de elenco e propostas · 21/12/2026
 
 Em **Importar por IA**, escolha até três recortes e use **Ler neste aparelho**. O navegador baixa apenas o motor compatível com o aparelho, com aceleração SIMD quando disponível. O processamento local compara português e inglês. Em tabelas reconhecidas com NOME e OVR, a posição horizontal ajuda a reconstruir as colunas mesmo quando a ordem muda. O sinal ∅ indica uma lacuna. Use **Só linhas para conferir** para ver alertas e volte à lista inteira antes de decidir. Confira também os números sem marcação. O OCR não grava no elenco nem concede edição de atributos.

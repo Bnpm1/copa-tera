@@ -354,3 +354,10 @@
 }
 @keyframes crest-open {from{transform:rotate(-35deg)}to{transform:rotate(0)}}
 @keyframes grow-record {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.club .reading-balance {
+  margin:14px 0;padding:16px;background:#081d31;color:#edf8ff;
+  border:1px solid #39647b;border-radius:14px;line-height:1.5;
+}
+.club .reading-balance strong,.club .reading-balance b {color:#93ffe2}
+.club .reading-balance p {margin:6px 0;color:inherit;font-variant-numeric:tabular-nums}
+.club .reading-balance [role=status] {color:#ffe09c;font-weight:700}

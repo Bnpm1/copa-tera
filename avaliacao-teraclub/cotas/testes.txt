@@ -1,0 +1,31 @@
+13 reservas + 5 extras, administrador, limite individual, migração, UTC, cancelamento e expiração OK
+Firestore emulado · 13 envios simultâneos, 1 imediato, 12 na ordem da fila, 5 extras intactas OK
+Última extra protegida na fila, sem ultrapassagem e com primeira leitura do CFC OK
+Chromium 360 e 1280 px · 3 imagens por leitura, cancelamento, retomada, reserva preservada e intervalo (ms) 15305
+Permissões, congelamento, cota e bloqueio de edição OK
+IA independente, bloqueio individual, congelamento, notas protegidas OK
+Gemini simulado, acesso recusado, cota e resposta truncada OK
+OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução
+IDs incompatíveis rejeitados e par antigo resolvido OK
+Convite de sala ativa, remoção no encerramento e backup privado OK
+OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso
+Sessão persistente e dois presidentes
+45 visualizações das abas
+Duas alterações e confirmações na Copa após reconexão
+Prévia tática sem edição de nomes ou notas OK
+IA desligada e prévia simulada corrigida e descartada
+Aviso direto, comparação recebida, filtro de histórico e aceite OK
+Proposta, contraproposta, aceite, notificação e histórico pela interface
+Bloqueio, pré-jogo, 22 titulares da TV
+PiP Fechar PiP
+Fechamento e miniatura local sem suporte nativo OK
+Quadros com rAF suspenso 105
+Placar, arquivo e reabertura OK
+3 recortes locais, sem envio e sem estouro horizontal OK
+
+> tv@1.0.0 test
+> node test.js
+
+Replay OK 1
+TV OK: late join, two viewers, write rejected, pause, end, isolation
+OK · perfis isolados, saldo, odds, repetição, encerramento, classificação, múltipla e anulação

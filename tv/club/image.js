@@ -1,3 +1,4 @@
+import { daily, schedule } from './quota.js'
 import { POS, TACTICS, DETAIL_GROUPS, DETAIL_KEYS } from './model.js'
 import { check, ClubError } from './state.js'
 import { db, member } from './service.js'
@@ -29,39 +30,32 @@ export function preview(input) {
 }
 export async function readImage(token, cmd, request = fetch) {
   const key = process.env.GEMINI_API_KEY
-  check(key && process.env.TERA_FREE_AI === '1', 'IA indisponível. Use a escalação manual.', 503)
-  check(
+  const cancel = cmd.action === 'imageCancel'
+  check(cancel || key && process.env.TERA_FREE_AI === '1', 'IA indisponível. Use a escalação manual.', 503)
+  if (!cancel && cmd.action !== 'imageWait') check(
     typeof cmd.image === 'string' && cmd.image.length <= 700000 && /^\/9j\/[A-Za-z0-9+/]+=*$/.test(cmd.image),
     'Envie uma imagem JPEG menor.',
   )
-  await db.runTransaction(async (tx) => {
+  const pending = await db.runTransaction(async (tx) => {
     const user = await member(tx, token)
-    const state = JSON.parse((await tx.get(db.doc('teraClub/current'))).data()?.data || 'null')
+    const state = cancel || JSON.parse((await tx.get(db.doc('teraClub/current'))).data()?.data || 'null')
     check(
-      state?.phase === 'preparation' &&
+      cancel || state?.phase === 'preparation' &&
         !state.frozen &&
         !state.blocked?.includes(user.club) &&
         (user.role === 'admin' || (state.allowAI ?? state.full) === true),
       'Edição de elenco bloqueada.',
       403,
     )
-    const now = Date.now(),
-      day = new Date(now).toISOString().slice(0, 10)
     const ref = db.doc('teraUsage/images')
     const usage = (await tx.get(ref)).data()
-    const counter = usage?.day === day ? usage : { day, total: 0, users: {}, last: 0 }
-    const id = user.club || 'admin',
-      count = counter.users[id] || 0
-    check(
-      now - counter.last >= 15000 && counter.total < 18 && count < 3,
-      'Limite de IA atingido. Aguarde ou use a edição manual.',
-      429,
-    )
-    counter.total++
-    counter.users[id] = count + 1
-    counter.last = now
+    const now = Date.now()
+    const counter = daily(usage, now)
+    const result = schedule(counter, user.club || 'admin', token.uid, cmd, now)
     tx.set(ref, counter)
+    return result
   })
+  if (pending) return pending
   try {
     const response = await request(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',

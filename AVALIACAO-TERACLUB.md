@@ -1,5 +1,9 @@
 # TeraClub · Verificação da expansão
 
+## Fila e reservas de leitura
+
+[Resultado dos ensaios](avaliacao-teraclub/cotas/testes.txt) e [fila em 360 px](avaliacao-teraclub/cotas/fila.png). O teste de 13 pedidos concorrentes usa transações no emulador e avanço controlado do relógio. O teste em Chromium usa tempo real e Gemini simulado, com duas sessões distintas e intervalo medido de 15.305 ms. A publicação não amplia a cota gratuita. Estes testes não avaliam a precisão do modelo nem garantem disponibilidade do Google. Mantida a nota anterior de 9,36.
+
 ## Conferência sobre 36f4a73 · 21/12/2026 · 9,36 de 10
 
 Mantive 103 de 110 nas mesmas onze áreas com peso igual. A nota é uma avaliação técnica. As melhorias reduziram trabalho de revisão, mas esses ensaios não medem o uso de imagens variadas pelos presidentes em seus aparelhos.
