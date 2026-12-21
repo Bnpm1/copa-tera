@@ -11,6 +11,39 @@ service cloud.firestore {
    return request.auth != null && request.auth.uid == uid && member()
     && get(/databases/$(database)/documents/teraMembers/$(uid)).data.role == 'admin';
   }
+  function admin() {
+   return member()
+    && get(/databases/$(database)/documents/teraMembers/$(request.auth.uid)).data.role == 'admin';
+  }
+  function validCareerIndex() {
+   return request.resource.data.keys().hasAll(['id', 'parts', 'savedAt'])
+    && request.resource.data.keys().hasOnly(['id', 'parts', 'savedAt'])
+    && request.resource.data.id is string
+    && request.resource.data.id.size() > 0
+    && request.resource.data.id.size() <= 64
+    && request.resource.data.parts is int
+    && request.resource.data.parts >= 1
+    && request.resource.data.parts <= 6
+    && request.resource.data.savedAt is timestamp;
+  }
+  function validCareerChunk() {
+   return request.resource.data.keys().hasAll(['bytes'])
+    && request.resource.data.keys().hasOnly(['bytes'])
+    && request.resource.data.bytes is bytes
+    && request.resource.data.bytes.size() > 0
+    && request.resource.data.bytes.size() <= 700000;
+  }
+  // Shared Copa progress is readable and writable only by currently authorized admins.
+  match /futTeraPrivate/shared-admin {
+   allow get: if admin();
+   allow create, update: if admin() && validCareerIndex();
+   allow delete: if false;
+   match /parts/{part} {
+    allow get: if admin();
+    allow create, update: if admin() && validCareerChunk();
+    allow delete: if admin();
+   }
+  }
   match /futTeraPrivate/{uid} {
    allow get, create, update: if owner(uid);
    match /parts/{part} {
