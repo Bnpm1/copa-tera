@@ -1,0 +1,76 @@
+{
+  "viewers": 10,
+  "total": 7171,
+  "rows": [
+    {
+      "frames": 717,
+      "bytes": 1356546,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 718,
+      "bytes": 1370749,
+      "connections": 2,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356378,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356368,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356561,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356443,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356521,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356626,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356424,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    },
+    {
+      "frames": 717,
+      "bytes": 1356459,
+      "connections": 1,
+      "party": 16,
+      "replay": 9
+    }
+  ]
+}

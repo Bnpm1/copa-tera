@@ -1,5 +1,31 @@
 # TeraClub · Verificação da expansão
 
+## Avaliação após 5cedfd6 · 9,32 de 10
+
+Estimativa técnica de 102,5 pontos em 110, com as mesmas onze áreas e pesos iguais. Os avanços de meio ponto seguem as evidências abaixo. Nenhum aumento por ampliar apenas a duração ou o volume dos testes. As seções anteriores são históricas.
+
+| Área | Antes | Agora | Fundamento e pendência |
+|---|---:|---:|---|
+| Meu clube | 9 | 9,5 | Uso +0,5. Galeria navegável com acesso ao arquivo certo, gols, saldo e últimos resultados. Títulos sem arquivo ficam apenas na exposição. |
+| Escalação | 9 | 9,5 | Uso +0,5. Faixa legível até 768 px com jogador, posição e OVR da carta selecionada. Os nomes no próprio campo continuam pequenos. |
+| Importação | 7,5 | 9 | Funcionalidade +1 pela recuperação das notas e uso +0,5 pela alternativa local. Só dois modelos de imagem sintética foram aferidos. O reconhecimento local troca dígitos. |
+| Trocas | 9,5 | 9,5 | Contraproposta, concorrência e duas confirmações passaram no emulador. Falta observação com presidentes. |
+| Competições | 9 | 9,5 | Integração +0,5. Novos relatórios usam IDs de jogadores. Busca e comparação na tela de 360 px. Dados antigos sem vínculo seguro continuam incompletos. |
+| Organização | 9,5 | 9,5 | Painel, políticas e restauração em demo. Recuperação assistida para presidentes. |
+| Avisos e rascunhos | 9,5 | 9,5 | Conflito, escolha de versão e leitura sincronizada entre abas, sem fusão entre aparelhos. |
+| Responsividade | 9 | 9 | Nove resoluções por navegador. Não testei Safari em iPhone ou iPad físico. |
+| Segurança | 9 | 9 | Validação de vínculo e sessão, recuperação e isolamento em emuladores. Não houve auditoria externa. |
+| Desempenho e instalação | 9 | 9 | Chromium instalado e aberto em janela independente. O leitor local adiciona aproximadamente 7 MB sob demanda. Cotas de armazenamento dependem do perfil. |
+| Copa e TV | 9,5 | 9,5 | Dez páginas, quatro minutos em PiP no Firefox e retorno da minimização no Chromium. Quadros de rede não medem continuidade visual em aparelhos reais. |
+
+### Evidências e reprodução
+
+- [Escalação](avaliacao-teraclub/leitura-local/escalacao.png), [galeria](avaliacao-teraclub/leitura-local/galeria.png) e [comparação](avaliacao-teraclub/leitura-local/comparacao.png) em 360 px. São capturas do ambiente demo.
+- [Gemini](avaliacao-teraclub/leitura-local/gemini.json). Em 21/12 UTC, nova sessão real na versão 0cae059, após uma abertura expirar antes do login. Cota inicial 0/3 e 0/18. Uma chamada com três partes da pasta permissoes, HTTP 200. O comando `node scripts/club-accuracy.mjs resposta-privada.json --fragments` confirmou 4-3-3, 11 nomes, 11 posições, 10/10 OVR, 20/20 atributos, três omissões preservadas e uma linha incerta. A prévia foi descartada. A API de imagem permaneceu igual nesta entrega.
+- [Texto local dos três recortes](avaliacao-teraclub/leitura-local/ocr-e-interface.txt). A leitura no dispositivo perdeu acentos, leu um ponto de interrogação como 2 e trocou 75 por 79 em uma linha. Não alimenta o elenco. O teste de navegador monitorou a ausência de chamadas à API de ações durante a leitura.
+- [Ensaios](avaliacao-teraclub/leitura-local/ensaios.txt). Nas cinco abas a 1440 × 900 o axe encontrou 133 elementos aprovados, 196 inconclusivos e zero reprovações automáticas de contraste. Na primeira rodada de layout a competição de outro ensaio bloqueou corretamente a formação. Após reabrir a preparação, as 153 combinações passaram isoladamente. Sem dados oficiais de teste.
+- [32 partidas](avaliacao-teraclub/leitura-local/sementes.jsonl). A saída de `node scripts/club-seeds.mjs` coincide byte a byte com a referência, incluindo as 1.363.910 amostras de renderização, quatro velocidades e zero falhas. Os três caminhos de saída do amistoso passaram com Liga e Copa.
+
 ## Avaliação de 0cae059 · 9,05 de 10
 
 [Produção verificada](avaliacao-teraclub/permissoes/render.txt). Os dois serviços Render ativaram 0cae059. Os 56 recursos consultados foram idênticos ao build e aos arquivos da TV. A API apontou para produção. O login administrativo mostrou 13 clubes e os dois controles separados, ambos fechados para os presidentes durante a verificação. Nenhuma configuração real foi alterada.

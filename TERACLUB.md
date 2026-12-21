@@ -2,7 +2,7 @@
 
 A Copa privada fica em `/`. O modo presencial fica em `/?oficial` e exige a conta administrativa. Os presidentes entram em `/club/`. O espectador continua usando o convite da TeraTV. As duas entradas HTML saem do mesmo build Vite. Não há um terceiro processo nem um segundo banco de dados.
 
-## Operação atual · 20/12/2026
+## Operação atual · 21/12/2026
 
 **Ativo em produção.** [Presidentes](https://copa-tera.onrender.com/club/) · [Organização](https://copa-tera.onrender.com/?oficial) · [Copa privada](https://copa-tera.onrender.com/) · [TeraTV](https://tera-tv.onrender.com/). Para entrar numa partida, o espectador usa o convite gerado pelo organizador.
 
@@ -30,7 +30,15 @@ Teste real em 7fcd81c com a conta administrativa e o print fictício. A prévia 
 3. O presidente escolhe **Importar por IA**, recorta as imagens, confere os campos e vincula os titulares. Com o cadastro protegido, **Aplicar apenas escalação** usa as posições lidas para distribuir os 11 IDs na formação. Revise o campo antes de salvar. Não há gravação automática, nem alteração de OVR, nome, posição natural ou atributos pelo importador.
 4. Se a organização também liberar a edição completa, o fluxo de revisão de nomes e notas continua disponível para atletas elegíveis. O bloqueio individual, o congelamento e o campeonato têm precedência. O início da competição fecha as duas permissões. O administrador mantém seu acesso durante a preparação. Estados antigos sem allowAI mantêm a autorização de leitura anterior até a primeira alteração de política.
 
-Atenção à qualidade da leitura. Em uma montagem de três JPEGs, a prévia acertou formação e nomes, mas perdeu todas as notas. O painel agora indica os campos lidos e avisa quando nenhum atributo foi reconhecido. Um OVR ausente exige revisão manual. Use as [amostras de teste](avaliacao-teraclub/permissoes/) sem dados de pessoas. A nova instrução de leitura numérica ainda requer repetição real após a renovação da cota.
+#### Conferência de imagem
+
+A repetição real de 21/12 com os [três recortes fictícios](avaliacao-teraclub/permissoes/) acertou os 10 OVR e 20 atributos visíveis, respeitando as três ausências. [Resultado](avaliacao-teraclub/leitura-local/gemini.json). Revise cada linha antes de aplicar. A amostra não garante precisão para outros jogos ou fotos.
+
+- **Ler imagem** envia uma montagem dos recortes ao Gemini. Uma solicitação consome uma unidade da cota interna mesmo se o provedor falhar. Não inclua informações pessoais.
+- **Ler neste aparelho** usa Tesseract.js, com modelo em inglês. Baixa cerca de 7 MB do próprio site ao primeiro uso, sem enviar o print para reconhecimento ou consumir cota do Gemini. O texto fica temporariamente na tela. Use **Limpar leitura** ao terminar. Confira dígitos e acentos. O texto não altera a prévia nem o cadastro. O botão respeita a mesma liberação de leitura.
+- No celular, toque em uma carta para ler o nome, função e OVR acima do campo. Em **Meu clube**, selecione uma taça com arquivo para rever a campanha. A sequência de resultados começa pelo jogo mais recente e usa o placar antes dos pênaltis.
+- Em **Competições**, abra uma edição, selecione outra em **Comparar confrontos e titulares com** e pesquise o nome ou a sigla no ranking. A comparação usa o ID do atleta. Nos arquivos antigos busca uma identificação única dentro do elenco daquela edição. Ausência de registro não significa zero. O ranking lista quem fez gol ou assistência.
+- Em dispositivo compartilhado, prefira sair da conta ao concluir. A recuperação por e-mail destina-se ao administrador. Os presidentes devem procurar o organizador por canal conhecido.
 
 #### Configuração ou rotação da chave pelo titular
 

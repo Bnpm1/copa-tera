@@ -12,6 +12,18 @@ try {
   await p.fill('[name=login]',user.login)
   await p.fill('[name=password]',user.password)
   await p.press('[name=password]','Enter')
+  const gallery = p.locator('.trophy-wall')
+  await gallery.waitFor()
+  if (await gallery.locator('button').count()) {
+    const cup = gallery.locator('button').first()
+    const title = await cup.locator('strong').textContent()
+    await cup.click()
+    await p.getByRole('heading',{name:'Campanha · ' + title}).waitFor()
+    assert.equal(await cup.getAttribute('aria-pressed'),'true')
+    assert(await p.getByLabel('Campanha da edição').inputValue())
+    if (process.env.SHOTS) await gallery.screenshot({path:process.env.SHOTS+'/galeria.png'})
+    console.log('Troféu vinculado à edição arquivada OK')
+  }
   await p.getByLabel('Campanha da edição').selectOption({index:1})
   await p.locator('.form-strip b').first().waitFor()
   await p.locator('nav button').nth(1).click()
