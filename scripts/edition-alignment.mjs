@@ -33,8 +33,8 @@ export function alignmentPlan({ state, privateData, archives }) {
   requireThat(['closed', 'preparation'].includes(state.phase), 'Encerre a edição em andamento antes de migrar.')
   requireThat(!privateData.tournament?.games?.some(g => !g.result), 'Há uma Copa privada em andamento. Preserve e conclua antes de migrar.')
   requireThat(privateData.history.length === 3 && privateData.history.every(h => [7,8,9].includes(Number(h.edition))), 'Histórico privado diferente de 7, 8 e 9. Revisão manual necessária.')
-  requireThat((state.titles || []).every(h => [7,8].includes(Number(h.edition))), 'Há títulos oficiais fora de 5 a 8. Revisão manual necessária.')
-  requireThat((state.archives || []).every(h => [7,8].includes(Number(h.edition))), 'Há arquivos oficiais fora de 5 a 8.')
+  requireThat((state.titles || []).every(h => [7,8].includes(Number(h.edition))), 'Há títulos oficiais fora de 7 e 8. Revisão manual necessária.')
+  requireThat((state.archives || []).every(h => [7,8].includes(Number(h.edition))), 'Há arquivos oficiais fora de 7 e 8.')
   requireThat((state.nextEdition || 0) <= 9, 'A competição avançou. Não reduzir a edição automaticamente.')
   const titles = FIRST_TITLES.map(t => ({ ...t, champion: state.clubs.find(c => c.id === t.championId)?.name || t.champion }))
   for (const [old, id] of Object.entries(OFFICIAL_CHAMPIONS).map(([n, id]) => [Number(n), id])) {
@@ -51,9 +51,7 @@ export function alignmentPlan({ state, privateData, archives }) {
     const edition = OFFICIAL_EDITIONS[entry.edition]
     requireThat(expected && edition, 'Edição oficial não mapeada: ' + entry.edition)
     champion(old.report, expected, 'arquivo oficial #' + entry.edition)
-    // Official #5/#6 duplicate the Red Eyes/Jalimrabei titles imported from the private career.
-    // Preserve their source documents but publish one canonical archive for each title.
-
+    // Preserve the original source document and publish its canonical edition.
     retained.push({ ...old, run: EDITION_ALIGNMENT + '-' + entry.id,
       source: { mode: 'official', edition: entry.edition, run: entry.id },
       report: { ...old.report, edition } })
