@@ -70,7 +70,7 @@ export function alignmentPlan({ state, privateData, archives }) {
     requireThat(edition === 5, 'A edição oficial atual não corresponde ao último título.')
     champion(state.report, 'MBJ', 'relatório atual')
   }
-  const output = [...imported, ...retained]
+  const output = [...imported, ...retained].sort((a,b) => a.report.edition - b.report.edition)
   const current = state.report && retained.find(a => a.source.run === state.run)
   requireThat(!state.report || current, 'O relatório atual não possui arquivo correspondente.')
   return { archives: output, state: { ...state, version: state.version + 1,
