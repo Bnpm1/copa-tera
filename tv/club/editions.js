@@ -7,7 +7,7 @@ export const FIRST_TITLES = [
   { edition: 4, championId: 'KMK', champion: 'Kamikaze FC', creator: 'STARK' },
   { edition: 5, championId: 'MBJ', champion: 'Banhaball Club', creator: 'FERNANDÃO' },
 ]
-export const OFFICIAL_EDITIONS = { 7: 1, 8: 4, 9: 5 }
+export const OFFICIAL_EDITIONS = { 5: 2, 6: 3, 7: 4, 8: 5 }
 
 // Only used after the server alignment is confirmed. Keep the original browser
 // save as a separate backup before calling this function.
