@@ -2,7 +2,7 @@ import { EDITION_ALIGNMENT, FIRST_TITLES, OFFICIAL_EDITIONS } from '../tv/club/e
 
 const requireThat = (value, message) => { if (!value) throw Error(message) }
 const champion = (row, id, source) => requireThat(row?.championId === id, 'Campeão divergente ou ausente: ' + source)
-const OFFICIAL_CHAMPIONS = { 5: 'REU', 6: 'JRF', 7: 'KMK', 8: 'MBJ' }
+const OFFICIAL_CHAMPIONS = { 7: 'KMK', 8: 'MBJ' }
 
 function privateArchive(data, sourceEdition, title) {
   const history = data.history.filter(h => Number(h.edition) === sourceEdition)
@@ -33,8 +33,8 @@ export function alignmentPlan({ state, privateData, archives }) {
   requireThat(['closed', 'preparation'].includes(state.phase), 'Encerre a edição em andamento antes de migrar.')
   requireThat(!privateData.tournament?.games?.some(g => !g.result), 'Há uma Copa privada em andamento. Preserve e conclua antes de migrar.')
   requireThat(privateData.history.length === 3 && privateData.history.every(h => [7,8,9].includes(Number(h.edition))), 'Histórico privado diferente de 7, 8 e 9. Revisão manual necessária.')
-  requireThat((state.titles || []).every(h => [5,6,7,8].includes(Number(h.edition))), 'Há títulos oficiais fora de 5 a 8. Revisão manual necessária.')
-  requireThat((state.archives || []).every(h => [5,6,7,8].includes(Number(h.edition))), 'Há arquivos oficiais fora de 5 a 8.')
+  requireThat((state.titles || []).every(h => [7,8].includes(Number(h.edition))), 'Há títulos oficiais fora de 5 a 8. Revisão manual necessária.')
+  requireThat((state.archives || []).every(h => [7,8].includes(Number(h.edition))), 'Há arquivos oficiais fora de 5 a 8.')
   requireThat((state.nextEdition || 0) <= 9, 'A competição avançou. Não reduzir a edição automaticamente.')
   const titles = FIRST_TITLES.map(t => ({ ...t, champion: state.clubs.find(c => c.id === t.championId)?.name || t.champion }))
   for (const [old, id] of Object.entries(OFFICIAL_CHAMPIONS).map(([n, id]) => [Number(n), id])) {
@@ -53,12 +53,20 @@ export function alignmentPlan({ state, privateData, archives }) {
     champion(old.report, expected, 'arquivo oficial #' + entry.edition)
     // Official #5/#6 duplicate the Red Eyes/Jalimrabei titles imported from the private career.
     // Preserve their source documents but publish one canonical archive for each title.
-    if (Number(entry.edition) < 7) continue
+
     retained.push({ ...old, run: EDITION_ALIGNMENT + '-' + entry.id,
       source: { mode: 'official', edition: entry.edition, run: entry.id },
       report: { ...old.report, edition } })
   }
-  requireThat(retained.length === 2 && [4,5].every(n => retained.some(a => a.report.edition === n)), 'São necessários os arquivos oficiais completos do Kamikaze #7 e do Banhaball #8.')
+  if (!retained.some(a => a.report.edition === 4)) {
+    const title = (state.titles || []).find(t => Number(t.edition) === 7)
+    requireThat(title?.championId === 'KMK', 'Título oficial #7 do Kamikaze ausente.')
+    retained.push({ run: EDITION_ALIGNMENT + '-official-title-7', clubs: structuredClone(state.clubs),
+      source: { mode: 'official-title', edition: 7, run: null },
+      report: { edition: 4, championId: title.championId, champion: title.champion,
+        format: 'Título histórico · sem arquivo de partidas', games: [], ranking: [], table: [] } })
+  }
+  requireThat(retained.some(a => a.report.edition === 4) && retained.some(a => a.report.edition === 5), 'São necessários o título oficial #7 do Kamikaze e o arquivo do Banhaball #8.')
   if (state.report) {
     const edition = OFFICIAL_EDITIONS[state.report.edition]
     requireThat(edition === 5, 'A edição oficial atual não corresponde ao último título.')
