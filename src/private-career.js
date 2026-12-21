@@ -8,8 +8,8 @@ export function validateCareer(data) {
   return data
 }
 
-export function privateCareer(api, db, uid) {
-  const root = api.doc(db, 'futTeraPrivate', uid)
+export function privateCareer(api, db) {
+  const root = api.doc(db, 'futTeraPrivate', 'shared-admin')
   const part = (id, i) => api.doc(root, 'parts', id + '-' + i)
   let revision, queue = Promise.resolve()
   async function read() {
