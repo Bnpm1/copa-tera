@@ -13,7 +13,7 @@ mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const copa = await browser.newPage({ reducedMotion: 'reduce' })
-  await copa.goto(origin)
+  await (await import('./pc/carreira-local.mjs')).abrirCarreira(copa,origin)
   await copa.locator('nav').getByRole('button', { name: 'Times', exact: true }).first().click()
   if (process.env.CLUB_ID) await copa.getByLabel('Clube em edição').selectOption(process.env.CLUB_ID)
   const id = await copa.locator('.ft-lineup').getAttribute('data-club')

@@ -36,3 +36,16 @@ export function rankingById(report, clubs) {
   }
   return result
 }
+
+// Use only editions the user already opened. Missing rows never imply zero goals.
+export function evolution(editions, id) {
+  if (!id) return []
+  return editions.map(({report,clubs,run})=>{
+    const found = athlete({playerId:id},clubs)
+    const row = found && rankingById(report,clubs).get(id)
+    return {
+      run, edition:report.edition, club:found?.team.id, ovr:found?.player.ovr,
+      contributions:row ? row.g + row.a : null, games:row?.j,
+    }
+  }).sort((a,b)=>a.edition-b.edition)
+}

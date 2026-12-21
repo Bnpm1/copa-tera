@@ -19,7 +19,7 @@ const assert=require('node:assert/strict')
    return p
   }
   const host=await page(1366),click=name=>host.getByRole('button',{name,exact:true}).first().click()
-  await host.goto(process.env.COPA_URL||'http://127.0.0.1:5173/')
+  await (await import('./pc/carreira-local.mjs')).abrirCarreira(host,process.env.COPA_URL||'http://127.0.0.1:5173/')
   await click('Transmitir na TERA TV');await click('Criar transmissão')
   const url=await host.getByLabel('Link do espectador').inputValue()
   await host.keyboard.press('Escape')

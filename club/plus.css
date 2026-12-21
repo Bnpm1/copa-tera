@@ -274,3 +274,38 @@
   .club .trophy-wall button svg {transition:transform .2s ease-out}
   .club .trophy-wall button:hover svg {transform:translateY(-3px) rotate(-6deg)}
 }
+
+.club .pitch {
+  background:radial-gradient(ellipse at 50% 40%,#58d9a01a,transparent 73%),
+    repeating-linear-gradient(#12574b 0 9%,#10483f 9% 18%);
+  box-shadow:inset 0 0 54px #00161c8c,inset 0 0 0 1px #60bc9a;
+}
+.club .pitch .lines,.club .pitch .lines :is(i),.club .pitch .lines::before,.club .pitch .lines::after {
+  border-color:#b7ffdf8a;
+}
+.club .pitch .lines i::before {
+  content:'';position:absolute;width:6%;aspect-ratio:1;left:47%;top:47%;border-radius:50%;background:#bcffe1;
+}
+.club .pitch button.card:focus-visible {outline:3px solid #fff7ae;outline-offset:3px}
+.club .pitch button.card[data-drag=target] .player-foil>b {background:#ffe19a;color:#041828}
+.club .field-list {margin-top:14px;background:#081d31;border-radius:14px;padding:4px 12px}
+.club .field-list summary {cursor:pointer;font-weight:800;padding:14px 0;color:#93ffe2}
+.club .field-list button {display:grid;grid-template-columns:44px 1fr auto;width:100%;gap:8px;
+  text-align:left;align-items:center;margin-bottom:6px;min-height:46px;font-size:16px;
+  background:#112c42;color:white;border:1px solid #527896}
+.club .field-list span {overflow-wrap:anywhere}
+.club .field-list button[aria-pressed=true] {background:#11423f;color:#fff;border:2px solid #8bffde}
+.club .field-list button b {font-size:14px}
+.club .field-list button:not(:hover) b {color:#ffe09c}
+.club .pitch-panel:is(:fullscreen,.wide) .field-list {display:none}
+.club .evolution {padding:12px;background:#071c2e;border-radius:12px}
+.club .evolution>div {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:14px}
+.club .evolution small {grid-column:1/-1;color:#d7eaf7}
+.club .evolution meter {width:100%;height:20px;min-width:0}
+.club .evolution meter::-webkit-meter-bar {background:#273e53;border:none}
+.club .evolution meter::-webkit-meter-optimum-value {background:#71efcc}
+.club .evolution meter::-moz-meter-bar {background:#71efcc}
+@media (prefers-reduced-motion:no-preference) {
+  .club .field-list button,.club .pitch button.card[data-drag=target] .player-foil>b {transition:background-color .16s ease}
+  .club .evolution>div {animation:club-arrive .2s ease-out}
+}
