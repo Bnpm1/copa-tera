@@ -1,5 +1,35 @@
 # TeraClub · Verificação da expansão
 
+## Rodada de 21/12/2026 sobre 89b7d83 · 9,36 de 10
+
+Estimativa técnica com as mesmas onze áreas e pesos iguais. A soma passou de 102,5 para 103 de 110. Atribuí meio ponto em **uso** na responsividade pela alternativa de escalação com texto legível, operável por teclado a 360 px. Os resultados do Gemini continuam restritos a tabelas sintéticas. Mantive as notas de importação e desempenho.
+
+| Área | Antes | Agora | Evidência e limite |
+|---|---:|---:|---|
+| Meu clube | 9,5 | 9,5 | Campanha e taça vinculadas, 13 escudos e 143 retratos em demo. Arquivos antigos incompletos limitam a comparação. |
+| Escalação | 9,5 | 9,5 | 153 combinações com os onze, um goleiro, mouse, toque e teclado. Os nomes na própria carta continuam pequenos em 360 px. |
+| Importação | 9 | 9 | Dois novos pedidos reais completos. OCR com alternativas e alertas, ainda com erros e falsos avisos. |
+| Trocas | 9,5 | 9,5 | Contraproposta, aceite, concorrência e repetição em demo. Falta observação com presidentes. |
+| Competições | 9,5 | 9,5 | Histórico de cinco edições por ID e ranking. A falta de registro não permite atribuir zero. |
+| Organização | 9,5 | 9,5 | Permissões separadas, bloqueios e restauração. Recuperação assistida dos presidentes. |
+| Avisos e rascunhos | 9,5 | 9,5 | Leitura entre abas e resolução de conflitos. Sem fusão entre aparelhos. |
+| Responsividade | 9 | 9,5 | Lista de 16 px, seleção com foco e troca sem arrastar. Nove telas em Chromium e WebKit Linux. Falta validar em aparelhos. |
+| Segurança | 9 | 9 | Isolamento, regras, revogação e negativa de alterações no emulador. Sem auditoria externa. |
+| Desempenho e instalação | 9 | 9 | Instalação no Chromium em perfil descartável. Dois modelos exigem mais processamento local. |
+| Copa e TV | 9,5 | 9,5 | Três saídas de amistoso, troca de aba e minimização. Os quadros contabilizam a rede. Falta medir bateria, fluidez e rede móvel reais. |
+
+### O que foi medido
+
+- [Ensaio de interface e permissões](avaliacao-teraclub/precisao/ensaios.txt). Somente o emulador recebeu redefinições, campeonatos ou trocas de teste. O cadastro real permaneceu intacto. A Copa comum exige sessão administrativa conforme a atualização concorrente. O acesso real chegou à escolha de progresso, sem iniciar ou importar carreira.
+- [Gramado](avaliacao-teraclub/precisao/campo.png), [lista](avaliacao-teraclub/precisao/lista.png) e [histórico](avaliacao-teraclub/precisao/evolucao.png). Na inspeção das capturas, a barra verde escura confundia-se com o trilho. Ajustei para menta, com contraste calculado de 7,85 para 1. [Nove pares opacos](avaliacao-teraclub/precisao/contraste.txt) passaram. [Axe](avaliacao-teraclub/precisao/axe.txt) em cinco abas a 1440 px registrou 136 elementos aprovados, 197 indeterminados e zero reprovações automáticas. A inspeção manual foi parcial. Fundos variáveis, artes e estados transitórios exigem revisão adicional.
+- [Três fragmentos menores](avaliacao-teraclub/precisao/compacto.json) e [colunas reordenadas](avaliacao-teraclub/precisao/colunas.json). Dois HTTP 200 da versão 68fb8c5. Em cada um, 4-3-3, 11/11 nomes, 11/11 posições, 10/10 OVR, 20/20 atributos, 3/3 ausências, uma linha incerta e nenhum atributo extra. As imagens usam o mesmo elenco fictício. A cota interna estava em 1/3 e 1/18 e consumiu mais duas unidades. Nenhuma prévia aplicada.
+- [OCR no Chromium](avaliacao-teraclub/precisao/ocr.txt) sem requisição de ação ou de serviço externo. Entre as alternativas aparecem Íris, 71 e 68, antes lidos como iris, a. e 3:. A divergência 75/79 demonstra que a primeira sugestão pode estar errada. O leitor não preenche o elenco. Duas execuções intermediárias durante carga alta excederam 24 s. A versão final passou com o limite original.
+- [Salvamento longo](avaliacao-teraclub/precisao/salvamento.txt) no Chromium persistente sobre c2d3172. O teste usa uma temporada simulada como molde para 200 edições. Foram recuperadas 304 mil súmulas com 601.694.811 bytes verificados. A atualização posterior não alterou o empacotador. A compatibilidade em ambos os sentidos foi repetida sobre 89b7d83. Essa medição é de armazenamento local e não demonstra essa capacidade no Firestore da carreira privada.
+- [OCR compactado](avaliacao-teraclub/precisao/ocr-compacto.txt). As alternativas incluem as siglas LE, VOL e PD quando a outra leitura diverge. Alertas em excesso ainda atrapalham a revisão. Execute `node scripts/club-local-ocr.mjs CAMINHO_DEMO --compact` para repetir.
+- [TV e instalação](avaliacao-teraclub/precisao/tv.json). Em ambiente de teste, instalação, janela independente, chat em cinco larguras, saldo restaurado, 6.221 entregas em dez páginas e 42.100 quadros nas quatro velocidades. O Firefox 162.0.1 recebeu 3.827 quadros em 240 s de PiP sob carga. O Chromium em janelas recebeu 98 em outra aba e 95 minimizado, em períodos de 3,5 s. Os testes de TV foram realizados durante a calibração do motor. Esses totais variam com a carga e o cenário. Sem medição de quadros efetivamente desenhados, consumo de bateria, Safari real ou 4G físico.
+- [Rede simulada](avaliacao-teraclub/precisao/rede.json). O build final retomou a conexão com atraso de 185 ms e sincronizou o relógio na pausa com o espectador de 15 ms.
+- [32 sementes](avaliacao-teraclub/precisao/sementes.jsonl) com 1.399.058 amostras, 70 gols, 45 cobranças e zero falhas. O relatório da revisão intermediária c638593 indicou problemas de contato nos jogos 12 e 16. Em 89b7d83 apenas o 16 apresentou falha. A primeira tentativa de desobstrução alterou oito registros. A segunda, limitada às últimas 60 iterações, ainda falhou. A solução final preserva os 31 registros que já passavam e só recalcula uma aproximação bloqueada após esgotar a primeira tentativa. [Jogo 16](avaliacao-teraclub/precisao/recuperacao.json) sem perda de posse indevida. Os dois gols foram preservados e a disputa mudou de oito para sete cobranças. [Lote contínuo](avaliacao-teraclub/precisao/radar.json) com 24 jogos e 1.042.594 amostras sem falhas. As contagens são de outra revisão do motor e não medem desempenho por si mesmas.
+
 ## Avaliação após 5cedfd6 · 9,32 de 10
 
 Estimativa técnica de 102,5 pontos em 110, com as mesmas onze áreas e pesos iguais. Os avanços de meio ponto seguem as evidências abaixo. Nenhum aumento por ampliar apenas a duração ou o volume dos testes. As seções anteriores são históricas.

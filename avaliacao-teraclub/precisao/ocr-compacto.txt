@@ -1,0 +1,18 @@
+⚠ Equipe [fictícia / ficticia] [- / +] 4-3-3 - Titulares
+Nome Pos OVR ACC SPD
+⚠ Alfa do Vale GOL [70 / 7O] 60 80
+⚠ Beto Lunar LD 71 61 79
+⚠ Ciro Dourado ZAG 72 62 [78 / 7B]
+⚠ Duna Norte ZAG 73 [63 / EX)] [77 / TT]
+⚠ Equipe [fictícia / ficticia] - 4-3-3 - Titulares
+Nome Pos OVR ACC SPD
+⚠ Eco da Serra [LE / E] 74 64 76
+⚠ Favo Azul [VOL / VvoL] 75 65 75
+Giro Solar MC 76 66 74
+⚠ Hera Verde MEI 77 67 73
+⚠ Equipe [fictícia / ficticia] - 4-3-3 - Titulares
+Nome Pos OVR ACC SPD
+⚠ [Íris / Iris] do Sul PE [78 / 7B] 68 [72 / T2]
+⚠ Jade Celeste [PD / ii)] 79 [= / —] 71
+⚠ Kiko Nuvem CA ? [70 / TO] ?
+3 recortes locais, sem envio e sem estouro horizontal OK

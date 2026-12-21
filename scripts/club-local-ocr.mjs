@@ -16,7 +16,9 @@ try {
   await p.fill('[name=password]',user.password)
   await p.press('[name=password]','Enter')
   await p.locator('nav button').nth(2).click()
-  await p.getByLabel('Imagem do elenco').setInputFiles([0,1,2].map(i=>'avaliacao-teraclub/permissoes/parte'+i+'.jpg'))
+  const compact = process.argv.includes('--compact')
+  const prefix = compact ? 'precisao/compacto' : 'permissoes/parte'
+  await p.getByLabel('Imagem do elenco').setInputFiles([0,1,2].map(i=>'avaliacao-teraclub/'+prefix+i+'.jpg'))
   await p.locator('.preview').nth(2).waitFor()
   calls.length = 0
   await p.getByText('Ler neste aparelho',{exact:true}).click()
@@ -24,6 +26,10 @@ try {
   const text = await p.locator('.local-reading pre').allTextContents()
   console.log(text.join('\n'))
   assert(text.every(s=>s.includes('OVR')))
+  if (!compact) {
+    assert(text[0].includes('71') && text[2].includes('Íris') && text[2].includes('68'))
+    assert(text[2].split('\n').some(line=>line.includes('Kiko') && line.includes('⚠') && line.includes('?')))
+  }
   assert.deepEqual(calls,[])
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await p.getByText('Limpar leitura',{exact:true}).click()

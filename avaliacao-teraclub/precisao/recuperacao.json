@@ -1,0 +1,72 @@
+{
+  "antes": {
+    "n": 16,
+    "startSeed": 941322353,
+    "games": 1,
+    "goals": 2,
+    "penalties": 8,
+    "renderSamples": 51367,
+    "failures": {
+      "recovery": 1
+    }
+  },
+  "depois": {
+    "n": 16,
+    "startSeed": 941322353,
+    "games": 1,
+    "goals": 2,
+    "penalties": 7,
+    "renderSamples": 50320,
+    "failures": {}
+  },
+  "diagnostico": [
+    {
+      "kind": "recovery",
+      "n": 16,
+      "i": 364,
+      "detail": {
+        "label": "Recuperação • P0-8",
+        "id": "0-8",
+        "from": "1-7",
+        "ball": {
+          "x": 457.86907958984375,
+          "y": 262.5625915527344
+        },
+        "planned": {
+          "x": 444,
+          "y": 260.9933332668953
+        },
+        "actual": {
+          "x": 435.5594482421875,
+          "y": 240.5020751953125
+        },
+        "start": {
+          "x": 437.04648949921017,
+          "y": 262.2377397127134
+        },
+        "duration": 16500,
+        "keys": [
+          "start",
+          "end",
+          "duration",
+          "label",
+          "kind",
+          "ids",
+          "spin",
+          "conditions",
+          "sides",
+          "v0",
+          "v1",
+          "samples",
+          "samplesCount",
+          "ballStart",
+          "ballEnd",
+          "remaining",
+          "angles",
+          "looseContact"
+        ]
+      }
+    }
+  ],
+  "outrosRegistrosIguais": 31
+}

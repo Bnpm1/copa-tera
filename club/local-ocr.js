@@ -1,11 +1,13 @@
-// Loaded only on demand. All three static assets are served by this build.
+// Loaded only on demand. Language files and engine are served by this build.
 import { createWorker, PSM } from 'tesseract.js'
 import workerPath from 'tesseract.js/dist/worker.min.js?url'
 import corePath from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
-const langPath = import.meta.env.DEV ? '/node_modules/@tesseract.js-data/eng/4.0.0_best_int' : '/club/ocr-v1'
+import { review } from './ocr-review'
 
-export async function transcribe(images, progress) {
-  const worker = await createWorker('eng', 1, {
+async function read(images, progress, lang, factor) {
+  const langPath = import.meta.env.DEV ? '/node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int' : '/club/ocr-v1'
+
+  const worker = await createWorker(lang, 1, {
     langPath, workerPath, corePath, cacheMethod: 'none', workerBlobURL: false,
     errorHandler: () => {},
   })
@@ -19,16 +21,22 @@ export async function transcribe(images, progress) {
       await img.decode()
       const w = img.width * (100-left-right)/100
       const h = img.height * (100-top-bottom)/100
-      const scale = Math.min(2.5, 2000/Math.max(w,h))
+      const scale = Math.min(factor, 2000/Math.max(w,h))
       const canvas = document.createElement('canvas')
       canvas.width = Math.max(1, Math.round(w*scale))
       canvas.height = Math.max(1, Math.round(h*scale))
       canvas.getContext('2d').drawImage(img,img.width*left/100,img.height*top/100,w,h,0,0,canvas.width,canvas.height)
-      const result = await worker.recognize(canvas)
-      text.push(result.data.text.trim() || 'Nenhum texto legível.')
+      const result = await worker.recognize(canvas, {}, {tsv:true})
+      text.push(result.data.tsv)
     }
     return text
   } finally {
     await worker.terminate()
   }
+}
+
+export async function transcribe(images, progress) {
+  const first = await read(images, progress, 'por', 1.25)
+  const second = await read(images, i=>progress(i+images.length), 'eng', 2.5)
+  return first.map((tsv,i)=>review(tsv,second[i]))
 }

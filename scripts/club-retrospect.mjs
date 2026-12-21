@@ -16,3 +16,15 @@ assert.equal(athlete({...legacy,team:'Desconhecido'},clubs),null)
 assert.equal(athlete({...legacy,playerId:'3'},clubs),null)
 assert.equal(rankingById({ranking:[legacy,legacy]},clubs).get('1'),null)
 console.log('Campanha, inversão, empate, ID após mudança, homônimos, legados ambíguos OK')
+
+import { evolution } from '../club/retrospect.js'
+const moved = [{id:'B',players:[{id:'1',name:'Sol',ovr:75}]}]
+const points = evolution([
+  {report:{edition:5,ranking:[]},clubs:moved},
+  {report:{edition:3,ranking:[legacy]},clubs},
+  {report:{edition:4,ranking:[legacy]},clubs:[]},
+], '1')
+assert.deepEqual(points.map(p=>[p.edition,p.club,p.contributions,p.ovr]),[
+  [3,'A',5,undefined],[4,undefined,null,undefined],[5,'B',null,75],
+])
+console.log('Evolução por ID, transferência, ordem e lacunas OK')

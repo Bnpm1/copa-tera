@@ -13,6 +13,12 @@ O projeto `copatera-845ef` está no Spark. O Firestore padrão Standard em São 
 3. A escalação usa o mesmo `PlayerFoil` da aba Times. Toque em duas cartas ou arraste uma para a outra. O goleiro não troca com um atleta de linha. Confira a ficha, salve o rascunho e confirme a escalação. Depois de uma troca, o presidente não pode renomear nem reescrever o atleta recebido, mesmo pela importação. O organizador deve conferir nomes antes de liberar edições e encerrar a janela de cadastro antes das trocas.
 4. A TV executa com Usuário do Cloud Datastore e Leitor do Firebase Authentication. A identidade temporária foi removida. A chave de execução fica nos segredos da TV. Programe a rotação antes de 17/12/2036 e antecipe em caso de suspeita de exposição. A conta de dados tem alcance no banco inteiro, por isso nunca forneça a chave a clientes. O SDK Admin ignora regras de cliente.
 
+### Escalação no celular e evolução individual
+
+Abra **Minha escalação → Ver os 11 em lista** abaixo do campo. Cada linha mostra a função atual, o nome e o OVR. Selecione dois atletas de linha para inverter as vagas. Também funciona com Tab e Enter ou Espaço. O goleiro permanece no gol. Toque novamente na primeira linha para cancelar ou use **Desfazer**. Só a confirmação publica mudanças.
+
+Na ficha, abra **Radar e comparação → Evolução na Copa**. Selecione as edições uma por vez. O gráfico reúne as cinco últimas consultadas em ordem de edição, mais o valor atual da ficha, que pode conter um rascunho. Cada edição nova consultada usa uma leitura de arquivo. Selecionar uma das cinco que já estão abertas reutiliza os dados. **Limpar comparação** fecha o gráfico e descarta a seleção local. Ao trocar de jogador as mesmas edições são consultadas pelo ID permanente. A falta de registro no ranking não significa zero gols.
+
 ### Posições e estádio
 
 Em **Minha escalação**, toque em uma carta e depois em outra para inverter as funções. Toque na mesma carta para cancelar. Arrastar ou usar **Posição em campo** produz a mesma troca. A lista mostra quem ocupa cada vaga, inclusive quando há dois zagueiros. Confira o rascunho e clique em **Salvar alterações**. Para também indicar que está pronto para jogar, use **Confirmar escalação**.
@@ -32,10 +38,14 @@ Teste real em 7fcd81c com a conta administrativa e o print fictício. A prévia 
 
 #### Conferência de imagem
 
+Mais dois ensaios em 21/12 UTC usaram [JPEGs menores](avaliacao-teraclub/precisao/compacto.json) e [colunas invertidas](avaliacao-teraclub/precisao/colunas.json). Cada chamada reconheceu 11 nomes, 11 posições, dez OVR e 20 atributos. As três ausências foram preservadas. As duas prévias foram descartadas. A cota interna atingiu 3/3 pessoais e 3/18 no grupo pelas três consultas desta rodada diária. O provedor pode aplicar outros limites.
+
+Para repetir no emulador, use `scripts/club-variants.mjs` para criar somente os arquivos sintéticos e `scripts/club-accuracy.mjs resposta.json --fragments` para pontuar cada resposta. Não salve prévias de teste. O comparador aceita os dois novos layouts pois os valores de referência são os mesmos. Para a lógica local, execute `node scripts/club-ocr-review.mjs` e `node scripts/club-local-ocr.mjs CAMINHO_DEMO`.
+
 A repetição real de 21/12 com os [três recortes fictícios](avaliacao-teraclub/permissoes/) acertou os 10 OVR e 20 atributos visíveis, respeitando as três ausências. [Resultado](avaliacao-teraclub/leitura-local/gemini.json). Revise cada linha antes de aplicar. A amostra não garante precisão para outros jogos ou fotos.
 
 - **Ler imagem** envia uma montagem dos recortes ao Gemini. Uma solicitação consome uma unidade da cota interna mesmo se o provedor falhar. Não inclua informações pessoais.
-- **Ler neste aparelho** usa Tesseract.js, com modelo em inglês. Baixa cerca de 7 MB do próprio site ao primeiro uso, sem enviar o print para reconhecimento ou consumir cota do Gemini. O texto fica temporariamente na tela. Use **Limpar leitura** ao terminar. Confira dígitos e acentos. O texto não altera a prévia nem o cadastro. O botão respeita a mesma liberação de leitura.
+- **Ler neste aparelho** usa Tesseract.js, com modelos em português e inglês. Baixa cerca de 9 MB do próprio site ao primeiro uso, sem enviar o print para reconhecimento ou consumir cota do Gemini. O texto fica temporariamente na tela. Use **Limpar leitura** ao terminar. ⚠ sinaliza baixa confiança, ausência ou divergência. Colchetes mostram alternativas, inclusive quando uma leitura sugere um número e outra encontra uma interrogação. Confira dígitos e acentos mesmo sem aviso. O texto não altera a prévia nem o cadastro. O botão respeita a mesma liberação de leitura.
 - No celular, toque em uma carta para ler o nome, função e OVR acima do campo. Em **Meu clube**, selecione uma taça com arquivo para rever a campanha. A sequência de resultados começa pelo jogo mais recente e usa o placar antes dos pênaltis.
 - Em **Competições**, abra uma edição, selecione outra em **Comparar confrontos e titulares com** e pesquise o nome ou a sigla no ranking. A comparação usa o ID do atleta. Nos arquivos antigos busca uma identificação única dentro do elenco daquela edição. Ausência de registro não significa zero. O ranking lista quem fez gol ou assistência.
 - Em dispositivo compartilhado, prefira sair da conta ao concluir. A recuperação por e-mail destina-se ao administrador. Os presidentes devem procurar o organizador por canal conhecido.

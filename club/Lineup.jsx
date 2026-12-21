@@ -38,7 +38,7 @@ function Pitch({ Card, team, selected, select, swap, locked, move: picking }) {
     setDrag(null)
   }
   return (
-    <div className="pitch" data-picking={picking} aria-label="Onze titulares">
+    <div className="pitch" role="group" data-picking={picking} aria-label="Onze titulares">
       <div className="lines">
         <i />
       </div>
@@ -152,6 +152,14 @@ export default function Lineup({ Card, team, patch, full, locked, initial, admin
           <span>{fieldPos} · {player.ovr} OVR</span>
         </div>
         <Pitch Card={Card} {...{ team, selected, swap, locked, move }} select={choose} />
+        <details className="field-list">
+          <summary>Ver os 11 em lista</summary>
+          <p>{locked ? 'Selecione para consultar a ficha.' : 'Toque em dois jogadores de linha para trocar. Toque de novo no primeiro para cancelar.'}</p>
+          {slots.map(({player:p,pos})=><button type="button" key={p.id}
+            aria-pressed={p.id===selected} onClick={()=>choose(p.id)}>
+            <strong>{pos}</strong><span>{p.name}</span><b>{p.ovr} OVR</b>
+          </button>)}
+        </details>
       </div>
       <section>
         <label>
