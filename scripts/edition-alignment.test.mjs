@@ -96,6 +96,10 @@ test('query oficial canonicalizes to the shared root app and storage',()=>{
   assert(career.includes("'futTeraPrivate', 'shared-admin'"))
   assert(rules.includes('match /futTeraPrivate/shared-admin')&&rules.includes('allow create, update: if admin() && validCareerIndex()'))
   assert(app.includes("Entre com qualquer conta de administrador"))
+  const privateEntry=readFileSync(new URL('../src/Private.jsx',import.meta.url),'utf8')
+  assert(privateEntry.includes('Usar progresso publicado · Edições 1–5'))
+  assert(privateEntry.includes('próxima edição 6'))
+  assert(!privateEntry.includes('legacyCareer')&&!privateEntry.includes('Importar deste navegador'))
 })
 test('existing action authorization still rejects presidents starting a Cup',()=>{
   assert.throws(()=>change(fixture().state,{action:'start',version:17},{role:'president',club:'KMK'}),/Acesso não autorizado/)
