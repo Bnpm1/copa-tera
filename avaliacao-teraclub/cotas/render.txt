@@ -1,0 +1,94 @@
+Login OK
+1 leitura por clube + 5 extras por dia
+
+Até 3 prints juntos contam como uma leitura. Renovação às 21h de Brasília.
+
+Leituras de hoje · 3/3 pessoais · 3/18 no grupo · UTC
+
+Administração usa apenas extras · 2/5 extras restantes
+
+Renova em 13:18:57
+Contador ativo true
+OCR publicado 3 tabelas true requisições de ação 0
+Lacunas e filtro publicados OK, ações durante OCR 0
+Lista publicada 11 cartas 11 360 px sem overflow true
+https://copa-tera.onrender.com/ 861 True
+https://copa-tera.onrender.com/?oficial 861 True
+https://copa-tera.onrender.com/club/ 1323 True
+https://copa-tera.onrender.com/assets/Admin-BJsY7b2P.js 3979 True
+https://copa-tera.onrender.com/assets/CFC-Chu_XLNe.webp 17726 True
+https://copa-tera.onrender.com/assets/Competitions-CmCgR26m.js 8623 True
+https://copa-tera.onrender.com/assets/GDF-BQvr3Oey.webp 93658 True
+https://copa-tera.onrender.com/assets/IJU-3R3VDE7f.webp 4340 True
+https://copa-tera.onrender.com/assets/Import--91mcZa4.js 12045 True
+https://copa-tera.onrender.com/assets/JRF-9pWyt8Xt.webp 4224 True
+https://copa-tera.onrender.com/assets/KMK-C2hDJ1Zs.webp 82514 True
+https://copa-tera.onrender.com/assets/Lineup-DghAqnNd.js 6932 True
+https://copa-tera.onrender.com/assets/MBJ-UoALJ_nj.webp 7762 True
+https://copa-tera.onrender.com/assets/MLB-CqPoxlzi.webp 28378 True
+https://copa-tera.onrender.com/assets/Museum-BWGgKS1X.js 3434 True
+https://copa-tera.onrender.com/assets/Narracao-Bfi8AGFK.js 10199 True
+https://copa-tera.onrender.com/assets/Narracao-ChEZ6JJX.js 13041 True
+https://copa-tera.onrender.com/assets/PAR-DcKjHglK.webp 23858 True
+https://copa-tera.onrender.com/assets/PlayerFoil-CX3xMKd7.js 3939 True
+https://copa-tera.onrender.com/assets/Private-vUDtoR1h.js 2894 True
+https://copa-tera.onrender.com/assets/REU-BTa2equo.webp 76996 True
+https://copa-tera.onrender.com/assets/SLF-D1hGieri.webp 25938 True
+https://copa-tera.onrender.com/assets/TTS-CvVD0vk6.webp 16294 True
+https://copa-tera.onrender.com/assets/Trades-BC6t2qc_.js 8974 True
+https://copa-tera.onrender.com/assets/XPP-D2Q4BICx.webp 10360 True
+https://copa-tera.onrender.com/assets/broadcast-CI365KS0.css 10208 True
+https://copa-tera.onrender.com/assets/broadcast-UXjDWGKs.js 33109 True
+https://copa-tera.onrender.com/assets/cartoon-efWwclzA.webp 174648 True
+https://copa-tera.onrender.com/assets/club-B0mL9yQp.js 22374 True
+https://copa-tera.onrender.com/assets/club-DXRbJxbo.css 20773 True
+https://copa-tera.onrender.com/assets/club-deps-CfG-acZQ.js 155183 True
+https://copa-tera.onrender.com/assets/clubs-COjqtcHn.js 11342 True
+https://copa-tera.onrender.com/assets/firebase-club-C_M0hFnl.js 231579 True
+https://copa-tera.onrender.com/assets/firestore-club-CkCkBohV.js 350424 True
+https://copa-tera.onrender.com/assets/index-BgKWIjNV.css 201195 True
+https://copa-tera.onrender.com/assets/index-C4lVI53p.js 256250 True
+https://copa-tera.onrender.com/assets/lim-escudo-FqjBqGkJ.webp 73402 True
+https://copa-tera.onrender.com/assets/limoeiro-DIFKQzMB.webp 101120 True
+https://copa-tera.onrender.com/assets/live-engine-DY3Nwa0j.js 223257 True
+https://copa-tera.onrender.com/assets/local-ocr-A0_kl4V2.js 3774 True
+https://copa-tera.onrender.com/assets/physics-BJxTwHFq.js 38023 True
+https://copa-tera.onrender.com/assets/session-D0SR5GuB.js 18069 True
+https://copa-tera.onrender.com/assets/session-X4TxyXG1.css 1206 True
+https://copa-tera.onrender.com/assets/studio-clock-BJA1H1VO.js 36 True
+https://copa-tera.onrender.com/assets/tesseract-core-lstm.wasm-DhgzXyTR.js 3896484 True
+https://copa-tera.onrender.com/assets/tesseract-core-simd-lstm.wasm-D4IWHdQk.js 3899472 True
+https://copa-tera.onrender.com/assets/text-reader-BYXMwQc2.js 8796 True
+https://copa-tera.onrender.com/assets/titulares-CYr3EswZ.webp 534058 True
+https://copa-tera.onrender.com/assets/vendor-Dwv7jW79.js 172995 True
+https://copa-tera.onrender.com/assets/virtual_tera-archive-x2gGGc0O.js 48159 True
+https://copa-tera.onrender.com/assets/virtual_tera-competition-9ky9Q9XO.js 18649 True
+https://copa-tera.onrender.com/assets/virtual_tera-host-D69ZExFv.js 15783 True
+https://copa-tera.onrender.com/assets/virtual_tera-matchday-DM_mLBuR.js 40436 True
+https://copa-tera.onrender.com/assets/virtual_tera-replay-hm0gPh8L.js 84552 True
+https://copa-tera.onrender.com/assets/virtual_tera-reports-Cb9sO7Su.js 46150 True
+https://copa-tera.onrender.com/assets/virtual_tera-squads-CcO_T97G.js 63694 True
+https://copa-tera.onrender.com/assets/virtual_tera-studio-YH6BdkuW.js 16745 True
+https://copa-tera.onrender.com/assets/worker.min-32WLk7pY.js 111307 True
+https://tera-tv.onrender.com/atmosphere.js 3206 True
+https://tera-tv.onrender.com/cartoon.webp 174648 True
+https://tera-tv.onrender.com/crests.js 523179 True
+https://tera-tv.onrender.com/desk.js 19423 True
+https://tera-tv.onrender.com/direct.js 2069 True
+https://tera-tv.onrender.com/ 6891 True
+https://tera-tv.onrender.com/lim-escudo.webp 73402 True
+https://tera-tv.onrender.com/limoeiro.js 1331 True
+https://tera-tv.onrender.com/limoeiro.webp 101120 True
+https://tera-tv.onrender.com/lineup.css 10366 True
+https://tera-tv.onrender.com/pitch.js 38264 True
+https://tera-tv.onrender.com/style.css 44341 True
+https://tera-tv.onrender.com/titulares.webp 534058 True
+https://tera-tv.onrender.com/viewer.js 54360 True
+https://copa-tera.onrender.com/club/icon.svg 336 True
+https://copa-tera.onrender.com/club/sw.js 707 True
+https://copa-tera.onrender.com/club/icon-512.png 13656 True
+https://copa-tera.onrender.com/club/icon-192.png 5212 True
+https://copa-tera.onrender.com/club/app.webmanifest 316 True
+https://copa-tera.onrender.com/club/ocr-licenses.txt 13189 True
+https://copa-tera.onrender.com/club/ocr-v1/por.traineddata.gz 1392239 True
+https://copa-tera.onrender.com/club/ocr-v1/eng.traineddata.gz 2952873 True

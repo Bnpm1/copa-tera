@@ -2,6 +2,8 @@
 
 ## Fila e reservas de leitura
 
+
+[Publicação de f0faef7 nos dois serviços](avaliacao-teraclub/cotas/render.txt) com 80 recursos idênticos, login real, contador atualizado e OCR sem novas requisições ao Gemini. Na consulta, três leituras da administração já consumidas foram reconhecidas e todas as 13 reservas estavam disponíveis.
 [Resultado dos ensaios](avaliacao-teraclub/cotas/testes.txt) e [fila em 360 px](avaliacao-teraclub/cotas/fila.png). O teste de 13 pedidos concorrentes usa transações no emulador e avanço controlado do relógio. O teste em Chromium usa tempo real e Gemini simulado, com duas sessões distintas e intervalo medido de 15.305 ms. A publicação não amplia a cota gratuita. Estes testes não avaliam a precisão do modelo nem garantem disponibilidade do Google. Mantida a nota anterior de 9,36.
 
 ## Conferência sobre 36f4a73 · 21/12/2026 · 9,36 de 10
