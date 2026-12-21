@@ -1,0 +1,83 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { alignmentPlan } from './edition-alignment.mjs'
+import { EDITION_ALIGNMENT, FIRST_TITLES, alignOfficialSave, sharedHistory } from '../tv/club/editions.js'
+import { change } from '../tv/club/state.js'
+
+function fixture() {
+  const clubs = [...new Map(FIRST_TITLES.map(t => [t.championId, { id:t.championId, name:t.champion, players:[] }])).values()]
+  const privateData = { version:4, edition:9, teams:clubs, history:FIRST_TITLES.slice(0,3).map((t,i)=>({...t,edition:i+7})),
+    cupArchive:FIRST_TITLES.slice(0,3).map((t,i)=>({edition:i+7,gameId:'F',result:{id:'game'+i,edition:i+7,stage:'Final',teams:[t.championId,'MBJ'],score:[2,1],stats:[]}})) }
+  const archives = Object.fromEntries([8,9].map((n,i)=>['run'+n,{run:'run'+n,clubs,report:{edition:n,champion:FIRST_TITLES[i+3].champion,championId:FIRST_TITLES[i+3].championId,games:[{stage:'Final',names:['A','B'],score:[2,1]}],ranking:[],table:[]}}]))
+  const state = {version:17,nextEdition:10,phase:'closed',clubs,offers:[{status:'pending'}],titles:[{...FIRST_TITLES[0],edition:7},...[8,9].map((n,i)=>({...FIRST_TITLES[i+3],edition:n}))],
+    archives:[8,9].map(n=>({id:'run'+n,edition:n})),run:'run9',report:archives.run9.report}
+  return {state,privateData,archives}
+}
+test('one exact historical list, next edition 6, all source data untouched',()=>{
+  const input=fixture(), before=structuredClone(input), plan=alignmentPlan(input)
+  assert.deepEqual(input,before)
+  assert.deepEqual(plan.state.titles.map(t=>[t.edition,t.championId]),[[1,'KMK'],[2,'REU'],[3,'JRF'],[4,'KMK'],[5,'MBJ']])
+  assert.equal(plan.state.nextEdition,6)
+  assert.equal(plan.state.report.edition,5)
+  assert.equal(plan.state.version,18)
+  assert.deepEqual(plan.state.clubs,input.state.clubs)
+  assert.deepEqual(plan.state.offers,input.state.offers)
+  assert.deepEqual(plan.archives.map(a=>a.report.edition),[1,2,3,4,5])
+  assert.deepEqual(plan.archives[4].report.games,input.archives.run9.report.games)
+  assert.deepEqual(plan.archives[0].report.games[0].score,[2,1])
+})
+test('abort instead of guessing when sources differ, are missing, running or already migrated',()=>{
+  for(const mutate of [
+    f=>f.state.phase='running',
+    f=>f.privateData.history[0].championId='MBJ',
+    f=>f.privateData.history=[],
+    f=>delete f.archives.run8,
+    f=>f.state.nextEdition=11,
+    f=>f.state.titles.push({edition:10,championId:'KMK'}),
+    f=>f.state.editionAlignment=EDITION_ALIGNMENT,
+    f=>f.privateData.tournament={games:[{}]},
+    f=>f.archives.run9.report.championId='KMK',
+  ]){const input=fixture();mutate(input);assert.throws(()=>alignmentPlan(input))}
+})
+test('an existing historical title without games does not invent a campaign',()=>{
+  const input=fixture();input.privateData.cupArchive=[]
+  const plan=alignmentPlan(input)
+  assert.equal(plan.archives[0].report.games.length,0)
+  assert.match(plan.archives[0].report.format,/sem partidas/)
+  assert.equal(plan.state.titles[0].championId,'KMK')
+})
+test('official cache renumbers once; games, scores, roster and League remain intact',()=>{
+  const input=fixture(), shared=alignmentPlan(input).state
+  const old={edition:9,clubRun:'run9',history:input.state.titles,cupArchive:[{edition:8,result:{edition:8,id:'original',score:[1,0]}}],
+    tournament:{games:[{id:'F',result:{edition:9,id:'final',score:[2,0]}}]},teams:input.state.clubs,league:{season:8}}
+  const copy=structuredClone(old), next=alignOfficialSave(old,shared)
+  assert.deepEqual(old,copy)
+  assert.equal(next.edition,5);assert.equal(next.clubRun,shared.run)
+  assert.equal(next.cupArchive[0].edition,4)
+  assert.deepEqual(next.tournament.games[0].result,{edition:5,id:'final',score:[2,0]})
+  assert.strictEqual(next.teams,old.teams);assert.strictEqual(next.league,old.league)
+  assert.strictEqual(alignOfficialSave(next,shared),next)
+  assert.strictEqual(alignOfficialSave(old,input.state),old)
+  assert.equal(alignOfficialSave({...old,tournament:null},shared).edition,6)
+  const history=sharedHistory(next,shared)
+  assert.deepEqual(history.map(t=>t.edition),[5,4,3,2,1])
+  assert.equal(history.filter(t=>t.championId==='KMK').length,2)
+})
+test('future real title is not erased while publication is pending',()=>{
+  const shared=alignmentPlan(fixture()).state
+  shared.phase='running';shared.report={edition:6}
+  const data={history:[{edition:6,championId:'LIM',champion:'Limoeiro'}]}
+  assert.equal(sharedHistory(data,shared)[0].edition,6)
+  shared.titles.push(data.history[0]);assert.equal(sharedHistory(data,shared).length,6)
+})
+test('both entry URLs use the same authenticated app and storage',()=>{
+  const entry=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8')
+  const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
+  assert(!entry.includes('officialMode'));assert(!entry.includes('<Private'))
+  assert(entry.includes('<Session admin>'));assert(entry.includes('official={session}'))
+  assert(app.includes("const LOCAL='copa-tera-oficial-v1'"))
+})
+test('existing action authorization still rejects presidents starting a Cup',()=>{
+  assert.throws(()=>change(fixture().state,{action:'start',version:17},{role:'president',club:'KMK'}),/Acesso não autorizado/)
+})
