@@ -53,7 +53,7 @@ export function alignmentPlan({ state, privateData, archives }) {
     champion(old.report, expected, 'arquivo oficial #' + entry.edition)
     // Official #5/#6 duplicate the Red Eyes/Jalimrabei titles imported from the private career.
     // Preserve their source documents but publish one canonical archive for each title.
-    if (Number(entry.edition) < 7)
+    if (Number(entry.edition) < 7) continue
     retained.push({ ...old, run: EDITION_ALIGNMENT + '-' + entry.id,
       source: { mode: 'official', edition: entry.edition, run: entry.id },
       report: { ...old.report, edition } })
