@@ -1,4 +1,5 @@
 import { fixtureIds } from './fixtures.js'
+import { EDITION_ALIGNMENT, FIRST_TITLES } from './editions.js'
 import { randomUUID } from 'node:crypto'
 import { ids, POS, TACTICS, DETAIL_KEYS, calculateOverall, tacticalLineup } from './model.js'
 
@@ -132,14 +133,11 @@ function validate(s) {
 function initial(cmd) {
   check(cmd.clubs?.length === ids.length, 'Importe os 13 clubes oficiais.')
   const clubs = ids.map((id) => roster(cmd.clubs.find((t) => t.id === id) || {}, null, true))
-  const titles = (cmd.titles || []).map((x) => ({
-    edition: Number(x.edition),
-    champion: label(x.champion),
-    championId: x.championId || null,
-  }))
+  const titles = FIRST_TITLES.map(t => ({ ...t, champion: clubs.find(c => c.id === t.championId).name }))
   return {
     version: 0,
-    nextEdition: Math.max(7, ...titles.map((t) => t.edition)) + 1,
+    nextEdition: 6,
+    editionAlignment: EDITION_ALIGNMENT,
     phase: 'preparation',
     full: false,
     clubs,
