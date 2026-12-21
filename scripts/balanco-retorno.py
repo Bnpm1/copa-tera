@@ -46,9 +46,22 @@ print(lines[-2],bad)
 files=[get('progressivo.txt'),get('full.txt')]
 assert all(not f['failures'] for f in files)
 table(['Modo','Jogos','Maior passo a 1× em dm','Triangulações','Tabelas'],[[label,f['games'],n(f['maxPlayerStep1x'],4),f['Triangulação'],f.get('Tabela',0)] for label,f in zip(['Progressivo','Completo'],files)])
-lines+=['## Gols com sobreposição medida','', 'A margem negativa não garante defesa. O log separa as trajetórias tangenciais e as que exigem revisão de compressão. Não houve nova reprodução congelada de todos os casos anteriores.','']
+lines+=['## Gols com sobreposição medida','', 'A margem negativa não garante defesa. O log separa as trajetórias tangenciais e as que exigem revisão de compressão.','']
 with (p/'intersecoes.csv').open() as csvfile:
  fields,*body=csv.reader(csvfile)
  assert len(body)==sum(a['intersecoes'] for a in samples.values())
  table(fields,body)
+frozen={(r['key'],j['j']):j for r in map(json.loads,(p/'revisao-40.jsonl').read_text().splitlines()) for j in r['shots']}
+with open('impulso/intersecoes.csv') as orig:
+ cases=list(csv.DictReader(orig))
+assert len(frozen)==len(cases)==40
+details=[]
+for row in cases:
+ k=row['lote']+'-'+row['jogo']
+ v=frozen[k,int(row['chute'])]
+ assert v['kind']==row['técnica'] and abs(v['old']+float(row['profundidade_dm']))<.00001
+ details.append([row['grupo'],row['semente'],row['jogo'],row['chute'],v['kind'],n(v['old'],4),n(v['margin'],4),v['stop'] or 'sem bloqueio'])
+hits=sum(bool(v['stop']) for v in frozen.values())
+lines+=['## Reprodução das trajetórias de Impulso','',f'Dos 40 lances antigos, {hits} geraram bloqueio no teste que manteve as posições originais. Os outros {40-hits} continuam sem bloqueio. A distância até a luva está em decímetros. Uma margem negativa sinaliza sobreposição. O teste verifica a identidade do chute, o gol e a leitura do punho antigos antes de aplicar a nova função de contato. Não estima o placar de partidas completas.','']
+table(['Grupo','Semente','Jogo','Chute','Técnica','Margem antiga','Margem nova','Contato'],details)
 (p/'balanco.md').write_text('\n'.join(lines))

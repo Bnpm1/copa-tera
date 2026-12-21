@@ -1,0 +1,57 @@
+pular worker encerrado
+pular Amistoso
+pular Rodar Jogo Ao Vivo
+pular Pular
+pular Velocidade 4 vezes
+pular Tela cheia
+pular Pular p/ Fim
+Resposta pendente liberada após o clique
+pular Motor drenando
+pular Fim do cálculo
+pular worker encerrado
+pular Abrir Liga Tera
+pular Copa tradicional
+pular Criar campeonato
+pular Sortear preliminar
+pular Criar campeonato
+pular Resultado Rápido
+pular worker encerrado
+pular OK Liga, Copa, primeira partida
+rápido worker encerrado
+rápido Amistoso
+rápido Resultado Rápido
+rápido worker encerrado
+rápido Montar Copa
+rápido worker encerrado
+rápido Amistoso
+rápido Resultado Rápido
+rápido worker encerrado
+rápido Abrir Liga Tera
+rápido Copa tradicional
+rápido Criar campeonato
+rápido Sortear preliminar
+rápido Criar campeonato
+rápido Resultado Rápido
+rápido worker encerrado
+rápido Amistoso
+rápido Resultado Rápido
+rápido worker encerrado
+rápido Voltar à Copa
+rápido OK Liga, Copa, primeira partida
+rápido worker encerrado
+natural worker encerrado
+natural Amistoso
+natural Rodar Jogo Ao Vivo
+natural Pular
+natural Velocidade 4 vezes
+natural Tela cheia
+natural Fim do cálculo
+natural worker encerrado
+natural Abrir Liga Tera
+natural Copa tradicional
+natural Criar campeonato
+natural Sortear preliminar
+natural Criar campeonato
+natural Resultado Rápido
+natural worker encerrado
+natural OK Liga, Copa, primeira partida

@@ -113,3 +113,15 @@ Próximo passo — identificar a situação de cada pedido e distinguir a reduç
 💬 USUÁRIO • Publicar os resultados e o registro técnico. Manter todos os dados e preservar as branches adicionais.
 💬 ASSISTENTE • O teste integrado do amistoso pulado passou pela Liga, pela criação da Copa e pela primeira partida. Estou verificando os modos rápido e natural e reproduzindo os 40 chutes antigos para distinguir mudanças no contato da luva de mudanças na sequência dos jogos.
 Próximo passo — conferir arquivos, comparar os lotes e publicar o histórico e os dados concluídos.
+
+💬 USUÁRIO • Resolver as interseções, investigar individualmente os gols e preservar o trabalho posterior.
+💬 ASSISTENTE • Publiquei a correção e os dados em ac43edf. Confirmei o SHA nas 11 branches autorizadas e preservei as outras 11. Reproduzi os 40 chutes antigos nas posições originais. O novo modelo bloqueou seis com as mãos. Nos outros 34, a bola ainda passou.
+Próximo passo — anexar os 40 lances com as margens, sem confundir a reprodução com as novas partidas. Confirmar também o encerramento natural.
+
+💬 USUÁRIO • Repetir os cinco testes de navegação, mostrar as notas, regressões e pendências.
+💬 ASSISTENTE • No build integrado, os três modos de saída do amistoso passaram, inclusive o encerramento natural em tela cheia. O teste conferiu os botões em 11 resoluções, o acesso à Liga, o retorno à Copa e a primeira partida.
+Próximo passo — fechar o roteiro de desenvolvimento e repetir a medição de FPS com os lotes de partidas já encerrados.
+
+💬 USUÁRIO • continue — publicar diretamente na main, sincronizar somente as dez branches autorizadas e preservar todas as adicionais.
+💬 ASSISTENTE • Os cinco testes de navegação passaram na versão integrada com emuladores. No servidor de desenvolvimento, os três modos também concluíram a primeira partida da Copa, sem reter mensagens do motor. A medição isolada terminou abaixo de 60 FPS. Também encontrei uma atualização do TeraClub na main.
+Próximo passo — preservar a entrega concorrente, publicar a revisão dos 40 gols e os registros de navegação e desempenho, conferir os 11 SHAs e manter abertas as regressões do motor.

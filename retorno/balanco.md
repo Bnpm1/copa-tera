@@ -66,7 +66,7 @@ Com dois defensores expulsos, cenários 0 a 5 em decímetros, respectivamente, 2
 
 ## Gols com sobreposição medida
 
-A margem negativa não garante defesa. O log separa as trajetórias tangenciais e as que exigem revisão de compressão. Não houve nova reprodução congelada de todos os casos anteriores.
+A margem negativa não garante defesa. O log separa as trajetórias tangenciais e as que exigem revisão de compressão.
 
 |grupo|lote|semente|jogo|chute|técnica|ms|profundidade_dm|primeiro_impacto|inspeção|
 |---|---|---|---|---|---|---|---|---|---|
@@ -106,3 +106,50 @@ A margem negativa não garante defesa. O log separa as trajetórias tangenciais 
 |inédita|19|1632419675|3|20|peito|325|0.15241|sem inversão ou saída projetada|rever trajetória tangencial|
 |inédita|19|1632419675|16|10|pen|462.49999999999994|1.038|sem inversão ou saída projetada|rever compressão e instante de entrada|
 |inédita|19|1632419675|22|8|forte|562.5|0.87668|sem inversão ou saída projetada|rever trajetória tangencial|
+
+## Reprodução das trajetórias de Impulso
+
+Dos 40 lances antigos, 6 geraram bloqueio no teste que manteve as posições originais. Os outros 34 continuam sem bloqueio. A distância até a luva está em decímetros. Uma margem negativa sinaliza sobreposição. O teste verifica a identidade do chute, o gol e a leitura do punho antigos antes de aplicar a nova função de contato. Não estima o placar de partidas completas.
+
+|Grupo|Semente|Jogo|Chute|Técnica|Margem antiga|Margem nova|Contato|
+|---|---|---|---|---|---|---|---|
+|comparável|67451891|14|6|peito|-0,2781|-0,2781|sem bloqueio|
+|comparável|67455204|9|8|pen|-0,0264|-0,0264|sem bloqueio|
+|comparável|67455204|16|4|peito|-0,7845|-0,7845|sem bloqueio|
+|comparável|67458517|7|3|peito|-0,0717|-0,0717|sem bloqueio|
+|comparável|67461830|12|12|peito|-0,3309|-0,3309|sem bloqueio|
+|comparável|67461830|17|1|peito|-0,9814|-0,9814|sem bloqueio|
+|comparável|67461830|18|11|forte|-2,0336|-2,0336|mãos|
+|comparável|67461830|24|3|peito|-0,1927|-0,1927|sem bloqueio|
+|comparável|67461830|24|5|forte|-2,0795|-2,0795|sem bloqueio|
+|comparável|67465143|6|10|peito|-0,6847|-0,6847|sem bloqueio|
+|comparável|67468456|2|5|pen|-0,1657|-0,1657|sem bloqueio|
+|comparável|67468456|12|10|pen|-1,3062|-1,3062|sem bloqueio|
+|comparável|67471769|2|3|pen|-1,1890|-1,1890|sem bloqueio|
+|comparável|67475082|4|17|forte|-2,1146|-2,1146|sem bloqueio|
+|comparável|67475082|24|5|forte|-0,5311|-0,5311|sem bloqueio|
+|comparável|67478395|19|8|peito|-0,6532|-0,6532|sem bloqueio|
+|comparável|67485021|23|2|peito|-1,1447|-1,1447|mãos|
+|comparável|67488334|3|10|forte|-1,9432|-1,9432|mãos|
+|comparável|67488334|7|4|forte|-1,4841|-1,4841|sem bloqueio|
+|comparável|67488334|17|5|pen|-0,5729|-0,5729|sem bloqueio|
+|comparável|67488334|18|5|peito|-0,3693|-0,3693|sem bloqueio|
+|comparável|67488334|19|14|coxa|-0,2215|-0,2215|sem bloqueio|
+|comparável|67488334|22|0|forte|-1,5849|-1,5849|sem bloqueio|
+|comparável|67488334|22|6|forte|-1,5085|-1,5085|sem bloqueio|
+|independente|83474976|0|3|forte|-1,4892|-1,4892|mãos|
+|independente|83474976|10|4|forte|-1,9888|-1,9888|mãos|
+|independente|83474976|19|10|pen|-0,6616|-0,6616|sem bloqueio|
+|independente|83478289|0|4|pen|-0,4418|-0,4418|sem bloqueio|
+|independente|83478289|0|9|peito|-0,1866|-0,1866|sem bloqueio|
+|independente|83478289|9|6|forte|-1,4139|-1,4139|sem bloqueio|
+|independente|83478289|9|9|forte|-0,2516|-0,2516|mãos|
+|independente|83478289|12|15|pen|-0,8232|-0,8232|sem bloqueio|
+|independente|83478289|15|0|forte|-0,3972|-0,3972|sem bloqueio|
+|independente|83478289|20|5|colocada|-0,1091|-0,1091|sem bloqueio|
+|independente|83481602|1|1|peito|-0,4275|-0,4275|sem bloqueio|
+|independente|83481602|18|4|forte|-0,1252|-0,1252|sem bloqueio|
+|inédita|606897014|4|6|rasteira|-1,4304|-1,4304|sem bloqueio|
+|inédita|2467113969|1|6|coxa|-0,5067|-0,5067|sem bloqueio|
+|inédita|2467113969|17|3|peito|-0,0218|-0,0218|sem bloqueio|
+|inédita|1644415629|0|2|forte|-0,4830|-0,4830|sem bloqueio|

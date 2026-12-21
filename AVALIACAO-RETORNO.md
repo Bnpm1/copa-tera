@@ -145,3 +145,21 @@ As duas execuções tiveram cargas diferentes. A 1×, o intervalo p95 foi de 100
 O pedido de pular podia coincidir com uma janela pendente do motor. O pacote produzido não continha a chamada de continuação do antigo manipulador de mensagens nesse caso. A interface agora verifica a solicitação quando cada janela é incorporada ao estado. A trava de pedido pendente evita duplicação. O teste com RETER_MINUTO=1 retém uma mensagem real, espera a indicação de cálculo e só então libera a mensagem. O [roteiro dirigido](retorno/pendente.txt) passou pela Liga, sorteio da Copa e primeira partida. Não há injeção de placar ou supressão da autenticação.
 
 O [build Vite após integrar 36f4a73](retorno/integrado.txt) gerou 256,11 kB e 97,35 kB gzip no arquivo principal. A validação de [produção integrada](retorno/prod-ret.txt) terminou o jogo com o prazo original. O build completo anterior também incluiu as verificações de balanceamento. O projeto de emulação alternativo do colaborador e os ajustes em outros componentes foram preservados.
+
+## Comparação individual dos 40 gols antigos
+
+A [reprodução](retorno/revisao-40.jsonl) utilizou a versão c638593 para reconstruir cada lance, confirmou os 40 gols, técnicas e margens registrados e reaplicou o cálculo de contato sobre as mesmas posições. Foram 36 partidas de origem. A [tabela individual](retorno/balanco.md) inclui a margem e a resposta em cada caso. O modelo bloqueou cinco chutes fortes e um de peito, três na amostra principal e três na independente. Nos outros 34 casos não houve bloqueio. Esses seis bloqueios não são seis gols a subtrair dos placares simulados.
+
+Na nova bateria, os 36 alertas se dividiram em 17 finalizações de peito, nove pênaltis, seis fortes, três de coxa e uma cabeçada. Houve 30 casos tangenciais, cinco para examinar compressão e um sem primeiro impacto registrado. É necessário estudar a velocidade residual e a continuação física do lance. O teste que congela posições não demonstra que o jogador chegaria à mesma posição em uma partida nova.
+
+## Navegação autenticada após a correção
+
+O [teste de saídas](retorno/saidas-ret.txt) foi executado com RETER_MINUTO=1 no pacote integrado. Pular, calcular rapidamente e terminar naturalmente passaram. O teste verificou que a tela cheia foi fechada e que os botões do painel estavam dentro da área visível em 11 resoluções. Também confirmou acesso à Série D, sorteio da preliminar com 13 clubes, primeira partida e retorno à Copa existente. A retenção só atua no cenário pulado e usa a resposta verdadeira do worker. A execução de desenvolvimento usa o caminho sem retenção.
+
+Os registros de tentativas anteriores preservam [falha ao pular antes da correção](retorno/saidas-final.txt), [carga inicial no ambiente de desenvolvimento](retorno/apos.txt) e [demora na primeira partida sob carga](retorno/apos-pular.txt). Não aumentamos os limites de 20 s para ações em desenvolvimento nem de 360 s para uma transmissão. Os testes não eliminam o risco de novas falhas se o processador estiver saturado.
+
+O [roteiro em desenvolvimento](retorno/apos-ret.txt) também passou nos três modos sem reter mensagens do motor. O [registro das tentativas](retorno/testes.txt) preserva os códigos de saída. A atualização concorrente de 5cca7c9 foi recebida depois das medições.
+
+## FPS sem lotes simultâneos
+
+Na [última execução](retorno/fps-sem-lotes.txt), com desenho leve a 800 px, o cliente entregou 7,45 / 10,60 / 7,39 / 6,54 FPS em 0,5× / 1× / 2× / 4×. O percentil 95 dos intervalos foi 453,5 / 307,5 / 312,9 / 380,5 ms. Em 2×, só a mediana de JavaScript já consumiu 31,1 ms frente aos 16,7 ms disponíveis por quadro. Em 1×, a mediana de 15 ms acompanhada de intervalos longos exige medir também espera, composição e escalonamento. Encerrar os lotes não eliminou as pausas. A causa dominante continua em aberto.
