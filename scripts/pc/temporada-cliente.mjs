@@ -8,16 +8,19 @@ const v=await createServer({server:{hmr:false,host:'127.0.0.1'},plugins:[{
  name:'campo-vivo',enforce:'pre',transform(s,id){
   if(id.endsWith('/scripts/pc/screens.jsx'))return s+`
     const pending=Object.entries(league.fixtures).flatMap(([div,cup])=>cup.games.map(g=>({div,cup,g}))).sort((a,b)=>a.g.round-b.g.round)
+    window.releaseResults=()=>{for(const {g} of pending)delete g.result}
+    let retainedChars=0
     window.roundBatch=i=>{
      const batch=pending.slice(i*10,i*10+10)
      for(const {cup,g} of batch){
       const pair=A.sides(g,cup).map(id=>league.clubs.find(c=>c.id===id))
       g.result=A.simulate(...pair,{id:g.id,draw:true,stage:'Rodada '+g.round})
+      retainedChars+=JSON.stringify(g.result).length
       if(g.result.stats.length!==22)throw Error('Súmula incompleta')
      }
      extra[27].round=batch[0].g.round
      window.run(i%2?26:27)
-     return {div:batch[0].div,round:batch[0].g.round,games:batch.length}
+     return {retainedChars,div:batch[0].div,round:batch[0].g.round,games:batch.length}
     }
   `
   if(id.endsWith('/src/App.jsx'))return s+'\nexport {'+exportsForTest+'};'
@@ -57,5 +60,16 @@ try{
   appendFileSync(process.env.TEMPORADA_LOG||'apoio/temporada.jsonl',JSON.stringify(sample)+'\n')
  }
  assert.equal(games,1520)
+ // Measure retained scores separately on this disposable in-memory fixture.
+ const checkpoint=async label=>{
+  await session.send('HeapProfiler.collectGarbage')
+  const {usedSize}=await session.send('Runtime.getHeapUsage')
+  console.log(JSON.stringify({label,usedSize}))
+ }
+ await checkpoint('temporada')
+ await page.evaluate(()=>window.run(1))
+ await checkpoint('fora da tabela')
+ await page.evaluate(()=>window.releaseResults())
+ await checkpoint('sem resultados sintéticos')
  console.log('38 rodadas concluídas',games)
 }finally{await browser?.close();await v.close()}

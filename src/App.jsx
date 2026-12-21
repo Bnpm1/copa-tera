@@ -1250,8 +1250,8 @@ function* playMinutes(home,away,opts={}){
    const pivotSafety=pivotTouch?Math.min(62,path.space)*.55+Math.min(56,path.gap)-lossRisk*148-dist*.23+clamp(closingSpace-14,-14,36):0
    // Price an outlet by how often it stays open after a defender steps up.
    const safeExits=pivotTouch?responses.filter(row=>row.every(f=>distance(f,v)>24)).length:0
-   const release=pivotTouch?(safeExits*7+(third&&exit>25?18:0)-Math.max(0,24-closingSpace)*(2-coach.risk)):0
-   const score=release+pivotSafety-blindSide+outlet+Math.min(32,closingSpace)*(.56-.22*coach.risk)+pivotLane+shapeBonus-caution*(4+scan*3)+(chosen?26*scan:0)+(closeDown&&short?17:0)+(cueTouch&&opts.radar.openings.has(p.id)?35:0)+exit*scan+Math.min(path.gap,55)+gain*(.18+.1*coach.risk)+trust*9-risk+coach.width*Math.abs(v.y-275)*.13
+   const returnLane=pivotTouch&&p.id===last.passer&&path.gap>28&&dist<170&&lossRisk<.15?32:0;const release=pivotTouch?(safeExits*7+(third&&exit>25?18:0)-Math.max(0,24-closingSpace)*(2-coach.risk)):0
+   const score=returnLane+release+pivotSafety-blindSide+outlet+Math.min(32,closingSpace)*(.56-.22*coach.risk)+pivotLane+shapeBonus-caution*(4+scan*3)+(chosen?26*scan:0)+(closeDown&&short?17:0)+(cueTouch&&opts.radar.openings.has(p.id)?35:0)+exit*scan+Math.min(path.gap,55)+gain*(.18+.1*coach.risk)+trust*9-risk+coach.width*Math.abs(v.y-275)*.13
    if(score>20&&(!combination||combination.score<score))combination={p,third:exit>25?third:null,score,dist,...path,visible:true,pressure:distance(at(nearestTo(ball),1-side),ball)<58,intent:gain>65?'run':'link'}
   }
   if(combination)type=choice='pass'
@@ -3043,7 +3043,14 @@ function radarPlanner(home,away,interval=true,compile=null){
    // Intercept in front of the dribbler's next stride, not behind the ball.
    const approach=clamp((v.x-start.x)*d/68,-1,1)
    move.end.players[lead.id]=bound(escape.x-d*(9-approach*7),escape.y-sign*5)
-   if(pursuers[1])move.end.players[pursuers[1].id]=bound(escape.x-d*33,lerpRadar(escape.y,275,.16))
+   if(pursuers[1]){
+ const second=pursuers[1],other=pose.players[second.id]
+ const flank=['LD','LE'].includes(second.slot||second.p.pos)
+ const lane=flank?10:16
+ const closest=Math.sign(other.y-escape.y)||sign
+ const support=closest===sign?sign:Math.abs(other.y-escape.y)>40?closest:sign
+ move.end.players[second.id]=bound(escape.x-d*(flank?17:23),escape.y+support*lane)
+}
    phase(chase,LIVE_PHASE_MS[j])
    const end=settle()
    state={players:clone(end.players),ball:{...end.ball},owner:end.owner}
@@ -3272,7 +3279,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    const direct=radarDistance(start,finish)
    const link=e.minute<=90?options.filter(o=>o.a+o.b<direct+155).sort((u,v)=>
     (v.space-u.space)-.18*(v.a+v.b-u.a-u.b)+.16*(ability(v.z.p,'pass')-ability(u.z.p,'pass')))[0]:options.find(v=>directLane.gap<25&&v.space>directLane.gap+12&&v.a+v.b<radarDistance(start,finish)+98)
-   if(e.type==='pass'&&passer.p.pos==='VOL'&&state.owner===passer.id&&!e.restartInfo&&direct<220&&(!link||link.space<directLane.gap+6)&&directLane.gap>20&&directLane.space>26){
+   if(e.type==='pass'&&passer.p.pos==='VOL'&&state.owner===passer.id&&!e.restartInfo&&direct<225&&directLane.gap>20&&directLane.space>26){
     // Protect the receiving angle. The supporting player leaves the marker's shadow
     // while the pivot sets the ball under the standing foot.
     const support=clone(state.players)
@@ -3710,7 +3717,13 @@ function radarPlanner(home,away,interval=true,compile=null){
    const options=[e.loose.point,...[55,90,125].flatMap(offset=>[74,118,156].map(w=>bound(hit.x-d*offset,hit.y+swing*w)))]
    const race=options.map(q=>{
     const end=ahead(q)
-    const first=i=>Math.min(...team(i).filter(z=>z.p.pos!=='GOL').map(z=>arrival(z,end)))
+    // Evaluate interceptions on the rolling path, including the first bounce.
+    const first=i=>Math.min(...team(i).filter(z=>z.p.pos!=='GOL').map(z=>{
+     const t=arrival(z,end)
+     const bounce=arrival(z,q)
+     const mid=arrival(z,{x:(q.x+end.x)/2,y:(q.y+end.y)/2})
+     return Math.min(t,Math.max(.35,bounce),Math.max(.56,mid))
+    }))
     const lead=first(side)-first(1-side)
     // Discount a parry that a second attacker can cover immediately.
     const cover=team(side).filter(z=>z.p.pos!=='GOL').map(z=>arrival(z,end)).sort((a,b)=>a-b)
@@ -3755,8 +3768,8 @@ function radarPlanner(home,away,interval=true,compile=null){
     action.ricochet=true
    }else if(race[0].lead<.28){
     const best=race.reduce((best,q)=>q.score>best.score?q:best)
-    if(best.lead>race[0].lead&&best.lead>0)e.loose.point=best.q
-    else if(best.lead<0&&action.part!=='corpo'){
+    if(best.lead>race[0].lead&&best.lead>.08)e.loose.point=best.q
+    else if(best.lead<.08&&action.part!=='corpo'){
      action.corner=true;action.style='desvio para escanteio';e.loose=null
     }
    }
@@ -4838,7 +4851,23 @@ function FixtureForecast({t,teams,club}){
  <small>Apenas este placar muda na projeção. A tabela oficial permanece salva.</small></details>
 }
 
+function ResultPages({items,label,render}){
+ const [offset,Offset]=useState(0)
+ const count=items.length
+ const start=Math.min(offset,Math.max(0,Math.floor((count-1)/6)*6))
+ if(!count)return <p role="status">Nenhum resultado nesta seleção.</p>
+ return <div className="imp-links ft-pages">
+ {items.slice(start,start+6).map(render)}
+ {count>6&&<nav aria-label={label}>
+ <button type="button" disabled={!start} onClick={()=>Offset(start-6)}>Anterior</button>
+ <span role="status" aria-atomic="true">{start+1}–{Math.min(start+6,count)} de {count}</span>
+ <button type="button" disabled={start+6>=count} onClick={()=>Offset(start+6)}>Próxima</button>
+ </nav>}
+ </div>
+}
+
 function GoalMix({games,open,title,names}){
+ const [exact,Exact]=useState('')
  const [pick,Pick]=useState(null)
  const bins=[[],[],[],[],[]]
  for(const game of games){
@@ -4849,11 +4878,24 @@ function GoalMix({games,open,title,names}){
  const total=bins.reduce((n,b)=>n+b.length,0)
  if(!total)return null
  const selected=bins[pick]||[]
+ const scores=new Map()
+ for(const g of selected){
+  const key=g.result.score.join(' × ')
+  scores.set(key,(scores.get(key)||0)+1)
+ }
+ const value=scores.has(exact)?exact:''
+ const shown=value?selected.filter(g=>g.result.score.join(' × ')===value):selected
  return <section className="imp-box" aria-label={title}><strong>{title}</strong>
- <div className="imp-hist">{bins.map((b,i)=><button type="button" key={i} disabled={!b.length} aria-pressed={pick===i} onClick={()=>Pick(pick===i?null:i)}>
+ <div className="imp-hist">{bins.map((b,i)=><button type="button" key={i} disabled={!b.length} aria-pressed={pick===i} onClick={()=>{Exact('');Pick(pick===i?null:i)}}>
  <b>{b.length}</b><span style={{height:Math.round(44*b.length/Math.max(...bins.map(v=>v.length)))}}/>{i===4?'4+':i} {i===1?'gol':'gols'}</button>)}</div>
- {pick!=null&&<div className="imp-links">{selected.slice(0,6).map((g,i)=><button type="button" key={i} onClick={()=>open(g)}>{g.result.score.join(' × ')} · {names(g)}</button>)}
- {selected.length>6&&<small>6 de {selected.length} partidas</small>}</div>}
+ {pick!=null&&<>
+ {scores.size>1&&<label>Placar exato <select value={value} onChange={e=>Exact(e.target.value)}>
+ <option value="">Todos ({selected.length})</option>
+ {[...scores].map(([score,n])=><option key={score} value={score}>{score} ({n})</option>)}
+ </select></label>}
+ <ResultPages key={pick+'-'+value+'-'+shown.length} items={shown} label="Partidas por placar"
+ render={(g,i)=><button type="button" key={i} onClick={()=>open(g)}><b>{g.result.score.join(' × ')}</b> · {names(g)}{g.round?' · R'+g.round:''}</button>}/>
+ </>}
  </section>
 }
 
@@ -4898,7 +4940,8 @@ function ClubTimeline({cups,teams,choose}){
  return <section className="imp-box imp-hall"><small>Último campeão da seleção · Copa #{last.edition}</small>
  <div className="imp-winner"><TeamCrest team={teams.find(t=>t.name===last.champion)} size={64}/><div><strong>{last.champion}</strong>
  <p>{wins.length} {wins.length===1?'título':'títulos'} na seleção · primeiro na edição {earliest}</p></div></div>
- <div className="imp-links">{sorted.slice(0,6).map(h=><button type="button" key={h.edition} onClick={()=>choose(String(h.edition))}>#{h.edition} · {h.champion}</button>)}</div></section>
+ <ResultPages key={last.edition+'-'+sorted.length} items={sorted} label="Edições da Copa"
+ render={h=><button type="button" key={h.edition} onClick={()=>choose(String(h.edition))}>#{h.edition} · {h.champion}</button>}/></section>
 }
 
 function SkillDelta({players,clubs}){

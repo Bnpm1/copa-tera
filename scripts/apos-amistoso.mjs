@@ -1,3 +1,4 @@
+import {abrirCarreira} from './pc/carreira-local.mjs'
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
@@ -12,7 +13,7 @@ try{
   p.setDefaultTimeout(20000)
   const button=name=>p.getByRole('button',{name,exact:true}).last()
   const click=name=>button(name).click()
-  await p.goto(server.resolvedUrls.local[0])
+  await abrirCarreira(p,server.resolvedUrls.local[0])
   await click('Amistoso')
   if(mode==='rápido'){
    await click('Resultado Rápido')

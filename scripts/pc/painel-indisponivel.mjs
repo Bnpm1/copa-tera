@@ -1,3 +1,4 @@
+import {abrirCarreira} from './carreira-local.mjs'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
@@ -13,7 +14,7 @@ try{
   return route.fulfill({status:404,contentType:'text/plain',body:'Versão indisponível'})
  })
  const button=name=>p.getByRole('button',{name,exact:true}).last()
- await p.goto(server.resolvedUrls.local[0])
+ await abrirCarreira(p,server.resolvedUrls.local[0])
  await button('Mercado').click()
  await p.waitForFunction(()=>document.querySelector('[data-unavailable]')||!document.querySelector('main'))
  console.log({failures,errors,menu:await button('Liga Tera').count()})

@@ -1,3 +1,4 @@
+import {abrirCarreira} from './carreira-local.mjs'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import assert from 'node:assert/strict'
@@ -9,7 +10,7 @@ try{
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
  page.setDefaultTimeout(60000)
- await page.goto(server.resolvedUrls.local[0])
+ await abrirCarreira(page,server.resolvedUrls.local[0])
  const click=name=>page.getByRole('button',{name,exact:true}).last().click()
  await click('Mercado')
  await page.getByLabel('Prioridade de contratação').selectOption('pace')
