@@ -7,7 +7,10 @@ const root = createRoot(document.getElementById('root'))
 const officialMode = new URLSearchParams(location.search).has('oficial')
 const Session = React.lazy(() => import('../club/session.jsx'))
 const Private = React.lazy(() => import('./Private.jsx'))
-root.render(
+// The private career rollout depends on its separate Firestore rules.
+if (!officialMode && import.meta.env.VITE_PRIVATE_CAREER !== '1') {
+  root.render(<App createEngine={engine} />)
+} else root.render(
   <React.Suspense fallback="Conectando…">
     <Session admin career={!officialMode}>{session => officialMode
       ? <App createEngine={engine} official={session} />
