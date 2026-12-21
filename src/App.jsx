@@ -6978,7 +6978,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  {Object.entries({large:'Texto ampliado',contrast:'Alto contraste',quiet:'Reduzir animações da interface'}).map(([key,label])=>
  <label key={key}><input type="checkbox" checked={!!reading?.[key]} onChange={e=>Reading({...reading,[key]:e.target.checked})}/>{label}</label>)}
  <button type="button" onClick={()=>Reading({contrast:false,large:false,quiet:false})}>Restaurar aparência</button></fieldset>
-  {career?<div className="flex flex-wrap gap-3"><p>Entre com a mesma conta no outro PC. Aguarde “Firebase sincronizado” antes de sair e reabra a página no outro computador.</p>
+  {career?<div className="flex flex-wrap gap-3"><p>Entre com qualquer conta de administrador para acessar a mesma carreira. Aguarde “Firebase sincronizado” antes de sair ou continue em outro dispositivo.</p>
  <Btn disabled={busy||data!==confirmed.current} onClick={importBrowser}>Importar progresso deste navegador</Btn>
  <Btn disabled={busy||data!==confirmed.current} onClick={career.logout}>Sair da conta</Btn></div>:<><p>O progresso fica salvo neste navegador. Exporte uma cópia antes de mudar de dispositivo.</p><SavePanel busy={busy} restore={d=>{restored.current=d;rawSet(d);Ready(true);Mode('cup');Tab('cup');Selected('');Session(null);FriendlyResult(null);SettingsOpen(false);Notice('Cópia recuperada neste navegador.')}}/>
  <button className="ct-link" onClick={async()=>{try{Status(await navigator.storage.persist()?'Armazenamento persistente concedido.':'O navegador manteve o armazenamento padrão.')}catch{Status('Persistência indisponível neste navegador.')}}}>Pedir proteção contra limpeza automática</button></>}
