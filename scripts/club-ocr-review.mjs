@@ -12,3 +12,14 @@ assert.equal(review(tsv('CA —'),tsv('CA —')),'⚠ CA —')
 assert.equal(review(tsv('MC 75'),tsv('MC\n75')),'⚠ MC 75\n\n⚠ MC\n⚠ 75')
 assert.equal(review('', ''),'Nenhum texto legível.')
 console.log('OCR · acento, posição, ausências, divergências numéricas, confiança, linhas e recorte vazio OK')
+
+const table=(tokens,scale)=>[
+  [['POS',5],['NOME',55],['SPD',210],['ACC',260],['OVR',310]],
+  tokens,
+].flatMap((line,i)=>line.map(([word,x],j)=>[5,1,1,1,i,j,x*scale,30*i*scale,20*scale,14*scale,97,word].join('\t'))).join('\n')
+const partial=[['PE',5],['Íris',55],['do',91],['Sul',119],['72',210],['78',310]]
+const full=[...partial.slice(0,-1),['68',260],['78',310]]
+assert.equal(review(table(partial,1),table(full,2),[1,2]).split('\n')[1], '⚠ PE · Íris do Sul · 72 · [∅ / 68] · 78')
+assert.equal(review(table(full,1),table(full,2),[1,2]).split('\n')[1], 'PE · Íris do Sul · 72 · 68 · 78')
+assert.equal(review(tsv('MC 74',60),tsv('MC 74',95)), 'MC 74')
+console.log('Colunas reordenadas, célula vazia, escalas, nome composto e concordância OK')

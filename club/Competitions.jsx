@@ -1,5 +1,5 @@
 import { fixtureIds, sameFixture } from '../tv/club/fixtures'
-import { athlete, rankingById } from './retrospect'
+import { athlete, rankingById, highlights } from './retrospect'
 import React, { useState } from 'react'
 import { phaseName } from './session'
 import { tacticalLineup } from '../tv/club/model'
@@ -7,6 +7,35 @@ import { tacticalLineup } from '../tv/club/model'
 const totals = ({g,a,j}) =>
   [g + (g === 1 ? ' gol' : ' gols'), a + (a === 1 ? ' assistência' : ' assistências'),
     j + (j === 1 ? ' jogo' : ' jogos')].join(' · ')
+
+function Records({report}) {
+  const stats=highlights(report)
+  if (!stats.games) return null
+  const names=(players,key)=>players.map(p=>p.name+' ('+p.team+') · '+p[key]).join(' / ') || 'Sem registro'
+  return <details className="cup-records">
+    <summary>Recordes da edição · {stats.games} {stats.games===1?'jogo':'jogos'} · {stats.goals} {stats.goals===1?'gol':'gols'}</summary>
+    <p>Média de {stats.average.toLocaleString('pt-BR',{maximumFractionDigits:2})} {stats.average===1?'gol':'gols'} por partida</p>
+    <strong>Artilharia</strong><p>{names(stats.scorers,'g')}</p>
+    <strong>Assistências</strong><p>{names(stats.creators,'a')}</p>
+    <strong>Maior diferença no placar</strong>
+    {stats.biggest.length ? stats.biggest.map((g,i)=>
+      <p key={i}>{g.names[0]} {g.score.join(' × ')} {g.names[1]} · {g.stage}</p>) : <p>Só empates até aqui.</p>}
+  </details>
+}
+
+function PlayerComparison({current,prior,edition,comparison}) {
+  const max=Math.max(1,current.g,current.a,prior.g,prior.a)
+  return <div className="edition-graph">
+    {[[current,edition],[prior,comparison]].map(([row,n],i)=><div key={i}>
+      <strong>Copa #{n}</strong>
+      {['g','a'].map(k=><div key={k}>
+        <span>{k==='g'?'Gols':'Assistências'}</span>
+        <i aria-hidden="true"><i style={{width:(100*row[k]/max)+'%'}} /></i>
+        <b>{row[k]}</b>
+      </div>)}
+    </div>)}
+  </div>
+}
 
 export default function Competitions({ state, archive, run, admin, act, Card, busy }) {
   const [sort, setSort] = useState('g')
@@ -44,6 +73,7 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
             {report.format} · #{report.edition}
           </h3>
           {report.champion && <strong>Campeão · {report.champion}</strong>}
+          <Records report={report} />
           {report.table.length > 0 && (
             <div className="standings">
               <table>
@@ -232,6 +262,7 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
               <b>{i+1}. {p.name} · {p.team}</b>
               <p>{totals(p)}</p>
               <span>{p.g+p.a} {p.g+p.a===1 ? 'participação' : 'participações'} · {p.j ? ((p.g+p.a)/p.j).toFixed(2).replace('.',',') : '—'} por jogo</span>
+              {other && prior && <PlayerComparison current={p} prior={prior} edition={report.edition} comparison={other.report.edition} />}
               {other && (prior ? <p>Copa #{other.report.edition} · {totals(prior)} · Variação de participações {p.g+p.a>prior.g+prior.a ? '+' : ''}{p.g+p.a-prior.g-prior.a}</p>
                 : <p>Sem registro comparável nessa edição.</p>)}
             </article>

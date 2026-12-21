@@ -75,10 +75,19 @@ function Club({ session }) {
         } catch {}
       return member.club || ids[0]
     }),
-    [page, tab] = useState(0),
+    [page, go] = useState(0),
+    [request, openInbox] = useState(0),
     [focus, setFocus] = useState(null),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
+  function tab(index) {
+    openInbox(0)
+    go(index)
+  }
+  function pendingTrades() {
+    go(3)
+    openInbox(n=>n+1)
+  }
   const current = state.clubs.find((t) => t.id === id),
     { draft, setDraft, conflict, storageError, load, verify } = useDraft(session.uid, current, admin),
     team = draft || { ...current, groundName: current.groundName || stadiumNames[id] },
@@ -212,16 +221,19 @@ function Club({ session }) {
         {!admin && state.blocked?.includes(id) && (
           <p className="warn">Edições e propostas suspensas pela organização.</p>
         )}
-        <Inbox key={'inbox-' + id} {...{ session, offers, current, tab }} />
+        <Inbox key={'inbox-' + id} {...{ session, offers, current, tab, pendingTrades }} />
         {storageError && <p role="alert">O armazenamento local falhou. Salve antes de sair.</p>}
         <div className="hero">
-          <img src={badge(team)} alt={'Escudo de ' + team.name} />
+          <span className="crest-stage" key={team.id}>
+            <img src={badge(team)} alt={'Escudo de ' + team.name} />
+          </span>
           <div>
             <small>
               {offline ? 'RECONECTANDO…' : phaseName[state.phase]}　/　{team.id}
             </small>
             <h1>{team.name}</h1>
             <p>Presidência · {team.creator}</p>
+            <p className="home-ground">{team.groundName || stadiumNames[id]}</p>
           </div>
           <div className="metrics">
             {[
@@ -256,7 +268,7 @@ function Club({ session }) {
                 ? 'Rascunho local'
                 : 'Aguardando confirmação'}
           </b>
-          {pending > 0 && <button onClick={() => tab(3)}>{pending} proposta(s) para revisar</button>}
+          {pending > 0 && <button onClick={pendingTrades}>{pending} proposta(s) para revisar</button>}
           {recent && <small>Troca confirmada · {recent.names.join(' ⇄ ')}</small>}
         </div>
         <div role="status" className="notice">
@@ -396,6 +408,7 @@ function Club({ session }) {
         {page === 1 && (
           <React.Suspense fallback={<section role="status">Carregando escalação…</section>}>
             <Lineup
+              crest={badge(team)}
               Card={Card}
               key={id}
               initial={focus}
@@ -427,6 +440,7 @@ function Club({ session }) {
               badge={badge}
               key={id + current.version}
               {...{ state, admin, act, run }}
+              request={request}
               trades={session.trades}
               team={current}
               locked={locked || !!draft}

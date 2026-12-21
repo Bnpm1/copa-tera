@@ -28,3 +28,15 @@ assert.deepEqual(points.map(p=>[p.edition,p.club,p.contributions,p.ovr]),[
   [3,'A',5,undefined],[4,undefined,null,undefined],[5,'B',null,75],
 ])
 console.log('Evolução por ID, transferência, ordem e lacunas OK')
+
+import { highlights } from '../club/retrospect.js'
+const edition=highlights({games,ranking:[legacy,{name:'Sol',g:3,a:4}]})
+assert.equal(edition.goals,6)
+assert.equal(edition.games,3)
+assert.equal(edition.average,2)
+assert.equal(edition.biggest.length,2)
+assert.equal(edition.scorers.length,2)
+assert.equal(edition.creators[0].name,'Sol')
+assert.equal(highlights({games:[]}).average,null)
+assert.equal(highlights({games:[{score:[1,1]}]}).biggest.length,0)
+console.log('Recordes empatados, média, placares vazios e partidas pendentes OK')

@@ -23,6 +23,7 @@ import {
   onSnapshot,
 } from 'firebase/firestore'
 import { ShieldCheck, ArrowRight } from 'lucide-react'
+import { inSession, validMembership } from './access'
 import './access.css'
 
 const localPreview = ['127.0.0.1', 'localhost'].includes(location.hostname)
@@ -83,14 +84,18 @@ export default function Session({ children, admin = false, career = false }) {
           try {
             const member = (await getDoc(doc(db, 'teraMembers', user.uid))).data()
             if (!alive || seq !== id) return
-            if (!member || (admin && member.role !== 'admin')) return fail()
+            const active=()=>alive && id===seq && auth.currentUser?.uid===user.uid
+            const tokenInfo=await user.getIdTokenResult()
+            if (!active()) return
+            if (!validMembership(member,tokenInfo.claims.auth_time,admin,career)) return fail()
+            const guarded=work=>(...args)=>inSession(active,()=>work(...args))
             if (career) {
               if (member.role !== 'admin') return fail()
               setSession({ uid: user.uid, db, logout: () => signOut(auth) })
               wait(false)
               return
             }
-            const send = async (command) => {
+            const send = guarded(async (command) => {
               const token = await user.getIdToken()
               if (!alive || id !== seq || auth.currentUser?.uid !== user.uid)
                 throw Error('A conta mudou. Reabra o clube antes de continuar.')
@@ -102,8 +107,8 @@ export default function Session({ children, admin = false, career = false }) {
                 },
                 body: JSON.stringify(command),
               })
-            }
-            const archive = async (id) => JSON.parse((await getDoc(doc(db, 'teraArchives', id))).data().data)
+            })
+            const archive = guarded(async (id) => JSON.parse((await getDoc(doc(db, 'teraArchives', id))).data().data))
             async function trades(cursor) {
               const constraints = [orderBy('version', 'desc')]
               if (cursor) constraints.push(startAfter(cursor))
@@ -119,7 +124,7 @@ export default function Session({ children, admin = false, career = false }) {
                 setSession({
                   member,
                   uid: user.uid,
-                  async audit(cursor) {
+                  audit: guarded(async (cursor) => {
                     const rows = await getDocs(
                       query(
                         collection(db, 'teraAudit'),
@@ -129,16 +134,16 @@ export default function Session({ children, admin = false, career = false }) {
                       ),
                     )
                     return rows.docs.map((d) => ({ ...d.data(), cursor: d }))
-                  },
-                  async backup(key) {
+                  }),
+                  backup: guarded(async (key) => {
                     const snap = await getDoc(doc(db, 'teraAudit', 'backup-' + key))
                     return snap.exists() ? JSON.parse(snap.data().data) : archive(key)
-                  },
+                  }),
                   send,
                   archive,
-                  trades,
+                  trades: guarded(trades),
                   logout: () => signOut(auth),
-                  password: (pass) => updatePassword(user, pass),
+                  password: guarded((pass) => updatePassword(user, pass)),
                   state: snap.exists() ? JSON.parse(snap.data().data) : null,
                   offline: snap.metadata.fromCache,
                 })

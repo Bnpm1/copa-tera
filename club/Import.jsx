@@ -7,9 +7,11 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
     [usage, setUsage] = useState(null),
     [draft, setDraft] = useState(null)
   const [local, showText] = useState(null)
+  const [issuesOnly, filterIssues] = useState(false)
   const [reading, step] = useState(null)
   async function localScan() {
     step(0)
+    filterIssues(false)
     showText(null)
     try {
       const { transcribe } = await import('./local-ocr')
@@ -146,8 +148,17 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
       {reading !== null && <p role="status">{reading ? 'Conferindo texto · etapa ' + reading + ' de ' + images.length * 2 : 'Preparando leitura local…'}</p>}
       {local && <div className="local-reading">
         <h3>Conferência local</h3>
-        <p>⚠ indica dúvida. Compare as alternativas entre colchetes com o print. Mesmo números sem aviso podem conter erros. Nada é aplicado ao elenco.</p>
-        {local.map((text,i) => <pre key={i}>{text}</pre>)}
+        <p>⚠ indica dúvida e ∅ indica uma célula sem leitura. Compare as alternativas entre colchetes com o print. Mesmo números sem aviso podem conter erros. Nada é aplicado ao elenco.</p>
+        <button type="button" aria-pressed={issuesOnly} onClick={()=>filterIssues(!issuesOnly)}>Só linhas para conferir</button>
+        {local.map((text,i) => {
+          const lines = text.split('\n')
+          const count = lines.filter(line=>line.startsWith('⚠')).length
+          const visible = issuesOnly ? lines.filter(line=>line.startsWith('⚠') || line.startsWith('   ') || line.includes('OVR')) : lines
+          return <section key={i}>
+            <h4>Recorte {i+1} · {count} {count===1?'alerta':'alertas'}</h4>
+            <pre>{visible.join('\n') || 'Nenhuma dúvida sinalizada.'}</pre>
+          </section>
+        })}
         <button onClick={() => showText(null)}>Limpar leitura</button>
       </div>}
       <button onClick={() => tab(1)}>Editar manualmente</button>

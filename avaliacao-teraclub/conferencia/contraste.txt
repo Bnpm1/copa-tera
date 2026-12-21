@@ -1,0 +1,13 @@
+Ganho a7ffdd 0c3935 10.89 4.5
+Perda ffcecc 432839 9.34 4.5
+Edição atual 71efcc 273e53 7.85 3
+Edição anterior ffda84 273e53 8.22 3
+Lista ffffff 112c42 14.36 4.5
+Seleção ffffff 11423f 11.20 4.5
+OVR ffe09c 11423f 8.74 4.5
+Resumo 93ffe2 081d31 14.34 4.5
+Carta selecionada ffffff 042c32 14.88 4.5
+Destino 041828 ffe19a 14.14 4.5
+Histórico d7eaf7 071c2e 14.00 4.5
+Barra 71efcc 273e53 7.85 3
+OCR d8ffef 061b29 16.27 4.5

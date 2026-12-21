@@ -10,6 +10,8 @@ function luminance(hex) {
   },0)
 }
 for(const [label,fg,bg,limit] of [
+  ['Ganho','a7ffdd','0c3935',4.5],['Perda','ffcecc','432839',4.5],
+  ['Edição atual','71efcc','273e53',3],['Edição anterior','ffda84','273e53',3],
   ['Lista','ffffff','112c42',4.5],['Seleção','ffffff','11423f',4.5],
   ['OVR','ffe09c','11423f',4.5],['Resumo','93ffe2','081d31',4.5],
   ['Carta selecionada','ffffff','042c32',4.5],['Destino','041828','ffe19a',4.5],

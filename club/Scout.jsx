@@ -48,6 +48,9 @@ export function Scout({ team, player, archive, state, run }) {
     save(entry)
   }
   const series = evolution(history,player.id)
+  const rated = series.filter(point=>Number.isFinite(point.ovr))
+  const peak = Math.max(...rated.map(point=>point.ovr))
+  const delta = rated.length && player.ovr-rated[0].ovr
   const rival = team.players.find((p) => p.id === id && p.id !== player.id)
   const values = grades(player)
   return (
@@ -116,6 +119,8 @@ export function Scout({ team, player, archive, state, run }) {
       {past && <section className="evolution" aria-label="Evolução individual">
         <h4>Histórico de {player.name}</h4>
         <p>Escolha até cinco edições para comparar. As barras mostram a nota geral de 0 a 100.</p>
+        {rated.length>0 && <p className="rating-peak">Melhor OVR arquivado na seleção · {peak} ({rated.filter(point=>point.ovr===peak).map(point=>'#'+point.edition).join(', ')})<br/>
+          Desde a Copa #{rated[0].edition} · {delta>0?'+':''}{delta} até a ficha atual</p>}
         {series.map(point=><div key={point.run}>
           <strong>#{point.edition} · {point.club || 'Sem vínculo'}</strong>
           {Number.isFinite(point.ovr) && <meter min="0" max="100" value={point.ovr} aria-label={'OVR na Copa '+point.edition}/>}
