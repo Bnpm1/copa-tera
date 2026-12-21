@@ -31,11 +31,10 @@ cópia local completa. Confira a lista dos cinco campeões, a próxima edição 
 e a quantidade de partidas em cada arquivo. Se faltar uma fonte ou houver
 edições/campeões inesperados, a migração para sem gravar no servidor.
 
-A versão oficial antiga tem Red Eyes #5, Jalimrabei #6, Kamikaze #7 e
-Banhaball #8. A privada fornece os arquivos 7→1, 8→2 e 9→3. A oficial fornece
-#7→4 e #8→5. Os oficiais #5 e #6 repetem os campeões das privadas #8 e #9;
-seus documentos originais ficam preservados, mas não são publicados como
-títulos extras.
+O estado oficial conferido tem os títulos #7 Kamikaze e #8 Banhaball, e
+somente o arquivo de partidas #8. A carreira privada fornece os arquivos
+7→1, 8→2 e 9→3. O título oficial #7 entra como edição 4 sem partidas, pois
+não há arquivo de jogos para ele. O arquivo oficial #8 fornece a edição 5.
 
 Depois da conferência, execute com outro nome de backup:
 
@@ -44,8 +43,9 @@ node scripts/align-copa-firestore.mjs --project PROJETO --private-uid UID --back
 ```
 
 A gravação é transacional e verifica se algum dado mudou durante a leitura.
-Cria arquivos novos privados para as edições 1 a 3 e oficiais para 4 e 5.
-O estado compartilhado aponta para os cinco arquivos novos. Os documentos
+Cria arquivos novos privados para as edições 1 a 3, um registro sem jogos
+para o título oficial #7 como edição 4 e importa o arquivo oficial #8 como
+edição 5. O estado compartilhado aponta para os cinco registros. Os documentos
 antigos, os elencos atuais, as trocas e a carreira privada não são apagados
 nem substituídos. O estado compartilhado anterior fica também em
 `teraAudit/backup-copa-1-5-v1`. Uma nova execução após a migração é recusada.
