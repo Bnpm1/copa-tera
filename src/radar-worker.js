@@ -639,7 +639,14 @@ function* bakeRadarPaths(frames){
  }
  previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,ready.receiver,ready.marker,...fixed],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,null,ready.kind==='shootout'?20:ready.kind==='wall'?28:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}if(extra.length){const n=extra.length/(ids.length*2),buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=n;seg.duration+=n*dt;frame.duration+=n*dt;}seg.positionConfirmed=isReady();}
   // When a receiver is blocked, extend only this phase until a real contact is possible.
-  const arrivalId=duel?.opponent||contactId||(seg.kind==='reset'?seg.end.owner:null),arrivalBall=duelCenter||contactBall||(seg.kind==='reset'?seg.end.ball:null),arrivalRadius=duel?27:21,nearRadius=duel?24:18,needsArrival=()=>arrivalId&&previous[arrivalId]&&(radarDistance(previous[arrivalId],arrivalBall)>arrivalRadius||!!duel&&radarDistance(previous[arrivalId],arrivalBall)<20);if(needsArrival()){const extra=[],maxExtra=600;for(let k=0;k<maxExtra&&needsArrival();k++){const wanted=Object.fromEntries(ids.map(id=>[id,{...previous[id]}]));const a=previous[arrivalId],dir=seg.sides[arrivalId]===0?1:-1;const candidates=Array.from({length:16},(_,j)=>{const ang=j*Math.PI/8;return {x:clamp(arrivalBall.x+Math.cos(ang)*nearRadius,32,968),y:clamp(arrivalBall.y+Math.sin(ang)*nearRadius,25,525)};}).filter(p=>radarDistance(p,arrivalBall)<=arrivalRadius+.01&&(!duel||radarDistance(p,arrivalBall)>=21));candidates.sort((p,q)=>{const cost=t=>radarDistance(a,t)+ids.filter(id=>id!==arrivalId&&seg.sides[id]===seg.sides[arrivalId]).reduce((n,id)=>n+Math.max(0,39-radarDistance(t,previous[id]))*7,0);return cost(p)-cost(q);});const target=candidates[0]||{x:clamp(arrivalBall.x-dir*16,32,968),y:clamp(arrivalBall.y-4,25,525)};wanted[arrivalId]=target;const routeX=target.x-a.x,routeY=target.y-a.y,routeLength=Math.max(1,Math.hypot(routeX,routeY)),ux=routeX/routeLength,uy=routeY/routeLength,nx=-uy,ny=ux;for(const id of ids){if(id===arrivalId||id===stationary||seg.sides[id]!==seg.sides[arrivalId])continue;const p=previous[id],dx=p.x-target.x,dy=p.y-target.y,d=Math.hypot(dx,dy),rx=p.x-a.x,ry=p.y-a.y,along=rx*ux+ry*uy,lateral=rx*nx+ry*ny;if(along>-12&&along<Math.min(routeLength+18,110)&&Math.abs(lateral)<50){const side=lateral>=0?1:-1;const choices=[side,-side].map(sign=>({x:clamp(p.x+nx*sign*(62-Math.abs(lateral)),32,968),y:clamp(p.y+ny*sign*(62-Math.abs(lateral)),25,525)}));choices.sort((p,q)=>Math.abs((q.x-a.x)*nx+(q.y-a.y)*ny)-Math.abs((p.x-a.x)*nx+(p.y-a.y)*ny));wanted[id]=choices[0];}else if(d<43){const ang=d>.01?Math.atan2(dy,dx):ids.indexOf(id)*2.4;wanted[id]={x:clamp(target.x+Math.cos(ang)*47,32,968),y:clamp(target.y+Math.sin(ang)*47,25,525)};}}
+  const arrivalId=duel?.opponent||contactId||(seg.kind==='reset'?seg.end.owner:null),arrivalBall=duelCenter||contactBall||(seg.kind==='reset'?seg.end.ball:null),arrivalRadius=duel?27:21,nearRadius=duel?24:18,needsArrival=()=>arrivalId&&previous[arrivalId]&&(radarDistance(previous[arrivalId],arrivalBall)>arrivalRadius||!!duel&&radarDistance(previous[arrivalId],arrivalBall)<20);if(needsArrival()){const extra=[],maxExtra=600,approachStart=previous;
+ // Keep every successful original trajectory intact. If all 600 attempts
+ // fail, discard only this unpublished extension and replan from its start.
+ for(let attempt=0;attempt<(contactId?2:1)&&needsArrival();attempt++){
+  previous=approachStart
+  extra.length=0
+  for(let k=0;k<maxExtra&&needsArrival();k++){
+ const wanted=Object.fromEntries(ids.map(id=>[id,{...previous[id]}]));const a=previous[arrivalId],dir=seg.sides[arrivalId]===0?1:-1;const candidates=Array.from({length:16},(_,j)=>{const ang=j*Math.PI/8;return {x:clamp(arrivalBall.x+Math.cos(ang)*nearRadius,32,968),y:clamp(arrivalBall.y+Math.sin(ang)*nearRadius,25,525)};}).filter(p=>radarDistance(p,arrivalBall)<=arrivalRadius+.01&&(!duel||radarDistance(p,arrivalBall)>=21));candidates.sort((p,q)=>{const cost=t=>radarDistance(a,t)+ids.filter(id=>id!==arrivalId&&seg.sides[id]===seg.sides[arrivalId]).reduce((n,id)=>n+Math.max(0,39-radarDistance(t,previous[id]))*7,0);return cost(p)-cost(q);});const target=candidates[0]||{x:clamp(arrivalBall.x-dir*16,32,968),y:clamp(arrivalBall.y-4,25,525)};wanted[arrivalId]=target;const routeX=target.x-a.x,routeY=target.y-a.y,routeLength=Math.max(1,Math.hypot(routeX,routeY)),ux=routeX/routeLength,uy=routeY/routeLength,nx=-uy,ny=ux;for(const id of ids){if(id===arrivalId||id===stationary||seg.sides[id]!==seg.sides[arrivalId])continue;const p=previous[id],dx=p.x-target.x,dy=p.y-target.y,d=Math.hypot(dx,dy),rx=p.x-a.x,ry=p.y-a.y,along=rx*ux+ry*uy,lateral=rx*nx+ry*ny;if(along>-12&&along<Math.min(routeLength+18,110)&&Math.abs(lateral)<50){const side=lateral>=0?1:-1;const choices=[side,-side].map(sign=>({x:clamp(p.x+nx*sign*(62-Math.abs(lateral)),32,968),y:clamp(p.y+ny*sign*(62-Math.abs(lateral)),25,525)}));choices.sort((p,q)=>Math.abs((q.x-a.x)*nx+(q.y-a.y)*ny)-Math.abs((p.x-a.x)*nx+(p.y-a.y)*ny));wanted[id]=choices[0];}else if(d<43){const ang=d>.01?Math.atan2(dy,dx):ids.indexOf(id)*2.4;wanted[id]={x:clamp(target.x+Math.cos(ang)*47,32,968),y:clamp(target.y+Math.sin(ang)*47,25,525)};}}
  // When the challenger starts too close, a lateral target can be
  // unreachable without crossing the victim. Back off along the normal,
  // routing obstructing teammates out of the arc first.
@@ -689,13 +696,27 @@ function* bakeRadarPaths(frames){
    }
   }
  }
+ // In a crowded midfield, two teammates can repeatedly pick opposite
+ // sides of a moving approach lane. Clear space around the stationary
+ // ball instead. reserveRadarSpace still enforces speed and separation.
+ if(attempt===1&&k>=120&&radarDistance(a,arrivalBall)<65){
+  for(const id of ids){
+   if(id===arrivalId||id===stationary||seg.sides[id]!==seg.sides[arrivalId])continue
+   const p=previous[id],d=radarDistance(p,arrivalBall)
+   if(d>=72)continue
+   const angle=d>.01?Math.atan2(p.y-arrivalBall.y,p.x-arrivalBall.x):ids.indexOf(id)*2.4
+   wanted[id]={x:clamp(arrivalBall.x+72*Math.cos(angle),32,968),y:clamp(arrivalBall.y+72*Math.sin(angle),25,525)}
+  }
+ }
  if(k>=96&&(contactId||seg.kind==='reset')){
   // A teammate pinned against the touchline cannot always yield. Walk around
   // that player, recomputing the path as the lane opens.
   const walls=ids.filter(id=>id!==arrivalId&&seg.sides[id]===seg.sides[arrivalId]).map(id=>previous[id])
   wanted[arrivalId]=radarRoute(a,target,walls,34.2)
  }
- previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,arrivalId,seg.start.owner],null,duel,ready?.kind==='shootout'?20:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}if(extra.length){const n=extra.length/(ids.length*2),old=seg.samples,buf=new Float32Array(old.length+extra.length);buf.set(old);buf.set(extra,old.length);seg.samples=buf;seg.samplesCount+=n;seg.duration+=n*dt;frame.duration+=n*dt;}}
+ previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,arrivalId,seg.start.owner],null,duel,ready?.kind==='shootout'?20:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}
+ }
+ if(extra.length){const n=extra.length/(ids.length*2),old=seg.samples,buf=new Float32Array(old.length+extra.length);buf.set(old);buf.set(extra,old.length);seg.samples=buf;seg.samplesCount+=n;seg.duration+=n*dt;frame.duration+=n*dt;}}
   if(duel){const d=radarDistance(previous[duel.victim],previous[duel.opponent]);seg.challengeDistance=d;seg.challengeConfirmed=d>=19.9&&d<=27.01;const before=seg.duration,holdSteps=Math.max(4,Math.ceil(300/dt)),extra=new Float32Array(holdSteps*ids.length*2),last=seg.samples.slice(-ids.length*2);for(let k=0;k<holdSteps;k++){
    extra.set(last,k*last.length);
    // Cushion the tackle along the contact normal without changing the final pose.
