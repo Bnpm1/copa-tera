@@ -18,6 +18,10 @@ Estimativa técnica com as mesmas onze áreas e pesos iguais. A soma passou de 1
 | Desempenho e instalação | 9 | 9 | Instalação no Chromium em perfil descartável. Dois modelos exigem mais processamento local. |
 | Copa e TV | 9,5 | 9,5 | Três saídas de amistoso, troca de aba e minimização. Os quadros contabilizam a rede. Falta medir bateria, fluidez e rede móvel reais. |
 
+### Publicação verificada
+
+Merge `3a0880b` ativo na CopaTera e na TeraTV. [79 comparações](avaliacao-teraclub/precisao/render.txt) idênticas ao build, incluindo o modelo de português. Login de administrador, lista e campo com 11 titulares a 360 px sem rolagem horizontal. OCR de três fragmentos fictícios sem requisição à API de ações durante a leitura, inclusive com a cota pessoal de IA já esgotada. Nenhuma prévia foi salva.
+
 ### O que foi medido
 
 - [Ensaio de interface e permissões](avaliacao-teraclub/precisao/ensaios.txt). Somente o emulador recebeu redefinições, campeonatos ou trocas de teste. O cadastro real permaneceu intacto. A Copa comum exige sessão administrativa conforme a atualização concorrente. O acesso real chegou à escolha de progresso, sem iniciar ou importar carreira.
