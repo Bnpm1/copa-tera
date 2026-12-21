@@ -1,4 +1,4 @@
-import {abrirCarreira} from './carreira-local.mjs'
+import {abrirCarreira,observarMotor,pularEmTelaCheia} from './carreira-local.mjs'
 import {preview} from 'vite'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
@@ -8,10 +8,11 @@ try{
  for(const mode of process.argv.length>2?process.argv.slice(2):['rápido','pular','natural']){
   const p=await browser.newPage()
   const errors=[]
-  p.on('pageerror',e=>errors.push(e.message))
+  p.on('pageerror',e=>{errors.push(e.message);console.error(mode,e.message.slice(0,180))})
+  await observarMotor(p,mode)
   p.setDefaultTimeout(60000)
   const button=name=>p.getByRole('button',{name,exact:true}).last()
-  const click=name=>button(name).click()
+  const click=async name=>{await button(name).click();console.log(mode,name)}
   await abrirCarreira(p,server.resolvedUrls.local[0])
   await click('Amistoso')
   if(mode==='rápido'){
@@ -23,7 +24,7 @@ try{
    await click('Velocidade 4 vezes')
    await click('Tela cheia')
    await p.waitForSelector('.stadium-view')
-   if(mode==='pular')await click('Pular p/ Fim')
+   if(mode==='pular')await pularEmTelaCheia(p,click)
    await p.getByText(/TRANSMISSÃO ENCERRADA/).first().waitFor({state:'attached',timeout:360000})
    await p.waitForTimeout(500)
    assert.equal(await p.evaluate(()=>!!(document.fullscreenElement||document.querySelector('.stadium-view'))),false,'Tela cheia impede acesso ao menu')

@@ -36,3 +36,47 @@ export async function abrirCarreira(page,url,{importar=false}={}){
  await page.getByRole('button',{name:importar?/Importar.*navegador/: 'Iniciar nova carreira'}).click().catch(async error=>{console.error((await page.locator('body').innerText()).slice(0,240));throw error})
  await page.getByRole('button',{name:'Jogadores',exact:true}).last().waitFor()
 }
+
+export async function observarMotor(p,mode){
+  p.on('worker',w=>w.on('close',()=>console.log(mode,'worker encerrado')))
+  await p.addInitScript(hold=>{
+   const Base=window.Worker
+   window.Worker=class extends Base{
+    postMessage(data,...other){
+     if(data?.drain)console.info('Motor drenando')
+     return super.postMessage(data,...other)
+    }
+    constructor(...args){
+     super(...args)
+     let pending=false
+     this.addEventListener('message',event=>{
+      const {data}=event
+      if(hold&&data?.complete===false){
+       if(pending&&!window.released){
+        event.stopImmediatePropagation()
+        window.releaseMinute=()=>{
+         window.released=true
+         this.dispatchEvent(new MessageEvent('message',{data}))
+        }
+        return
+       }
+       pending=true
+      }
+      if(data?.error)console.error('Motor',data.error)
+      if(data?.complete)console.info('Fim do cálculo')
+     })
+    }
+   }
+  },mode==='pular'&&process.env.RETER_MINUTO==='1')
+  p.on('console',m=>{if(/^(Motor |Fim do cálculo)/.test(m.text()))console.log(mode,m.text().slice(0,200))})
+}
+
+export async function pularEmTelaCheia(p,click){
+    if(process.env.RETER_MINUTO==='1')await p.waitForFunction(()=>!!window.releaseMinute)
+    await click('Pular p/ Fim')
+    if(process.env.RETER_MINUTO==='1'){
+     await p.getByText(/Calculando lances restantes/).first().waitFor()
+     await p.evaluate(()=>window.releaseMinute())
+     console.log('Resposta pendente liberada após o clique')
+    }
+}

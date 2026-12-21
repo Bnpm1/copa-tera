@@ -5463,3 +5463,27 @@ Próximo passo — distinguir a abertura do navegador e a primeira pintura da re
 💬 USUÁRIO • Publicar diretamente na main. Sincronizar somente as dez outras branches autorizadas, preservando todas as adicionais. Verificar os SHAs remotos.
 💬 ASSISTENTE • O WebKit 27.2 retomou o replay com o mesmo espectador e voltou ao jogo ao vivo. A repetição com o prazo original concluiu a partir da navegação em 8,758 s.
 Próximo passo — registrar a validação de WebKit, da importação e dos seis jogos progressivos. Verificar as referências em conjunto sem envio forçado.
+
+💬 USUÁRIO • Preservar amistosos e campeonatos. Repetir os cinco testes de navegação completos na versão integrada.
+💬 ASSISTENTE • A saída rápida passou. Ao pular em tela cheia, um teste esperou pelo encerramento e atingiu o prazo de 360 segundos. Vou registrar os estágios e eventuais erros do worker na repetição.
+Próximo passo — distinguir bloqueio do worker, saída da tela cheia e reset do menu sem relaxar os prazos.
+
+💬 USUÁRIO • Corrigir os timeouts nos limites originais. Investigar renderização e intervalos de quadros.
+💬 ASSISTENTE • O desenvolvimento local gastou o prazo de navegação compilando módulos do Vite nas tentativas de amistoso e FPS. O roteiro integrado já passou pelo login e acionou Pular p/ Fim.
+Próximo passo — preparar os módulos de teste antes de abrir a página sem aumentar os limites das ações, e medir cada velocidade.
+
+💬 USUÁRIO • Validar amistoso rápido, pulado e encerrado naturalmente em tela cheia.
+💬 ASSISTENTE • A segunda execução chegou ao botão de pular, mas o navegador ainda não registrou o fim do cálculo. Vou conferir se a mudança para tela cheia desloca o alvo antes do clique.
+Próximo passo — observar a transição sem simular nenhum resultado e garantir que o controle acionado recebe o evento.
+
+💬 USUÁRIO • Preservar o acesso à Liga, criação de campeonato e primeira partida após amistoso. Não aumentar os limites de tempo.
+💬 ASSISTENTE • Em desenvolvimento, o modo pulado encerrou o jogo, abriu a Liga e criou a Copa. O prazo da primeira partida rápida expirou com a máquina sob carga. Vou antecipar o carregamento do módulo na Copa como já acontece nos amistosos.
+Próximo passo — reaproveitar somente a inicialização do worker e conferir os resultados sem executar jogos especulativos.
+
+💬 USUÁRIO • Corrigir a saída de amistoso pulado em tela cheia e preservar a navegação.
+💬 ASSISTENTE • Encontrei a causa do travamento ao pular. No pacote de produção, se o clique chegasse enquanto o motor calculava o minuto seguinte, o pedido de calcular o restante podia se perder. O jogo ficava parado em “Calculando lances restantes”.
+Próximo passo — fazer a interface reavaliar o pedido a cada resposta aceita e reproduzir o caso com uma resposta real retida até o clique.
+
+💬 USUÁRIO • continue
+💬 ASSISTENTE • Vou retomar pela correção do amistoso pulado e conferir quais testes terminaram antes da interrupção. Vou aproveitar os resultados salvos e repetir apenas o que faltar.
+Próximo passo — consolidar os 500 jogos e os 1.520 jogos virtuais já encerrados, reter uma resposta real até o clique de pular e integrar 36f4a73 sem sobrescrever o desenvolvimento posterior.
