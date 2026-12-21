@@ -42,3 +42,15 @@ Próximo passo — comparar heap após coleta nos dois estados e registrar o vol
 💬 USUÁRIO • Cinco testes de navegação, matriz de 605 combinações, WebKit, FPS, memória e build.
 💬 ASSISTENTE • A matriz terminou com conteúdo visível e sem cortes detectados nas 605 combinações. O build completo passou. O arquivo principal ficou em 256,07 kB e 97,34 kB com gzip, um pequeno aumento. O teste de produção passou com o limite original de 30 segundos quando pausei as simulações. O de consultas também passou, incluindo retorno à Série D, confronto e abertura da súmula filtrada. A falha sob carga continua registrada.
 Próximo passo — preservar as medições em retorno, validar os dois roteiros de amistosos e manter os novos lotes separados das amostras de Impulso.
+
+💬 USUÁRIO • WebKit com reconexão durante replay. Preservar login automático dos espectadores.
+💬 ASSISTENTE • A importação do save antigo passou. O teste criou uma carreira de 13 clubes, recarregou a página, reencontrou o clube personalizado no Firebase emulado e confirmou que a cópia local permaneceu idêntica. A primeira execução WebKit excedeu o prazo durante a criação da página.
+Próximo passo — abrir a página vazia antes de iniciar a transmissão e manter os mesmos limites para a conexão e o replay.
+
+💬 USUÁRIO • Validar WebKit com reconexão durante replay e preservar a correção de 9405824.
+💬 ASSISTENTE • Os seis jogos progressivos de 9405824 passaram nas quatro velocidades, incluindo os jogos 1 e 4. O WebKit atingiu o prazo antes de concluir a reconexão.
+Próximo passo — distinguir a abertura do navegador e a primeira pintura da reconexão efetiva. Conservar as medições com falha e os limites da medição original.
+
+💬 USUÁRIO • Publicar diretamente na main. Sincronizar somente as dez outras branches autorizadas, preservando todas as adicionais. Verificar os SHAs remotos.
+💬 ASSISTENTE • O WebKit 27.2 retomou o replay com o mesmo espectador e voltou ao jogo ao vivo. A repetição com o prazo original concluiu a partir da navegação em 8,758 s.
+Próximo passo — registrar a validação de WebKit, da importação e dos seis jogos progressivos. Verificar as referências em conjunto sem envio forçado.

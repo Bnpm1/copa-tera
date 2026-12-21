@@ -1,0 +1,16 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+WebKit 27.2 abertura em ms 34801
+error 1,Conectando à transmissão…,CONECTANDO,1,false
+file:///workspace/copa-tera/scripts/pc/webkit-replay.mjs:76
+   if(msg.startsWith('error')){clearTimeout(timeout);reject(Error(msg))}
+                                                            ^
+
+Error: error 1,Conectando à transmissão…,CONECTANDO,1,false
+    at Socket.<anonymous> (file:///workspace/copa-tera/scripts/pc/webkit-replay.mjs:76:61)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)
+    at Readable.push (node:internal/streams/readable:400:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)
+
+Node.js v24.22.3

@@ -1,0 +1,5 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+WebKit 27.2 abertura em ms 9262
+drop 9557 ms
+empty 12215 ms
+pass 12953 ms

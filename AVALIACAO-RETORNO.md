@@ -79,3 +79,11 @@ python scripts/notas-retorno.py
 ```
 
 A reprodução dos lotes com arquivos existentes ignora os completos e confere o prefixo dos incompletos. Usar uma nova pasta de evidências ao alterar o motor. Os lotes 0–11 usam a série comparável, 12–15 a independente e 16–19 quatro sementes reservadas antes da simulação. O replay antigo congela somente o lance, sem projetar o restante da partida.
+
+## Importação, WebKit e progressivo
+
+A [importação](retorno/importacao.txt) criou uma carreira a partir de um save local de teste de 13 clubes com um clube renomeado. O navegador recarregou a página, encontrou o nome no elenco privado e confirmou igualdade da cópia local antes e depois de recarregar.
+
+No [WebKit 27.2](retorno/webkit-original.txt), houve desconexão durante replay aos 5901 ms, retomada com a mesma identidade e recebimento de relatório sem clipes aos 8338 ms e retorno à transmissão ao vivo aos 8758 ms. A abertura da página vazia levou 5945 ms antes de iniciar o teste. O limite original de 18 s do observador e o de 30 s da navegação foram mantidos na repetição. A [medição separada](retorno/webkit-reconexao.txt) também passou. Houve três tentativas anteriores com falha de tempo na abertura ou conexão, incluindo duas com a página previamente criada. As medições aprovadas usaram menos carga de simulação. O lançamento via Playwright usa PW_WEBKIT=1 quando o navegador está instalado, sem WK_SPLIT na medição original.
+
+O [progressivo](retorno/progressivo.txt) de 9405824 terminou seis jogos em 574 janelas com zero falhas nas velocidades 0,5×, 1×, 2× e 4×. O maior passo a 1× ficou em 2,958 dm. Foram incluídos os índices 1 e 4.
