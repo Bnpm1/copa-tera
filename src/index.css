@@ -2051,3 +2051,7 @@ button.ft-feature:hover{border-color:#77efdc}
 .ft-pages>nav span{font-size:13px;font-variant-numeric:tabular-nums;color:#cbe4fa}
 .ft-pages>nav button:disabled{opacity:.55}
 .ft-pages button:focus-visible{outline:3px solid #8affdd;outline-offset:2px}
+
+/* Keep the animated pitch and clock independent from the surrounding match UI. */
+.playing-tv .pitch-wrap{contain:layout paint}
+.playing-tv .pitch-wrap canvas,.playing-tv .radar-clock{will-change:transform}
