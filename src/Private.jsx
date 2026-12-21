@@ -6,8 +6,8 @@ import { privateCareer } from './private-career.js'
 const api = { doc, getDocFromServer, runTransaction, Bytes, serverTimestamp }
 const button = 'rounded-xl border border-zinc-600 px-4 py-3 font-semibold hover:border-amber-400 disabled:opacity-50'
 
-export default function Private({ session, engine }) {
-  const [store] = useState(() => privateCareer(api, session.db, session.uid))
+export default function Private({ session, engine, official }) {
+  const [store] = useState(() => privateCareer(api, session.db))
   const [data, open] = useState(null)
   const [empty, setEmpty] = useState(false)
   const [waiting, wait] = useState(true)
@@ -39,13 +39,13 @@ export default function Private({ session, engine }) {
     } finally { wait(false) }
   }
 
-  if (data) return <App createEngine={engine} career={{ store, initial: data, logout: session.logout }} />
+  if (data) return <App createEngine={engine} official={official} career={{ store, initial: data, logout: session.logout }} />
   return <main className="min-h-screen bg-zinc-950 px-6 py-24 text-zinc-100">
     <section className="mx-auto max-w-xl space-y-5 rounded-2xl border border-zinc-700 bg-zinc-900 p-7">
       <p className="text-sm font-bold text-amber-400">FUTTERA · CARREIRA PRIVADA</p>
       <h1 className="text-2xl font-bold">{waiting ? 'Conectando ao Firebase…' : empty ? 'Escolha seu progresso inicial' : 'Carreira indisponível'}</h1>
       {empty && <>
-        <p>O Firebase ainda está vazio. Para manter o último campeão, abra o FutTera no navegador em que terminou a Copa e importe o progresso uma vez.</p>
+        <p>O Firebase ainda está vazio. O administrador que tem o progresso correto neste navegador deve importá-lo uma vez. Depois, qualquer administrador verá e continuará a mesma carreira.</p>
         <div className="flex flex-wrap gap-3">
           <button disabled={waiting} className={button + ' bg-amber-400 text-zinc-950'} onClick={() => start(legacyCareer)}>Importar deste navegador</button>
           <button disabled={waiting} className={button} onClick={() => start(initialCareer)}>Iniciar nova carreira</button>
