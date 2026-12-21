@@ -1,11 +1,12 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'fflate'
+import {FIRST_TITLES,EDITION_ALIGNMENT} from '../tv/club/editions.js'
 const s=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
 const line=p=>s.split('\n').find(l=>l.startsWith(p))
 const cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1))
 const source=[cut('const RAW =','function restartCompetitions'),line('const FORMATS='),line('const EMPTY='),line('const emptyPool='),cut('const blocks=','async function savePair'),cut('const TACTICS=','function aggregate('),cut('function growthFactor(','function finishEdition'),cut('function balancedRoster','function ScoreLine('),line('function archiveMatches('),cut('const GROUNDS=','const Stadium=')].join('\n')
-const {newLeague,EMPTY,leagueNext,simulate,develop,compactResult,DIVS,packSave,saveBytes,unpackSave}=Function('gunzipSync',source+';return {newLeague,EMPTY,leagueNext,simulate,develop,compactResult,DIVS,packSave,saveBytes,unpackSave}')(gunzipSync)
+const {newLeague,EMPTY,leagueNext,simulate,develop,compactResult,DIVS,packSave,saveBytes,unpackSave}=Function('gunzipSync','FIRST_TITLES','EDITION_ALIGNMENT',source+';return {newLeague,EMPTY,leagueNext,simulate,develop,compactResult,DIVS,packSave,saveBytes,unpackSave}')(gunzipSync,FIRST_TITLES,EDITION_ALIGNMENT)
 let d=EMPTY(),l=newLeague(d.teams),start=Date.now()
 const n=Number(process.argv[2]||24)
 for(let i=1;i<=n;i++){
