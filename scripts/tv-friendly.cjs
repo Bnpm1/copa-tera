@@ -11,8 +11,7 @@ const assert=require('node:assert/strict');
  };
  const host=await page(1366),a=await page(1280),b=await page(390);
  const click=name=>host.getByRole('button',{name,exact:true}).first().click();
- await host.goto(process.env.COPA_URL||'http://127.0.0.1:5173/');
- await (await import('./demo-career.cjs')).default(host)
+ await (await import('./pc/carreira-local.mjs')).abrirCarreira(host,process.env.COPA_URL||'http://127.0.0.1:5173/')
  await click('Transmitir na TERA TV');await click('Criar transmissão');
  const url=await host.getByLabel('Link do espectador').inputValue({timeout:55000});
  assert.match(url,/#\w{64}$/);await host.keyboard.press('Escape');

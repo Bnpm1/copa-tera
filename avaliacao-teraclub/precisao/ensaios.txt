@@ -1,0 +1,110 @@
+## evolution
+Lista por teclado, 11 titulares, troca, desfazer, seis seleções, limite de cinco e limpeza em 360 px OK
+
+## history-browser
+Troféu vinculado à edição arquivada OK
+Campanha, ficha selecionada, busca individual e comparação em 360 px OK
+
+## recovery
+Solicitação única ao emulador, sigla e endereços inválidos recusados OK
+
+## access
+LIM permaneceu conectado após fechar e reabrir o Chromium
+Troca, senha anterior recusada, restauração e bloqueio administrativo OK
+Administrador alternou entre 13 clubes com 143 retratos
+
+## tabs
+Leitura dos avisos sincronizada entre abas OK
+Conflito entre abas, escolha das duas versões, descarte e edição simultânea OK
+
+## cards
+360 800 5 abas, mouse, toque e goleiro OK
+390 844 5 abas, mouse, toque e goleiro OK
+768 1024 5 abas, mouse, toque e goleiro OK
+1024 768 5 abas, mouse, toque e goleiro OK
+1280 720 5 abas, mouse, toque e goleiro OK
+1366 768 5 abas, mouse, toque e goleiro OK
+1440 900 5 abas, mouse, toque e goleiro OK
+1600 900 5 abas, mouse, toque e goleiro OK
+1920 1080 5 abas, mouse, toque e goleiro OK
+
+## themes
+360 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+768 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+1440 · 13 clubes, escudos carregados, 143 cartas, movimento reduzido OK
+
+## layout
+153 combinações de formação e largura OK
+
+## next
+Avisos, filtros, radar, histórico, desfazer/refazer, recarga, descarte e tela cheia OK
+Formação alterada e restaurada pelo administrador com sincronização OK
+Auditoria, bloqueios entre sessões, backup, dois recortes, consumo e indisponibilidade OK
+Arquivo, confronto, escopo do aplicativo, abertura offline e retorno OK
+
+## test
+Permissões, congelamento, cota e bloqueio de edição OK
+IA independente, bloqueio individual, congelamento, notas protegidas OK
+Gemini simulado, acesso recusado, cota e resposta truncada OK
+OK • 13 × 17 formações, regras, edição, duplicidade, IA simulada/limite, contraproposta, corrida e reexecução
+IDs incompatíveis rejeitados e par antigo resolvido OK
+Convite de sala ativa, remoção no encerramento e backup privado OK
+OK • bloqueio, histórico imutável, recuperação com revogação e novo acesso
+
+## browser
+Sessão persistente e dois presidentes
+45 visualizações das abas
+Duas alterações e confirmações na Copa após reconexão
+Prévia tática sem edição de nomes ou notas OK
+IA desligada e prévia simulada corrigida e descartada
+Proposta, contraproposta, aceite, notificação e histórico pela interface
+Bloqueio, pré-jogo, 22 titulares da TV
+PiP Fechar PiP
+Fechamento e miniatura local sem suporte nativo OK
+Quadros com rAF suspenso 81
+Placar, arquivo e reabertura OK
+
+## WebKit Linux
+27.2 360 800 5 abas OK
+27.2 390 844 5 abas OK
+27.2 768 1024 5 abas OK
+27.2 1024 768 5 abas OK
+27.2 1280 720 5 abas OK
+27.2 1366 768 5 abas OK
+27.2 1440 900 5 abas OK
+27.2 1600 900 5 abas OK
+27.2 1920 1080 5 abas OK
+
+## Saídas do amistoso
+rápido OK Liga, Copa, primeira partida
+pular OK Liga, Copa, primeira partida
+natural OK Liga, Copa, primeira partida
+
+## Outros testes · saída 0 indica sucesso
+node scripts/club-save-compat.mjs
+status 0
+node scripts/club-retrospect.mjs
+status 0
+node --test scripts/private-career.test.mjs
+status 0
+node scripts/firestore-test.mjs
+status 0
+npm run test:club-model
+status 0
+npm test --prefix tv
+status 0
+node tv/wallet.test.js
+status 0
+node scripts/tv-bracket.mjs
+status 0
+node scripts/club-free-kick.mjs
+status 0
+360 800 CFC 4-3-3 OK
+390 844 CFC 4-3-3 OK
+768 1024 CFC 4-3-3 OK
+1024 768 CFC 4-3-3 OK
+1280 720 CFC 4-3-3 OK
+1366 768 CFC 4-3-3 OK
+1440 900 CFC 4-3-3 OK
+1600 900 CFC 4-3-3 OK
+1920 1080 CFC 4-3-3 OK

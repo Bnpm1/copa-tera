@@ -302,7 +302,9 @@
 .club .evolution>div {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:14px}
 .club .evolution small {grid-column:1/-1;color:#d7eaf7}
 .club .evolution meter {width:100%;height:20px;min-width:0}
-.club .evolution meter::-webkit-meter-optimum-value {background:#117054}
+.club .evolution meter::-webkit-meter-bar {background:#273e53;border:none}
+.club .evolution meter::-webkit-meter-optimum-value {background:#71efcc}
+.club .evolution meter::-moz-meter-bar {background:#71efcc}
 @media (prefers-reduced-motion:no-preference) {
   .club .field-list button,.club .pitch button.card[data-drag=target] .player-foil>b {transition:background-color .16s ease}
   .club .evolution>div {animation:club-arrive .2s ease-out}

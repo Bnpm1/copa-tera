@@ -4,15 +4,16 @@ import assert from 'node:assert/strict'
 // Only disposable emulator identities. Never send test credentials to a remote origin.
 export async function abrirCarreira(page,url,{importar=false}={}){
  assert.equal(new URL(url).hostname,'127.0.0.1')
- const config={projectId:'demo-futtera',apiKey:'demo-futtera',demo:true}
+ const projectId=process.env.TERA_PROJECT==='demo-copa-tera'?'demo-copa-tera':'demo-futtera'
+ const config={projectId,apiKey:projectId,demo:true}
  const email=randomUUID()+'@example.test',password=randomUUID()
- const signup=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-futtera',{
+ const signup=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key='+projectId,{
   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})
  })
  assert.ok(signup.ok,'Auth local indisponível')
  const {localId}=await signup.json()
  assert.ok(localId)
- const member=await fetch('http://127.0.0.1:8787/v1/projects/demo-futtera/databases/(default)/documents/teraMembers/'+localId,{
+ const member=await fetch('http://127.0.0.1:8787/v1/projects/'+projectId+'/databases/(default)/documents/teraMembers/'+localId,{
   method:'PATCH',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},
   body:JSON.stringify({fields:{role:{stringValue:'admin'},since:{integerValue:String(Math.floor(Date.now()/1000))}}})
  })

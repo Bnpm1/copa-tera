@@ -37,6 +37,6 @@ async function read(images, progress, lang, factor) {
 
 export async function transcribe(images, progress) {
   const first = await read(images, progress, 'por', 1.25)
-  const second = await read(images, i=>progress(i+images.length), 'eng', 2)
+  const second = await read(images, i=>progress(i+images.length), 'eng', 2.5)
   return first.map((tsv,i)=>review(tsv,second[i]))
 }
