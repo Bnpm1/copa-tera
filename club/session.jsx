@@ -22,7 +22,8 @@ import {
   getFirestore,
   onSnapshot,
 } from 'firebase/firestore'
-import { ShieldCheck, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { Shield } from '../src/Icons'
 import { inSession, validMembership } from './access'
 import './access.css'
 
@@ -188,7 +189,7 @@ export default function Session({ children, admin = false, career = false }) {
   return (
     <main className="tc-access">
       <section>
-        <ShieldCheck size={46} />
+        <Shield size={64} />
         <small>COPA TERA　/　{admin ? 'ORGANIZAÇÃO' : 'PRESIDENTES'}</small>
         <h1>
           {career ? <>Fut<span>Tera</span></> : <>Tera<span>Club</span></>}

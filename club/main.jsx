@@ -1,7 +1,8 @@
 import { useDraft } from './useDraft'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Shield, ArrowRightLeft, Trophy, ScanLine, LayoutGrid, LogOut, Check, ArrowRight } from 'lucide-react'
+import { Check, ArrowRight } from 'lucide-react'
+import { Shield, Shuffle, Trophy, Scan, Lineup as Board, Exit } from '../src/Icons'
 import Session, { phaseName } from './session'
 import {
   ids,
@@ -41,7 +42,7 @@ const Import = React.lazy(() =>
 )
 
 const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de trocas', 'Competições']
-const icons = [Shield, LayoutGrid, ScanLine, ArrowRightLeft, Trophy]
+const icons = [Shield, Board, Scan, Shuffle, Trophy]
 const overall = (t) => (t.players.reduce((n, p) => n + p.ovr, 0) / 11).toFixed(1).replace('.', ',')
 const badge = (t) => t.crestData || (t.id === 'LIM' ? limBadge : crests[t.id])
 function Card({ team, player: p, pos = p.pos, index }) {
@@ -172,7 +173,7 @@ function Club({ session }) {
     <div className="club" style={{ '--kit': team.color, '--trim': team.bg }}>
       <header>
         <strong>
-          TERA<span>CLUB</span>
+          <Shield size={30} /> <b>TERA<span>CLUB</span></b>
         </strong>
         <div>
           {admin && (
@@ -201,7 +202,7 @@ function Club({ session }) {
               }
             }}
           >
-            <LogOut size={16} /> Sair
+            <Exit size={18} /> Sair
           </button>
         </div>
       </header>
@@ -256,7 +257,7 @@ function Club({ session }) {
             const Icon = icons[i]
             return (
               <button key={t} aria-current={page === i ? 'page' : undefined} onClick={() => tab(i)}>
-                <Icon size={18} />
+                <Icon size={24} />
                 {t}
                 {i === 3 && pending > 0 ? ' (' + pending + ')' : ''}
               </button>
@@ -309,7 +310,6 @@ function Club({ session }) {
         {page === 0 && (
           <div className="two">
             <section>
-              <small>01　/　IDENTIDADE</small>
               <h2>Dados do clube</h2>
               <fieldset disabled={locked}>
                 <div className="cols">
@@ -370,7 +370,6 @@ function Club({ session }) {
               </details>
             </section>
             <section>
-              <small>02　/　TITULARES</small>
               <h2>Onze inicial</h2>
               <div className="squad-deck">
                 {tacticalLineup(team).map(({ player, pos }, index) => (

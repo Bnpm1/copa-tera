@@ -1,7 +1,7 @@
 import { campaign } from './retrospect'
 import React, { useState } from 'react'
 import { stadiumNames } from '../tv/club/model'
-import { Trophy } from 'lucide-react'
+import { Trophy } from '../src/Icons'
 
 export default function Museum({ team, state, titles, run, archive }) {
   const [past, open] = useState(null)

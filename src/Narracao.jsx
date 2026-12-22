@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Radio,Settings} from 'lucide-react'
+import {Radio,Settings} from './Icons.jsx'
 export function createNarration({GROUNDS,venue,classic,commentaryLine,cls,Btn}){
 const voiceVariants={offside:3,pass:3,save:5,build:3,shot:4,cross:3,corner:3,post:2,foul:2,block:2,dribble:2,tackle:3,pen:3,miss:3,passMiss:3,clearance:3,yellow:2,goalkick:2};
 function voiceClip(key,event,r,home,away,counters){

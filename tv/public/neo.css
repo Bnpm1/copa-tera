@@ -1,317 +1,339 @@
 /* Identidade "Anime Futurista" da Copa Tera, do TeraClub e da Tera TV.
-   Carregada por último nos três. Ciano seleciona, amarelo age e premia,
-   magenta marca energia e o que está ao vivo.
-   O prefixo :root:root vence os estilos antigos qualquer que seja a ordem
-   dos arquivos no build. Sem desfoque sobre o campo, para não custar quadros. */
+
+   Regras da casa:
+   · duas superfícies, uma borda fina, uma cor de destaque;
+   · ciano é ação e seleção, dourado é troféu, magenta é ao vivo;
+   · profundidade vem de luz e sombra, nunca de estampa;
+   · um gesto forte por tela: o título. O resto fica quieto.
+
+   O prefixo :root:root vence os estilos antigos em qualquer ordem de arquivo. */
 :root{
- --void:#05070f;--hull:#0c1330;--deck:#131c42;--line:#2a3a78;--line-hot:#19e3ff;
- --cyan:#19e3ff;--magenta:#ff3dc8;--plasma:#a855ff;--cyber:#ffd60a;--ice:#eaf4ff;--mute:#a9b9de;
- --on-hot:#03141c;
- --mint:#19e3ff;--border:#2a3a78;
- --cut:12px;
- --spring:cubic-bezier(.2,1.5,.35,1);--dash:cubic-bezier(.16,1,.3,1);
- --chamfer:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
- /* As duas diagonais do chanfro, desenhadas onde a borda some. */
- --edge-a:linear-gradient(135deg,var(--rim,var(--line)) calc(var(--cut)*.7071 + 1.2px),transparent calc(var(--cut)*.7071 + 1.8px));
- --edge-b:linear-gradient(315deg,var(--rim,var(--line)) calc(var(--cut)*.7071 + 1.2px),transparent calc(var(--cut)*.7071 + 1.8px));
- --sweep:linear-gradient(105deg,transparent 42%,var(--glint,#ffffff66) 50%,transparent 58%);
- --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2319e3ff' stroke-width='2'/%3E%3C/svg%3E");
- /* Materiais: granulado, trama de carbono e retícula de mangá. */
- --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .85 0 0 0 0 1 0 0 0 .55 -.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E");
- --carbon:
-  repeating-linear-gradient(45deg,#ffffff09 0 1px,transparent 1px 5px),
-  repeating-linear-gradient(-45deg,#0000002e 0 1px,transparent 1px 5px);
- --halftone:radial-gradient(#19e3ff3d 1.3px,transparent 1.8px);
- --lift:0 1px 0 #ffffff2b inset,0 -2px 0 #00000080 inset,0 2px 0 #02040c,0 14px 26px -6px #000000c7,0 28px 60px -18px #19e3ff2b;
- --well:inset 0 3px 8px #000000b8,inset 0 -1px 0 #ffffff1a;
- --grid-bg:
-  var(--grain),
-  linear-gradient(118deg,transparent 0 57%,#19e3ff0d 57% 57.3%,#1a235561 57.3% 69%,transparent 69%),
-  linear-gradient(118deg,transparent 0 74%,#ff3dc80d 74% 74.2%,#2a145466 74.2% 81%,transparent 81%),
-  linear-gradient(#19e3ff0b 1px,transparent 1px) 0 0/100% 44px,
-  linear-gradient(90deg,#19e3ff0b 1px,transparent 1px) 0 0/44px 100%,
-  radial-gradient(ellipse 60% 420px at 12% 0,#19e3ff24,transparent),
-  radial-gradient(ellipse 55% 460px at 92% 60px,#a855ff30,transparent),
-  linear-gradient(#070b1c,var(--void) 720px);
+ --bg:#070a14;--s1:#0f1527;--s2:#161e36;--s3:#1f2a4a;
+ --hair:#8fb0ff24;--hair-2:#8fb0ff4d;
+ --text:#eef3ff;--soft:#a3b0d0;
+ --cyan:#35e4ff;--on-cyan:#03202a;--gold:#ffcf4a;--live:#ff3d8f;
+ --mint:#35e4ff;--border:#8fb0ff24;--line:#8fb0ff24;
+ --r:4px;--gap:16px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.5,.5,1);
+ --panel:linear-gradient(180deg,#141c33,#0d1222 62%);
+ --lift:inset 0 1px 0 #ffffff14,0 1px 2px #0006,0 20px 40px -24px #000;
+ --cut:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);
+ --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3b0d0' stroke-width='1.8'/%3E%3C/svg%3E");
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .8 0 0 0 0 1 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+ --scene:var(--grain),radial-gradient(ellipse 70% 520px at 18% -120px,#1d5f9a66,transparent),radial-gradient(ellipse 60% 520px at 88% -80px,#4b2f9e59,transparent),var(--bg);
 }
-::selection{background:var(--cyan);color:var(--on-hot)}
-:root:root *{scrollbar-color:#3a4f9e #0a0f24}
+::selection{background:var(--cyan);color:var(--on-cyan)}
+:root:root *{scrollbar-color:#33406b transparent}
 
-/* ───────── Fundo: grade holográfica ───────── */
-:root:root body{background:var(--void);color:var(--ice)}
-:root:root body:has(>header),:root:root .tera-shell,:root:root .club,:root:root .tc-access{background:var(--grid-bg),var(--void)!important}
-:root:root .tera-shell{--accent:var(--cyan);--accent-ink:var(--on-hot);--gold:#ffd60a;--ice:#eaf4ff}
-:root:root body:not(:has(.tera-shell)){--accent:var(--cyan);--accent-ink:var(--on-hot)}
-
-/* ───────── Cabeçalhos ───────── */
-:root:root .tera-shell .tera-header{background:#070b1cf5!important;border-bottom:1px solid var(--line);box-shadow:0 1px 0 #19e3ff3d,0 14px 30px #0007}
-:root:root .tera-shell .tera-brand,:root:root .club>header>strong,:root:root body>header .logo{font-family:var(--display);font-style:italic;letter-spacing:0;color:#fff;text-shadow:0 0 18px #19e3ff70}
-:root:root .tera-shell .tera-brand span,:root:root .club>header>strong span,:root:root body>header .logo em{color:var(--cyan)}
-:root:root .tera-shell .tera-logo{border-radius:0;clip-path:polygon(28% 0,100% 0,100% 72%,72% 100%,0 100%,0 28%);background:linear-gradient(140deg,#fff27a,var(--cyber) 55%,#ff9d00)!important;color:#1a1200;box-shadow:none}
-:root:root body>header .logo svg{color:var(--magenta);filter:drop-shadow(0 0 8px #ff3dc8aa)}
-:root:root .club>header{width:100%;max-width:none;padding-inline:max(3%,calc(50% - 600px));min-height:64px;background:#070b1cf5;border-bottom:1px solid var(--line);box-shadow:0 1px 0 #19e3ff3d,0 14px 30px #0007;margin-bottom:18px}
-:root:root .club>header>strong{font-size:27px}
-:root:root body>header{width:100%;padding-inline:max(3%,calc(50% - 640px));background:#070b1cf5;border-bottom:1px solid var(--line);box-shadow:0 1px 0 #19e3ff3d}
-
-/* ───────── Painéis ───────── */
-:root:root .tera-shell :is(.tera-panel,.ct-box),
-:root:root .club :is(main>section,.two>section,.control,.museum),
-:root:root body:has(>header) :is(#desk>section,.boards>section,.tv-chances){
- --cut:16px;border:1px solid var(--rim,var(--line))!important;border-radius:0!important;clip-path:var(--chamfer);
- background:var(--edge-a),var(--edge-b),var(--carbon),radial-gradient(ellipse 70% 130px at 22% 0,#4a63c95c,transparent),linear-gradient(165deg,#1a2558,#0f1740 34%,#0a0f2b)!important;
- box-shadow:inset 0 1px 0 #ffffff2b,inset 0 -2px 0 #00000080;
-}
-:root:root .tera-shell .ct-box{--cut:12px}
-/* Painel dentro de painel perde moldura própria: uma borda basta. */
-:root:root .tera-shell :is(.tera-panel,.ct-box) :is(.tera-panel,.ct-box){--cut:10px;background:var(--edge-a),var(--edge-b),linear-gradient(#070b20,#0c1233)!important;box-shadow:var(--well)}
-@media(hover:hover){:root:root .club .two>section:hover,:root:root body:has(>header) .boards>section:hover{--rim:#3f59b5}}
-
-/* Cabeçalho de seção: faixa de telemetria */
-:root:root .tera-shell .tera-main .section-intro{--cut:14px;border:0;border-radius:0;clip-path:var(--chamfer);
- background:linear-gradient(115deg,transparent 0 70%,#ffffff1f 70% 70.6%,#a855ff4d 70.6% 84%,#ff3dc866 84% 84.6%,transparent 84.6%),linear-gradient(90deg,#14305c 6%,#18265400 78%),var(--halftone) 0 0/9px 9px,linear-gradient(100deg,#123a63,#1a2355 34%,#141b45 62%,#38206e)!important;
- box-shadow:inset 5px 0 0 var(--cyan),inset 0 1px 0 #ffffff33,inset 0 -3px 0 #00000073}
-:root:root .tera-shell .section-intro h2{font-size:clamp(22px,2.2vw,31px);text-shadow:0 0 22px #19e3ff66}
-:root:root .tera-shell .section-intro svg{color:var(--cyan)!important;filter:drop-shadow(0 0 7px #19e3ffa0)}
+/* ───────── Cena ───────── */
+:root:root body{background:var(--bg);color:var(--text)}
+:root:root body:has(>header),:root:root .tera-shell,:root:root .club,:root:root .tc-access{background:var(--scene)!important}
+:root:root .tera-shell{--accent:var(--cyan);--accent-ink:var(--on-cyan)}
+:root:root body:not(:has(.tera-shell)){--accent:var(--cyan);--accent-ink:var(--on-cyan)}
+.neo-icon{flex:none}
+.neo-icon .b{fill:var(--icon-b,var(--cyan))}
 
 /* ───────── Tipografia ───────── */
-:root:root .club :is(h1,h2,h3,h4),:root:root .tc-access h1{font-family:var(--display)!important;font-style:italic;font-weight:700;letter-spacing:0;color:#fff}
-:root:root :is(.club .metrics b,.club .score-row b,.club .compare-stat b,.tera-shell output,.tera-shell .clubs small,body>main .balance,body>main .choices strong){font-family:var(--display);font-variant-numeric:tabular-nums}
-:root:root .club nav button,:root:root .tera-shell .modes button{font-family:var(--sport);font-size:17px;font-weight:700;letter-spacing:.03em}
-:root:root .tera-shell .tera-main :is(.text-amber-400,.text-amber-300){color:var(--cyber)}
+:root:root :is(.club,.tc-access,.tera-shell,body>main) :is(h1,h2,h3){font-family:var(--display)!important;font-style:normal;font-weight:700;letter-spacing:-.01em!important;color:var(--text);text-shadow:none}
+:root:root :is(.club .metrics b,.tera-shell output,.tera-shell .clubs small,body>main .balance,body>main .choices strong){font-family:var(--display);font-style:normal;font-variant-numeric:tabular-nums}
+:root:root .tera-shell .tera-main :is(.text-amber-400,.text-amber-300){color:var(--text)}
+:root:root .tera-shell .tera-main .text-xs{color:var(--soft)}
 
-/* ───────── Botões ─────────
-   O brilho é uma camada do próprio fundo: não ocupa pseudo-elemento
-   nem escapa do chanfro. */
-:root:root .tera-shell :is(.tera-btn,.tera-gold),
-:root:root .club button:not(.card,.squad-deck button,.trophy-wall button),
+/* ───────── Topo ───────── */
+:root:root .tera-shell .tera-header,:root:root .club>header,:root:root body>header{background:#0a0e1cf2!important;border-bottom:1px solid var(--hair);box-shadow:0 12px 30px -18px #000}
+:root:root .tera-shell .tera-header .topline{min-height:60px;padding-block:0!important;background:none!important;border:0}
+:root:root .tera-shell .tera-logo,:root:root .club>header>strong>svg,:root:root body>header .logo svg{box-sizing:border-box;width:38px!important;height:38px!important;padding:7px;display:grid;place-items:center;border-radius:var(--r)!important;clip-path:var(--cut);transform:none!important;box-shadow:none;filter:none}
+:root:root .tera-shell .tera-logo{background:linear-gradient(145deg,#ffe07a,#f5a91d)!important;color:#1a1000;--icon-b:#8a4b00}
+:root:root .tera-shell .tera-logo svg{width:24px;height:24px}
+:root:root .club>header>strong>svg{background:linear-gradient(145deg,#7bf0ff,#12a8d6);color:#04222e;--icon-b:#0a5f86}
+:root:root body>header .logo svg{background:linear-gradient(145deg,#ff7fb5,#e01a6f);color:#2a0014;--icon-b:#fff}
+:root:root .tera-shell .tera-brand,:root:root .club>header>strong,:root:root body>header .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-style:normal;font-weight:700;font-size:22px;letter-spacing:.01em;color:var(--text);text-shadow:none}
+:root:root .tera-shell .tera-brand{gap:6px;margin-left:2px}
+:root:root :is(.tera-shell .tera-brand span,.club>header>strong b span,body>header .logo em){color:var(--cyan);font-style:normal}
+:root:root .club>header>strong b{font-weight:inherit}
+:root:root .club>header{width:100%;max-width:none;min-height:60px;padding:0 max(3%,calc(50% - 600px));margin-bottom:22px}
+:root:root body>header{width:100%;height:auto;min-height:60px;padding:8px max(3%,calc(50% - 640px))}
+:root:root .tera-shell .modes{padding:3px;gap:0;border:1px solid var(--hair);border-radius:var(--r)!important;background:#070a14}
+:root:root .tera-shell .modes button{border-radius:3px;padding:8px 16px;font-size:14px;font-weight:650;color:var(--soft);transition:color .16s,background-color .16s}
+:root:root .tera-shell .modes button svg{display:none}
+:root:root .tera-shell .modes button[aria-pressed=true]{background:var(--s3)!important;color:var(--text)!important}
+:root:root .tera-shell .studio-trigger{border:1px solid var(--hair-2)!important;border-radius:var(--r)!important;background:none!important;color:var(--text)!important;--icon-b:var(--live);min-height:40px;padding:0 14px}
+:root:root body>header #status{border:0;border-radius:3px;background:var(--s2);color:var(--soft);padding:6px 10px}
+:root:root body>header #status.live{background:var(--live);color:#fff}
+
+/* ───────── Navegação da Copa ───────── */
+:root:root .tera-header .site-nav{display:flex;align-items:center;gap:6px;width:100%;max-width:var(--width,1500px);margin:auto;padding:0 calc(clamp(14px,3vw,38px) - 16px)}
+:root:root .tera-header .nav-main,:root:root .tera-header .nav-groups{display:flex;gap:2px}
+:root:root .tera-header .nav-groups{margin-left:auto}
+:root:root .tera-header .site-nav button{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 16px;font-weight:650;font-size:15px;color:var(--soft);--icon-b:currentColor;white-space:nowrap;transition:color .16s}
+:root:root .tera-header .site-nav button:hover,:root:root .tera-header .site-nav [data-open=true]>.nav-label{color:var(--text)}
+:root:root .tera-header .site-nav button[aria-current],:root:root .tera-header .site-nav .nav-label[data-current=true]{color:var(--text);--icon-b:var(--cyan)}
+:root:root .tera-header .nav-main>button[aria-current]::after,:root:root .tera-header .nav-label[data-current=true]::after{content:'';position:absolute;inset:auto 12px 0;height:3px;background:var(--cyan);box-shadow:0 -4px 18px 2px #35e4ff73;animation:lock .3s var(--ease)}
+@keyframes lock{from{transform:scaleX(0)}}
+:root:root .tera-header .nav-menu,:root:root .tera-header .nav-pop small{display:none!important}
+:root:root .tera-header .nav-label svg{rotate:90deg;opacity:.7;transition:rotate .2s var(--ease)}
+:root:root .tera-header .nav-group{position:relative}
+:root:root .tera-header .nav-group[data-open=true] .nav-label svg{rotate:-90deg}
+:root:root .tera-header .nav-pop{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:240px;padding:6px;border:1px solid var(--hair-2);border-radius:6px;background:#121930;box-shadow:0 30px 60px -12px #000;animation:drop .18s var(--ease)}
+:root:root .tera-header .nav-group[data-open=true] .nav-pop{display:grid}
+:root:root .tera-header .nav-pop button{width:100%;border-radius:var(--r)}
+:root:root .tera-header .nav-pop button:hover{background:var(--s3)}
+:root:root .tera-header .nav-pop button[aria-current]{background:#35e4ff1f}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.on-air{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px #ff3d8f40}
+
+/* Abas do TeraClub e da Tera TV: a mesma linguagem */
+:root:root .club nav,:root:root body>main>nav:not([hidden]){display:flex;flex-wrap:nowrap;gap:2px;margin:18px 0;padding:0;border-bottom:1px solid var(--hair);overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+:root:root .club nav button:not(#_),:root:root body>main>nav button[data-view]{position:relative;flex:none;display:flex;align-items:center;gap:9px;min-height:50px;padding:0 16px;border:0;border-radius:0;background:none!important;box-shadow:none!important;clip-path:none;font-family:inherit;font-size:15px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--soft);--icon-b:currentColor;transition:color .16s;transform:none;filter:none}
+:root:root :is(.club nav,body>main>nav) button svg{width:20px;height:20px}
+:root:root :is(.club nav,body>main>nav) button:hover:not(:disabled){color:var(--text)}
+:root:root .club nav button[aria-current]:not(#_),:root:root body>main>nav button[data-view][aria-pressed=true]{color:var(--text);--icon-b:var(--cyan)}
+:root:root :is(.club nav button[aria-current],body>main>nav button[aria-pressed=true])::after{content:'';position:absolute;inset:auto 12px 0;height:3px;background:var(--cyan);box-shadow:0 -4px 18px 2px #35e4ff73;animation:lock .3s var(--ease)}
+
+/* ───────── Título de seção: o gesto forte ───────── */
+:root:root .tera-shell .tera-main .section-intro{display:flex;align-items:center;flex-wrap:wrap;gap:18px;padding:14px 0 26px!important;margin:0 0 22px;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;background:linear-gradient(var(--cyan),var(--cyan)) 0 100%/72px 2px no-repeat!important;box-shadow:none}
+:root:root .tera-shell .intro-tile{display:grid;place-items:center;width:68px;height:68px;flex:none;color:#fff;border:1px solid #35e4ff80;border-radius:var(--r);background:radial-gradient(circle at 30% 0,#35e4ff52,transparent 70%),#0f1a33;box-shadow:inset 0 1px 0 #ffffff2e,0 14px 34px -10px #35e4ff66}
+:root:root .tera-shell .intro-tile svg{width:34px;height:34px;color:#fff!important}
+:root:root .tera-shell .intro-text{flex:1;min-width:0}
+:root:root .tera-shell .section-intro h2{margin:0;font-size:clamp(30px,3.6vw,48px)!important;line-height:1.02;letter-spacing:-.02em!important}
+:root:root .tera-shell .section-intro p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+
+/* ───────── Superfícies ───────── */
+:root:root .tera-shell .tera-main .tera-panel,
+:root:root .club :is(main>section,.two>section,.control,.museum),
+:root:root body>main>:is(#cup,#desk),
+:root:root body:has(>header) :is(#screen,#match aside){border:1px solid var(--hair)!important;border-radius:6px!important;background:var(--panel)!important;box-shadow:var(--lift)}
+:root:root .tera-shell .tera-main .tera-panel:is(.p-4,.p-5){padding:20px}
+:root:root body>main>:is(#cup,#desk){margin:0 0 20px;padding:clamp(16px,2.4vw,30px)}
+/* Bloco dentro de painel: tom, não moldura */
+:root:root .tera-shell .tera-main .tera-panel .tera-panel,
+:root:root .tera-shell .tera-main :is(.cv-depth>article,.data-leaders>article,.record-preview>span,.shelf>div,.imp-row,.plan-box,.trade-review>div,.tera-choice,.exchange>section,.clubs>div,.tera-round),
+:root:root .club :is(.comparison,.reading-balance,.field-list,.arena,.player-record,.evolution,.trade-deltas,.cup-records,.readable-player),
+:root:root body>main :is(.boards>section,.report-event,.report-stat,.rank,.balance,.game){border:1px solid transparent!important;border-radius:var(--r)!important;background:var(--s2)!important;box-shadow:inset 0 1px 0 #ffffff0d;clip-path:none}
+/* Bloco solto na página */
+:root:root .tera-shell .tera-main :is(.imp-box,.title-card,.ft-honors,.ft-feature,.ft-duel,.ft-shortlist,.ft-workbench,.ft-plan,.strategy-panel,.catalog-search,.df-archive,.trophy-room.gallery,.filter-drawer,.news-layout>div,.quick-path,.league-status),
+:root:root .tera-shell .ct-box,
+:root:root body>main details{border:1px solid var(--hair)!important;border-radius:6px!important;background:var(--s1)!important;box-shadow:inset 0 1px 0 #ffffff0d}
+:root:root .tera-shell .tera-panel .ct-box{background:var(--s2)!important;border-color:transparent!important}
+:root:root .tera-shell .tera-main .catalog-search{padding:14px;gap:14px;align-items:center;position:static}
+:root:root .tera-shell .tera-main .catalog-search .ct-box{border:0!important;background:none!important;box-shadow:none;padding:0}
+:root:root .tera-shell :is(.record-empty,.plot-empty){border:0;background:none!important}
+
+/* Títulos dentro dos painéis */
+:root:root .club section>:is(h2,h3),:root:root body>main :is(#desk,#cup) :is(h2,h3),:root:root .tera-shell .tera-panel h3{font-size:20px;line-height:1.2;color:var(--text)}
+:root:root .club section>h2,:root:root body>main>#desk>h2{font-size:26px;margin:0 0 20px}
+:root:root body>main>#desk>h2{padding:0;border:0}
+:root:root .club section>small,:root:root .club .bar b{color:var(--soft)}
+
+/* Gavetas */
+:root:root .tera-shell .ct-box{padding:0 16px}
+:root:root .tera-shell .ct-box:not(details){padding:16px}
+:root:root .tera-shell .ct-box>summary{min-height:52px;padding:0;background:none;font-size:15px;font-weight:650;color:var(--text)}
+:root:root .tera-shell .ct-box>summary::after{color:var(--cyan);font:400 24px/1 var(--display)}
+:root:root .tera-shell .ct-box[open]{padding-bottom:16px}
+:root:root .tera-shell .ct-box[open]>summary::after{content:'−'}
+:root:root :is(.club,.tera-shell,body>main) summary{color:var(--text)}
+:root:root :is(.club,.tera-shell,body>main) summary::marker{color:var(--cyan)}
+
+/* ───────── Botões ───────── */
+:root:root .tera-shell :is(.tera-btn,.tera-gold,.champion button,.play-goal,.ct-link),
+:root:root .club button:not(.card,.squad-deck button,.trophy-wall button,nav button),
 :root:root .tc-access button,
 :root:root body:has(>header) :is(#profile,#toggleChat,#join button,#compose button,.tools button,#fold,#local-motion,#desk button,#find,#next button,.reportTabs button,#restore button){
- --cut:9px;--face:linear-gradient(160deg,#24316d,#151d48);--rim:#4a63c9;
- border:1px solid var(--rim)!important;border-radius:0!important;clip-path:var(--chamfer);color:var(--ice);
- background:var(--sweep) 130% 0/260% 100% no-repeat,var(--edge-a),var(--edge-b),var(--face)!important;
- box-shadow:inset 0 1px 0 #ffffff59,inset 0 -4px 0 #0000004d;transition:background-position .55s var(--dash),box-shadow .1s,transform .22s var(--spring),filter .16s,border-color .16s,color .16s;
-}
-:root:root .tera-shell .tera-gold,
+ min-height:44px;padding:0 18px;border:0!important;border-radius:var(--r)!important;clip-path:var(--cut);
+ font-family:inherit;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text);
+ background:linear-gradient(105deg,transparent 42%,#ffffff59 50%,transparent 58%) 140% 0/260% 100% no-repeat,linear-gradient(180deg,#ffffff1f,transparent 55%),var(--face,#24315a)!important;
+ box-shadow:inset 0 0 0 1px #8fb0ff33;transition:background-position .6s var(--ease),filter .18s,transform .2s var(--spring)}
+:root:root .tera-shell .tera-btn:is([aria-label=Fechar],[aria-label=Configurações]){padding:0 13px}
+:root:root .tera-shell :is(.tera-gold,.play-goal),
 :root:root .club button.primary:not(#_),
 :root:root .tc-access form>button,
-:root:root body:has(>header) :is(#join button,#compose button,.tera-ticket>button){
- --face:linear-gradient(160deg,#fff27a,var(--cyber) 48%,#ffa800);--rim:#fff3a0;--glint:#ffffffd9;color:#1a1200!important;font-family:var(--sport);font-size:17px;font-weight:800;letter-spacing:.03em;
-}
+:root:root body:has(>header) :is(#join button,#compose button,.tera-ticket>button){--face:linear-gradient(180deg,#5cebff,#1cc4ea);color:var(--on-cyan)!important;--icon-b:currentColor;box-shadow:none}
+:root:root .tera-shell .tera-btn.text-red-300{--face:#4a1730;color:#ffb3c9}
 @media(hover:hover){
- :root:root .tera-shell :is(.tera-btn,.tera-gold):hover:not(:disabled),
- :root:root .club button:not(.card,.squad-deck button,.trophy-wall button):hover:not(:disabled),
- :root:root .tc-access button:hover:not(:disabled),
- :root:root body:has(>header) :is(#profile,#toggleChat,#join button,#compose button,.tools button,#fold,#local-motion,#desk button,#find,#next button,.reportTabs button,#restore button):hover:not(:disabled){
-  --rim:var(--cyan);background-position:-40% 0,0 0,0 0,0 0!important;transform:translateY(-2px) skewX(-2deg) scale(1.02);filter:brightness(1.14);
- }
- :root:root .tera-shell .tera-gold:hover:not(:disabled),:root:root .club button.primary:hover:not(:disabled){--rim:#fff}
+ :root:root .tera-shell :is(.tera-btn,.tera-gold,.champion button,.play-goal,.ct-link):hover:not(:disabled),
+ :root:root .club button:not(.card,.squad-deck button,.trophy-wall button,nav button):hover:not(:disabled),
+ :root:root .tc-access button:hover,
+ :root:root body:has(>header) :is(#profile,#toggleChat,#join button,#compose button,.tools button,#fold,#local-motion,#desk button,#find,#next button,.reportTabs button):hover:not(:disabled){background-position:-40% 0,0 0,0 0!important;filter:brightness(1.16);transform:translateY(-2px)}
 }
-:root:root :is(.tera-shell,.club,.tc-access,body>header,body>main,#roomChat) button:active:not(:disabled,.card){transform:translateY(1px) scale(.96)!important;filter:brightness(1.2);box-shadow:inset 0 4px 8px #00000080!important;transition-duration:.05s}
-:root:root .tera-shell :is(.tera-btn,.tera-gold):disabled,:root:root .club button:disabled:not(.card,.squad-deck button),:root:root body>main button:disabled{--rim:#2b3863;--face:#10173a;color:#8b9ac4!important;filter:none;opacity:1}
-:root:root .tera-shell .tera-btn.text-red-300{--face:linear-gradient(160deg,#5b1838,#33102a);--rim:#ff5c8a;color:#ffc2d3}
-/* Botão ligado: travado no alvo. */
-:root:root :is(.club button[aria-pressed=true]:not(.card,.squad-deck button),.tera-shell .tera-btn[aria-pressed=true],body>main .choices button[aria-pressed=true],body>main .reportTabs button[aria-pressed=true],body>main .tools button[aria-pressed=true]){--face:linear-gradient(160deg,#5cf0ff,#19c6f0);--rim:#c8faff;color:var(--on-hot)!important}
+:root:root :is(.tera-shell .tera-main,.tera-shell [role=dialog],.club,.tc-access,body>main,#roomChat) button:active:not(:disabled,.card,nav button){transform:scale(.965)!important;filter:brightness(1.05);transition-duration:.06s}
+:root:root .tera-shell :is(.tera-btn,.tera-gold,.ct-link):disabled,:root:root .club button:disabled:not(.card,.squad-deck button,nav button),:root:root body>main button:disabled:not([data-view]){--face:#151c33;color:#7f8cb0!important;filter:none;opacity:1;box-shadow:inset 0 0 0 1px #8fb0ff1a}
+:root:root .club button[aria-pressed=true]:not(.card,.squad-deck button,.trophy-wall button,nav button),:root:root .tera-shell .tera-btn[aria-pressed=true],:root:root body>main :is(.choices,.reportTabs,.tools) button[aria-pressed=true]{--face:#0f5a78;color:#fff!important;box-shadow:inset 0 0 0 2px var(--cyan)}
 :root:root .club button[aria-pressed=true]:not(.card) :is(b,strong,span,small){color:inherit!important}
-
-/* Foco visível. O chanfro cortaria um contorno externo. */
-:root:root :is(.tera-shell,.club,.tc-access) :is(button,input,select,summary,a,textarea):focus-visible,:root:root body:has(>header) :is(button,input,select,summary,textarea):focus-visible{outline:3px solid var(--cyber)!important;outline-offset:-4px!important}
-:root:root .club .pitch button.card:focus-visible{outline-offset:3px!important}
-
-/* ───────── Abas ─────────
-   Onde há posicionamento por âncora, uma só barra desliza entre as abas.
-   Nos outros navegadores, a barra acende na aba escolhida. */
-:root:root .tera-shell .tera-nav,:root:root .club nav,:root:root body>main>nav:not([hidden]){position:relative}
-:root:root .tera-shell .tera-nav button,:root:root body>main>nav button[data-view],:root:root .club nav button:not(#_){
- position:relative;border:0!important;border-radius:0!important;clip-path:none;background:transparent!important;color:var(--mute);box-shadow:none!important;transform:none;filter:none;transition:color .16s,text-shadow .16s}
-:root:root .club nav{gap:0;border-bottom:1px solid var(--line);margin-top:14px}
-:root:root .club nav button{min-height:50px}
-:root:root :is(.tera-shell .tera-nav,.club nav,body>main>nav) button:hover:not(:disabled){color:#fff;text-shadow:0 0 14px var(--cyan);transform:none}
-:root:root .tera-shell .tera-nav button[aria-current],:root:root .club nav button[aria-current]:not(#_),:root:root body>main>nav button:is([aria-current],.active,[aria-pressed=true]){
- color:#fff!important;text-shadow:0 0 16px var(--cyan);background:linear-gradient(0deg,#19e3ff3b,transparent 82%)!important}
-:root:root :is(.tera-shell .tera-nav,.club nav,body>main>nav) button[aria-current] svg{color:var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))}
-:root:root :is(.tera-shell .tera-nav,.club nav,body>main>nav) button:is([aria-current],.active,[data-view][aria-pressed=true])::after{content:'';position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--cyan),#b8f7ff 50%,var(--magenta));box-shadow:0 0 12px var(--cyan);animation:tab-lock .34s var(--dash)}
-@keyframes tab-lock{from{transform:scaleX(0)}}
-@supports(anchor-name:--tab) and (width:anchor-size(width)){
- :root:root :is(.tera-shell .tera-nav,.club nav,body>main>nav) button:is([aria-current],.active,[data-view][aria-pressed=true]){anchor-name:--tab}
- :root:root :is(.tera-shell .tera-nav,.club nav,body>main>nav) button:is([aria-current],.active,[data-view][aria-pressed=true])::after{display:none}
- :root:root :is(.tera-shell .tera-nav,.club nav,body>main>nav:not([hidden])):has(button:is([aria-current],.active,[data-view][aria-pressed=true]))::after{content:'';position:absolute;position-anchor:--tab;left:anchor(left);top:calc(anchor(bottom) - 3px);width:anchor-size(width);height:3px;pointer-events:none;
-  background:linear-gradient(90deg,var(--cyan),#b8f7ff 50%,var(--magenta));box-shadow:0 0 12px var(--cyan);transition:left .38s var(--dash),top .2s var(--dash),width .38s var(--dash)}
-}
-/* Seletores de modo e grupos de abas internas */
-:root:root .tera-shell .modes{--cut:9px;border-radius:0;padding:3px;background:#0a1029;border:1px solid var(--line);clip-path:var(--chamfer)}
-:root:root .tera-shell .modes button{border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background-color .18s,color .18s,transform .22s var(--spring)}
-:root:root .tera-shell .modes button[aria-pressed=true]{background:linear-gradient(160deg,#5cf0ff,#19c6f0)!important;color:var(--on-hot)!important}
+/* Grupo de abas internas */
+:root:root .tera-shell .quick-path{display:flex;flex-wrap:nowrap;gap:0;padding:4px;overflow-x:auto;scrollbar-width:none}
+:root:root .tera-shell .quick-path button{flex:1 0 auto;min-height:42px;padding:0 16px;border:0!important;border-radius:var(--r);background:none!important;color:var(--soft)!important;font-size:15px;font-weight:650;box-shadow:none!important;transition:color .16s,background-color .16s}
+:root:root .tera-shell .quick-path button:hover{color:var(--text)!important}
+:root:root .tera-shell .quick-path button[aria-pressed=true]{background:var(--s3)!important;color:var(--text)!important;box-shadow:inset 0 -2px 0 var(--cyan)!important}
+:root:root :is(.tera-shell,.club,.tc-access,body>header,body>main,#roomChat) :is(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #fff!important;outline-offset:-3px!important}
 
 /* ───────── Campos ───────── */
 :root:root .tera-shell :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea),
 :root:root .club :is(input:not([type=checkbox],[type=range],[type=color],[type=file]),select),
 :root:root .tc-access input,
-:root:root body:has(>header) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea){
- border:1px solid #33458c;border-bottom:2px solid #4a63c9;border-radius:0;background-color:#060a1d;color:var(--ice);box-shadow:var(--well);transition:border-color .16s,box-shadow .16s}
-:root:root :is(.tera-shell,.club,body:has(>header)) select{appearance:none;background-image:var(--chevron)!important;background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:12px 8px!important;padding-right:32px}
-:root:root :is(.tera-shell,.club,.tc-access,body:has(>header)) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea):hover:not(:disabled){border-color:#5c78e6}
-:root:root :is(.tera-shell,.club,.tc-access,body:has(>header)) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea):focus{border-color:var(--cyan);box-shadow:inset 0 -10px 18px -12px #19e3ff8a,0 0 0 1px #19e3ff66}
-:root:root :is(.tera-shell,.club,body:has(>header)) ::placeholder{color:#8495c4;opacity:1}
-:root:root :is(.tera-shell,.club) option,:root:root body>main option{background:#0c1330;color:var(--ice)}
-:root:root ::file-selector-button{font:inherit;font-weight:700;border:0;padding:8px 14px;margin-right:12px;background:var(--cyan);color:var(--on-hot);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);cursor:pointer}
-
-/* Slider: trilho com marcas e cursor em losango */
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]{appearance:none;height:30px;min-height:30px;padding:0;border:0;background:transparent;cursor:pointer;clip-path:none}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-webkit-slider-runnable-track{height:8px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#05070f 0 10%),linear-gradient(90deg,var(--cyan),var(--plasma) 60%,var(--magenta));clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-moz-range-track{height:8px;background:linear-gradient(90deg,var(--cyan),var(--plasma) 60%,var(--magenta))}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-7px;background:linear-gradient(135deg,#fff,var(--cyber));border:3px solid #05070f;rotate:45deg;transition:scale .2s var(--spring)}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:0;background:var(--cyber);border:3px solid #05070f;rotate:45deg}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]:is(:hover,:active)::-webkit-slider-thumb{scale:1.22}
-/* O trilho fica fora do recorte: ele cortaria o cursor. */
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-webkit-slider-runnable-track{clip-path:none}
-
+:root:root body:has(>header) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea){min-height:44px;border:1px solid var(--hair-2)!important;border-radius:var(--r)!important;background-color:#090d1a!important;color:var(--text);font-weight:500;box-shadow:inset 0 2px 6px #0007;transition:border-color .16s,box-shadow .16s}
+:root:root :is(.tera-shell,.club,body:has(>header)) select{appearance:none;background-image:var(--chevron)!important;background-repeat:no-repeat!important;background-position:right 13px center!important;background-size:12px 8px!important;padding-right:34px!important;text-overflow:ellipsis}
+:root:root :is(.tera-shell,.club,.tc-access,body:has(>header)) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea):focus{border-color:var(--cyan)!important;box-shadow:0 0 0 3px #35e4ff33;outline:0!important}
+:root:root :is(.tera-shell,.club,body:has(>header)) ::placeholder{color:#8794b8;opacity:1}
+:root:root :is(.tera-shell,.club,body>main) option{background:#121930;color:var(--text)}
+:root:root ::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:3px;padding:9px 14px;margin-right:12px;background:var(--s3);color:var(--text);cursor:pointer}
+/* Slider */
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]{appearance:none;height:30px;min-height:30px;padding:0;border:0;background:transparent;cursor:pointer}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#2b3a66,var(--cyan) 50%,#2b3a66)}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#2b3a66,var(--cyan) 50%,#2b3a66)}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:24px;margin-top:-10px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 0 4px #0d1222,0 0 16px 2px #35e4ffa6;transition:scale .18s var(--spring)}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]::-moz-range-thumb{width:14px;height:24px;border:0;border-radius:3px;background:#fff}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=range]:active::-webkit-slider-thumb{scale:1.15}
 /* Interruptor */
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=checkbox]{appearance:none;flex:none;width:40px;height:20px;min-height:20px;padding:0;margin:0;vertical-align:middle;border:1px solid #4a63c9;border-radius:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);cursor:pointer;
- background:linear-gradient(100deg,#8fa2dd 0 100%) 5px 50%/13px 10px no-repeat #070c22;transition:background-position .24s var(--spring),background-color .16s}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=checkbox]:checked{background-image:linear-gradient(#03141c,#03141c);background-color:var(--cyan)!important;background-position:20px 50%;border-color:#b8f7ff}
-:root:root :is(.tera-shell,.club,body:has(>header)) input[type=checkbox]{background-size:13px 10px!important;background-repeat:no-repeat!important}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=checkbox]{appearance:none;flex:none;width:40px;height:22px;min-height:22px;padding:0;margin:0;vertical-align:middle;border:0;border-radius:11px;cursor:pointer;background:radial-gradient(circle,#fff 7px,transparent 7.6px) 0 50%/22px 22px no-repeat #33406b!important;transition:background-position .2s var(--ease)}
+:root:root :is(.tera-shell,.club,body:has(>header)) input[type=checkbox]:checked{background-color:#12a8d6!important;background-position:18px 50%!important}
 :root:root :is(.tera-shell,.club,body:has(>header)) input[type=checkbox]:disabled{opacity:.5}
 
-/* ───────── Cartões, tabelas e listas ───────── */
-:root:root .tera-shell :is(.tera-fixture,.clubs>div),:root:root body>main .game{--cut:10px;border-radius:0;clip-path:var(--chamfer);transition:transform .24s var(--spring),border-color .16s,filter .16s}
-@media(hover:hover){:root:root .tera-shell :is(.tera-fixture,.clubs>div):hover,:root:root body>main .game:hover{transform:translateY(-4px) scale(1.015);border-color:var(--cyan);filter:brightness(1.18)}}
-:root:root .tera-shell .tera-fixture.border-amber-500{border-color:var(--cyan);box-shadow:inset 4px 0 0 var(--cyan)}
-:root:root :is(.tera-shell thead,.club .standings thead,body>main thead),:root:root body>main :is(#stats,#desk,#cup) thead th{background:#111a44;color:#a5f1ff}
-:root:root :is(.tera-shell,.club .standings,body>main) thead th{border-bottom:2px solid #19e3ff73}
-:root:root :is(.tera-shell,.club .standings,body>main) tbody tr{transition:background-color .12s,box-shadow .12s}
-:root:root :is(.tera-shell,.club .standings,body>main) tbody tr:hover{background:#19e3ff17;box-shadow:inset 3px 0 0 var(--cyan)}
+/* ───────── Cartões e tabelas ───────── */
+:root:root .tera-shell .tera-main .clubs>div{gap:6px;padding:16px 8px;border-radius:var(--r)!important;background:radial-gradient(ellipse 90% 70% at 50% 0,color-mix(in srgb,var(--club,#35e4ff) 24%,transparent),transparent),var(--s2)!important;transition:transform .24s var(--spring),box-shadow .2s}
+:root:root .tera-shell .clubs :is(img,svg){width:52px!important;height:52px!important;max-width:52px;max-height:52px;filter:drop-shadow(0 8px 8px #0009)}
+:root:root .tera-shell .clubs small{color:var(--soft);font-size:13px;letter-spacing:0}
+@media(hover:hover){:root:root .tera-shell .tera-main :is(.clubs>div,.tera-fixture):hover,:root:root body>main .game:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--hair-2),0 18px 30px -16px #000}}
+:root:root .tera-shell .tera-fixture{border:1px solid transparent;border-radius:var(--r);background:var(--s2);box-shadow:inset 0 1px 0 #ffffff0d;transition:transform .24s var(--spring),box-shadow .2s}
+:root:root .tera-shell .tera-fixture.border-amber-500{border-color:var(--cyan)}
+:root:root body>main .game :is(img,span[data-id]){width:32px!important;height:32px!important;object-fit:contain;flex:none}
+:root:root body>main .game.next{border-color:var(--cyan)!important}
+:root:root :is(.tera-shell,.club .standings,body>main) thead :is(th,tr),:root:root :is(.tera-shell,body>main) thead,:root:root body>main :is(#stats,#desk,#cup) th{background:transparent;color:var(--soft);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+:root:root :is(.tera-shell,.club .standings,body>main) thead th{border-bottom:1px solid var(--hair-2)}
+:root:root :is(.tera-shell,body>main) tbody tr:nth-child(even){background:transparent}
+:root:root :is(.tera-shell,.club .standings,body>main) tbody tr:hover{background:#35e4ff12}
 :root:root :is(.tera-shell,.club,body>main) :is(progress,meter){accent-color:var(--cyan)}
-:root:root :is(.club details,.tera-shell details,body>main details) summary{color:#b8f7ff}
-:root:root :is(.club,.tera-shell,body>main) summary::marker{color:var(--cyan)}
 
-/* Tela vazia: alvo à espera */
-:root:root .tera-shell :is(.record-empty,.plot-empty){background:radial-gradient(circle at 50% 44%,transparent 62px,#19e3ff33 63px 64px,transparent 65px 92px,#a855ff33 93px 94px,transparent 95px),#0a102a!important;border:1px dashed #3a4f9e;border-radius:0}
-
-/* ───────── Janelas ───────── */
-:root:root .tera-shell [role=dialog]{--cut:18px;--rim:#19e3ff8c;border:1px solid var(--rim);border-radius:0;clip-path:var(--chamfer);background:var(--edge-a),var(--edge-b),var(--carbon),radial-gradient(ellipse 80% 160px at 30% 0,#19e3ff33,transparent),linear-gradient(165deg,#1c276a,#0d1438 38%,#080c20)!important;box-shadow:0 1px 0 #ffffff40 inset,0 30px 90px #000,0 0 60px #19e3ff2e;animation:hud-open .3s var(--dash)}
-:root:root .tera-shell .modal-bar{border-bottom:1px solid #19e3ff59}
-@keyframes hud-open{from{opacity:0;clip-path:polygon(0 49%,100% 49%,100% 49%,100% 51%,0 51%,0 51%)}}
-
-/* ───────── Destaques da Copa ───────── */
-:root:root .tera-shell .tera-main .match-banner:not(.league){--cut:22px;border:1px solid #19e3ff80!important;border-radius:0;clip-path:var(--chamfer);background:radial-gradient(ellipse 46% 130% at 80% 50%,#19e3ff52,transparent),radial-gradient(ellipse 40% 120% at 100% 100%,#ff3dc85c,transparent),linear-gradient(112deg,#0b1132,#1a2160 58%,#2b1660)!important}
-:root:root .tera-shell .match-banner :is(em,.season-tag){color:var(--cyber)}
-:root:root .tera-shell .match-banner h1{text-shadow:0 0 26px #19e3ff73}
-:root:root .tera-shell .champion{--cut:20px;border:1px solid #ffd60a8c!important;border-radius:0;clip-path:var(--chamfer);background:repeating-conic-gradient(from 0deg at 50% 42%,#ffd60a0f 0 6deg,transparent 6deg 15deg),radial-gradient(circle at 50% 42%,#ffd60a47,transparent 48%),linear-gradient(150deg,#2a1454,#10143c)!important}
+/* ───────── Destaques ───────── */
+:root:root .tera-shell .tera-main .match-banner{padding:clamp(22px,3vw,40px)!important;border:1px solid var(--hair-2)!important;border-radius:6px!important;background:radial-gradient(ellipse 46% 120% at 84% 30%,#1f9fd18c,transparent),radial-gradient(ellipse 50% 120% at 62% 120%,#5b35c480,transparent),#0c1224!important;box-shadow:var(--lift)}
+:root:root .tera-shell .match-banner::before{display:none}
+:root:root .tera-shell .tera-main .match-banner h1{font-size:clamp(38px,5vw,64px)!important;letter-spacing:-.025em!important;line-height:1}
+:root:root .tera-shell .match-banner em{color:var(--cyan);font-style:normal}
+:root:root .tera-shell .match-banner .season-tag{color:var(--soft);font-size:14px;letter-spacing:0;text-transform:none}
+:root:root .tera-shell .match-banner .season-tag span{display:none}
+:root:root .tera-shell .match-banner p{color:#c6d2ee;font-size:15px}
+:root:root .tera-shell .match-banner .fixture-preview{border:1px solid var(--hair-2)!important;border-radius:6px!important;background:#0a0f1ee6!important;box-shadow:0 20px 40px -20px #000}
+:root:root .tera-shell .match-banner .fixture-preview small{color:var(--soft);letter-spacing:0;text-transform:none;font-size:13px}
+:root:root .tera-shell .match-banner .fixture-preview strong{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--r);clip-path:var(--cut);background:linear-gradient(180deg,#5cebff,#1cc4ea)!important;color:var(--on-cyan)!important;font-size:15px}
+:root:root .tera-shell .champion{border:1px solid #ffcf4a59!important;border-radius:6px!important;background:radial-gradient(ellipse 70% 60% at 50% 26%,#ffcf4a40,transparent),linear-gradient(180deg,#1d1a2c,#0d1222)!important;box-shadow:var(--lift)}
 :root:root .tera-shell .champion::before{display:none}
-:root:root .tera-shell .champion h2{color:#fff;text-shadow:0 0 22px #ffd60a8c}
+:root:root .tera-shell .champion h2{font-size:clamp(26px,2.4vw,36px);color:#fff}
+:root:root .tera-shell .champion small{color:var(--gold);font-size:14px;letter-spacing:0;text-transform:none;--icon-b:#fff}
+:root:root .tera-shell .champion p{color:var(--soft);letter-spacing:0;font-size:15px}
+:root:root .tera-shell .champion button{color:var(--text)}
+:root:root .tera-shell .cv-podium{border:0!important;background:none!important;padding:0;gap:14px}
+:root:root .tera-shell .cv-podium>:not(input,select,label){border:1px solid var(--hair);border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--metal) 26%,#141c33),#0d1222)!important;box-shadow:inset 0 2px 0 var(--metal)}
+:root:root .tera-shell .cv-podium>*{--metal:#d08a56}
+:root:root .tera-shell .cv-podium>:nth-child(1){--metal:#ffcf4a}
+:root:root .tera-shell .cv-podium>:nth-child(2){--metal:#c9d6f2}
 
-/* Blocos de dados dos painéis antigos: mesma matéria, um nível abaixo. */
-:root:root .tera-shell .tera-main :is(.imp-box,.imp-row,.squad-sectors>*,.club-summary>*,.record-card,.match-stats,.ft-wire,.ft-workbench,.trade-note,.duel-history,.arrival,.scope,.stat-tile),
-:root:root body>main :is(.report-event,.report-stat,.rank,.balance){box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -2px 0 #0000006b}
-:root:root .tera-shell .clubs>div,:root:root .tera-shell .tera-fixture{box-shadow:inset 0 1px 0 #ffffff38,inset 0 -3px 0 #00000073}
-:root:root .tera-shell .clubs :is(img,svg){filter:drop-shadow(0 6px 5px #000000b3)}
+/* ───────── Janela ───────── */
+:root:root .tera-shell [role=dialog]{padding:0 24px 24px;border:1px solid var(--hair-2)!important;border-radius:8px!important;background:linear-gradient(180deg,#18213d,#0d1222 40%)!important;box-shadow:0 50px 100px #000;animation:open .26s var(--ease)}
+:root:root .tera-shell .modal-bar{position:sticky;top:0;z-index:3;margin:0 -24px 20px;padding:16px 24px;background:#161e37;border-bottom:1px solid var(--hair)}
+:root:root .tera-shell .modal-bar h3{font-size:21px}
+:root:root .tera-shell [role=dialog] .setup-submit{bottom:-24px;margin-inline:-24px;padding:16px 24px;background:#0f1527;border-top:1px solid var(--hair)}
+@keyframes open{from{opacity:0;transform:translateY(16px) scale(.985)}}
 
 /* ───────── TeraClub ───────── */
-:root:root .club .hero{--cut:22px;border:1px solid var(--line)!important;border-radius:0;clip-path:var(--chamfer);
- background:linear-gradient(100deg,#070b1cf2 12%,#0c1238cc 60%,#0c123899),repeating-linear-gradient(115deg,var(--kit) 0 60px,var(--trim) 60px 118px)!important}
-:root:root .club .hero .metrics{--cut:10px;border-radius:0;clip-path:var(--chamfer);background:#070b1ce0;border:1px solid #ffffff2e}
-:root:root .club .metrics b{color:var(--cyber);font-size:clamp(24px,2.4vw,34px);line-height:1.1}
-:root:root .club :is(.comparison,.pending-trade,.trade-summary,.reading-balance,.trade-deltas,.cup-records,.rating-peak,.evolution,.player-record,.field-list,.readable-player,.arrival,.trophy-wall>*,.notice,footer){border-radius:0!important}
-:root:root .club :is(main>footer,.reading-balance,.field-list){--cut:12px;clip-path:var(--chamfer);background:var(--edge-a),var(--edge-b),#0a102af7;border:1px solid var(--line)}
-:root:root .club .field-list button{margin-bottom:6px}
-:root:root .club .notice:not(:empty){background:#2a1454;color:#fff;border-left:4px solid var(--magenta)}
-:root:root .club .warn{color:var(--cyber)}
-:root:root .club .pitch{border-radius:0;background:radial-gradient(ellipse at 50% 42%,#19e3ff2b,transparent 66%),repeating-linear-gradient(#0d4a52 0 9%,#0a3f49 9% 18%);box-shadow:inset 0 0 60px #020a18b0,inset 0 0 0 2px #19e3ff8c,0 0 34px #19e3ff26}
-:root:root .club .pitch :is(.lines,.lines i,.lines::before,.lines::after){border-color:#a5f1ff99}
-:root:root .club :is(.pitch,.squad-deck) button.card[aria-pressed=true] .player-foil{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px var(--cyan))}
-:root:root .tc-access section{--cut:24px;--rim:#19e3ff80;border:1px solid var(--rim);border-radius:0;clip-path:var(--chamfer);background:var(--edge-a),var(--edge-b),linear-gradient(165deg,#18225a,#0a1030 45%);box-shadow:none}
-:root:root .tc-access :is(section>svg,h1 span){color:var(--cyan)}
+:root:root .club .hero{border:1px solid var(--hair)!important;border-radius:6px!important;background:radial-gradient(ellipse 50% 130% at 8% 50%,color-mix(in srgb,var(--kit) 58%,transparent),transparent),radial-gradient(ellipse 46% 120% at 100% 0,color-mix(in srgb,var(--trim) 26%,transparent),transparent),#0c1224!important;box-shadow:var(--lift)}
+:root:root .club .hero::after{height:3px}
+:root:root .club .hero h1{font-size:clamp(32px,4.4vw,56px);letter-spacing:-.025em!important}
+:root:root .club .hero .metrics{border:0;border-left:1px solid var(--hair-2);border-radius:0;background:none}
+:root:root .club .metrics b{font-size:clamp(26px,2.6vw,36px);line-height:1.1;color:#fff}
+:root:root .club :is(small:not(.player-foil small),.metrics small){letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;color:var(--soft)}
+:root:root .club main>footer{border:1px solid var(--hair);border-radius:6px;background:var(--s1)}
+:root:root .club .field-list button{padding:0 12px}
+:root:root .club .pitch{border-radius:6px;background:radial-gradient(ellipse at 50% 40%,#3cd6a63b,transparent 68%),repeating-linear-gradient(#0f5147 0 9%,#0d493f 9% 18%);box-shadow:inset 0 0 0 1px #ffffff26,var(--lift)}
+:root:root .club .pitch :is(.lines,.lines i,.lines::before,.lines::after){border-color:#ffffff59}
+:root:root .club .pitch button.card[aria-pressed=true] .player-foil{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px var(--cyan))}
+:root:root .club .pitch-panel>.actions{margin-bottom:12px}
+:root:root .club .move-hint{color:var(--soft)}
+:root:root .club .notice:not(:empty){border-radius:var(--r);background:var(--s3);color:var(--text)}
+:root:root .club .warn{color:var(--gold)}
+:root:root .tc-access section{border:1px solid var(--hair-2);border-radius:8px;background:linear-gradient(180deg,#18213d,#0d1222);box-shadow:0 50px 100px #000}
+:root:root .tc-access section>svg{color:#fff}
+:root:root .tc-access h1{font-size:46px}
+:root:root .tc-access h1 span{color:var(--cyan)}
+:root:root .tc-access small{letter-spacing:0;font-size:13px}
 
 /* ───────── Tera TV ───────── */
-:root:root body>main>:is(#cup,#desk,#pre){--cut:18px;margin:16px 0;padding:clamp(14px,2.4vw,30px);border:1px solid var(--line);border-radius:0;clip-path:var(--chamfer);background:var(--edge-a),var(--edge-b),var(--carbon),radial-gradient(ellipse 70% 160px at 22% 0,#4a63c95c,transparent),linear-gradient(165deg,#1a2558,#0f1740 34%,#0a0f2b)}
-:root:root body>main .game :is(img,span[data-id]){width:36px!important;height:36px!important;object-fit:contain;flex:none}
-:root:root body>main .game{background:linear-gradient(165deg,#1f2c69,#111944);border-color:#3a4f9e;box-shadow:inset 0 1px 0 #ffffff38,inset 0 -3px 0 #00000073}
-:root:root body>main>#lobby{--cut:34px;border:1px solid #19e3ff80;border-radius:0;clip-path:var(--chamfer);background:radial-gradient(ellipse 50% 90% at 84% 40%,#19e3ff3d,transparent),radial-gradient(ellipse 46% 70% at 100% 100%,#ff3dc852,transparent),linear-gradient(118deg,#0b1132 38%,#1b1f63)}
-:root:root body>main h1{text-shadow:0 0 34px #19e3ff66}
-:root:root body>main h1 em{color:var(--cyan)}
-:root:root body:has(>header) :is(.pitch,#match aside){--cut:14px;background:#0b1130f2!important;border:1px solid var(--line);border-radius:0;box-shadow:inset 0 1px 0 #ffffff14}
-:root:root body>#roomChat{background:#0a1030fa!important;border-color:var(--line);border-top:3px solid var(--magenta);border-radius:0;box-shadow:0 0 40px #0009}
-:root:root body>header #status{border-radius:0;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);background:#1a2355;border:0;color:var(--ice)}
-:root:root body>header #status.live{background:var(--magenta);color:#24001a;font-weight:800}
-:root:root body>main .balance{display:flex;align-items:center;gap:12px;color:var(--cyber)}
+:root:root body>main>:is(#lobby,#pre){border:1px solid var(--hair-2);border-radius:8px;background:radial-gradient(ellipse 50% 100% at 88% 30%,#1f9fd180,transparent),radial-gradient(ellipse 60% 100% at 70% 120%,#e01a6f59,transparent),#0c1224;box-shadow:var(--lift)}
+:root:root body>main>:is(#lobby,#pre) h1{font-size:clamp(42px,6vw,84px);letter-spacing:-.035em!important}
+:root:root body>main h1 em{color:var(--cyan);font-style:normal}
+:root:root body>main small{letter-spacing:0;font-size:13px;font-weight:500;text-transform:none}
+:root:root body>main #lobby .art{opacity:.1}
+:root:root body:has(>header) :is(#screen>.bar,#match aside>.bar){background:none;border-bottom:1px solid var(--hair);padding:12px 16px}
+:root:root body:has(>header) :is(#screen>.bar,#match aside>.bar) b,:root:root body .chat-title strong{font-style:normal;font-size:17px;letter-spacing:0;text-transform:none;color:var(--text)}
+:root:root body>#roomChat{border:1px solid var(--hair);background:#0c1120f7!important;box-shadow:0 0 60px #000a}
+:root:root body>#roomChat #messages>*{padding-inline:12px}
+:root:root body>main :is(.possession,#screen .tools){padding-inline:14px}
+:root:root body>main .cupHead{align-items:center;margin-bottom:18px}
+:root:root body>main .cupHead h2{font-size:clamp(24px,3vw,36px);margin:2px 0 0}
+:root:root body>main .balance{display:flex;align-items:center;gap:14px;padding:16px;font-size:20px;color:var(--text)}
 .tera-coin{display:inline-block;flex:none;width:1.35em;height:1.35em;vertical-align:-.3em;background:url('./teracoin.svg') center/contain no-repeat}
-:root:root body>main .balance .tera-coin{width:44px;height:44px;filter:drop-shadow(0 0 10px #ffd60a80)}
+:root:root body>main .balance .tera-coin{width:44px;height:44px}
+:root:root body>header :is(#toggleChat,#profile){display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:none}
+:root:root body>header :is(#toggleChat,#profile)[hidden]{display:none}
+:root:root body>main .choices button{flex:1 1 130px;min-height:58px}
 
-/* Partida em andamento: materiais lisos ao redor do campo. Na medição em
-   renderização por software, passou de cerca de 48 para 58 quadros por segundo. */
-:root:root .tera-shell .animate-pulse{animation:none;box-shadow:0 0 0 3px #ff3b6b40,0 0 12px #ff3b6b}
-:root:root:root .tera-shell:has(.playing-tv){background:linear-gradient(#0a1030,#05070f 720px)!important}
-:root:root:root .tera-shell:has(.playing-tv) :is(.tera-panel,.ct-box,.stadium-audio){background:#0f1740!important;box-shadow:none!important}
+/* O halo dos times começa no placar, sem invadir as abas. */
+:root:root body #match::before{inset:0 0 auto}
+:root:root .tera-shell .match-banner .ball-art{right:-1px;width:50%}
+:root:root .tera-shell label>input[type=checkbox]{margin-right:8px}
+
+/* ───────── Respiro e encaixe ───────── */
+:root:root .tera-shell .tera-main>*+*{margin-top:0}
+:root:root .tera-shell .stadium-audio{display:flow-root;padding:8px 14px;border:0;border-radius:var(--r);background:var(--s2)}
+:root:root .tera-shell .stadium-audio .sound-deck{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0}
+:root:root .tera-shell .stadium-audio .sound-deck>button{border:0;border-radius:var(--r);background:var(--s3)}
+:root:root .tera-shell .tera-main .intro-actions{padding:8px 14px;gap:10px;border:0;border-radius:var(--r);background:var(--s2)}
+:root:root .tera-shell .tera-main .intro-actions button{border:0;border-radius:var(--r);background:var(--s3);color:var(--text)}
+:root:root .tera-shell .tera-main .intro-actions button:last-child{background:var(--cyan);color:var(--on-cyan)}
+:root:root body>main details{padding-inline:14px}
+:root:root :is(.tera-shell,.club,body>main) :is(button,select,input){max-width:100%}
+:root:root .tera-shell :is(.tera-btn,.tera-gold){min-width:0}
+
+/* Partida no ar: nada de luz nem sombra em volta do campo, por fluidez. */
+:root:root:root .tera-shell:has(.playing-tv){background:#080c18!important}
+:root:root:root .tera-shell:has(.playing-tv) .tera-main :is(.tera-panel,.ct-box,.stadium-audio){background:var(--s1)!important;box-shadow:none!important}
 
 /* ───────── Troca de tela ───────── */
-:root:root .tera-shell .tera-main[data-screen]{animation:hud-in .34s var(--dash)}
-:root:root .club main>.two>*,:root:root .club main>section{animation:hud-in .34s var(--dash)}
-@keyframes hud-in{from{opacity:0;transform:translateX(22px)}}
-
-/* ───────── Chanfro real ─────────
-   Com corner-shape a borda acompanha o corte e a sombra sai do painel,
-   sem recortar o que está dentro. Os demais navegadores usam o clip-path. */
-@supports(corner-shape:bevel){
- :root{--edge-a:linear-gradient(transparent,transparent);--edge-b:linear-gradient(transparent,transparent)}
- :root:root .tera-shell :is(.tera-panel,.ct-box,.tera-btn,.tera-gold,.clubs>div,.tera-fixture,.modes,.match-banner:not(.league,#_),.champion,[role=dialog]),
- :root:root .tera-shell .tera-main .section-intro,
- :root:root .club :is(main>section,.two>section,.control,.museum,.hero,.hero .metrics,main>footer,.reading-balance,.field-list),
- :root:root .club button:not(.card,.squad-deck button,.trophy-wall button,nav button),
- :root:root .tc-access :is(section,button),
- :root:root body>main>:is(#cup,#desk,#pre,#lobby),
- :root:root body:has(>header) :is(#desk>section,.boards>section,.tv-chances,.game,#profile,#toggleChat,#join button,#compose button,.tools button,#fold,#local-motion,#desk button,#find,#next button,.reportTabs button,#restore button){
-  clip-path:none;border-radius:var(--cut) 0!important;corner-shape:bevel}
- :root:root .tera-shell .tera-main>.tera-panel,:root:root .tera-shell .tera-main>*>.tera-panel,:root:root .tera-shell .tera-main .section-intro,:root:root .tera-shell .tera-main .match-banner:not(.league),:root:root .tera-shell .champion,
- :root:root .club :is(main>section,.two>section,.control,.museum,.hero,main>footer),
- :root:root body>main>:is(#cup,#desk,#pre,#lobby){box-shadow:var(--lift)}
- :root:root .tera-shell .tera-main .section-intro{box-shadow:inset 5px 0 0 var(--cyan),var(--lift)}
- :root:root .tera-shell :is(.clubs>div,.tera-fixture),:root:root body>main .game{box-shadow:inset 0 1px 0 #ffffff38,inset 0 -3px 0 #00000073,0 7px 14px -3px #000000b3}
- :root:root .tera-shell :is(.tera-btn,.tera-gold):not(:disabled),:root:root .club button:not(.card,.squad-deck button,.trophy-wall button,nav button,:disabled),:root:root .tc-access form>button,:root:root body:has(>header) :is(#join button,#compose button,.tools button,#fold,.choices button):not(:disabled){box-shadow:inset 0 1px 0 #ffffff59,inset 0 -4px 0 #0000004d,0 5px 10px -2px #000000b3}
- @media(hover:hover){:root:root .tera-shell :is(.tera-btn,.tera-gold,.clubs>div,.tera-fixture):hover:not(:disabled),:root:root .club button:not(.card,.squad-deck button,.trophy-wall button,nav button,:disabled):hover,:root:root body:has(>header) :is(#join button,.tools button,.choices button,.game):hover:not(:disabled){box-shadow:inset 0 1px 0 #ffffff80,inset 0 -4px 0 #0000004d,0 10px 22px -4px #19e3ff80}}
-}
-
-/* ───────── Respiro e encaixe ─────────
-   Nenhum controle encosta na moldura do próprio painel. */
-:root:root .tera-shell .tera-main .catalog-search{padding:12px;align-items:stretch}
-:root:root .tera-shell .tera-main .catalog-search>input{min-height:48px}
-:root:root .tera-shell .stadium-audio,:root:root .tera-shell .playing-tv .stadium-audio{display:flow-root;padding:8px 12px;border:1px solid var(--line);background:#0a102ae6;box-shadow:var(--well)}
-:root:root .tera-shell .stadium-audio .sound-deck{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0}
-:root:root .tera-shell .stadium-audio summary{padding-inline:0}
-:root:root .tera-shell .tera-main .match-intro .intro-actions,:root:root .tera-shell .tera-main .intro-actions{padding:8px 12px;gap:10px;border:1px solid var(--line)}
-:root:root .tera-shell [role=dialog] .setup-submit{padding:12px;bottom:-20px;background:#0c1238;border-top:1px solid var(--line)}
-:root:root .tera-shell .modes{padding:5px}
-:root:root .club .pitch-panel>.actions{margin-bottom:12px}
-:root:root body>main :is(.possession,#screen .tools){padding-inline:12px}
-:root:root .tera-shell .tera-nav .menu-more{font-size:13px;line-height:1.2}
-:root:root .tera-shell .ct-box{padding:12px}
-:root:root .tera-shell .ct-box>summary{padding:6px 2px;background:none}
-:root:root body>main details{padding-inline:12px}
-:root:root body>#roomChat #messages>*{padding-inline:10px}
-:root:root :is(.tera-shell,.club,body>main) :is(button,select,input){max-width:100%}
-:root:root .tera-shell :is(.tera-btn,.tera-gold){min-width:0;overflow-wrap:anywhere}
-
-/* Tablet: o menu fica numa linha só e rola, no lugar de duas fileiras. */
-@media(min-width:761px) and (max-width:1250px){
- :root:root .tera-shell .tera-header .tera-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;padding:0 14px}
- :root:root .tera-shell .tera-header .tera-nav button:not(.menu-more){flex:none;white-space:nowrap;font-size:16px;padding:10px 12px;min-height:44px}
-}
+:root:root .tera-shell .tera-main[data-screen],:root:root .club main>:is(.two,section){animation:enter .32s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
 
 /* ───────── Celular ───────── */
-@media(max-width:620px){
- :root:root .club nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
- :root:root .club nav button:not(#_){flex:none;min-width:0;padding-inline:14px}
- :root:root .club>header{padding-inline:3%}
- :root:root body>main>#lobby{--cut:20px}
- :root:root .tera-shell .tera-main{padding-inline:10px}
- :root:root .tera-shell .stadium-audio .sound-deck>*{flex:1 1 44%}
+@media(max-width:860px){
+ :root:root .tera-header .site-nav{display:block;padding:0}
+ :root:root .tera-header .nav-main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+ :root:root .tera-header .nav-main>button{flex-direction:column;justify-content:center;gap:5px;min-height:58px;padding:6px 0;font-size:11.5px;letter-spacing:-.01em}
+ :root:root .tera-header .nav-main>button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ :root:root .tera-header .nav-main>button::after{inset-inline:18%!important}
+ :root:root .tera-header .site-nav .nav-menu{display:flex!important}
+ :root:root .tera-header .site-nav .nav-menu[data-current=true]{color:var(--text)}
+ :root:root .tera-header .nav-groups{display:none;margin:0}
+ :root:root .tera-header .site-nav[data-open=true] .nav-groups{display:grid;gap:14px;padding:16px;border-top:1px solid var(--hair);max-height:62vh;overflow:auto}
+ :root:root .tera-header .nav-label{display:none!important}
+ :root:root .tera-header .nav-pop,:root:root .tera-header .nav-group[data-open=true] .nav-pop{position:static;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;animation:none}
+ :root:root .tera-header .nav-pop small{display:block!important;grid-column:1/-1;color:var(--soft);font-size:13px}
+ :root:root .tera-header .nav-pop button{background:var(--s2);white-space:normal;text-align:left;font-size:14px;line-height:1.2;padding:0 12px}
+}
+@media(max-width:760px){
+ :root:root .tera-shell .tera-header .topline{padding-block:10px!important}
+ :root:root .tera-shell .modes button{flex:1 1 0;min-width:0;padding-inline:8px}
+ :root:root .tera-shell .tera-main{padding-inline:12px}
+ :root:root .tera-shell .tera-main .section-intro{gap:14px;padding:4px 0 18px!important}
+ :root:root .tera-shell .intro-tile{width:54px;height:54px}
+ :root:root .tera-shell .intro-tile svg{width:28px;height:28px}
+ :root:root .club nav button:not(#_){min-width:0;flex:none}
+ :root:root .club .hero .metrics{border-left:0;border-top:1px solid var(--hair-2)}
+ :root:root body>main>:is(#lobby,#pre){padding:24px 18px}
 }
 
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
-:root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],button::after),:root.quiet-view:root button::after{animation:none!important}
+:root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}
 :root:root .tera-shell[data-quiet=true] :is(button,.tera-fixture,.clubs>div):is(:hover,:active),:root.quiet-view:root :is(button,.game):is(:hover,:active){transform:none!important}
 @media(prefers-reduced-motion:reduce){
  :root:root :is(.tera-shell,.club,.tc-access,body>header,body>main,#roomChat) :is(*,*::before,*::after){transition:none!important}
- :root:root .tera-shell .tera-main[data-screen],:root:root .tera-shell [role=dialog],:root:root .club main :is(section,.two>*),:root:root nav button::after{animation:none!important}
+ :root:root .tera-shell .tera-main[data-screen],:root:root .tera-shell [role=dialog],:root:root .club main>*,.nav-pop,:root:root nav button::after{animation:none!important}
  :root:root :is(.tera-shell,.club,.tc-access,body>header,body>main) :is(button,.tera-fixture,.clubs>div,.game):is(:hover,:active):not(.card){transform:none!important}
 }

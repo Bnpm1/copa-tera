@@ -14,7 +14,8 @@ import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,dr
 import {gunzipSync,gzipSync} from 'fflate';
 import { createRadarStream, createRadarPlayback } from './radar-worker.js';
 import React, {useState,useEffect,useMemo,useRef,useId} from 'react';
-import {Trophy, Swords, Radio, Users, ChartNoAxesCombined, Newspaper, Medal, Goal, Settings, Play, Pause, FastForward, Shuffle, ChevronRight, X, Search, Plus, Shield, Flame, Clock, Activity, Cloud, CircleAlert, Star, Check, ArrowUpRight, List, GitBranch, WifiOff, RotateCcw} from 'lucide-react';
+import {Play, Pause, FastForward, ChevronRight, X, Search, Plus, Flame, Cloud, CircleAlert, Star, Check, ArrowUpRight, List, GitBranch, WifiOff, RotateCcw} from 'lucide-react';
+import {Trophy, Swords, Radio, Users, ChartNoAxesCombined, Newspaper, Medal, Goal, Settings, Shuffle, Shield, Clock, Activity, Book} from './Icons.jsx';
 
 /* COPA TERA — single-file React application. Tailwind CSS v3/v4 + lucide-react.
    Private careers use the administrator Firebase account. */
@@ -556,7 +557,7 @@ function load(){
 const cls={panel:'tera-panel rounded-2xl border border-zinc-800 bg-zinc-900/80',btn:'tera-btn inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700 disabled:opacity-35 disabled:cursor-not-allowed',gold:'tera-gold inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-black text-zinc-950 transition hover:bg-amber-400 disabled:opacity-35 disabled:cursor-not-allowed',input:'tera-input w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-amber-500',muted:'text-xs text-zinc-400'};
 function Btn({children,gold=false,className='',...props}){return <button type="button" {...props} className={`${gold?cls.gold:cls.btn} ${className}`}>{children}</button>}
 function Panel({children,className=''}){return <section className={`${cls.panel} ${className}`}>{children}</section>}
-function Heading({icon:Icon,title,sub,right}){return <div className="section-intro mb-5 flex flex-wrap items-center justify-between gap-3"><div><div className="flex items-center gap-2"><Icon size={22} className="text-amber-400"/><h2 className="text-xl font-black tracking-tight sm:text-2xl">{title}</h2></div>{sub&&<p className="mt-1 text-sm text-zinc-400">{sub}</p>}</div>{right}</div>}
+function Heading({icon:Icon,title,sub,right}){return <div className="section-intro mb-5"><span className="intro-tile"><Icon size={30}/></span><div className="intro-text"><h2>{title}</h2>{sub&&<p>{sub}</p>}</div>{right&&<div className="intro-side">{right}</div>}</div>}
 function Modal({title,onClose,children}){const box=useRef(null);
  React.useLayoutEffect(()=>{
   const before=document.activeElement,root=box.current
@@ -5585,7 +5586,7 @@ function Records({data,leagueMode,clubs,go}){
   }
   return [...rows.values()].sort((a,b)=>b.edition-a.edition)
  },[data,recordId,leagueMode])
- return <><Heading title="Almanaque" icon={Medal} sub={(leagueMode?'Liga Tera • Todas as séries':'Copa tradicional')+' • Apenas partidas oficiais com dados salvos'}/>
+ return <><Heading title="Almanaque" icon={Book} sub={(leagueMode?'Liga Tera • Todas as séries':'Copa tradicional')+' • Apenas partidas oficiais com dados salvos'}/>
  <section className="df-archive"><label>Campanhas por clube<select className={cls.input} value={recordId} onChange={e=>RecordClub(e.target.value)}>
  {clubs.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <SeasonGraph rows={campaigns}/>
@@ -6072,7 +6073,7 @@ function BadgePreview({kind,current,name,pos,ovr,creator}){
 
 
 
-const TABS=[['cup','Campeonato',Trophy],['friendly','Amistoso',Swords],['live','Ao Vivo',Radio],['players','Jogadores',Users],['teams','Times',Shield],['market','Mercado',Shuffle],['history','Histórico',Clock],['records','Almanaque',Trophy],['impact','Impacto & Dados',Activity],['press','Imprensa',Newspaper],['hall','Hall da Fama',Medal],['roster','Artilharia & Elencos',Goal]];
+const TABS=[['cup','Campeonato',Trophy],['friendly','Amistoso',Swords],['live','Ao Vivo',Radio],['players','Jogadores',Users],['teams','Times',Shield],['market','Mercado',Shuffle],['history','Histórico',Clock],['records','Almanaque',Book],['impact','Impacto & Dados',Activity],['press','Imprensa',Newspaper],['hall','Hall da Fama',Medal],['roster','Artilharia & Elencos',Goal]];
 function closeEdition(data){
  const t=data.tournament
  if(!t?.games.length||!t.games.every(g=>g.result)||!data.history.some(h=>Number(h.edition)===Number(data.edition)))return data
@@ -6965,14 +6966,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  }}>{nav.filter(([,l])=>l.toLowerCase().includes(jump.trim().toLowerCase())).map(([v,l,Icon])=><button key={v} type="button" onClick={()=>{Tab(v);Jump(null);More(false)}}><Icon size={16}/>{l}</button>)}</div></Modal>}</div>
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
  <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><StudioEntry cupMode={!isLeague} onNext={playNext} canStart={!!next&&!busy&&!isLeague} session={isLeague?null:session} {...{step,paused,speed,radarState,tab}} teams={cupTeams} t={data.tournament} edition={data.edition} clubPhase={shared?.phase}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
- <nav onKeyDown={e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
-  const buttons=[...e.currentTarget.querySelectorAll('button')].filter(x=>x.offsetWidth)
-  const index=buttons.indexOf(e.target)
-  if(index<0)return
-  e.preventDefault()
-  buttons[({Home:0,End:buttons.length-1})[e.key]??(index+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length].focus()
- }} aria-label="Seções" className={more?"tera-nav more-open":"tera-nav"}>{nav.map(([v,l,Icon])=><button key={v} aria-current={tab===v?"page":undefined} onClick={e=>{Tab(v);More(false);e.currentTarget.scrollIntoView({block:"nearest",inline:"center"});window.scrollTo(0,0);}} className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${tab===v?'border-amber-400 text-amber-400':'border-transparent text-zinc-400 hover:text-white'}`}><Icon size={16}/>{l}{v==='live'&&busy&&<span className="h-2 w-2 animate-pulse rounded-full bg-red-500"/>}</button>)}<button className="menu-more" title={TABS.find(x=>x[0]===tab)?.[1]} aria-expanded={more} onClick={()=>More(!more)}>{more?<X size={16}/>:<List size={16}/>}{more?'Fechar':'Mais'}{!more&&nav.slice(3).some(x=>x[0]===tab)&&<small aria-hidden="true">{TABS.find(x=>x[0]===tab)[1]}</small>}</button></nav></header><main ref={content} tabIndex={-1} key={tab==='live'&&session?.kind==='demo'?'teams':tab} data-screen={tab} className="tera-main mx-auto max-w-[1500px] p-4 sm:p-6">{notice&&<div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"><span>{notice}</span><Btn onClick={()=>Notice('')}><X size={14}/></Btn></div>}
+ <SiteNav {...{nav,tab,busy}} open={more} setOpen={More} go={v=>{Tab(v);More(false);window.scrollTo(0,0)}}/></header><main ref={content} tabIndex={-1} key={tab==='live'&&session?.kind==='demo'?'teams':tab} data-screen={tab} className="tera-main mx-auto max-w-[1500px] p-4 sm:p-6">{notice&&<div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"><span>{notice}</span><Btn onClick={()=>Notice('')}><X size={14}/></Btn></div>}
  {tab==='cup'&&<>{control}{nextGame&&!busy&&<NextShortcut {...{nextGame,playNext}}/>}{(!isLeague||!league||!t||leagueView==='match')?<><MatchBanner played={t?.games.filter(g=>g.result).length} total={t?.games.length} clubs={next?sides(next,t).map(id=>teamOf(teams,id)):null} playNext={playNext} busy={busy} nextGame={nextGame} league={isLeague} number={isLeague?league?.season||1:data.edition} detail={isLeague?'4 séries  ·  80 clubes  ·  38 rodadas':t?FORMATS[t.format]:teams.length+' clubes inscritos  ·  Escolha o formato da competição'}/>{t&&<Campaign t={t} teams={teams} league={isLeague?league:null} div={div} go={g=>{Selected(g.id);if(isLeague){showLeague('match');Round(g.round)}requestAnimationFrame(()=>document.querySelector('.home-ground')?.scrollIntoView({block:'center'}))}}/>}</>:<div className="league-status">
  <strong>Temporada {league.season} · Série {div}</strong>
  <span>{t.games.filter(g=>g.result).length} de {t.games.length} jogos</span></div>}
@@ -7274,6 +7268,35 @@ function TitleTimeline({history,league,teams}){
 
 
 
+const NAV_GROUPS=[['Elencos',['players','market','roster']],['Estatísticas',['impact','records','press']],['Arquivo',['history','hall']]];
+// Quatro destinos fixos à vista. O resto fica em três grupos, ou no Menu do celular.
+function SiteNav({nav,tab,busy,open,setOpen,go}){
+ const [group,Group]=useState(''),root=useRef(null)
+ const by=new Map(nav.map(x=>[x[0],x]))
+ const main=[...new Set([...nav.slice(0,3).map(x=>x[0]),'cup','friendly','live','teams'])].slice(0,4)
+ const current=main.includes(tab)?'':by.get(tab)?.[1]
+ useEffect(()=>{
+  if(!group)return
+  const away=e=>{if(!root.current?.contains(e.target))Group('')}
+  const key=e=>{if(e.key==='Escape')Group('')}
+  document.addEventListener('pointerdown',away);document.addEventListener('keydown',key)
+  return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',key)}
+ },[group])
+ const item=v=>{const [id,label,Icon]=by.get(v);return <button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>{Group('');go(id)}}><Icon size={20}/><span>{label}</span>{id==='live'&&busy&&<i className="on-air"/>}</button>}
+ const move=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return
+  const buttons=[...e.currentTarget.querySelectorAll('button')].filter(x=>x.offsetWidth),at=buttons.indexOf(e.target)
+  if(at<0)return
+  e.preventDefault()
+  buttons[({Home:0,End:buttons.length-1})[e.key]??(at+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+buttons.length)%buttons.length].focus()
+ }
+ return <nav ref={root} className="site-nav" data-open={open} aria-label="Seções" onKeyDown={move}>
+  <div className="nav-main">{main.map(item)}<button type="button" className="nav-menu" data-current={!!current} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<List size={20}/>}<span>{open?'Fechar':current||'Menu'}</span></button></div>
+  <div className="nav-groups">{NAV_GROUPS.map(([name,ids])=>{const inside=ids.includes(tab)&&!main.includes(tab);return <div key={name} className="nav-group" data-open={group===name}>
+   <button type="button" className="nav-label" data-current={inside} aria-expanded={group===name} onClick={()=>Group(group===name?'':name)}><span>{inside?by.get(tab)[1]:name}</span><ChevronRight size={16}/></button>
+   <div className="nav-pop"><small>{name}</small>{ids.map(item)}</div></div>})}</div>
+ </nav>
+}
 function useDesktop(){
  const [wide,resize]=useState(()=>window.innerWidth>=1024);
  useEffect(()=>{

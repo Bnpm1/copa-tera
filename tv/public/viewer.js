@@ -1,3 +1,4 @@
+import {iconNode,views} from './icons.js'
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
@@ -329,6 +330,7 @@ function stats(d){
 }
 const $=s=>document.querySelector(s),put=(s,t)=>{const el=$(s);if(el.textContent!==String(t))el.textContent=t}
 $('#standsVolume').oninput=e=>crowdVolume(+e.target.value/100)
+const chatLabel=text=>$('#toggleChat').replaceChildren(iconNode('chat'),text)
 const chatButton=$('#toggleChat'),chatBox=$('#roomChat'),messages=$('#messages'),compose=$('#compose'),draft=$('#chatText')
 const countChars=node('small','')
 countChars.id='chat-count';draft.setAttribute('aria-describedby','chat-count')
@@ -341,7 +343,7 @@ function openChat(open){
  document.body.classList.toggle('has-chat',open)
  chatButton.setAttribute('aria-expanded',String(open))
  if(open){
-  unread=0;chatButton.textContent='Chat'
+  unread=0;chatLabel('Chat')
   follow()
   if(!chatPaused)draft.focus({preventScroll:true})
  }else if(!chatButton.hidden)chatButton.focus({preventScroll:true})
@@ -479,7 +481,7 @@ function chatLine(line,history=false){
  if(line.reply&&(line.reply.host||!muted.has(line.reply.nick)))row.append(node('small','↪ '+line.reply.nick+' · '+line.reply.text))
  row.append(node('p',line.text),lineActions(line))
  addRow(row,history,!line.host&&line.nick===me)
- if(chatBox.hidden&&!history)chatButton.textContent='Chat · '+(++unread)
+ if(chatBox.hidden&&!history)chatLabel('Chat · '+(++unread))
 }
 // Goals and cards from the match appear between the messages. They are local to
 // this viewer and never count as messages.
@@ -546,7 +548,7 @@ function setChatPaused(paused){
  for(const button of burstBar.children)button.disabled=paused
 }
 function syncChat(d){
- chatButton.hidden=false;chatButton.textContent='Chat';unread=0
+ chatButton.hidden=false;chatLabel('Chat');unread=0
  // An emptied room also removes the match cards.
  const cards=d.lines.length?historyLines.filter(l=>l.event):[]
  historyLines.splice(0,historyLines.length,...[...d.lines,...cards].sort((a,b)=>a.at-b.at));setReply(null);refreshChat();follow()
@@ -657,7 +659,7 @@ function say(text){
  const msg=new SpeechSynthesisUtterance(text);msg.volume=+$('#voiceVolume').value/100;msg.lang='pt-BR';msg.pitch=/gol|rede|trave/i.test(text)?1.17:1;msg.rate=info?.speed>1?1.13:1.02;speechSynthesis.speak(msg)
 }
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
-for(const btn of document.querySelectorAll('nav button'))btn.onclick=()=>select(btn.dataset.view)
+for(const btn of document.querySelectorAll('nav button')){btn.prepend(iconNode(views[btn.dataset.view]));btn.onclick=()=>select(btn.dataset.view)}
 $('#crowd').onclick=()=>{
  try{crowd(!ambient);ambient=!ambient;$('#crowd').setAttribute('aria-pressed',ambient);if(ambient)cue(false,info?.teams[0]?.id)}
  catch{put('#crowd','Áudio indisponível')}
