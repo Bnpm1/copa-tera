@@ -2,7 +2,7 @@ import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,crowdSurge} from './pitch.js'
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -651,11 +651,11 @@ $('#crowd').onclick=()=>{
  catch{put('#crowd','Áudio indisponível')}
 }
 // Only events that happen while this viewer watches raise a notice or a card.
-let cardMatch,cardsSeen=new Set(),overlay,danger=dangerWatch()
+let cardMatch,cardsSeen=new Set(),overlay,danger=dangerWatch(),aura
 function matchEvents(d){
  overlay??=createOverlay($('#screen .field'))
  const fresh=cardMatch!==d.match
- if(fresh){cardMatch=d.match;cardsSeen=new Set();danger=dangerWatch();overlay.clear()}
+ if(fresh){cardMatch=d.match;cardsSeen=new Set();danger=dangerWatch();aura=null;overlay.clear()}
  for(const line of [...d.lines].reverse()){
   const kind=noticeFor(line)
   if(!kind)continue
@@ -664,7 +664,9 @@ function matchEvents(d){
   cardsSeen.add(key)
   if(fresh||d.review||d.intro||d.finished)continue
   const team=d.teams[line.side]
-  overlay.show(kind,{color:team?.color,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
+  const actor=specs.find(z=>z.i===line.side&&z.p.name===line.name),sector=actor&&auraSector(actor.p.pos)
+  if(kind==='aura'&&actor)aura={id:actor.id,sector,until:performance.now()+3200}
+  overlay.show(kind,{color:team?.color,sector,crest:kind==='goal'&&team?badge(team.id,team.name):null,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
   if(cardKinds[kind])eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
  }
 }
@@ -948,7 +950,7 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null})
+ drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }

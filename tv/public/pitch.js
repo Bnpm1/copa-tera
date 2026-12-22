@@ -40,6 +40,8 @@ const sceneX=x=>ARENA.x+ARENA.k*x,sceneY=y=>ARENA.y+ARENA.k*y
 const hash=n=>{let v=Math.imul((n|0)^0x2c1b3c6d,0x297a2d39);v^=v>>>15;v=Math.imul(v,0x85ebca6b);return (v^(v>>>13))>>>0}
 const DISPLAY="'Tera Display','Tera Sport','Arial Narrow',system-ui,sans-serif"
 const SPORT="'Tera Sport','Arial Narrow',system-ui,sans-serif"
+// The arena is baked again once the display face arrives.
+if(typeof document!=='undefined')document.fonts?.load("700 10px 'Tera Display'").catch(()=>{})
 const layer=(w,h,scale)=>{
  const canvas=document.createElement('canvas')
  canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale)
