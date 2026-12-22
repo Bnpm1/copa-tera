@@ -7,7 +7,7 @@ test('selects preliminary exits first, then quarter-final exits and the weaker l
   const archive = [
     row('P1',['A','B'],[2,0]), row('P2',['C','D'],[1,0]), row('P3',['E','F'],[3,0]),
     row('P4',['G','H'],[2,0]), row('P5',['I','J'],[1,0]),
-    row('Q1',['K','A'],[2,0]), row('Q2',['L','C'],[1,0]), row('Q3',['M','E'],[3,0]), row('Q4',['G','I'],[1,0]),
+    row('Q1',['K','A'],[2,0]), row('Q2',['L','C'],[1,0]), row('Q3',['M','E'],[3,0]), row('Q4',['I','G'],[1,0]),
     row('S1',['K','L'],[0,1]), row('S2',['M','I'],[0,2]),
     row('B',['K','M'],[0,1]), row('F',['L','I'],[0,1]),
   ]
