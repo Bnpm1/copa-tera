@@ -37,8 +37,8 @@ try{
   CanvasRenderingContext2D.prototype.drawImage=function(...args){if(this.canvas.closest('#screen'))draws++;return draw.apply(this,args)}
  })
  await p.goto(origin+'/#'+id)
- await p.locator('#nick').fill('TesteWebkit')
- await p.locator('#join button').click()
+ await p.locator('#nick').fill('TesteWebkit');await p.locator('#password').fill('segredo1')
+ await p.locator('#join button[value=create]').click()
  const check=n=>p.waitForFunction(n=>document.querySelector('#action')?.textContent==='Amostra '+n,n)
  await check(40)
  // Omit one of every three replay frames and vary the inter-arrival interval.

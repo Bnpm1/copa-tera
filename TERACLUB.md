@@ -191,7 +191,6 @@ node tv/wallet.test.js
 node tv/timeline.test.js
 node scripts/tv-bracket.mjs
 node scripts/tv-chat.cjs
-node scripts/tv-profile.cjs
 node scripts/tv-ten.cjs
 node scripts/tv-frames.mjs
 node scripts/apos-amistoso.mjs
@@ -242,3 +241,15 @@ Em ambiente local descartável, com preview em 4173, TeraTV de demonstração em
 - **Importação do elenco:** a leitura devolve nome, posição e a área do retrato de cada carta. O navegador recorta o arquivo original e envia até onze fotos com a ação `photos`. Os nomes lidos ficam por 24 horas em `teraImports/{clube}`, e só eles podem ser aplicados sem a liberação de nomes. Arte original do personagem tem prioridade sobre o recorte.
 
 Testes: `node --test tv/club/state.test.js club/print.test.js`.
+
+## Contas, Teracoins e apostas da Tera TV
+
+- **Contas:** até 15, com nick e senha. `teraViewers/{id}` guarda o resumo scrypt da senha e das sessões, e `teraUsage/viewers` controla as vagas na mesma transação do cadastro. O navegador só mantém a sessão da aba.
+- **Carteiras:** `teraWallets/{id}` com saldo, bilhetes, ganhos e perdidos. As regras ficam em `tv/wallet.js`, sem rede, e toda mudança roda em transação.
+- **Pagamento:** automático quando a transmissão publica o fim do jogo. Só uma transmissão de administrador, conferida pelo token do Firebase, abre apostas e paga.
+- **Cashout:** `tv/public/cash.js` calcula o valor na tela e no servidor. A chance ao vivo vem de `src/odds.js` e fica suspensa em finalizações, pênaltis e disputa.
+- **Cotações:** `node scripts/odds.mjs partidas.jsonl` compara o previsto com partidas simuladas.
+- **Gestão:** Copa Tera → Campeonato → Organização. Senha nova e exclusão de conta ficam lá.
+- **Firebase:** nenhuma regra ou índice novo. As coleções `tera*` novas só são acessadas pelo servidor.
+
+Testes: `node --test tv/wallet.test.js`.

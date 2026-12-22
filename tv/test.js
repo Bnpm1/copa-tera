@@ -24,7 +24,7 @@ try{
  send(host,{type:'frame',match:'sample',clock:'67:24'})
  const a=await open(),b=await open()
  const join=async s=>{
-  send(s,{type:'watch',id,nick:s===a?'Ana':'Bia',token:(s===a?'b':'c').repeat(64)})
+  send(s,{type:'watch',id,nick:s===a?'Ana':'Bia',password:'segredo1',create:true})
   const [info,f]=await Promise.all([get(s,'info'),get(s,'frame')])
   assert.deepEqual(info.score,[2,1]);assert.equal(f.clock,'67:24')
  }
@@ -77,7 +77,7 @@ try{
   assert.deepEqual(await delivered,next)
   const viewer=await open()
   const connected=Promise.all([get(viewer,'info'),get(viewer,'frame')])
-  send(viewer,{type:'watch',id,nick:'Leo',token:'d'.repeat(64)})
+  send(viewer,{type:'watch',id,nick:'Leo',password:'segredo1',create:pass===0})
   const [info,restored]=await connected
   assert.equal(info.match,next.match)
   assert.deepEqual(restored,next)

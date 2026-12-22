@@ -34,8 +34,8 @@ const assert=require('node:assert/strict')
     stats.disconnect=()=>{server.close();client.close()}
    })
    await page.goto(url)
-   await page.locator('#nick').fill('Rede'+delay)
-   await page.locator('#join button').click()
+   await page.locator('#nick').fill('Rede'+delay);await page.locator('#password').fill('segredo1')
+   await page.locator('#join button[value=create]').click()
    return {stats,page}
   }))
   await click('Criar campeonato')

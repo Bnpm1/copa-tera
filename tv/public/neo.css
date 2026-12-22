@@ -572,6 +572,63 @@ body:has(.goal-cut) .shape-news{visibility:hidden}
 .photo-cut .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 @media(max-width:1000px){.tactics,.shapes{grid-template-columns:minmax(0,1fr)}}
 
+/* ───────── Organização (Copa Tera) ───────── */
+:root:root .org-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+.org-box>summary{font-weight:700;cursor:pointer}
+.org{display:grid;gap:16px;margin-top:18px}
+.org>button{justify-self:start}
+.org-tabs,.org-actions{display:flex;flex-wrap:wrap;gap:10px}
+:root:root .org p{margin:0;color:var(--soft);line-height:1.5}
+.org-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+.org-list>article{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--hair);border-radius:var(--r);background:var(--s2)}
+.org-list>article>span{flex:1;color:var(--soft);font-variant-numeric:tabular-nums}
+.org-password{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:16px 18px;border:1px solid var(--gold);border-radius:var(--r);background:#ffcf4a14}
+.org-password code{font:700 24px var(--display);letter-spacing:.06em;user-select:all}
+.org-password small{flex-basis:100%;color:var(--soft)}
+
+/* ───────── Tera TV: contas, bilhete e ranking ───────── */
+:root:root #join{grid-template-columns:repeat(2,minmax(0,1fr))}
+.join-actions{grid-column:1/-1;display:flex;gap:12px}
+.join-actions button{flex:1}
+:root:root body:has(>header) #join button.quiet{--face:linear-gradient(180deg,#2c3967,#212b52);color:var(--text)!important}
+:root:root body>main .balance button{margin-left:auto}
+:root:root body>main .balance button+button{margin-left:0}
+.slip-leg{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.slip-leg span{font-weight:700}
+:root:root .slip-leg small{display:block;margin-top:2px;color:var(--soft);font-weight:500;letter-spacing:0}
+.slip-leg b,.slip-total b{font:700 18px var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+:root:root body:has(>header) #desk .slip-leg button{min-height:32px;width:32px;padding:0}
+:root:root body:has(>header) #desk .clear-slip{--face:none;justify-self:start;min-height:30px;padding:0;background:none;box-shadow:none;clip-path:none;color:var(--soft)!important;font-weight:600;text-decoration:underline}
+.slip-total{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.my-bets{margin-top:28px}
+.bet-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
+.bet-card{--tone:var(--cyan);padding:16px 18px;border:1px solid var(--hair);border-left:3px solid var(--tone);border-radius:var(--r);background:var(--panel)}
+.bet-card[data-status=won]{--tone:#4ee39a}.bet-card[data-status=lost]{--tone:#ff6b81}.bet-card[data-status=cashed]{--tone:var(--gold)}.bet-card[data-status=void]{--tone:#8794b8}
+.bet-card header,.bet-card footer,.bet-card p{display:flex;justify-content:space-between;gap:14px}
+:root:root .bet-card header{width:auto;height:auto;margin:0 0 10px;padding:0;border:0;background:none}
+.bet-card header span{color:var(--tone);font-weight:700}
+:root:root .bet-card p{max-width:none;margin:0;padding:6px 0;font-size:14px;line-height:1.35;color:var(--soft)}
+.bet-card p b{color:var(--text)}
+.bet-card p[data-status=won] b{color:#4ee39a}.bet-card p[data-status=lost]{text-decoration:line-through;opacity:.7}
+:root:root .bet-card footer{width:auto;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--hair);font-size:14px;letter-spacing:0;color:var(--soft)}
+.bet-card footer b{color:var(--text)}
+:root:root body:has(>header) #desk .cash-out{width:100%;margin-top:14px;min-height:46px;--face:linear-gradient(180deg,#ffdc72,#f0b521);color:#251a00!important}
+:root:root body:has(>header) #desk .cash-out[data-sure=true]{--face:linear-gradient(180deg,#5cebff,#1cc4ea);color:var(--on-cyan)!important}
+:root:root body:has(>header) #desk .cash-out:disabled{--face:var(--s3);color:var(--soft)!important}
+.top-coins{margin:22px 0}
+.top-stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+.top-stand>article{--metal:#d08a56;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;padding:16px 18px;border:1px solid var(--hair);border-radius:6px;background:radial-gradient(ellipse 80% 120% at 0 50%,color-mix(in srgb,var(--metal) 26%,transparent),transparent 70%),var(--s1)}
+.top-stand>[data-place='1']{--metal:var(--gold)}.top-stand>[data-place='2']{--metal:#cfd8ea}
+.top-stand em{grid-row:1/4;font:700 36px var(--display);color:var(--metal)}
+.top-stand b{font-size:18px;overflow-wrap:anywhere}
+.top-stand strong{font:700 22px var(--display);color:var(--text);font-variant-numeric:tabular-nums}
+:root:root .top-coins small{color:var(--soft);font-weight:500;letter-spacing:0}
+.top-coins ol{list-style:none;margin:0;padding:0}
+.top-coins li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(170px,auto) 140px;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--hair)}
+.top-coins li em{color:var(--soft);font-style:normal;font-weight:700}
+.top-coins li strong{order:4;text-align:right;font-variant-numeric:tabular-nums}
+.top-coins [data-me=true]{box-shadow:inset 0 0 0 2px var(--cyan);background-color:#35e4ff14}
+
 /* ───────── Celular ───────── */
 @media(max-width:860px){
  :root:root .tera-header .site-nav{display:block;padding:0}

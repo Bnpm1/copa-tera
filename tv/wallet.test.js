@@ -1,52 +1,119 @@
-import {createHash} from 'node:crypto'
+import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createBook} from './wallet.js'
-const a={},b={},owner={},room={owner,viewers:new Set([a,b])}
-const book=createBook(room,(socket,msg)=>{socket.last=structuredClone(msg)})
-const game={key:'game',state:'next',names:['A','B'],markets:[{market:'qualify',title:'Vencedor',choices:[{pick:'A',label:'B',odds:2}]}]}
-book.update({games:[game]})
-const login=(ws,nick,t)=>book.request(ws,{type:'profile',nick,token:t.repeat(64)})
-login(a,'Bruno','a');login(b,'BRUNO','b')
-assert.equal(b.last.type,'walletError')
-login(b,'Alex','b')
-assert.equal(a.last.user.balance,1000)
-const buy=(id,stake,odds=2,keys=['game'])=>book.request(a,{type:'bet',id:id.repeat(64),stake,legs:keys.map(game=>({game,market:'qualify',pick:'A',odds}))})
-for(const v of [-1,0,1001,1.2]){buy('1',v);assert.equal(a.last.type,'walletError')}
-buy('1',5,99);assert.equal(a.last.type,'walletError')
-buy('1',50);assert.equal(a.last.user.balance,950)
-login(a,'Outra conta','d');assert.equal(a.last.type,'walletError')
-login(a,'Novo apelido','a');assert.equal(a.last.type,'walletError')
-login(a,'Bruno','a');assert.equal(a.last.user.nick,'Bruno');assert.equal(a.last.user.balance,950)
-const reloaded={};room.viewers.add(reloaded)
-login(reloaded,'Bruno','a');assert.equal(reloaded.last.user.balance,950)
-buy('1',50);assert.equal(a.last.type,'walletError')
-game.state='live';book.update({games:[game]});buy('2',10);assert.equal(a.last.type,'walletError')
-Object.assign(game,{state:'done',score:[1,1],win:1})
-book.update({games:[game]});book.update({games:[game]})
-assert.equal(a.last.user.balance,1050);assert.equal(b.last.user.balance,1000)
-const g={...game,key:'two',state:'next'},h={...g,key:'three'}
-book.update({games:[g,h]});buy('3',25,2,['two','three'])
-assert.equal(a.last.user.balance,1025)
-book.update({games:[{...g,state:'done'}]})
-assert.equal(a.last.user.balance,1075)
-// 1 x 1 em 90 minutos e vitória na prorrogação: "90 min" paga o empate.
-{
- const calls=[],o={},w={account:null},r={owner:o,viewers:new Set([w])}
- const late=createBook(r,(ws,msg)=>{ws.last=msg;calls.push(msg)})
- const pick={key:'x',state:'next',names:['A','B'],markets:[{market:'result',title:'90 min',choices:[{pick:'D',label:'Empate',odds:3}]},{market:'qualify',title:'Classifica',choices:[{pick:'H',label:'A',odds:2}]}]}
- late.update({games:[pick]});late.request(w,{type:'profile',nick:'Prorroga',token:'d'.repeat(64)})
- const bet=(id,market,p,odds)=>late.request(w,{type:'bet',id:id.repeat(64),stake:100,legs:[{game:'x',market,pick:p,odds}]})
- bet('1','result','D',3);bet('2','qualify','H',2);assert.equal(w.last.user.balance,800)
- late.update({games:[{...pick,state:'done',score:[2,1],regular:[1,1],win:0}]})
- assert.equal(w.last.user.balance,800+300+200)
-}
-buy('4',5);assert.equal(a.last.type,'walletError')
-console.log('OK · perfis isolados, saldo, odds, repetição, encerramento, classificação, múltipla e anulação')
+import {place,settle,cashout,recharge,ranking,newWallet} from './wallet.js'
+import {cashValue} from './public/cash.js'
+import {createAccounts,memoryStore,accountId} from './accounts.js'
+import {createBank} from './book.js'
 
-const legacy={};const oldRoom={owner,viewers:new Set([legacy])}
-const previous=createBook(oldRoom,(ws,msg)=>{ws.last=msg})
-const token='e'.repeat(64)
-previous.restore({key:createHash('sha256').update(token).digest('hex'),user:{nick:'Veterano',balance:143,tickets:[]}})
-previous.update({games:[]})
-previous.request(legacy,{type:'profile',nick:'Veterano',token})
-assert.equal(legacy.last.user.balance,143)
+const market=(market,choices)=>({market,title:market,choices:choices.map(([pick,odds])=>({pick,label:pick,odds}))})
+const game=(key,state='next',extra={})=>({key,state,names:['A','B'],markets:[market('result',[['H',3],['D',2.4],['A',2.8]]),market('qualify',[['H',1.92],['A',1.92]])],...extra})
+const map=(...games)=>new Map(games.map(g=>[g.key,g]))
+const cup=(games,edition=7,past=[])=>({games:map(...games),past:map(...past),edition})
+const id=n=>String(n).repeat(64).slice(0,64)
+const leg=(game,market='result',pick='H',odds=3)=>({game,market,pick,odds})
+const bet=(n,stake,...legs)=>({id:id(n),stake,legs})
+const refused=(fn,text)=>assert.throws(fn,e=>text.test(e.message))
+const g1=game('7:a:X:Y'),g2=game('7:b:X:Y'),both=map(g1,g2)
+
+test('aposta confere saldo, cotação, repetição e jogo fechado',()=>{
+ const u=newWallet('Ana')
+ for(const stake of [-1,0,1001,1.5])refused(()=>place(u,bet(1,stake,leg(g1.key)),both),/saldo/)
+ refused(()=>place(u,bet(1,5,leg(g1.key,'result','H',9)),both),/cotação/)
+ refused(()=>place(u,bet(1,5,leg(g1.key),leg(g1.key,'qualify','H',1.92)),both),/repetido/)
+ refused(()=>place(u,bet(1,5,leg(g1.key)),map(game(g1.key,'live'))),/fechado/)
+ const v=place(u,bet(1,100,leg(g1.key)),both)
+ assert.equal(v.balance,900);assert.equal(v.tickets[0].payout,300);assert.equal(u.balance,1000)
+ refused(()=>place(v,bet(1,5,leg(g1.key)),both),/repetido/)
+ const many=map(...Array.from({length:9},(_,i)=>game('7:'+i+':X:Y')))
+ assert.equal(place(u,bet(2,1,...[...many.keys()].slice(0,8).map(k=>leg(k))),many).tickets[0].legs.length,8)
+ refused(()=>place(u,bet(2,1,...[...many.keys()].map(k=>leg(k))),many),/1 a 8/)
+})
+test('simples e múltipla pagam uma única vez',()=>{
+ let u=place(newWallet('Ana'),bet(1,100,leg(g1.key),leg(g2.key,'qualify','A',1.92)),both)
+ u=settle(u,cup([game(g1.key,'done',{score:[1,0],win:0}),g2]))
+ assert.equal(u.balance,900);assert.equal(u.tickets[0].status,'pending');assert.equal(u.tickets[0].legs[0].status,'won')
+ const end=cup([game(g1.key,'done',{score:[1,0],win:0}),game(g2.key,'done',{score:[0,0],win:1})])
+ u=settle(u,end);assert.equal(u.balance,900+576);assert.equal(u.won,1)
+ assert.equal(settle(u,end),u)
+ const miss=settle(place(newWallet('Bia'),bet(1,50,leg(g1.key),leg(g2.key)),both),cup([game(g1.key,'done',{score:[0,1],win:1}),g2]))
+ assert.deepEqual([miss.balance,miss.lost,miss.tickets[0].status],[950,1,'lost'])
+})
+test('90 minutos ignora a prorrogação, a classificação não',()=>{
+ let u=place(newWallet('Ana'),bet(1,100,leg(g1.key,'result','D',2.4)),both)
+ u=place(u,bet(2,100,leg(g1.key,'qualify','H',1.92)),both)
+ u=settle(u,cup([game(g1.key,'done',{score:[2,1],regular:[1,1],win:0})]))
+ assert.equal(u.balance,800+240+192)
+})
+test('cancelamento devolve, tela vazia não mexe e arquivo antigo paga',()=>{
+ const u=place(newWallet('Ana'),bet(1,100,leg(g1.key)),both)
+ for(const c of [cup([]),cup([],6),cup([game('6:a:X:Y')],6)])assert.equal(settle(u,c),u)
+ assert.deepEqual([settle(u,cup([],8)).balance,settle(u,cup([],8)).tickets[0].status],[1000,'void'])
+ assert.equal(settle(u,cup([g2])).balance,1000)
+ assert.equal(settle(u,cup([],8,[{key:g1.key,state:'done',score:[2,0],win:0}])).balance,1200)
+ // Jogo anulado sai da múltipla e o resto continua valendo.
+ const m=place(newWallet('Bia'),bet(1,100,leg(g1.key),leg(g2.key)),both)
+ assert.equal(settle(m,cup([game(g2.key,'done',{score:[1,0],win:0})])).balance,900+300)
+})
+test('cashout acompanha a chance e nunca passa do prêmio',()=>{
+ const u=place(newWallet('Ana'),bet(1,100,leg(g1.key)),both),t=u.tickets[0]
+ assert.equal(cashValue(t,both,null),91)
+ const on=map(game(g1.key,'live',{markets:[]})),live=(H,hold=false)=>({key:g1.key,hold,p:{result:{H}}})
+ assert.deepEqual([.8,.1,1,0].map(p=>cashValue(t,on,live(p))),[228,28,285,0])
+ for(const x of [null,live(.8,true),{...live(.8),key:'outro'}])assert.equal(cashValue(t,on,x),null)
+ refused(()=>cashout(u,{id:t.id,value:228},on,live(.8,true)),/suspenso/)
+ refused(()=>cashout(u,{id:t.id,value:228},on,live(.5)),/mudou para 142/)
+ refused(()=>cashout(u,{id:t.id,value:0},on,live(0)),/não tem valor/)
+ const v=cashout(u,{id:t.id,value:200},on,live(.8))
+ assert.deepEqual([v.balance,v.tickets[0].status,v.tickets[0].credit],[1128,'cashed',228])
+ refused(()=>cashout(v,{id:t.id,value:1},on,live(.8)),/já foi encerrado/)
+ assert.equal(settle(v,cup([game(g1.key,'done',{score:[1,0],win:0})])),v)
+ // Um palpite já certo e outro por começar: vale mais que a aposta e menos que o prêmio.
+ const m=settle(place(newWallet('Bia'),bet(1,100,leg(g1.key),leg(g2.key)),both),cup([game(g1.key,'done',{score:[1,0],win:0}),g2]))
+ const value=cashValue(m.tickets[0],map(game(g1.key,'done',{score:[1,0],win:0}),g2),null)
+ assert.ok(value>100&&value<900,String(value))
+})
+test('recarga só para quem está sem moedas, uma vez por dia',()=>{
+ const low={...newWallet('Ana'),balance:30}
+ const u=recharge(low,'2026-12-22');assert.equal(u.balance,200)
+ refused(()=>recharge(newWallet('Bia'),'2026-12-22'),/menos de 200/)
+ refused(()=>recharge({...u,balance:0},'2026-12-22'),/já recarregou/)
+ assert.equal(recharge({...u,balance:0},'2026-12-23').balance,200)
+ refused(()=>recharge({...low,tickets:[{status:'pending'}]},'2026-12-22'),/em aberto/)
+ assert.deepEqual(ranking([low,{...low,nick:'Bia',balance:90}]).map(x=>x.nick),['Bia','Ana'])
+})
+test('contas: nick único, senha, limite de quinze e sessão',async()=>{
+ const store=memoryStore(),a=createAccounts(store),rejects=(p,text)=>assert.rejects(p,e=>text.test(e.message))
+ const ana=await a.register('Ana','segredo1')
+ await rejects(a.register(' ANA ','outra123'),/já tem conta/)
+ await rejects(a.register('Leo','123'),/6 a 100/);await rejects(a.register('<b>','segredo1'),/letras/)
+ assert.equal((await a.login('ana','segredo1')).nick,'Ana')
+ await rejects(a.login('Ana','errada1'),/incorretos/);await rejects(a.login('Ninguém','errada1'),/incorretos/)
+ assert.equal((await a.resume(ana.session)).id,accountId('ana'))
+ await rejects(a.resume(ana.session.slice(0,-1)+'x'),/sessão/);await rejects(a.resume(undefined),/sessão/)
+ assert.ok(!JSON.stringify(await store.accounts()).includes('segredo1'))
+ const password=await a.reset(ana.id)
+ await rejects(a.resume(ana.session),/sessão/);await rejects(a.login('Ana','segredo1'),/incorretos/)
+ await a.login('Ana',password)
+ const all=await Promise.allSettled(Array.from({length:16},(_,i)=>a.register('Pessoa '+i,'segredo1')))
+ assert.equal(all.filter(x=>x.status==='fulfilled').length,14)
+ await a.remove(ana.id);await a.register('Nova','segredo1')
+ for(let i=0;i<6;i++)await rejects(a.login('Nova','errada1'),/incorretos/)
+ await rejects(a.login('Nova','segredo1'),/cinco minutos/)
+})
+test('o prêmio cai sozinho, mesmo com a Tera TV do apostador fechada',async()=>{
+ const store=memoryStore(),a=createAccounts(store),last=new Map()
+ const bank=createBank(store,(ws,m)=>last.set((typeof m==='string'?JSON.parse(m):m).type,typeof m==='string'?JSON.parse(m):m))
+ const room={official:true,owner:{},live:null},book=bank.createBook(room),ws={}
+ Object.assign(ws,{account:(await a.register('Ana','segredo1')).id,nick:'Ana'});bank.join(ws,'s')
+ await book.update({edition:7,games:[g1]})
+ await book.request(ws,{type:'bet',...bet(1,100,leg(g1.key))})
+ assert.equal(last.get('wallet').user.balance,900)
+ bank.leave(ws)
+ await book.update({edition:7,games:[game(g1.key,'done',{score:[1,0],win:0})]})
+ assert.equal((await store.accounts())[0].wallet.balance,1200)
+ bank.join(ws,'s');assert.equal(last.get('wallet').user.balance,1200);assert.equal(last.get('top').users[0].balance,1200)
+ // Transmissão que não é do administrador não abre aposta nem paga.
+ const fake=bank.createBook({official:false,owner:{}});await fake.update({edition:9,games:[]})
+ await fake.request(ws,{type:'bet',...bet(2,10,leg(g1.key))});assert.match(last.get('walletError').message,/fechadas/)
+ book.close();fake.close()
+})

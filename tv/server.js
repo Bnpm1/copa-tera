@@ -1,5 +1,7 @@
 import {gzipSync} from 'node:zlib'
-import {createBook} from './wallet.js'
+import {createBank} from './book.js'
+import {createAccounts,memoryStore} from './accounts.js'
+import {WalletError} from './wallet.js'
 import {createServer} from 'node:http'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
@@ -7,9 +9,13 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
+// Sem Firebase, contas e saldos existem só na memória. Serve para teste local.
+const remote=process.env.TERA_PROJECT?await import('./club/viewers.js'):null
+const store=remote?.store||memoryStore(),accounts=remote?.accounts||createAccounts(store)
+const isAdmin=remote?.isAdmin||(async()=>true)
 const photos=process.env.TERA_PROJECT?(await import('./club/photos.js')).sendPhoto:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','photos.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','photos.js','cash.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
@@ -33,7 +39,7 @@ const server=createServer((req,res)=>{
   res.setHeader('Vary','Origin')
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
   if(!club){res.writeHead(503);return res.end(JSON.stringify({error:'A organização ainda não ativou o TeraClub.'}))}
-  return club(req,res,path,key=>!!rooms.get(key)?.owner)
+  return club(req,res,path,key=>!!rooms.get(key)?.owner,kick)
  }
  if(path==='/healthz')return res.end('ok')
  if(!assets.has(file)){res.writeHead(404);return res.end()}
@@ -53,6 +59,9 @@ function send(ws,msg){
  if(ws.bufferedAmount>2097152)return ws.terminate()
  ws.send(typeof msg==='string'?msg:JSON.stringify(msg))
 }
+const bank=createBank(store,send)
+// Senha trocada ou conta excluída derruba as abas abertas.
+function kick(id){for(const ws of bank.sockets(id)){send(ws,{type:'signedOut'});ws.close(4003)}}
 const publish=(room,msg)=>room.viewers.forEach(ws=>send(ws,msg))
 // Each profile can open several tabs. Never use network addresses as user IDs.
 function profiles(room){
@@ -136,12 +145,13 @@ io.on('connection',(ws,req)=>{
  const local=process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
  const viewerOrigin=(local||origin==='https://'+req.headers.host)
  if(io.clients.size>500||(!viewerOrigin&&origin!==admin))return ws.close(1008)
- let room,id,owner=false,windowStart=Date.now(),messages=0
+ let room,id,owner=false,entering=false,windowStart=Date.now(),messages=0
  ws.alive=true
  ws.on('pong',()=>{ws.alive=true})
  ws.on('error',()=>ws.terminate())
  const timer=setTimeout(()=>ws.close(1008),10000)
- ws.on('message',bytes=>{
+ ws.on('message',async bytes=>{
+  if(entering)return
   if(Date.now()-windowStart>1000){messages=0;windowStart=Date.now()}
   if(++messages>(owner?210:40))return ws.close(1008)
   try{
@@ -156,21 +166,38 @@ io.on('connection',(ws,req)=>{
     if(!room){
      if(!owner){send(ws,{type:'offline'});return ws.close(4004)}
      if(rooms.size>=50)return ws.close(1013)
-     room={lines:[],lineNumber:0,quiet:false,lastPost:new Map(),viewers:new Set(),reports:new Map(),badges:new Map()};room.book=createBook(room,send);rooms.set(id,room)
+     room={lines:[],lineNumber:0,quiet:false,lastPost:new Map(),viewers:new Set(),reports:new Map(),badges:new Map()};room.book=bank.createBook(room);rooms.set(id,room)
     }
     if(owner){
      const prior=room.owner;room.owner=ws;prior?.close(4001)
+     room.official=false
+     isAdmin(data.token).then(ok=>{
+      if(room.owner!==ws)return
+      room.official=ok
+      if(room.cup)room.book.update(JSON.parse(room.cup))
+      send(ws,{type:'betting',open:ok});publish(room,{type:'betting',open:ok})
+     })
      send(ws,{type:'ready',id,rtc:true});send(ws,chatState(room))
      for(const v of room.viewers)if(v.peer)send(ws,{type:'peer',peer:v.peer})
     }else{
-     // Wait for the organizer's saved balances before admitting a viewer.
      if(!room.owner||!room.cup){send(ws,{type:'offline'});return ws.close(4004)}
-     room.viewers.add(ws)
-     room.book.request(ws,{type:'profile',nick:data.nick,token:data.token})
-     if(!ws.account){
-      room.viewers.delete(ws)
+     // A sala só vale para esta conexão depois do login.
+     const target=room;room=null;entering=true
+     let person
+     try{
+      person=data.session?await accounts.resume(data.session)
+       :data.create===true?await accounts.register(data.nick,data.password):await accounts.login(data.nick,data.password)
+     }catch(error){
+      if(!(error instanceof WalletError))console.error('Contas',error.code||error.message)
+      send(ws,{type:'loginError',expired:!!data.session,message:error instanceof WalletError?error.message:'Não foi possível consultar sua conta. Tente de novo.'})
       return ws.close(4003)
      }
+     if(ws.readyState!==WebSocket.OPEN)return
+     if(rooms.get(id)!==target)return ws.close(4004)
+     room=target
+     ws.account=person.id;ws.nick=person.nick
+     room.viewers.add(ws);entering=false
+     bank.join(ws,person.session);send(ws,{type:'betting',open:room.official})
      send(ws,chatState(room))
      if(data.direct===true){
       ws.peer=++serial
@@ -180,6 +207,7 @@ io.on('connection',(ws,req)=>{
      if(room.cup)send(ws,room.cup)
      if(room.countdown)send(ws,{type:'countdown',ms:Math.max(0,room.countdown-Date.now())})
      if(room.info)send(ws,room.info)
+     if(room.liveText)send(ws,room.liveText)
      if(room.frame)send(ws,room.frame)
     }
     count(room);return
@@ -219,11 +247,12 @@ io.on('connection',(ws,req)=>{
     return send(ws,response)
    }
    if(!owner&&room.viewers.has(ws)){
-    if(data.type==='bet')return room.book.request(ws,data)
+    if(['bet','cash','topup'].includes(data.type))return room.book.request(ws,data)
     if(data.type==='report')return send(ws,room.reports.get(data.key)||{type:'absent',key:data.key})
    }
    if(!owner||room.owner!==ws)return ws.close(1008)
-   if(data.type==='restore')return room.book.restore(data)
+   // Chances do jogo ao vivo, usadas no encerramento antecipado.
+   if(data.type==='live'){room.live=data.key?data:null;room.liveText=JSON.stringify(data);publish(room,room.liveText);return}
    if(data.type==='report'){if(room.reports.size<160||room.reports.has(data.key))room.reports.set(data.key,JSON.stringify(data));return}
    if(data.type==='badge'){
     if(room.badges.size>=80&&!room.badges.has(data.club))return
@@ -236,7 +265,7 @@ io.on('connection',(ws,req)=>{
     room.book.update(data)
    }
    if(data.type==='end'){
-    publish(room,{type:'end'});rooms.delete(id)
+    publish(room,{type:'end'});room.book.close();rooms.delete(id)
     for(const client of room.viewers)client.close(1000)
     return ws.close(1000)
    }
@@ -259,12 +288,12 @@ io.on('connection',(ws,req)=>{
  ws.on('close',()=>{
   clearTimeout(timer)
   if(!room||rooms.get(id)!==room)return
-  if(!owner){if(ws.peer)send(room.owner,{type:"leave",peer:ws.peer});room.viewers.delete(ws);count(room);return}
+  if(!owner){bank.leave(ws);if(ws.peer)send(room.owner,{type:"leave",peer:ws.peer});room.viewers.delete(ws);count(room);return}
   if(room.owner!==ws)return
   room.owner=null;publish(room,{type:'offline'})
   setTimeout(()=>{
    if(rooms.get(id)===room&&!room.owner){
-    rooms.delete(id);publish(room,{type:'end'})
+    room.book.close();rooms.delete(id);publish(room,{type:'end'})
     for(const client of room.viewers)client.close(1000)
    }
   },90000).unref()

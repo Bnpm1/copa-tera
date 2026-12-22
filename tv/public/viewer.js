@@ -594,41 +594,16 @@ let kits
 let channel=location.hash.slice(1),info,previous,current,received=0,delay=100,voice=false,latest='',socket,stopped=false
 function status(text){put('#status',text);$('#lobby').classList.toggle('connecting',text==='CONECTANDO');$('#status').classList.toggle('live',text==='● AO VIVO')}
 function notice(text){put('#notice',text);$('#lobby').hidden=false;$('#match').hidden=true}
-const invite=$('#invite'),nick=$('#nick'),join=$('#join button')
+const invite=$('#invite'),nick=$('#nick'),password=$('#password'),joinButtons=[...document.querySelectorAll('#join button')]
+const join={get disabled(){return joinButtons[0].disabled},set disabled(v){for(const b of joinButtons)b.disabled=v}}
 if(valid(channel)){
  invite.value=location.href
- put('#notice','Convite preenchido. Confirme seu nick para assistir.')
+ put('#notice','Convite preenchido. Entre com sua conta para assistir.')
 }
-function savedNick(name){
- nick.value=name;nick.readOnly=true
- put('#credit','Perfil salvo neste navegador. Seu saldo e seus bilhetes acompanham o perfil.')
- $('#restore').hidden=true
-}
-panel.prepare().then(saved=>{
- join.disabled=false
- if(saved?.confirmed&&saved.nick){
-  savedNick(saved.nick)
-  if(valid(channel)){
-   put('#notice','Entrando como '+saved.nick+'…')
-   $('#join').requestSubmit()
-  }
- }else nick.value=''
-}).catch(()=>put('#notice','Ative o armazenamento deste site e recarregue para entrar.'))
-$('#join').onsubmit=async e=>{
- e.preventDefault()
- if(join.disabled)return
- const id=invite.value.trim().split('#').at(-1)
- if(!valid(id)){put('#notice','Confira o link completo enviado pelo organizador.');invite.focus();return}
- const name=nick.value.normalize('NFKC').trim().replace(/\s+/g,' ')
- if(!/^[\p{L}\p{N}_. -]{1,22}$/u.test(name)){
-  put('#notice','Use de 1 a 22 letras ou números, com espaço, ponto, traço ou _.');nick.focus();return
- }
+join.disabled=false
+async function enter(id){
  join.disabled=true
  try{
-  const actual=await panel.identify(name,false)
-  if(actual.toLowerCase()!==name.toLowerCase()){
-   put('#notice','Digite o nick do perfil salvo neste navegador.');nick.select();join.disabled=false;return
-  }
   crests={...(await import('./crests.js')).default,LIM:limBadge}
   Object.assign(logos,crests)
   if(stopped&&cup){
@@ -644,7 +619,24 @@ $('#join').onsubmit=async e=>{
   channel=id
   history.replaceState(null,'','#'+id)
   connect()
- }catch{put('#notice','Não foi possível salvar o perfil. Confira o armazenamento do navegador.');join.disabled=false}
+ }catch{put('#notice','Não foi possível abrir a transmissão. Recarregue a página.');join.disabled=false}
+}
+// Atualizar a página mantém a sessão desta aba.
+if(panel.saved()&&valid(channel))enter(channel)
+let creating=false
+for(const b of joinButtons)b.onclick=()=>{creating=b.value==='create'}
+$('#join').onsubmit=async e=>{
+ e.preventDefault()
+ if(join.disabled)return
+ const id=invite.value.trim().split('#').at(-1)
+ if(!valid(id)){put('#notice','Confira o link completo enviado pelo organizador.');invite.focus();return}
+ const name=nick.value.normalize('NFKC').trim().replace(/\s+/g,' ')
+ if(!/^[\p{L}\p{N}_. -]{1,22}$/u.test(name)){
+  put('#notice','Use de 1 a 22 letras ou números, com espaço, ponto, traço ou _.');nick.focus();return
+ }
+ const create=e.submitter?e.submitter.value==='create':creating
+ panel.identify(name,password.value,create)
+ enter(id)
 }
 window.onhashchange=()=>location.reload()
 $('#zoom').onclick=async()=>{
@@ -1222,16 +1214,17 @@ function connect(){
     for(const img of document.querySelectorAll('img[data-id],span[data-id]'))if(img.dataset.id===d.club)img.replaceWith(badge(d.club,(img.alt||img.getAttribute('aria-label')).replace(/^Escudo /,'')))
    }
    if(d.type==='countdown')deadline=performance.now()+d.ms
-   if(d.type==='walletError'&&!$('#lobby').hidden){
-    stopped=true;status('NO AGUARDO');put('#notice',d.message)
-    join.disabled=false;nick.readOnly=false;nick.focus();nick.select()
+   if(d.type==='loginError'||d.type==='signedOut'){
+    panel.signOut();stopped=true
+    if(!$('#lobby').hidden){
+     status('NO AGUARDO');put('#notice',d.message||'Entre novamente.')
+     join.disabled=false;(nick.value?password:nick).focus();password.select()
+    }else location.reload()
     return
    }
-   if(d.type==='wallet'){
-    savedNick(d.user.nick)
-    me=d.user.nick;refreshChat()
-    put('#chatIdentity','Você entrou como '+d.user.nick)
-    $('#restore').replaceChildren()
+   if(d.type==='account'){
+    password.value='';me=d.nick;nick.value=d.nick;refreshChat()
+    put('#chatIdentity','Você entrou como '+d.nick)
    }
    panel.receive(d)
    if(d.type==='count')put('#audience',d.count+' online')

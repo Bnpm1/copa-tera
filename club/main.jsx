@@ -73,7 +73,6 @@ const Lineup = panel(() => import('./Lineup'))
 const Tactics = panel(() => import('./Tactics'))
 const Trades = panel(() => import('./Trades'))
 const Museum = panel(() => import('./Museum'))
-const Admin = panel(() => import('./Admin'))
 const Competitions = panel(() => import('./Competitions'))
 function Club({ session }) {
   const { state, member, logout, send, offline } = session,
@@ -214,20 +213,6 @@ function Club({ session }) {
         </div>
       </header>
       <main>
-        {admin && (
-          <React.Suspense fallback={<p>Carregando painel…</p>}>
-            <Admin
-              {...{ session, act, run }}
-              busy={busy || !!draft}
-              visit={(key) => {
-                switchClub(key)
-                clear()
-                setFocus(null)
-                tab(0)
-              }}
-            />
-          </React.Suspense>
-        )}
         {state.frozen && <p className="warn">Preparação congelada pela organização.</p>}
         {!admin && state.blocked?.includes(id) && (
           <p className="warn">Edições e propostas suspensas pela organização.</p>

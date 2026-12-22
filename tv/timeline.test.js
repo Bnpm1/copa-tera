@@ -39,6 +39,8 @@ try{
   const s=await connect(),row={next:0,games:0,ended:false}
   s.on('message',b=>{
    const d=JSON.parse(b)
+   // O servidor só lê mensagens depois de conferir a conta.
+   if(d.type==='account')send(s,{type:'ping',at:0,rtt:10+i,frames:0,stall:i===0})
    if(d.type==='info')row.games++
    if(d.type==='frame'){
     assert.equal(d.sequence,row.next++)
@@ -46,8 +48,7 @@ try{
    }
    if(d.type==='end')row.ended=true
   })
-  send(s,{type:'watch',id,nick:'Teste'+i,token:randomBytes(32).toString('hex')})
-  send(s,{type:'ping',at:0,rtt:10+i,frames:0,stall:i===0})
+  send(s,{type:'watch',id,nick:'Teste'+i,password:'segredo1',create:true})
   return row
  }))
  await until(()=>count===10)

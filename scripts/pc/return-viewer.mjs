@@ -23,17 +23,15 @@ try{
   return page
  }
  const first=await open(context)
- await first.locator('#nick').fill('Bruno PC')
- await first.locator('#join button').click()
+ await first.locator('#nick').fill('Bruno PC');await first.locator('#password').fill('segredo1')
+ await first.locator('#join button[value=create]').click()
  const entered=p=>p.waitForFunction(()=>document.querySelector('#chatIdentity').textContent.includes('Bruno PC'))
  await entered(first)
- await first.waitForFunction(()=>JSON.parse(localStorage.getItem('tera-profile')||'{}').confirmed)
- await first.close()
- const next=await open(context)
- await entered(next)
- assert.equal(await next.locator('#nick').inputValue(),'Bruno PC')
- const clean=await open(await browser.newContext())
- await clean.waitForSelector('#join button:enabled')
- assert.equal(await clean.locator('#nick').inputValue(),'')
- console.log('Cadastro, retorno automático pelo convite e perfil separado OK')
+ // Atualizar mantém a sessão. Outro navegador pede nick e senha.
+ await first.reload();await entered(first)
+ const other=await open(await browser.newContext())
+ assert.equal(await other.locator('#nick').inputValue(),'')
+ await other.locator('#nick').fill('bruno pc');await other.locator('#password').fill('segredo1')
+ await other.locator('#join button[value=login]').click();await entered(other)
+ console.log('Cadastro, sessão da aba e entrada em outro navegador OK')
 }finally{host.close();await browser.close()}

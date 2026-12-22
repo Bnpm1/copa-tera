@@ -139,6 +139,7 @@ export default function Session({ children, admin = false, career = false }) {
                     return snap.exists() ? JSON.parse(snap.data().data) : archive(key)
                   }),
                   send,
+                  identify: guarded(() => user.getIdToken()),
                   archive,
                   trades: guarded(trades),
                   logout: () => signOut(auth),

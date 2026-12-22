@@ -25,15 +25,15 @@
 <section id="lobby">
 <small>COPA TERA &nbsp; / &nbsp; CENTRAL DE TRANSMISSÕES</small>
 <h1>Dia de <em>jogo.</em></h1>
-<p id="notice" role="status">Cole o convite e informe seu nick. Cada navegador tem seu próprio perfil.</p>
+<p id="notice" role="status">Cole o convite e entre com sua conta.</p>
 <form id="join">
 <label>Link da transmissão<input id="invite" required placeholder="Cole o link da TERA TV" autocomplete="off" spellcheck="false"></label>
-<label>Nick<input id="nick" required maxlength="22" placeholder="Seu nick" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
-<button disabled>Assistir →</button>
+<label>Nick<input id="nick" required maxlength="22" placeholder="Seu nick" autocomplete="username" spellcheck="false" autocapitalize="none"></label>
+<label>Senha<input id="password" type="password" required minlength="6" maxlength="100" placeholder="Mínimo 6 caracteres" autocomplete="current-password"></label>
+<div class="join-actions"><button disabled value="login">Entrar</button><button disabled value="create" class="quiet">Criar conta</button></div>
 </form>
 <label class="direct-choice"><input type="checkbox" id="direct"> Modo direto (WebRTC) · compartilha seu IP com o organizador e usa STUN do Google. Se indisponível, usa o servidor.</label>
-<p id="credit">Novos perfis começam com <i class="tera-coin" aria-hidden="true"></i> <strong>1.000 TeraCoins</strong> para apostas virtuais, sem valor real.</p>
-<div id="restore"></div>
+<p id="credit">Sua conta vale em qualquer computador. Ela começa com <i class="tera-coin" aria-hidden="true"></i> <strong>1.000 TeraCoins</strong> para apostas virtuais, sem valor real.</p>
 <svg class="art" viewBox="0 0 360 440" fill="none" stroke="currentColor" stroke-width="2"><rect x="15" y="10" width="330" height="420"/><path d="M15 220H345M70 10V95H290V10M130 10V44H230V10M70 430V345H290V430M130 430V396H230V430"/><circle cx="180" cy="220" r="56"/><circle cx="180" cy="220" r="6" fill="currentColor"/></svg>
 </section>
 <nav hidden><button data-view="live">Transmissão</button><button data-view="cup">Chaveamento</button><button data-view="stats">Estatísticas</button><button data-view="players">Jogadores</button><button data-view="archive">Súmulas</button><button data-view="ranking">Artilharia</button><button data-view="bets">Apostas</button></nav>
