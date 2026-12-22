@@ -1,4 +1,5 @@
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
+import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
@@ -222,13 +223,20 @@ function shotTimeline(d){
   return item
  }))
 }
+const statBefore=new Map()
 function stats(d){
  const grid=$('#stats')
  const rows=(d.stats||[]).map(([label,[a,b]])=>{
   const row=node('div',''),bar=node('i','')
-  bar.style.setProperty('--a',(a+b?100*a/(a+b):50)+'%')
+  const share=(a+b?100*a/(a+b):50)+'%',key=d.match+'/'+label,before=statBefore.get(key)
+  bar.style.setProperty('--a',before?.share||share)
+  statBefore.set(key,{share,a,b})
+  if(before&&before.share!==share)requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.setProperty('--a',share)))
   if(!a&&!b)bar.style.opacity='.2'
-  row.append(node('b',a),node('span',label),node('b',b),bar)
+  const home=node('b',a),away=node('b',b)
+  if(before&&before.a!==a)home.className='changed'
+  if(before&&before.b!==b)away.className='changed'
+  row.append(home,node('span',label),away,bar)
   return row
  })
  if(d.halves){
@@ -334,7 +342,7 @@ function openChat(open){
  chatButton.setAttribute('aria-expanded',String(open))
  if(open){
   unread=0;chatButton.textContent='Chat'
-  messages.scrollTop=messages.scrollHeight
+  follow()
   if(!chatPaused)draft.focus({preventScroll:true})
  }else if(!chatButton.hidden)chatButton.focus({preventScroll:true})
 }
@@ -354,7 +362,7 @@ officialOnly.onclick=()=>{
  officialOnly.setAttribute('aria-pressed',String(active))
  messages.classList.toggle('only-official',active);filterLines()
 }
-const chatTools=node('div',''),lookup=node('input',''),latestLine=node('button','Últimas ↓')
+const chatTools=node('div',''),lookup=node('input','')
 chatTools.className='chat-lookup'
 lookup.type='search'
 lookup.placeholder='Nome ou mensagem'
@@ -373,11 +381,22 @@ function filterLines(){
  matchCount.hidden=!q
 }
 lookup.oninput=filterLines
-latestLine.onclick=()=>{
- lookup.value='';filterLines();messages.scrollTop=messages.scrollHeight
+chatTools.append(lookup,officialOnly)
+$('#chatIdentity').after(chatTools,matchCount)
+// Scroll only follows the conversation while the reader is already at the end.
+const feed=node('div',''),newLines=node('button','')
+feed.className='chat-feed';newLines.className='new-lines';newLines.type='button';newLines.hidden=true
+messages.before(feed);feed.append(messages,newLines)
+let missed=0
+const atEnd=()=>messages.scrollHeight-messages.scrollTop-messages.clientHeight<55
+function seen(){missed=0;newLines.hidden=true}
+function follow(){messages.scrollTop=messages.scrollHeight;seen()}
+function missedLine(){
+ missed++;newLines.hidden=false
+ newLines.textContent='↓ '+(missed===1?'1 nova mensagem':missed+' novas mensagens')
 }
-chatTools.append(lookup,latestLine)
-$('#chatIdentity').after(officialOnly,chatTools,matchCount)
+messages.addEventListener('scroll',()=>{if(atEnd())seen()},{passive:true})
+newLines.onclick=()=>{follow();messages.focus({preventScroll:true})}
 let me='',reply=null
 const muteKey='tera-muted-'+location.hash.slice(1)
 try{for(const nick of JSON.parse(localStorage.getItem(muteKey)||'[]'))muted.add(nick)}catch{}
@@ -394,54 +413,132 @@ cancelReply.onclick=()=>setReply(null)
 function refreshChat(){
  const scroll=messages.scrollTop
  messages.replaceChildren()
- for(const line of historyLines)chatLine(line,true)
+ for(const line of historyLines)line.event?eventCard(line.event,true):chatLine(line,true)
  messages.scrollTop=scroll
  restoreSound.hidden=!muted.size
  restoreSound.textContent='Reativar silenciados ('+muted.size+')'
  try{localStorage.setItem(muteKey,JSON.stringify([...muted]))}catch{}
 }
 restoreSound.onclick=()=>{muted.clear();refreshChat()}
-function chatLine(line,history=false){
- if(!history){
-  historyLines.push(line)
-  if(historyLines.length>50)historyLines.shift()
- }
- if(!line.host&&muted.has(line.nick))return
- const nearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<55
- const row=node('article',''),name=node('b',line.nick),time=node('time',new Date(line.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))
- if(line.host){row.className='host-line';name.textContent='★ Organização'}
- row.append(name,time)
- row.dataset.line=line.id
- row.dataset.search=plain((line.host?'Organização':line.nick)+' '+line.text)
- row.hidden=!row.dataset.search.includes(plain(lookup.value))
- if(line.reply&&(line.reply.host||!muted.has(line.reply.nick)))row.append(node('small','↪ '+line.reply.nick+' · '+line.reply.text))
+// The same nick keeps the same colour. All of them read well on the dark panel.
+const nickColors=['#74eed5','#8cc8ff','#c9b2ff','#ffa9c6','#ffb98a','#b9ec7f','#7fe4ff','#f1a8ff']
+const nickColor=nick=>nickColors[Array.from(nick).reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7)%nickColors.length]
+function lineActions(line){
  const actions=node('div','')
  const action=(label,handler)=>{
-  const button=node('button',label);button.onclick=handler;actions.append(button);return button
+  const button=node('button',label);button.type='button';button.onclick=handler;actions.append(button);return button
  }
  action('Responder',()=>setReply(line))
  for(const icon of ['🔥','👏','😂']){
   const n=line.reactions?.[icon]
-  action(icon+(n?' '+n:''),()=>{
+  const button=action(icon+(n?' '+n:''),()=>{
    if(socket?.readyState===1&&!chatPaused)socket.send(JSON.stringify({type:'react',id:line.id,icon}))
   })
+  if(n){button.className='voted';actions.className='has-votes'}
  }
  if(!line.host&&line.nick!==me)action('Silenciar',()=>{
   muted.add(line.nick)
   if(reply?.nick===line.nick)setReply(null)
   refreshChat()
  })
- row.append(node('p',line.text),actions);messages.append(row)
+ return actions
+}
+// A vote changes one row. The list, the scroll and the focus stay where they are.
+function updateReactions(line){
+ const row=messages.querySelector('article[data-line="'+Number(line.id)+'"]')
+ if(!row)return
+ const old=row.lastElementChild,index=[...old.children].indexOf(document.activeElement),bottom=atEnd()
+ const actions=lineActions(line)
+ old.replaceWith(actions)
+ if(index>=0)actions.children[index]?.focus({preventScroll:true})
+ if(bottom)follow()
+}
+function keepHistory(item){
+ historyLines.push(item)
+ while(historyLines.filter(l=>!l.event).length>50||historyLines.length>70)historyLines.shift()
+}
+function addRow(row,history,own){
+ const bottom=atEnd()
+ if(!history)row.classList.add('fresh')
+ messages.append(row)
  while(messages.childElementCount>50)messages.firstElementChild.remove()
  if(lookup.value)filterLines()
- if(nearBottom||history)messages.scrollTop=messages.scrollHeight
+ if(history||bottom||own)follow()
+ else if(!row.hidden&&!row.classList.contains('event-card'))missedLine()
+}
+function chatLine(line,history=false){
+ if(!history)keepHistory(line)
+ if(!line.host&&muted.has(line.nick))return
+ const row=node('article',''),name=node('b',line.nick),time=node('time',new Date(line.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))
+ if(line.host){row.className='host-line';name.textContent='★ Organização'}
+ else name.style.color=nickColor(line.nick)
+ row.append(name,time)
+ row.dataset.line=line.id
+ row.dataset.search=plain((line.host?'Organização':line.nick)+' '+line.text)
+ row.hidden=!row.dataset.search.includes(plain(lookup.value))
+ if(line.reply&&(line.reply.host||!muted.has(line.reply.nick)))row.append(node('small','↪ '+line.reply.nick+' · '+line.reply.text))
+ row.append(node('p',line.text),lineActions(line))
+ addRow(row,history,!line.host&&line.nick===me)
  if(chatBox.hidden&&!history)chatButton.textContent='Chat · '+(++unread)
+}
+// Goals and cards from the match appear between the messages. They are local to
+// this viewer and never count as messages.
+const cardKinds={goal:['⚽','GOL!'],red:['🟥','Cartão vermelho'],yellow:['🟨','Cartão amarelo']}
+function eventCard(event,history=false){
+ if(!history)keepHistory({event,at:event.at})
+ const [icon,title]=cardKinds[event.kind]
+ const card=node('div','')
+ card.className='event-card '+event.kind
+ card.style.setProperty('--team',event.color||'#67f4cd')
+ const body=node('div','')
+ body.append(node('strong',title+(event.minute?' · '+event.minute:'')),node('span',[event.name,event.team,event.score].filter(Boolean).join(' · ')))
+ card.append(node('i',icon),body)
+ card.hidden=!!lookup.value
+ addRow(card,history,false)
+}
+// Reactions float over the pitch. The server groups them, so a busy room
+// receives a few small packets per second.
+const burstIcons=['⚽','🔥','👏','😱'],burstBar=node('div','')
+burstBar.className='burst-bar';burstBar.setAttribute('role','group');burstBar.setAttribute('aria-label','Reagir ao lance')
+let lastBurst=0
+for(const icon of burstIcons){
+ const button=node('button',icon);button.type='button';button.setAttribute('aria-label','Reagir com '+icon)
+ button.onclick=()=>{
+  const now=performance.now()
+  if(socket?.readyState!==1||chatPaused||now-lastBurst<450)return
+  lastBurst=now
+  socket.send(JSON.stringify({type:'burst',icon}))
+ }
+ burstBar.append(button)
+}
+compose.before(burstBar)
+const burstLayer=node('div','')
+burstLayer.className='burst-layer';burstLayer.setAttribute('aria-hidden','true')
+$('#screen .field').append(burstLayer)
+function burst(counts){
+ if(document.hidden||motionReduced())return
+ for(const icon of burstIcons){
+  for(let i=0;i<Math.min(6,counts?.[icon]||0)&&burstLayer.childElementCount<30;i++){
+   const float=node('span',icon)
+   float.style.left=(62+Math.random()*32)+'%'
+   float.style.animationDelay=(i*90)+'ms'
+   float.style.setProperty('--drift',(Math.random()*60-30)+'px')
+   float.onanimationend=()=>float.remove()
+   burstLayer.append(float)
+  }
+ }
+}
+function setChatPaused(paused){
+ chatPaused=paused
+ draft.disabled=compose.querySelector('button').disabled=paused
+ for(const button of burstBar.children)button.disabled=paused
 }
 function syncChat(d){
  chatButton.hidden=false;chatButton.textContent='Chat';unread=0
- historyLines.splice(0,historyLines.length,...d.lines);setReply(null);refreshChat();messages.scrollTop=messages.scrollHeight
- chatPaused=d.paused
- draft.disabled=compose.querySelector('button').disabled=chatPaused
+ // An emptied room also removes the match cards.
+ const cards=d.lines.length?historyLines.filter(l=>l.event):[]
+ historyLines.splice(0,historyLines.length,...[...d.lines,...cards].sort((a,b)=>a.at-b.at));setReply(null);refreshChat();follow()
+ setChatPaused(d.paused)
  put('#chatStatus',chatPaused?'Chat pausado pela organização.':'')
 }
 draft.addEventListener('keydown',e=>{
@@ -476,7 +573,7 @@ setInterval(()=>{
 const valid=id=>/^[a-f0-9]{64}$/.test(id)
 let kits
 let channel=location.hash.slice(1),info,previous,current,received=0,delay=100,voice=false,latest='',socket,stopped=false
-function status(text){put('#status',text);$('#status').classList.toggle('live',text==='● AO VIVO')}
+function status(text){put('#status',text);$('#lobby').classList.toggle('connecting',text==='CONECTANDO');$('#status').classList.toggle('live',text==='● AO VIVO')}
 function notice(text){put('#notice',text);$('#lobby').hidden=false;$('#match').hidden=true}
 const invite=$('#invite'),nick=$('#nick'),join=$('#join button')
 if(valid(channel)){
@@ -553,6 +650,53 @@ $('#crowd').onclick=()=>{
  try{crowd(!ambient);ambient=!ambient;$('#crowd').setAttribute('aria-pressed',ambient);if(ambient)cue(false,info?.teams[0]?.id)}
  catch{put('#crowd','Áudio indisponível')}
 }
+// Only events that happen while this viewer watches raise a notice or a card.
+let cardMatch,cardsSeen=new Set(),overlay,danger=dangerWatch()
+function matchEvents(d){
+ overlay??=createOverlay($('#screen .field'))
+ const fresh=cardMatch!==d.match
+ if(fresh){cardMatch=d.match;cardsSeen=new Set();danger=dangerWatch();overlay.clear()}
+ for(const line of [...d.lines].reverse()){
+  const kind=noticeFor(line)
+  if(!kind)continue
+  const key=line.minute+'/'+kind
+  if(cardsSeen.has(key))continue
+  cardsSeen.add(key)
+  if(fresh||d.review||d.intro||d.finished)continue
+  const team=d.teams[line.side]
+  overlay.show(kind,{color:team?.color,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
+  if(cardKinds[kind])eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
+ }
+}
+function watchAttack(pose,ball,owner,now){
+ if(info.paused||pose.replay||pose.party||pose.pen){danger=dangerWatch();return}
+ const side=owner>=0?Number(owner>=11):null
+ // TV positions already change ends: the home side attacks left after half time.
+ const towardsRight=side===null||(side===0)===(pose.half!==2)
+ const attacking=danger(now,side,(towardsRight?ball.x:1000-ball.x)/1000)
+ if(attacking===null)return
+ const team=info.teams[attacking]
+ overlay?.show('danger',{color:team.color,detail:team.name})
+}
+function possession(d){
+ let box=$('#possession')
+ if(!box){
+  box=node('div','');box.id='possession';box.className='possession'
+  const track=node('span','');track.className='possession-track';track.append(node('i',''))
+  box.append(node('b',''),track,node('b',''),node('small','Posse de bola estimada'))
+  $('.score').after(box)
+ }
+ const home=d.possession
+ box.hidden=!Number.isFinite(home)||d.intro
+ if(box.hidden)return
+ box.style.setProperty('--share',home/100)
+ box.style.setProperty('--home',d.teams[0].color||'#63caff')
+ box.style.setProperty('--away',matchKits(d.teams)[1].tint)
+ box.children[0].textContent=home+'%';box.children[2].textContent=(100-home)+'%'
+}
+function bump(el){
+ el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')
+}
 let lastShape
 function updateShape(d){
  const current=document.querySelector('.shape-news')
@@ -572,9 +716,11 @@ function clearPlayback(){
  sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17;missing=0
  clockHalf=clockFloor=0;pendingPaint=false;previous=current=null
 }
+let lastScored
 function show(d){
  if(!d.match||d.match!==info?.match)clearPlayback()
  updateShape(d)
+ if(d.match)matchEvents(d)
  if(!d.match){
   info=previous=current=null
   $('#channel-summary')?.remove();notice('Canal conectado. A próxima partida vai abrir automaticamente.')
@@ -600,6 +746,8 @@ function show(d){
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
+ const goalFor=info.match===lastScored?.match&&d.score.join()!==lastScored.score
+ lastScored={match:d.match,score:d.score.join()}
  put('#bug b',d.score.join(' × '))
  $('#next').hidden=!d.finished
  if(d.finished){
@@ -608,14 +756,19 @@ function show(d){
  }
  club($('#home'),d.teams[0]);club($('#away'),d.teams[1]);put('#stage',d.stage)
  put('#score',d.score.join(' : '))
+ if(goalFor){bump($('#score'));bump($('#bug b'))}
+ possession(d)
  put('#speed',d.finished?'Fim de jogo':d.speed+'×')
  put('#shots',d.shots.join(' × ')+' chutes')
  if(!current||d.finished||d.intro){put('#clock',d.clock);put('#bug time',d.clock)}
  status(d.review?'REPLAY':d.finished?'ENCERRADA':d.intro?'ESCALAÇÕES':d.paused?'PAUSADA':'● AO VIVO')
+ const list=$('ol'),known=new Map([...list.children].map(li=>[li.dataset.key,li]))
  const lines=d.lines.map(line=>{
-  const li=node('li',line.text);li.className=line.goal?'goal':'';li.prepend(node('b',line.minute));return li
+  const key=d.match+'/'+line.minute+'/'+line.text,old=known.get(key)
+  if(old){old.classList.remove('fresh');return old}
+  const li=node('li',line.text);li.dataset.key=key;li.className=(line.goal?'goal':'')+(known.size?' fresh':'');li.prepend(node('b',line.minute));return li
  })
- $('ol').replaceChildren(...(lines.length?lines:[node('li','Aguardando o primeiro lance.')]))
+ list.replaceChildren(...(lines.length?lines:[node('li','Aguardando o primeiro lance.')]))
  const recent=d.lines[0]
  if(recent&&latest&&latest!==recent.minute&&!d.finished&&!d.paused){
   say(recent.voice||recent.text)
@@ -795,6 +948,7 @@ function paint(now){
   m.angles={[id]:{head,torso:head,run:head}}
  }
  drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null})
+ watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
 function updateClock(now){
@@ -821,6 +975,17 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+// Match the backing store to the field on screen. Oversized canvases cost
+// frames, and undersized ones blur the shirt numbers.
+new ResizeObserver(([entry])=>{
+ const canvas=entry.target,shown=entry.contentRect.width
+ if(!shown)return
+ const width=20*Math.round(Math.min(1500,Math.max(760,shown*Math.max(1,Math.min(2,devicePixelRatio||1))))/20)
+ if(canvas.width===width)return
+ canvas.width=width;canvas.height=width*11/20
+ // Resizing clears the picture, including a paused one.
+ if(current&&info&&!info.finished)paint(performance.now())
+}).observe($('#screen canvas'))
 // Draw only real feeder relationships in each phase of the championship.
 const observe=new ResizeObserver(entries=>{
  for(const {target:lane} of entries){
@@ -1001,10 +1166,11 @@ function connect(){
    if(d.type==='chatState'){syncChat(d);return}
    if(d.type==='reaction'){
     const line=historyLines.find(l=>l.id===d.id)
-    if(line){line.reactions=d.reactions;refreshChat()}
+    if(line){line.reactions=d.reactions;updateReactions(line)}
     return
    }
    if(d.type==='chatLine'){chatLine(d.line);return}
+   if(d.type==='burst'){burst(d.counts);return}
    if(d.type==='chatError'){put('#chatStatus',d.message);return}
    if(d.type==='rtc'&&optIn){
     if(!direct){
@@ -1065,7 +1231,7 @@ function connect(){
     }
     $('#channel-summary')?.remove()
     $('#notice').after(summary)
-    chatButton.hidden=true;openChat(false);messages.replaceChildren();draft.value='';countDraft();for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
+    chatButton.hidden=true;openChat(false);messages.replaceChildren();historyLines.length=0;seen();draft.value='';countDraft();for(const id of ['#profile','#pre','#desk'])$(id).hidden=true;info=previous=current=null;if(voice)speechSynthesis.cancel();$('#cup').hidden=true;$('nav').hidden=true;$('#waiting').hidden=true;stopped=true;join.disabled=false;crowd(false);status('ENCERRADA');notice('Transmissão encerrada pelo organizador. Aguarde um novo convite.')}
   }catch(error){console.error(error);status('SEM SINAL')}
  }
  socket.onclose=()=>{
@@ -1077,7 +1243,7 @@ function connect(){
    reconnectNow.disabled=false
   }
   direct?.close();direct=null
-  draft.disabled=compose.querySelector('button').disabled=true
+  setChatPaused(true)
   if(!stopped)put('#chatStatus','Reconectando…')
   if(!stopped){if(!$('#lobby').hidden)join.disabled=false;panel.reset();if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','Canal indisponível. Confira o convite ou aguarde a reconexão.');retry=setTimeout(connect,Math.min(9000,600*2**attempt++)+Math.random()*500)}
  }

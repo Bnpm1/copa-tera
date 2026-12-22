@@ -1,0 +1,171 @@
+/* Identidade de transmissão compartilhada pela Copa Tera e pela Tera TV.
+   A fonte é local porque a CSP da TV só aceita arquivos do próprio site.
+   Barlow Condensed © The Barlow Project Authors, licença em barlow-OFL.txt. */
+@font-face{font-family:'Tera Sport';font-weight:600;font-display:swap;src:url('./barlow-600.woff2') format('woff2')}
+@font-face{font-family:'Tera Sport';font-weight:700;font-display:swap;src:url('./barlow-700.woff2') format('woff2')}
+@font-face{font-family:'Tera Sport';font-weight:800 1000;font-display:swap;src:url('./barlow-800.woff2') format('woff2')}
+:root{
+ --sport:'Tera Sport','Arial Narrow',system-ui,sans-serif;
+ --fast:150ms;--move:220ms;--ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Tera TV: placar, relógio, abas e tabelas */
+body #score,body #clock,body #bug b,body #bug time,body #standings .table,body .points{font-family:var(--sport);font-variant-numeric:tabular-nums}
+body #match .score #score{font-size:clamp(38px,4.4vw,64px);font-weight:800;letter-spacing:.02em;line-height:1}
+body #match .score #clock{display:inline-block;margin-top:2px;padding:0 12px;border-radius:6px;background:#04121f;border:1px solid #2c6a66;font-size:19px;font-weight:700;line-height:1.35}
+body #match .score :is(#home,#away){font-family:var(--sport);font-weight:800;font-size:clamp(22px,2.4vw,36px);letter-spacing:.01em;text-transform:uppercase}
+body #match .score #stage{font-size:11px;text-transform:uppercase}
+body #screen .bar b,body #match aside .bar b,body .chat-title strong{font-family:var(--sport);font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+body nav button[data-view]{font-family:var(--sport);font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+body #match aside li{transition:background-color var(--move) var(--ease)}
+body #match aside li b{font-family:var(--sport);font-size:18px;min-width:3ch;text-align:right}
+body #match aside li:hover{background:#ffffff0a}
+body #standings .table{font-size:18px}
+body #standings .table .board-head{font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+body #stats>div>b,body .report-stat strong{font-family:var(--sport);font-size:22px}
+
+/* Copa Tera */
+.tera-shell .tera-digits{font-family:var(--sport);font-weight:800;letter-spacing:.01em}
+.tera-shell .radar-clock span{font-family:var(--sport);font-size:22px;font-weight:800;letter-spacing:.04em}
+.tera-shell .tera-score{font-family:var(--sport);letter-spacing:.02em}
+.tera-shell .tv-bar{font-family:var(--sport);font-size:16px}
+.tera-shell .tera-nav button{font-family:var(--sport);font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.tera-shell th{font-family:var(--sport);font-size:14px}
+.tera-shell :is(td,meter,.pulse-chart){font-variant-numeric:tabular-nums}
+.tera-shell tbody tr:nth-child(even){background:#ffffff05}
+
+/* Estados comuns de botões, abas e cartões */
+body :is(button,summary,.tera-fixture,.game,.ft-eligible>button){transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease),box-shadow var(--move) var(--ease),transform var(--fast) var(--ease),filter var(--fast) var(--ease)}
+body button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+body button:disabled{cursor:not-allowed}
+@media(hover:hover){
+ body .game:hover{border-color:#5f8fb4;transform:translateY(-2px);box-shadow:0 8px 20px #0006}
+ .tera-shell .tera-fixture:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0005}
+}
+
+/* Computador: o campo inteiro cabe na tela em 1366×768 */
+@media(min-width:901px) and (max-height:900px){
+ body>header{height:52px}
+ body nav:not([hidden]){padding:5px 0}
+ body nav button[data-view]{min-height:34px;padding-block:5px}
+ body #venue{margin:0 0 2px}
+ body #match .score{padding:2px 0;margin-bottom:6px}
+ body #match .score :is(#home,#away) :is(img,span[data-id]){width:52px;height:52px}
+ body #match .score #score{font-size:40px}
+ body #screen .bar,body #match aside .bar{padding-block:7px}
+
+ .tera-shell:has(.playing-tv) .tera-header>div:first-child{padding-block:6px}
+ .tera-shell:has(.playing-tv) .tera-header .tera-nav button{padding-block:5px}
+ .tera-shell .playing-tv .stadium-audio>summary{float:left;margin-right:16px;line-height:36px}
+ .tera-shell .playing-tv .stadium-audio .sound-deck{margin:0;padding-block:0}
+ .tera-shell .broadcast:not(.stadium-view) .playing-tv .pitch-wrap{max-width:min(920px,calc((100vh - 330px)*1.81))!important}
+}
+@media(prefers-reduced-motion:reduce){body :is(button,summary,.tera-fixture,.game){transition:none!important}body .game:hover,.tera-shell .tera-fixture:hover{transform:none}}
+
+/* Chat: a conversa ocupa o painel e os controles ficam discretos */
+body #roomChat:not([hidden]){gap:8px;padding:12px}
+body #roomChat .chat-title{padding:8px 12px;border-radius:10px}
+body #roomChat .chat-lookup button{white-space:nowrap;background:#132c3f;color:#9fe9d8;border:1px solid #2c5468}
+body #roomChat .chat-lookup button[aria-pressed=true]{background:var(--mint);color:#072627}
+body #roomChat .chat-feed{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+body #roomChat #messages{flex:1;padding:12px 4px 0 0}
+body #roomChat #messages article{position:relative;border:0;border-radius:10px;padding:7px 8px;line-height:1.35}
+body #roomChat #messages article:hover,body #roomChat #messages article:focus-within{background:#ffffff0a}
+body #roomChat #messages article.host-line{background:#3a2f1466;box-shadow:inset 3px 0 #ffda88}
+body #messages b{font-size:14px;font-weight:750}
+body #messages time{font-size:10.5px;margin-left:8px;color:#8198b3;font-variant-numeric:tabular-nums}
+body #messages p{margin:2px 0 0;font-size:14.5px;max-width:none}
+body #messages article>div{position:absolute;top:-11px;right:4px;margin:0;gap:3px;padding:3px;border-radius:9px;background:#10243a;border:1px solid #2b4a66;opacity:0;z-index:1;transition:opacity var(--fast) var(--ease)}
+body #messages article:hover>div,body #messages article:focus-within>div{opacity:1}
+body #messages article>div.has-votes{position:static;opacity:1;background:none;border:0;padding:0;margin-top:4px}
+body #messages article>div button{background:#17334a;color:#cfeee6;border:1px solid transparent;padding:3px 7px}
+body #messages article>div button.voted{border-color:#4fbfa6;background:#12443f;font-weight:800}
+body #messages article>div.has-votes button:not(.voted){opacity:0}
+body #messages article:hover>div.has-votes button,body #messages article:focus-within>div.has-votes button{opacity:1}
+body #messages .fresh{animation:line-in var(--move) var(--ease)}
+@keyframes line-in{from{opacity:0;transform:translateY(8px)}}
+body #roomChat .new-lines{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:99px;font-size:12px;box-shadow:0 6px 18px #000a}
+body #messages .event-card{display:flex;align-items:center;gap:10px;margin:5px 0;padding:8px 10px;border-radius:10px;border:1px solid #ffffff1a;border-left:4px solid var(--team);background:linear-gradient(100deg,#17314a,#0d1d31)}
+body #messages .event-card i{font-style:normal;font-size:22px;line-height:1}
+body #messages .event-card div{min-width:0}
+body #messages .event-card strong{display:block;font-family:var(--sport);font-size:18px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff}
+body #messages .event-card span{display:block;font-size:12px;color:#b7cde2;overflow-wrap:anywhere}
+body #messages .event-card.goal{border-color:#e5b958;border-left:4px solid var(--team);background:linear-gradient(100deg,#4a3813,#122439)}
+body #messages .event-card.goal strong{color:#ffe19a;font-size:22px}
+body #roomChat .burst-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}
+body #roomChat .burst-bar button{background:#112a40;border:1px solid #2c4d6a;font-size:19px;line-height:1;padding:8px}
+body #roomChat .burst-bar button:hover:not(:disabled){background:#1b4458;border-color:#67f4cd}
+body #roomChat .burst-bar button:disabled{opacity:.4}
+body #roomChat #compose{padding:8px 0 18px;background:none;border:0;gap:6px}
+body #roomChat #chatText{padding:9px 12px}
+body #roomChat #compose button{min-height:34px;padding:6px 16px}
+body #roomChat #chat-count{bottom:24px}
+body #roomChat>small:last-child{font-size:10.5px;text-align:center}
+body .burst-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+body .burst-layer span{position:absolute;bottom:-34px;font-size:30px;opacity:0;animation:burst-up 2.4s ease-out both}
+@keyframes burst-up{from{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1;transform:translate(0,-30px) scale(1.15)}to{opacity:0;transform:translate(var(--drift),-300px) scale(1)}}
+.quiet-view .burst-layer{display:none}
+@media(prefers-reduced-motion:reduce){body #messages .fresh{animation:none}body .burst-layer{display:none}}
+body #messages .event-card.yellow{border-left-color:#ffd23f}
+body #messages .event-card.red{border-left-color:#ff5a66}
+
+/* Avisos sobre o campo: no alto, para não cobrir a jogada */
+.event-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.event-notice{position:absolute;left:50%;top:9%;translate:-50% 0;display:flex;align-items:center;gap:12px;max-width:86%;padding:8px 22px 8px 14px;border-radius:10px;border-left:6px solid var(--team);background:linear-gradient(100deg,#071522f2,#102a40f2);box-shadow:0 10px 30px #0008;color:#fff;animation:notice var(--life) var(--ease) both}
+.event-notice i{font-style:normal;font-size:24px;line-height:1;min-width:26px;text-align:center}
+.event-notice strong{display:block;font-family:var(--sport);font-weight:800;font-size:clamp(20px,2.2vw,30px);letter-spacing:.06em;text-transform:uppercase;line-height:1.05;white-space:nowrap}
+.event-notice span{display:block;font-size:12px;color:#bcd3e8;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-notice span:empty{display:none}
+.event-notice.corner{border-left-color:#67f4cd}
+.event-notice.foul{border-left-color:#ffb15c}
+.event-notice.yellow{border-left-color:#ffd23f;background:linear-gradient(100deg,#3f340af5,#102238f2)}
+.event-notice.red{border-left-color:#ff5a66;background:linear-gradient(100deg,#5a1019f5,#1a1626f2)}
+.event-notice.injury{border-left-color:#ff8fa3}
+.event-notice.danger{border-left-color:var(--team);padding-block:5px}
+.event-notice.danger i{font-size:28px;color:var(--team);font-weight:900}
+.event-notice.danger strong{font-size:clamp(17px,1.8vw,23px)}
+/* Gol: faixa grande no meio do campo com clarão na cor do time */
+.event-notice.goal{top:34%;width:100%;max-width:none;justify-content:center;border:0;border-radius:0;padding:14px;background:linear-gradient(90deg,transparent,var(--team) 22%,#071522 50%,var(--team) 78%,transparent);animation-name:notice-goal}
+.event-notice.goal i{font-size:44px}
+.event-notice.goal strong{font-size:clamp(46px,6vw,82px);font-style:italic;text-shadow:0 4px 18px #000c}
+.event-notice.goal span{font-size:15px;color:#fff;text-shadow:0 1px 4px #000}
+.event-layer:has(.goal){animation:goal-flash .9s ease-out}
+@keyframes notice{0%{opacity:0;transform:translateY(-14px)}10%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes notice-goal{0%{opacity:0;transform:scale(1.35)}12%,86%{opacity:1;transform:none}100%{opacity:0;transform:scale(.96)}}
+@keyframes goal-flash{0%,45%{background:#ffffff40}20%,70%,100%{background:transparent}}
+
+/* Posse estimada */
+.possession,.match-pulse>.possession{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;margin:0 0 8px;font-family:var(--sport);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:#eaf6ff}
+.possession small{grid-column:1/-1;order:3;text-align:center;font:600 10px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#8fa9c4}
+.possession .possession-track{height:8px;border-radius:5px;overflow:hidden;background:var(--away,#ff8aa9)}
+.possession .possession-track i{display:block;height:100%;width:100%;background:var(--home,#63caff);transform-origin:left;transform:scaleX(var(--share,.5));transition:transform .6s var(--ease)}
+
+/* Números que mudam e lances que chegam */
+body #score.bump,body #bug b.bump{animation:bump .6s var(--ease)}
+@keyframes bump{35%{transform:scale(1.28);color:#ffe27a}}
+body #score{display:block}
+body #bug b{display:inline-block}
+body #match aside li.fresh{animation:line-in .35s var(--ease)}
+@property --a{syntax:'<percentage>';inherits:false;initial-value:50%}
+body #stats i{transition:--a .6s var(--ease)}
+body #stats b.changed{animation:bump .6s var(--ease)}
+
+.quiet-view .event-notice,.quiet-view .event-layer{animation:none!important}
+@media(prefers-reduced-motion:reduce){.event-notice,.event-layer,body #score.bump,body #bug b.bump,body #match aside li.fresh,body #stats b.changed{animation:none!important}body #stats i,.possession .possession-track i{transition:none}}
+@media(min-width:901px) and (max-height:900px){#possession{margin-bottom:5px;font-size:15px}#possession small{display:none}}
+
+/* Carregamento: esqueletos e barra de conexão, só com transform */
+.skeleton-screen{display:grid;gap:12px;align-content:start;padding:24px}
+.skeleton-screen>span{font-family:var(--sport);font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.skeleton-screen>i{position:relative;height:72px;border-radius:12px;background:#8fb4d414;overflow:hidden}
+.skeleton-screen>i:first-of-type{height:120px}
+.skeleton-screen>i::after,#lobby.connecting #notice::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#8fe9d633,transparent);animation:tera-shimmer 1.2s linear infinite}
+#lobby.connecting #notice{position:relative;overflow:hidden}
+@keyframes tera-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* Troca de telas: só opacidade, para não deslocar elementos fixos */
+main>section:not([hidden]),#match>#stats:not([hidden]),.tera-main>*{animation:tera-in var(--move) var(--ease)}
+@keyframes tera-in{from{opacity:0}to{opacity:1}}
+body :focus-visible{outline:2px solid #69eed5;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){main>section:not([hidden]),#match>#stats:not([hidden]),.tera-main>*,.skeleton-screen>i::after,#lobby.connecting #notice::after{animation:none!important}}
+.tera-shell[data-quiet=true] .tera-main>*,.quiet-view :is(main>section,#stats,.skeleton-screen>i::after,#notice::after){animation:none!important}

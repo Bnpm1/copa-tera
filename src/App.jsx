@@ -7,6 +7,7 @@ import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {directLink} from '../tv/public/direct.js';
+import {createOverlay,dangerWatch,noticeFor} from '../tv/public/events-overlay.js';
 import {supportBeat} from '../tv/public/atmosphere.js';
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from '../tv/public/pitch.js';
 
@@ -4155,6 +4156,17 @@ function updatePitchText(node,value){
 function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=false,paused=false,phaseClock,liveStep=0,endMinute=90,matchId,radarState,timeline,playbackBudget,onAction}){
  const positions=useMemo(()=>[fieldPositions(home),fieldPositions(away)],[home,away]);
  const overlay=useRef(null),canvasNode=useRef(null),clockNode=useRef(null),actionNode=useRef(null),footerAction=useRef(null),goalBanner=useRef(null),localMotion=useRef(null),settings=useRef(null);const motion=radarState||localMotion;if(!motion.current||motion.current.matchId!==matchId)motion.current={matchId,players:{},ball:{x:500,y:275,vx:0,vy:0},last:0,elapsed:0,identity:null,motionTime:0,rotation:0,formationBall:{x:500,y:275},trailStart:{x:500,y:275},owner:null,flight:null,lastShot:null,visualAction:'Aguardando domínio'};
+ // The same notices as the broadcast, once per revealed event.
+ const notices=useRef(null),noticeKey=useRef(null)
+ useEffect(()=>{notices.current=createOverlay(canvasNode.current.parentNode);return()=>notices.current.destroy()},[])
+ useEffect(()=>{
+  if(phase!==3||penalty||finished||!event)return
+  const key=event.minute+'/'+event.type
+  if(noticeKey.current===key)return
+  noticeKey.current=key
+  const kind=noticeFor(event),team=event.side?away:home
+  if(kind)notices.current?.show(kind,{color:team.color,detail:[event.name,team.name].filter(Boolean).join(' · ')})
+ },[phase,event,penalty,finished,home,away])
  const side=penalty?.side??event?.side??0,dir=side===0?1:-1,flip=p=>side===1?{x:100-p.x,y:p.y}:p;
  const from=penalty?flip({x:83,y:50}):event?.from||{x:50,y:50},to=penalty?from:event?.to||from,target=penalty?flip({x:penalty.outcome==='save'?94:99,y:((penalty.aimY??275)-25)/5}):event?.target||to;
  const approach={x:clamp(from.x+(to.x-from.x)*.16,4,96),y:clamp(from.y+(to.y-from.y)*.16,4,96)};const isShot=['goal','shot','save','post','var','penaltyMiss','block'].includes(event?.type),ballTarget=penalty?(penPhase?target:from):phase===0?approach:phase===1?to:target;
@@ -4169,7 +4181,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   if(penalty){if(p.id===penalty.player)point=flip({x:penPhase?82:80,y:50});else if(i!==side&&p.pos==='GOL')point=flip({x:96,y:penPhase?((penalty.diveY??275)-25)/5:50});else point={x:i===0?43:57,y:9+j*8};}
   return {id:p.id,p,j,i,number:squadNo(i===0?home:away,p,j),slot:base.slot,base:screenPos({x:i===0?base.x*.78:100-base.x*.78,y:base.y}),point:screenPos(point),active:p.id===actor,special:penalty||p.id===event?.passer||p.id===event?.player||p.id===event?.other};})).filter(z=>!removed.has(z.id));
  const identity=penalty?`p${penalty.round}-${side}-${penPhase}`:`${event?.minute||0}-${phase}`;
- settings.current={firstEnd:event?.firstEnd??45,selectable:!!onPick,highlight,zoom,kits,ground,score:event?.score,away:away.id,timeline,playbackBudget,liveStep,onAction,eventType:event?.type,specs,byId:Object.fromEntries(specs.map(z=>[z.id,z])),sides:[specs.filter(z=>z.i===0),specs.filter(z=>z.i===1)],goal:screenPos(ballTarget),shotTarget:screenPos(target),actor:penalty?.player||event?.player,passer:event?.passer,identity,speed,paused,finished,phase,penalty,penPhase,isShot,side,minute:event?.minute||1,endMinute,phaseClock,clockKey:matchId+':'+liveStep,reset:!penalty&&phase===0&&from.x===50&&from.y===50&&event?.minute>1};
+ settings.current={colors:[home.color,away.color],names:[home.name,away.name],firstEnd:event?.firstEnd??45,selectable:!!onPick,highlight,zoom,kits,ground,score:event?.score,away:away.id,timeline,playbackBudget,liveStep,onAction,eventType:event?.type,specs,byId:Object.fromEntries(specs.map(z=>[z.id,z])),sides:[specs.filter(z=>z.i===0),specs.filter(z=>z.i===1)],goal:screenPos(ballTarget),shotTarget:screenPos(target),actor:penalty?.player||event?.player,passer:event?.passer,identity,speed,paused,finished,phase,penalty,penPhase,isShot,side,minute:event?.minute||1,endMinute,phaseClock,clockKey:matchId+':'+liveStep,reset:!penalty&&phase===0&&from.x===50&&from.y===50&&event?.minute>1};
  useEffect(()=>{let frame,lastDraw,frames=0,slow=0,stalls=0,light=false,steady=0,quality=2,displayWidth=0;
   const canvas=canvasNode.current;
   const fit=()=>{
@@ -4238,6 +4250,12 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   c.displayWidth=displayWidth
   c.light=light
   drawBroadcast(canvasNode.current,m,c);
+  if(c.paused||c.finished||replay||celebrating||interval||c.penalty)m.danger=null
+  else{
+   const owner=c.byId[m.owner]?.i??null
+   const attacking=(m.danger??=dangerWatch())(now,owner,m.ball?(owner===1?1000-m.ball.x:m.ball.x)/1000:0)
+   if(attacking!==null)notices.current?.show('danger',{color:c.colors[attacking],detail:c.names[attacking]})
+  }
   const camera=canvasNode.current;
   if(camera&&m.ball){
    const focus=c.selectable&&c.highlight&&m.players[c.highlight]
@@ -4819,7 +4837,7 @@ function Live({data,navigate,session,onKickoff,teams,speed,setSpeed,paused,setPa
  }
  if(paused)clock.frozen=false
  setPaused(!paused)
- }}>{paused?<Play size={16}/>:<Pause size={16}/>} {paused?'Continuar':'Pausar'}</Btn><Btn disabled={done} onClick={onSkip}><FastForward size={16}/> Pular p/ Fim</Btn></div>}{done&&session.kind!=='friendly'&&(nextButton||<div className="my-3 text-sm text-zinc-400">Nenhum próximo jogo disponível nesta competição.</div>)}</div><div className={done?'finished-feed':'min-w-0 xl:relative xl:min-h-0'}><div className={done?'':'tv-rail xl:absolute xl:inset-0'}><MatchReading key={'MatchReading-'+r.id} events={visible} timeline={session.timeline} r={r} home={home} away={away}/>{!done&&<MatchPulse events={visible} home={home} away={away}/>}<LiveCommentary key={'LiveCommentary-'+r.id} events={visible} home={home} away={away} done={done} paused={paused} penalties={revealed} currentAction={action}/></div></div></div>{minute>=90&&<div className="my-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm font-bold text-amber-300">{r.extraTimePlayed?`PRORROGAÇÃO • Dois tempos de 15 minutos${r.added>30?` • +${r.added-30} de acréscimo`:''}`:r.added?`AVISO OFICIAL DO 4º ÁRBITRO • +${r.added} minutos de acréscimo`:'Fim aos 90 minutos'}</div>}<ScoreLine r={done?r:null} events={visible} home={home} away={away}/>{(inPen||done&&r.pen)&&<div className="mt-4 rounded-xl border border-amber-500/30 p-4"><h3 className="font-black text-amber-400">Drama máximo • Pênaltis</h3>{penalty&&<div className="my-3 text-lg font-bold">{penalty.name} x {penalty.keeper} • {pp===0?'Respira fundo...':pp===1?'Partiu para a bola...':penalty.success?'🟢 GOL':penalty.outcome==='save'?'🧤 DEFENDEU':'🔴 FORA'}</div>}<div className="grid grid-cols-2 gap-3">{[0,1].map(i=><div key={i}><div className="mb-2 font-bold">{i?away.name:home.name}</div>{revealed.filter(p=>p.side===i).map((p,j)=><div key={j} className="border-t border-zinc-800 py-1 text-xs">{j+1}. {p.name} • {p.success?'🟢 GOL':p.outcome==='save'?'🧤 DEFENDEU':'🔴 FORA'} <span className="text-zinc-500">{p.score.join('×')}</span></div>)}</div>)}</div></div>}{!done&&liveStats}{done&&<><button type="button" className="return-score" onClick={()=>root.current?.querySelector('.tera-score')?.scrollIntoView({block:'center'})}>Voltar ao placar ↑</button><details className="ct-box"><summary>Estatísticas, disciplina e notas</summary><ResultDetails r={r}/></details></>}</Panel></div>}
+ }}>{paused?<Play size={16}/>:<Pause size={16}/>} {paused?'Continuar':'Pausar'}</Btn><Btn disabled={done} onClick={onSkip}><FastForward size={16}/> Pular p/ Fim</Btn></div>}{done&&session.kind!=='friendly'&&(nextButton||<div className="my-3 text-sm text-zinc-400">Nenhum próximo jogo disponível nesta competição.</div>)}</div><div className={done?'finished-feed':'min-w-0 xl:relative xl:min-h-0'}><div className={done?'':'tv-rail xl:absolute xl:inset-0'}><MatchReading key={'MatchReading-'+r.id} events={visible} timeline={session.timeline} r={r} home={home} away={away}/>{!done&&<MatchPulse events={visible} home={home} away={away} possession={possessionShare(session.timeline,visible.length)}/>}<LiveCommentary key={'LiveCommentary-'+r.id} events={visible} home={home} away={away} done={done} paused={paused} penalties={revealed} currentAction={action}/></div></div></div>{minute>=90&&<div className="my-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm font-bold text-amber-300">{r.extraTimePlayed?`PRORROGAÇÃO • Dois tempos de 15 minutos${r.added>30?` • +${r.added-30} de acréscimo`:''}`:r.added?`AVISO OFICIAL DO 4º ÁRBITRO • +${r.added} minutos de acréscimo`:'Fim aos 90 minutos'}</div>}<ScoreLine r={done?r:null} events={visible} home={home} away={away}/>{(inPen||done&&r.pen)&&<div className="mt-4 rounded-xl border border-amber-500/30 p-4"><h3 className="font-black text-amber-400">Drama máximo • Pênaltis</h3>{penalty&&<div className="my-3 text-lg font-bold">{penalty.name} x {penalty.keeper} • {pp===0?'Respira fundo...':pp===1?'Partiu para a bola...':penalty.success?'🟢 GOL':penalty.outcome==='save'?'🧤 DEFENDEU':'🔴 FORA'}</div>}<div className="grid grid-cols-2 gap-3">{[0,1].map(i=><div key={i}><div className="mb-2 font-bold">{i?away.name:home.name}</div>{revealed.filter(p=>p.side===i).map((p,j)=><div key={j} className="border-t border-zinc-800 py-1 text-xs">{j+1}. {p.name} • {p.success?'🟢 GOL':p.outcome==='save'?'🧤 DEFENDEU':'🔴 FORA'} <span className="text-zinc-500">{p.score.join('×')}</span></div>)}</div>)}</div></div>}{!done&&liveStats}{done&&<><button type="button" className="return-score" onClick={()=>root.current?.querySelector('.tera-score')?.scrollIntoView({block:'center'})}>Voltar ao placar ↑</button><details className="ct-box"><summary>Estatísticas, disciplina e notas</summary><ResultDetails r={r}/></details></>}</Panel></div>}
 function LeagueRatings({t,current,teams}){
  const played=t.games.filter(g=>g.result).reverse();
  const [id,select]=useStoredFilter('league-ratings-'+(t.div||''),current?.result?current.id:'');
@@ -6228,12 +6246,24 @@ function studioReport(r,key){
   marks:r.events.filter(e=>majorLiveEvents.has(e.type)).map(e=>[e.minute,e.type]),
   lines:r.events.filter(e=>majorLiveEvents.has(e.type)).map(e=>minuteLabel(e.minute,e.firstEnd)+' '+e.text.slice(0,240))}
 }
+// Share of the revealed playback time with the ball at each side's feet.
+// Read-only: the simulation and the saved result are untouched.
+function possessionShare(timeline,events){
+ // A handful of plays reads as 100 × 0; wait for a fairer sample.
+ if(events<6)return null
+ const time=[0,0]
+ for(let i=0;i<Math.min(events*4,timeline?.length||0);i++)for(const seg of timeline[i]?.segments||[]){
+  const side=seg.sides?.[seg.end?.owner??seg.start?.owner]
+  if(side===0||side===1)time[side]+=seg.duration
+ }
+ return time[0]+time[1]?Math.round(100*time[0]/(time[0]+time[1])):null
+}
 function studioInfo(session,step,paused,speed,nextGame,introSide){
  if(!session||session.mode!=='cup'||!['cup','friendly'].includes(session.kind))return {type:'info',match:null};
  const {home,away,result:r,opening,done}=session,clubs=[home,away];
  const visible=done?r.events:r.events.slice(0,opening?0:Math.floor((step+1)/4));
  const lines=visible.slice(-18).reverse().map(e=>({
-  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e.minute,e.firstEnd),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal'
+  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e.minute,e.firstEnd),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,side:e.side,card:e.card,name:e.name
  }));
  const stats=collectiveStats(visible);
 
@@ -6245,6 +6275,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
   halves:[collectiveStats(visible.slice(0,r.firstEnd??45)),collectiveStats(visible.slice(r.firstEnd??45))],secondStarted:visible.length>(r.firstEnd??45),
   introSide,ground:matchGround(home,r.id),stats,clock:done?'Fim':pitchClock((visible.length-(visible.length>(r.firstEnd??45)?(r.firstEnd??45)-45:0))*60,visible.length<=(r.firstEnd??45)),paused,speed,intro:opening&&!done,finished:done,
   shots:stats[0][1],
+  possession:possessionShare(session.timeline,visible.length),
   chances:visible.filter(e=>Number.isFinite(e.xG)).map(e=>[e.side,minuteLabel(e.minute,e.firstEnd),+e.xG.toFixed(4),e.type==='goal']),
   lines,next:done?nextGame?.label:null,
   changeMinute:visible.at(-1)?.minute,changes:visible.at(-1)?.changes,
@@ -6916,7 +6947,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   }catch(e){ResetError('Falha ao reiniciar. Seu progresso foi mantido. '+e.message);}finally{Batch('');}
  }
  const onPlayer=(p,t)=>Card({p,t});
- if(!ready)return <div className="min-h-screen bg-zinc-950 p-10 text-amber-400">Carregando competições…</div>;
+ if(!ready)return <div className="skeleton-screen min-h-screen bg-zinc-950 p-10 text-amber-400" role="status"><span>Carregando competições…</span><i/><i/><i/></div>;
  return <div data-contrast={!!reading?.contrast} data-large={!!reading?.large} data-quiet={!!reading?.quiet} data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased"><button className="v-skip" onClick={()=>content.current?.focus()}>Ir ao conteúdo</button>{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<header className="tera-header sticky top-0 z-30">
  {career&&saveError&&<div role="alert" className="sticky top-0 z-50 flex flex-wrap items-center gap-3 bg-red-950 p-3 text-white">Alterações não salvas. {saveError}<Btn onClick={()=>retry(i=>i+1)}>Tentar novamente</Btn><Btn onClick={backup}>Exportar backup</Btn></div>}
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><button type="button" className="tera-brand text-xl italic cv-brand" data-mode={isLeague?'league':tab==='friendly'?'friendly':'cup'} aria-keyshortcuts="Control+k Meta+k" aria-label="Ir para uma seção" title="Ir para uma seção · Ctrl K" onClick={()=>Jump('')}>{isLeague?'LIGA':tab==='friendly'?'FUT':'COPA'} <span>TERA</span></button>
@@ -7258,7 +7289,7 @@ function PageSize({size,Size,count}){
  <select aria-label="Atletas por página" value={size} onChange={e=>Size(+e.target.value)}>
  {[25,50,100,200,1000000].map(n=><option key={n} value={n}>{n===1000000?'Todos':n}</option>)}</select></label></div>
 }
-function MatchPulse({events,home,away}){
+function MatchPulse({events,home,away,possession}){
  const recent=events.slice(-10);
  const pressure=recent.map(e=>({
   ...e,weight:e.type==='goal'?5:['shot','save','post','block','var','penaltyMiss'].includes(e.type)?4:e.delivery||e.counter?3:e.type==='dribble'?2:1
@@ -7267,6 +7298,7 @@ function MatchPulse({events,home,away}){
  const last=recent.at(-1);
  const idea={switch:'Inversão para o lado livre',reset:'Reciclagem da posse',run:'Passe na corrida',escape:'Saída sob pressão',link:'Apoio curto'};
  return <section className="match-pulse">
+ {possession!=null&&<div className="possession" style={{'--share':possession/100,'--home':home.color,'--away':matchKits([home,away])[1].tint}}><b>{possession}%</b><span className="possession-track"><i/></span><b>{100-possession}%</b><small>Posse de bola estimada</small></div>}
  <div><b>Ritmo do jogo</b><span>Últimos 10 lances</span></div>
  <div className="pulse-chart" aria-label="Volume ofensivo por lance">{pressure.map((e,i)=><i key={i} className={e.side?'visitor':''} style={{height:e.weight*4+'px'}} title={minuteLabel(e.minute,e.firstEnd)+' · '+(e.side?away:home).name+' · '+e.text}/>)}</div>
  <div><span>{last?.counter?'Contra-ataque':idea[last?.intent]||'Finalizações'}</span>

@@ -120,6 +120,6 @@ function deferScreen(load,name){
   }}
  }))
  return function Deferred(props){
-  return React.createElement(React.Suspense,{fallback:React.createElement('p',{role:'status'},'Carregando…')},React.createElement(Screen,props))
+  return React.createElement(React.Suspense,{fallback:React.createElement('div',{className:'skeleton-screen',role:'status'},React.createElement('span',null,'Carregando…'),React.createElement('i'),React.createElement('i'),React.createElement('i'))},React.createElement(Screen,props))
  }
 }
