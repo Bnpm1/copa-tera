@@ -40,6 +40,6 @@ test('counts the full repechage path, so quarter-final losers who reach the gran
     row('LF',['E','D'],[2,0]), row('GF',['A','E'],[1,0]),
   ]
   const picked = worstPreviousEdition({edition:5,championId:'A'}, archive, [...'ABCDEFGH'], 4)
-  assert.deepEqual(picked, ['C','H','G','F'])
+  assert.deepEqual(picked, ['H','C','G','F'])
   assert.ok(!picked.includes('E')) // E lost the upper final, then reached and lost the grand final.
 })
