@@ -2,7 +2,7 @@ import {validateCareer} from './private-career.js';
 import {worstPreviousEdition} from './preliminary-seeding.js';
 import {shouldPlayExtraTime,broadcastRate,advanceMatchEnd} from './extra-time.js';
 import {defensiveAI as defensiveScale,isPenaltyArea as inPenaltyArea,foulAreaBoost,penaltyFlight} from './match-rules.js';
-import {EDITION_ALIGNMENT,FIRST_TITLES,alignOfficialSave,preserveOfficialSave,sharedHistory} from '../tv/club/editions.js';
+import {EDITION_ALIGNMENT,FIRST_TITLES,alignOfficialSave,sharedHistory} from '../tv/club/editions.js';
 import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
@@ -6110,12 +6110,6 @@ export function prepareCareer(value){
  validateCareer(value)
  return syncedCup(restoreCachorroOrelha(migrateRatings({...value,pool:value.pool||emptyPool(),friendlyDraft:value.friendlyDraft||uid()})))
 }
-export async function legacyCareer(){
- const saved=await readSave()
- if(saved)return saved
- if(!localStorage.getItem(LOCAL))throw Error('Nenhuma carreira encontrada neste navegador. Abra o PC e o perfil onde jogou.')
- return validateCareer(load())
-}
 // Only the current broadcast crosses the socket. Never serialize a session, save or future event.
 const TV_ORIGIN=import.meta.env.DEV||['127.0.0.1','localhost'].includes(globalThis.location?.hostname)?'http://127.0.0.1:8899':'https://tera-tv.onrender.com';
 function sendStudio(socket,packet){
@@ -6570,6 +6564,7 @@ export function planLiveMatch(a,b,options){
  return {result,timeline,playbackBudget:makePlaybackBudget(timeline,result.events)};
 }
 export default function CopaTera({createEngine,official,career}){
+ if(!career?.store||!career.initial)throw Error("A carreira precisa ser carregada do Firebase.");
  const preparing=useRef(false),standby=useRef(null)
  function takeWorker(){
   const worker=standby.current||createEngine()
@@ -6625,7 +6620,7 @@ export default function CopaTera({createEngine,official,career}){
  }
  const [reading,Reading]=useStoredFilter('reading-tools',{contrast:false,large:false,quiet:false})
  const [catalog,Catalog]=useStoredFilter('athlete-comparison',{});
-const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.initial:load()),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('thirteenDouble'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[status,Status]=useState(career?'Firebase sincronizado':'Modo local'),[notice,Notice]=useState('');const dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
+const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('thirteenDouble'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[status,Status]=useState('Firebase sincronizado'),[notice,Notice]=useState('');const dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
  // Warm the module only. No match or RNG is started on this screen.
  useEffect(()=>{
   if(!createEngine||!ready||!['friendly','cup'].includes(tab)||preparing.current||standby.current)return
@@ -6640,32 +6635,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   worker.onerror=release
   return release
  },[tab,createEngine,ready])
- const restored=useRef(null);
  const setData=fn=>rawSet(old=>{const next=typeof fn==='function'?fn(old):fn;return next===old?old:{...(official||next.teams===old.teams?next:syncedCup(next)),updatedAt:Date.now()};});
- useEffect(()=>{
-  let alive=true;
-  if(career)return;
-  readSave().then(saved=>{
-   if(!alive)return;
-   if(official&&saved)rawSet(saved);else if(saved&&(saved.updatedAt||0)>=(dataRef.current.updatedAt||0))rawSet(syncedCup(saved));else rawSet(syncedCup(dataRef.current));
-   if((saved||dataRef.current).legacyError)Notice('Não foi possível abrir o save antigo. Ele foi preservado. Importe um backup.');
-   Ready(true);
-  }).catch(()=>{if(alive){Ready('error');SettingsOpen(true);Status('Falha ao abrir o armazenamento • verifique a cópia anterior');}});
-  return()=>{alive=false;};
- },[]);
- useEffect(()=>{
-  if(ready!==true)return;
-  if(career)return;
-  if(restored.current===data){restored.current=null;Status('Salvo neste navegador');return}
-  let alive=true;
-  const warn=e=>{e.preventDefault();e.returnValue='';};
-  window.addEventListener('beforeunload',warn);
-  Status('Salvando…');
-  writes=writes.then(()=>persist(data)).then(ok=>{if(alive)Status(ok?'Salvo neste navegador':'Salvo • pouco espaço');if(!ok&&alive)Notice('Progresso salvo. Sem espaço para a cópia anterior.');}).catch(()=>{
-   if(alive){Status('Falha ao salvar • exporte o backup');Notice('O navegador não conseguiu salvar. Exporte o backup antes de sair.');}
-  }).finally(()=>window.removeEventListener('beforeunload',warn));
-  return()=>{alive=false;};
- },[ready,data]);
  const confirmed=useRef(career?.initial),[retrySave,retry]=useState(0),[saveError,saveFail]=useState('');
  useEffect(()=>{
   if(!career||data===confirmed.current)return
@@ -6683,14 +6653,6 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   },550)
   return()=>{active=false;clearTimeout(timer);window.removeEventListener('beforeunload',warn)}
  },[data,retrySave])
- async function importBrowser(){
-  try{
-   const next=prepareCareer(await legacyCareer())
-   if(confirm('Substituir a carreira do Firebase pela deste navegador com '+next.history.length+' edições concluídas? Será baixada uma cópia da carreira atual.')){
-    backup();setData(next);SettingsOpen(false);Mode('cup');Tab('cup');Session(null);Selected('');FriendlyResult(null)
-   }
-  }catch(e){Notice(e.message)}
- }
  const league=data.league;const isLeague=mode==='league';const frozen=official?.state?.phase==='running'&&official.state.run===data.clubRun&&data.frozenTeams
  const cupTeams=frozen||data.teams
  const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current= t?.games.find(g=>g.id===selected)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.at(-1);const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
@@ -6703,7 +6665,6 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   if(!shared||ready!==true||busy||official.offline)return;
   let active=true;
   const synchronize=async()=>{
-   if(shared.editionAlignment===EDITION_ALIGNMENT&&data.editionAlignment!==EDITION_ALIGNMENT)await preserveOfficialSave(data);
    if(!active)return;
    setData(d=>{
     const aligned=alignOfficialSave(d,shared),history=sharedHistory(aligned,shared);
@@ -6712,7 +6673,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
     return {...aligned,edition,history};
    });
   };
-  synchronize().catch(()=>{if(active)Notice('Não foi possível preservar o backup e alinhar o histórico. Exporte uma cópia antes de continuar.');});
+  synchronize().catch(()=>{if(active)Notice('Não foi possível alinhar o histórico. Tente novamente antes de continuar.');});
   return()=>{active=false;};
  },[shared?.version,ready,busy,official?.offline,data.editionAlignment,data.history,data.tournament])
  useEffect(()=>{
@@ -6867,7 +6828,6 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  Notice('Escudo oficial salvo.');return
  }
  const patch=clubs=>clubs.map(t=>t.id===id?{...t,crestData}:t);setData(d=>saveClubs(d,isLeague,patch(isLeague?d.league.clubs:d.teams)));Notice((crestData?'Escudo atualizado':'Escudo restaurado')+(isOfficial(id)?' na Copa e na Liga.':isLeague?' na Liga Tera.':' na Copa tradicional.'));}catch(e){Notice(e.message||"Não foi possível abrir o escudo.");}}
- function backup(){const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='copa-tera-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  const [leagueView,showLeague]=useState('match');
  const resultPanel=useRef(null)
  const finalFriendly=session?.kind==='friendly'&&session.done&&
@@ -6938,8 +6898,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   if(busy||ready!==true)return;
   Batch('Preparando nova temporada…');ResetError('');
   try{
-   backup();const clean=restartCompetitions(data);
-   if(!career){await writes;await persist(clean);}
+   const clean=restartCompetitions(data);
    session?.stream?.dispose();Session(null);FriendlyResult(null);Selected('');Div('D');Round(1);Mode('league');Tab('cup');View('bracket');Step(0);Paused(false);
    rawSet(clean);closeReset();Notice('Liga reiniciada. A Copa começa na edição #6 com os cinco títulos históricos preservados.');
   }catch(e){ResetError('Falha ao reiniciar. Seu progresso foi mantido. '+e.message);}finally{Batch('');}
@@ -6947,7 +6906,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  const onPlayer=(p,t)=>Card({p,t});
  if(!ready)return <div className="skeleton-screen min-h-screen bg-zinc-950 p-10 text-amber-400" role="status"><span>Carregando competições…</span><i/><i/><i/></div>;
  return <div data-contrast={!!reading?.contrast} data-large={!!reading?.large} data-quiet={!!reading?.quiet} data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased"><button className="v-skip" onClick={()=>content.current?.focus()}>Ir ao conteúdo</button>{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<header className="tera-header sticky top-0 z-30">
- {career&&saveError&&<div role="alert" className="sticky top-0 z-50 flex flex-wrap items-center gap-3 bg-red-950 p-3 text-white">Alterações não salvas. {saveError}<Btn onClick={()=>retry(i=>i+1)}>Tentar novamente</Btn><Btn onClick={backup}>Exportar backup</Btn></div>}
+ {career&&saveError&&<div role="alert" className="sticky top-0 z-50 flex flex-wrap items-center gap-3 bg-red-950 p-3 text-white">Alterações não salvas. {saveError}<Btn onClick={()=>retry(i=>i+1)}>Tentar novamente</Btn></div>}
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><button type="button" className="tera-brand text-xl italic cv-brand" data-mode={isLeague?'league':tab==='friendly'?'friendly':'cup'} aria-keyshortcuts="Control+k Meta+k" aria-label="Ir para uma seção" title="Ir para uma seção · Ctrl K" onClick={()=>Jump('')}>{isLeague?'LIGA':tab==='friendly'?'FUT':'COPA'} <span>TERA</span></button>
  {jump!==null&&<Modal title="Ir para uma seção" onClose={()=>Jump(null)}><input autoFocus className={cls.input} type="search" placeholder="Buscar seção" aria-label="Buscar seção" onKeyDown={e=>{
  if(e.key==='Enter'||e.key==='ArrowDown'){
@@ -6997,21 +6956,19 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
  <div className="flex items-center gap-4 rounded-xl bg-zinc-950 p-4"><TeamCrest team={teamOf(data.teams,'KMK')} size={58}/><div><div className="text-xs font-bold uppercase tracking-wider text-amber-300">Títulos preservados • #1 a #5</div><strong className="text-lg text-white">Kamikaze (2), Red Eyes, Jalimrabei e Banhaball</strong></div></div>
  <p className="ct-box">Serão reiniciados {data.tournament?.games.filter(g=>g.result).length||0} jogos da edição atual e {data.league?.archive?.length||0} temporadas concluídas, além da Liga em andamento.</p><p><b>Liga Tera</b> volta à temporada 1. As quatro séries terão 38 rodadas e os clubes oficiais vão começar na Série D com OVR de 50 a 60.</p>
  <p><b>Copa Tera</b> volta à edição #6. As cinco primeiras edições permanecem no histórico. Os elencos da Copa mantêm nomes e escudos e voltam ao OVR inicial.</p>
- <p>Os jogos e as notícias das competições removidas serão apagados. Os saldos da TERA TV são mantidos. Antes disso, o navegador vai baixar um backup. Os amistosos ficam salvos.</p>
+ <p>Os jogos e as notícias das competições removidas serão apagados. Os saldos da TERA TV são mantidos. Os amistosos ficam salvos.</p>
  {resetError&&<p role="alert" className="text-red-300">{resetError}</p>}
- <div className="flex flex-wrap gap-2"><Btn gold disabled={busy||ready!==true||(career && data!==confirmed.current)} onClick={restart}><RotateCcw size={16}/>Baixar backup e reiniciar</Btn><Btn onClick={closeReset}>Cancelar</Btn></div></div></Modal>}
- {settings&&<Modal title="Configurações e persistência" onClose={()=>SettingsOpen(false)}><div className="save-hub tera-settings"><header><small>ARMAZENAMENTO · {career?'FIREBASE':'NESTE DISPOSITIVO'}</small><h3>Progresso e recuperação</h3><span>{data.teams.length} clubes da Copa · {data.history.length} edições concluídas</span><p role="status">{status}</p></header>
+ <div className="flex flex-wrap gap-2"><Btn gold disabled={busy||ready!==true||(career && data!==confirmed.current)} onClick={restart}><RotateCcw size={16}/>Reiniciar competições</Btn><Btn onClick={closeReset}>Cancelar</Btn></div></div></Modal>}
+ {settings&&<Modal title="Configurações e persistência" onClose={()=>SettingsOpen(false)}><div className="save-hub tera-settings"><header><small>ARMAZENAMENTO · FIREBASE</small><h3>Progresso e recuperação</h3><span>{data.teams.length} clubes da Copa · {data.history.length} edições concluídas</span><p role="status">{status}</p></header>
  <div className="ft-save-map">{[['Copa',data.tournament?.games||[]],['Liga',allLeague?.games||[]]].map(([label,games])=><div key={label}><strong>{label}</strong><progress max={games.length||1} value={games.filter(g=>g.result).length}/><small>{games.filter(g=>g.result).length} de {games.length} jogos</small></div>)}<div><strong>Arquivo</strong><b>{data.friendlies?.length||0}</b><small>amistosos</small></div></div>
  <fieldset className="df-reader"><legend>Leitura e movimento</legend>
  <div className="imp-preview"><small>Prévia de leitura</small><b>FutTera · 2º tempo</b><span>45′ · Acréscimos de 3 minutos</span></div>
  {Object.entries({large:'Texto ampliado',contrast:'Alto contraste',quiet:'Reduzir animações da interface'}).map(([key,label])=>
  <label key={key}><input type="checkbox" checked={!!reading?.[key]} onChange={e=>Reading({...reading,[key]:e.target.checked})}/>{label}</label>)}
  <button type="button" onClick={()=>Reading({contrast:false,large:false,quiet:false})}>Restaurar aparência</button></fieldset>
-  {career?<div className="flex flex-wrap gap-3"><p>Entre com a mesma conta no outro PC. Aguarde “Firebase sincronizado” antes de sair e reabra a página no outro computador.</p>
- <Btn disabled={busy||data!==confirmed.current} onClick={importBrowser}>Importar progresso deste navegador</Btn>
- <Btn disabled={busy||data!==confirmed.current} onClick={career.logout}>Sair da conta</Btn></div>:<><p>O progresso fica salvo neste navegador. Exporte uma cópia antes de mudar de dispositivo.</p><SavePanel busy={busy} restore={d=>{restored.current=d;rawSet(d);Ready(true);Mode('cup');Tab('cup');Selected('');Session(null);FriendlyResult(null);SettingsOpen(false);Notice('Cópia recuperada neste navegador.')}}/>
- <button className="ct-link" onClick={async()=>{try{Status(await navigator.storage.persist()?'Armazenamento persistente concedido.':'O navegador manteve o armazenamento padrão.')}catch{Status('Persistência indisponível neste navegador.')}}}>Pedir proteção contra limpeza automática</button></>}
- {!official&&<div className="flex flex-wrap gap-4 text-amber-300"><a href="/?oficial">Copa presencial · Administrador</a><a href="/club/">TeraClub · Presidentes</a></div>}<h3>Preferências e serviços</h3><details><summary>Atalhos do menu</summary><small>Depois de Campeonato, escolha as duas abas fixas.</small>{pins.map((v,i)=><select key={i} className={cls.input} aria-label={'Atalho '+(i+1)} value={v} onChange={e=>{const a=pins.map((x,j)=>i===j?e.target.value:x);Pins(a);try{localStorage.setItem('tera-pins',JSON.stringify(a))}catch{}}}>{TABS.slice(1).map(([k,l])=><option key={k} disabled={pins[1-i]===k} value={k}>{l}</option>)}</select>)}</details><div className="backup-row"><Btn onClick={backup}>Exportar backup</Btn><label className={cls.btn}>Importar backup<input className="sr-only" type="file" accept="application/json" disabled={busy||!!career&&data!==confirmed.current} onChange={async e=>{try{if(busy)throw Error('Encerre a partida antes de importar.');const d=JSON.parse(await e.target.files[0].text());if(d.version!==4||!Array.isArray(d.teams))throw Error('Backup incompatível');if(career)validateCareer(d);if(window.confirm(career?'Substituir a carreira do Firebase por este backup?':'Substituir os dados atuais?')){if(career)backup();setData(migrateRatings(d));Session(null);Selected('');Notice('Backup importado.');SettingsOpen(false);}}catch(err){Notice(err.message);}}}/></label></div>{!official&&<><details className="danger-box"><summary>Reiniciar competições</summary><p>Revise as opções antes de confirmar.</p><Btn disabled={busy} onClick={()=>{SettingsOpen(false);ResetOpen(true);}}><RotateCcw size={15}/>Reiniciar competições</Btn></details></>}</div><p className="mt-3 text-xs text-zinc-400">{status}</p></Modal> }</div>;
+  <div className="flex flex-wrap gap-3"><p>Entre com qualquer conta de administrador em outro PC. Aguarde “Firebase sincronizado” antes de sair e reabra a página no outro computador. O progresso é compartilhado pelo Firebase.</p>
+ <Btn disabled={busy||data!==confirmed.current} onClick={career.logout}>Sair da conta</Btn></div>
+ {!official&&<div className="flex flex-wrap gap-4 text-amber-300"><a href="/?oficial">Copa presencial · Administrador</a><a href="/club/">TeraClub · Presidentes</a></div>}<h3>Preferências e serviços</h3><details><summary>Atalhos do menu</summary><small>Depois de Campeonato, escolha as duas abas fixas.</small>{pins.map((v,i)=><select key={i} className={cls.input} aria-label={'Atalho '+(i+1)} value={v} onChange={e=>{const a=pins.map((x,j)=>i===j?e.target.value:x);Pins(a);try{localStorage.setItem('tera-pins',JSON.stringify(a))}catch{}}}>{TABS.slice(1).map(([k,l])=><option key={k} disabled={pins[1-i]===k} value={k}>{l}</option>)}</select>)}</details>{!official&&<><details className="danger-box"><summary>Reiniciar competições</summary><p>Revise as opções antes de confirmar.</p><Btn disabled={busy} onClick={()=>{SettingsOpen(false);ResetOpen(true);}}><RotateCcw size={15}/>Reiniciar competições</Btn></details></>}</div><p className="mt-3 text-xs text-zinc-400">{status}</p></Modal> }</div>;
 }
 
 function PagePick({pages,index,setPage}){
