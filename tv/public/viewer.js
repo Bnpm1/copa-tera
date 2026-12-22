@@ -1,4 +1,5 @@
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
+import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
@@ -222,13 +223,20 @@ function shotTimeline(d){
   return item
  }))
 }
+const statBefore=new Map()
 function stats(d){
  const grid=$('#stats')
  const rows=(d.stats||[]).map(([label,[a,b]])=>{
   const row=node('div',''),bar=node('i','')
-  bar.style.setProperty('--a',(a+b?100*a/(a+b):50)+'%')
+  const share=(a+b?100*a/(a+b):50)+'%',key=d.match+'/'+label,before=statBefore.get(key)
+  bar.style.setProperty('--a',before?.share||share)
+  statBefore.set(key,{share,a,b})
+  if(before&&before.share!==share)requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.setProperty('--a',share)))
   if(!a&&!b)bar.style.opacity='.2'
-  row.append(node('b',a),node('span',label),node('b',b),bar)
+  const home=node('b',a),away=node('b',b)
+  if(before&&before.a!==a)home.className='changed'
+  if(before&&before.b!==b)away.className='changed'
+  row.append(home,node('span',label),away,bar)
   return row
  })
  if(d.halves){
@@ -642,21 +650,52 @@ $('#crowd').onclick=()=>{
  try{crowd(!ambient);ambient=!ambient;$('#crowd').setAttribute('aria-pressed',ambient);if(ambient)cue(false,info?.teams[0]?.id)}
  catch{put('#crowd','Áudio indisponível')}
 }
-// Only events that happen while this viewer watches become cards.
-let cardMatch,cardsSeen=new Set()
-function matchCards(d){
+// Only events that happen while this viewer watches raise a notice or a card.
+let cardMatch,cardsSeen=new Set(),overlay,danger=dangerWatch()
+function matchEvents(d){
+ overlay??=createOverlay($('#screen .field'))
  const fresh=cardMatch!==d.match
- if(fresh){cardMatch=d.match;cardsSeen=new Set()}
+ if(fresh){cardMatch=d.match;cardsSeen=new Set();danger=dangerWatch();overlay.clear()}
  for(const line of [...d.lines].reverse()){
-  const kind=line.goal?'goal':line.type==='red'?'red':line.card?'yellow':null
+  const kind=noticeFor(line)
   if(!kind)continue
   const key=line.minute+'/'+kind
   if(cardsSeen.has(key))continue
   cardsSeen.add(key)
-  if(fresh||d.review||d.finished&&!info?.match)continue
+  if(fresh||d.review||d.intro||d.finished)continue
   const team=d.teams[line.side]
-  eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
+  overlay.show(kind,{color:team?.color,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
+  if(cardKinds[kind])eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
  }
+}
+function watchAttack(pose,ball,owner,now){
+ if(info.paused||pose.replay||pose.party||pose.pen){danger=dangerWatch();return}
+ const side=owner>=0?Number(owner>=11):null
+ // TV positions already change ends: the home side attacks left after half time.
+ const towardsRight=side===null||(side===0)===(pose.half!==2)
+ const attacking=danger(now,side,(towardsRight?ball.x:1000-ball.x)/1000)
+ if(attacking===null)return
+ const team=info.teams[attacking]
+ overlay?.show('danger',{color:team.color,detail:team.name})
+}
+function possession(d){
+ let box=$('#possession')
+ if(!box){
+  box=node('div','');box.id='possession';box.className='possession'
+  const track=node('span','');track.className='possession-track';track.append(node('i',''))
+  box.append(node('b',''),track,node('b',''),node('small','Posse de bola estimada'))
+  $('.score').after(box)
+ }
+ const home=d.possession
+ box.hidden=!Number.isFinite(home)||d.intro
+ if(box.hidden)return
+ box.style.setProperty('--share',home/100)
+ box.style.setProperty('--home',d.teams[0].color||'#63caff')
+ box.style.setProperty('--away',matchKits(d.teams)[1].tint)
+ box.children[0].textContent=home+'%';box.children[2].textContent=(100-home)+'%'
+}
+function bump(el){
+ el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')
 }
 let lastShape
 function updateShape(d){
@@ -677,10 +716,11 @@ function clearPlayback(){
  sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17;missing=0
  clockHalf=clockFloor=0;pendingPaint=false;previous=current=null
 }
+let lastScored
 function show(d){
  if(!d.match||d.match!==info?.match)clearPlayback()
  updateShape(d)
- if(d.match)matchCards(d)
+ if(d.match)matchEvents(d)
  if(!d.match){
   info=previous=current=null
   $('#channel-summary')?.remove();notice('Canal conectado. A próxima partida vai abrir automaticamente.')
@@ -706,6 +746,8 @@ function show(d){
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
+ const goalFor=info.match===lastScored?.match&&d.score.join()!==lastScored.score
+ lastScored={match:d.match,score:d.score.join()}
  put('#bug b',d.score.join(' × '))
  $('#next').hidden=!d.finished
  if(d.finished){
@@ -714,14 +756,19 @@ function show(d){
  }
  club($('#home'),d.teams[0]);club($('#away'),d.teams[1]);put('#stage',d.stage)
  put('#score',d.score.join(' : '))
+ if(goalFor){bump($('#score'));bump($('#bug b'))}
+ possession(d)
  put('#speed',d.finished?'Fim de jogo':d.speed+'×')
  put('#shots',d.shots.join(' × ')+' chutes')
  if(!current||d.finished||d.intro){put('#clock',d.clock);put('#bug time',d.clock)}
  status(d.review?'REPLAY':d.finished?'ENCERRADA':d.intro?'ESCALAÇÕES':d.paused?'PAUSADA':'● AO VIVO')
+ const list=$('ol'),known=new Map([...list.children].map(li=>[li.dataset.key,li]))
  const lines=d.lines.map(line=>{
-  const li=node('li',line.text);li.className=line.goal?'goal':'';li.prepend(node('b',line.minute));return li
+  const key=d.match+'/'+line.minute+'/'+line.text,old=known.get(key)
+  if(old){old.classList.remove('fresh');return old}
+  const li=node('li',line.text);li.dataset.key=key;li.className=(line.goal?'goal':'')+(known.size?' fresh':'');li.prepend(node('b',line.minute));return li
  })
- $('ol').replaceChildren(...(lines.length?lines:[node('li','Aguardando o primeiro lance.')]))
+ list.replaceChildren(...(lines.length?lines:[node('li','Aguardando o primeiro lance.')]))
  const recent=d.lines[0]
  if(recent&&latest&&latest!==recent.minute&&!d.finished&&!d.paused){
   say(recent.voice||recent.text)
@@ -901,6 +948,7 @@ function paint(now){
   m.angles={[id]:{head,torso:head,run:head}}
  }
  drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null})
+ watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
 function updateClock(now){
