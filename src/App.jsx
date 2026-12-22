@@ -1985,6 +1985,8 @@ function buildRadarTimeline(r,home,away){
  return plan.finish(r.penalties);
 }
 // Keep match decisions and the replay on the same sequence of field snapshots.
+// Passo mínimo e alcance do trabalho sem bola, em decímetros.
+const STEP_OFF=16,STEP_MIN=12,STEP_FREE=150
 function radarPlanner(home,away,interval=true,compile=null){
  // Compile up to each release before settling the score. The same samples drive playback.
  let batch=[],stream=compile?.(batch),prepared=0;
@@ -2571,6 +2573,26 @@ function radarPlanner(home,away,interval=true,compile=null){
     g.x=lerpRadar(x,tx,.48);g.y=lerpRadar(y,ty,.48)
     dist=radarDistance(v,g)
    }
+   // Quem já chegou à posição continua trabalhando sem a bola: abre linha de passe
+   // com a posse, fecha o corredor da bola sem ela. Passo curto, dentro do bloco.
+   if(!restart&&!duelPreview&&z.id!==focus&&role!=='GOL'&&!overrides[z.id]&&dist<STEP_OFF&&(attacking||radarDistance(v,b)>STEP_FREE)){
+    const bx=v.x-b.x,by=v.y-b.y,len=Math.hypot(bx,by)||1,room=STEP_OFF-dist
+    let sx,sy
+    if(attacking){
+     const foe=nearest(team(1-z.i),v),q=state.players[foe.id]
+     // Perpendicular à bola, para o lado oposto ao marcador mais próximo.
+     sx=-by/len;sy=bx/len
+     if(sx*(q.x-v.x)+sy*(q.y-v.y)>0){sx=-sx;sy=-sy}
+     sx+=own*(role==='ATA'?.55:.25)
+    }else{
+     // Longe da bola o bloco só acompanha o lado da jogada. Perto dela, quem
+     // decide é a marcação, para este ajuste não fortalecer a defesa.
+     sx=-own*.2;sy=-by/len
+    }
+    const norm=Math.hypot(sx,sy)||1
+    g.x=clamp(g.x+sx/norm*room,40,960);g.y=clamp(g.y+sy/norm*room,34,516)
+    dist=radarDistance(v,g)
+   }
    if(!restart&&!duelPreview&&z.id!==focus&&role!=='GOL'&&!overrides[z.id]){
     const prior=listTail?.[z.id];
     if(prior&&dist>1){
@@ -2603,6 +2625,8 @@ function radarPlanner(home,away,interval=true,compile=null){
     if(z===trapper&&hunt)limit=Math.max(limit,Math.min(66,dist*.76))
     if(hunt&&equal&&pi===0)limit=Math.max(limit,Math.min(82,dist*.92))
    }
+   // Durante as disputas o resto do time ajusta o bloco em vez de assistir parado.
+   if(!restart&&!duelPreview&&z.id!==focus&&role!=='GOL'&&!overrides[z.id]&&!((beaten.get(z.id)||0)>k)&&(attacking||radarDistance(v,b)>STEP_FREE))limit=Math.max(limit,Math.min(dist,STEP_MIN))
    const t=dist>limit?limit/dist:1;ps[z.id]={x:lerpRadar(v.x,g.x,t),y:lerpRadar(v.y,g.y,t)};
   }
   for(const [id,v] of Object.entries(overrides))if(ps[id])ps[id]=bound(v.x,v.y);
