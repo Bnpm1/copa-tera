@@ -134,3 +134,99 @@ body #screen .field #pip:focus-visible{outline-offset:-4px}
 
 /* O nível do gol fica numa fita discreta; o grito é do aviso central. */
 body #message.celebrating:not([hidden]){inset:auto auto 10px 50%;translate:-50% 0;white-space:nowrap;font-size:13px}
+
+/* ───────── Identidade: noite de arena, retícula e cortes angulares ───────── */
+.tera-shell{--accent:var(--gold);--accent-ink:#1a1100}
+body:not(:has(.tera-shell)){--accent:var(--mint);--accent-ink:#04201b}
+body:has(>header){background-color:var(--arena);background-image:radial-gradient(#8fb6ff17 1px,transparent 1.4px),linear-gradient(115deg,transparent 0 62%,#2ef2c209 62% 74%,transparent 74%),radial-gradient(ellipse 80% 40% at 50% 0,#14305a80,transparent);background-size:9px 9px,100% 100%,100% 100%;background-attachment:fixed}
+.tera-shell{background:radial-gradient(#ffd88a12 1px,transparent 1.4px) 0 0/9px 9px,linear-gradient(115deg,transparent 0 62%,#ffc93c0a 62% 74%,transparent 74%),radial-gradient(ellipse 80% 40% at 50% 0,#3a2a1070,transparent),var(--arena)!important;background-attachment:fixed}
+
+/* Vidro escuro com borda acesa e um canto cortado */
+.tera-shell .tera-panel,body:has(>header) :is(.pitch,#match aside,#desk>section,.tv-chances,#roomChat){background:var(--glass)!important;border:1px solid #8fb6ff2e;box-shadow:inset 0 1px 0 #ffffff17,0 10px 30px #0006;backdrop-filter:blur(10px)}
+.tera-shell .tera-panel{border-radius:0 14px 0 14px}
+body:has(>header) :is(.pitch,#match aside){border-radius:0 14px 0 14px}
+.tera-shell .tera-panel:not([data-unavailable]){border-top-color:#ffc93c66}
+
+/* Títulos e números */
+body :is(h1,h2,h3),.tera-shell .tera-brand,header .logo{font-family:var(--display)!important;font-style:italic;letter-spacing:0!important}
+.tera-shell .tera-digits,body #score,body #bug b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.tera-shell .tera-header .tera-brand span,.tera-shell .tera-header .tera-nav [aria-current],.tera-shell .modes [aria-pressed=true]{color:var(--gold)}
+body #screen .bar b,body #match aside .bar b,body .chat-title strong,.tera-shell .feed-title{font-family:var(--display);font-style:italic}
+
+/* Cortes angulares em botões principais, abas e selos */
+.tera-shell :is(.tera-btn,.tera-gold),body:has(>header) :is(nav button[data-view],#profile,#toggleChat,#join button,#compose button,#screen .tools button){border-radius:0!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tera-shell :is(.tera-btn,.tera-gold):focus-visible,body:has(>header) button:focus-visible{outline-offset:-4px}
+body nav button[data-view]:is([aria-current],.active,[aria-pressed=true]){background:var(--mint);color:#04201b}
+
+/* ───────── Placar VS ───────── */
+body #match{position:relative;isolation:isolate}
+body #match::before,.tera-shell .tv-panel::before{content:'';position:absolute;z-index:-1;inset:-40px 0 auto;height:260px;pointer-events:none;background:radial-gradient(ellipse 45% 70% at 18% 25%,color-mix(in srgb,var(--home,#38bdf8) 42%,transparent),transparent 70%),radial-gradient(ellipse 45% 70% at 82% 25%,color-mix(in srgb,var(--away,#fb7185) 42%,transparent),transparent 70%)}
+.tera-shell .tv-panel{position:relative;isolation:isolate}
+body #match .score,.tera-shell .tera-score{position:relative;isolation:isolate;border:0!important;border-radius:0!important;background:linear-gradient(104deg,color-mix(in srgb,var(--home,#38bdf8) 62%,#070a14) 0 14%,color-mix(in srgb,var(--home,#38bdf8) 30%,#0b1024) 49.7%,#fff 49.7% 50.3%,color-mix(in srgb,var(--away,#fb7185) 30%,#0b1024) 50.3%,color-mix(in srgb,var(--away,#fb7185) 62%,#070a14) 86% 100%)!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding-inline:clamp(10px,2vw,28px)!important;box-shadow:none!important}
+/* A placa central cobre a diagonal e recebe o número e o relógio. */
+body #match .score>div:nth-child(2),.tera-shell .tera-score>div:nth-child(2){background:#070a14f2;padding:3px 18px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body #match .score :is(#home,#away){color:#fff!important;text-shadow:2px 2px 0 #070a14;font-style:italic;min-width:0}
+body #match .score :is(#home,#away) :is(img,span[data-id]),.tera-shell .tera-score>div>:is(img,svg){filter:drop-shadow(0 0 10px #ffffff8c) drop-shadow(0 4px 6px #000a);object-fit:contain;flex:none;margin:4px}
+body #match .score #clock{border-radius:0;border:0;background:var(--mint);color:#04201b;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:0 16px}
+body #match .score:has(.bump)::after,.tera-shell .tera-score:has([data-changed])::after{content:''!important;display:block!important;position:absolute;inset:0;width:auto;height:auto;background:#fff;opacity:0;pointer-events:none;animation:score-flash .7s ease-out}
+.tera-shell .tera-score [data-changed]{animation:score-pop .6s var(--snap)}
+@keyframes score-flash{from{opacity:.55}}
+@keyframes score-pop{from{transform:scale(1.5);color:var(--gold)}}
+
+/* ───────── Lance a lance ───────── */
+.feed-card,body #match aside li{--kind:#5d7398;--glyph:'';position:relative;border-left:5px solid var(--kind)!important;border-radius:0 10px 0 0!important}
+.feed-card[data-kind=goal],body #match aside li:is([data-kind=goal],.goal){--kind:var(--gold);--glyph:'⚽';background:linear-gradient(100deg,#ffc93c33,transparent 75%)!important}
+.feed-card[data-kind=aura],body #match aside li[data-kind=aura]{--kind:var(--aura);--glyph:'✦';background:linear-gradient(100deg,#9b5cff40,#2ef2c214 60%,transparent)!important}
+.feed-card[data-kind=yellow],body #match aside li[data-kind=yellow]{--kind:#ffe14a;--glyph:'▮'}
+.feed-card[data-kind=red],body #match aside li[data-kind=red]{--kind:var(--alert);--glyph:'▮';background:linear-gradient(100deg,#ff3b5230,transparent 75%)!important}
+.feed-card:is([data-kind=save],[data-kind=post],[data-kind=shot],[data-kind=var]),body #match aside li:is([data-kind=save],[data-kind=post],[data-kind=shot],[data-kind=var]){--kind:#38bdf8;--glyph:'➤'}
+body #match aside li::after{content:var(--glyph);margin-left:auto;align-self:center;color:var(--kind);font-size:16px;line-height:1}
+body #match aside li:first-child,.feed-card[data-latest]{box-shadow:inset 0 0 0 1px var(--kind),0 0 16px color-mix(in srgb,var(--kind) 45%,transparent);color:#fff;font-weight:600}
+.feed-card[data-latest]{animation:feed-in .45s var(--snap)}
+@keyframes feed-in{from{opacity:0;transform:translateX(24px)}}
+
+/* ───────── Chat ao vivo ───────── */
+body #roomChat #messages .fresh{animation:chat-in .42s var(--snap)}
+@keyframes chat-in{from{opacity:0;transform:translateX(30px) scale(.94)}}
+body #messages .event-card{position:relative;overflow:hidden;border-radius:0 12px 0 12px}
+body #messages .event-card:is(.goal,.red,.yellow)::after{content:'';position:absolute;inset:-20% auto -20% 0;width:34%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:translateX(-140%) skewX(-22deg);animation:shine 2.6s ease-in-out .2s 3}
+@keyframes shine{45%,100%{transform:translateX(420%) skewX(-22deg)}}
+body #roomChat .burst-bar button{position:relative;border-radius:0;clip-path:none;min-height:44px}
+body #roomChat .burst-bar button i{position:absolute;left:50%;top:50%;margin:-.6em 0 0 -.6em;font-style:normal;pointer-events:none;animation:pop-bit .65s ease-out both}
+@keyframes pop-bit{from{transform:scale(.4)}to{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+
+/* ───────── Barra de controles: quebra sem cortar ───────── */
+body #screen .tools,body #screen .mixer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+body #screen .mixer{padding:6px 12px}
+body #screen .mixer label{display:flex;align-items:center;gap:6px;flex:1 1 150px;min-width:0}
+body #screen .mixer input[type=range]{flex:1;min-width:0}
+body #screen .tools span{flex:1 1 160px;min-width:0}
+body #screen>#fold{margin:8px 12px;max-width:calc(100% - 24px)}
+.tera-shell :is(.live-buttons,.field-tools){flex-wrap:wrap;row-gap:8px}
+@media(max-width:600px){body #screen .tools button,body #screen #fold,body #local-motion{min-height:44px}body #screen .tools button{flex:1 1 40%}}
+
+.quiet-view :is(.feed-card,#messages .fresh,.event-card::after,.score::after),.tera-shell[data-quiet=true] :is(.feed-card,.tera-digits,.tera-score::after){animation:none!important}
+.quiet-view .event-card::after{display:none}
+@media(prefers-reduced-motion:reduce){.feed-card[data-latest],.tera-shell .tera-score [data-changed],body #messages .fresh{animation:none!important}body #match .score::after,.tera-shell .tera-score::after,body #messages .event-card::after{display:none!important}}
+
+/* Placar compacto sobre o radar da Copa Tera */
+.tera-shell .field-strip{position:relative;isolation:isolate;border:0!important;border-radius:0!important;background:linear-gradient(104deg,color-mix(in srgb,var(--host) 68%,#070a14),color-mix(in srgb,var(--host) 26%,#0b1024) 49.7%,#fff 49.7% 50.3%,color-mix(in srgb,var(--visitor) 26%,#0b1024) 50.3%,color-mix(in srgb,var(--visitor) 68%,#070a14))!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:4px 16px!important}
+.tera-shell .field-strip b{font-family:var(--display);font-style:italic;color:#fff;text-shadow:2px 2px 0 #070a14;display:flex;align-items:center;gap:10px;min-width:0}
+.tera-shell .field-strip b :is(img,svg){filter:drop-shadow(0 0 8px #ffffff8c);flex:none;width:30px;height:30px;object-fit:contain}
+.tera-shell .field-strip strong{font-family:var(--display);font-style:italic;font-variant-numeric:tabular-nums;font-size:24px;color:#fff;background:#070a14f2;padding:2px 22px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);white-space:nowrap}
+.tera-shell .field-strip [data-changed]{animation:score-pop .6s var(--snap)}
+.quiet-view .field-strip strong,.tera-shell[data-quiet=true] .field-strip strong{animation:none!important}
+@media(prefers-reduced-motion:reduce){.tera-shell .field-strip [data-changed]{animation:none!important}}
+
+/* O placar já vem desenhado no campo; a etiqueta com relógio fica para a tela cheia. */
+body #screen:not(:fullscreen) #bug{opacity:0}
+
+@media(max-width:600px){
+ body #match .score{grid-template-columns:minmax(0,1fr) minmax(104px,auto) minmax(0,1fr);padding-inline:6px!important}
+ body #match .score>div:nth-child(2){padding:3px 10px}
+ body #match .score :is(#score,#clock,#stage){white-space:nowrap}
+ body #match .score #score{font-size:30px}
+ body #match .score #clock{font-size:16px;padding:0 10px}
+ body #match .score #stage{font-size:10px;letter-spacing:.04em}
+ body #match .score :is(#home,#away){font-size:15px}
+}

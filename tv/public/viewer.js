@@ -507,11 +507,23 @@ for(const icon of burstIcons){
   const now=performance.now()
   if(socket?.readyState!==1||chatPaused||now-lastBurst<450)return
   lastBurst=now
+  if(!motionReduced())popReaction(button,icon)
   socket.send(JSON.stringify({type:'burst',icon}))
  }
  burstBar.append(button)
 }
 compose.before(burstBar)
+// The pressed reaction springs and throws a few copies of itself.
+function popReaction(button,icon){
+ for(let i=0;i<6;i++){
+  const bit=node('i',icon),angle=i*Math.PI/3-Math.PI/2
+  bit.setAttribute('aria-hidden','true')
+  bit.style.setProperty('--x',Math.cos(angle)*34+'px');bit.style.setProperty('--y',Math.sin(angle)*30+'px')
+  bit.onanimationend=()=>bit.remove()
+  button.append(bit)
+ }
+ button.animate?.([{transform:'scale(.78)'},{transform:'scale(1.22)'},{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'ease-out'})
+}
 const burstLayer=node('div','')
 burstLayer.className='burst-layer';burstLayer.setAttribute('aria-hidden','true')
 $('#screen .field').append(burstLayer)
@@ -738,6 +750,7 @@ function show(d){
   resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)
+  d.teams.forEach((t,i)=>$('#match').style.setProperty(i?'--away':'--home',t.color||(i?'#fb7185':'#38bdf8')))
   $('#bug').replaceChildren(...d.teams.map(t=>badge(t.id,t.name)))
   $('#bug').firstChild.after(node('b',''))
   $('#bug').append(node('time',''))
@@ -769,7 +782,7 @@ function show(d){
  const lines=d.lines.map(line=>{
   const key=d.match+'/'+line.minute+'/'+line.text,old=known.get(key)
   if(old){old.classList.remove('fresh');return old}
-  const li=node('li',line.text);li.dataset.key=key;li.className=(line.goal?'goal':'')+(known.size?' fresh':'');li.prepend(node('b',line.minute));return li
+  const li=node('li',line.text);li.dataset.key=key;li.dataset.kind=line.type||(line.goal?'goal':'');li.className=(line.goal?'goal':'')+(known.size?' fresh':'');li.prepend(node('b',line.minute));return li
  })
  list.replaceChildren(...(lines.length?lines:[node('li','Aguardando o primeiro lance.')]))
  const recent=d.lines[0]
