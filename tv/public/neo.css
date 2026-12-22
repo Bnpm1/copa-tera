@@ -345,6 +345,39 @@
  .data-tools,.data-tools .data-filters{grid-template-columns:minmax(0,1fr)}
 }
 
+/* ───────── Hall da Fama ───────── */
+.hall-hero{display:flex;align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(24px,4vw,48px);margin:0 0 28px;border:1px solid #ffcf4a59;border-radius:6px;background:radial-gradient(ellipse 42% 110% at 14% 50%,#ffcf4a4d,transparent),radial-gradient(ellipse 50% 130% at 92% 0,color-mix(in srgb,var(--club) 34%,transparent),transparent),#0f1324;box-shadow:var(--lift)}
+.hall-hero>:first-child{flex:none;filter:drop-shadow(0 22px 26px #000c)}
+.hall-hero p{margin:0;font-size:15px;font-weight:650;color:var(--gold)}
+:root:root .tera-shell .hall-hero h3{margin:6px 0 20px;font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.02em!important}
+.hall-hero dl{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0}
+.hall-hero dt{font-size:13px;color:var(--soft)}
+.hall-hero dd{margin:2px 0 0;font-size:16px;font-weight:700}
+.hall-rank{margin:0 0 32px}
+:root:root .tera-shell :is(.hall-rank,.hall-tools) h3{font-size:22px;margin:0 0 10px}
+.hall-rank>button{display:grid;grid-template-columns:26px 36px minmax(120px,220px) minmax(0,1fr) 90px;align-items:center;gap:14px;width:100%;padding:10px 14px;text-align:left;border-top:1px solid var(--hair);transition:background-color .16s}
+.hall-rank>button:hover{background:var(--s1)}
+.hall-rank>button[aria-pressed=true]{background:var(--s2);box-shadow:inset 3px 0 0 var(--cyan)}
+.hall-rank i{font:700 18px/1 var(--display);color:var(--soft)}
+.hall-rank>button:first-of-type i{color:var(--gold)}
+.hall-rank progress{appearance:none;width:100%;height:4px;border:0;border-radius:2px;overflow:hidden;background:var(--s2)}
+.hall-rank progress::-webkit-progress-bar{background:var(--s2)}
+.hall-rank progress::-webkit-progress-value{background:var(--gold)}
+.hall-rank progress::-moz-progress-bar{background:var(--gold)}
+.hall-rank b{text-align:right;font-size:14px}
+.hall-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}
+:root:root .tera-shell .hall-tools h3{margin:0 auto 0 0}
+:root:root .tera-shell .hall-tools input{width:200px}
+.hall-edition{font:700 17px/1 var(--display);color:var(--gold)}
+:root:root .tera-shell .hall-more{margin-top:28px}
+@media(max-width:640px){
+ .hall-hero{flex-direction:column;align-items:flex-start}
+ .hall-hero>:first-child{width:104px!important;height:104px!important}
+ .hall-rank>button{grid-template-columns:20px 36px minmax(0,1fr) auto;gap:10px;padding-inline:4px}
+ .hall-rank progress{display:none}
+ :root:root .tera-shell .hall-tools input{width:100%}
+}
+
 /* ───────── Celular ───────── */
 @media(max-width:860px){
  :root:root .tera-header .site-nav{display:block;padding:0}
