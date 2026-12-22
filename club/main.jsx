@@ -227,7 +227,7 @@ function Club({ session }) {
         )}
         <Inbox key={'inbox-' + id} {...{ session, offers, current, tab, pendingTrades }} />
         {storageError && <p role="alert">O armazenamento local falhou. Salve antes de sair.</p>}
-        <div className="hero">
+        <div className={page === 0 ? 'hero' : 'hero slim'}>
           <span className="crest-stage" key={team.id}>
             <img src={badge(team)} alt={'Escudo de ' + team.name} />
           </span>

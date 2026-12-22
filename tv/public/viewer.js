@@ -14,7 +14,7 @@ function collapse(value){
  fold.textContent=value?'Mostrar controles':'Ocultar controles'
 }
 fold.onclick=()=>collapse(fold.getAttribute('aria-expanded')==='true')
-collapse(matchMedia('(max-width:600px)').matches)
+collapse(true)
 let cup,view='live',specs=[],texture,attempt=0,retry,ambient=false,lastPacket=0
 function badge(id,name){
  if(id==='XPP'&&logos[id]===crests?.XPP){
@@ -207,7 +207,10 @@ const chances=node('details','')
 chances.className='tv-chances'
 const title=node('summary',''),attempts=node('div','')
 chances.append(title,attempts)
-document.querySelector('.score').after(chances)
+const strip=node('div','')
+strip.className='live-strip'
+strip.append(chances)
+document.querySelector('.score').after(strip)
 function shotTimeline(d){
  const shots=d.chances||[]
  chances.hidden=!shots.length||d.intro
@@ -701,7 +704,7 @@ function possession(d){
   box=node('div','');box.id='possession';box.className='possession'
   const track=node('span','');track.className='possession-track';track.append(node('i',''))
   box.append(node('b',''),track,node('b',''),node('small','Posse de bola estimada'))
-  $('.score').after(box)
+  strip.prepend(box)
  }
  const home=d.possession
  box.hidden=!Number.isFinite(home)||d.intro
