@@ -12,7 +12,7 @@ const Session = React.lazy(() => import('../club/session.jsx'))
 const Private = React.lazy(() => import('./Private.jsx'))
 root.render(
   <React.Suspense fallback="Conectando…">
-    <Session admin career>{session =>
+    <Session admin>{session =>
       <Private key={session.uid} session={session} engine={engine} official={session} />
     }</Session>
   </React.Suspense>,
