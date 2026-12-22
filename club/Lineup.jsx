@@ -213,7 +213,7 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
         <Scout {...{ team, player }} archive={session.archive} state={session.state} run={history.run} />
         {!full && <p>Nome e atributos protegidos pela organização.</p>}
         {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
-        <fieldset disabled={locked || protectedPlayer}>
+        < disabled={locked || protectedPlayer}>
           <label>
             Nome do jogador
             <input
@@ -243,10 +243,10 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
               </select>
             </label>
           </div>
-        </fieldset>
-        <fieldset disabled={locked || !full || protectedPlayer}>
+        </>
+        < disabled>
           <details>
-            <summary>Atributos · 10 a 99</summary>
+            <summary>Atributos · somente leitura</summary>
             <div className="cols">
               {fields.map(([k, l], i) => (
                 <label key={k}>
@@ -265,7 +265,7 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
               ))}
             </div>
           </details>
-        </fieldset>
+        </>
       </section>
     </div>
   )
