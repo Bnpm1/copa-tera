@@ -11,7 +11,8 @@
     "prebuild": "node scripts/voz.cjs && node scripts/balance.mjs 100 0 5 --formations=6",
     "test:balance": "node scripts/balance.mjs 5000 --formations=24",
     "test:radar": "node scripts/radar-regression.mjs 0 24 72291 true",
-    "test:club-model": "node scripts/club-model.mjs --check && node scripts/shared-clubs.mjs"
+    "test:club-model": "node scripts/club-model.mjs --check && node scripts/shared-clubs.mjs",
+    "test:preliminary": "node --test scripts/preliminary-seeding.test.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
