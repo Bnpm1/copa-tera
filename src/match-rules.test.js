@@ -22,7 +22,7 @@ test('pênalti pode ir no meio, passar por cima ou ser defendido no centro', () 
   assert.equal(centerGoal.outcome, 'goal');
   const centerOver = penaltyFlight(.8, (() => { const values = [.4,.4,.06]; return () => values.shift() ?? .5; })(), true);
   assert.equal(centerOver.outcome, 'over');
-  assert.equal(centerOver.aimHeight, 29);
+  assert.ok(centerOver.aimHeight > 60);
   const centerSave = penaltyFlight(.8, (() => { const values = [.4,.4,.4]; return () => values.shift() ?? .5; })(), false);
   assert.equal(centerSave.outcome, 'save');
 });

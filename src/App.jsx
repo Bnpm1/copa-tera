@@ -1985,6 +1985,8 @@ function buildRadarTimeline(r,home,away){
  return plan.finish(r.penalties);
 }
 // Keep match decisions and the replay on the same sequence of field snapshots.
+// Onde cai a cobrança isolada: atrás da rede, nunca dentro do gol.
+const OVER_X=998
 // Passo mínimo e alcance do trabalho sem bola, em decímetros.
 const STEP_OFF=16,STEP_MIN=12,STEP_FREE=150
 function radarPlanner(home,away,interval=true,compile=null){
@@ -3488,7 +3490,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   else if(e.type==='corner'){const p=state.ball;deadBall(c,side,actor.id,{x:side===0?968:32,y:p.y<275?25:525},'Escanteio para '+club,k+2);}
   else if(e.type==='throw'){receiveFrom(c,side,passer.id,k+2,true);if(!c.length)carry(c,side,actor.id,state.ball,'Lateral cobrado • '+club,k+2);}
   else if(e.type==='goalkick'){receiveFrom(c,side,actor.id,k+2,true);if(!c.length)carry(c,side,actor.id,state.ball,'Tiro de meta cobrado • '+club,k+2);}
-  else if(shot){const keeper=team(1-side).find(z=>z.p.pos==='GOL'),aim={x:side===0?988:12,y:e.aimY??e.contactRead?.aimY??275+(e.minute%5-2)*11};if(e.type==='shot'||e.type==='penaltyMiss')aim.y=e.minute%2?155:395;if(e.penaltyPlan)aim.y=e.penaltyPlan.aimY;if(e.type==='post'){aim.x=side===0?974:26;aim.y=230;}
+  else if(shot){const keeper=team(1-side).find(z=>z.p.pos==='GOL'),aim={x:side===0?988:12,y:e.aimY??e.contactRead?.aimY??275+(e.minute%5-2)*11};if(e.type==='shot'||e.type==='penaltyMiss')aim.y=e.minute%2?155:395;if(e.penaltyPlan){aim.y=e.penaltyPlan.aimY;if(e.penaltyPlan.outcome==='over')aim.x=side===0?OVER_X:1000-OVER_X}if(e.type==='post'){aim.x=side===0?974:26;aim.y=230;}
    const ps=e.followUp?clone(state.players):shape(aim,side,actor.id,k+2);ps[actor.id]={...state.players[actor.id]};
    if(e.type==='save'&&keeper){const saved={x:e.rush?(side?126:874):(side?70:930),y:e.loose?275+Math.sign(e.loose.point.y-275)*27:aim.y};ps[keeper.id]=contact(saved,keeper.id);add(c,ps,foot(keeper.id,ps),keeper.id,'Finalização • defesa de '+keeper.p.name,'shot',750);
     c.at(-1).keeperAction=e.keeperAction
@@ -3636,7 +3638,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     shotFlight.reversed=e.reversal
     shotFlight.readyBlock=!!e.readyBlock
     shotFlight.openFlight=e.openFlight
-    if(e.penaltyPlan){shotFlight.kick=true;shotFlight.committed=e.penaltyPlan.matched===false}
+    if(e.penaltyPlan){if(e.penaltyPlan.outcome==='over')shotFlight.aimHeight=e.penaltyPlan.aimHeight;shotFlight.kick=true;shotFlight.committed=e.penaltyPlan.matched===false}
     shotFlight.testLine=!!(stream&&resolve&&e.type==='goal')
    }
    const sweep=stream&&resolve&&shotFlight&&!e.penaltyKick&&['goal','post','shot','save'].includes(e.type)
@@ -3878,7 +3880,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   const shootout={side,goalEnd:0,taker:id,keeper:keeper?.id,otherKeeper:ownKeeper?.id===id?null:ownKeeper?.id,waiting:waiting.map(z=>z.id),aimHeight:p.aimHeight??3};
   add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
   let saved=!resolve&&p.outcome==='save'&&keeper
-  const aim={x:988,y:p.aimY??275+(p.round%2?1:-1)*(p.success?30:66)},next=clone(state.players);
+  const aim={x:p.outcome==='over'?OVER_X:988,y:p.aimY??275+(p.round%2?1:-1)*(p.success?30:66)},next=clone(state.players);
   if(keeper)next[keeper.id]={x:950,y:p.diveY??275};
   if(keeper&&p.matched!=null){
    const lean=clone(state.players)

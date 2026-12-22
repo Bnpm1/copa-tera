@@ -25,7 +25,7 @@ export function penaltyFlight(chance, random = Math.random, live = false) {
     : roll < missWide + missHigh ? 'over'
     : !live && matched && roll < saveWindow ? 'save' : 'goal';
   const aimY = 275 + sign * (outcome === 'wide' ? 90 + random() * 8 : sign === 0 ? 0 : 22 + random() * 20);
-  const aimHeight = outcome === 'over' ? 29 : sign === 0 ? 3 + random() * 3 : 20 + random() * 20;
+  const aimHeight = outcome === 'over' ? 64 + random() * 10 : sign === 0 ? 3 + random() * 3 : 20 + random() * 20;
   const diveY = 275 + dive * (dive === 0 ? 0 : live ? 20 + 14 * roll : outcome === 'save' ? Math.abs(aimY - 275) : 32);
   return {outcome, aimY, aimHeight, diveY, lane: sign, diveLane: dive, matched, probability: chance, success: outcome === 'goal'};
 }

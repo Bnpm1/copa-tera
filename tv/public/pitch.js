@@ -276,11 +276,11 @@ function drawFlashes(ctx,t,busy){
 
 // Goal nets live in world coordinates and ripple when the ball arrives.
 const netHits=new WeakMap()
-function drawNets(ctx,canvas,ball,t,still){
+function drawNets(ctx,canvas,ball,t,still,height=0){
  let hits=netHits.get(canvas)
  if(!hits)netHits.set(canvas,hits=[{at:-1e9,inside:false},{at:-1e9,inside:false}])
  ;[4,975].forEach((x,side)=>{
-  const state=hits[side],inside=ball.y>226&&ball.y<324&&(side?ball.x>975:ball.x<25)
+  const state=hits[side],inside=ball.y>226&&ball.y<324&&height<44&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
   if(inside&&!state.inside){state.at=t;state.y=ball.y}
   state.inside=inside
   const age=t-state.at,power=still||age>1100?0:Math.exp(-age/340)*9
@@ -557,7 +557,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  for(const [x,y] of LAMPS)ctx.drawImage(arena.lamp,x-60,y-60,120,120)
  if(!still)drawFlashes(ctx,clockNow,!!party||waveAge<1)
  ctx.save();ctx.translate(ARENA.x,ARENA.y);ctx.scale(ARENA.k,ARENA.k)
- drawNets(ctx,canvas,m.ball,clockNow,quiet)
+ drawNets(ctx,canvas,m.ball,clockNow,quiet,m.flight?.height||0)
  // Use already visible poses. Replay traces stop at the current sample.
  if(!party&&(c.highlight||m.tv?.replayZoom)){
   const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
