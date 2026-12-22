@@ -1,7 +1,10 @@
 // Avisos sobre o campo, usados pela Copa Tera e pela Tera TV.
 // Só apresentação: nada aqui altera a partida.
+import {portraitStyle} from './limoeiro.js'
+import {genericFace} from './portrait.js'
+import {goalPhrase,goalOrder} from './goal-phrases.js'
 const kinds={
- goal:{title:'GOOOL!',icon:'⚽',ms:2600,rank:4},
+ goal:{title:'GOL',icon:'⚽',ms:2900,rank:4},
  aura:{title:'Aura ativada',icon:'✦',ms:1800,rank:3},
  red:{title:'Cartão vermelho',icon:'🟥',ms:2400,rank:2},
  yellow:{title:'Cartão amarelo',icon:'🟨',ms:2000,rank:1},
@@ -24,6 +27,50 @@ const make=(tag,className,text)=>{
  if(text)node.textContent=text
  return node
 }
+// A carta do autor do gol, igual à da escalação.
+function scorerCard(p,color){
+ const foil=make('span','player-foil');foil.dataset.club=p.club||'';foil.dataset.long=p.name.length>16
+ let face
+ if(p.src||p.photo){
+  face=make('i','wave-face')
+  Object.assign(face.style,p.src?{backgroundImage:'url("'+p.src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))
+ }else{
+  const box=document.createElement('template')
+  box.innerHTML='<svg class="ft-face" viewBox="0 0 84 82">'+genericFace(p.id,p.pos,color)+'</svg>'
+  face=box.content.firstChild
+ }
+ foil.append(face)
+ if(p.number!=null)foil.append(make('em','foil-number','#'+p.number))
+ foil.append(make('small','',p.ovr+' · '+p.pos),make('b','',p.name))
+ return foil
+}
+// Gol: faixa na cor do clube, carta com impacto e a frase ligada ao nome.
+function goalScene(item){
+ const box=make('div','goal-cut'),p=item.scorer
+ const hidden=node=>{node.setAttribute('aria-hidden','true');return node}
+ const sparks=hidden(make('div','goal-sparks'))
+ for(let i=0;i<26;i++){
+  const bit=make('i'),angle=i*2.399,far=26+i*37%44
+  bit.style.cssText='--x:'+(Math.cos(angle)*far).toFixed(1)+'cqw;--y:'+(Math.sin(angle)*far*.62).toFixed(1)+'cqw;--d:'+(i*29%160)+'ms;--s:'+(.6+i%4*.35)
+  sparks.append(bit)
+ }
+ box.append(hidden(make('div','goal-slab')),hidden(make('div','goal-lines')),sparks)
+ const card=make('div','goal-card')
+ if(p){card.append(scorerCard(p,item.color),hidden(make('i','goal-shine')))}
+ else if(item.crest)card.append(item.crest.cloneNode(true))
+ const copy=make('div','goal-copy'),shout=make('strong')
+ shout.setAttribute('aria-label','Gol!')
+ for(const [i,letter] of ['G','O','L'].entries()){const s=hidden(make('span','',letter));s.style.setProperty('--i',i);shout.append(s)}
+ const name=p?.name||item.detail||''
+ copy.append(shout,make('p','goal-phrase',p?goalPhrase(p.name,p.pos,p.count):name))
+ const meta=make('div','goal-meta')
+ if(item.crest)meta.append(hidden(item.crest))
+ meta.append(make('b','',item.team||''))
+ if(item.score)meta.append(make('span','goal-score',item.score))
+ if(p&&goalOrder(p.count))meta.append(make('span','goal-order',goalOrder(p.count)))
+ copy.append(meta);box.append(card,copy)
+ return box
+}
 export function createOverlay(host){
  const layer=make('div','event-layer')
  layer.setAttribute('role','status');layer.setAttribute('aria-live','polite')
@@ -35,18 +82,13 @@ export function createOverlay(host){
  function play(item){
   const kind=kinds[item.kind]
   playing=item
-  const box=make('div','event-notice '+item.kind),text=make('div','notice-text')
+  const box=item.kind==='goal'?goalScene(item):make('div','event-notice '+item.kind),text=make('div','notice-text')
   box.style.setProperty('--team',item.color||'#2ef2c2')
   box.style.setProperty('--life',kind.ms+'ms')
   const icon=make('i','notice-icon',kind.icon);icon.setAttribute('aria-hidden','true')
   const title=make('strong','',kind.title),detail=make('span','',item.detail||'')
   host.classList.remove('field-shake')
   if(item.kind==='goal'){
-   // Crest, then the shout, then the scorer.
-   const crest=make('i','notice-crest');crest.setAttribute('aria-hidden','true')
-   if(item.crest)crest.append(item.crest);else crest.textContent=kind.icon
-   text.append(title,detail)
-   box.append(make('b','speed-lines'),crest,text)
    void host.offsetWidth
    host.classList.add('field-shake')
   }else if(item.kind==='aura'){

@@ -683,7 +683,7 @@ function matchEvents(d){
   const team=d.teams[line.side]
   const actor=specs.find(z=>z.i===line.side&&z.p.name===line.name),sector=actor&&auraSector(actor.p.pos)
   if(kind==='aura'&&actor)aura={id:actor.id,sector,until:performance.now()+3200}
-  overlay.show(kind,{color:team?.color,sector,crest:kind==='goal'&&team?badge(team.id,team.name):null,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
+  overlay.show(kind,{color:team?.color,sector,crest:kind==='goal'&&team?badge(team.id,team.name):null,detail:[line.name,team?.name].filter(Boolean).join(' · '),team:team?.name,score:line.score,scorer:line.scorer})
   if(cardKinds[kind])eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
  }
 }

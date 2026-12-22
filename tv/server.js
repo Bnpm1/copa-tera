@@ -8,7 +8,7 @@ import {WebSocketServer,WebSocket} from 'ws'
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
