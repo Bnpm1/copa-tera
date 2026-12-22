@@ -59,6 +59,19 @@ function profiles(room){
 }
 // Keep account identifiers out of the wire format. Votes expire with the line.
 const votes=new WeakMap()
+const burstIcons=['⚽','🔥','👏','😱']
+// Sum the clicks and publish them a few times per second.
+function burst(room,key,icon){
+ if(!burstIcons.includes(icon))return
+ const now=Date.now()
+ if(now-(room.lastPost.get('burst:'+key)||0)<400)return
+ room.lastPost.set('burst:'+key,now)
+ if(!room.burst){
+  room.burst={}
+  setTimeout(()=>{const counts=room.burst;room.burst=null;chatBroadcast(room,{type:'burst',counts})},250).unref()
+ }
+ room.burst[icon]=(room.burst[icon]||0)+1
+}
 const chatState=room=>({type:'chatState',lines:room.lines,paused:room.quiet})
 function chatBroadcast(room,data){
  send(room.owner,data);publish(room,JSON.stringify(data))
@@ -71,6 +84,10 @@ function chat(room,ws,d){
   if(d.action==='pause')room.quiet=true
   if(d.action==='resume')room.quiet=false
   chatBroadcast(room,chatState(room))
+  return
+ }
+ if(d.type==='burst'){
+  if(!room.quiet)burst(room,host?'owner':ws.account,d.icon)
   return
  }
  if(d.type==='react'&&!room.quiet){
@@ -161,7 +178,7 @@ io.on('connection',(ws,req)=>{
     }
     count(room);return
    }
-   if(['chat','moderate','react'].includes(data.type))return chat(room,ws,data)
+   if(['chat','moderate','react','burst'].includes(data.type))return chat(room,ws,data)
    if(data.type==='rtc'){
     if(bytes.length>8192)return
     if(owner&&room.owner===ws&&Number.isSafeInteger(data.peer)){

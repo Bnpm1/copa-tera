@@ -6233,7 +6233,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
  const {home,away,result:r,opening,done}=session,clubs=[home,away];
  const visible=done?r.events:r.events.slice(0,opening?0:Math.floor((step+1)/4));
  const lines=visible.slice(-18).reverse().map(e=>({
-  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e.minute,e.firstEnd),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal'
+  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e.minute,e.firstEnd),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,side:e.side,card:e.card,name:e.name
  }));
  const stats=collectiveStats(visible);
 
