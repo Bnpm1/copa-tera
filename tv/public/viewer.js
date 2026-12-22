@@ -2,7 +2,7 @@ import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,crowdSurge} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -677,6 +677,7 @@ function watchAttack(pose,ball,owner,now){
  if(attacking===null)return
  const team=info.teams[attacking]
  overlay?.show('danger',{color:team.color,detail:team.name})
+ crowdSurge($('#screen canvas'))
 }
 function possession(d){
  let box=$('#possession')

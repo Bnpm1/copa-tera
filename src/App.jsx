@@ -9,7 +9,7 @@ import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {directLink} from '../tv/public/direct.js';
 import {createOverlay,dangerWatch,noticeFor} from '../tv/public/events-overlay.js';
 import {supportBeat} from '../tv/public/atmosphere.js';
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from '../tv/public/pitch.js';
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,crowdSurge,ARENA} from '../tv/public/pitch.js';
 
 import {gunzipSync,gzipSync} from 'fflate';
 import { createRadarStream, createRadarPlayback } from './radar-worker.js';
@@ -4254,7 +4254,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   else{
    const owner=c.byId[m.owner]?.i??null
    const attacking=(m.danger??=dangerWatch())(now,owner,m.ball?(owner===1?1000-m.ball.x:m.ball.x)/1000:0)
-   if(attacking!==null)notices.current?.show('danger',{color:c.colors[attacking],detail:c.names[attacking]})
+   if(attacking!==null){notices.current?.show('danger',{color:c.colors[attacking],detail:c.names[attacking]});crowdSurge(canvasNode.current)}
   }
   const camera=canvasNode.current;
   if(camera&&m.ball){
@@ -4262,7 +4262,8 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
    const active=!!focus||!!(c.zoom&&!replay&&!celebrating&&!interval&&!c.penalty);
    if(active){
     const track=focus||m.ball
-    const x=clamp(c.minute<=c.firstEnd?track.x:1000-track.x,0,1000)/10,y=clamp(track.y,0,550)/5.5;
+    // The camera origin is a share of the canvas, which also holds the stands.
+    const x=(ARENA.x+ARENA.k*clamp(c.minute<=c.firstEnd?track.x:1000-track.x,0,1000))/10,y=(ARENA.y+ARENA.k*clamp(track.y,0,550))/5.5;
     // Track fast switches more quickly than small touches near the ball.
     const travel=Math.hypot(x-(m.camX??x),y-(m.camY??y));
     const blend=1-Math.exp(-dt/(travel>20?90:155));
@@ -4281,7 +4282,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
  const action=penalty?(penPhase===2?'Cobrança realizada':penPhase===1?'Batedor finaliza':'Batedor se prepara'):finished?'Fim de jogo':phase===0?'Construção • domínio da bola':phase===1?'Passe em movimento':phase===2?(isShot?'Finalização em curso':'Disputa pela posse'):({goal:event?.penaltyKick?'Pênalti convertido':'Gol confirmado',save:'Defesa do goleiro',post:'Bola na trave',var:'VAR • Anulado',shot:'Chute para fora',tackle:'Desarme',aura:'Aura ativada',corner:'Escanteio',foul:'Falta',yellow:'🟨 Cartão amarelo',red:'🟥 Expulsão',offside:'Impedimento',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento médico',cross:'Cruzamento',dribble:'Drible',block:'Chute bloqueado',penaltyMiss:'Pênalti perdido',pass:'Passe completo',passMiss:event?.interception==='control'?'Bola recuperada':'Passe errado • bola solta',build:'Posse de bola'}[event?.type]||'Bola em jogo');
  return <div className="pitch-wrap mx-auto my-3 w-full overflow-hidden rounded-xl border border-emerald-900/80 bg-[#1b4e2b] shadow-lg" style={{maxWidth:'min(740px, 108vh)'}}><div className="grid grid-cols-3 items-center gap-2 bg-[#0b131b] px-3 py-2 text-[10px] font-bold uppercase sm:text-xs"><span className="text-zinc-400"><span className={finished?'text-zinc-500':'text-red-400'}>●</span> Radar Tera</span><div className="radar-clock flex justify-center"><span ref={clockNode} className="rounded-md border border-emerald-500/30 bg-emerald-950/60 px-2 py-1 font-mono text-base font-black tabular-nums tracking-tight text-emerald-300 sm:text-lg" aria-label="Relógio da partida">{finished?pitchClock(endMinute*60):penalty?'PÊNALTIS':pitchClock(Math.max(0,(event?.minute||1)-1)*60)}</span></div><span ref={actionNode} className="text-right text-emerald-300">{finished?'Encerrado':paused?'Pausado':action}</span></div><div className="relative overflow-hidden"><div ref={overlay} className="replay-label"/><canvas ref={canvasNode} style={onPick?{cursor:'crosshair'}:undefined} title={onPick?'Clique em um jogador para identificá-lo e segui-lo. Clique no campo para voltar.':undefined} onClick={onPick?ev=>{
   const node=ev.currentTarget,box=node.getBoundingClientRect()
-  const x=(ev.clientX-box.left)*1000/box.width,y=(ev.clientY-box.top)*550/box.height
+  const x=((ev.clientX-box.left)*1000/box.width-ARENA.x)/ARENA.k,y=((ev.clientY-box.top)*550/box.height-ARENA.y)/ARENA.k
   let closest=24,player=''
   for(const [id,pos] of Object.entries(node.targets||{})){
    const distance=Math.hypot(x-pos.x,y-pos.y)
