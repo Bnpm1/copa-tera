@@ -490,15 +490,15 @@ async function readSave(key='current'){
  if(/^checkpoint[0-2]$/.test(key)){
   const db=await localDB()
   const raw=await new Promise((ok,bad)=>{const q=db.transaction('saves').objectStore('saves').get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>bad(q.error)})
-  return unpackSave(raw)
+  return restoreCachorroOrelha(await unpackSave(raw))
  }
  if(key==='backup'){
-  const data=await unpackSave(prev,cur);
+  const data=restoreCachorroOrelha(await unpackSave(prev,cur));
   // Reuse the exact Blob references decoded from this transaction when swapping snapshots.
   if(cur?.packed)priorPack=cur;
   return data;
  }
- const data=await unpackSave(cur);
+ const data=restoreCachorroOrelha(await unpackSave(cur));
  if(cur?.packed)priorPack=cur;
  return data;
 }
