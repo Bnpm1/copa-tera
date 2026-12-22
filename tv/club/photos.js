@@ -10,7 +10,10 @@ const cache = new Map()
 const misses = { minute: 0, count: 0 }
 
 export async function savePhoto(token, cmd) {
-  const { bytes, id } = decodePhoto(cmd.image)
+  // Uma foto pela edição do jogador ou até onze pela importação.
+  const images = cmd.images ?? [cmd.image]
+  check(Array.isArray(images) && images.length > 0 && images.length <= 11, 'Envie até onze fotos.')
+  const photos = images.map(decodePhoto)
   await db.runTransaction(async (tx) => {
     const user = await member(tx, token)
     const club = user.role === 'admin' ? cmd.club : user.club
@@ -21,17 +24,20 @@ export async function savePhoto(token, cmd) {
       'Edição de elenco bloqueada.',
       409,
     )
-    const ref = db.doc('teraPhotos/' + id),
-      quota = db.doc('teraUsage/photos')
-    const [photo, usage] = [await tx.get(ref), (await tx.get(quota)).data()]
-    if (photo.exists) return
+    const quota = db.doc('teraUsage/photos')
+    const unique = new Map(photos.map((p) => [p.id, p.bytes]))
+    const refs = [...unique.keys()].map((id) => db.doc('teraPhotos/' + id))
+    const [usageDoc, ...found] = await tx.getAll(quota, ...refs)
+    const fresh = refs.filter((ref, i) => !found[i].exists),
+      usage = usageDoc.data()
+    if (!fresh.length) return
     const day = Math.floor(Date.now() / 86400000)
     const used = usage?.day === day ? usage.used : {}
-    check((used[club] || 0) < PER_DAY, 'Limite de fotos do dia atingido. Tente amanhã.', 429)
-    tx.set(quota, { day, used: { ...used, [club]: (used[club] || 0) + 1 } })
-    tx.create(ref, { data: bytes, club, uid: token.uid, at: Date.now() })
+    check((used[club] || 0) + fresh.length <= PER_DAY, 'Limite de fotos do dia atingido. Tente amanhã.', 429)
+    tx.set(quota, { day, used: { ...used, [club]: (used[club] || 0) + fresh.length } })
+    for (const ref of fresh) tx.create(ref, { data: unique.get(ref.id), club, uid: token.uid, at: Date.now() })
   })
-  return { photo: id }
+  return cmd.images ? { photos: photos.map((p) => p.id) } : { photo: photos[0].id }
 }
 // Leitura pública e imutável: as cartas também aparecem na Tera TV, sem login.
 export async function sendPhoto(res, id) {

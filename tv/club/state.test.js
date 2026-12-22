@@ -12,10 +12,10 @@ const clubs = ids.map((id) => ({
   players: spots.map((pos, i) => ({ id: playerPrefix(id) + i, name: portraitNames[id][i], pos, detail: DETAIL_KEYS.map(() => 60) })),
 }))
 const fresh = () => change(null, { action: 'seed', clubs }, admin).state
-const edit = (state, actor, delta) => {
+const edit = (state, actor, delta, read) => {
   const team = structuredClone(state.clubs.find((c) => c.id === 'KMK'))
   delta(team)
-  const next = change(state, { action: 'edit', team }, actor).state
+  const next = change(state, { action: 'edit', team }, actor, read).state
   return { state: next, team: next.clubs.find((c) => c.id === 'KMK') }
 }
 const refused = (fn, status = 403) => assert.throws(fn, (e) => e.status === status)
@@ -86,4 +86,46 @@ test('foto enviada precisa ser WebP pequeno', () => {
   assert.match(decodePhoto(webp()).id, /^[a-f0-9]{32}$/)
   for (const bad of [undefined, 'data:image/png;base64,iVBORw0KGgo=', webp(60000), webp().replace('webp', 'svg+xml')])
     refused(() => decodePhoto(bad), 400)
+})
+
+test('a importação troca nomes lidos no print, sem liberar o resto', () => {
+  const s = fresh(),
+    read = ['SON GOKU', 'Vegeta']
+  const one = edit(s, president, (t) => (t.players[9].name = 'Son Goku'), read)
+  assert.equal(one.team.players[9].name, 'Son Goku')
+  assert.equal(edit(s, president, (t) => (t.players[9].name = 'Vegetta'), read).team.players[9].name, 'Vegetta')
+  refused(() => edit(s, president, (t) => (t.players[9].name = 'Naruto'), read))
+  refused(() => edit(s, president, (t) => (t.players[9].name = 'Son Goku')))
+  refused(() => edit(s, president, (t) => {
+    t.players[9].name = 'Son Goku'
+    t.players[9].detail[0] = 99
+  }, read))
+  // Depois de salvo, mudar para outro nome volta a exigir leitura ou liberação.
+  refused(() => edit(one.state, president, (t) => (t.players[9].name = 'Picolo')))
+})
+
+test('nome fora de campo pode voltar e nome de outro clube não', () => {
+  const s = fresh(),
+    gone = portraitNames.KMK[9]
+  const one = edit(s, president, (t) => (t.players[9].name = 'Son Goku'), ['Son Goku'])
+  assert.equal(edit(one.state, president, (t) => (t.players[8].name = gone), [gone]).team.players[8].name, gone)
+  refused(() => edit(s, president, (t) => (t.players[9].name = portraitNames.MBJ[9]), [portraitNames.MBJ[9]]), 400)
+})
+
+test('a importação substitui quem chegou por troca, a edição manual não', () => {
+  let s = fresh()
+  const a = s.clubs.find((c) => c.id === 'KMK'),
+    b = s.clubs.find((c) => c.id === 'MBJ')
+  b.players[5].detail = b.players[5].detail.map(() => 77)
+  s = change(s, { action: 'offer', from: 'KMK', to: 'MBJ', a: 1, b: 1, out: a.players[5].id, want: b.players[5].id }, president).state
+  s = change(s, { action: 'accept', id: s.offers[0].id }, { role: 'president', club: 'MBJ' }).state
+  const mine = s.clubs.find((c) => c.id === 'KMK').players[5]
+  assert.deepEqual([mine.id, mine.name, mine.detail], [b.players[5].id, b.players[5].name, b.players[5].detail])
+  refused(() => edit(s, president, (t) => (t.players[5].name = 'Outro')))
+  refused(() => edit(s, president, (t) => (t.players[5].photo = photo)))
+  const { team } = edit(s, president, (t) => Object.assign(t.players[5], { name: 'Son Goku', photo }), ['Son Goku'])
+  assert.equal(team.players[5].name, 'Son Goku')
+  assert.equal(team.players[5].photo, photo)
+  assert.equal(team.players[5].detail[0], 77)
+  assert.deepEqual(team.traded, [])
 })

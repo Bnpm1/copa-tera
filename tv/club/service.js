@@ -37,7 +37,10 @@ export async function transact(token, cmd) {
     const current = db.doc('teraClub/current')
     const snapshot = (await tx.get(current)).data()
     const before = snapshot ? JSON.parse(snapshot.data) : null
-    const { state, archive, resolved } = change(before, cmd, user)
+    const reading = cmd.action === 'edit' && user.club
+      ? (await tx.get(db.doc('teraImports/' + user.club))).data() : null
+    const read = reading?.at > Date.now() - 86400000 ? reading.names : []
+    const { state, archive, resolved } = change(before, cmd, user, read)
     tx.set(current, { version: state.version, data: JSON.stringify(state) })
     if (cmd.action === 'start') tx.create(db.doc('teraAudit/backup-'+state.run),{data:snapshot.data})
     if (archive) tx.create(db.doc('teraArchives/' + archive.run), { data: JSON.stringify(archive) })

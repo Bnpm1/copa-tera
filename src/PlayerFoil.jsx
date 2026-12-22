@@ -5,7 +5,7 @@ import { genericFace } from '../tv/public/portrait.js'
 
 // Ordem: foto enviada, carta original e, só sem nenhuma das duas, o avatar.
 export function PlayerPortrait({p,team,art}){
- const [failed,fail]=useState(null),src=failed!==p.photo&&photoURL(p.photo)
+ const [failed,fail]=useState(null),src=p.preview||failed!==p.photo&&photoURL(p.photo)
  if(src)
   return <i aria-hidden="true" className="ft-face ft-photo" data-portrait="enviada"
    style={{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}}>

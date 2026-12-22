@@ -29,5 +29,8 @@ export function artFinder(catalog){
   }
   return seen.get(key)
  }
- return player=>player?named(player.name)||byId.get(player.id)||null:null
+ const find=player=>player?named(player.name)||byId.get(player.id)||null:null
+ // Só a arte do próprio personagem, sem herdar a da vaga.
+ find.named=named
+ return find
 }

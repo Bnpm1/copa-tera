@@ -15,7 +15,7 @@ import { tacticalLineup, TACTICS } from '../tv/club/model.js'
 assert(demo)
 assert.deepEqual(preview({players:[{name:'Exemplo',pos:'CA',ovr:'80',uncertain:false,
   attributes:{acc:' 71 ',spd:'?',fin:'83–85',ref:true}}]}).players[0],
-  {name:'Exemplo',pos:'CA',ovr:80,uncertain:false,attributes:{acc:71}})
+  {name:'Exemplo',pos:'CA',ovr:80,photo:null,uncertain:false,attributes:{acc:71}})
 assert(preview({players:[{name:'Exemplo',pos:'CA',ovr:null,uncertain:false}]}).players[0].uncertain)
 const file = process.argv[2]
 const credentials = readFileSync(file, 'utf8')
@@ -158,7 +158,7 @@ try {
   console.log('IA independente, bloqueio individual, congelamento, notas protegidas OK')
   await db.doc('teraUsage/images').delete()
   assert.deepEqual((await scan()).players, [
-    { name: 'Sem posição', pos: '', ovr: null, uncertain: true, attributes: { fin: 80 } },
+    { name: 'Sem posição', pos: '', ovr: null, photo: null, uncertain: true, attributes: { fin: 80 } },
   ])
   await deny(scan(), 429)
   for (const [result, expected] of [

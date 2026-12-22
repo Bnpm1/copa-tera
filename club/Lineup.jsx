@@ -212,8 +212,8 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
         </label>
         <p>Faixa laranja indica improvisação. A posição natural define o cálculo do OVR.</p>
         <Scout {...{ team, player }} archive={session.archive} state={session.state} run={history.run} />
-        {!full && <p>Nome protegido pela organização. Posição, pé e foto continuam livres.</p>}
-        {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
+        {!full && <p>Nome protegido pela organização, muda só pela importação do elenco. Posição, pé e foto continuam livres.</p>}
+        {protectedPlayer && <p>Atleta recebido em troca. A ficha dele só muda pela organização ou por uma nova importação do elenco.</p>}
         <fieldset disabled={locked || protectedPlayer}>
           <Photo
             key={player.id}

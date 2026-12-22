@@ -239,4 +239,6 @@ Em ambiente local descartável, com preview em 4173, TeraTV de demonstração em
 - **Limites:** 60 fotos novas por clube por dia, contadas em `teraUsage/photos`.
 - **Atributos e porte físico:** só o administrador altera, na tela e no servidor, mesmo com o cadastro liberado.
 
-Teste do servidor: `node --test tv/club/state.test.js`.
+- **Importação do elenco:** a leitura devolve nome, posição e a área do retrato de cada carta. O navegador recorta o arquivo original e envia até onze fotos com a ação `photos`. Os nomes lidos ficam por 24 horas em `teraImports/{clube}`, e só eles podem ser aplicados sem a liberação de nomes. Arte original do personagem tem prioridade sobre o recorte.
+
+Testes: `node --test tv/club/state.test.js club/print.test.js`.

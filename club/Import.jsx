@@ -3,8 +3,11 @@ import React, { useState, useEffect, useRef } from 'react'
 import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model'
 import { fields, options, compress } from './editor'
 import { cleanName } from '../src/card-art'
+import { Framer, encode, openImage, squareView, wholeView } from './Photo'
+import { layout, linkRows, squareOnPrint } from './print'
+import { cameFromPrint } from '../tv/club/names'
 
-export default function Import({ team, patch, send, run, tab, blocked, admin, full }) {
+export default function Import({ team, clubs, patch, send, run, tab, blocked, admin, Card, artOf }) {
   const [images, setImages] = useState([]),
     [usage, setUsage] = useState(null),
     [draft, setDraft] = useState(null)
@@ -14,7 +17,16 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
   const active = useRef(null)
   const [queue, setQueue] = useState(null)
   const [now, tick] = useState(Date.now)
-  useEffect(() => () => active.current?.abort(), [])
+  const originals = useRef([])
+  const [framing, frame] = useState(null)
+  function release() {
+    originals.current.forEach((img) => img.close())
+    originals.current = []
+  }
+  useEffect(() => () => {
+    active.current?.abort()
+    release()
+  }, [])
   useEffect(() => {
     if (!usage && !queue) return
     const timer = setInterval(() => tick(Date.now()), 1000)
@@ -42,9 +54,11 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
   async function scan() {
     const controller = new AbortController()
     active.current = controller
-    let result
+    let result, plan
     try {
-      const image = await combine(images)
+      const print = await combine(images)
+      const image = print.data
+      plan = print.plan
       result = await queuedReading(send, image, controller.signal, entry => {
         if (entry) setUsage({ ...entry, enabled:true })
         tick(Date.now())
@@ -57,36 +71,60 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
       active.current = null
       await send({action:'usage'}).then(setUsage).catch(()=>setUsage(null))
     }
-    const used = new Set()
-    const players = result.players.map((p) => {
-      const match = team.players.find(
-        (x) =>
-          !p.uncertain && p.ovr != null &&
-          (!full || admin || !team.traded?.includes(x.id)) &&
-          cleanName(x.name) === cleanName(p.name) &&
-          !used.has(x.id),
-      )
-      if (match) used.add(match.id)
-      return { ...p, id: match?.id || '' }
+    release()
+    for (const { file } of images) originals.current.push(await openImage(file))
+    const links = linkRows(result.players, team.players)
+    const players = result.players.map((p, i) => {
+      const row = { ...p, read: p.name, id: links[i] }
+      const spot = squareOnPrint(p.photo, plan, images.map((x) => x.cuts))
+      if (!spot) return row
+      const img = originals.current[spot.image]
+      const view = squareView(img, { x: spot.x * img.width, y: spot.y * img.height, side: spot.side * img.width })
+      try {
+        return { ...row, image: spot.image, view, shot: encode(img, view) }
+      } catch {
+        return row
+      }
     })
     setDraft({ ...result, version: team.version, players })
   }
-  const invalid = draft?.players.some((p) => {
-    const current = team.players.find((x) => x.id === p.id)
-    return (
-      !current || (full && !admin && team.traded?.includes(p.id)) || (current.pos === 'GOL') !== (p.pos === 'GOL')
+  const same = (a, b) => cleanName(a) === cleanName(b)
+  // Foto já enviada do personagem, arte original dele e, por último, o recorte do print.
+  function photoOf(row) {
+    if (row.useShot && row.shot) return { kind: 'print', preview: row.shot }
+    const holder = team.players.find((x) => same(x.name, row.name))
+    if (holder?.photo) return { kind: 'sent', photo: holder.photo }
+    if (artOf(row.name)) return { kind: 'art' }
+    return row.shot ? { kind: 'print', preview: row.shot } : { kind: 'none' }
+  }
+  const locked = (row, p) => !admin && team.traded?.includes(p.id) && same(p.name, row.name)
+  function fill(p, row, photo) {
+    if (locked(row, p)) return p
+    const detail = p.detail.map((value, i) =>
+      admin && row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
     )
-  })
-  const duplicates =
-    draft &&
-    new Set(
-      draft.players.map((p) =>
-        p.name
-          .normalize('NFKD')
-          .toLowerCase()
-          .replace(/[^\p{L}\p{N}]/gu, ''),
-      ),
-    ).size !== draft.players.length
+    // A mesma pessoa lida em maiúsculas ou sem acento mantém o nome cadastrado.
+    const name = same(row.name, p.name) ? p.name : row.name.trim()
+    return { ...p, name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail), photo }
+  }
+  const rivals = new Map(
+    clubs.filter((c) => c.id !== team.id).flatMap((c) => c.players.map((p) => [cleanName(p.name), c.name])),
+  )
+  function problem(row) {
+    const p = team.players.find((x) => x.id === row.id)
+    if (!row.name.trim()) return 'Escreva o nome.'
+    if (!row.pos) return 'Escolha a posição.'
+    if (!p) return 'Escolha a vaga no elenco.'
+    if ((p.pos === 'GOL') !== (row.pos === 'GOL')) return 'Goleiro só entra na vaga do goleiro.'
+    if (draft.players.some((x) => x !== row && x.id === row.id)) return 'Vaga repetida.'
+    if (draft.players.some((x) => x !== row && same(x.name, row.name)) ||
+      team.players.some((x) => x.id !== row.id && same(x.name, row.name) && !draft.players.some((y) => y.id === x.id)))
+      return 'Nome repetido no elenco.'
+    const owner = rivals.get(cleanName(row.name))
+    if (owner) return 'Já joga no ' + owner + '.'
+    if (!admin && !same(row.name, p.name) && !cameFromPrint(row.name, [row.read])) return 'Mantenha o nome lido no print. Só corrija letras.'
+    return ''
+  }
   return (
     <section>
       <h2>Leitura do elenco</h2>
@@ -95,10 +133,9 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
         melhorar produtos. Evite dados pessoais.
       </p>
       <p>
-        O OVR serve para conferência. Só nomes reconhecidos com segurança recebem um vínculo automático.
-        Confira a identidade de cada atleta.
-        {admin ? ' Marque os atributos visíveis que deseja aplicar.' : full ? ' Nomes, posições e formação podem ser aplicados. As notas dos atletas não mudam.' :
-          ' Apenas formação e vagas serão aplicadas. Nomes, posições naturais e notas ficam protegidos.'}
+        A leitura traz formação, nomes, posições e a foto de cada carta. Confira tudo na prévia antes de aplicar.
+        {admin ? ' Marque os atributos visíveis que deseja aplicar.'
+          : ' As notas não mudam: personagem novo fica com as da vaga que ocupar.'}
       </p>
       {blocked && !queue && !active.current && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
       <input
@@ -115,7 +152,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
             const files = Array.from(e.target.files)
             if (files.length > 3) throw Error('Selecione até três imagens.')
             const batch = []
-            for (const file of files) batch.push({ src: await compress(file), cuts: [0, 0, 0, 0] })
+            for (const file of files) batch.push({ file, src: await compress(file), cuts: [0, 0, 0, 0] })
             setImages(batch)
           })
         }
@@ -146,7 +183,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
                     setImages(
                       images.map((item, k) =>
                         i === k
-                          ? { src, cuts: cuts.map((n, m) => (j === m ? Number(e.target.value) : n)) }
+                          ? { ...item, cuts: cuts.map((n, m) => (j === m ? Number(e.target.value) : n)) }
                           : item,
                       ),
                     )
@@ -220,15 +257,23 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
               {options(Object.keys(TACTICS))}
             </select>
           </label>
-          {draft.players.map((p, i) => (
-            <div key={i}>
-              <div className="row">
-                <strong className={p.uncertain ? 'warn' : ''}>
-                  {p.uncertain ? 'Revisar' : 'OVR'} {p.ovr ?? '?'}
-                </strong>
+          <div className="print-deck">
+          {draft.players.map((p, i) => {
+            const slot = team.players.find((x) => x.id === p.id),
+              photo = photoOf(p),
+              issue = problem(p),
+              fixed = slot && locked(p, slot)
+            return (
+            <div key={i} data-issue={!!issue}>
+              <Card
+                team={team}
+                index={team.players.indexOf(slot)}
+                player={{ ...fill(slot || { ...team.players[0], id: 'print-' + i }, { ...p, pos: p.pos || 'MC' }, photo.photo || null), preview: fixed ? undefined : photo.preview }}
+              />
+              <div className="print-fields">
                 <input
                   aria-label={'Nome lido ' + (i + 1)}
-                  readOnly={!full}
+                  maxLength={56}
                   value={p.name}
                   onChange={(e) => update(i, { name: e.target.value })}
                 />
@@ -248,19 +293,24 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
                   <option value="">Vincular ao titular…</option>
                   {team.players.map((x) => (
                     <option key={x.id} value={x.id}>
-                      {x.name}
+                      {'Vaga de ' + x.name}
                     </option>
                   ))}
                 </select>
-              </div>
-              {p.id && (
                 <p>
-                  Cadastro atual · {team.players.find((x) => x.id === p.id)?.name} ·{' '}
-                  {team.players.find((x) => x.id === p.id)?.pos} · OVR{' '}
-                  {team.players.find((x) => x.id === p.id)?.ovr}
+                  {fixed ? 'Recebido em troca, continua como está.'
+                    : { sent: 'Foto já enviada', art: 'Arte original', print: 'Foto do print', none: 'Sem foto: enquadre no print.' }[photo.kind]}
+                  {p.ovr != null && ' · OVR lido ' + p.ovr}{p.uncertain && ' · leitura duvidosa'}
                 </p>
-              )}
-              {p.attributes && Object.keys(p.attributes).length > 0 && (
+                {!fixed && <div className="print-photo">
+                  {p.shot && photo.kind !== 'print' && <button type="button" onClick={() => update(i, { useShot: true })}>Usar foto do print</button>}
+                  {p.useShot && (artOf(p.name) || team.players.some((x) => x.photo && same(x.name, p.name))) &&
+                    <button type="button" onClick={() => update(i, { useShot: false })}>Voltar à atual</button>}
+                  <button type="button" onClick={() => frame(i)}>Enquadrar</button>
+                </div>}
+                {issue && <p className="warn" role="alert">{issue}</p>}
+              </div>
+              {admin && p.attributes && Object.keys(p.attributes).length > 0 && (
                 <details>
                   <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
                   <fieldset disabled={!admin} className="cols">
@@ -291,22 +341,24 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
                 </details>
               )}
             </div>
-          ))}
+            )
+          })}
+          </div>
+          {framing != null && originals.current.length > 0 && (() => {
+            const row = draft.players[framing],
+              image = row.image ?? 0,
+              img = originals.current[image]
+            return <Framer key={framing} img={img} start={row.view || wholeView(img)} close={() => frame(null)}
+              done={(view) => run(async () => update(framing, { image, view, shot: encode(img, view), useShot: true }))} />
+          })()}
           {draft.version !== team.version && (
             <p className="warn">Elenco alterado. Leia a imagem novamente.</p>
           )}
-          {invalid && (
-            <p className="warn">
-              Vincule cada linha a um titular. Mantenha o goleiro. {full && 'Não altere atletas recebidos em troca.'}
-            </p>
-          )}
-          {duplicates && <p className="warn">Corrija os nomes repetidos.</p>}
-          <p>Somente as linhas vinculadas serão alteradas. Complete os demais dados no campo.</p>
+          <p>Quem não está no print continua no elenco. Nada muda até você salvar o clube.</p>
           <button
             disabled={
               blocked ||
-              invalid ||
-              duplicates ||
+              draft.players.some(problem) ||
               draft.version !== team.version ||
               draft.players.some((p) =>
                 Object.entries(p.apply || {}).some(
@@ -319,36 +371,25 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
                     ),
                 ),
               ) ||
-              !draft.players.length ||
-              draft.players.some((p) => (full && !p.name.trim()) || !p.pos || !p.id) ||
-              new Set(draft.players.map((p) => p.id)).size !== draft.players.length
+              !draft.players.length
             }
-            onClick={() => {
+            onClick={() => run(async () => {
+              const rows = draft.players.map((row) => ({ row, p: team.players.find((x) => x.id === row.id), photo: photoOf(row) }))
+              const shots = rows.filter((x) => x.photo.preview && !locked(x.row, x.p))
+              const { photos } = shots.length
+                ? await send({ action: 'photos', club: team.id, images: shots.map((x) => x.photo.preview) }) : { photos: [] }
+              shots.forEach((x, i) => (x.photo = { photo: photos[i] }))
               const players = team.players.map((p) => {
-                const row = draft.players.find((x) => x.id === p.id)
-                if (!row) return p
-                const detail = p.detail.map((value, i) =>
-                  admin && row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
-                )
-                // A mesma pessoa lida em maiúsculas ou sem acento mantém o nome cadastrado.
-                const name = cleanName(row.name) === cleanName(p.name) ? p.name : row.name
-                // Se a vaga recebeu outro personagem, a foto antiga não vale mais. A dele, se
-                // já existir no clube, acompanha o nome.
-                const photo = name === p.name ? p.photo
-                  : team.players.find((x) => x.photo && cleanName(x.name) === cleanName(name))?.photo || null
-                return { ...p, name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail), photo }
+                const found = rows.find((x) => x.p === p)
+                return found ? fill(p, found.row, found.photo.photo || null) : p
               })
               const formation = draft.formation || team.formation
               const order = tacticalLineup({ ...team, manualXI: null, formation, players }).map((z) => z.player?.id)
-              patch({
-                ...(full && { players }),
-                formation,
-                manualXI: { formation, ids: order.every(Boolean) ? order : team.manualXI.ids },
-              })
+              patch({ players, formation, manualXI: { formation, ids: order.every(Boolean) ? order : team.manualXI.ids } })
               tab(1)
-            }}
+            })}
           >
-            {full ? 'Aplicar ao rascunho' : 'Aplicar apenas escalação'}
+            Aplicar ao rascunho
           </button>
         </>
       )}
@@ -370,13 +411,14 @@ async function combine(images) {
     }),
   )
   const canvas = document.createElement('canvas')
-  canvas.width = Math.ceil(Math.max(...parts.map((p) => p.w)))
-  canvas.height = Math.ceil(parts.reduce((a, p) => a + p.h, 0))
+  const plan = layout(parts)
+  canvas.width = plan.width
+  canvas.height = plan.height
   let y = 0
   for (const p of parts) {
     canvas.getContext('2d').drawImage(p.img, p.x, p.y, p.w, p.h, 0, y, p.w, p.h)
     y += p.h
   }
   const file = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.93))
-  return (await compress(file)).split(',')[1]
+  return { plan, data: (await compress(file)).split(',')[1] }
 }

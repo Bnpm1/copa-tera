@@ -1,6 +1,7 @@
 import { fixtureIds } from './fixtures.js'
 import { EDITION_ALIGNMENT, FIRST_TITLES } from './editions.js'
 import { randomUUID } from 'node:crypto'
+import { nameKey as key, cameFromPrint } from './names.js'
 import { ids, POS, TACTICS, DETAIL_KEYS, calculateOverall, tacticalLineup } from './model.js'
 
 export class ClubError extends Error {
@@ -21,11 +22,6 @@ const label = (s, max = 56, empty = false) => {
   )
   return s.trim()
 }
-const key = (s) =>
-  s
-    .normalize('NFKD')
-    .replace(/[^\p{L}\p{N}]/gu, '')
-    .toLowerCase()
 const color = (s) => {
   check(typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s))
   return s
@@ -53,12 +49,14 @@ function gamePlans(raw, own) {
 export const photoKey = (value) => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value)
 // Um cliente antigo que não conhece o campo mantém o que já estava salvo.
 const keep = (value, prior) => (value === undefined ? prior : value)
-function roster(raw, old, full) {
+// read: nomes da última leitura por imagem do clube.
+function roster(raw, old, full, read = []) {
   check(ids.includes(raw.id) && Object.hasOwn(TACTICS, raw.formation), 'Formação inválida.')
   check(
     typeof raw.formation === 'string' && Array.isArray(raw.players) && raw.players.length === 11,
     'São necessários 11 titulares.',
   )
+  const replaced = new Set()
   const players = raw.players.map((row) => {
     const prior = old?.players.find((p) => p.id === row.id)
     if (old) deny(prior)
@@ -95,11 +93,19 @@ function roster(raw, old, full) {
     if (old && full !== 'admin')
       deny(prior.heightCm === player.heightCm && prior.weightKg === player.weightKg &&
         JSON.stringify(prior.detail) === JSON.stringify(detail))
-    if (full !== 'admin' && old?.traded?.includes(id)) {
+    // Personagem novo vindo do print ocupa a vaga, inclusive a de quem chegou por troca.
+    const imported = !!old && key(prior.name) !== key(name) && cameFromPrint(name, read)
+    if (imported) replaced.add(id)
+    if (full !== 'admin' && old?.traded?.includes(id) && !imported) {
       deny(JSON.stringify(prior) === JSON.stringify(player))
     } else if (!full) {
       // Outside full registration only position, preferred foot and photo are editable.
-      deny((prior.pos === 'GOL') === (pos === 'GOL') && prior.name === name)
+      deny((prior.pos === 'GOL') === (pos === 'GOL'))
+      check(
+        prior.name === name || imported,
+        'O nome "' + name + '" não veio da última leitura do elenco. Leia a imagem novamente ou peça a liberação de nomes.',
+        403,
+      )
     }
     return player
   })
@@ -123,7 +129,7 @@ function roster(raw, old, full) {
     formation: raw.formation,
     players,
     crestData,
-    ...(old?.traded && { traded: old.traded }),
+    ...(old?.traded && { traded: old.traded.filter((id) => !replaced.has(id)) }),
     official: true,
     version: (old?.version || 0) + 1,
     confirmed: false,
@@ -144,14 +150,15 @@ function roster(raw, old, full) {
   return club
 }
 function validate(s) {
+  // Só nomes em campo ficam reservados. Quem saiu de todos os clubes pode voltar.
   const used = new Set(),
-    owners = new Map(s.names)
+    owners = new Map()
   for (const t of s.clubs) {
     for (const p of t.players) {
       const k = key(p.name)
       check(
-        k && !used.has(p.id) && (!owners.has(k) || owners.get(k) === p.id),
-        'Nome ou identificador de atleta já registrado.',
+        k && !used.has(p.id) && !owners.has(k),
+        'Nome ou identificador de atleta já registrado: ' + p.name + '.',
       )
       used.add(p.id)
       owners.set(k, p.id)
@@ -252,7 +259,7 @@ function report(s, r) {
   }
   s.report = r
 }
-export function change(state, cmd, actor) {
+export function change(state, cmd, actor, read = []) {
   const admin = actor?.role === 'admin'
   deny(admin || (actor?.role === 'president' && ids.includes(actor.club)))
   const action = cmd.action
@@ -342,7 +349,7 @@ export function change(state, cmd, actor) {
       const old = club(s, cmd.team?.id)
       deny(old && (admin || actor.club === old.id))
       stale(cmd.team.version === old.version)
-      const updated = roster(cmd.team, old, admin ? 'admin' : s.full)
+      const updated = roster(cmd.team, old, admin ? 'admin' : s.full, admin ? [] : read)
       if (
         cmd.confirm &&
         JSON.stringify({ ...updated, version: old.version, confirmed: old.confirmed }) === JSON.stringify(old)

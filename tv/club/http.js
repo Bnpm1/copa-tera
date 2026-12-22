@@ -53,7 +53,7 @@ export async function clubHTTP(req, res, path, live) {
       )
     }
     const output = ['image','imageWait','imageCancel'].includes(cmd.action) ? await readImage(token, cmd)
-      : cmd.action === 'photo' ? await savePhoto(token, cmd) : await transact(token, cmd)
+      : ['photo', 'photos'].includes(cmd.action) ? await savePhoto(token, cmd) : await transact(token, cmd)
     res.end(JSON.stringify(output))
   } catch (error) {
     if (!(error instanceof ClubError)) console.error('TeraClub', error.code || error.name)
