@@ -29,6 +29,17 @@ book.update({games:[g,h]});buy('3',25,2,['two','three'])
 assert.equal(a.last.user.balance,1025)
 book.update({games:[{...g,state:'done'}]})
 assert.equal(a.last.user.balance,1075)
+// 1 x 1 em 90 minutos e vitória na prorrogação: "90 min" paga o empate.
+{
+ const calls=[],o={},w={account:null},r={owner:o,viewers:new Set([w])}
+ const late=createBook(r,(ws,msg)=>{ws.last=msg;calls.push(msg)})
+ const pick={key:'x',state:'next',names:['A','B'],markets:[{market:'result',title:'90 min',choices:[{pick:'D',label:'Empate',odds:3}]},{market:'qualify',title:'Classifica',choices:[{pick:'H',label:'A',odds:2}]}]}
+ late.update({games:[pick]});late.request(w,{type:'profile',nick:'Prorroga',token:'d'.repeat(64)})
+ const bet=(id,market,p,odds)=>late.request(w,{type:'bet',id:id.repeat(64),stake:100,legs:[{game:'x',market,pick:p,odds}]})
+ bet('1','result','D',3);bet('2','qualify','H',2);assert.equal(w.last.user.balance,800)
+ late.update({games:[{...pick,state:'done',score:[2,1],regular:[1,1],win:0}]})
+ assert.equal(w.last.user.balance,800+300+200)
+}
 buy('4',5);assert.equal(a.last.type,'walletError')
 console.log('OK · perfis isolados, saldo, odds, repetição, encerramento, classificação, múltipla e anulação')
 

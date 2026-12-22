@@ -20,7 +20,8 @@ export function penaltyFlight(chance, random = Math.random, live = false) {
   const missWide = (1 - chance) * .25;
   const missHigh = (1 - chance) * .10;
   const saveWindow = missWide + missHigh + 1.95 * (1 - chance);
-  const outcome = roll < missWide ? 'wide'
+  // No meio não existe chute ao lado: o erro sobe por cima do travessão.
+  const outcome = roll < missWide ? (sign ? 'wide' : 'over')
     : roll < missWide + missHigh ? 'over'
     : !live && matched && roll < saveWindow ? 'save' : 'goal';
   const aimY = 275 + sign * (outcome === 'wide' ? 90 + random() * 8 : sign === 0 ? 0 : 22 + random() * 20);

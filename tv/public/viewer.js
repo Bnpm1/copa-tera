@@ -879,7 +879,7 @@ function frame(d,fast=false){
  }
  if(!info.paused){
   if((d.party&&!current?.party)||(d.banner?.startsWith('GOL')&&!current?.banner?.startsWith('GOL')))cue(d.party?.level||true,info?.teams[d.party?.side??0]?.id)
-  if((d.banner==='INTERVALO'&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
+  if((['INTERVALO','PRORROGAÇÃO','TROCA DE LADO'].includes(d.banner)&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
  }
  previous=!info.paused&&current&&current.half===d.half&&current.replay===d.replay&&now-received<550?current:d
  if(previous===d||d.seq!=null&&previous.seq!=null&&d.seq-previous.seq>9){
@@ -917,7 +917,7 @@ function frame(d,fast=false){
  updateClock(now)
  if(d.replay!==previous?.replay||$('#screen').classList.contains('on-replay')!==!!d.replay)
   $('#screen').classList.toggle('on-replay',!!d.replay)
- put('#phase',d.pen?'Pênaltis':d.replay?'Replay':d.half+'º tempo')
+ put('#phase',d.pen?'Pênaltis':d.replay?'Replay':['','1º tempo','2º tempo','Prorrogação 1º T','Prorrogação 2º T'][d.period||d.half])
  put('#action',d.action);$('#message').hidden=!d.banner&&!d.replay&&!d.party;$('#message').className=d.replay?'replay':d.party?'celebrating':''
  put('#message',d.party?d.party.level+'!  ·  '+d.party.scorer:d.banner)
  if(d.pen)put('#bug b',d.pen.join(' × ')+' P')
@@ -979,9 +979,10 @@ function updateClock(now){
    const elapsed=info.paused?0:Math.max(0,Math.min(250,now-received+lag))
    const estimate=sync.seconds+(sync.rate||0)*elapsed/1000
    // Avoid oscillation when a delayed packet follows an extrapolated clock.
-   if(clockHalf!==current.half){clockHalf=current.half;clockFloor=sync.seconds}
+   const period=current.period||current.half
+   if(clockHalf!==period){clockHalf=period;clockFloor=sync.seconds}
    clockFloor=info.paused?sync.seconds:Math.max(clockFloor,estimate)
-   const limit=current.half===1?2700:5400
+   const limit=[0,2700,5400,6300,7200][period]
    const sec=Math.floor(clockFloor+1e-6),extra=sec>limit,t=extra?sec-limit:sec
    text=(extra?limit/60+'+':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
   }

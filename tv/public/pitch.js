@@ -561,7 +561,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  // Use already visible poses. Replay traces stop at the current sample.
  if(!party&&(c.highlight||m.tv?.replayZoom)){
   const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
-  const mirror=(m.tv?.half===2||c.minute>(c.firstEnd??45))?-1:1
+  const mirror=(m.tv?.half?m.tv.half===2:c.minute>(c.firstEnd??45))?-1:1
   if(actor&&p){
    const face=m.angles?.[id]?.head??(actor.i?Math.PI:0)
    const heading=Math.atan2(Math.sin(face),mirror*Math.cos(face))
@@ -695,7 +695,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
  const moving=(jump||kick||dive||slide)&&Number.isFinite(u)
  const rising=m.rising?.id===z.id?m.rising.amount:0
- const angle=m.angles?.[z.id],mirror=(m.tv?.half===2||c.minute>(c.firstEnd??45))?-1:1
+ const angle=m.angles?.[z.id],mirror=(m.tv?.half?m.tv.half===2:c.minute>(c.firstEnd??45))?-1:1
  const step=gait.get(z.id)||{x:v.x,y:v.y,t:stamp,phase:z.j*.87,dir:z.i?Math.PI:0}
  const dx=v.x-step.x,dy=v.y-step.y,travel=Math.hypot(dx,dy)
  const running=!quiet&&!waiting&&!moving&&stamp-step.t<150&&travel>.08&&travel<24

@@ -104,6 +104,7 @@ function VoicePanel({home,away,r,step,event,phase,penalty,pp,paused,done,speed})
   if(done){speak('Fim de jogo! '+home.name+' '+r.score[0]+', '+away.name+' '+r.score[1]+(r.pen?'. Nos pênaltis, '+r.pen.join(' a '):''),true,'end');return;}
   if(penalty){if(pp===0&&speed<=1&&penalty.side===0&&[1,6].includes(penalty.round))speak(penalty.round===1?'Agora é nos pênaltis!':'Cobranças alternadas!',true,penalty.round===1?'penStart':'penSudden');if(pp===2)speak(penalty.success?'Gol de '+penalty.name:penalty.outcome==='save'?'Defendeu '+penalty.keeper:'Perdeu '+penalty.name,true,penalty.success?'pen':penalty.outcome==='save'?'save':'miss');return;}
   if(step===(event.firstEnd??45)*4&&speed<=1){speak('Começa o segundo tempo!',true,'second');return;}
+  if(event.kickoff&&event.secondEnd&&phase===0&&speed<=1){speak(event.minute===event.secondEnd+1?'Começa a prorrogação!':'Bola rolando no segundo tempo da prorrogação!',true,'start');return;}
   if(step===(event.firstEnd??45)*4-1&&speed<=1&&!['goal','red','var','penaltyMiss'].includes(event.type)){speak('Apita o árbitro. Intervalo!',true,'half');return;}
   if(phase===0&&event?.counter&&speed<=1&&!highlights&&event.minute%3===0)speak('Olha o contra-ataque!',false,event.minute%2?'counter1':'counter2');
   if(phase!==3)return;

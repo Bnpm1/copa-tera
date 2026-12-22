@@ -3,7 +3,8 @@ const keyOf=token=>createHash('sha256').update(token).digest('hex')
 const valid=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)
 const norm=name=>name.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()
 function outcome(g,{market,pick}){
- const [h,a]=g.score,out=h>a?'H':h<a?'A':'D'
+ // "90 min" não inclui a prorrogação. Só a classificação usa o resultado final.
+ const [h,a]=g.regular||g.score,out=h>a?'H':h<a?'A':'D'
  switch(market){
   case 'result':return pick===out
   case 'double':return pick.includes(out)

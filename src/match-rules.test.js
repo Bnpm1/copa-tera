@@ -26,3 +26,15 @@ test('pênalti pode ir no meio, passar por cima ou ser defendido no centro', () 
   const centerSave = penaltyFlight(.8, (() => { const values = [.4,.4,.4]; return () => values.shift() ?? .5; })(), false);
   assert.equal(centerSave.outcome, 'save');
 });
+
+test('chute no meio nunca sai ao lado do gol', () => {
+  let seed = 7;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const seen = {};
+  for (let i = 0; i < 6000; i++) {
+    const kick = penaltyFlight(.76, random, i % 2 === 0), key = kick.lane + ':' + kick.outcome;
+    seen[key] = (seen[key] || 0) + 1;
+  }
+  assert.equal(seen['0:wide'], undefined);
+  for (const key of ['0:goal', '0:over', '0:save', '-1:wide', '1:wide', '-1:goal', '1:goal']) assert.ok(seen[key] > 20, key);
+});

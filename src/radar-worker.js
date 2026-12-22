@@ -76,7 +76,10 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   const plantCost=(crossed?.34-.22*support:floor||sameSide?.065:.20)*(1-.48*support)*(1-elbow*.82)
   const begin=Math.max(readAt,(reverse?210:135)-model.react+model.fatigue*45+Math.min(rising,720)*plantCost)
   const hipAtContact=seg.openFlight?lerpRadar(startY,seg.end.players[seg.diver].y,fraction):startY
-  const shift=clamp((predictedY-hipAtContact)*(seg.openFlight?.87:.45),-14,14)
+  // Em cobrança de pênalti, quem pulou para o lado errado não alcança mais o outro.
+  const shift=clamp((predictedY-hipAtContact)*(seg.openFlight?.87:.45),-14,14)*(seg.committed?.2:1)
+  // O braço que protege o corpo é o oposto à bola. Antes era sempre o mesmo.
+  const guardArm=seg.kick&&shift>0?-1:1
   const reachMs=clamp(264-model.react+Math.abs(projected-12)*5+model.fatigue*60,150,370)
   const push=(defendsLeft?1:-1)*(15+model.height*.018)
   seg.wristPlan={begin,reachMs,shift,push,projected,duration:seg.duration}
@@ -100,9 +103,9 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    const delay=(far?24+(100-model.react)*.45:0)+(trailing?Math.min(100,rising*(crossed?.09*(1-elbow):.21)):0)
    if(basket)return {sign,begin:begin+delay,reachMs,push:push*.58,shift:sign*3,z:arrivalZ+1}
    if(lowBlock)return {sign,begin:begin+delay,reachMs,push:push*.55,shift:sign*2,z:9}
-   if(gathering&&sign===1){
+   if(gathering&&sign===guardArm){
     const brace=readAt+Math.max(0,begin-readAt)*.75
-    return {sign,begin:brace,reachMs:reachMs*.91,push:push*.9,shift:-1.5,z:arrivalZ}
+    return {sign,begin:brace,reachMs:reachMs*.91,push:push*.9,shift:-1.5*guardArm,z:arrivalZ}
    }
    return {sign,begin:begin+delay,reachMs:reachMs*(far?1.14:.94)*(trailing?1-elbow*.24:1)*(1-extension*.24),
     push:push*(far?.87:1),shift:clamp(shift-sign*2,-14,14),z:clamp(projected+(far?1.6:-.4),1,24)}
