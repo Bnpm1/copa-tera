@@ -927,6 +927,17 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+// Match the backing store to the field on screen. Oversized canvases cost
+// frames, and undersized ones blur the shirt numbers.
+new ResizeObserver(([entry])=>{
+ const canvas=entry.target,shown=entry.contentRect.width
+ if(!shown)return
+ const width=20*Math.round(Math.min(1500,Math.max(760,shown*Math.max(1,Math.min(2,devicePixelRatio||1))))/20)
+ if(canvas.width===width)return
+ canvas.width=width;canvas.height=width*11/20
+ // Resizing clears the picture, including a paused one.
+ if(current&&info&&!info.finished)paint(performance.now())
+}).observe($('#screen canvas'))
 // Draw only real feeder relationships in each phase of the championship.
 const observe=new ResizeObserver(entries=>{
  for(const {target:lane} of entries){

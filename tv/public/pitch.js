@@ -240,6 +240,36 @@ function shirtSprite(canvas,dye,kit,ink,number){
  return {badge,digits}
 }
 let reducedMotion
+// A short history of the drawn ball. Only fast flights leave a trail, and any
+// cut (replay, restart, change of ends or a stalled tab) starts it again.
+const ballTrails=new WeakMap()
+function drawTrail(ctx,canvas,x,y,flying){
+ const t=performance.now()
+ let trail=ballTrails.get(canvas)
+ if(!trail)ballTrails.set(canvas,trail=[])
+ const last=trail.at(-1)
+ if(last&&(t-last.t>120||Math.hypot(x-last.x,y-last.y)>90))trail.length=0
+ trail.push({x,y,t})
+ while(trail.length>1&&(t-trail[0].t>150||trail.length>12))trail.shift()
+ if(!flying||trail.length<3)return
+ const tail=trail[0],length=Math.hypot(x-tail.x,y-tail.y)
+ // Pitch units per second. Carries and short touches stay clean.
+ if(length/Math.max(16,t-tail.t)*1000<230)return
+ ctx.save();ctx.lineCap='butt'
+ for(let i=1;i<trail.length;i++){
+  const k=i/(trail.length-1)
+  ctx.beginPath();ctx.moveTo(trail[i-1].x,trail[i-1].y);ctx.lineTo(trail[i].x,trail[i].y)
+  ctx.strokeStyle='rgba(255,244,190,'+(k*.6).toFixed(3)+')';ctx.lineWidth=2+k*7;ctx.stroke()
+ }
+ ctx.restore()
+}
+// The carrier stands on a pool of their club colour.
+function possessionGlow(ctx,x,y,color,radius){
+ const glow=ctx.createRadialGradient(x,y,radius*.5,x,y,radius*2.6)
+ glow.addColorStop(0,'#ffffffaa');glow.addColorStop(.35,color);glow.addColorStop(1,'#ffffff00')
+ ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=glow
+ ctx.beginPath();ctx.arc(x,y,radius*2.6,0,Math.PI*2);ctx.fill();ctx.restore()
+}
 export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
  const groundKey=ground?[ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|'):'plain'
  const cached=stadiumTextures.get(canvas)
@@ -457,8 +487,14 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(!separated)break
  }
  const circle=(x,y,r,fill,stroke,line=1)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}};
- if(m.flight){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
+ const calm=quiet||c.light
+ if(m.flight&&calm){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
  if(c.selectable)canvas.targets=positions
+ if(!calm&&!party){
+  const holder=m.owner&&c.byId?.[m.owner],at=holder&&positions[m.owner]
+  if(at)possessionGlow(ctx,at.x,at.y,c.kits[holder.i].tint,smallPitch?15:12)
+  drawTrail(ctx,canvas,m.ball.x,m.ball.y+(m.flight?.curve||0)-(m.flight?.height||0),!!m.flight)
+ }else ballTrails.delete(canvas)
  let gait=strides.get(canvas)
  if(!gait||gait.size>48){gait=new Map();strides.set(canvas,gait)}
  const stamp=performance.now()
