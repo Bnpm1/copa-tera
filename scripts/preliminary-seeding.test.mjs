@@ -1,0 +1,30 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { worstPreviousEdition } from '../src/preliminary-seeding.js'
+
+const row = (gameId, teams, score, pen) => ({ mode:'cup', edition:5, gameId, result:{ teams, score, ...(pen ? {pen} : {}) } })
+test('selects preliminary exits first, then quarter-final exits and the weaker later finish', () => {
+  const archive = [
+    row('P1',['A','B'],[2,0]), row('P2',['C','D'],[1,0]), row('P3',['E','F'],[3,0]),
+    row('P4',['G','H'],[2,0]), row('P5',['I','J'],[1,0]),
+    row('Q1',['K','A'],[2,0]), row('Q2',['L','C'],[1,0]), row('Q3',['M','E'],[3,0]), row('Q4',['G','I'],[1,0]),
+    row('S1',['K','L'],[0,1]), row('S2',['M','I'],[0,2]),
+    row('B',['K','M'],[0,1]), row('F',['L','I'],[0,1]),
+  ]
+  const ids = [...'ABCDEFGHIJKLM']
+  const picked = worstPreviousEdition({edition:5,championId:'I'}, archive, ids, 10)
+  assert.deepEqual(picked.slice(0,5), ['B','D','F','H','J'])
+  assert.deepEqual(picked.slice(5,9), ['A','C','E','G'])
+  assert.equal(picked[9], 'K')
+})
+
+test('returns empty when last-edition match history is absent or unrelated', () => {
+  const previous = {edition:5,championId:'A'}
+  assert.deepEqual(worstPreviousEdition(previous, [], ['A','B'], 1), [])
+  assert.deepEqual(worstPreviousEdition(previous, [row('F',['X','Y'],[1,0])], ['X','Y'], 1), [])
+})
+
+test('orders a penalty defeat below a penalty winner on the same stage', () => {
+  const archive = [row('F',['A','B'],[1,1],[2,4])]
+  assert.deepEqual(worstPreviousEdition({edition:5,championId:'B'}, archive, ['A','B'], 1), ['A'])
+})
