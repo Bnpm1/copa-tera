@@ -1,0 +1,232 @@
+/* Identidade arcade da Copa Tera e da Tera TV. Carregada depois dos estilos base.
+   Chakra Petch © The Chakra Petch Project Authors, licença em chakra-OFL.txt. */
+@font-face{font-family:'Tera Display';font-weight:600 900;font-style:normal;font-display:swap;src:url('./chakra-700.woff2') format('woff2')}
+:root{--display:'Tera Display','Tera Sport','Arial Narrow',sans-serif;--arena:#070a14;--glass:#101629c7;--chalk:#f2f6ff;--gold:#ffc93c;--mint:#2ef2c2;--alert:#ff3b52;--aura:#9b5cff;--snap:cubic-bezier(.16,1.3,.3,1)}
+
+/* ───────── Densidade: mais informação na mesma tela ───────── */
+@media(min-width:901px){
+ /* Copa Tera: a escala em rem encolhe junto, com piso de leitura abaixo. */
+ html:has(.tera-shell){font-size:87.5%}
+ .tera-shell .text-xs{font-size:12px}
+ .tera-shell .text-sm{font-size:13px}
+ .tera-shell .tera-header>div:first-child{padding-block:6px}
+ .tera-shell .tera-header .tera-nav button{padding-block:7px;min-height:0}
+ .tera-shell .tera-header .tera-logo{width:30px;height:30px}
+ .tera-shell .tera-main{padding-block:14px 40px}
+ .tera-shell .tera-main .tera-panel.p-6{padding:14px}
+ .tera-shell .tera-score{margin-block:8px;padding-block:10px}
+ .tera-shell .tera-score>div>:is(img,svg){width:56px!important;height:56px!important}
+ .tera-shell .tera-score .tera-digits{font-size:36px}
+ .tera-shell .broadcast:not(.stadium-view) .playing-tv .pitch-wrap{max-width:min(920px,calc((100vh - 270px)*1.81))!important;margin-block:6px}
+
+ .tera-shell .tera-header .tera-nav button{flex-direction:row;gap:5px}
+ .tera-shell .champion{padding:18px;gap:8px}
+ .tera-shell .champion h2{font-size:26px;margin:6px 0}
+ .tera-shell .champion>:last-child{width:84px!important;height:84px!important}
+ .tera-shell .champion button{margin-top:10px}
+ .tera-shell .clubs{gap:8px}
+ .tera-shell .clubs>div{padding:9px 5px}
+ .tera-shell .clubs :is(img,svg){max-width:44px;max-height:44px}
+
+ /* Tera TV */
+ body>header{min-height:48px;height:48px;padding-block:0}
+ body>header .logo{font-size:21px}
+ body>header .logo svg{width:28px;height:28px}
+ body>header button{padding:6px 12px;font-size:13px}
+ body nav:not([hidden]){padding:5px 0}
+ body nav button[data-view]{min-height:30px;padding:4px 12px;font-size:15px}
+ body #venue{margin:0 0 3px;font-size:11px}
+ body #match .score{padding:3px 0;margin-bottom:6px}
+ body #match .score :is(#home,#away){font-size:clamp(19px,1.7vw,27px)}
+ body #match .score :is(#home,#away) :is(img,span[data-id]){width:44px;height:44px}
+ body #match .score #score{font-size:34px}
+ body #match .score #clock{font-size:16px}
+ body #match .score #stage{line-height:1.2}
+ body #screen .bar,body #match aside .bar{padding:5px 12px}
+ body #screen .bar b,body #match aside .bar b{font-size:16px}
+ body #match aside li{padding:7px 12px;font-size:13px}
+ body #screen .tools{padding:6px 12px}
+ body #screen .tools button{padding:6px 10px}
+ body h1{font-size:clamp(40px,5vw,72px);margin:18px 0}
+ body h2{font-size:clamp(19px,2vw,26px)}
+ body #standings .table{font-size:15px}
+ body .table div,body #stats>div{padding-block:6px}
+ body details{margin-top:8px}
+ body summary{padding:9px 12px}
+ body .tv-chances{margin:0 0 6px;padding:2px 12px}
+ body .tv-chances summary{padding:2px 0;font-size:13px}
+ body .possession{margin-bottom:5px;font-size:15px}
+ body .possession small{display:none}
+ /* O campo inteiro cabe na altura da janela. */
+ body #screen .field canvas{max-height:max(330px,calc(100vh - 300px));margin-inline:auto;width:auto;max-width:100%}
+}
+@media(max-width:600px){
+ body>header{height:auto;min-height:52px}
+ /* Abas numa linha só, com rolagem, no lugar de três linhas de botões. */
+ body nav:not([hidden]){display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;gap:6px}
+ body nav button[data-view]{flex:none;min-height:44px;padding:8px 12px;font-size:15px}
+ body #venue{font-size:10px;margin:2px 0}
+}
+
+/* ───────── PiP: botão sobre o campo ───────── */
+body #screen .field #pip{position:absolute;right:8px;bottom:8px;z-index:6;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:0;background:#070a14cc;color:#2ef2c2;border:0;box-shadow:inset 0 0 0 1px #2ef2c266;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+body #screen .field #pip:is(:hover,[aria-pressed=true]){background:#2ef2c2;color:#04121f}
+body #screen .field #pip:focus-visible{outline-offset:-4px}
+#pip svg{width:22px;height:22px}
+#pip span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.opening #screen #pip{display:none}
+
+/* ───────── Avisos sobre o campo ───────── */
+.event-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;container-type:size}
+.event-notice{position:absolute;left:-2%;top:11%;display:flex;align-items:center;gap:12px;max-width:80%;padding:7px 34px 7px 26px;background:linear-gradient(100deg,#070a14f5,#1a2344f0);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);animation:notice var(--life) var(--snap) both}
+.event-notice::before{content:'';position:absolute;inset:0 auto 0 0;width:9px;background:var(--team)}
+.event-notice::after{content:'';position:absolute;inset:auto 0 0 0;height:3px;background:var(--team)}
+.notice-icon{font-style:normal;font-size:24px;line-height:1;min-width:26px;text-align:center}
+.notice-text{min-width:0;position:relative}
+.event-notice strong{display:block;font-family:var(--display);font-style:italic;font-size:clamp(17px,4.2cqw,30px);text-transform:uppercase;line-height:1.05;white-space:nowrap}
+.event-notice span{display:block;font-size:12px;color:#cfe0f5;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-notice span:empty,.event-notice em:empty{display:none}
+.event-notice.corner{--accent:var(--mint)}
+.event-notice.foul{--accent:#ff9f43}
+.event-notice.yellow{--accent:var(--gold);background:linear-gradient(100deg,#4a3a05f5,#1a2344f0)}
+.event-notice.red{--accent:var(--alert);background:linear-gradient(100deg,#66101df7,#1c1630f0)}
+.event-notice.injury{--accent:#ff8fa3}
+.event-notice:is(.corner,.foul,.yellow,.red,.injury)::after,.event-notice:is(.corner,.foul,.yellow,.red,.injury)::before{background:var(--accent)}
+.speed-lines{position:absolute;inset:0;background:repeating-linear-gradient(178deg,transparent 0 9px,#ffffff30 9px 10px,transparent 10px 23px);background-size:230% 100%;animation:speed .5s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000,transparent 35% 65%,#000);mask-image:linear-gradient(90deg,#000,transparent 35% 65%,#000)}
+
+/* Cut-in de Aura: faixa diagonal na cor do setor */
+.event-notice.aura{--aura-color:var(--aura);left:-5%;right:-5%;top:30%;max-width:none;justify-content:center;gap:18px;padding:14px 6% 16px;transform:skewY(-5deg);clip-path:none;background:linear-gradient(90deg,#070a14 0%,color-mix(in srgb,var(--aura-color) 88%,#070a14) 34%,color-mix(in srgb,var(--aura-color) 55%,#070a14) 66%,#070a14 100%);box-shadow:0 0 34px var(--aura-color);animation-name:cut-in}
+.event-notice.aura[data-sector=GOL]{--aura-color:#1d9fd6}
+.event-notice.aura[data-sector=ZAG]{--aura-color:#14a866}
+.event-notice.aura[data-sector=ATA]{--aura-color:#e8561a}
+.event-notice.aura::before,.event-notice.aura::after{inset:0 0 auto 0;width:auto;height:3px;background:#fff;box-shadow:0 0 12px var(--aura-color)}
+.event-notice.aura::after{inset:auto 0 0 0}
+.event-notice.aura .notice-icon{font-size:clamp(34px,9cqw,70px);color:#fff;text-shadow:0 0 18px #fff,0 0 34px var(--aura-color);animation:charge .6s linear infinite}
+.event-notice.aura strong{font-size:clamp(20px,6.4cqw,48px);text-shadow:3px 3px 0 #070a14}
+.event-notice.aura span{font-size:clamp(12px,2.4cqw,16px);color:#fff;font-weight:700}
+.event-notice.aura em{display:block;font-family:var(--display);font-size:clamp(11px,2.1cqw,15px);color:#fff;opacity:.9;text-transform:uppercase}
+
+/* Gol */
+.event-notice.goal{left:0;top:0;right:0;bottom:0;max-width:none;justify-content:center;gap:3cqw;padding:0 4%;clip-path:none;background:radial-gradient(ellipse 75% 42% at 50% 50%,#070a14f2 30%,color-mix(in srgb,var(--team) 70%,transparent) 66%,transparent 100%);animation-name:goal-in}
+.event-notice.goal::before{inset:0;width:auto;background:var(--team);opacity:0;animation:goal-flash .7s ease-out}
+.event-notice.goal::after{display:none}
+.notice-crest{font-style:normal;font-size:clamp(36px,9cqw,80px);width:clamp(52px,14cqw,128px);aspect-ratio:1;flex:none;display:grid;place-items:center;position:relative;filter:drop-shadow(0 0 14px var(--team));animation:crest-slam .55s var(--snap) .08s both}
+.notice-crest>*{max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain}
+.event-notice.goal .notice-text{text-align:center}
+.event-notice.goal strong{font-size:clamp(38px,13cqw,108px);line-height:.95;transform:skewX(-8deg) rotate(-4deg);color:#fff;-webkit-text-stroke:2px #070a14;text-shadow:5px 5px 0 var(--team),9px 9px 0 #070a14;animation:shout .5s var(--snap) both}
+.event-notice.goal span{margin-top:14px;font-size:clamp(13px,2.8cqw,20px);font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
+.field-shake{animation:field-shake .5s linear}
+
+@keyframes notice{0%{opacity:0;transform:translateX(-105%)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-24%)}}
+@keyframes cut-in{0%{opacity:0;transform:skewY(-5deg) translateX(-100%)}13%,84%{opacity:1;transform:skewY(-5deg)}100%{opacity:0;transform:skewY(-5deg) translateX(100%)}}
+@keyframes goal-in{0%{opacity:0;transform:scale(1.18)}9%,88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
+@keyframes goal-flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes shout{from{transform:skewX(-8deg) rotate(-4deg) scale(2.1)}}
+@keyframes crest-slam{from{opacity:0;transform:scale(2.4) rotate(-24deg)}}
+@keyframes speed{to{background-position:-130% 0}}
+@keyframes charge{50%{transform:scale(1.18) rotate(45deg)}}
+@keyframes field-shake{0%,100%{translate:0 0}12%{translate:-7px 3px}27%{translate:6px -4px}42%{translate:-5px -2px}60%{translate:4px 2px}78%{translate:-2px 1px}}
+
+/* Reduzir animações: os avisos aparecem parados, sem clarão nem tremor. */
+.quiet-view :is(.event-notice,.event-notice *,.field-shake),.tera-shell[data-quiet=true] :is(.event-notice,.event-notice *,.field-shake){animation:none!important}
+.quiet-view :is(.speed-lines,.event-notice.goal::before),.tera-shell[data-quiet=true] .speed-lines{display:none}
+@media(prefers-reduced-motion:reduce){.event-notice,.event-notice *,.field-shake{animation:none!important}.speed-lines,.event-notice.goal::before{display:none}}
+
+/* O nível do gol fica numa fita discreta; o grito é do aviso central. */
+body #message.celebrating:not([hidden]){inset:auto auto 10px 50%;translate:-50% 0;white-space:nowrap;font-size:13px}
+
+/* ───────── Identidade: noite de arena, retícula e cortes angulares ───────── */
+.tera-shell{--accent:var(--gold);--accent-ink:#1a1100}
+body:not(:has(.tera-shell)){--accent:var(--mint);--accent-ink:#04201b}
+body:has(>header){background-color:var(--arena);background-image:radial-gradient(#8fb6ff17 1px,transparent 1.4px),linear-gradient(115deg,transparent 0 62%,#2ef2c209 62% 74%,transparent 74%),radial-gradient(ellipse 80% 40% at 50% 0,#14305a80,transparent);background-size:9px 9px,100% 100%,100% 100%;background-attachment:fixed}
+.tera-shell{background:radial-gradient(#ffd88a12 1px,transparent 1.4px) 0 0/9px 9px,linear-gradient(115deg,transparent 0 62%,#ffc93c0a 62% 74%,transparent 74%),radial-gradient(ellipse 80% 40% at 50% 0,#3a2a1070,transparent),var(--arena)!important;background-attachment:fixed}
+
+/* Vidro escuro com borda acesa e um canto cortado */
+.tera-shell .tera-panel,body:has(>header) :is(.pitch,#match aside,#desk>section,.tv-chances,#roomChat){background:var(--glass)!important;border:1px solid #8fb6ff2e;box-shadow:inset 0 1px 0 #ffffff17,0 10px 30px #0006;backdrop-filter:blur(10px)}
+.tera-shell .tera-panel{border-radius:0 14px 0 14px}
+body:has(>header) :is(.pitch,#match aside){border-radius:0 14px 0 14px}
+.tera-shell .tera-panel:not([data-unavailable]){border-top-color:#ffc93c66}
+
+/* Títulos e números */
+body :is(h1,h2,h3),.tera-shell .tera-brand,header .logo{font-family:var(--display)!important;font-style:italic;letter-spacing:0!important}
+.tera-shell .tera-digits,body #score,body #bug b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.tera-shell .tera-header .tera-brand span,.tera-shell .tera-header .tera-nav [aria-current],.tera-shell .modes [aria-pressed=true]{color:var(--gold)}
+body #screen .bar b,body #match aside .bar b,body .chat-title strong,.tera-shell .feed-title{font-family:var(--display);font-style:italic}
+
+/* Cortes angulares em botões principais, abas e selos */
+.tera-shell :is(.tera-btn,.tera-gold),body:has(>header) :is(nav button[data-view],#profile,#toggleChat,#join button,#compose button,#screen .tools button){border-radius:0!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.tera-shell :is(.tera-btn,.tera-gold):focus-visible,body:has(>header) button:focus-visible{outline-offset:-4px}
+body nav button[data-view]:is([aria-current],.active,[aria-pressed=true]){background:var(--mint);color:#04201b}
+
+/* ───────── Placar VS ───────── */
+body #match{position:relative;isolation:isolate}
+body #match::before,.tera-shell .tv-panel::before{content:'';position:absolute;z-index:-1;inset:-40px 0 auto;height:260px;pointer-events:none;background:radial-gradient(ellipse 45% 70% at 18% 25%,color-mix(in srgb,var(--home,#38bdf8) 42%,transparent),transparent 70%),radial-gradient(ellipse 45% 70% at 82% 25%,color-mix(in srgb,var(--away,#fb7185) 42%,transparent),transparent 70%)}
+.tera-shell .tv-panel{position:relative;isolation:isolate}
+body #match .score,.tera-shell .tera-score{position:relative;isolation:isolate;border:0!important;border-radius:0!important;background:linear-gradient(104deg,color-mix(in srgb,var(--home,#38bdf8) 62%,#070a14) 0 14%,color-mix(in srgb,var(--home,#38bdf8) 30%,#0b1024) 49.7%,#fff 49.7% 50.3%,color-mix(in srgb,var(--away,#fb7185) 30%,#0b1024) 50.3%,color-mix(in srgb,var(--away,#fb7185) 62%,#070a14) 86% 100%)!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding-inline:clamp(10px,2vw,28px)!important;box-shadow:none!important}
+/* A placa central cobre a diagonal e recebe o número e o relógio. */
+body #match .score>div:nth-child(2),.tera-shell .tera-score>div:nth-child(2){background:#070a14f2;padding:3px 18px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body #match .score :is(#home,#away){color:#fff!important;text-shadow:2px 2px 0 #070a14;font-style:italic;min-width:0}
+body #match .score :is(#home,#away) :is(img,span[data-id]),.tera-shell .tera-score>div>:is(img,svg){filter:drop-shadow(0 0 10px #ffffff8c) drop-shadow(0 4px 6px #000a);object-fit:contain;flex:none;margin:4px}
+body #match .score #clock{border-radius:0;border:0;background:var(--mint);color:#04201b;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:0 16px}
+body #match .score:has(.bump)::after,.tera-shell .tera-score:has([data-changed])::after{content:''!important;display:block!important;position:absolute;inset:0;width:auto;height:auto;background:#fff;opacity:0;pointer-events:none;animation:score-flash .7s ease-out}
+.tera-shell .tera-score [data-changed]{animation:score-pop .6s var(--snap)}
+@keyframes score-flash{from{opacity:.55}}
+@keyframes score-pop{from{transform:scale(1.5);color:var(--gold)}}
+
+/* ───────── Lance a lance ───────── */
+.feed-card,body #match aside li{--kind:#5d7398;--glyph:'';position:relative;border-left:5px solid var(--kind)!important;border-radius:0 10px 0 0!important}
+.feed-card[data-kind=goal],body #match aside li:is([data-kind=goal],.goal){--kind:var(--gold);--glyph:'⚽';background:linear-gradient(100deg,#ffc93c33,transparent 75%)!important}
+.feed-card[data-kind=aura],body #match aside li[data-kind=aura]{--kind:var(--aura);--glyph:'✦';background:linear-gradient(100deg,#9b5cff40,#2ef2c214 60%,transparent)!important}
+.feed-card[data-kind=yellow],body #match aside li[data-kind=yellow]{--kind:#ffe14a;--glyph:'▮'}
+.feed-card[data-kind=red],body #match aside li[data-kind=red]{--kind:var(--alert);--glyph:'▮';background:linear-gradient(100deg,#ff3b5230,transparent 75%)!important}
+.feed-card:is([data-kind=save],[data-kind=post],[data-kind=shot],[data-kind=var]),body #match aside li:is([data-kind=save],[data-kind=post],[data-kind=shot],[data-kind=var]){--kind:#38bdf8;--glyph:'➤'}
+body #match aside li::after{content:var(--glyph);margin-left:auto;align-self:center;color:var(--kind);font-size:16px;line-height:1}
+body #match aside li:first-child,.feed-card[data-latest]{box-shadow:inset 0 0 0 1px var(--kind),0 0 16px color-mix(in srgb,var(--kind) 45%,transparent);color:#fff;font-weight:600}
+.feed-card[data-latest]{animation:feed-in .45s var(--snap)}
+@keyframes feed-in{from{opacity:0;transform:translateX(24px)}}
+
+/* ───────── Chat ao vivo ───────── */
+body #roomChat #messages .fresh{animation:chat-in .42s var(--snap)}
+@keyframes chat-in{from{opacity:0;transform:translateX(30px) scale(.94)}}
+body #messages .event-card{position:relative;overflow:hidden;border-radius:0 12px 0 12px}
+body #messages .event-card:is(.goal,.red,.yellow)::after{content:'';position:absolute;inset:-20% auto -20% 0;width:34%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:translateX(-140%) skewX(-22deg);animation:shine 2.6s ease-in-out .2s 3}
+@keyframes shine{45%,100%{transform:translateX(420%) skewX(-22deg)}}
+body #roomChat .burst-bar button{position:relative;border-radius:0;clip-path:none;min-height:44px}
+body #roomChat .burst-bar button i{position:absolute;left:50%;top:50%;margin:-.6em 0 0 -.6em;font-style:normal;pointer-events:none;animation:pop-bit .65s ease-out both}
+@keyframes pop-bit{from{transform:scale(.4)}to{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+
+/* ───────── Barra de controles: quebra sem cortar ───────── */
+body #screen .tools,body #screen .mixer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+body #screen .mixer{padding:6px 12px}
+body #screen .mixer label{display:flex;align-items:center;gap:6px;flex:1 1 150px;min-width:0}
+body #screen .mixer input[type=range]{flex:1;min-width:0}
+body #screen .tools span{flex:1 1 160px;min-width:0}
+body #screen>#fold{margin:8px 12px;max-width:calc(100% - 24px)}
+.tera-shell :is(.live-buttons,.field-tools){flex-wrap:wrap;row-gap:8px}
+@media(max-width:600px){body #screen .tools button,body #screen #fold,body #local-motion{min-height:44px}body #screen .tools button{flex:1 1 40%}}
+
+.quiet-view :is(.feed-card,#messages .fresh,.event-card::after,.score::after),.tera-shell[data-quiet=true] :is(.feed-card,.tera-digits,.tera-score::after){animation:none!important}
+.quiet-view .event-card::after{display:none}
+@media(prefers-reduced-motion:reduce){.feed-card[data-latest],.tera-shell .tera-score [data-changed],body #messages .fresh{animation:none!important}body #match .score::after,.tera-shell .tera-score::after,body #messages .event-card::after{display:none!important}}
+
+/* Placar compacto sobre o radar da Copa Tera */
+.tera-shell .field-strip{position:relative;isolation:isolate;border:0!important;border-radius:0!important;background:linear-gradient(104deg,color-mix(in srgb,var(--host) 68%,#070a14),color-mix(in srgb,var(--host) 26%,#0b1024) 49.7%,#fff 49.7% 50.3%,color-mix(in srgb,var(--visitor) 26%,#0b1024) 50.3%,color-mix(in srgb,var(--visitor) 68%,#070a14))!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:4px 16px!important}
+.tera-shell .field-strip b{font-family:var(--display);font-style:italic;color:#fff;text-shadow:2px 2px 0 #070a14;display:flex;align-items:center;gap:10px;min-width:0}
+.tera-shell .field-strip b :is(img,svg){filter:drop-shadow(0 0 8px #ffffff8c);flex:none;width:30px;height:30px;object-fit:contain}
+.tera-shell .field-strip strong{font-family:var(--display);font-style:italic;font-variant-numeric:tabular-nums;font-size:24px;color:#fff;background:#070a14f2;padding:2px 22px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);white-space:nowrap}
+.tera-shell .field-strip [data-changed]{animation:score-pop .6s var(--snap)}
+.quiet-view .field-strip strong,.tera-shell[data-quiet=true] .field-strip strong{animation:none!important}
+@media(prefers-reduced-motion:reduce){.tera-shell .field-strip [data-changed]{animation:none!important}}
+
+/* O placar já vem desenhado no campo; a etiqueta com relógio fica para a tela cheia. */
+body #screen:not(:fullscreen) #bug{opacity:0}
+
+@media(max-width:600px){
+ body #match .score{grid-template-columns:minmax(0,1fr) minmax(104px,auto) minmax(0,1fr);padding-inline:6px!important}
+ body #match .score>div:nth-child(2){padding:3px 10px}
+ body #match .score :is(#score,#clock,#stage){white-space:nowrap}
+ body #match .score #score{font-size:30px}
+ body #match .score #clock{font-size:16px;padding:0 10px}
+ body #match .score #stage{font-size:10px;letter-spacing:.04em}
+ body #match .score :is(#home,#away){font-size:15px}
+}

@@ -2,7 +2,7 @@ import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits} from './pitch.js'
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -507,11 +507,23 @@ for(const icon of burstIcons){
   const now=performance.now()
   if(socket?.readyState!==1||chatPaused||now-lastBurst<450)return
   lastBurst=now
+  if(!motionReduced())popReaction(button,icon)
   socket.send(JSON.stringify({type:'burst',icon}))
  }
  burstBar.append(button)
 }
 compose.before(burstBar)
+// The pressed reaction springs and throws a few copies of itself.
+function popReaction(button,icon){
+ for(let i=0;i<6;i++){
+  const bit=node('i',icon),angle=i*Math.PI/3-Math.PI/2
+  bit.setAttribute('aria-hidden','true')
+  bit.style.setProperty('--x',Math.cos(angle)*34+'px');bit.style.setProperty('--y',Math.sin(angle)*30+'px')
+  bit.onanimationend=()=>bit.remove()
+  button.append(bit)
+ }
+ button.animate?.([{transform:'scale(.78)'},{transform:'scale(1.22)'},{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'ease-out'})
+}
 const burstLayer=node('div','')
 burstLayer.className='burst-layer';burstLayer.setAttribute('aria-hidden','true')
 $('#screen .field').append(burstLayer)
@@ -651,11 +663,11 @@ $('#crowd').onclick=()=>{
  catch{put('#crowd','Áudio indisponível')}
 }
 // Only events that happen while this viewer watches raise a notice or a card.
-let cardMatch,cardsSeen=new Set(),overlay,danger=dangerWatch()
+let cardMatch,cardsSeen=new Set(),overlay,danger=dangerWatch(),aura
 function matchEvents(d){
  overlay??=createOverlay($('#screen .field'))
  const fresh=cardMatch!==d.match
- if(fresh){cardMatch=d.match;cardsSeen=new Set();danger=dangerWatch();overlay.clear()}
+ if(fresh){cardMatch=d.match;cardsSeen=new Set();danger=dangerWatch();aura=null;overlay.clear()}
  for(const line of [...d.lines].reverse()){
   const kind=noticeFor(line)
   if(!kind)continue
@@ -664,7 +676,9 @@ function matchEvents(d){
   cardsSeen.add(key)
   if(fresh||d.review||d.intro||d.finished)continue
   const team=d.teams[line.side]
-  overlay.show(kind,{color:team?.color,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
+  const actor=specs.find(z=>z.i===line.side&&z.p.name===line.name),sector=actor&&auraSector(actor.p.pos)
+  if(kind==='aura'&&actor)aura={id:actor.id,sector,until:performance.now()+3200}
+  overlay.show(kind,{color:team?.color,sector,crest:kind==='goal'&&team?badge(team.id,team.name):null,detail:[line.name,team?.name].filter(Boolean).join(' · ')})
   if(cardKinds[kind])eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
  }
 }
@@ -677,6 +691,7 @@ function watchAttack(pose,ball,owner,now){
  if(attacking===null)return
  const team=info.teams[attacking]
  overlay?.show('danger',{color:team.color,detail:team.name})
+ crowdSurge($('#screen canvas'))
 }
 function possession(d){
  let box=$('#possession')
@@ -735,6 +750,7 @@ function show(d){
   resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)
+  d.teams.forEach((t,i)=>$('#match').style.setProperty(i?'--away':'--home',t.color||(i?'#fb7185':'#38bdf8')))
   $('#bug').replaceChildren(...d.teams.map(t=>badge(t.id,t.name)))
   $('#bug').firstChild.after(node('b',''))
   $('#bug').append(node('time',''))
@@ -766,7 +782,7 @@ function show(d){
  const lines=d.lines.map(line=>{
   const key=d.match+'/'+line.minute+'/'+line.text,old=known.get(key)
   if(old){old.classList.remove('fresh');return old}
-  const li=node('li',line.text);li.dataset.key=key;li.className=(line.goal?'goal':'')+(known.size?' fresh':'');li.prepend(node('b',line.minute));return li
+  const li=node('li',line.text);li.dataset.key=key;li.dataset.kind=line.type||(line.goal?'goal':'');li.className=(line.goal?'goal':'')+(known.size?' fresh':'');li.prepend(node('b',line.minute));return li
  })
  list.replaceChildren(...(lines.length?lines:[node('li','Aguardando o primeiro lance.')]))
  const recent=d.lines[0]
@@ -947,7 +963,7 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null})
+ drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
@@ -1274,12 +1290,14 @@ const pipButton=$('#pip'),pipCanvas=$('#screen canvas')
 const pipVideo=document.createElement('video')
 pipVideo.muted=true
 pipVideo.playsInline=true
+// The button is an icon over the pitch; its label stays readable to assistive tech.
+function pipLabel(text){pipButton.querySelector('span').textContent=text;pipButton.title=text}
 function stopMini(){
  pipVideo.srcObject?.getTracks().forEach(track=>track.stop())
  pipVideo.srcObject=null
  document.body.classList.remove('mini-field')
  pipButton.setAttribute('aria-pressed','false')
- pipButton.textContent='Miniatura · PiP'
+ pipLabel('Miniatura · PiP')
 }
 pipVideo.addEventListener('leavepictureinpicture',stopMini)
 pipButton.onclick=async()=>{
@@ -1291,11 +1309,11 @@ pipButton.onclick=async()=>{
   pipVideo.srcObject=pipCanvas.captureStream(30)
   await pipVideo.play()
   await pipVideo.requestPictureInPicture()
-  pipButton.textContent='Fechar PiP'
+  pipLabel('Fechar PiP')
  }catch{
   stopMini()
   document.body.classList.add('mini-field')
-  pipButton.textContent='Fechar miniatura local'
+  pipLabel('Fechar miniatura local')
  }finally{
   pipButton.disabled=false
   pipButton.setAttribute('aria-pressed','true')

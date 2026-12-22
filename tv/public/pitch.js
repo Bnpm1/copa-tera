@@ -32,151 +32,315 @@ export function matchKits(teams){
  return kits
 }
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
-function stadiumPitch(p,ground){
- const {color,trim,style}=ground;
- // Roof shadows and light pools are baked into each stadium texture.
- p.save()
- p.beginPath();p.rect(25,20,950,510);p.clip()
- // Different mowing patterns are drawn once in the stadium texture.
- const cuts={LIM:[0,62],KMK:[45,85],MBJ:[-32,75],REU:[90,52],CFC:[23,58],PAR:[-45,88],
-  JRF:[65,76],MLB:[0,112],XPP:[-21,50],IJU:[90,94],GDF:[-63,69],SLF:[37,104],TTS:[15,92]}
- const [tilt,pitch]=cuts[ground.club]||[0,84]
- p.save();p.translate(500,275);p.rotate(tilt*Math.PI/180)
- for(let j=-14;j<14;j++){
-  p.fillStyle=j%2?'#d7ffbd12':'#002b291c'
-  p.fillRect(j*pitch,-610,pitch,1220)
- }
- p.restore()
- // Roof bays, overhang, projection, arch and floodlight positions.
- const roofs={
-  LIM:[7,64,34,22,[160,500,840]],KMK:[12,87,-24,0,[100,900]],
-  MBJ:[5,110,48,-26,[225,775]],REU:[10,55,-55,14,[90,355,645,910]],
-  CFC:[4,104,26,36,[125,875]],PAR:[8,70,-18,49,[210,500,790]],
-  JRF:[14,97,54,-12,[80,920]],MLB:[3,72,14,0,[190,810]],
-  XPP:[6,92,-47,39,[100,370,630,900]],IJU:[11,116,30,-32,[250,750]],
-  GDF:[9,80,65,17,[120,500,880]],SLF:[15,58,-36,32,[285,715]],
-  TTS:[5,90,76,42,[110,320,680,890]]
- }
- const [bays,depth,slant,arch,lights]=roofs[ground.club]||[8,75,51,12,[105,895]]
- const bay=950/bays
- p.fillStyle=ground.night?'#0615261c':'#051e2d38'
- for(let i=-1;i<=bays;i++){
-  const x=25+i*bay
-  p.beginPath();p.moveTo(x,20);p.lineTo(x+bay-2,20)
-  p.lineTo(x+bay+slant-2,depth)
-  p.quadraticCurveTo(x+bay*.5+slant,depth+arch,x+slant,depth)
-  p.closePath();p.fill()
- }
- for(const x of lights){
-  const y=style%2?60:490
-  const light=p.createRadialGradient(x,y,4,x,y,380)
-  light.addColorStop(0,'#fffce825');light.addColorStop(1,'#fffce800')
-  p.fillStyle=light;p.fillRect(25,20,950,510)
- }
- p.restore()
- // The club's crest colours run through the centre seal and both end stands.
- p.save()
- p.globalAlpha=.14;p.translate(500,275);p.rotate((style%8)*Math.PI/12)
- p.strokeStyle=trim;p.lineWidth=4
- const sides=5+style%4
- p.beginPath()
- for(let j=0;j<sides;j++)p.lineTo(Math.cos(j*2*Math.PI/sides)*52,Math.sin(j*2*Math.PI/sides)*52)
- p.closePath();p.stroke()
- p.fillStyle=color
- for(let j=-2;j<=2;j++)p.fillRect(j*14-5,-22,10,44)
- p.restore()
- // Supporters and banners are baked into the ground, independent of simulation time.
- for(const y of [0,530]){
-  p.fillStyle='#101b28';p.fillRect(0,y,1000,20)
-  for(let row=0;row<3;row++)for(let i=0;i<165;i++){
-   const n=(i*37+row*67+style*19+y)%103
-   if(n>(ground.occupancy??88))continue
-   p.fillStyle=n%7<3?color:n%7<6?trim:'#c6cfdd'
-   p.fillRect(i*6+(row%2)*3,y+row*6+1,4,4)
-  }
-  for(let i=0;i<4;i++){
-   const x=42+239*i
-   p.fillStyle=i%2?color:trim;p.fillRect(x,y+3,173,14)
-   p.fillStyle=i%2?trim:color
-   for(let j=0;j<8;j++)p.fillRect(x+j*22+6,y+3,7,14)
-  }
- }
- // Banners and a supporters' mosaic use only stadium identity, never gameplay RNG.
- for(const y of [1,531]){
-  const title=(y===1?ground.name:ground.stand||ground.chant||ground.name)||''
-  if(!title)continue
-  p.fillStyle='#071421';p.fillRect(375,y,250,18)
-  p.fillStyle=color;p.fillRect(375,y,12,18);p.fillRect(613,y,12,18)
-  p.fillStyle='#fff';p.textAlign='center';p.textBaseline='middle';p.font='bold 12px system-ui'
-  p.fillText(title.toLocaleUpperCase('pt-BR'),500,y+9,212)
-  for(const x of [215,785]){
-   for(let j=-8;j<=8;j++){
-    p.fillStyle=(j+style)%3===0?trim:color
-    p.fillRect(x+j*5,y+2+Math.abs(j)%4,4,12)
+// The match world keeps its 1000 × 550 coordinates. It is drawn smaller inside
+// the same canvas, which leaves room for terraces with real depth around it.
+export const ARENA={k:.86,x:70,y:38.5}
+const sceneX=x=>ARENA.x+ARENA.k*x,sceneY=y=>ARENA.y+ARENA.k*y
+// Decoration only. Never consume the match RNG.
+const hash=n=>{let v=Math.imul((n|0)^0x2c1b3c6d,0x297a2d39);v^=v>>>15;v=Math.imul(v,0x85ebca6b);return (v^(v>>>13))>>>0}
+const DISPLAY="'Tera Display','Tera Sport','Arial Narrow',system-ui,sans-serif"
+const SPORT="'Tera Sport','Arial Narrow',system-ui,sans-serif"
+// The arena is baked again once the display face arrives.
+if(typeof document!=='undefined')document.fonts?.load("700 10px 'Tera Display'").catch(()=>{})
+const layer=(w,h,scale)=>{
+ const canvas=document.createElement('canvas')
+ canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale)
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale)
+ return [canvas,ctx]
+}
+const poly=(p,points)=>{p.beginPath();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath()}
+const chamfer=(p,x,y,w,h,c)=>poly(p,[[x+c,y],[x+w,y],[x+w,y+h-c],[x+w-c,y+h],[x,y+h],[x,y+c]])
+
+// Stand rectangles in canvas units. "depth" grows from the back row to the pitch.
+const STANDS={
+ top:{x:0,y:0,w:1000,h:31},bottom:{x:0,y:519,w:1000,h:31},
+ left:{x:0,y:31,w:53,h:488},right:{x:947,y:31,w:53,h:488}
+}
+const GROUPS=3,PAD=7
+function paintCrowd(scale,ground,away){
+ const home=ground.color||'#2e8b6a',trim=ground.trim||'#e8f4ff',occupancy=ground.occupancy??88
+ const sprites=[]
+ let seed=(ground.style||0)*97+11
+ for(const [side,box] of Object.entries(STANDS)){
+  const groups=Array.from({length:GROUPS},()=>layer(box.w,box.h+PAD,scale))
+  const flat=side==='top'||side==='bottom'
+  const length=flat?box.w:box.h,depth=flat?box.h:box.w
+  const rows=flat?3:4,step=depth/rows
+  for(let row=0;row<rows;row++){
+   // Row 0 is the back: smaller, darker figures. The front row catches the light.
+   const near=row/(rows-1),r=2.7+near*1.1,gap=r*2.5
+   for(let i=0,at=4+(row%2)*gap/2;at<length-3;i++,at+=gap){
+    const n=hash(seed++)
+    // Aisles split the terrace into sectors.
+    if(Math.floor((at+(flat?0:40))%124)<7)continue
+    if(n%100>=occupancy)continue
+    const visitor=side==='right'||side==='bottom'&&at>790
+    // Sectors read as blocks of colour, with a few odd shirts among them.
+    const sector=Math.floor((at+(flat?0:40))/124)
+    const block=visitor?away:sector%3===1?trim:home
+    const dress=n%11<8?block:n%11===8?'#f4f7ff':visitor?'#2a3550':trim
+    const inward=side==='top'||side==='left'?row:rows-1-row
+    const across=(inward+.55)*step+((n>>>8)%3-1)*.5
+    const x=flat?at:across,y=(flat?across:at)+PAD
+    const p=groups[(n>>>12)%GROUPS][1]
+    p.globalAlpha=.52+near*.48
+    p.fillStyle=dress
+    p.beginPath();p.ellipse(x,y+r*.95,r*1.18,r*.95,0,Math.PI,0);p.fill()
+    p.fillStyle=['#e9b98e','#c98d62','#8d5b3e','#f3cda4'][(n>>>16)%4]
+    p.beginPath();p.arc(x,y-r*.45,r*.66,0,Math.PI*2);p.fill()
+    // A few scarves and raised flags break the repetition.
+    if((n>>>20)%19===0){p.strokeStyle=visitor?away:trim;p.lineWidth=1.4;p.lineCap='round';p.beginPath();p.moveTo(x-r,y-r*1.2);p.lineTo(x+r,y-r*1.5);p.stroke()}
    }
   }
+  for(const [,p] of groups){
+   p.globalAlpha=1;p.globalCompositeOperation='source-atop';p.fillStyle=shade(p,ground.night,box.x,box.y-PAD);p.fillRect(0,0,box.w,box.h+PAD)
+  }
+  groups.forEach(([img],g)=>sprites.push({img,side,g,x:box.x,y:box.y-PAD,w:img.width/scale,h:img.height/scale}))
  }
- for(const x of [0,980])for(let i=0;i<44;i++){
-  if(i>=18&&i<=25)continue
-  p.fillStyle=(i+style)%6<3?color:trim
-  p.fillRect(x,12*i+12,20,10)
+ return sprites
+}
+
+function paintLines(p){
+ p.strokeStyle='#f2fff6e6';p.lineWidth=2.6;p.shadowColor='#d9fff0';p.shadowBlur=7
+ p.strokeRect(25,20,950,510)
+ p.beginPath();p.moveTo(500,20);p.lineTo(500,530);p.stroke()
+ p.beginPath();p.arc(500,275,71,0,Math.PI*2);p.stroke()
+ for(const x of [25,975]){
+  const d=x===25?1:-1
+  p.strokeRect(Math.min(x,x+d*145),120,145,310);p.strokeRect(Math.min(x,x+d*55),210,55,130)
+  p.beginPath();p.arc(x+d*145,275,54,x===25?-Math.PI/2:Math.PI/2,x===25?Math.PI/2:Math.PI*1.5);p.stroke()
+  for(const y of [20,530]){p.beginPath();p.arc(x,y,12,y===20?(d>0?0:Math.PI/2):(d>0?-Math.PI/2:Math.PI),y===20?(d>0?Math.PI/2:Math.PI):(d>0?0:Math.PI*1.5));p.stroke()}
  }
- p.save();p.beginPath();p.rect(25,20,950,510);p.clip();p.fillStyle='#e5ffea0c';
- if(style%4===0){for(let r=65;r<610;r+=110){p.beginPath();p.arc(500,275,r,0,Math.PI*2);p.lineWidth=52;p.strokeStyle='#e5ffea0c';p.stroke();}}
- else if(style%4===1){for(let j=0;j<8;j+=2)p.fillRect(0,j*69,1000,69);}
- else if(style%4===2){p.save();p.rotate(-.38);for(let x=-400;x<1150;x+=130)p.fillRect(x,0,65,1000);p.restore();}
- else for(let y=0;y<6;y++)for(let x=y%2;x<10;x+=2)p.fillRect(20+x*96,18+y*86,96,86);
- for(const x of [0,1000])for(const y of [0,550]){
-  const light=p.createRadialGradient(x,y,5,x,y,315);
-  light.addColorStop(0,'#f4ffcf42');light.addColorStop(1,'#fff0');
-  p.fillStyle=light;p.fillRect(0,0,1000,550);
+ p.fillStyle='#f2fff6'
+ for(const x of [124,500,876]){p.beginPath();p.arc(x,275,3.8,0,Math.PI*2);p.fill()}
+ p.shadowBlur=0
+}
+
+function paintBoards(p,ground){
+ const home=ground.color||'#2e8b6a',trim=ground.trim||'#e8f4ff'
+ const words=[ground.name,'COPA TERA',ground.stand||ground.chant||ground.club,'TERA TV','FUTEBOL ARCADE'].filter(Boolean).map(w=>String(w).toLocaleUpperCase('pt-BR'))
+ p.textAlign='center';p.textBaseline='middle'
+ const board=(x,y,w,h,i,vertical)=>{
+  const lead=[home,'#0b1226','#ffc93c','#0b1226',home][i%5],ink=i%5===2?'#161006':'#fff'
+  p.shadowColor=i%5===2?'#ffc93c':i%2?'#2ef2c2':home;p.shadowBlur=9
+  chamfer(p,x,y,w,h,4);p.fillStyle=lead;p.fill();p.shadowBlur=0
+  p.fillStyle=trim;p.fillRect(x+(vertical?0:3),y+(vertical?3:h-1.4),vertical?1.4:w-6,vertical?h-6:1.4)
+  p.save();p.translate(x+w/2,y+h/2);if(vertical)p.rotate(-Math.PI/2)
+  p.fillStyle=ink;p.font=`700 11px ${DISPLAY}`
+  p.fillText(words[i%words.length],0,.3,(vertical?h:w)-10)
+  p.restore()
  }
- if(ground.weather){
-  p.fillStyle=ground.night?'#04153d42':ground.weather==='Céu aberto'?'#ffe78517':'#4755692a'
-  p.fillRect(0,0,1000,550)
-  if(ground.night)for(const x of [70,930])for(const y of [25,525]){
-   const lamp=p.createRadialGradient(x,y,0,x,y,215)
-   lamp.addColorStop(0,'#e0f2ff66');lamp.addColorStop(1,'#e0f2ff00')
-   p.fillStyle=lamp;p.fillRect(0,0,1000,550)
+ for(let i=0;i<4;i++){
+  board(55+i*223,31,220,12.5,i,false)
+  board(55+i*223,506.5,220,12.5,i+2,false)
+ }
+ for(let i=0;i<3;i++){
+  board(53,44+i*154.3,12,152,i+1,true)
+  board(935,44+i*154.3,12,152,i+3,true)
+ }
+}
+
+function paintArena(width,ground,away){
+ const scale=width/1000,[base,p]=layer(1000,550,scale)
+ const night=!!ground.night,clear=ground.weather==='Céu aberto'
+ p.fillStyle='#070a14';p.fillRect(0,0,1000,550)
+ // Concrete steps: dark at the back, lit beside the pitch.
+ const tones=['#0a0f1e','#111a30','#1a2746']
+ for(let i=0;i<3;i++){
+  p.fillStyle=tones[i]
+  p.fillRect(0,i*10.4,1000,10.4);p.fillRect(0,550-(i+1)*10.4,1000,10.4)
+  p.fillRect(i*17.7,31,17.7,488);p.fillRect(1000-(i+1)*17.7,31,17.7,488)
+  p.fillStyle='#ffffff14'
+  p.fillRect(0,(i+1)*10.4-.8,1000,.8);p.fillRect(0,550-(i+1)*10.4,1000,.8)
+  p.fillRect((i+1)*17.7-.8,31,.8,488);p.fillRect(1000-(i+1)*17.7,31,.8,488)
+ }
+ // Turf and run-off.
+ p.save();p.beginPath();p.rect(64.5,42.5,871,465);p.clip()
+ const turf=p.createLinearGradient(0,42,0,508)
+ turf.addColorStop(0,night?'#0d6b47':'#1f7d4b');turf.addColorStop(.5,night?'#14865a':'#279258');turf.addColorStop(1,night?'#0c6143':'#1b7045')
+ p.fillStyle=turf;p.fillRect(64.5,42.5,871,465)
+ p.translate(ARENA.x,ARENA.y);p.scale(ARENA.k,ARENA.k)
+ // Each club keeps its own mowing direction.
+ const cuts={LIM:0,KMK:45,MBJ:-32,REU:90,CFC:23,PAR:-45,JRF:65,MLB:0,XPP:-21,IJU:90,GDF:-63,SLF:37,TTS:15}
+ p.save();p.translate(500,275);p.rotate((cuts[ground.club]||0)*Math.PI/180)
+ for(let j=-12;j<12;j++){
+  p.fillStyle=j%2?'#eaffd814':'#00201a22'
+  p.fillRect(j*68,-650,68,1300)
+ }
+ p.restore()
+ for(let i=0;i<1900;i++){
+  const n=hash(i)
+  p.fillStyle=i%2?'#ffffff10':'#062a1f20'
+  p.fillRect(n%960+20,(n>>>11)%520+15,1.2,3.4)
+ }
+ // Centre seal in the home colours.
+ p.save();p.translate(500,275)
+ p.globalAlpha=.2;p.fillStyle=ground.color||'#2ef2c2'
+ poly(p,[[0,-54],[47,-27],[47,27],[0,54],[-47,27],[-47,-27]]);p.fill()
+ p.globalAlpha=.34;p.strokeStyle=ground.trim||'#fff';p.lineWidth=3;p.stroke()
+ p.font=`700 44px ${DISPLAY}`;p.textAlign='center';p.textBaseline='middle';p.fillStyle=ground.trim||'#fff'
+ p.fillText(String(ground.club||'TERA').slice(0,3),0,3,80)
+ p.restore()
+ paintLines(p)
+ p.restore()
+ // Light follows the weather: hard floodlit contrast at night, flat by day.
+ p.save();p.beginPath();p.rect(64.5,42.5,871,465);p.clip()
+ if(night){
+  p.fillStyle=clear?'#03082438':'#0711283a';p.fillRect(0,0,1000,550)
+ }else if(!clear){p.fillStyle='#8fa4c226';p.fillRect(0,0,1000,550)}
+ p.globalCompositeOperation='lighter'
+ const power=night?(clear?.3:.2):clear?.09:.05
+ for(const [x,y] of [[40,20],[960,20],[40,530],[960,530]]){
+  const aim=Math.atan2(275-y,500-x),reach=470
+  const beam=p.createRadialGradient(x,y,0,x,y,reach)
+  beam.addColorStop(0,`rgba(205,235,255,${power})`);beam.addColorStop(1,'rgba(205,235,255,0)')
+  p.fillStyle=beam;p.filter='blur(16px)'
+  poly(p,[[x,y],[x+Math.cos(aim-.3)*reach,y+Math.sin(aim-.3)*reach],[x+Math.cos(aim+.3)*reach,y+Math.sin(aim+.3)*reach]]);p.fill();p.filter='none'
+  p.beginPath();p.arc(x,y,night?190:240,0,Math.PI*2)
+  const pool=p.createRadialGradient(x,y,0,x,y,night?190:240)
+  pool.addColorStop(0,`rgba(220,244,255,${power*.8})`);pool.addColorStop(1,'rgba(220,244,255,0)')
+  p.fillStyle=pool;p.fill()
+ }
+ p.restore()
+ paintBoards(p,ground)
+ p.fillStyle=shade(p,night);p.fillRect(0,0,1000,550)
+ return base
+}
+
+// Stadium vignette, baked into whatever layer it is painted on.
+function shade(p,night,x=0,y=0){
+ const dark=p.createRadialGradient(500-x,275-y,300,500-x,275-y,620)
+ dark.addColorStop(0,'#03050d00');dark.addColorStop(1,night?'#03050db8':'#03050d70')
+ return dark
+}
+// Floodlight heads in the four corners.
+function paintLamp(scale,night){
+ const [lamp,p]=layer(120,120,scale)
+ const halo=p.createRadialGradient(60,60,0,60,60,night?60:34)
+ halo.addColorStop(0,night?'#eaf8ffcc':'#eaf8ff55');halo.addColorStop(1,'#eaf8ff00')
+ p.fillStyle=halo;p.fillRect(0,0,120,120)
+ p.fillStyle=night?'#fff':'#b9c9df'
+ for(let i=-1;i<=1;i++)for(let j=0;j<2;j++){p.beginPath();p.arc(60+i*6,57+j*6,2,0,Math.PI*2);p.fill()}
+ return lamp
+}
+const LAMPS=[[24,15],[976,15],[24,535],[976,535]]
+
+const arenas=new WeakMap()
+function arenaFor(canvas,ground,away){
+ const width=clamp(canvas.width||1000,760,1500)
+ const fonts=!document.fonts||document.fonts.check(`700 10px 'Tera Display'`)
+ const key=[width,fonts,away,ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|')
+ let arena=arenas.get(canvas)
+ if(arena?.key!==key){
+  arena={key,base:paintArena(width,ground,away),crowd:paintCrowd(width/1000,ground,away),lamp:paintLamp(width/1000,!!ground.night),scale:width/1000}
+  arenas.set(canvas,arena)
+ }
+ return arena
+}
+
+// Idle sway, synchronized jumps after a goal and a Mexican wave on danger.
+// Only pre-painted strips move, so this costs a few dozen image copies.
+function drawCrowd(ctx,arena,t,{jump=0,wave=null,still=false}){
+ const snap=v=>Math.round(v*arena.scale)/arena.scale
+ for(const s of arena.crowd){
+  const sway=still?0:Math.sin(t/430+s.g*1.7+(s.side==='left'||s.side==='right'?1:0))*.8
+  const hop=jump?-Math.abs(Math.sin(t/105+s.g*.55))*5.5*jump:0
+  if(wave===null||still){ctx.drawImage(s.img,snap(s.x),snap(s.y+sway+hop),s.w,s.h);continue}
+  const flat=s.side==='top'||s.side==='bottom',slices=flat?20:10
+  for(let i=0;i<slices;i++){
+   const size=(flat?s.w:s.h)/slices,at=((flat?s.x:s.y)+size*(i+.5))/(flat?1000:550)
+   const crest=Math.max(0,1-Math.abs((flat?at:1-at)-wave)*6)
+   const lift=sway+hop-crest*6.5
+   if(flat)ctx.drawImage(s.img,i*s.img.width/slices,0,s.img.width/slices,s.img.height,s.x+i*size,s.y+lift,size+.3,s.h)
+   else ctx.drawImage(s.img,0,i*s.img.height/slices,s.img.width,s.img.height/slices,s.x,s.y+i*size+lift,s.w,size+.3)
   }
  }
- p.restore();
- for(const x of [0,979])for(const y of [0,320]){
-  p.fillStyle='#081628';p.fillRect(x,y,21,230);
-  for(let i=0;i<4;i++)for(let j=0;j<45;j++){
-   p.fillStyle=[color,trim,'#e6eeff','#29384b'][(i*7+j*11+Math.floor(j/7))%4];p.fillRect(x+5*i,y+5*j,3,3)
-  }
+}
+
+// Occasional camera flashes, derived from the clock.
+function drawFlashes(ctx,t,busy){
+ const slot=Math.floor(t/110)
+ ctx.save();ctx.fillStyle='#fff'
+ for(let i=0;i<(busy?9:2);i++){
+  const n=hash(slot*13+i)
+  if(!busy&&n%4)continue
+  const side=(n>>>4)%4,u=(n>>>7)%1000/1000,v=(n>>>17)%100/100
+  const x=side<2?u*1000:side===2?5+v*40:955+v*40
+  const y=side===0?4+v*22:side===1?523+v*22:35+u*480
+  ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill()
+  ctx.globalAlpha=1;ctx.fillRect(x-7,y-.6,14,1.2);ctx.fillRect(x-.6,y-7,1.2,14)
+  ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill()
  }
- for(const y of [0,534]){p.fillStyle='#071428';p.fillRect(0,y,1000,16);
- const block=6+style%7;
- for(let i=0;i<200;i++){
-  const sector=Math.floor(i/block);
-  if(i%block===0)continue;
-  for(let j=0;j<3;j++){
-   const band=(sector+(style%3===0?j:0)+(y?1:0))%2;
-   p.fillStyle=(i*7+j*11+style)%9===0?'#f0f6ff':band?color:trim;
-   p.fillRect(i*5,y+j*5,4,3);
+ ctx.restore()
+}
+
+// Goal nets live in world coordinates and ripple when the ball arrives.
+const netHits=new WeakMap()
+function drawNets(ctx,canvas,ball,t,still){
+ let hits=netHits.get(canvas)
+ if(!hits)netHits.set(canvas,hits=[{at:-1e9,inside:false},{at:-1e9,inside:false}])
+ ;[4,975].forEach((x,side)=>{
+  const state=hits[side],inside=ball.y>226&&ball.y<324&&(side?ball.x>975:ball.x<25)
+  if(inside&&!state.inside){state.at=t;state.y=ball.y}
+  state.inside=inside
+  const age=t-state.at,power=still||age>1100?0:Math.exp(-age/340)*9
+  const bulge=(px,py)=>{
+   const d=(py-(state.y??275))/34
+   const back=side?(px-x)/21:1-(px-x)/21
+   return (side?1:-1)*power*Math.cos(age/48)*Math.exp(-d*d)*back
   }
+  ctx.save()
+  ctx.fillStyle='#04101c8c';ctx.fillRect(x,228,21,94)
+  ctx.beginPath()
+  for(let k=0;k<=21;k+=5.25)for(let y=228,first=true;y<=322;y+=6.7,first=false){
+   const px=x+k+bulge(x+k,y);first?ctx.moveTo(px,y):ctx.lineTo(px,y)
+  }
+  for(let y=228;y<=322;y+=6.7)for(let k=0,first=true;k<=21;k+=5.25,first=false){
+   const px=x+k+bulge(x+k,y);first?ctx.moveTo(px,y):ctx.lineTo(px,y)
+  }
+  ctx.strokeStyle=power>1?'#ffffffee':'#dcefff80';ctx.lineWidth=.9;ctx.stroke()
+  // Posts and bar.
+  const mouth=side?975:25
+  ctx.lineCap='round';ctx.beginPath();ctx.moveTo(mouth,228);ctx.lineTo(mouth,322)
+  ctx.strokeStyle='#bfeaff40';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3.6;ctx.stroke()
+  for(const y of [228,322]){ctx.beginPath();ctx.arc(mouth,y,3,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill()}
+  ctx.restore()
+ })
+}
+
+// Broadcast scorebug, fixed to the frame so it survives replays and PiP.
+function drawScorebug(ctx,ground,kits,score,away){
+ const home=(shorts[ground.club]||ground.club||'CASA'),guest=(shorts[away]||away||'VIS')
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle'
+ chamfer(ctx,388,2,224,27,8);ctx.fillStyle='#070a14f2';ctx.fill()
+ ctx.strokeStyle='#ffc93c';ctx.lineWidth=1.2;ctx.stroke()
+ for(const [i,x] of [[0,393],[1,542]]){
+  poly(ctx,[[x+(i?8:0),5],[x+65,5],[x+(i?65:57),26],[x,26]])
+  ctx.fillStyle=kits[i].tint;ctx.fill()
+  ctx.fillStyle=kits[i].ink;ctx.font=`800 15px ${SPORT}`;ctx.fillText(i?guest:home,x+32.5,16,52)
  }
- p.fillStyle=color;p.fillRect(0,y?531:16,1000,3);}
+ ctx.fillStyle='#fff';ctx.font=`700 18px ${DISPLAY}`
+ ctx.fillText(score.join(' : '),500,16.5,76)
+ ctx.restore()
 }
 
 const strides=new WeakMap(),labelPlacement=new WeakMap(),replayCamera=new WeakMap()
 function camera(canvas,m){
+ const ball={x:sceneX(m.ball.x),y:sceneY(m.ball.y)}
  const t=performance.now(),prev=replayCamera.get(canvas)
  const mix=prev?1-Math.exp(-clamp(t-prev.t,0,120)/117):1
  const target=m.flight?.kind==='shot'?1.49:1.24
  const zoom=prev?prev.zoom+(target-prev.zoom)*mix:1.14
- const path=m.flight?.from
- const ahead=path?clamp((m.ball.x-path.x)*.46,-78,78):0
- const leadY=path?clamp((m.ball.y-path.y)*.32,-42,42):0
- const toX=clamp((m.ball.x+ahead)*zoom-500,0,1000*(zoom-1))
- const toY=clamp((m.ball.y+leadY)*zoom-275,0,550*(zoom-1))
+ const path=m.flight?.from&&{x:sceneX(m.flight.from.x),y:sceneY(m.flight.from.y)}
+ const ahead=path?clamp((ball.x-path.x)*.46,-78,78):0
+ const leadY=path?clamp((ball.y-path.y)*.32,-42,42):0
+ const toX=clamp((ball.x+ahead)*zoom-500,0,1000*(zoom-1))
+ const toY=clamp((ball.y+leadY)*zoom-275,0,550*(zoom-1))
  const x=clamp(prev?prev.x+(toX-prev.x)*mix:toX,0,1000*(zoom-1))
  const y=clamp(prev?prev.y+(toY-prev.y)*mix:toY,0,550*(zoom-1))
  const view={x,y,zoom,t}
  // Cut cleanly when seeking to a different replay.
- if(m.ball.x*zoom-x<22||m.ball.x*zoom-x>978||m.ball.y*zoom-y<18||m.ball.y*zoom-y>532){view.x=toX;view.y=toY}
+ if(ball.x*zoom-x<22||ball.x*zoom-x>978||ball.y*zoom-y<18||ball.y*zoom-y>532){view.x=toX;view.y=toY}
  replayCamera.set(canvas,view)
  return view
 }
@@ -202,7 +366,7 @@ function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
 }
 // Reuse the number and kit at 3x resolution for replay zoom. Bound memory
 // for a long TV session and let detached match canvases be collected.
-const stadiumTextures=new WeakMap(),shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
+const shirtSheets=new WeakMap(),displayBuffers=new WeakMap()
 function shirtSprite(canvas,dye,kit,ink,number){
  let sheet=shirtSheets.get(canvas)
  if(!sheet){sheet={shirts:new Map(),numbers:new Map()};shirtSheets.set(canvas,sheet)}
@@ -212,28 +376,36 @@ function shirtSprite(canvas,dye,kit,ink,number){
  let badge=sheet.shirts.get(kitKey),digits=sheet.numbers.get(numberKey)
  if(!badge){
   badge=document.createElement('canvas')
-  badge.width=badge.height=72
+  badge.width=badge.height=144
   const ctx=badge.getContext('2d')
-  ctx.translate(36,36);ctx.scale(2,2)
-  ctx.save();ctx.rotate(Math.PI/2)
-   ctx.fillStyle='#04142480';ctx.fillRect(-9,8,18,6)
-   ctx.fillStyle=dye;ctx.strokeStyle=kit.trim;ctx.lineWidth=1.5;ctx.lineJoin='round'
-   ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.lineTo(9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();ctx.stroke()
-   ctx.fillStyle=kit.trim;ctx.fillRect(-8,8,16,2)
-   ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(0,-7);ctx.lineTo(4,-11);ctx.stroke()
-  ctx.fillStyle='#ffffff1c';ctx.fillRect(-8,-7,6,14)
-  ctx.fillStyle='#09142633';ctx.fillRect(5,-7,3,14)
+  ctx.translate(72,72);ctx.scale(4,4)
+  ctx.save();ctx.rotate(Math.PI/2);ctx.lineJoin='round'
+  const shirt=()=>{ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(-11,-9);ctx.lineTo(-15,-3);ctx.lineTo(-11,1);ctx.lineTo(-9,0);ctx.lineTo(-9,10);ctx.quadraticCurveTo(0,12,9,10);ctx.lineTo(9,0);ctx.lineTo(11,1);ctx.lineTo(15,-3);ctx.lineTo(11,-9);ctx.lineTo(5,-11);ctx.quadraticCurveTo(0,-8,-5,-11);ctx.closePath()}
+  // Heavy ink outline, then the fabric with a lit shoulder and a shaded flank.
+  shirt();ctx.strokeStyle='#05080f';ctx.lineWidth=3.6;ctx.stroke()
+  ctx.fillStyle=dye;ctx.fill()
+  ctx.save();shirt();ctx.clip()
+  const cloth=ctx.createLinearGradient(-13,-11,13,11)
+  cloth.addColorStop(0,'#ffffff66');cloth.addColorStop(.38,'#ffffff00');cloth.addColorStop(.62,'#00000000');cloth.addColorStop(1,'#00000070')
+  ctx.fillStyle=cloth;ctx.fillRect(-16,-13,32,26)
+  ctx.fillStyle=kit.trim;ctx.fillRect(-10,7.6,20,2.4)
+  ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-10,2);ctx.lineTo(-12,3);ctx.lineTo(-17,-3);ctx.fill()
+  ctx.beginPath();ctx.moveTo(15,-4);ctx.lineTo(10,2);ctx.lineTo(12,3);ctx.lineTo(17,-3);ctx.fill()
+  ctx.restore()
+  shirt();ctx.strokeStyle=kit.trim;ctx.lineWidth=1.1;ctx.stroke()
+  ctx.beginPath();ctx.moveTo(-4.5,-10.6);ctx.lineTo(0,-6.6);ctx.lineTo(4.5,-10.6);ctx.stroke()
   ctx.restore()
   if(sheet.shirts.size>=32)sheet.shirts.clear()
   sheet.shirts.set(kitKey,badge)
  }
  if(!digits){
   digits=document.createElement('canvas')
-  digits.width=digits.height=48
+  digits.width=digits.height=96
   const type=digits.getContext('2d')
-  type.translate(24,24);type.scale(2,2)
-  type.fillStyle=ink;type.font='900 12.48px system-ui';type.textAlign='center';type.textBaseline='middle'
-  type.fillText(number,0,.6,18.24)
+  type.translate(48,48);type.scale(4,4)
+  type.font=`800 14.5px ${SPORT}`;type.textAlign='center';type.textBaseline='middle';type.lineJoin='round'
+  type.strokeStyle=ink==='#fff'?'#05080f':'#ffffff';type.lineWidth=2.6;type.strokeText(number,0,.8,18)
+  type.fillStyle=ink;type.fillText(number,0,.8,18)
   if(sheet.numbers.size>=224)sheet.numbers.clear()
   sheet.numbers.set(numberKey,digits)
  }
@@ -243,65 +415,112 @@ let reducedMotion
 // A short history of the drawn ball. Only fast flights leave a trail, and any
 // cut (replay, restart, change of ends or a stalled tab) starts it again.
 const ballTrails=new WeakMap()
-function drawTrail(ctx,canvas,x,y,flying){
+function drawTrail(ctx,canvas,x,y,flight){
  const t=performance.now()
  let trail=ballTrails.get(canvas)
  if(!trail)ballTrails.set(canvas,trail=[])
  const last=trail.at(-1)
  if(last&&(t-last.t>120||Math.hypot(x-last.x,y-last.y)>90))trail.length=0
  trail.push({x,y,t})
- while(trail.length>1&&(t-trail[0].t>150||trail.length>12))trail.shift()
- if(!flying||trail.length<3)return
+ while(trail.length>1&&(t-trail[0].t>220||trail.length>18))trail.shift()
+ if(!flight||trail.length<3)return
  const tail=trail[0],length=Math.hypot(x-tail.x,y-tail.y)
  // Pitch units per second. Carries and short touches stay clean.
  if(length/Math.max(16,t-tail.t)*1000<230)return
- ctx.save();ctx.lineCap='butt'
- for(let i=1;i<trail.length;i++){
-  const k=i/(trail.length-1)
-  ctx.beginPath();ctx.moveTo(trail[i-1].x,trail[i-1].y);ctx.lineTo(trail[i].x,trail[i].y)
-  ctx.strokeStyle='rgba(255,244,190,'+(k*.6).toFixed(3)+')';ctx.lineWidth=2+k*7;ctx.stroke()
+ const shot=flight.kind==='shot'
+ ctx.save();ctx.lineCap='round';ctx.globalCompositeOperation='lighter'
+ // Outer flame first, then the white core.
+ for(const [wide,rgb,alpha] of [[shot?17:12,shot?'255,116,30':'46,242,194',.42],[shot?8:6,shot?'255,201,60':'150,235,255',.72],[2.6,'255,255,255',.9]]){
+  for(let i=1;i<trail.length;i++){
+   const k=i/(trail.length-1)
+   ctx.beginPath();ctx.moveTo(trail[i-1].x,trail[i-1].y);ctx.lineTo(trail[i].x,trail[i].y)
+   ctx.strokeStyle=`rgba(${rgb},${(k*alpha).toFixed(3)})`;ctx.lineWidth=1+k*wide;ctx.stroke()
+  }
+ }
+ if(shot)for(let i=2;i<trail.length;i+=2){
+  const n=hash(Math.floor(t/50)+i*31)
+  ctx.fillStyle='#ffe59b';ctx.beginPath();ctx.arc(trail[i].x+n%17-8,trail[i].y+(n>>>6)%17-8,1.4,0,Math.PI*2);ctx.fill()
  }
  ctx.restore()
 }
-// The carrier stands on a pool of their club colour.
-function possessionGlow(ctx,x,y,color,radius){
- const glow=ctx.createRadialGradient(x,y,radius*.5,x,y,radius*2.6)
- glow.addColorStop(0,'#ffffffaa');glow.addColorStop(.35,color);glow.addColorStop(1,'#ffffff00')
- ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=glow
- ctx.beginPath();ctx.arc(x,y,radius*2.6,0,Math.PI*2);ctx.fill();ctx.restore()
+// Impact sparks for tackles and saves. One burst per new contact.
+const sparks=new WeakMap()
+function drawSparks(ctx,canvas,key,at,color){
+ const t=performance.now()
+ let state=sparks.get(canvas)
+ if(!state)sparks.set(canvas,state={key:null,at:-1e9,list:[]})
+ if(key&&key!==state.key&&at&&t-state.at>260){state.at=t;state.x=at.x;state.y=at.y;state.color=color;state.seed=hash(Math.round(at.x*7+at.y*13+t))}
+ state.key=key
+ const age=(t-state.at)/340
+ if(age>=1)return
+ ctx.save();ctx.translate(state.x,state.y);ctx.lineCap='round';ctx.globalAlpha=1-age*age
+ if(age<.35){ctx.fillStyle='#fff';poly(ctx,Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r=i%2?5:19*(1-age);return [Math.cos(a)*r,Math.sin(a)*r]}));ctx.fill()}
+ for(let i=0;i<11;i++){
+  const n=hash(state.seed+i*97),a=i*Math.PI*2/11+(n%60)/100,far=12+age*(26+n%22)
+  ctx.strokeStyle=i%3?'#ffd75a':state.color;ctx.lineWidth=2.4*(1-age)+.6
+  ctx.beginPath();ctx.moveTo(Math.cos(a)*far*.62,Math.sin(a)*far*.62);ctx.lineTo(Math.cos(a)*far,Math.sin(a)*far);ctx.stroke()
+ }
+ ctx.restore()
 }
-export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0);const ground=c.ground
- const groundKey=ground?[ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|'):'plain'
- const cached=stadiumTextures.get(canvas)
- if(cached?.key===groundKey)m.pitchTexture=cached.texture
- else {const bg=document.createElement('canvas');bg.width=1000;bg.height=550;const p=bg.getContext('2d'),grad=p.createLinearGradient(0,0,1000,550);grad.addColorStop(0,'#228461');grad.addColorStop(.52,'#167454');grad.addColorStop(1,'#0a533e');p.fillStyle=grad;p.fillRect(0,0,1000,550);for(let i=0;i<10;i++){p.fillStyle=i%2?'#ffffff0b':'#0000000e';p.fillRect(20+i*96,18,96,514);}if(c.ground)stadiumPitch(p,c.ground);
- // Mowing stripes and goal nets are painted once per pitch.
- if(!ground)for(let j=0;j<14;j++){
-  p.fillStyle=j%2?'#faffb511':'#01191813'
-  p.fillRect(25+j*950/14,20,950/14,510)
+// The carrier stands on a pulsing ring in their club colour.
+function possessionRing(ctx,x,y,color,radius,t,still){
+ const pulse=still?0:Math.sin(t/150)
+ const glow=ctx.createRadialGradient(x,y,radius*.6,x,y,radius*2.4)
+ glow.addColorStop(0,'#ffffffb0');glow.addColorStop(.4,color);glow.addColorStop(1,'#ffffff00')
+ ctx.save();ctx.globalAlpha=.5+pulse*.12;ctx.fillStyle=glow
+ ctx.beginPath();ctx.arc(x,y,radius*2.4,0,Math.PI*2);ctx.fill()
+ ctx.translate(x,y+2);ctx.globalAlpha=1;ctx.lineCap='round'
+ const r=radius+6+pulse*1.8
+ ctx.strokeStyle='#fff';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke()
+ ctx.rotate(still?0:t/380);ctx.strokeStyle=color;ctx.lineWidth=4
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,r+3.6,i*2.09,i*2.09+1);ctx.stroke()}
+ ctx.restore()
+}
+export const AURA_STYLES={GOL:['#4fd8ff','#e8fbff'],ZAG:['#3ee68a','#eafff2'],MEI:['#9b5cff','#f0e6ff'],ATA:['#ff6a2b','#ffe08a']}
+export const auraSector=pos=>pos==='GOL'?'GOL':['ZAG','LD','LE'].includes(pos)?'ZAG':['VOL','MC','MEI','ME','MD'].includes(pos)?'MEI':'ATA'
+// Energy around the shirt while an Aura is active: lightning for keepers,
+// a shield for defenders, a spiral for midfielders and flames for attackers.
+function drawAura(ctx,x,y,sector,radius,t,still){
+ const [color,core]=AURA_STYLES[sector]||AURA_STYLES.MEI
+ const r=radius*1.75,spin=still?0:t/260,beat=still?0:Math.sin(t/90)
+ ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round'
+ const glow=ctx.createRadialGradient(0,0,radius*.5,0,0,r*1.9)
+ glow.addColorStop(0,color+'cc');glow.addColorStop(1,color+'00')
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,r*1.9,0,Math.PI*2);ctx.fill()
+ ctx.strokeStyle=color;ctx.lineWidth=3.5
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,r+beat,spin+i*2.09,spin+i*2.09+1.25);ctx.stroke()}
+ ctx.strokeStyle=core;ctx.lineWidth=1.8
+ if(sector==='ATA'){
+  ctx.fillStyle=color+'d0'
+  for(let i=0;i<9;i++){
+   const a=i*Math.PI*2/9-spin*.6,tall=r+8+(hash(Math.floor(t/80)+i)%13)
+   poly(ctx,[[Math.cos(a-.22)*r,Math.sin(a-.22)*r],[Math.cos(a+.1)*tall,Math.sin(a+.1)*tall],[Math.cos(a+.24)*r,Math.sin(a+.24)*r]]);ctx.fill()
+  }
+ }else if(sector==='GOL'){
+  for(let i=0;i<5;i++){
+   const n=hash(Math.floor(t/70)*7+i),a=i*1.256+(n%100)/100
+   ctx.beginPath();ctx.moveTo(Math.cos(a)*radius,Math.sin(a)*radius)
+   for(let j=1;j<=3;j++){const d=radius+j*7,b=a+((n>>>(j*5))%9-4)*.08;ctx.lineTo(Math.cos(b)*d,Math.sin(b)*d)}
+   ctx.stroke()
+  }
+ }else if(sector==='ZAG'){
+  ctx.rotate(spin*.35)
+  for(const d of [r+5,r+11]){poly(ctx,Array.from({length:6},(_,i)=>[Math.cos(i*Math.PI/3)*(d+beat*1.5),Math.sin(i*Math.PI/3)*(d+beat*1.5)]));ctx.stroke()}
+ }else{
+  for(let arm=0;arm<3;arm++){
+   ctx.beginPath()
+   for(let j=0;j<=12;j++){const a=spin*1.5+arm*2.09+j*.22,d=radius+j*1.8;j?ctx.lineTo(Math.cos(a)*d,Math.sin(a)*d):ctx.moveTo(Math.cos(a)*d,Math.sin(a)*d)}
+   ctx.stroke()
+  }
  }
- for(const x of [4,975]){
-  p.fillStyle='#0e2732';p.fillRect(x,228,21,94)
-  p.beginPath()
-  for(let k=0;k<22;k+=5){p.moveTo(x+k,228);p.lineTo(x+k,322)}
-  for(let k=0;k<95;k+=6){p.moveTo(x,228+k);p.quadraticCurveTo(x+10,231+k,x+21,228+k)}
-  p.strokeStyle='#e2f7ff88';p.lineWidth=1;p.stroke()
- }
- // Cache lighting with the turf. Do not consume the match RNG.
- const light=p.createLinearGradient(0,0,0,550)
- light.addColorStop(0,'#07192738');light.addColorStop(.36,'#e5ffae0b')
- light.addColorStop(.73,'#d0ff9806');light.addColorStop(1,'#06192546')
- p.fillStyle=light;p.fillRect(0,0,1000,550)
- for(let i=0;i<2500;i++){
-  p.fillStyle=i%2?'#ffffff0d':'#082b2217'
-  p.fillRect(25+(i*577)%950,20+((i*337+Math.floor(i/17)*37)%510),2,1)
- }
- p.strokeStyle='#e9f6ddaa';p.lineWidth=2.5;p.strokeRect(25,20,950,510);p.beginPath();p.moveTo(500,20);p.lineTo(500,530);p.stroke();p.beginPath();p.arc(500,275,71,0,Math.PI*2);p.stroke();for(const x of [25,975]){const d=x===25?1:-1;p.strokeRect(Math.min(x,x+d*145),120,145,310);p.strokeRect(Math.min(x,x+d*55),210,55,130);p.strokeRect(Math.min(x,x-d*18),230,18,90);p.beginPath();p.arc(x+d*145,275,54,x===25?-Math.PI/2:Math.PI/2,x===25?Math.PI/2:Math.PI*1.5);p.stroke();}p.fillStyle='#e9f6ddaa';for(const x of [124,500,876]){p.beginPath();p.arc(x,275,3.5,0,Math.PI*2);p.fill();}m.pitchTexture=bg;stadiumTextures.set(canvas,{key:groundKey,texture:bg})}
- const quiet=document.documentElement.classList.contains('quiet-view')||(reducedMotion??=matchMedia('(prefers-reduced-motion: reduce)')).matches
+ ctx.restore()
+}
+export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.setTransform(w/1000,0,0,h/550,0,0)
+ const ground=c.ground||{club:'TERA',color:'#2e8b6a',trim:'#e8f4ff',style:0},away=c.kits[1].tint
+ const arena=arenaFor(canvas,ground,away);m.pitchTexture=arena.base
+ const quiet=document.documentElement.classList.contains('quiet-view')||!!canvas.closest?.('[data-quiet="true"]')||(reducedMotion??=matchMedia('(prefers-reduced-motion: reduce)')).matches
  if(quiet&&m.tv)m={...m,tv:{...m.tv,party:null,beat:0,replayZoom:false}}
  const party=m.tv?.party;
- const venue=c.ground;
- const names=['SOL NASCENTE','','RED EYES','SEM AVISO','A RODA GIRA','CALDEIRÃO','FORZA MILAN','','FIEL LOUCURA','TAMBORZÃO'];
  const tempo=m.tv?.beat||0;
 
  ctx.save();
@@ -325,27 +544,20 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
     positions[z.id]={x:p.x+f*(x+(i?(decisive?54:38)*Math.cos(angle):0)-p.x),y:p.y+f*(y+(i?(decisive?54:38)*Math.sin(angle):0)-p.y-Math.abs(Math.sin(24*k+party.progress*22+i))*6)};
    });
    const zoom=1+ease*(decisive?1.36:late?1.16:equal?.68:1.05);
-   ctx.translate(-clamp(positions[scorer.id].x*zoom-500,0,1000*(zoom-1)),-clamp(positions[scorer.id].y*zoom-275,0,550*(zoom-1)));
+   ctx.translate(-clamp(sceneX(positions[scorer.id].x)*zoom-500,0,1000*(zoom-1)),-clamp(sceneY(positions[scorer.id].y)*zoom-275,0,550*(zoom-1)));
    ctx.scale(zoom,zoom);
   }
  }
- // Scale the static field only once at the actual backing-store resolution.
- // Camera cuts and goal celebrations sample the original texture directly.
- if(!party&&!m.tv?.replayZoom&&w&&h&&w<=1500&&h<=825&&(w!==1000||h!==550)){
-  const entry=stadiumTextures.get(canvas)
-  let scaled=entry.scaled
-  if(!scaled||scaled.width!==w||scaled.height!==h){
-   scaled=document.createElement('canvas')
-   scaled.width=w;scaled.height=h
-   const field=scaled.getContext('2d',{alpha:false})
-   field.setTransform(w/1000,0,0,h/550,0,0)
-   field.drawImage(entry.texture,0,0)
-   entry.scaled=scaled
-  }
-  ctx.resetTransform()
-  ctx.drawImage(scaled,0,0)
-  ctx.setTransform(w/1000,0,0,h/550,0,0)
- }else ctx.drawImage(m.pitchTexture,0,0);
+ const clockNow=performance.now(),still=quiet||!!c.light
+ // A dangerous attack sends one wave around the ground.
+ const surge=surges.get(canvas),waveAge=surge?(clockNow-surge)/1600:2
+ ctx.drawImage(arena.base,0,0,1000,550)
+ drawCrowd(ctx,arena,clockNow,{still,jump:party&&!quiet?Math.min(1,party.progress*5):0,
+  wave:waveAge<1?waveAge*1.3-.15:party&&!quiet?(party.progress*2.4)%1.3-.15:null})
+ for(const [x,y] of LAMPS)ctx.drawImage(arena.lamp,x-60,y-60,120,120)
+ if(!still)drawFlashes(ctx,clockNow,!!party||waveAge<1)
+ ctx.save();ctx.translate(ARENA.x,ARENA.y);ctx.scale(ARENA.k,ARENA.k)
+ drawNets(ctx,canvas,m.ball,clockNow,quiet)
  // Use already visible poses. Replay traces stop at the current sample.
  if(!party&&(c.highlight||m.tv?.replayZoom)){
   const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
@@ -405,7 +617,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
 
  if(party&&!quiet){
-  ctx.save()
+  ctx.save();ctx.scale(1/ARENA.k,1/ARENA.k);ctx.translate(-ARENA.x,-ARENA.y)
   const confetti=c.ground?.color||'#fcd34d'
   for(let i=0;i<76;i++){
    const t=(party.progress*1.4+i/76)%1
@@ -422,37 +634,13 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    ctx.beginPath();ctx.arc(p.x,p.y,22+120*t,0,Math.PI*2);ctx.stroke();ctx.restore()
   }
  }
- // Waving flags along both terraces.
- for(let j=0;j<14;j++){
-  const surge=party?Math.sin(Math.PI*clamp(party.progress,0,1))*(party.level==='GOL DECISIVO'?1.6:party.level==='EMPATE NO FIM'?1.32:1):0
-  const x=38+j*70,wave=Math.sin((m.tv?.beat||0)+j*2+(party?.progress||0)*21)
-  const y=(j%2?542:7)+(j%2?-1:1)*surge*(6+5*wave)
-  if(surge){
-   ctx.fillStyle=j%2?'#ffd56d':'#d6fdf5'
-   for(let k=0;k<6;k++)ctx.fillRect(x+k*7,y+(j%2?-1:1)*(7+4*Math.sin(k+wave*3)),3,4)
+ if(['Chuva','Garoa'].includes(ground.weather)){
+  ctx.save();ctx.strokeStyle='#cae5ff66';ctx.lineWidth=1.2;ctx.beginPath()
+  for(let i=0;i<(ground.weather==='Chuva'?(c.light?60:180):(c.light?24:65));i++){
+   const y=(i*213+tempo*77)%550,x=(i*127+1100-y*.18)%1000
+   ctx.moveTo(x,y);ctx.lineTo(x-3,y+13)
   }
-  ctx.fillStyle=j%3?c.ground?.color||'#67f4cd':'#fff';
-  ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+20,y-5+wave*3);ctx.lineTo(x+20,y+4+wave*3);ctx.lineTo(x,y+4);ctx.fill()
- }
- if(venue){
-  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 13px system-ui'
-  for(const [x,y] of [[165,0],[665,533]]){
-   ctx.fillStyle=venue.color;ctx.fillRect(x,y,172,17)
-   ctx.fillStyle=venue.trim;ctx.fillRect(x,y,10,17);ctx.fillRect(x+162,y,10,17)
-   ctx.fillStyle='#04132fc9';ctx.fillRect(x+10,y,152,17)
-   ctx.fillStyle='#fff';ctx.fillText(venue.stand?.toUpperCase()||names[venue.style]||venue.club||'TERA',x+86,y+8,148)
-  }
-  ctx.fillStyle='#061025';ctx.fillRect(394,0,212,20);ctx.fillStyle='#ffde62';ctx.font='bold 16px monospace'
-  ctx.fillText((shorts[venue.club]||venue.club||'CASA')+'  '+(m.tv?.score||[0,0]).join(' : ')+'  '+(shorts[m.tv?.away]||m.tv?.away||'VIS'),500,10,200)
-  if(['Chuva','Garoa'].includes(venue.weather)){
-   ctx.strokeStyle='#cae5ff55';ctx.lineWidth=1;ctx.beginPath()
-   for(let i=0;i<(venue.weather==='Chuva'?(c.light?60:180):(c.light?24:65));i++){
-    const y=(i*213+tempo*77)%550,x=(i*127+110-y*.18)%1000
-    ctx.moveTo(x,y);ctx.lineTo(x-2,y+10)
-   }
-   ctx.stroke()
-  }
-  ctx.restore()
+  ctx.stroke();ctx.restore()
  }
  // Separate only the display positions. Preserve the actual contact and the carrier's foot.
  // Scratch points are separate from the timeline. Keep only the active roster.
@@ -490,15 +678,18 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const calm=quiet||c.light
  if(m.flight&&calm){const b=m.ball,dx=b.x-m.flight.from.x,dy=b.y-m.flight.from.y,len=Math.hypot(dx,dy);if(len>5){const f=Math.max(0,1-64/len);ctx.beginPath();ctx.setLineDash([7,8]);ctx.moveTo(m.flight.from.x+dx*f,m.flight.from.y+dy*f);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}}
  if(c.selectable)canvas.targets=positions
- if(!calm&&!party){
+ const auraId=c.aura&&positions[c.aura.id]?c.aura.id:null
+ if(!party){
   const holder=m.owner&&c.byId?.[m.owner],at=holder&&positions[m.owner]
-  if(at)possessionGlow(ctx,at.x,at.y,c.kits[holder.i].tint,smallPitch?15:12)
-  drawTrail(ctx,canvas,m.ball.x,m.ball.y+(m.flight?.curve||0)-(m.flight?.height||0),!!m.flight)
- }else ballTrails.delete(canvas)
+  if(at)possessionRing(ctx,at.x,at.y,c.kits[holder.i].tint,smallPitch?17:13.5,clockNow,calm)
+  if(auraId)drawAura(ctx,positions[auraId].x,positions[auraId].y,c.aura.sector,smallPitch?17:13.5,clockNow,calm)
+ }
+ if(!calm&&!party)drawTrail(ctx,canvas,m.ball.x,m.ball.y+(m.flight?.curve||0)-(m.flight?.height||0),m.flight)
+ else ballTrails.delete(canvas)
  let gait=strides.get(canvas)
  if(!gait||gait.size>48){gait=new Map();strides.set(canvas,gait)}
  const stamp=performance.now()
- let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?8.5:smallPitch?15:12;circle(v.x,v.y+3,r+1,'#00000035');const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
+ let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?9.5:smallPitch?17:13.5;ctx.beginPath();ctx.ellipse(v.x+3,v.y+6,r+1.5,r*.82,0,0,Math.PI*2);ctx.fillStyle='#02140c40';ctx.fill();ctx.beginPath();ctx.ellipse(v.x+2,v.y+4,r*.82,r*.66,0,0,Math.PI*2);ctx.fillStyle='#02140c4d';ctx.fill();const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
  const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&(f?.kind==='shot'||f?.kind==='pass'||f?.kind==='cross')&&u<.49&&f.kicker===z.id
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
@@ -648,8 +839,19 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const nameY=labelY(canvas,active.z.id,nameX,active.v.y,radius,aerial?(compact?66:54):(compact?36:28),compact,positions,ids,m)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.fillStyle='#03182deb';ctx.fillRect(nameX-radius,nameY-(compact?16:12),radius*2,compact?32:24)
  ctx.fillStyle=c.kits[active.z.i].trim;ctx.fillRect(nameX-radius,nameY-(compact?16:12),3,compact?32:24);ctx.fillStyle='#fff';ctx.fillText(name,nameX,nameY,440);}
- const ball=m.ball,lift=m.flight?.height||0;ctx.save();ctx.translate(ball.x,ball.y+(m.flight?.curve||0));ctx.beginPath();ctx.ellipse(0,7,8,3.5,0,0,Math.PI*2);ctx.fillStyle='#00000050';ctx.fill();ctx.translate(0,-lift);ctx.scale(1+lift/85,1+lift/85);ctx.rotate(m.rotation*Math.PI/180);if(['Chuva','Garoa'].includes(c.ground?.weather)){circle(0,0,11,'#07162a','#ffef6a',2)}circle(0,0,8,'#f8fafc','#17221c',.9);ctx.fillStyle='#20252b';ctx.beginPath();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;const x=Math.cos(t)*3.2,y=Math.sin(t)*3.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;ctx.save();ctx.rotate(t);ctx.beginPath();ctx.moveTo(5.2,-1.8);ctx.lineTo(7.7,-1.3);ctx.lineTo(7.7,1.3);ctx.lineTo(5.2,1.8);ctx.lineTo(4.4,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();ctx.restore();
+ const ball=m.ball,lift=m.flight?.height||0;ctx.save();ctx.translate(ball.x,ball.y+(m.flight?.curve||0));ctx.beginPath();ctx.ellipse(0,7,8,3.5,0,0,Math.PI*2);ctx.fillStyle='#00000050';ctx.fill();ctx.translate(0,-lift);ctx.scale(1+lift/85,1+lift/85);ctx.rotate(m.rotation*Math.PI/180);if(['Chuva','Garoa'].includes(c.ground?.weather)){circle(0,0,11,'#07162a','#ffef6a',2)}circle(0,0,8,'#f8fafc','#17221c',.9);ctx.fillStyle='#20252b';ctx.beginPath();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;const x=Math.cos(t)*3.2,y=Math.sin(t)*3.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;ctx.save();ctx.rotate(t);ctx.beginPath();ctx.moveTo(5.2,-1.8);ctx.lineTo(7.7,-1.3);ctx.lineTo(7.7,1.3);ctx.lineTo(5.2,1.8);ctx.lineTo(4.4,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();
+ if(!calm&&!party){
+  const hit=m.contact?'c'+m.contact.victim+'/'+m.contact.opponent:null
+  const keeper=m.flight?.kind==='shot'&&positions[m.flight.keeper]
+  const saved=keeper&&Math.hypot(keeper.x-ball.x,keeper.y-ball.y)<26?'s'+m.flight.keeper:null
+  drawSparks(ctx,canvas,saved||hit,saved?ball:hit&&positions[m.contact.victim],saved?'#4fd8ff':'#ff3b52')
+ }
+ ctx.restore();ctx.restore();
+ if(c.ground)drawScorebug(ctx,ground,c.kits,m.tv?.score||[0,0],m.tv?.away)
 }
+// Ask for a crowd wave on the next frames of this pitch.
+const surges=new WeakMap()
+export function crowdSurge(canvas){if(canvas)surges.set(canvas,performance.now())}
 
 // Only action locations are counted. Each column of pressure covers five minutes.
 export function drawTrends(canvas,{heat,pressure}){

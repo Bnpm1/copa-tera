@@ -1,7 +1,8 @@
-// Avisos curtos sobre o campo, usados pela Copa Tera e pela Tera TV.
+// Avisos sobre o campo, usados pela Copa Tera e pela Tera TV.
 // Só apresentação: nada aqui altera a partida.
 const kinds={
- goal:{title:'GOL!',icon:'⚽',ms:1700,rank:3},
+ goal:{title:'GOOOL!',icon:'⚽',ms:2600,rank:4},
+ aura:{title:'Aura ativada',icon:'✦',ms:1800,rank:3},
  red:{title:'Cartão vermelho',icon:'🟥',ms:2400,rank:2},
  yellow:{title:'Cartão amarelo',icon:'🟨',ms:2000,rank:1},
  injury:{title:'Lesão',icon:'✚',ms:2000,rank:1},
@@ -9,33 +10,53 @@ const kinds={
  foul:{title:'Falta',icon:'✋',ms:1500,rank:0},
  danger:{title:'Ataque perigoso',icon:'»',ms:1500,rank:0}
 }
+export const auraNames={GOL:'Muralha lendária',ZAG:'Corte salvador',MEI:'Visão de jogo',ATA:'Instinto de artilheiro'}
 // Which notice a revealed match event deserves, if any.
 export function noticeFor({type,card,goal}){
  if(goal||type==='goal')return 'goal'
  if(type==='red')return 'red'
  if(card)return 'yellow'
- return ['corner','foul','injury'].includes(type)?type:null
+ return ['corner','foul','injury','aura'].includes(type)?type:null
+}
+const make=(tag,className,text)=>{
+ const node=document.createElement(tag)
+ if(className)node.className=className
+ if(text)node.textContent=text
+ return node
 }
 export function createOverlay(host){
- const layer=document.createElement('div')
- layer.className='event-layer';layer.setAttribute('role','status');layer.setAttribute('aria-live','polite')
+ const layer=make('div','event-layer')
+ layer.setAttribute('role','status');layer.setAttribute('aria-live','polite')
  host.append(layer)
  let timer,playing,queued
  function clear(){
-  clearTimeout(timer);playing=queued=null;layer.replaceChildren()
+  clearTimeout(timer);playing=queued=null;layer.replaceChildren();host.classList.remove('field-shake')
  }
  function play(item){
   const kind=kinds[item.kind]
   playing=item
-  const box=document.createElement('div'),icon=document.createElement('i'),text=document.createElement('div')
-  const title=document.createElement('strong'),detail=document.createElement('span')
-  box.className='event-notice '+item.kind
-  box.style.setProperty('--team',item.color||'#67f4cd')
+  const box=make('div','event-notice '+item.kind),text=make('div','notice-text')
+  box.style.setProperty('--team',item.color||'#2ef2c2')
   box.style.setProperty('--life',kind.ms+'ms')
-  icon.textContent=kind.icon;icon.setAttribute('aria-hidden','true')
-  title.textContent=kind.title
-  detail.textContent=item.detail||''
-  text.append(title,detail);box.append(icon,text)
+  const icon=make('i','notice-icon',kind.icon);icon.setAttribute('aria-hidden','true')
+  const title=make('strong','',kind.title),detail=make('span','',item.detail||'')
+  host.classList.remove('field-shake')
+  if(item.kind==='goal'){
+   // Crest, then the shout, then the scorer.
+   const crest=make('i','notice-crest');crest.setAttribute('aria-hidden','true')
+   if(item.crest)crest.append(item.crest);else crest.textContent=kind.icon
+   text.append(title,detail)
+   box.append(make('b','speed-lines'),crest,text)
+   void host.offsetWidth
+   host.classList.add('field-shake')
+  }else if(item.kind==='aura'){
+   box.dataset.sector=item.sector||'MEI'
+   const move=make('em','',auraNames[item.sector]||'')
+   text.append(title,detail,move)
+   box.append(make('b','speed-lines'),icon,text)
+  }else{
+   text.append(title,detail);box.append(icon,text)
+  }
   layer.replaceChildren(box)
   timer=setTimeout(()=>{
    const next=queued
@@ -44,10 +65,10 @@ export function createOverlay(host){
   },kind.ms)
  }
  return {
-  // A goal or a red card interrupts. Smaller notices wait their turn, one deep.
-  show(kind,{detail,color}={}){
+  // A goal, an aura or a red card interrupts. Smaller notices wait, one deep.
+  show(kind,options={}){
    if(!kinds[kind]||document.hidden)return
-   const item={kind,detail,color}
+   const item={...options,kind}
    if(!playing)return play(item)
    if(kinds[kind].rank>kinds[playing.kind].rank){clearTimeout(timer);queued=null;return play(item)}
    if(kind!=='danger'&&(!queued||kinds[kind].rank>=kinds[queued.kind].rank))queued=item
