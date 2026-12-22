@@ -6249,6 +6249,8 @@ function studioReport(r,key){
 // Share of the revealed playback time with the ball at each side's feet.
 // Read-only: the simulation and the saved result are untouched.
 function possessionShare(timeline,events){
+ // A handful of plays reads as 100 × 0; wait for a fairer sample.
+ if(events<6)return null
  const time=[0,0]
  for(let i=0;i<Math.min(events*4,timeline?.length||0);i++)for(const seg of timeline[i]?.segments||[]){
   const side=seg.sides?.[seg.end?.owner??seg.start?.owner]
@@ -6945,7 +6947,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   }catch(e){ResetError('Falha ao reiniciar. Seu progresso foi mantido. '+e.message);}finally{Batch('');}
  }
  const onPlayer=(p,t)=>Card({p,t});
- if(!ready)return <div className="min-h-screen bg-zinc-950 p-10 text-amber-400">Carregando competições…</div>;
+ if(!ready)return <div className="skeleton-screen min-h-screen bg-zinc-950 p-10 text-amber-400" role="status"><span>Carregando competições…</span><i/><i/><i/></div>;
  return <div data-contrast={!!reading?.contrast} data-large={!!reading?.large} data-quiet={!!reading?.quiet} data-tab={tab} data-series={isLeague?div:undefined} className="tera-shell min-h-screen bg-zinc-950 text-zinc-100 antialiased"><button className="v-skip" onClick={()=>content.current?.focus()}>Ir ao conteúdo</button>{batch&&<div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 text-xl text-amber-300" role="status">Simulando • {batch}</div>}<header className="tera-header sticky top-0 z-30">
  {career&&saveError&&<div role="alert" className="sticky top-0 z-50 flex flex-wrap items-center gap-3 bg-red-950 p-3 text-white">Alterações não salvas. {saveError}<Btn onClick={()=>retry(i=>i+1)}>Tentar novamente</Btn><Btn onClick={backup}>Exportar backup</Btn></div>}
  <div className="topline"><div className="flex items-center gap-2"><span className="tera-logo"><Trophy size={21}/></span><button type="button" className="tera-brand text-xl italic cv-brand" data-mode={isLeague?'league':tab==='friendly'?'friendly':'cup'} aria-keyshortcuts="Control+k Meta+k" aria-label="Ir para uma seção" title="Ir para uma seção · Ctrl K" onClick={()=>Jump('')}>{isLeague?'LIGA':tab==='friendly'?'FUT':'COPA'} <span>TERA</span></button>

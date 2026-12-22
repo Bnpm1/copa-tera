@@ -194,7 +194,7 @@ export default function Session({ children, admin = false, career = false }) {
           {career ? <>Fut<span>Tera</span></> : <>Tera<span>Club</span></>}
         </h1>
         {loading ? (
-          <p role="status">Conectando…</p>
+          <p role="status" className="connecting">Conectando…</p>
         ) : session ? (
           <>
             <p>A organização ainda não publicou os clubes.</p>

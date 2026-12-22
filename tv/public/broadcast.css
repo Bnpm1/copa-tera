@@ -153,3 +153,19 @@ body #stats b.changed{animation:bump .6s var(--ease)}
 .quiet-view .event-notice,.quiet-view .event-layer{animation:none!important}
 @media(prefers-reduced-motion:reduce){.event-notice,.event-layer,body #score.bump,body #bug b.bump,body #match aside li.fresh,body #stats b.changed{animation:none!important}body #stats i,.possession .possession-track i{transition:none}}
 @media(min-width:901px) and (max-height:900px){#possession{margin-bottom:5px;font-size:15px}#possession small{display:none}}
+
+/* Carregamento: esqueletos e barra de conexão, só com transform */
+.skeleton-screen{display:grid;gap:12px;align-content:start;padding:24px}
+.skeleton-screen>span{font-family:var(--sport);font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.skeleton-screen>i{position:relative;height:72px;border-radius:12px;background:#8fb4d414;overflow:hidden}
+.skeleton-screen>i:first-of-type{height:120px}
+.skeleton-screen>i::after,#lobby.connecting #notice::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#8fe9d633,transparent);animation:tera-shimmer 1.2s linear infinite}
+#lobby.connecting #notice{position:relative;overflow:hidden}
+@keyframes tera-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* Troca de telas: só opacidade, para não deslocar elementos fixos */
+main>section:not([hidden]),#match>#stats:not([hidden]),.tera-main>*{animation:tera-in var(--move) var(--ease)}
+@keyframes tera-in{from{opacity:0}to{opacity:1}}
+body :focus-visible{outline:2px solid #69eed5;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){main>section:not([hidden]),#match>#stats:not([hidden]),.tera-main>*,.skeleton-screen>i::after,#lobby.connecting #notice::after{animation:none!important}}
+.tera-shell[data-quiet=true] .tera-main>*,.quiet-view :is(main>section,#stats,.skeleton-screen>i::after,#notice::after){animation:none!important}
