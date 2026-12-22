@@ -530,7 +530,6 @@ nav [data-view][aria-pressed=true]{color:#052026;background:#76f4cf;box-shadow:n
 #chat-count{left:0;right:auto;bottom:10px}
 #pip{background:#143851;color:#9cffe1}
 .mini-field #screen .field{position:fixed;z-index:16;bottom:18px;left:14px;width:min(44vw,490px);box-shadow:0 12px 40px #000b;border:2px solid #75e7ba;border-radius:12px}
-.mini-field #pip{position:fixed;bottom:20px;left:16px;z-index:17}
 @media(min-width:800px) and (max-width:1023px){
  body.has-chat{padding-right:310px}
  .has-chat #roomChat:not([hidden]){width:295px}

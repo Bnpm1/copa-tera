@@ -1,0 +1,74 @@
+/* Identidade arcade da Copa Tera e da Tera TV. Carregada depois dos estilos base. */
+
+/* ───────── Densidade: mais informação na mesma tela ───────── */
+@media(min-width:901px){
+ /* Copa Tera: a escala em rem encolhe junto, com piso de leitura abaixo. */
+ html:has(.tera-shell){font-size:87.5%}
+ .tera-shell .text-xs{font-size:12px}
+ .tera-shell .text-sm{font-size:13px}
+ .tera-shell .tera-header>div:first-child{padding-block:6px}
+ .tera-shell .tera-header .tera-nav button{padding-block:7px;min-height:0}
+ .tera-shell .tera-header .tera-logo{width:30px;height:30px}
+ .tera-shell .tera-main{padding-block:14px 40px}
+ .tera-shell .tera-main .tera-panel.p-6{padding:14px}
+ .tera-shell .tera-score{margin-block:8px;padding-block:10px}
+ .tera-shell .tera-score>div>:is(img,svg){width:56px!important;height:56px!important}
+ .tera-shell .tera-score .tera-digits{font-size:36px}
+ .tera-shell .broadcast:not(.stadium-view) .playing-tv .pitch-wrap{max-width:min(920px,calc((100vh - 270px)*1.81))!important;margin-block:6px}
+
+ .tera-shell .tera-header .tera-nav button{flex-direction:row;gap:5px}
+ .tera-shell .champion{padding:18px;gap:8px}
+ .tera-shell .champion h2{font-size:26px;margin:6px 0}
+ .tera-shell .champion>:last-child{width:84px!important;height:84px!important}
+ .tera-shell .champion button{margin-top:10px}
+ .tera-shell .clubs{gap:8px}
+ .tera-shell .clubs>div{padding:9px 5px}
+ .tera-shell .clubs :is(img,svg){max-width:44px;max-height:44px}
+
+ /* Tera TV */
+ body>header{min-height:48px;height:48px;padding-block:0}
+ body>header .logo{font-size:21px}
+ body>header .logo svg{width:28px;height:28px}
+ body>header button{padding:6px 12px;font-size:13px}
+ body nav:not([hidden]){padding:5px 0}
+ body nav button[data-view]{min-height:30px;padding:4px 12px;font-size:15px}
+ body #venue{margin:0 0 3px;font-size:11px}
+ body #match .score{padding:3px 0;margin-bottom:6px}
+ body #match .score :is(#home,#away){font-size:clamp(19px,1.7vw,27px)}
+ body #match .score :is(#home,#away) :is(img,span[data-id]){width:44px;height:44px}
+ body #match .score #score{font-size:34px}
+ body #match .score #clock{font-size:16px}
+ body #match .score #stage{line-height:1.2}
+ body #screen .bar,body #match aside .bar{padding:5px 12px}
+ body #screen .bar b,body #match aside .bar b{font-size:16px}
+ body #match aside li{padding:7px 12px;font-size:13px}
+ body #screen .tools{padding:6px 12px}
+ body #screen .tools button{padding:6px 10px}
+ body h1{font-size:clamp(40px,5vw,72px);margin:18px 0}
+ body h2{font-size:clamp(19px,2vw,26px)}
+ body #standings .table{font-size:15px}
+ body .table div,body #stats>div{padding-block:6px}
+ body details{margin-top:8px}
+ body summary{padding:9px 12px}
+ body .tv-chances{margin:0 0 6px;padding:2px 12px}
+ body .tv-chances summary{padding:2px 0;font-size:13px}
+ body .possession{margin-bottom:5px;font-size:15px}
+ body .possession small{display:none}
+ /* O campo inteiro cabe na altura da janela. */
+ body #screen .field canvas{max-height:max(330px,calc(100vh - 300px));margin-inline:auto;width:auto;max-width:100%}
+}
+@media(max-width:600px){
+ body>header{height:auto;min-height:52px}
+ /* Abas numa linha só, com rolagem, no lugar de três linhas de botões. */
+ body nav:not([hidden]){display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;gap:6px}
+ body nav button[data-view]{flex:none;min-height:44px;padding:8px 12px;font-size:15px}
+ body #venue{font-size:10px;margin:2px 0}
+}
+
+/* ───────── PiP: botão sobre o campo ───────── */
+body #screen .field #pip{position:absolute;right:8px;bottom:8px;z-index:6;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:0;background:#070a14cc;color:#2ef2c2;border:0;box-shadow:inset 0 0 0 1px #2ef2c266;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+body #screen .field #pip:is(:hover,[aria-pressed=true]){background:#2ef2c2;color:#04121f}
+body #screen .field #pip:focus-visible{outline-offset:-4px}
+#pip svg{width:22px;height:22px}
+#pip span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.opening #screen #pip{display:none}

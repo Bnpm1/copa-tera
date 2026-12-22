@@ -1274,12 +1274,14 @@ const pipButton=$('#pip'),pipCanvas=$('#screen canvas')
 const pipVideo=document.createElement('video')
 pipVideo.muted=true
 pipVideo.playsInline=true
+// The button is an icon over the pitch; its label stays readable to assistive tech.
+function pipLabel(text){pipButton.querySelector('span').textContent=text;pipButton.title=text}
 function stopMini(){
  pipVideo.srcObject?.getTracks().forEach(track=>track.stop())
  pipVideo.srcObject=null
  document.body.classList.remove('mini-field')
  pipButton.setAttribute('aria-pressed','false')
- pipButton.textContent='Miniatura · PiP'
+ pipLabel('Miniatura · PiP')
 }
 pipVideo.addEventListener('leavepictureinpicture',stopMini)
 pipButton.onclick=async()=>{
@@ -1291,11 +1293,11 @@ pipButton.onclick=async()=>{
   pipVideo.srcObject=pipCanvas.captureStream(30)
   await pipVideo.play()
   await pipVideo.requestPictureInPicture()
-  pipButton.textContent='Fechar PiP'
+  pipLabel('Fechar PiP')
  }catch{
   stopMini()
   document.body.classList.add('mini-field')
-  pipButton.textContent='Fechar miniatura local'
+  pipLabel('Fechar miniatura local')
  }finally{
   pipButton.disabled=false
   pipButton.setAttribute('aria-pressed','true')
