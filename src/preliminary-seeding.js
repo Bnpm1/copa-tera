@@ -1,7 +1,7 @@
 const stageOrder = gameId => {
-  if (/^P\\d/.test(gameId)) return 0
-  if (/^(?:Q\\d|UQ\\d)/.test(gameId)) return 1
-  if (/^(?:S\\d|US\\d|L1)/.test(gameId)) return 2
+  if (/^P\d/.test(gameId)) return 0
+  if (/^(?:Q\d|UQ\d)/.test(gameId)) return 1
+  if (/^(?:S\d|US\d|L1)/.test(gameId)) return 2
   if (gameId === 'B' || /^L2/.test(gameId)) return 3
   if (gameId === 'F' || gameId === 'UF' || gameId === 'LS') return 4
   if (gameId === 'LF') return 5
