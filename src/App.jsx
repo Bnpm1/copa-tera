@@ -4050,11 +4050,60 @@ function makePlaybackBudget(timeline,events,debt=0){
  const required=floor.reduce((a,b)=>a+b,0)
  const display=required>=target?floor:allocatePlayback(weights,floor,target)
  display.forEach((ms,i)=>{timeline[i].displayMs=ms})
+ linkPaces(timeline,display)
  return budgets;
+}
+// Ritmo da emenda entre fases vizinhas, relativo ao ritmo médio de cada uma.
+function linkPaces(timeline,display){
+ const pace=display.map((ms,i)=>ms/Math.max(1,timeline[i].duration))
+ for(let i=0;i<display.length;i++){
+  const before=i?Math.sqrt(pace[i-1]*pace[i]):null,after=i+1<display.length?Math.sqrt(pace[i]*pace[i+1]):null
+  timeline[i].paceIn=before&&clamp(before/pace[i],.5,2)
+  timeline[i].paceOut=after&&clamp(after/pace[i],.5,2)
+  delete timeline[i].playbackMap
+ }
 }
 function presentationMs(frame,nominal){return frame?.displayMs??nominal}
 
 // Contact confirmation receives at least 180 ms at 1x without changing the phase deadline.
+// O ritmo de exibição muda devagar. Sem isso, o campo inteiro acelera e freia
+// a cada amostra, conforme o atleta mais rápido do instante. A soma do tempo
+// da fase continua a mesma, então as velocidades da transmissão não mudam.
+function steadyClock(parts,free,frame){
+ const run=parts.filter(p=>!p.hold),total=run.reduce((n,p)=>n+p.duration,0)
+ if(run.length<3||total<=0||free<=0)return
+ let pace=run.map(p=>p.play/p.duration)
+ for(let pass=0;pass<14;pass++)pace=pace.map((v,i)=>(2*v+(pace[i-1]??v)+(pace[i+1]??v))/4)
+ // Cada emenda entre fases usa um ritmo comum às duas.
+ const mean=free/total,edge=Math.min(420,total*.45),enter=frame.paceIn&&mean*frame.paceIn,leave=frame.paceOut&&mean*frame.paceOut
+ let at=0,fixed=0,open=0
+ const plan=run.map((p,i)=>{
+  const t=at+p.duration/2;at+=p.duration
+  const head=enter?Math.max(0,1-t/edge)**2:0,tail=leave?Math.max(0,1-(total-t)/edge)**2:0
+  const pin=head*(enter||0)+tail*(leave||0),rest=Math.max(0,1-head-tail)*pace[i]
+  fixed+=pin*p.duration;open+=rest*p.duration
+  return {pin,rest}
+ })
+ // Se as emendas pedirem tempo demais, a fase fica só com o ritmo suavizado.
+ const scale=open>0?(free-fixed)/open:0
+ if(scale<.45||scale>2.2){const k=free/run.reduce((n,p,i)=>n+pace[i]*p.duration,0);run.forEach((p,i)=>{p.play=pace[i]*k*p.duration});return}
+ run.forEach((p,i)=>{p.play=(plan[i].pin+plan[i].rest*scale)*p.duration})
+}
+// Mesmo teto de velocidade da calibração: suavizar nunca acelera um atleta.
+function capPace(parts,free){
+ const run=parts.filter(p=>!p.hold),floor=run.map(p=>(p.run||0)*1000/(60*2.79)),locked=new Set()
+ if(floor.reduce((n,v)=>n+v,0)>=free)return
+ for(let pass=0;pass<8;pass++){
+  let found=false
+  run.forEach((p,i)=>{if(!locked.has(i)&&p.play<floor[i]){locked.add(i);found=true}})
+  if(!found)return
+  let fixed=0,open=0
+  run.forEach((p,i)=>{if(locked.has(i)){p.play=floor[i];fixed+=floor[i]}else open+=p.play})
+  if(open<=0)return
+  const k=(free-fixed)/open
+  run.forEach((p,i)=>{if(!locked.has(i))p.play*=k})
+ }
+}
 function radarPlaybackMap(frame,budget){
  if(frame.playbackMap?.budget===budget)return frame.playbackMap;
  const parts=[];
@@ -4105,6 +4154,8 @@ function radarPlaybackMap(frame,budget){
  // Reserve enough time for motion first, then distribute the rest by flight and pace.
  const share=distance?Math.min(.998,distance*1000/(60*2.5*free)):0
  for(const p of parts)p.play=p.hold?reserve:free*((1-share)*p.weight/weight+share*p.run/(distance||1));
+ steadyClock(parts,free,frame);
+ capPace(parts,free);
  parts.at(-1).play+=budget-parts.reduce((n,p)=>n+p.play,0);
  return frame.playbackMap={budget,parts};
 }
