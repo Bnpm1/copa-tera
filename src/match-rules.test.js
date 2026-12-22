@@ -9,10 +9,10 @@ test('a área de pênalti respeita a orientação dos dois ataques', () => {
   assert.equal(isPenaltyArea({x:900,y:500},0), false);
 });
 
-test('faltas ficam um pouco mais prováveis perto da área e defesa perde 10% de influência', () => {
+test('faltas ficam um pouco mais prováveis perto da área e a IA usa 70% do atributo defensivo', () => {
   assert.equal(foulAreaBoost(79.99), 0);
   assert.equal(foulAreaBoost(80), .03);
-  assert.equal(defensiveAI(80), 72);
+  assert.ok(Math.abs(defensiveAI(80) - 56) < 1e-9);
 });
 
 test('pênalti pode ir no meio, passar por cima ou ser defendido no centro', () => {

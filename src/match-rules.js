@@ -1,4 +1,4 @@
-export const defensiveAI = value => value * .9;
+export const defensiveAI = value => value * .7;
 
 export function isPenaltyArea(point, side) {
   if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;

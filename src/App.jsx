@@ -634,7 +634,7 @@ function interceptionRisk(a,b,foes,skill){
  for(const v of foes){
   const t=clamp(((v.x-a.x)*dx+(v.y-a.y)*dy)/(len*len),.12,1);
   const gap=Math.hypot(a.x+dx*t-v.x,a.y+dy*t-v.y);
-  const available=len*t/(240+skill*1.9)-(.42-v.read*.0026);
+  const available=len*t/(240+skill*1.9)-(.46-v.read*.0026);
   risk=Math.max(risk,clamp((available*v.speed+26-gap)/54,0,1));
  }
  return risk;
@@ -2606,7 +2606,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    }
    // Keep the block compact between touches. Preserve planned contacts and restarts.
    if(!restart&&z.id!==focus&&!overrides[z.id]&&z.id!==duelPreview?.opponent){
-    if((beaten.get(z.id)||0)>k)limit*=.32;
+    if((beaten.get(z.id)||0)>k)limit*=.29;
     const effort=activeRun?(pi===0?.53:z===screen?.47:.37):.19
     limit*=role==='GOL'?.39:effort*(currentPlay.minute>90&&!activeRun?.85:1)
     if(spare&&!attacking&&role==='MEI'&&pi<0)limit*=1.22
@@ -3566,7 +3566,7 @@ function radarPlanner(home,away,interval=true,compile=null){
      const read=sign*habit.side+(chain?habit.chain:0)+(shield?habit.shield:0)
      const cover=team(1-side).some(q=>q!==marker&&q.p.pos!=='GOL'&&(pose.players[q.id].x-b.x)*d>0&&radarDistance(pose.players[q.id],b)<115)
      const careful=tactics[1-side]?.booked?.includes(marker.id)
-     const reach=(careful?7.2:11.7)-bodies[marker.id].fatigue*3+defensiveAbility(marker.p)*.20-(shield?6:0)+read*4
+     const reach=(careful?6.4:10.4)-bodies[marker.id].fatigue*3+defensiveAbility(marker.p)*.176-(shield?6:0)+read*4
      const gap=radarDistance(v,b)
      // Remember failed challenges against this carrier; an outside screen buys time.
      const caution=habit.caution||0
@@ -3610,7 +3610,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     const ball=pose.ball
     const marker=nearest(team(1-side).filter(z=>z.p.pos!=='GOL'),ball)
     const dist=radarDistance(pose.players[marker.id],ball)
-    const reach=13.5+defensiveAbility(marker.p)*.20-(shield?5:0)
+    const reach=12+defensiveAbility(marker.p)*.176-(shield?5:0)
     if(dist<reach&&!tactics[1-side]?.booked?.includes(marker.id)&&!(beaten.get(marker.id)>k)){
      e.type='tackle';e.other=marker.id;e.skill='desarmado';e.exitSteal=true
      e.text=marker.p.name+' recupera a bola na saída do drible de '+actor.p.name+'.'
@@ -3646,12 +3646,12 @@ function radarPlanner(home,away,interval=true,compile=null){
    const catchHold=sweep&&c.at(-1).kind==='hold'?c.pop():null
    if(sweep)shotFlight.jump=Object.fromEntries(team(1-side).map(z=>[z.id,10+detailValue(z.p.detail,'jump')*.095]))
    if(sweep&&e.wall)shotFlight.wall=e.wall
-   if(sweep)shotFlight.reach=Object.fromEntries(team(1-side).filter(z=>z.p.pos!=='GOL').map(z=>[z.id,5.4+defensiveAbility(z.p)*.0585]))
+   if(sweep)shotFlight.reach=Object.fromEntries(team(1-side).filter(z=>z.p.pos!=='GOL').map(z=>[z.id,4.8+defensiveAbility(z.p)*.052]))
    if(sweep&&e.wall?.low)shotFlight.reach[e.wall.low]=18
    const flight=c.at(-1)
    if(flight?.kind==='pass'&&flight.end.owner)e.scanned=flight.duration>380
    const check=stream&&!flight?.offside&&!delivery&&['pass','cross','miss'].includes(flight?.kind)
-   if(check)flight.reach=Object.fromEntries(team(1-side).map(z=>[z.id,7.2+defensiveAbility(z.p)*.0675]))
+   if(check)flight.reach=Object.fromEntries(team(1-side).map(z=>[z.id,6.4+defensiveAbility(z.p)*.06]))
    phase(c,e.followUp?0:LIVE_PHASE_MS[2]);
    // During a penalty only the goalkeeper may intervene. The score
    // and the event log are committed after checking the goal plane.
