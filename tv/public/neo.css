@@ -325,6 +325,26 @@
  :root:root .tera-shell .quick-path.club-tabs button{padding-inline:12px}
 }
 
+/* ───────── Impacto & Dados ───────── */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 20px;border:1px solid var(--hair);border-radius:6px;background:var(--panel);box-shadow:var(--lift)}
+.kpis>div{display:grid;gap:6px;padding:20px 22px;min-width:0}
+.kpis>div+div{border-left:1px solid var(--hair)}
+.kpis span{font-size:14px;color:var(--soft)}
+.kpis strong{font:700 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.kpis small{font-size:13px;color:#c6d2ee;overflow-wrap:anywhere}
+.data-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,240px) auto;gap:12px;align-items:start;margin:0 0 14px}
+:root:root .tera-shell .tera-main .data-tools>.filter-drawer{margin:0;padding:0 16px}
+:root:root .tera-shell .data-tools>.filter-drawer>summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}
+:root:root .tera-shell .data-tools>.filter-drawer[open]{grid-column:1/-1;padding-bottom:16px}
+.data-tools .data-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.data-tools p{margin:14px 0 0;font-size:14px;color:var(--soft)}
+@media(max-width:760px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpis>div{padding:14px 16px}.kpis strong{font-size:30px}
+ .kpis>div:nth-child(3){border-left:0}.kpis>div:nth-child(n+3){border-top:1px solid var(--hair)}
+ .data-tools,.data-tools .data-filters{grid-template-columns:minmax(0,1fr)}
+}
+
 /* ───────── Celular ───────── */
 @media(max-width:860px){
  :root:root .tera-header .site-nav{display:block;padding:0}
