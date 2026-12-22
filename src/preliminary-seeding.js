@@ -21,7 +21,7 @@ export function worstPreviousEdition(previous, archive, ids, count) {
 
   const stats = new Map()
   const entry = id => {
-    if (!stats.has(id)) stats.set(id, { stage: -1, wins: 0, diff: 0, goals: 0, played: 0 })
+    if (!stats.has(id)) stats.set(id, { stage: -1, wins: 0, exitDiff: 0, diff: 0, goals: 0, played: 0 })
     return stats.get(id)
   }
   for (const row of games) {
@@ -32,16 +32,17 @@ export function worstPreviousEdition(previous, archive, ids, count) {
       : score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1
     teams.forEach((id, i) => {
       const s = entry(id), other = 1 - i
-      s.stage = Math.max(s.stage, stage)
+      const goalDiff = Number(score[i] || 0) - Number(score[other] || 0)
+      if (stage >= s.stage) { s.stage = stage; s.exitDiff = goalDiff }
       s.played++
-      s.diff += Number(score[i] || 0) - Number(score[other] || 0)
+      s.diff += goalDiff
       s.goals += Number(score[i] || 0)
       if (side === i) s.wins++
     })
   }
   return [...ids].sort((a, b) => {
-    const x = stats.get(a) || { stage: -1, wins: 0, diff: 0, goals: 0 }
+    const x = stats.get(a) || { stage: -1, wins: 0, exitDiff: 0, diff: 0, goals: 0 }
     const y = stats.get(b) || { stage: -1, wins: 0, diff: 0, goals: 0 }
-    return x.stage - y.stage || x.wins - y.wins || x.diff - y.diff || x.goals - y.goals || String(a).localeCompare(String(b))
+    return x.stage - y.stage || x.wins - y.wins || x.exitDiff - y.exitDiff || x.diff - y.diff || x.goals - y.goals || String(a).localeCompare(String(b))
   }).slice(0, count)
 }
