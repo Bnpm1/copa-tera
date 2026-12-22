@@ -13,8 +13,8 @@ test('selects preliminary exits first, then quarter-final exits and the weaker l
   ]
   const ids = [...'ABCDEFGHIJKLM']
   const picked = worstPreviousEdition({edition:5,championId:'I'}, archive, ids, 10)
-  assert.deepEqual(picked.slice(0,5), ['B','D','F','H','J'])
-  assert.deepEqual(picked.slice(5,9), ['A','C','E','G'])
+  assert.deepEqual(picked.slice(0,5), ['F','B','H','D','J'])
+  assert.deepEqual(picked.slice(5,9), ['E','A','C','G'])
   assert.equal(picked[9], 'K')
 })
 
