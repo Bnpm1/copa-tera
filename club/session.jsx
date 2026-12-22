@@ -124,6 +124,7 @@ export default function Session({ children, admin = false, career = false }) {
                 setSession({
                   member,
                   uid: user.uid,
+                  db,
                   audit: guarded(async (cursor) => {
                     const rows = await getDocs(
                       query(
