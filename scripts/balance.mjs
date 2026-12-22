@@ -1,6 +1,8 @@
 // node scripts/balance.mjs 5000 0 5 10 15 20 25 27 28 35 44
 // SEED controls repeatability. DRAMA=0 uses the calmer match mode.
 import {readFileSync} from 'node:fs';
+import * as rules from '../src/match-rules.js';
+import * as extra from '../src/extra-time.js';
 const s=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
 const line=p=>s.split('\n').find(l=>l.startsWith(p));
 const cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1));
@@ -8,7 +10,7 @@ const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURA
 let seed=Number(process.env.SEED||1234);
 const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const {TACTICS,athlete,simulate,strength}=Function('Math',source+'\nreturn {TACTICS,athlete,simulate,strength}')(rng);
+const {TACTICS,athlete,simulate,strength}=Function('Math','defensiveScale','inPenaltyArea','foulAreaBoost','penaltyFlight','advanceMatchEnd','shouldPlayExtraTime',source+'\nreturn {TACTICS,athlete,simulate,strength}')(rng,rules.defensiveAI,rules.isPenaltyArea,rules.foulAreaBoost,rules.penaltyFlight,extra.advanceMatchEnd,extra.shouldPlayExtraTime);
 let formation='4-3-3';
 function club(id,ovr){
  return {id,name:id,formation,players:TACTICS[formation].map(([pos],i)=>({...athlete('base'+i,'Atleta '+i,pos,ovr),id:id+i}))};
