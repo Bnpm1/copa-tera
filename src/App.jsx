@@ -1567,7 +1567,7 @@ function* playMinutes(home,away,opts={}){
    play.reversal=reversal
    const setPiece=directFreeKick?clamp(.074+(detailValue(p.detail,'curve')-read)*.0012+(242-range)*.00039-Math.abs(point.y-275)*.00013,.016,.16):null
    // A header may only be blocked by a defender swept by the flight.
-   const deny=delivery||directFreeKick?0:clamp((23-release.gap)/72,0,.3)
+   const deny=delivery||directFreeKick?0:clamp((23-release.gap)/90,0,.24)
    const u=(roll-deny)/(1-deny)
    const set=!uncovered&&!reversal&&!screened&&available>.12&&Math.abs(movement)<radius*.75
    // A low block uses the feet only with a clear sight line and time to plant.
@@ -1581,8 +1581,8 @@ function* playMinutes(home,away,opts={}){
     (footBlock?.14*clamp((read-25)/60,.25,1)*clamp(available/.25,.6,1):0)
    const setForSecond=followUp&&last?.type==='save'&&available>.085&&plantGap<radius&&!uncovered
    // Roll accuracy only. The draft is committed after the sweep.
-   const accuracy=clamp(.39+(finish-65)*.0028+(170-range)*.00085-unstable*.16+
-    (clean?.028:0)-(finishStyle==='forte'?.026:0),.19,.63)
+   const accuracy=clamp(.45+(finish-65)*.0028+(170-range)*.00085-unstable*.16+
+    (clean?.028:0)-(finishStyle==='forte'?.026:0),.19,.69)
    // A redirected header loses accuracy with distance and an unstable take-off.
    const inFrame=delivery?clamp(.52+quality*.15+(finish-60)*.002-
     (delivery.control==='cabeça'?.10+.12*unstable+clamp((range-78)*.0012,0,.19):0),.24,.74):
@@ -3679,7 +3679,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    const catchHold=sweep&&c.at(-1).kind==='hold'?c.pop():null
    if(sweep)shotFlight.jump=Object.fromEntries(team(1-side).map(z=>[z.id,10+detailValue(z.p.detail,'jump')*.095]))
    if(sweep&&e.wall)shotFlight.wall=e.wall
-   if(sweep)shotFlight.reach=Object.fromEntries(team(1-side).filter(z=>z.p.pos!=='GOL').map(z=>[z.id,4.8+defensiveAbility(z.p)*.052]))
+   if(sweep)shotFlight.reach=Object.fromEntries(team(1-side).filter(z=>z.p.pos!=='GOL').map(z=>[z.id,4.3+defensiveAbility(z.p)*.047]))
    if(sweep&&e.wall?.low)shotFlight.reach[e.wall.low]=18
    const flight=c.at(-1)
    if(flight?.kind==='pass'&&flight.end.owner)e.scanned=flight.duration>380
