@@ -18,10 +18,11 @@ const {chromium}=require('playwright'),fs=require('node:fs');
   }
   await p.setViewportSize({width:1366,height:800});
  }
- const nav=async id=>{await host.locator('.tera-nav button').nth(id).click();await host.evaluate(()=>scrollTo(0,0));};
+ const sections=['Campeonato','Amistoso','Ao Vivo','Jogadores','Times','Mercado','Histórico','Almanaque','Impacto & Dados','Imprensa','Hall da Fama','Artilharia & Elencos'];
+ const nav=async id=>{await host.locator('.site-nav :is(.nav-main,.nav-pop) button',{hasText:sections[id]}).first().evaluate(el=>el.click());await host.evaluate(()=>scrollTo(0,0));};
  await host.goto('http://127.0.0.1:5173');
- await host.locator('.tera-nav').waitFor();
- const tabs=await host.locator('.tera-nav button:not(.menu-more)').allTextContents();console.log(tabs);
+ await host.locator('.site-nav').waitFor();
+ const tabs=await host.locator('.site-nav :is(.nav-main,.nav-pop) button:not(.nav-menu)').allTextContents();console.log(tabs);
  await capture(host,'c-start');
  await click('Configurações');await capture(host,'c-settings');await host.keyboard.press('Escape');
  await click('Transmitir na TERA TV');await click('Criar transmissão');

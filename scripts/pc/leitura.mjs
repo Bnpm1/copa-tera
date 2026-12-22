@@ -10,7 +10,7 @@ try{
   p.on('pageerror',e=>errors.push(e.message))
   const click=async name=>{
    const button=p.getByRole('button',{name,exact:true}).last()
-   if(width===360&&['Mercado','Almanaque'].includes(name)&&!await button.isVisible())await p.locator('.menu-more').click()
+   if(['Mercado','Almanaque'].includes(name)&&!await button.isVisible())await button.evaluate(el=>{const menu=document.querySelector('.nav-menu');(menu.offsetWidth?menu:el.closest('.nav-group').querySelector('.nav-label')).click()})
    await button.click()
   }
   const check=async label=>{

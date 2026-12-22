@@ -13,7 +13,7 @@ const assert=require('node:assert/strict')
   const click=name=>page.getByRole('button',{name,exact:true}).first().click()
   async function nav(name){
    const button=page.locator('nav').getByRole('button',{name,exact:true,includeHidden:true}).first()
-   if(!await button.isVisible())await page.locator('.menu-more').click()
+   if(!await button.isVisible())await button.evaluate(el=>{const menu=document.querySelector('.nav-menu');(menu.offsetWidth?menu:el.closest('.nav-group').querySelector('.nav-label')).click()})
    await button.click()
   }
   await page.locator('nav').waitFor()

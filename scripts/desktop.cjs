@@ -19,7 +19,7 @@ const {chromium,firefox,webkit}=require('playwright')
      const start=performance.now(),times={}
      for(const item of ['Times','Mercado','Histórico','Campeonato']){
       const find=()=>[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()===item)
-      if(!find()?.offsetWidth){document.querySelector('.menu-more')?.click();await new Promise(requestAnimationFrame)}
+      if(!find()?.offsetWidth){const menu=document.querySelector('.nav-menu');(menu.offsetWidth?menu:find().closest('.nav-group').querySelector('.nav-label')).click();await new Promise(requestAnimationFrame)}
       const at=performance.now()
       find().click()
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
