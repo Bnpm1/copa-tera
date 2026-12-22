@@ -6094,7 +6094,8 @@ const eligible=teams.filter(validTeam);const need=cupSize(format),count=Math.max
  {need===13&&<p className="my-2 text-sm text-emerald-200">{seeds.length?'Pódio da edição #'+previous.edition+' · '+seeds.map(id=>teamOf(teams,id).name).join(' · '):'Para usar o pódio anterior, selecione os três medalhistas de uma edição com classificação completa.'}</p>} <Btn onClick={()=>P(Array(count).fill(''))}>Limpar confrontos</Btn><section className="prelim-grid">{Array.from({length:count/2},(_,i)=><div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-2"><div className="col-span-full text-xs font-bold uppercase tracking-wide text-zinc-400">Preliminar • Jogo {i+1}</div>{[i*2,i*2+1].map(j=><label key={j} className="space-y-1"><span className="text-xs text-zinc-400">{j%2===0?'Mandante':'Visitante'}</span><select className={cls.input} value={pre[j]} onChange={e=>P(old=>old.map((x,k)=>k===j?e.target.value:x))}><option value="">Escolha o clube</option>{ids.filter(x=>x===pre[j]||!pre.includes(x)).map(x=><option key={x} value={x}>{teamOf(teams,x).name}</option>)}</select></label>)}</div>)}</section><div className="text-xs text-zinc-400">{pre.filter(Boolean).length}/{count} clubes definidos{prelim?' • Preliminar pronta':''}</div></div>}<div className="setup-submit mt-4 flex justify-end"><Btn gold disabled={!valid||(hasPrelim(format)&&!prelim)} onClick={()=>onCreate(makeTournament(format,ids,pre))}>Criar campeonato</Btn></div></Modal>}
 export function initialCareer(){return EMPTY()}
 function restoreCachorroOrelha(value){
- if(value.defaultPlayerAttributesV1)return value;
+ // A new browser has no save to restore.
+ if(!value||value.defaultPlayerAttributesV1)return value;
  const detail=detailProfile('CA',56,'TTS-9');
  let restored=false;
  const restoreTeams=teams=>(teams||[]).map(team=>team.id!=='TTS'?team:{...team,players:team.players.map(player=>{

@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s)
 function el(tag,text='',cls=''){
  const n=document.createElement(tag);n.textContent=text;n.className=cls;return n
 }
+const coin=()=>{const i=el('i','','tera-coin');i.setAttribute('aria-hidden','true');return i}
 function button(label,fn){const b=el('button',label);b.onclick=fn;return b}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')}
 const names={won:'Ganho',lost:'Perdido',pending:'Em aberto',void:'Anulado'}
@@ -246,7 +247,9 @@ export function desk(send,badge){
  function betting(){
   if(!user){title('Reconectando ao perfil…');return}
   title('Apostas da Copa');transfer(root,profile)
-  root.append(el('div',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins','balance'))
+  const balance=el('div','','balance')
+  balance.append(coin(),el('span',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins'))
+  root.append(balance)
   root.append(el('small','Perfil salvo neste navegador. Recarregar mantém o saldo. Moedas virtuais sem valor real. Resultado em 90 min inclui acréscimos. Só a classificação considera pênaltis.'))
   const grid=el('div','','boards');root.append(grid)
   const board=el('section'),ticket=el('section');ticket.className='tera-ticket';ticket.setAttribute('aria-label','Bilhete atual');grid.append(board,ticket)
@@ -350,7 +353,7 @@ export function desk(send,badge){
      profile.nick=d.user.nick;profile.confirmed=true
      identity(d.user.nick,true).catch(()=>{message='Perfil local indisponível. Verifique o armazenamento.'})
     }
-    user=d.user;$('#profile').textContent=user.nick+' · '+user.balance+' TC'
+    user=d.user;$('#profile').replaceChildren(user.nick+' · ',coin(),' '+user.balance.toLocaleString('pt-BR')+' TC')
     if(user.tickets.some(t=>t.id===pending)){legs=[];message='Aposta registrada.'}
     pending=null
    }else if(d.type==='walletError'){pending=null;message=d.message}

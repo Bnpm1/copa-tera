@@ -5,17 +5,17 @@
   color: #effaff;
   font: 16px system-ui;
   background:
-    radial-gradient(ellipse at top, #0b5258, transparent 70%),
-    repeating-linear-gradient(115deg, #102238, #102238 65px, #0d2034 65px, #0d2034 130px);
+    radial-gradient(ellipse at top, #121a43, transparent 70%),
+    repeating-linear-gradient(115deg, #12162c, #12162c 65px, #0f1429 65px, #0f1429 130px);
 }
 .tc-access section {
   box-sizing: border-box;
   width: min(430px, 94vw);
   padding: clamp(24px, 5vw, 46px);
-  border: 1px solid #396070;
-  background: #071728f5;
+  border: 1px solid #2a3467;
+  background: #0a0d1ff5;
   border-radius: 24px;
-  box-shadow: 0 20px 100px #00111c;
+  box-shadow: 0 20px 100px #050713;
 }
 .tc-access small {
   display: block;
@@ -30,7 +30,7 @@
 }
 .tc-access span,
 .tc-access section > svg {
-  color: #67f0c5;
+  color: #58ecff;
 }
 .tc-access label {
   display: grid;
@@ -48,16 +48,16 @@
   font-size: 16px;
   box-sizing: border-box;
   color: inherit;
-  border: 1px solid #3c556d;
-  background: #14293d;
+  border: 1px solid #2a3467;
+  background: #141931;
 }
 .tc-access button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #04231f;
-  background: #67f0c5;
+  color: #070a1a;
+  background: #58ecff;
   font-weight: 800;
   cursor: pointer;
 }
@@ -70,5 +70,5 @@
   cursor: pointer;
 }
 .tc-access [role='alert'] {
-  color: #ffd88d;
+  color: #ffea8d;
 }

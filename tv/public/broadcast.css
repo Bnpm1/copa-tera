@@ -12,7 +12,7 @@
 /* Tera TV: placar, relógio, abas e tabelas */
 body #score,body #clock,body #bug b,body #bug time,body #standings .table,body .points{font-family:var(--sport);font-variant-numeric:tabular-nums}
 body #match .score #score{font-size:clamp(38px,4.4vw,64px);font-weight:800;letter-spacing:.02em;line-height:1}
-body #match .score #clock{display:inline-block;margin-top:2px;padding:0 12px;border-radius:6px;background:#04121f;border:1px solid #2c6a66;font-size:19px;font-weight:700;line-height:1.35}
+body #match .score #clock{display:inline-block;margin-top:2px;padding:0 12px;border-radius:2px;background:#060918;border:1px solid #252e5c;font-size:19px;font-weight:700;line-height:1.35}
 body #match .score :is(#home,#away){font-family:var(--sport);font-weight:800;font-size:clamp(22px,2.4vw,36px);letter-spacing:.01em;text-transform:uppercase}
 body #match .score #stage{font-size:11px;text-transform:uppercase}
 body #screen .bar b,body #match aside .bar b,body .chat-title strong{font-family:var(--sport);font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
@@ -39,7 +39,7 @@ body :is(button,summary,.tera-fixture,.game,.ft-eligible>button){transition:back
 body button:not(:disabled):active{transform:translateY(1px) scale(.98)}
 body button:disabled{cursor:not-allowed}
 @media(hover:hover){
- body .game:hover{border-color:#5f8fb4;transform:translateY(-2px);box-shadow:0 8px 20px #0006}
+ body .game:hover{border-color:#516fc2;transform:translateY(-2px);box-shadow:0 8px 20px #0006}
  .tera-shell .tera-fixture:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0005}
 }
 
@@ -64,37 +64,37 @@ body button:disabled{cursor:not-allowed}
 
 /* Chat: a conversa ocupa o painel e os controles ficam discretos */
 body #roomChat:not([hidden]){gap:8px;padding:12px}
-body #roomChat .chat-title{padding:8px 12px;border-radius:10px}
-body #roomChat .chat-lookup button{white-space:nowrap;background:#132c3f;color:#9fe9d8;border:1px solid #2c5468}
-body #roomChat .chat-lookup button[aria-pressed=true]{background:var(--mint);color:#072627}
+body #roomChat .chat-title{padding:8px 12px;border-radius:2px}
+body #roomChat .chat-lookup button{white-space:nowrap;background:#141932;color:#89f1ff;border:1px solid #252e5a}
+body #roomChat .chat-lookup button[aria-pressed=true]{background:var(--mint);color:#090d1e}
 body #roomChat .chat-feed{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 body #roomChat #messages{flex:1;padding:12px 4px 0 0}
-body #roomChat #messages article{position:relative;border:0;border-radius:10px;padding:7px 8px;line-height:1.35}
+body #roomChat #messages article{position:relative;border:0;border-radius:2px;padding:7px 8px;line-height:1.35}
 body #roomChat #messages article:hover,body #roomChat #messages article:focus-within{background:#ffffff0a}
-body #roomChat #messages article.host-line{background:#3a2f1466;box-shadow:inset 3px 0 #ffda88}
+body #roomChat #messages article.host-line{background:#22123566;box-shadow:inset 3px 0 #ffe988}
 body #messages b{font-size:14px;font-weight:750}
-body #messages time{font-size:10.5px;margin-left:8px;color:#8198b3;font-variant-numeric:tabular-nums}
+body #messages time{font-size:10.5px;margin-left:8px;color:#6d85c7;font-variant-numeric:tabular-nums}
 body #messages p{margin:2px 0 0;font-size:14.5px;max-width:none}
-body #messages article>div{position:absolute;top:-11px;right:4px;margin:0;gap:3px;padding:3px;border-radius:9px;background:#10243a;border:1px solid #2b4a66;opacity:0;z-index:1;transition:opacity var(--fast) var(--ease)}
+body #messages article>div{position:absolute;top:-11px;right:4px;margin:0;gap:3px;padding:3px;border-radius:2px;background:#12172d;border:1px solid #242d59;opacity:0;z-index:1;transition:opacity var(--fast) var(--ease)}
 body #messages article:hover>div,body #messages article:focus-within>div{opacity:1}
 body #messages article>div.has-votes{position:static;opacity:1;background:none;border:0;padding:0;margin-top:4px}
-body #messages article>div button{background:#17334a;color:#cfeee6;border:1px solid transparent;padding:3px 7px}
-body #messages article>div button.voted{border-color:#4fbfa6;background:#12443f;font-weight:800}
+body #messages article>div button{background:#181e3b;color:#bef7ff;border:1px solid transparent;padding:3px 7px}
+body #messages article>div button.voted{border-color:#4fa5bf;background:#151a35;font-weight:800}
 body #messages article>div.has-votes button:not(.voted){opacity:0}
 body #messages article:hover>div.has-votes button,body #messages article:focus-within>div.has-votes button{opacity:1}
 body #messages .fresh{animation:line-in var(--move) var(--ease)}
 @keyframes line-in{from{opacity:0;transform:translateY(8px)}}
 body #roomChat .new-lines{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:99px;font-size:12px;box-shadow:0 6px 18px #000a}
-body #messages .event-card{display:flex;align-items:center;gap:10px;margin:5px 0;padding:8px 10px;border-radius:10px;border:1px solid #ffffff1a;border-left:4px solid var(--team);background:linear-gradient(100deg,#17314a,#0d1d31)}
+body #messages .event-card{display:flex;align-items:center;gap:10px;margin:5px 0;padding:8px 10px;border-radius:2px;border:1px solid #ffffff1a;border-left:4px solid var(--team);background:linear-gradient(100deg,#181e3b,#0f1326)}
 body #messages .event-card i{font-style:normal;font-size:22px;line-height:1}
 body #messages .event-card div{min-width:0}
 body #messages .event-card strong{display:block;font-family:var(--sport);font-size:18px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff}
 body #messages .event-card span{display:block;font-size:12px;color:#b7cde2;overflow-wrap:anywhere}
-body #messages .event-card.goal{border-color:#e5b958;border-left:4px solid var(--team);background:linear-gradient(100deg,#4a3813,#122439)}
-body #messages .event-card.goal strong{color:#ffe19a;font-size:22px}
+body #messages .event-card.goal{border-color:#ffdc3e;border-left:4px solid var(--team);background:linear-gradient(100deg,#281540,#13172e)}
+body #messages .event-card.goal strong{color:#ffec9a;font-size:22px}
 body #roomChat .burst-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}
-body #roomChat .burst-bar button{background:#112a40;border:1px solid #2c4d6a;font-size:19px;line-height:1;padding:8px}
-body #roomChat .burst-bar button:hover:not(:disabled){background:#1b4458;border-color:#67f4cd}
+body #roomChat .burst-bar button{background:#141932;border:1px solid #252e5c;font-size:19px;line-height:1;padding:8px}
+body #roomChat .burst-bar button:hover:not(:disabled){background:#1d2446;border-color:#5cecff}
 body #roomChat .burst-bar button:disabled{opacity:.4}
 body #roomChat #compose{padding:8px 0 18px;background:none;border:0;gap:6px}
 body #roomChat #chatText{padding:9px 12px}
@@ -106,7 +106,7 @@ body .burst-layer span{position:absolute;bottom:-34px;font-size:30px;opacity:0;a
 @keyframes burst-up{from{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1;transform:translate(0,-30px) scale(1.15)}to{opacity:0;transform:translate(var(--drift),-300px) scale(1)}}
 .quiet-view .burst-layer{display:none}
 @media(prefers-reduced-motion:reduce){body #messages .fresh{animation:none}body .burst-layer{display:none}}
-body #messages .event-card.yellow{border-left-color:#ffd23f}
+body #messages .event-card.yellow{border-left-color:#ffdc3f}
 body #messages .event-card.red{border-left-color:#ff5a66}
 
 /* Posse estimada */
@@ -117,7 +117,7 @@ body #messages .event-card.red{border-left-color:#ff5a66}
 
 /* Números que mudam e lances que chegam */
 body #score.bump,body #bug b.bump{animation:bump .6s var(--ease)}
-@keyframes bump{35%{transform:scale(1.28);color:#ffe27a}}
+@keyframes bump{35%{transform:scale(1.28);color:#ffe77a}}
 body #score{display:block}
 body #bug b{display:inline-block}
 body #match aside li.fresh{animation:line-in .35s var(--ease)}
@@ -131,15 +131,15 @@ body #stats b.changed{animation:bump .6s var(--ease)}
 /* Carregamento: esqueletos e barra de conexão, só com transform */
 .skeleton-screen{display:grid;gap:12px;align-content:start;padding:24px}
 .skeleton-screen>span{font-family:var(--sport);font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.skeleton-screen>i{position:relative;height:72px;border-radius:12px;background:#8fb4d414;overflow:hidden}
+.skeleton-screen>i{position:relative;height:72px;border-radius:2px;background:#8fb4d414;overflow:hidden}
 .skeleton-screen>i:first-of-type{height:120px}
-.skeleton-screen>i::after,#lobby.connecting #notice::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#8fe9d633,transparent);animation:tera-shimmer 1.2s linear infinite}
+.skeleton-screen>i::after,#lobby.connecting #notice::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#79efff33,transparent);animation:tera-shimmer 1.2s linear infinite}
 #lobby.connecting #notice{position:relative;overflow:hidden}
 @keyframes tera-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 
 /* Troca de telas: só opacidade, para não deslocar elementos fixos */
 main>section:not([hidden]),#match>#stats:not([hidden]),.tera-main>*{animation:tera-in var(--move) var(--ease)}
 @keyframes tera-in{from{opacity:0}to{opacity:1}}
-body :focus-visible{outline:2px solid #69eed5;outline-offset:2px}
+body :focus-visible{outline:2px solid #58ecff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){main>section:not([hidden]),#match>#stats:not([hidden]),.tera-main>*,.skeleton-screen>i::after,#lobby.connecting #notice::after{animation:none!important}}
 .tera-shell[data-quiet=true] .tera-main>*,.quiet-view :is(main>section,#stats,.skeleton-screen>i::after,#notice::after){animation:none!important}

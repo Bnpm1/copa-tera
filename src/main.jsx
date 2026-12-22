@@ -4,6 +4,7 @@ import App from './App.jsx'
 import './index.css'
 import '../tv/public/broadcast.css'
 import '../tv/public/arcade.css'
+import '../tv/public/neo.css'
 const engine = () => new Worker(new URL('./live-engine.js', import.meta.url), { type: 'module' })
 const root = createRoot(document.getElementById('root'))
 const Session = React.lazy(() => import('../club/session.jsx'))

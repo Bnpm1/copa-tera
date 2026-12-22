@@ -10,10 +10,10 @@ body {
 }
 .club {
   min-height: 100vh;
-  background: radial-gradient(ellipse at top left, #10334a, transparent 60%), #061222;
+  background: radial-gradient(ellipse at top left, #141a39, transparent 60%), #080b1a;
   color: #f4faff;
-  --mint: #77f4c4;
-  --border: #2b435a;
+  --mint: #6ceeff;
+  --border: #212951;
 }
 .club main,
 .club header {
@@ -60,10 +60,10 @@ body {
   font: inherit;
   min-width: 0;
   max-width: 100%;
-  border: 1px solid #34536b;
+  border: 1px solid #283161;
   color: inherit;
-  border-radius: 10px;
-  background: #0a1a2d;
+  border-radius: 2px;
+  background: #0c1023;
   padding: 11px;
   min-height: 44px;
 }
@@ -81,7 +81,7 @@ body {
 }
 .club button {
   justify-content: center;
-  background: #1b344c;
+  background: #1a203f;
   font-weight: 650;
   font-size: 14px;
   gap: 8px;
@@ -93,30 +93,30 @@ body {
 .club button:enabled:hover,
 .club button[aria-pressed='true'] {
   border-color: var(--mint);
-  background: #174854;
+  background: #1a2142;
 }
 .club nav button[aria-current='page']:hover {
-  background: #92ffdc;
-  color: #082126;
+  background: #92f2ff;
+  color: #0a0d1d;
 }
 .club :focus-visible {
-  outline: 3px solid #ffe596;
+  outline: 3px solid #ffec96;
   outline-offset: 3px;
 }
 .club button.primary,
 .club nav button[aria-current],
 .club button.primary:hover {
   background: var(--mint);
-  color: #07272a;
+  color: #0a0e20;
 }
 .hero {
   padding: clamp(18px, 3vw, 40px);
   gap: 24px;
   border: 1px solid #ffffff26;
-  border-radius: 22px;
+  border-radius: 2px;
   overflow: hidden;
   background:
-    linear-gradient(104deg, #091625f2 22%, #081828af),
+    linear-gradient(104deg, #0b0e1df2 22%, #0a0e1faf),
     repeating-linear-gradient(119deg, var(--kit) 0 63px, var(--trim) 64px 130px);
 }
 .hero img {
@@ -162,14 +162,14 @@ body {
 .metrics {
   justify-content: space-around;
   text-align: center;
-  background: #081829bb;
+  background: #0a0e20bb;
   padding: 18px 10px;
-  border-radius: 16px;
+  border-radius: 2px;
 }
 .metrics b {
   display: block;
   font-size: clamp(20px, 2vw, 29px);
-  color: #ffdf95;
+  color: #ffec95;
 }
 .metrics small {
   font-size: 10px;
@@ -190,16 +190,16 @@ body {
 }
 .notice:not(:empty),
 .club .warn {
-  color: #ffdb95;
+  color: #ffec95;
   padding: 12px 0;
 }
 .notice:not(:empty) {
   position: sticky;
   top: 5px;
   z-index: 4;
-  background: #132944;
+  background: #161b35;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 2px;
   margin-bottom: 12px;
 }
 .two,
@@ -218,8 +218,8 @@ body {
 }
 .club section {
   border: 1px solid var(--border);
-  background: linear-gradient(150deg, #122b43, #0b1c30);
-  border-radius: 18px;
+  background: linear-gradient(150deg, #151a34, #0d1125);
+  border-radius: 2px;
   padding: clamp(16px, 2.4vw, 32px);
   margin-bottom: 16px;
 }
@@ -248,11 +248,11 @@ body {
 }
 .list strong {
   margin-left: auto;
-  color: #ffdb90;
+  color: #ffeb90;
 }
 .club summary {
   padding: 8px 0;
-  color: #aedbcf;
+  color: #8af1ff;
 }
 .club footer {
   position: static;
@@ -260,9 +260,9 @@ body {
   z-index: 3;
   justify-content: flex-end;
   padding: 14px;
-  background: #081725f7;
+  background: #0a0d1df7;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 2px;
 }
 .pitch {
   position: relative;
@@ -481,8 +481,8 @@ body {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 14px;
-  background: radial-gradient(ellipse,#154354,#08182b);
-  border-radius: 14px;
+  background: radial-gradient(ellipse,#192041,#0b0e21);
+  border-radius: 2px;
   padding: 20px 10px;
   margin-bottom: 16px;
 }
@@ -499,7 +499,7 @@ body {
 }
 .compare-stat { grid-template-columns: 38px auto 38px; text-align: center; border-top: 1px solid var(--border) }
 .score-row span:first-child { text-align: right }
-.score-row b { font-size: 1.3em; color: #ffdf95 }
+.score-row b { font-size: 1.3em; color: #ffec95 }
 .standings { overflow: auto }
 .standings table { border-collapse: collapse; width: 100%; text-align: center }
 .standings caption { text-align: left; padding: 14px 0; font-size: 18px; font-weight: bold }
@@ -507,4 +507,4 @@ body {
 .standings th:first-child { text-align: left }
 .standings td:nth-child(2) { color: var(--mint); font-weight: bold }
 
-.club .move-hint { color: #a6ffe5; font-weight: 600; margin: 0 0 12px; min-height: 2.8em }
+.club .move-hint { color: #a6f5ff; font-weight: 600; margin: 0 0 12px; min-height: 2.8em }

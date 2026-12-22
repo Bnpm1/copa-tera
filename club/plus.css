@@ -48,9 +48,9 @@
 }
 .club .grades span {
   padding: 6px 0;
-  border-block: 1px solid #355066;
+  border-block: 1px solid #27305f;
   background:
-    linear-gradient(var(--a, #74e5c8) 0 0) left top/var(--amount) 3px no-repeat,
+    linear-gradient(var(--a, #5aecff) 0 0) left top/var(--amount) 3px no-repeat,
     linear-gradient(var(--b, #ffb193) 0 0) right bottom/var(--other) 3px no-repeat;
 }
 .club .grades [data-win='1'] {
@@ -111,9 +111,9 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  background: radial-gradient(circle at left, #175049, #0b2435 62%);
+  background: radial-gradient(circle at left, #1a203f, #0e1229 62%);
   padding: 18px;
-  border-radius: 18px;
+  border-radius: 2px;
   margin-bottom: 16px;
 }
 .club .arrival > .player-foil {
@@ -121,13 +121,13 @@
 }
 .club .control {
   padding: 14px 18px;
-  border: 1px solid #406279;
-  border-radius: 16px;
-  background: #0c2336;
+  border: 1px solid #354a84;
+  border-radius: 2px;
+  background: #0f132a;
   margin-bottom: 15px;
 }
 .club .control summary {
-  color: #89f5d1;
+  color: #7ff0ff;
   cursor: pointer;
   font-weight: bold;
 }
@@ -136,12 +136,12 @@
 }
 .club .hero {
   background:
-    linear-gradient(95deg, #041628ee, #0b2238df),
+    linear-gradient(95deg, #080c1eee, #0e132bdf),
     repeating-linear-gradient(120deg, var(--kit) 0 42px, var(--trim) 42px 80px);
   border-bottom: 3px solid var(--kit);
 }
 .club .arena {
-  border-radius: 14px;
+  border-radius: 2px;
   background: linear-gradient(#04111fea,#04111f88),radial-gradient(ellipse at 65% 130%, var(--kit), #04111f 78%);
   padding: 18px;
 }
@@ -158,7 +158,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  color: #ffe0a1;
+  color: #ffeea1;
 }
 .club .rounds,
 .club .honors {
@@ -172,24 +172,24 @@
   flex: 1 0 min(330px, 95%);
 }
 .club .rounds details {
-  background: #071c2d;
+  background: #0a0e23;
   padding: 12px;
-  border-left: 3px solid #4bd9b0;
+  border-left: 3px solid #25e6ff;
   margin: 10px 0;
   overflow-wrap: anywhere;
 }
 .club .rounds summary {
   cursor: pointer;
-  color: #a5f9ed;
+  color: #9ff4ff;
 }
 .club .honors article {
   flex: 0 0 158px;
   text-align: center;
 }
-.club .conflict {border:2px solid #ffcf84;background:#201b17;color:#fff4da;margin:12px 0}
-.club .conflict p {color:#ffdfad}
-.club :is(button,input,select,summary,a):focus-visible{outline:3px solid #ffdc84;outline-offset:3px}
-.club :is(button,input,select):disabled{opacity:1;color:#b7cada;background:#16283b;border-color:#465b70}
+.club .conflict {border:2px solid #ffe884;background:#181022;color:#fff8da;margin:12px 0}
+.club .conflict p {color:#fff0ad}
+.club :is(button,input,select,summary,a):focus-visible{outline:3px solid #ffe884;outline-offset:3px}
+.club :is(button,input,select):disabled{opacity:1;color:#b7cada;background:#141931;border-color:#3b4c7b}
 .club .pitch button.card[data-away=true] .player-foil[data-club]>small{
  background:linear-gradient(90deg,#ffb058,#ffdaa3,#ffb058);color:#241400
 }
@@ -211,7 +211,7 @@
 .club .hero {
   position: relative;
   background:
-    linear-gradient(105deg, #061322e6 14%, #081528de 65%, #07111fe0),
+    linear-gradient(105deg, #080b1ae6 14%, #0a0e1fde 65%, #090b18e0),
     repeating-linear-gradient(119deg, var(--kit) 0 63px, var(--trim) 64px 130px);
 }
 .club .hero::after {
@@ -226,14 +226,14 @@
   filter: drop-shadow(0 4px 6px #0009);
 }
 .club .hero :is(p,small) {color:#e3edf9}
-.club .hero .metrics {background:#051222b8;border:1px solid #ffffff38;padding:14px;border-radius:15px}
+.club .hero .metrics {background:#070b1ab8;border:1px solid #ffffff38;padding:14px;border-radius:2px}
 .club .pitch button.card[aria-pressed=true] .player-foil>b {
   background:#042c32;color:white;border-color:#9dffea;
 }
 .club .pending-trade, .club .trade-summary {
-  padding:14px;border-inline-start:4px solid #60eed4;background:#092637;border-radius:10px;color:#eefaff;
+  padding:14px;border-inline-start:4px solid #4feaff;background:#0d122a;border-radius:2px;color:#eefaff;
 }
-.club .pending-trade>small {display:block;color:#85ffe0;font-weight:800;margin-bottom:6px}
+.club .pending-trade>small {display:block;color:#85f1ff;font-weight:800;margin-bottom:6px}
 @media (prefers-reduced-motion:no-preference) {
   .club .hero img,.club .pending-trade {animation:club-arrive .24s ease-out}
   .club .pitch button.card[aria-pressed=true] .player-foil>b {animation:club-arrive .18s ease-out}
@@ -241,34 +241,34 @@
 @keyframes club-arrive {from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 .club .local-reading pre {
-  padding:12px;background:#061b29;color:#d8ffef;white-space:pre-wrap;
-  overflow-wrap:anywhere;border-left:3px solid #81f7cd;font-size:15px;
+  padding:12px;background:#090d1f;color:#d8faff;white-space:pre-wrap;
+  overflow-wrap:anywhere;border-left:3px solid #79efff;font-size:15px;
 }
 .club .readable-player {display:none}
 @media(max-width:768px) {
   .club .readable-player {
     display:flex;align-items:center;justify-content:space-between;gap:8px;
-    margin:8px 0;padding:10px 12px;border-radius:10px;background:#072638;
-    border-left:4px solid #75ffe1;font-size:17px;line-height:1.25;
+    margin:8px 0;padding:10px 12px;border-radius:2px;background:#0b112b;
+    border-left:4px solid #75efff;font-size:17px;line-height:1.25;
   }
   .club .readable-player b {overflow-wrap:anywhere;color:white}
-  .club .readable-player span {white-space:nowrap;color:#ffde92;font-size:14px;font-weight:800}
+  .club .readable-player span {white-space:nowrap;color:#ffeb92;font-size:14px;font-weight:800}
   .club .pitch-panel:is(:fullscreen,.wide) .pitch {width:min(100%,calc((100dvh - 208px) * .81))}
 }
 .club .trophy-wall {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px}
 .club .trophy-wall > :is(button,div) {
-  display:grid;justify-items:center;gap:7px;padding:14px 6px;color:#ffe7a0;
-  background:radial-gradient(ellipse at top,#523c20,#131e30 78%);
-  border:1px solid #aa884a;border-radius:14px;
+  display:grid;justify-items:center;gap:7px;padding:14px 6px;color:#ffeea0;
+  background:radial-gradient(ellipse at top,#311d4b,#111529 78%);
+  border:1px solid #bca238;border-radius:2px;
 }
-.club .trophy-wall small {color:#fff3cc}
-.club .trophy-wall button:is(:hover,[aria-pressed=true]) {border-color:#ffea99;box-shadow:inset 0 0 0 2px #ffdc87}
+.club .trophy-wall small {color:#fff6cc}
+.club .trophy-wall button:is(:hover,[aria-pressed=true]) {border-color:#ffec99;box-shadow:inset 0 0 0 2px #ffe987}
 .club .form-strip {display:flex;gap:5px;flex-wrap:wrap}
-.club .form-strip b {border-radius:7px;padding:5px 7px;background:#dce8ff;color:#101e33;font-size:13px}
+.club .form-strip b {border-radius:2px;padding:5px 7px;background:#dce8ff;color:#111529;font-size:13px}
 .club .form-strip [data-result=V] {background:#8df4d1}
 .club .form-strip [data-result=D] {background:#ffbbb3}
-.club .player-record {padding:14px;border-radius:12px;background:#081e33;overflow-wrap:anywhere}
-.club .player-record span {color:#8cf3d9}
+.club .player-record {padding:14px;border-radius:2px;background:#0c1027;overflow-wrap:anywhere}
+.club .player-record span {color:#80f0ff}
 @media(prefers-reduced-motion:no-preference) {
   .club .readable-player b {animation:club-arrive .18s ease-out}
   .club .trophy-wall button svg {transition:transform .2s ease-out}
@@ -288,23 +288,23 @@
 }
 .club .pitch button.card:focus-visible {outline:3px solid #fff7ae;outline-offset:3px}
 .club .pitch button.card[data-drag=target] .player-foil>b {background:#ffe19a;color:#041828}
-.club .field-list {margin-top:14px;background:#081d31;border-radius:14px;padding:4px 12px}
-.club .field-list summary {cursor:pointer;font-weight:800;padding:14px 0;color:#93ffe2}
+.club .field-list {margin-top:14px;background:#0b1026;border-radius:2px;padding:4px 12px}
+.club .field-list summary {cursor:pointer;font-weight:800;padding:14px 0;color:#93f2ff}
 .club .field-list button {display:grid;grid-template-columns:44px 1fr auto;width:100%;gap:8px;
   text-align:left;align-items:center;margin-bottom:6px;min-height:46px;font-size:16px;
-  background:#112c42;color:white;border:1px solid #527896}
+  background:#141933;color:white;border:1px solid #445ea4}
 .club .field-list span {overflow-wrap:anywhere}
-.club .field-list button[aria-pressed=true] {background:#11423f;color:#fff;border:2px solid #8bffde}
+.club .field-list button[aria-pressed=true] {background:#141933;color:#fff;border:2px solid #8bf1ff}
 .club .field-list button b {font-size:14px}
-.club .field-list button:not(:hover) b {color:#ffe09c}
+.club .field-list button:not(:hover) b {color:#ffed9c}
 .club .pitch-panel:is(:fullscreen,.wide) .field-list {display:none}
-.club .evolution {padding:12px;background:#071c2e;border-radius:12px}
+.club .evolution {padding:12px;background:#0a0e23;border-radius:2px}
 .club .evolution>div {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-bottom:14px}
 .club .evolution small {grid-column:1/-1;color:#d7eaf7}
 .club .evolution meter {width:100%;height:20px;min-width:0}
 .club .evolution meter::-webkit-meter-bar {background:#273e53;border:none}
 .club .evolution meter::-webkit-meter-optimum-value {background:#71efcc}
-.club .evolution meter::-moz-meter-bar {background:#71efcc}
+.club .evolution meter::-moz-meter-bar {background:#61edff}
 @media (prefers-reduced-motion:no-preference) {
   .club .field-list button,.club .pitch button.card[data-drag=target] .player-foil>b {transition:background-color .16s ease}
   .club .evolution>div {animation:club-arrive .2s ease-out}
@@ -313,11 +313,11 @@
 /* Club colours remain separate from labels for very light and dark kits. */
 .club .crest-stage {
   position:relative;isolation:isolate;display:grid;place-items:center;
-  padding:6px;background:#071627;border-radius:50%;box-shadow:0 9px 24px #0007;
+  padding:6px;background:#090d1e;border-radius:50%;box-shadow:0 9px 24px #0007;
 }
 .club .crest-stage::before {
   content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;
-  background:conic-gradient(from 32deg,var(--kit) 0 38%,#ffe7a1 38% 40%,var(--trim) 40% 88%,#ffe7a1 88% 90%,var(--kit) 90%);
+  background:conic-gradient(from 32deg,var(--kit) 0 38%,#ffeea1 38% 40%,var(--trim) 40% 88%,#ffeea1 88% 90%,var(--kit) 90%);
   mask:radial-gradient(closest-side,transparent 91%,black 93%);
 }
 .club .home-ground {margin-top:6px;font-size:14px;overflow-wrap:anywhere}
@@ -332,21 +332,21 @@
   box-shadow:0 0 0 1px #b1ffef,0 2px 5px #00110c;pointer-events:none;
 }
 .club .trade-deltas,.club .cup-records,.club .rating-peak {
-  padding:14px;background:#071c2e;color:#e0efff;overflow-wrap:anywhere;border-radius:14px;margin:12px 0;
+  padding:14px;background:#0a0e23;color:#e0efff;overflow-wrap:anywhere;border-radius:2px;margin:12px 0;
 }
 .club .trade-deltas span {
   display:inline-block;margin:3px;padding:6px 9px;background:#432839;
-  color:#ffcecc;border-radius:7px;font-weight:700;
+  color:#ffcecc;border-radius:2px;font-weight:700;
 }
 .club .trade-deltas span[data-gain=true] {background:#0c3935;color:#a7ffdd}
-.club .cup-records summary,.club .cup-records strong {color:#96f6df;font-weight:800}
+.club .cup-records summary,.club .cup-records strong {color:#8df2ff;font-weight:800}
 .club .cup-records summary {cursor:pointer}
 .club .edition-graph {margin:14px 0;display:grid;gap:12px}
 .club .edition-graph>div>div {display:grid;grid-template-columns:100px 1fr 32px;align-items:center;gap:8px;font-size:14px}
-.club .edition-graph i {height:9px;border-radius:5px;display:block;background:#273e53}
-.club .edition-graph i i {background:#71efcc}
-.club .edition-graph>div+div i i {background:#ffda84}
-.club h2[tabindex]:focus {outline:2px solid #ffe391;outline-offset:4px}
+.club .edition-graph i {height:9px;border-radius:2px;display:block;background:#1e264a}
+.club .edition-graph i i {background:#61edff}
+.club .edition-graph>div+div i i {background:#ffe884}
+.club h2[tabindex]:focus {outline:2px solid #ffeb91;outline-offset:4px}
 @media(prefers-reduced-motion:no-preference) {
   .club .crest-stage::before {animation:crest-open .45s ease-out}
   .club .trade-deltas,.club .cup-records[open] {animation:club-arrive .18s ease-out}
@@ -355,9 +355,9 @@
 @keyframes crest-open {from{transform:rotate(-35deg)}to{transform:rotate(0)}}
 @keyframes grow-record {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .club .reading-balance {
-  margin:14px 0;padding:16px;background:#081d31;color:#edf8ff;
-  border:1px solid #39647b;border-radius:14px;line-height:1.5;
+  margin:14px 0;padding:16px;background:#0b1026;color:#edf8ff;
+  border:1px solid #2e4686;border-radius:2px;line-height:1.5;
 }
-.club .reading-balance strong,.club .reading-balance b {color:#93ffe2}
+.club .reading-balance strong,.club .reading-balance b {color:#93f2ff}
 .club .reading-balance p {margin:6px 0;color:inherit;font-variant-numeric:tabular-nums}
-.club .reading-balance [role=status] {color:#ffe09c;font-weight:700}
+.club .reading-balance [role=status] {color:#ffed9c;font-weight:700}
