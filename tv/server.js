@@ -8,7 +8,7 @@ import {WebSocketServer,WebSocket} from 'ws'
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
@@ -31,7 +31,7 @@ const server=createServer((req,res)=>{
  }
  if(path==='/healthz')return res.end('ok')
  if(!assets.has(file)){res.writeHead(404);return res.end()}
- res.setHeader('Content-Type',file.endsWith('.webp')?'image/webp':(file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8')
+ res.setHeader('Content-Type',file.endsWith('.webp')?'image/webp':file.endsWith('.woff2')?'font/woff2':(file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8')
  res.setHeader('Vary','Accept-Encoding')
  if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){
   res.setHeader('Content-Encoding','gzip')

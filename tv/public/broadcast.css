@@ -1,0 +1,63 @@
+/* Identidade de transmissão compartilhada pela Copa Tera e pela Tera TV.
+   A fonte é local porque a CSP da TV só aceita arquivos do próprio site.
+   Barlow Condensed © The Barlow Project Authors, licença em barlow-OFL.txt. */
+@font-face{font-family:'Tera Sport';font-weight:600;font-display:swap;src:url('./barlow-600.woff2') format('woff2')}
+@font-face{font-family:'Tera Sport';font-weight:700;font-display:swap;src:url('./barlow-700.woff2') format('woff2')}
+@font-face{font-family:'Tera Sport';font-weight:800 1000;font-display:swap;src:url('./barlow-800.woff2') format('woff2')}
+:root{
+ --sport:'Tera Sport','Arial Narrow',system-ui,sans-serif;
+ --fast:150ms;--move:220ms;--ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Tera TV: placar, relógio, abas e tabelas */
+body #score,body #clock,body #bug b,body #bug time,body #standings .table,body .points{font-family:var(--sport);font-variant-numeric:tabular-nums}
+body #match .score #score{font-size:clamp(38px,4.4vw,64px);font-weight:800;letter-spacing:.02em;line-height:1}
+body #match .score #clock{display:inline-block;margin-top:2px;padding:0 12px;border-radius:6px;background:#04121f;border:1px solid #2c6a66;font-size:19px;font-weight:700;line-height:1.35}
+body #match .score :is(#home,#away){font-family:var(--sport);font-weight:800;font-size:clamp(22px,2.4vw,36px);letter-spacing:.01em;text-transform:uppercase}
+body #match .score #stage{font-size:11px;text-transform:uppercase}
+body #screen .bar b,body #match aside .bar b,body .chat-title strong{font-family:var(--sport);font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+body nav button[data-view]{font-family:var(--sport);font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+body #match aside li{transition:background-color var(--move) var(--ease)}
+body #match aside li b{font-family:var(--sport);font-size:18px;min-width:3ch;text-align:right}
+body #match aside li:hover{background:#ffffff0a}
+body #standings .table{font-size:18px}
+body #standings .table .board-head{font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+body #stats>div>b,body .report-stat strong{font-family:var(--sport);font-size:22px}
+
+/* Copa Tera */
+.tera-shell .tera-digits{font-family:var(--sport);font-weight:800;letter-spacing:.01em}
+.tera-shell .radar-clock span{font-family:var(--sport);font-size:22px;font-weight:800;letter-spacing:.04em}
+.tera-shell .tera-score{font-family:var(--sport);letter-spacing:.02em}
+.tera-shell .tv-bar{font-family:var(--sport);font-size:16px}
+.tera-shell .tera-nav button{font-family:var(--sport);font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.tera-shell th{font-family:var(--sport);font-size:14px}
+.tera-shell :is(td,meter,.pulse-chart){font-variant-numeric:tabular-nums}
+.tera-shell tbody tr:nth-child(even){background:#ffffff05}
+
+/* Estados comuns de botões, abas e cartões */
+body :is(button,summary,.tera-fixture,.game,.ft-eligible>button){transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease),box-shadow var(--move) var(--ease),transform var(--fast) var(--ease),filter var(--fast) var(--ease)}
+body button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+body button:disabled{cursor:not-allowed}
+@media(hover:hover){
+ body .game:hover{border-color:#5f8fb4;transform:translateY(-2px);box-shadow:0 8px 20px #0006}
+ .tera-shell .tera-fixture:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0005}
+}
+
+/* Computador: o campo inteiro cabe na tela em 1366×768 */
+@media(min-width:901px) and (max-height:900px){
+ body>header{height:52px}
+ body nav:not([hidden]){padding:5px 0}
+ body nav button[data-view]{min-height:34px;padding-block:5px}
+ body #venue{margin:0 0 2px}
+ body #match .score{padding:2px 0;margin-bottom:6px}
+ body #match .score :is(#home,#away) :is(img,span[data-id]){width:52px;height:52px}
+ body #match .score #score{font-size:40px}
+ body #screen .bar,body #match aside .bar{padding-block:7px}
+
+ .tera-shell:has(.playing-tv) .tera-header>div:first-child{padding-block:6px}
+ .tera-shell:has(.playing-tv) .tera-header .tera-nav button{padding-block:5px}
+ .tera-shell .playing-tv .stadium-audio>summary{float:left;margin-right:16px;line-height:36px}
+ .tera-shell .playing-tv .stadium-audio .sound-deck{margin:0;padding-block:0}
+ .tera-shell .broadcast:not(.stadium-view) .playing-tv .pitch-wrap{max-width:min(920px,calc((100vh - 330px)*1.81))!important}
+}
+@media(prefers-reduced-motion:reduce){body :is(button,summary,.tera-fixture,.game){transition:none!important}body .game:hover,.tera-shell .tera-fixture:hover{transform:none}}
