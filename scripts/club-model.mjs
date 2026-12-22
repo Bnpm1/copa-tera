@@ -20,10 +20,11 @@ const model =
     part('const DETAIL_GROUPS=', 'function detailProfile('),
     part('function groupRatings(', 'function withDetails('),
     part('const TACTICS=', 'function leftFoot('),
-    part('const four=TACTICS', 'const mentality='),
+    part('const plans=', 'const four=TACTICS'),
+    part('const four=TACTICS', 'function tacticalLineup('),
     part('function tacticalLineup(', 'function lineup('),
     part('function lineupCoordinates(', 'function openingSlots('),
-    'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}',
+    'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,plans,mentality,tacticalLineup,lineupCoordinates}',
   ].join('\n') + '\n'
 const target = 'tv/club/model.js'
 if (process.argv.includes('--check')) {

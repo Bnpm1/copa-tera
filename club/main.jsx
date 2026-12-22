@@ -2,7 +2,7 @@ import { useDraft } from './useDraft'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Check, ArrowRight } from 'lucide-react'
-import { Shield, Shuffle, Trophy, Scan, Lineup as Board, Exit } from '../src/Icons'
+import { Shield, Shuffle, Trophy, Scan, Lineup as Board, Exit, Target } from '../src/Icons'
 import Session, { phaseName } from './session'
 import {
   ids,
@@ -42,8 +42,9 @@ const Import = React.lazy(() =>
   })),
 )
 
-const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de trocas', 'Competições']
-const icons = [Shield, Board, Scan, Shuffle, Trophy]
+const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de trocas', 'Competições', 'Tática']
+const icons = [Shield, Board, Scan, Shuffle, Trophy, Target]
+const tabOrder = [0, 1, 5, 2, 3, 4]
 const overall = (t) => (t.players.reduce((n, p) => n + p.ovr, 0) / 11).toFixed(1).replace('.', ',')
 const badge = (t) => t.crestData || (t.id === 'LIM' ? limBadge : crests[t.id])
 const findArt = artFinder(
@@ -69,6 +70,7 @@ function panel(load) {
   )
 }
 const Lineup = panel(() => import('./Lineup'))
+const Tactics = panel(() => import('./Tactics'))
 const Trades = panel(() => import('./Trades'))
 const Museum = panel(() => import('./Museum'))
 const Admin = panel(() => import('./Admin'))
@@ -258,8 +260,9 @@ function Club({ session }) {
           </div>
         </div>
         <nav aria-label="TeraClub">
-          {tabs.map((t, i) => {
-            const Icon = icons[i]
+          {tabOrder.map((i) => {
+            const t = tabs[i],
+              Icon = icons[i]
             return (
               <button key={t} aria-current={page === i ? 'page' : undefined} onClick={() => tab(i)}>
                 <Icon size={24} />
@@ -425,6 +428,11 @@ function Club({ session }) {
             />
           </React.Suspense>
         )}
+        {page === 5 && (
+          <React.Suspense fallback={<section role="status">Carregando tática…</section>}>
+            <Tactics key={id} clubs={state.clubs} {...{ team, patch, locked }} />
+          </React.Suspense>
+        )}
         {page === 2 && (
           <React.Suspense fallback={<section role="status">Carregando importação…</section>}>
             <Import key={id + ':' + !!full} {...{ team, patch, send, run, tab, admin, full }} blocked={locked || (!admin && !(state.allowAI ?? state.full))} />
@@ -459,7 +467,7 @@ function Club({ session }) {
             <Competitions {...{ state, run, admin, act, Card, busy }} archive={session.archive} />
           </React.Suspense>
         )}
-        {(page < 2 || draft) && (
+        {(page < 2 || page === 5 || draft) && (
           <footer>
             {draft && <Review {...{ current, team }} />}
             {draft && !conflict && <button onClick={clear}>Descartar rascunho</button>}

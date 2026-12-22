@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { fields, options } from './editor'
 import { TACTICS, POS, calculateOverall, tacticalLineup, lineupCoordinates } from '../tv/club/model'
 import { Scout } from './Scout'
+import Photo from './Photo'
 function Pitch({ crest, Card, team, selected, select, swap, locked, move: picking }) {
   const coords = lineupCoordinates(team)
   const pointer = useRef(null),
@@ -211,8 +212,16 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
         </label>
         <p>Faixa laranja indica improvisação. A posição natural define o cálculo do OVR.</p>
         <Scout {...{ team, player }} archive={session.archive} state={session.state} run={history.run} />
-        {!full && <p>Nome e atributos protegidos pela organização.</p>}
-        {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}        <fieldset disabled={locked || protectedPlayer}>
+        {!full && <p>Nome protegido pela organização. Posição, pé e foto continuam livres.</p>}
+        {protectedPlayer && <p>Atleta recebido em troca. Só a organização pode corrigir os dados.</p>}
+        <fieldset disabled={locked || protectedPlayer}>
+          <Photo
+            key={player.id}
+            {...{ player, edit, session }}
+            club={team.id}
+            run={history.run}
+            disabled={locked || protectedPlayer}
+          />
           <label>
             Nome do jogador
             <input
@@ -243,9 +252,9 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
             </label>
           </div>
         </fieldset>
-        <fieldset disabled>
+        <fieldset disabled={!admin || locked}>
           <details>
-            <summary>Atributos · somente leitura</summary>
+            <summary>{admin ? 'Atributos · 10 a 99' : 'Atributos · somente leitura'}</summary>
             <div className="cols">
               {fields.map(([k, l], i) => (
                 <label key={k}>

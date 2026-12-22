@@ -25,13 +25,10 @@ import {
 import { ArrowRight } from 'lucide-react'
 import { Shield } from '../src/Icons'
 import { inSession, validMembership } from './access'
+import { apiBase, localPreview } from '../src/api-base'
 import './access.css'
 
-const localPreview = ['127.0.0.1', 'localhost'].includes(location.hostname)
-const api =
-  (import.meta.env.VITE_TERA_API ||
-    (import.meta.env.DEV || localPreview ? 'http://127.0.0.1:8899' : 'https://tera-tv.onrender.com')) +
-  '/club/'
+const api = apiBase + '/club/'
 async function call(path, options) {
   const res = await fetch(api + path, { ...options, signal: AbortSignal.timeout(45000) })
   const data = await res.json()

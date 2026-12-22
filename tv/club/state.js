@@ -30,6 +30,29 @@ const color = (s) => {
   check(typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s))
   return s
 }
+// Personalidade tática: três eixos de -1 a 1. Nulo volta ao automático do técnico.
+function strategy(raw) {
+  if (raw == null) return null
+  const plan = {}
+  for (const axis of ['risk', 'width', 'press']) {
+    check(typeof raw === 'object' && Number.isFinite(raw[axis]) && Math.abs(raw[axis]) <= 1, 'Estratégia inválida.')
+    plan[axis] = Math.round(raw[axis] * 100) / 100
+  }
+  return plan
+}
+function gamePlans(raw, own) {
+  if (raw == null) return {}
+  check(typeof raw === 'object' && !Array.isArray(raw), 'Plano por adversário inválido.')
+  return Object.fromEntries(
+    Object.entries(raw).flatMap(([rival, plan]) => {
+      check(ids.includes(rival) && rival !== own, 'Adversário inválido.')
+      return plan ? [[rival, strategy(plan)]] : []
+    }),
+  )
+}
+export const photoKey = (value) => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value)
+// Um cliente antigo que não conhece o campo mantém o que já estava salvo.
+const keep = (value, prior) => (value === undefined ? prior : value)
 function roster(raw, old, full) {
   check(ids.includes(raw.id) && Object.hasOwn(TACTICS, raw.formation), 'Formação inválida.')
   check(
@@ -63,13 +86,20 @@ function roster(raw, old, full) {
       check(['E', 'D'].includes(row.foot))
       player.foot = row.foot
     }
+    const photo = keep(row.photo, prior?.photo)
+    if (photo) {
+      check(photoKey(photo), 'Foto inválida. Envie a imagem novamente.')
+      player.photo = photo
+    }
+    // Atributos e porte físico só mudam pela organização, mesmo com o cadastro liberado.
+    if (old && full !== 'admin')
+      deny(prior.heightCm === player.heightCm && prior.weightKg === player.weightKg &&
+        JSON.stringify(prior.detail) === JSON.stringify(detail))
     if (full !== 'admin' && old?.traded?.includes(id)) {
       deny(JSON.stringify(prior) === JSON.stringify(player))
     } else if (!full) {
-      // Only position and preferred foot are editable outside full registration.
-      deny((prior.pos === 'GOL') === (pos === 'GOL') && prior.name === name &&
-        prior.heightCm === player.heightCm && prior.weightKg === player.weightKg &&
-        JSON.stringify(prior.detail) === JSON.stringify(detail))
+      // Outside full registration only position, preferred foot and photo are editable.
+      deny((prior.pos === 'GOL') === (pos === 'GOL') && prior.name === name)
     }
     return player
   })
@@ -107,6 +137,10 @@ function roster(raw, old, full) {
     'Escalação incompatível com a formação.',
   )
   club.manualXI = { formation: club.formation, ids: order }
+  const plan = keep(raw.strategy, old?.strategy),
+    rivals = keep(raw.gamePlans, old?.gamePlans)
+  if (plan !== undefined) club.strategy = strategy(plan)
+  if (rivals !== undefined) club.gamePlans = gamePlans(rivals, club.id)
   return club
 }
 function validate(s) {

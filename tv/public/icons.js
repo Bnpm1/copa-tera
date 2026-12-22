@@ -20,6 +20,7 @@ export const icons={
  boot:'<path d="M2 3h8l1 5 11 5 1 5H2z"/><path class="b" d="M2 19h21v2h-2v2h-3v-2h-3v2h-3v-2H8v2H5v-2H2zM12 7l4 2-1 2-4-2z"/>',
  coin:'<path d="M7 1h10l6 6v10l-6 6H7l-6-6V7zM8.500 5L5 8.500v7L8.500 19h7l3.500-3.500v-7L15.500 5z" fill-rule="evenodd"/><path class="b" d="M7 7h11l-1 3h-3l-2 7H9l2-7H6z"/>',
  lineup:'<path d="M1 1h22v22H1zM4 4v16h7V4zm9 0v16h7V4z" fill-rule="evenodd"/><path class="b" d="M6 6h3v4H6zM6 14h3v4H6zM15 10h3v4h-3z"/>',
+ target:'<path d="M1 1h22v22H1zM4 4v16h16V4z" fill-rule="evenodd"/><path class="b" d="M6 7h3v3H6zM15 14h3v3h-3z"/><path d="M10 15.500l4-7 1.700 1L11.700 16.500z"/>',
  scan:'<path d="M1 1h8v3H4v5H1zM23 1h-8v3h5v5h3zM1 23h8v-3H4v-5H1zM23 23h-8v-3h5v-5h3z"/><path class="b" d="M7 7h10v3H7zM7 11.500h10v2H7zM7 15h6v2H7z"/>',
  exit:'<path d="M1 1h13v5h-3V4H4v16h7v-2h3v5H1z"/><path class="b" d="M8 9.500h8V5l7 7-7 7v-4.500H8z"/>',
  chat:'<path d="M1 2h17v12H9l-5 5v-5H1z"/><path class="b" d="M20 7h3v11h-3v5l-5-5H9l2-2h9z"/>',

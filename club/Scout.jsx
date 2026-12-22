@@ -156,12 +156,21 @@ export function Review({ current, team }) {
           ]
         : [],
   )
+  const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null)
+  if (!same(current.strategy, team.strategy))
+    changes.push('Personalidade tática · ' + (team.strategy ? 'personalizada' : 'automática'))
+  const plans = new Set([...Object.keys(current.gamePlans || {}), ...Object.keys(team.gamePlans || {})])
+  for (const id of plans)
+    if (!same(current.gamePlans?.[id], team.gamePlans?.[id]))
+      changes.push('Plano contra ' + id + ' · ' + (team.gamePlans?.[id] ? 'definido' : 'removido'))
   tacticalLineup(team).forEach(({ player: p, pos }, i) => {
     const old = before.find((x) => x.player.id === p.id)
     if (!old) return
     if (before[i].player.id !== p.id || old.pos !== pos)
       changes.push(p.name + ' · ' + old.pos + ' → ' + pos + ' (vaga ' + (i + 1) + ')')
-    if (JSON.stringify(old.player) !== JSON.stringify(p))
+    if ((old.player.photo || null) !== (p.photo || null))
+      changes.push(p.name + ' · foto ' + (p.photo ? 'nova' : 'removida'))
+    if (!same({ ...old.player, photo: 0 }, { ...p, photo: 0 }))
       changes.push(p.name + ' · ficha alterada · OVR ' + old.player.ovr + ' → ' + p.ovr)
   })
   return (

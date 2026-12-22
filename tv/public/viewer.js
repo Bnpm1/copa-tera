@@ -1,5 +1,6 @@
 import {iconNode,views} from './icons.js'
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
+import {photoURL} from './photos.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
@@ -182,10 +183,11 @@ function opening(d){
   slot.className='wave-ticket';slot.dataset.wave=p.wave??0
   if(p.cx!=null){slot.style.left=p.cx+'%';slot.style.top=p.cy+'%'}
   const face=node('i','')
-  if(p.photo){face.className='wave-face';Object.assign(face.style,portraitStyle(...p.photo))}
+  const src=photoURL(p.pic)
+  if(src||p.photo){face.className='wave-face';Object.assign(face.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))}
   const foil=node('span','')
   foil.className='player-foil';foil.dataset.club=team.id;foil.dataset.long=p.name.length>16
-  foil.append(p.photo?face:shirt,node('small',(p.ovr??p.number)+' · '+p.pos+(p.captain?' ★':'')),node('b',p.name))
+  foil.append(src||p.photo?face:shirt,node('small',(p.ovr??p.number)+' · '+p.pos+(p.captain?' ★':'')),node('b',p.name))
   slot.append(foil);slot.onclick=()=>inspectCard(slot)
   slot.title=p.name;field.append(slot)
  })

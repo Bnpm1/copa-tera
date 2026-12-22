@@ -2,6 +2,7 @@ import { balance, daily } from './quota.js'
 import { auth, transact, demo, db, member } from './service.js'
 import { check, ClubError } from './state.js'
 import { readImage } from './image.js'
+import { savePhoto } from './photos.js'
 const limits = new Map()
 export async function clubHTTP(req, res, path, live) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -51,7 +52,8 @@ export async function clubHTTP(req, res, path, live) {
         }),
       )
     }
-    const output = ['image','imageWait','imageCancel'].includes(cmd.action) ? await readImage(token, cmd) : await transact(token, cmd)
+    const output = ['image','imageWait','imageCancel'].includes(cmd.action) ? await readImage(token, cmd)
+      : cmd.action === 'photo' ? await savePhoto(token, cmd) : await transact(token, cmd)
     res.end(JSON.stringify(output))
   } catch (error) {
     if (!(error instanceof ClubError)) console.error('TeraClub', error.code || error.name)

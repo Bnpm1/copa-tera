@@ -2,6 +2,7 @@
 // Só apresentação: nada aqui altera a partida.
 import {portraitStyle} from './limoeiro.js'
 import {genericFace} from './portrait.js'
+import {photoURL} from './photos.js'
 import {goalPhrase,goalOrder} from './goal-phrases.js'
 const kinds={
  goal:{title:'GOL',icon:'⚽',ms:2900,rank:4},
@@ -31,9 +32,10 @@ const make=(tag,className,text)=>{
 function scorerCard(p,color){
  const foil=make('span','player-foil');foil.dataset.club=p.club||'';foil.dataset.long=p.name.length>16
  let face
- if(p.src||p.photo){
+ const src=photoURL(p.pic)
+ if(src||p.photo){
   face=make('i','wave-face')
-  Object.assign(face.style,p.src?{backgroundImage:'url("'+p.src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))
+  Object.assign(face.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))
  }else{
   const box=document.createElement('template')
   box.innerHTML='<svg class="ft-face" viewBox="0 0 84 82">'+genericFace(p.id,p.pos,color)+'</svg>'

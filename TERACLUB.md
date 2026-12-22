@@ -231,3 +231,12 @@ Antes de reverter, interrompa novas alterações e baixe a cópia privada. O pon
 [Baixe o print fictício](avaliacao-teraclub/expansao/elenco-ficticio.png). Com a chave restrita ativa no projeto sem faturamento, abra **Importar por IA**, selecione o arquivo e escolha **Ler imagem** uma única vez. Confira a formação 4-3-3, os 11 titulares, as posições, acentos e OVR de 70 a 80. Há 20 atributos preenchidos. A aceleração de Jade Celeste e a velocidade de Kiko Nuvem devem ficar ausentes. Não vincule esses nomes ao seu elenco. Saia da aba sem aplicar. Se a cota estiver esgotada, use a edição manual e aguarde a renovação.
 
 Em ambiente local descartável, com preview em 4173, TeraTV de demonstração em 8899 e emuladores provisionados, os ensaios adicionais ficam em avaliacao-teraclub/expansao. Execute da raiz com node e passe como primeiro argumento o arquivo JSONL do emulador fora do repositório. O script image11.cjs intercepta o envio e simula a resposta de 11 linhas. O script ffclub11.cjs usa o Firefox do Playwright em nove tamanhos. Ambos recusam backend sem demo.
+
+## Tática, fotos e atributos dos presidentes
+
+- **Tática:** a aba Tática grava `strategy` e `gamePlans` no clube, com três eixos de -1 a 1. A Copa usa os mesmos campos na partida.
+- **Fotos:** a ação `photo` guarda um WebP de até 30 KB em `teraPhotos/{resumo}` e o atleta recebe só o resumo. A leitura é pública em `GET /club/photo/{resumo}`. O navegador nunca lê a coleção diretamente, então não há regra nova para publicar.
+- **Limites:** 60 fotos novas por clube por dia, contadas em `teraUsage/photos`.
+- **Atributos e porte físico:** só o administrador altera, na tela e no servidor, mesmo com o cadastro liberado.
+
+Teste do servidor: `node --test tv/club/state.test.js`.

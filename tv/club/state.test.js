@@ -1,0 +1,89 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { change } from './state.js'
+import { decodePhoto } from './photos-codec.js'
+import { ids, portraitNames, playerPrefix, TACTICS, DETAIL_KEYS } from './model.js'
+
+const admin = { role: 'admin' },
+  president = { role: 'president', club: 'KMK' }
+const spots = TACTICS['4-3-3'].map(([pos]) => pos)
+const clubs = ids.map((id) => ({
+  id, name: 'Clube ' + id, creator: 'P', coach: 'T', formation: '4-3-3', color: '#112233', bg: '#445566',
+  players: spots.map((pos, i) => ({ id: playerPrefix(id) + i, name: portraitNames[id][i], pos, detail: DETAIL_KEYS.map(() => 60) })),
+}))
+const fresh = () => change(null, { action: 'seed', clubs }, admin).state
+const edit = (state, actor, delta) => {
+  const team = structuredClone(state.clubs.find((c) => c.id === 'KMK'))
+  delta(team)
+  const next = change(state, { action: 'edit', team }, actor).state
+  return { state: next, team: next.clubs.find((c) => c.id === 'KMK') }
+}
+const refused = (fn, status = 403) => assert.throws(fn, (e) => e.status === status)
+const photo = 'a'.repeat(32)
+
+test('presidente salva personalidade, planos e foto', () => {
+  const one = edit(fresh(), president, (t) => {
+    t.strategy = { risk: 0.35, width: -1, press: 0 }
+    t.gamePlans = { MBJ: { risk: -0.5, width: 0, press: 1 }, REU: null }
+    t.players[3].photo = photo
+  })
+  assert.deepEqual(one.team.strategy, { risk: 0.35, width: -1, press: 0 })
+  assert.deepEqual(one.team.gamePlans, { MBJ: { risk: -0.5, width: 0, press: 1 } })
+  assert.equal(one.team.players[3].photo, photo)
+  // Uma aba antiga, sem os campos novos, não apaga nada.
+  const two = edit(one.state, president, (t) => {
+    delete t.strategy
+    delete t.gamePlans
+    for (const p of t.players) delete p.photo
+  })
+  assert.deepEqual([two.team.strategy, two.team.gamePlans, two.team.players[3].photo], [one.team.strategy, one.team.gamePlans, photo])
+  const three = edit(two.state, president, (t) => {
+    t.strategy = null
+    t.gamePlans = {}
+    t.players[3].photo = null
+  })
+  assert.equal(three.team.strategy, null)
+  assert.deepEqual(three.team.gamePlans, {})
+  assert.equal(three.team.players[3].photo, undefined)
+})
+
+test('tática e foto inválidas são recusadas', () => {
+  const s = fresh()
+  for (const bad of [{ risk: 2, width: 0, press: 0 }, { risk: 0 }, 'x', { risk: '1', width: 0, press: 0 }])
+    refused(() => edit(s, president, (t) => (t.strategy = bad)), 400)
+  for (const bad of [{ KMK: { risk: 0, width: 0, press: 0 } }, { ZZZ: { risk: 0, width: 0, press: 0 } }, { MBJ: { risk: 9 } }])
+    refused(() => edit(s, president, (t) => (t.gamePlans = bad)), 400)
+  for (const bad of ['https://x.com/a.png', '../a', 'A'.repeat(32)])
+    refused(() => edit(s, president, (t) => (t.players[2].photo = bad)), 400)
+})
+
+test('atributos e porte físico só mudam pelo admin, mesmo com cadastro liberado', () => {
+  const s = fresh()
+  const open = change(s, { action: 'policy', full: true, version: s.version }, admin).state
+  for (const state of [s, open]) {
+    refused(() => edit(state, president, (t) => (t.players[4].detail[0] = 99)))
+    refused(() => edit(state, president, (t) => (t.players[4].heightCm = 210)))
+    const saved = edit(state, admin, (t) => (t.players[4].detail[0] = 99))
+    assert.equal(saved.team.players[4].detail[0], 99)
+  }
+  // Mandar só o OVR não muda a nota: ela é sempre recalculada.
+  assert.equal(edit(open, president, (t) => (t.players[4].ovr = 99)).team.players[4].ovr, 60)
+  assert.equal(edit(open, president, (t) => (t.players[4].name = 'Fulano Novo')).team.players[4].name, 'Fulano Novo')
+  refused(() => edit(s, president, (t) => (t.players[4].name = 'Fulano Novo')))
+})
+
+test('a foto acompanha o atleta na troca', () => {
+  let { state } = edit(fresh(), president, (t) => (t.players[5].photo = photo))
+  const a = state.clubs.find((c) => c.id === 'KMK'),
+    b = state.clubs.find((c) => c.id === 'MBJ')
+  state = change(state, { action: 'offer', from: 'KMK', to: 'MBJ', a: a.version, b: b.version, out: a.players[5].id, want: b.players[5].id }, president).state
+  state = change(state, { action: 'accept', id: state.offers[0].id }, { role: 'president', club: 'MBJ' }).state
+  assert.equal(state.clubs.find((c) => c.id === 'MBJ').players.find((p) => p.id === a.players[5].id).photo, photo)
+})
+
+test('foto enviada precisa ser WebP pequeno', () => {
+  const webp = (extra = 0) => 'data:image/webp;base64,' + Buffer.concat([Buffer.from('RIFF\x24\0\0\0WEBPVP8 '), Buffer.alloc(21 + extra)]).toString('base64')
+  assert.match(decodePhoto(webp()).id, /^[a-f0-9]{32}$/)
+  for (const bad of [undefined, 'data:image/png;base64,iVBORw0KGgo=', webp(60000), webp().replace('webp', 'svg+xml')])
+    refused(() => decodePhoto(bad), 400)
+})

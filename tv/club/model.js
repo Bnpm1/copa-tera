@@ -89,6 +89,26 @@ const TACTICS={
  '4-1-2-3':[['GOL',7,50],['LD',25,86],['ZAG',23,63],['ZAG',23,37],['LE',25,14],['VOL',41,50],['MC',57,71],['MC',57,29],['PD',78,85],['CA',86,50],['PE',78,15]]
 };
 
+const plans={
+ '4-3-3':[0,'Pontas abertos e um volante. O meio alterna apoio e cobertura.'],
+ '4-3-3 ofensivo':[1,'Dois meias centrais e um armador perto do centroavante. Laterais sobem mais, abrindo espaço nas costas.'],
+ '4-3-3 defensivo':[-1,'Dois volantes protegem a entrada da área. Os pontas permanecem como saída, mas o centroavante recebe menos apoio.'],
+ '4-3-3 falso 9':[0,'O atacante central recua para ligar o jogo. Os pontas fecham por dentro e chegam mais perto do gol.'],
+ '4-4-2':[0,'Duas linhas de quatro e dois atacantes próximos para tabelar.'],
+ '4-4-2 losango':[0,'Um volante e um armador no eixo. Mais opções por dentro, com a largura a cargo dos laterais.'],
+ '4-4-2 defensivo':[-1,'Dois volantes e meias abertos mais baixos protegem a defesa. A dupla da frente fica mais distante.'],
+ '4-2-3-1':[0,'Dois volantes dão cobertura ao armador e aos meias abertos. Um único centroavante ocupa a área.'],
+ '4-2-3-1 ofensivo':[1,'Pontas mais altos e laterais em apoio. O time cria pelos lados, mas cede espaço na transição.'],
+ '4-3-2-1':[0,'Dois atacantes por dentro aproximam o trio da frente. Menos amplitude natural.'],
+ '4-1-4-1':[0,'Um volante atrás da linha de quatro. O centroavante depende das chegadas dos meias.'],
+ '4-1-2-3':[0,'Um volante protege a defesa. Dois meias apoiam os pontas e o centroavante.'],
+ '3-5-2':[0,'Três zagueiros e cinco opções no meio. Os alas precisam cobrir os corredores.'],
+ '3-4-3':[0,'Três atacantes abertos na frente de uma linha de quatro. Só três zagueiros na última linha.'],
+ '3-4-3 ofensivo':[1,'Alas adiantados e pontas por dentro. Pressão alta e muito espaço atrás dos alas.'],
+ '5-2-1-2':[0,'Três zagueiros, dois laterais e um armador para ligar a dupla de ataque.'],
+ '5-4-1 defensivo':[-1,'Duas linhas baixas fecham o campo. Há poucos jogadores à frente da bola para contra-atacar.']
+};
+
 const four=TACTICS['4-3-3'].slice(0,5),wings=TACTICS['4-3-3'].slice(8);
 Object.assign(TACTICS,{
  '4-3-3 ofensivo':[...four,['MC',48,32],['MC',48,68],['MEI',68,50],...wings],
@@ -100,6 +120,7 @@ Object.assign(TACTICS,{
  '3-4-3 ofensivo':[...TACTICS['3-4-3'].slice(0,4),['ME',61,11],['MC',50,36],['MC',50,64],['MD',61,89],['PE',78,30],['CA',88,50],['PD',78,70]],
  '5-4-1 defensivo':[...TACTICS['5-2-1-2'].slice(0,6),['ME',49,13],['VOL',43,36],['VOL',43,64],['MD',49,87],['CA',77,50]]
 });
+const mentality=t=>plans[t?.formation]?.[0]||0;
 
 function tacticalLineup(t){if(!t)return [];const base=TACTICS[t.formation]||TACTICS['4-3-3'];
  // Match the midfield roles printed on the club sheets in their base 4-3-3.
@@ -164,4 +185,4 @@ function lineupCoordinates(team){
  return coords
 }
 
-export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,tacticalLineup,lineupCoordinates}
+export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,plans,mentality,tacticalLineup,lineupCoordinates}

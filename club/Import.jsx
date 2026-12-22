@@ -97,7 +97,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
       <p>
         O OVR serve para conferência. Só nomes reconhecidos com segurança recebem um vínculo automático.
         Confira a identidade de cada atleta.
-        {full ? ' Marque os atributos visíveis que deseja aplicar.' :
+        {admin ? ' Marque os atributos visíveis que deseja aplicar.' : full ? ' Nomes, posições e formação podem ser aplicados. As notas dos atletas não mudam.' :
           ' Apenas formação e vagas serão aplicadas. Nomes, posições naturais e notas ficam protegidos.'}
       </p>
       {blocked && !queue && !active.current && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
@@ -263,7 +263,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
               {p.attributes && Object.keys(p.attributes).length > 0 && (
                 <details>
                   <summary>Revisar atributos visíveis · {p.name || i + 1}</summary>
-                  <fieldset disabled={!full} className="cols">
+                  <fieldset disabled={!admin} className="cols">
                     {fields
                       .filter(([key]) => Object.hasOwn(p.attributes, key))
                       .map(([key, label]) => (
@@ -328,11 +328,15 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
                 const row = draft.players.find((x) => x.id === p.id)
                 if (!row) return p
                 const detail = p.detail.map((value, i) =>
-                  row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
+                  admin && row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
                 )
                 // A mesma pessoa lida em maiúsculas ou sem acento mantém o nome cadastrado.
                 const name = cleanName(row.name) === cleanName(p.name) ? p.name : row.name
-                return { ...p, name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
+                // Se a vaga recebeu outro personagem, a foto antiga não vale mais. A dele, se
+                // já existir no clube, acompanha o nome.
+                const photo = name === p.name ? p.photo
+                  : team.players.find((x) => x.photo && cleanName(x.name) === cleanName(name))?.photo || null
+                return { ...p, name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail), photo }
               })
               const formation = draft.formation || team.formation
               const order = tacticalLineup({ ...team, manualXI: null, formation, players }).map((z) => z.player?.id)

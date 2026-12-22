@@ -107,10 +107,10 @@ function mirrorClubs(source,target){
    const prev=local.get(p.id);
    if(!prev){
     const out=t.players[i];
-    return {...athlete(p.id,p.name,p.pos,out&&!active.has(out.id)?out.ovr:55,p.story),weightKg:p.weightKg,heightCm:p.heightCm,foot:p.foot};
+    return {...athlete(p.id,p.name,p.pos,out&&!active.has(out.id)?out.ovr:55,p.story),photo:p.photo,weightKg:p.weightKg,heightCm:p.heightCm,foot:p.foot};
    }
-   if(prev.pos===p.pos&&prev.name===p.name&&prev.foot===p.foot&&prev.weightKg===p.weightKg&&prev.heightCm===p.heightCm)return prev;
-   const updated={...prev,name:p.name,pos:p.pos,weightKg:p.weightKg,heightCm:p.heightCm,foot:p.foot,aura:AURAS[SECTOR(p.pos)]};
+   if(prev.pos===p.pos&&prev.name===p.name&&prev.foot===p.foot&&prev.weightKg===p.weightKg&&prev.heightCm===p.heightCm&&(prev.photo||null)===(p.photo||null))return prev;
+   const updated={...prev,photo:p.photo,name:p.name,pos:p.pos,weightKg:p.weightKg,heightCm:p.heightCm,foot:p.foot,aura:AURAS[SECTOR(p.pos)]};
    if(prev.pos===p.pos)return updated;
    const rated=withDetails(updated);
    return {...rated,skill:overallExact(p.pos,rated.detail)};
@@ -840,7 +840,10 @@ const duelChance=(attacker,defender)=>clamp(1/(1+Math.exp((defensiveAbility(defe
 const passError=(p,pressure=false,distance=150)=>clamp(.27-(ability(p,'pass')-50)*.004+(pressure?.075:0)+Math.max(0,distance-180)*.00035,.035,.49);
 const refereeBoundary=(point,lastTouchSide)=>{if(point.y<0||point.y>100)return {kind:'throw',awarded:1-lastTouchSide,lastTouchSide};if(point.x<0||point.x>100){const goalSide=point.x<0?0:1;if(point.y>=41.2&&point.y<=58.8)return {kind:'goalLine',goalSide,lastTouchSide};return {kind:lastTouchSide===goalSide?'corner':'goalkick',awarded:lastTouchSide===goalSide?1-goalSide:goalSide,lastTouchSide,goalSide};}return null;};
 const refereeOffside=(side,ball,receiver,defenders)=>{const depth=p=>side===0?p.x:100-p.x,line=defenders.map(depth).sort((a,b)=>b-a)[1];return Number.isFinite(line)&&depth(receiver)>Math.max(50,depth(ball),line)+.0001;};
-const strength=t=>{const slots=tacticalLineup(t).filter(z=>z.player);const group=(sectors,k)=>{const ps=slots.filter(z=>sectors.includes(SECTOR(z.pos)));return avg((ps.length?ps:slots).map(z=>z.pos==='GOL'?ability(z.player,'keeper'):k==='defend'?defensiveAbility(z.player):ability(z.player,k)));};return {ovr:avg(slots.map(z=>z.player.ovr)),atk:group(['ATA'],'finish'),mid:group(['MEI'],'pass'),def:group(['GOL','ZAG'],'defend')};};
+// O equilíbrio da IA defensiva vale na partida. Comparações, previsões e odds
+// continuam na escala de sempre.
+const shownDefense=p=>ability(p,'defend')*.9;
+const strength=(t,defense=shownDefense)=>{const slots=tacticalLineup(t).filter(z=>z.player);const group=(sectors,k)=>{const ps=slots.filter(z=>sectors.includes(SECTOR(z.pos)));return avg((ps.length?ps:slots).map(z=>z.pos==='GOL'?ability(z.player,'keeper'):k==='defend'?defense(z.player):ability(z.player,k)));};return {ovr:avg(slots.map(z=>z.player.ovr)),atk:group(['ATA'],'finish'),mid:group(['MEI'],'pass'),def:group(['GOL','ZAG'],'defend')};};
 function stoppage(events){
  const seconds={foul:12,yellow:27,red:45,injury:55,var:50,goal:30,throw:5,corner:8,goalkick:5,offside:8}
  return Math.min(10,Math.round(events.reduce((n,e)=>n+(seconds[e.type]||0)+(e.penaltyKick?35:0),0)/60))
@@ -916,7 +919,7 @@ function simulate(home,away,opts={}){
  return playMinutes(home,away,opts).next().value
 }
 function* playMinutes(home,away,opts={}){
- const ts=[home,away],ps=ts.map(lineup),s=ts.map(strength);const drama=!!opts.drama;let added=0,firstEnd=45,end=90,extraTimeStarted=false,extraTimePlayed=false,secondEnd=null,extraHalf=null,regular=null;
+ const ts=[home,away],ps=ts.map(lineup),s=ts.map(t=>strength(t,defensiveAbility));const drama=!!opts.drama;let added=0,firstEnd=45,end=90,extraTimeStarted=false,extraTimePlayed=false,secondEnd=null,extraHalf=null,regular=null;
  const weatherKey=Array.from(String(opts.id||home.id+'-'+away.id)).reduce((h,c)=>(31*h+c.charCodeAt(0))>>>0,17)
  const conditions={grass:['seco','molhado','pesado'][weatherKey%3],wind:((weatherKey%17)-8)}
  const watch=[null,null]
@@ -5458,7 +5461,7 @@ function openingSlots(team){
  return slots.map((z,i)=>{
   const art=findArt(z.player)
   const photo=art?[art.column,art.row]:null
-  return {...z,cx:coords[i][0],cy:coords[i][1],wave:waves[i],photo,captain:z===cap}
+  return {...z,pic:z.player?.photo||null,cx:coords[i][0],cy:coords[i][1],wave:waves[i],photo,captain:z===cap}
  })
 }
 function SquadLabel({team}){
@@ -6363,7 +6366,7 @@ function possessionShare(timeline,events){
 function scorerInfo(team,id,count){
  const p=team?.players.find(p=>p.id===id);if(!p)return null
  const art=findArt(p),i=team.players.indexOf(p),slot=tacticalLineup(team).find(z=>z.player?.id===id)
- return {id:p.id,name:p.name,ovr:p.ovr,pos:slot?.pos||p.pos,number:squadNo(team,p,i),club:team.id,count,photo:art?[art.column,art.row]:null}
+ return {id:p.id,name:p.name,ovr:p.ovr,pos:slot?.pos||p.pos,number:squadNo(team,p,i),club:team.id,count,pic:p.photo||null,photo:art?[art.column,art.row]:null}
 }
 function studioInfo(session,step,paused,speed,nextGame,introSide){
  if(!session||session.mode!=='cup'||!['cup','friendly'].includes(session.kind))return {type:'info',match:null};
@@ -6387,7 +6390,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
   chances:visible.filter(e=>Number.isFinite(e.xG)).map(e=>[e.side,minuteLabel(e),+e.xG.toFixed(4),e.type==='goal']),
   lines,next:done?nextGame?.label:null,
   changeMinute:visible.at(-1)?.minute,changes:visible.at(-1)?.changes,
-  teams:clubs.map((team,i)=>({id:team.id,color:team.color,bg:team.bg,coach:team.coach,name:team.name,formation:visible.at(-1)?.formations?.[i]||team.formation,players:openingSlots(team).filter(z=>z.player).map((z,i)=>({number:squadNo(team,z.player,i),captain:z.captain,...(opening?{wave:z.wave,cx:z.cx,cy:z.cy,ovr:z.player.ovr,photo:z.photo}:{}),name:z.player.name,pos:z.pos,x:z.x,y:z.y}))}))
+  teams:clubs.map((team,i)=>({id:team.id,color:team.color,bg:team.bg,coach:team.coach,name:team.name,formation:visible.at(-1)?.formations?.[i]||team.formation,players:openingSlots(team).filter(z=>z.player).map((z,i)=>({number:squadNo(team,z.player,i),captain:z.captain,...(opening?{wave:z.wave,cx:z.cx,cy:z.cy,ovr:z.player.ovr,photo:z.photo,pic:z.pic}:{}),name:z.player.name,pos:z.pos,x:z.x,y:z.y}))}))
  };
 }
 function studioFrame(s,step,m){
@@ -6834,7 +6837,7 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
     const source=shared.clubs.find(c=>c.id===t.id)
     if(!source)return t
     return {...t,players:t.players.map((p,i)=>{
-     const updated=withDetails({...p,...source.players[i]})
+     const updated=withDetails({...p,photo:undefined,...source.players[i]})
      return {...updated,skill:overallExact(updated.pos,updated.detail)}
     })}
    })
@@ -6884,8 +6887,8 @@ const [ready,Ready]=useState(!!career),[data,rawSet]=useState(()=>career?career.
   <div className="flex flex-wrap gap-3 items-center"><strong>TeraClub · {official.offline?'Reconectando…':({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[shared?.phase]||'Configuração'}</strong>
   <a className="text-amber-300" href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
   <a href="/club/" target="_blank" rel="noopener">Histórico compartilhado ↗</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn>
-  {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg})=>({id,name,pos,detail,foot,heightCm,weightKg}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
-  {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger atributos e nomes':'Liberar edição completa'}</Btn>}
+  {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
+  {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline} onClick={()=>command({action:'policy',full:!shared.full})}>{shared.full?'Proteger nomes dos atletas':'Liberar nomes para presidentes'}</Btn>}
   {shared?.phase==='preparation'&&<Btn disabled={publishing||official.offline||shared.frozen} onClick={()=>command({action:'aiPolicy',enabled:!(shared.allowAI??shared.full)})}>{(shared.allowAI??shared.full)?'Bloquear leitura por IA':'Liberar leitura por IA'}</Btn>}
   {shared?.phase==='closed'&&<Btn disabled={publishing||official.offline} onClick={async()=>{
    if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))

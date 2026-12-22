@@ -1,8 +1,15 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { photoURL } from '../tv/public/photos.js'
 import { portraitStyle } from '../tv/public/limoeiro.js'
 import { genericFace } from '../tv/public/portrait.js'
 
+// Ordem: foto enviada, carta original e, só sem nenhuma das duas, o avatar.
 export function PlayerPortrait({p,team,art}){
+ const [failed,fail]=useState(null),src=failed!==p.photo&&photoURL(p.photo)
+ if(src)
+  return <i aria-hidden="true" className="ft-face ft-photo" data-portrait="enviada"
+   style={{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}}>
+   <img src={src} alt="" hidden onError={()=>fail(p.photo)}/></i>
  if(art)
   return <i aria-hidden="true" className="ft-face ft-photo" data-portrait={art.row+'-'+art.column}
    style={portraitStyle(art.column,art.row)}/>

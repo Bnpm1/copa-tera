@@ -7,8 +7,9 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
+const photos=process.env.TERA_PROJECT?(await import('./club/photos.js')).sendPhoto:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
-const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','photos.js','pitch.js','crests.js','atmosphere.js','desk.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt'].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
@@ -16,6 +17,11 @@ const server=createServer((req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ // <img> e background não enviam Origin. A foto é pública e não expõe o clube.
+ if(path.startsWith('/club/photo/')){
+  if(!photos||req.method!=='GET'){res.writeHead(404);return res.end()}
+  return photos(res,path.slice(12))
+ }
  if(path.startsWith('/club/')){
   const origin=req.headers.origin
   if(origin!==admin&&!(process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))){
