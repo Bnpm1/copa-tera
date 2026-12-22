@@ -4,6 +4,7 @@ import {shouldPlayExtraTime,broadcastRate,advanceMatchEnd} from './extra-time.js
 import {defensiveAI as defensiveScale,isPenaltyArea as inPenaltyArea,foulAreaBoost,penaltyFlight} from './match-rules.js';
 import {EDITION_ALIGNMENT,FIRST_TITLES,alignOfficialSave,preserveOfficialSave,sharedHistory} from '../tv/club/editions.js';
 import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
+import {artFinder} from './card-art.js';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {directLink} from '../tv/public/direct.js';
@@ -5299,12 +5300,12 @@ function StrategyEditor({value,change,busy}){
  <small>{a}<span>{b}</span></small></label>)}
  </fieldset>
 }
-const cardArt=new Map(RAW.flatMap(([id,,,,,,,,roster])=>roster.split('|').map((entry,i)=>{
+const findArt=artFinder(RAW.flatMap(([id,,,,,,,,roster])=>roster.split('|').map((entry,i)=>{
  const [row,numbers]=POSTERS[id],column=numbers.indexOf(SHIRTS[id][i])
- return [playerPrefix(id)+i,{id,name:entry.split(':')[0],row,column}]
+ return {id:playerPrefix(id)+i,name:entry.split(':')[0],row,column}
 })))
 function Portrait({p,team}){
- return <PlayerPortrait p={p} team={team} art={cardArt.get(p.id)}/>
+ return <PlayerPortrait p={p} team={team} art={findArt(p)}/>
 }
 function lineupCoordinates(team){
  const four=[[50,90],[89,60],[38,70],[62,70],[11,60]]
@@ -5346,8 +5347,8 @@ function openingSlots(team){
  const {waves}=openingRows(team.formation)
  const slots=tacticalLineup(team),coords=lineupCoordinates(team),cap=captainSlot(team,slots)
  return slots.map((z,i)=>{
-  const art=cardArt.get(z.player?.id)
-  const photo=art&&art.name===z.player?.name&&art.column>=0?[art.column,art.row]:null
+  const art=findArt(z.player)
+  const photo=art?[art.column,art.row]:null
   return {...z,cx:coords[i][0],cy:coords[i][1],wave:waves[i],photo,captain:z===cap}
  })
 }
@@ -5766,7 +5767,7 @@ function LineupBoard({team}){
  })}</div><small>Movimento projetado • ataque para a direita</small></div>
 }
 function PlayerFoil(props){
- return <Foil {...props} art={cardArt.get(props.p.id)}/>
+ return <Foil {...props} art={findArt(props.p)}/>
 }
 function KitDeck({team}){
  return <ol className="foil-deck">{openingSlots(team).filter(z=>z.player).map(z=>
@@ -6252,8 +6253,8 @@ function possessionShare(timeline,events){
 // O mesmo retrato da carta oficial, em um formato que também viaja até a Tera TV.
 function scorerInfo(team,id,count){
  const p=team?.players.find(p=>p.id===id);if(!p)return null
- const art=cardArt.get(p.id),i=team.players.indexOf(p),slot=tacticalLineup(team).find(z=>z.player?.id===id)
- return {id:p.id,name:p.name,ovr:p.ovr,pos:slot?.pos||p.pos,number:squadNo(team,p,i),club:team.id,count,photo:art&&art.name===p.name&&art.column>=0?[art.column,art.row]:null}
+ const art=findArt(p),i=team.players.indexOf(p),slot=tacticalLineup(team).find(z=>z.player?.id===id)
+ return {id:p.id,name:p.name,ovr:p.ovr,pos:slot?.pos||p.pos,number:squadNo(team,p,i),club:team.id,count,photo:art?[art.column,art.row]:null}
 }
 function studioInfo(session,step,paused,speed,nextGame,introSide){
  if(!session||session.mode!=='cup'||!['cup','friendly'].includes(session.kind))return {type:'info',match:null};

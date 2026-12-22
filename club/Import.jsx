@@ -2,6 +2,7 @@ import { queuedReading } from './reading-queue'
 import React, { useState, useEffect, useRef } from 'react'
 import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model'
 import { fields, options, compress } from './editor'
+import { cleanName } from '../src/card-art'
 
 export default function Import({ team, patch, send, run, tab, blocked, admin, full }) {
   const [images, setImages] = useState([]),
@@ -62,7 +63,7 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
         (x) =>
           !p.uncertain && p.ovr != null &&
           (!full || admin || !team.traded?.includes(x.id)) &&
-          x.name.toLowerCase() === p.name.toLowerCase() &&
+          cleanName(x.name) === cleanName(p.name) &&
           !used.has(x.id),
       )
       if (match) used.add(match.id)
@@ -329,7 +330,9 @@ export default function Import({ team, patch, send, run, tab, blocked, admin, fu
                 const detail = p.detail.map((value, i) =>
                   row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
                 )
-                return { ...p, name: row.name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
+                // A mesma pessoa lida em maiúsculas ou sem acento mantém o nome cadastrado.
+                const name = cleanName(row.name) === cleanName(p.name) ? p.name : row.name
+                return { ...p, name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail) }
               })
               const formation = draft.formation || team.formation
               const order = tacticalLineup({ ...team, manualXI: null, formation, players }).map((z) => z.player?.id)

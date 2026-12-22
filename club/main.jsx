@@ -16,6 +16,7 @@ import {
 } from '../tv/club/model'
 import crests from '../src/official-crests'
 import { PlayerFoil } from '../src/PlayerFoil'
+import { artFinder } from '../src/card-art'
 import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
 import { options, compress } from './editor'
@@ -45,14 +46,18 @@ const tabs = ['Meu clube', 'Minha escalação', 'Importar por IA', 'Central de t
 const icons = [Shield, Board, Scan, Shuffle, Trophy]
 const overall = (t) => (t.players.reduce((n, p) => n + p.ovr, 0) / 11).toFixed(1).replace('.', ',')
 const badge = (t) => t.crestData || (t.id === 'LIM' ? limBadge : crests[t.id])
+const findArt = artFinder(
+  ids.flatMap((id) =>
+    portraitNames[id].map((name, i) => ({
+      id: playerPrefix(id) + i,
+      name,
+      row: POSTERS[id][0],
+      column: POSTERS[id][1].indexOf(SHIRTS[id][i]),
+    })),
+  ),
+)
 function Card({ team, player: p, pos = p.pos, index }) {
-  const origin = ids.find((id) => p.id.startsWith(playerPrefix(id)))
-  const slot = Number(p.id.split('-').at(-1))
-  const art = origin && {
-    row: POSTERS[origin][0],
-    column: POSTERS[origin][1].indexOf(SHIRTS[origin][slot]),
-    name: portraitNames[origin][slot],
-  }
+  const art = findArt(p)
   const number = squadNo(team, p, index ?? team.players.indexOf(p))
   return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
 }
