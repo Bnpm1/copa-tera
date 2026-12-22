@@ -28,3 +28,18 @@ test('orders a penalty defeat below a penalty winner on the same stage', () => {
   const archive = [row('F',['A','B'],[1,1],[2,4])]
   assert.deepEqual(worstPreviousEdition({edition:5,championId:'B'}, archive, ['A','B'], 1), ['A'])
 })
+
+test('counts the full repechage path, so quarter-final losers who reach the grand final are not preliminary candidates', () => {
+  const archive = [
+    row('UQ1',['A','B'],[2,0]), row('UQ2',['C','D'],[0,1]),
+    row('UQ3',['E','F'],[2,0]), row('UQ4',['G','H'],[2,0]),
+    row('US1',['A','D'],[1,0]), row('US2',['E','G'],[1,0]),
+    row('L1A',['B','C'],[2,0]), row('L1B',['F','H'],[2,0]),
+    row('L2A',['B','G'],[2,0]), row('L2B',['F','D'],[0,1]),
+    row('LS',['B','D'],[0,1]), row('UF',['A','E'],[1,0]),
+    row('LF',['E','D'],[2,0]), row('GF',['A','E'],[1,0]),
+  ]
+  const picked = worstPreviousEdition({edition:5,championId:'A'}, archive, [...'ABCDEFGH'], 4)
+  assert.deepEqual(picked, ['H','C','G','F'])
+  assert.ok(!picked.includes('E')) // E lost the upper final, then reached and lost the grand final.
+})
