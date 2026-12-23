@@ -38,7 +38,7 @@ export const LIVE = {
     take: .19,   // chance de gol a partir da qual o portador finaliza
     square: .05, // quanto o companheiro precisa ter a mais para receber
     far: 140,    // distância em que a pontaria começa a cair
-    fade: .0012, // queda da pontaria por unidade além de `far`
+    fade: .0008, // queda da pontaria por unidade além de `far`
     chip: .2,    // cavadinha quando o goleiro sai
     place: .8,   // o quanto a bola vai no canto
     aim: 0,      // pontaria geral
@@ -53,6 +53,7 @@ export const LIVE = {
     speed: .105,
   },
   flow: {        // circulação da bola
+    shoot: 600,  // antes desta profundidade ninguém arrisca por sorteio
     keep: 640,   // profundidade em que a posse não muda de lado sem disputa
     miss: .4,    // erro sorteado do passe; o corte continua na física
     reach: .7, extend: .5, touch: .5, // alcance do corte e risco no domínio
@@ -60,11 +61,19 @@ export const LIVE = {
   keeper: {
     dive: 1.35,   // alcance no tempo que ele tem para ler o chute
     track: .85,   // o quanto acompanha a bola antes do chute
-    wide: 2.4,    // corpo aberto na defesa
+    wide: 2.1,    // corpo aberto na defesa
+    setPiece: .2, // quanto disso vale em falta direta e bola aérea
     burst: 2.4,   // arranque do salto em relação a quem corre livre
     hesitate: .3, // chance média de hesitar no um contra um
     spread: 19, narrow: .09, doubt: .05, // corpo aberto ao sair; efeito na pontaria
   },
+  penalty: {burst: 2.2, read: .3, corner: 55}, // salto na cobrança (`read` quando acerta o canto) e mira do batedor
+  foul: {        // bote atrasado
+    beaten: .17, tackle: .08, gap: .003, // driblado, na dividida e pela diferença entre os dois
+    box: .8,     // cuidado extra dentro da própria área
+    card: .16, danger: .2, lastMan: .3,
+  },
+  freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .43}, // cobrança direta
   pack: {relief: 0, screen: 1, trapper: 0, effort: .92}, // defensores em volta da bola
   space: {reach: 26, react: .16, sharp: 5.2}, // mapa de espaço
 };
