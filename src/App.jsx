@@ -1102,7 +1102,7 @@ function* playMinutes(home,away,opts={}){
  }else if(opts.radar&&last?.loose){
  // A recovered ball belongs to the winner, even if the next draw suggested another attack.
  side=last.loose.side;type='build'
- }else if(candidates.length){side=pick(candidates);createdChance=true;type='shot';}else{const r=Math.random();const foulBoost=foulAreaBoost(fieldDepth);type=r<.015?'build':r<.04?'post':r<.10?'save':r<.16+.014*mind[side]?'shot':r<.22?'tackle':r<.25?'aura':r<.32?'deflectionAttempt':r<.40+foulBoost?'foul':r<.44+foulBoost?'yellow':r<.4415+foulBoost?'red':r<.50+foulBoost?'throughPass':r<.55?'touchlineDuel':r<.59?'build':r<.605?'injury':r<.64+.006*mind[side]?'cross':r<.69?'dribble':r<.72?'block':r<.80?'pass':'build';}if(type==='deflectionAttempt'){
+ }else if(candidates.length){side=pick(candidates);createdChance=true;type='shot';}else{const r=Math.random();const foulBoost=foulAreaBoost(fieldDepth);type=r<.015?'build':r<.04?'post':r<.10?'save':r<.16+.014*mind[side]?'shot':r<.22?'tackle':r<.25?'aura':r<.32?'deflectionAttempt':r<.358+foulBoost?'foul':r<.382+foulBoost?'yellow':r<.3835+foulBoost?'red':r<.4415+foulBoost?'pass':r<.50+foulBoost?'throughPass':r<.55?'touchlineDuel':r<.59?'build':r<.596?'injury':r<.605?'build':r<.64+.006*mind[side]?'cross':r<.69?'dribble':r<.72?'block':r<.80?'pass':'build';}if(type==='deflectionAttempt'){
   // Only an attack into the opponent's half can produce this defensive clearance.
   if(!last||last.side!==side||fieldDepth<58||['goal','var','shot','penaltyMiss','offside','foul','yellow','red'].includes(last.type))type='pass';
   else{const touch=1-side,exit={x:side===0?101:-1,y:Math.random()<.5?15:85},decision=refereeBoundary(exit,touch);type=decision.kind;side=decision.awarded;restartInfo={...decision,alreadyOut:false,exit};}
@@ -2142,7 +2142,8 @@ function radarPlanner(home,away,interval=true,compile=null){
    const pivot=anchor&&anchor!==coverRunner?anchor:outlets.find(q=>SECTOR(q.slot||q.p.pos)==='MEI')
    const lead=outlets.find(q=>q!==pivot&&SECTOR(q.slot||q.p.pos)==='ATA')
    const third=outlets.find(q=>q!==pivot&&q!==lead)
-   for(const [q,dx,ys] of [[pivot,-64,[-76,76,-124,124]],[lead,114,[-100,-45,45,100]],[third,36,[-132,132,-64,64]]]){
+   const fourth=outlets.find(q=>q!==pivot&&q!==lead&&q!==third)
+   for(const [q,dx,ys] of [[pivot,-64,[-76,76,-124,124]],[lead,114,[-100,-45,45,100]],[third,36,[-132,132,-64,64]],[fourth,70,[-150,150,-104,104]]]){
     if(!q||q.id===focus||overrides[q.id])continue
     const from=state.players[q.id],pace=ability(q.p,'pace')
     const depth=Math.min(edge,clamp(progress*1000+dx+(style.risk||0)*36,95,911))
@@ -2691,7 +2692,42 @@ function radarPlanner(home,away,interval=true,compile=null){
   }
   return spreadRadar(ps,active().map(z=>z.id),sides,Object.keys(overrides),49,8);
  }
+ // Ninguém vira estátua com a bola rolando: quem não recebeu destino novo ataca
+ // o espaço (sem passar da linha) ou se coloca entre o rival e o próprio gol.
+ function alive(players,ball,owner,kind,min){
+  const out={...players},span=Math.max(min,radarDistance(state.ball,ball)/(kind==='carry'?.135:.52)),amp=clamp(span*.03,7,30),tick=frames.length*.7+span*.001
+  for(const z of active()){
+   const from=state.players[z.id],to=players[z.id]
+   if(z.p.pos==='GOL'||z.id===owner||z.id===state.owner||radarDistance(to,ball)<130||radarDistance(from,to)>amp*.85)continue
+   const d=dir(z.i),foes=team(1-z.i).filter(q=>q.p.pos!=='GOL').map(q=>players[q.id])
+   const near=foes.reduce((a,v)=>!a||radarDistance(v,to)<radarDistance(a,to)?v:a,null)
+   const wave=Math.sin(z.j*2.4+z.i*1.3+tick),attacking=byId[owner||state.owner]?.i===z.i
+   let vx,vy
+   if(attacking){
+    const gap=near?Math.max(1,radarDistance(near,to)):200,push=clamp((150-gap)/150,0,1)
+    vx=d*(SECTOR(z.slot||z.p.pos)==='ZAG'?.35:.9)+(near?(to.x-near.x)/gap*push:0)
+    vy=wave*.8+(near?(to.y-near.y)/gap*push*1.2:0)
+   }else{
+    const goal=z.i===0?0:1000,aim=near?{x:near.x+(goal-near.x)*.14,y:near.y+(275-near.y)*.14}:ball
+    const gap=Math.max(1,radarDistance(aim,to))
+    vx=gap>24?(aim.x-to.x)/gap:-d*.3
+    vy=gap>24?(aim.y-to.y)/gap:wave
+   }
+   const size=Math.max(.35,Math.hypot(vx,vy))
+   let p=bound(to.x+vx/size*amp,to.y+vy/size*amp)
+   if(attacking){
+    const line=foes.map(v=>attackDepth(v.x,z.i)).sort((a,b)=>b-a)[1]??950
+    const edge=Math.max(500,line,attackDepth(ball.x,z.i))-10
+    if(attackDepth(p.x,z.i)>edge)p=bound(z.i?1000-Math.min(edge,attackDepth(to.x,z.i)):Math.min(edge,attackDepth(to.x,z.i)),p.y)
+   }
+   // Defensor só ajusta a posição: não invade o raio de quem está na bola.
+   if(!attacking){p={x:to.x+(p.x-to.x)*.5,y:to.y+(p.y-to.y)*.5};if(radarDistance(p,ball)<Math.min(150,radarDistance(to,ball)))p=to}
+   out[z.id]=p
+  }
+  return out
+ }
  function add(list,players,ball,owner,label,kind,min=350,keepPositions=false){
+  if(!keepPositions&&!currentPlay.restartInfo&&!['foul','yellow','red','injury'].includes(currentPlay.type)&&(!byId[owner||state.owner]||attackDepth(ball.x,byId[owner||state.owner].i)<780)&&['carry','pass','hold'].includes(kind))players=alive(players,ball,owner,kind,min)
   const ids=active().map(z=>z.id);if(!keepPositions)spreadRadar(players,ids,sides,[owner],49,12);const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
   let move=0;for(const z of active())move=Math.max(move,radarDistance(start.players[z.id],players[z.id]));
   const distance=radarDistance(start.ball,ball),duration=Math.max(min,move/.10,distance/(kind==='carry'?.135:kind==='reset'?.48:.52));
@@ -2911,7 +2947,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   out.forEach(z=>{const v=state.players[z.id],depth=Math.min(line,attackDepth(v.x,side));positions[z.id]=orient(depth,v.y);targets[z.id]=positions[z.id];});
   const ps=shape(p,side,passer,k,positions);add(list,ps,p,passer,'Atacante se movimenta nas costas da defesa','hold',700);list.at(-1).positionReady={targets,kind:'offside',side,receiver,passer,runnerDepth:runner,lineDepth:line};
  }
- function restart(list,side,k){const b={x:500,y:275},id=pick(side,null,b).id,ps=shape(b,side,id,k,{[id]:contact(b,id)},true);add(list,ps,b,id,'Reposição no centro • '+(side===0?home.name:away.name),'reset',1500);}
+ function restart(list,side,k){const b={x:500,y:275},id=pick(side,null,b).id,ps=shape(b,side,id,k,{[id]:contact(b,id)},true);add(list,ps,b,id,'Reposição no centro • '+(side===0?home.name:away.name),'reset',1100);}
  let shapeIds=[home.formation,away.formation];
  // Time to the loose ball is evaluated on the actual last sample of each path.
  // Bake a sub-action immediately, preserving the four public replay phases.
@@ -3669,7 +3705,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    }
   }
   else if(physical&&duelOpponent){challenge(c,side,actor.id,duelOpponent,e.type,k+2);}
-  else if(['foul','yellow','red','offside','injury'].includes(e.type)){const ps=shape(state.ball,side,actor.id,k+2,{[actor.id]:contact(state.ball,actor.id)});add(c,ps,state.ball,null,e.type==='offside'?'Impedimento':'Jogo interrompido','contact',450);}
+  else if(['foul','yellow','red','offside','injury'].includes(e.type)){const ps=shape(state.ball,side,actor.id,k+2,{[actor.id]:contact(state.ball,actor.id)});add(c,ps,state.ball,null,e.type==='offside'?'Impedimento':'Jogo interrompido','contact',320);}
   else {const p=state.ball;carry(c,side,actor.id,bound(p.x+d*40,p.y),'Condução • '+actor.p.name,k+2,450);}if(e.finishStyle)for(const seg of c)if(seg.kind==='shot'){
     seg.finishStyle=e.finishStyle;
     seg.label+=(e.rush?' • Saída do goleiro':'')+' • '+e.finishStyle;

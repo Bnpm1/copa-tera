@@ -796,6 +796,7 @@ function show(d){
  const active=$('.game.live')
  if(active&&d.score)active.querySelectorAll('.points').forEach((el,i)=>el.textContent=d.score[i])
  if(d.paused&&voice)speechSynthesis.cancel()
+ if(d.finished)closeMini()
  if(d.intro||d.finished){
   if(d.finished&&!current){
    const canvas=$('#screen canvas')
@@ -1199,6 +1200,7 @@ function connect(){
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){clearPlayback();direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
    if(d.type==='end'){
+    closeMini()
     const games=cup?.games?.filter(g=>g.state==='done')||[]
     const goals=games.reduce((n,g)=>n+(g.score?.[0]||0)+(g.score?.[1]||0),0)
     const summary=document.createElement('section')
@@ -1267,6 +1269,11 @@ function stopMini(){
  pipLabel('Miniatura · PiP')
 }
 pipVideo.addEventListener('leavepictureinpicture',stopMini)
+// Acabou a partida (ou a transmissão): a miniatura fecha e o campo volta para a página.
+function closeMini(){
+ if(document.pictureInPictureElement===pipVideo)document.exitPictureInPicture().catch(()=>{})
+ if(pipVideo.srcObject||document.body.classList.contains('mini-field'))stopMini()
+}
 pipButton.onclick=async()=>{
  if(document.pictureInPictureElement===pipVideo)return document.exitPictureInPicture()
  if(document.body.classList.contains('mini-field'))return stopMini()
