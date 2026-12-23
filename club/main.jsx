@@ -470,6 +470,9 @@ function Club({ session }) {
               trades={session.trades}
               team={current}
               locked={locked || !!draft}
+              // Recusar não mexe em elenco: um rascunho aberto não pode travar.
+              canReject={!busy && !offline && !state.frozen && !conflict}
+              pendingDraft={!!draft}
             />
           </React.Suspense>
         )}

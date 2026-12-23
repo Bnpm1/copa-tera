@@ -16,7 +16,7 @@ const why = {
   blocked: 'Um dos clubes foi bloqueado.',
   squad: 'Um dos elencos mudou depois do envio.',
 }
-export default function Trades({ Card, Face, badge, state, team, locked, act, admin, trades, run, request }) {
+export default function Trades({ Card, Face, badge, state, team, locked, canReject, pendingDraft, act, admin, trades, run, request }) {
   const [history, showHistory] = useState(null),
     [more, setMore] = useState(false)
   const fetchOlder = () =>
@@ -199,6 +199,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
       </section>
       <section>
         <h2 tabIndex={-1} ref={proposals}>Propostas e histórico</h2>
+        {pendingDraft && <p className="warn">Há alterações não salvas no seu clube. Salve ou descarte para aceitar ou propor trocas.</p>}
         <div className="actions">
           {[
             ['all', 'Todas'],
@@ -251,7 +252,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
                   >
                     Aceitar
                   </button>
-                  <button disabled={locked} onClick={() => act({ action: 'reject', id: o.id })}>
+                  <button disabled={!canReject} onClick={() => act({ action: 'reject', id: o.id })}>
                     Recusar
                   </button>
                   {o.to === team.id && (
