@@ -1788,7 +1788,7 @@ body>main .ceremony>.laureate{animation:rise .45s 1.4s var(--ease) backwards}
 .hall-edition+*{opacity:.9}
 :root:root body>main>#lobby{position:relative;overflow:hidden}
 body>main>#lobby::before,body>main>#lobby::after{white-space:pre;text-align:center;line-height:1.05;font-family:var(--display)}
-:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★\A TERA';box-shadow:inset 0 0 0 7px #ffffff26,inset 0 -64px 0 #00000040;position:absolute;top:70px;display:grid;place-items:start center;width:150px;height:205px;padding-top:34px;box-sizing:border-box;font-size:74px;color:#1a1000;background:linear-gradient(160deg,#ffe27a,#c9890f);clip-path:polygon(0 8%,50% 0,100% 8%,100% 78%,50% 100%,0 78%);pointer-events:none;animation:float-card 6s ease-in-out infinite}
+:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★\A TERA';box-shadow:inset 0 0 0 7px #ffffff26,inset 0 -64px 0 #00000040;position:absolute;top:70px;display:grid;place-items:start center;width:150px;height:205px;padding-top:50px;box-sizing:border-box;font-size:38px;color:#1a1000;background:linear-gradient(160deg,#ffe27a,#c9890f);clip-path:polygon(0 8%,50% 0,100% 8%,100% 78%,50% 100%,0 78%);pointer-events:none;animation:float-card 6s ease-in-out infinite}
 :root:root body>main>#lobby::before{right:200px;rotate:-9deg}
 :root:root body>main>#lobby::after{right:56px;top:120px;rotate:8deg;color:#fff;background:linear-gradient(160deg,#19c8e8,#ff3b6b);animation-delay:-3s}
 body>main>#lobby>:not(.art){position:relative;z-index:1}
