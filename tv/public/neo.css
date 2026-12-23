@@ -1683,8 +1683,12 @@ body>main .ceremony>.laureate{animation:rise .45s 1.4s var(--ease) backwards}
 .org-summary strong i{font-size:24px;color:var(--soft)}
 :root:root .org-summary p{margin:0;font-size:13px;color:var(--soft)}
 .org-ready>div{display:flex;flex-wrap:wrap;gap:8px}
-.org-ready span{opacity:.55;filter:grayscale(1)}
-.org-ready span[data-on=true]{opacity:1;filter:drop-shadow(0 0 8px #19e3ff99)}
+.org-ready span{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 6px;border:1px dashed var(--hair-2);border-radius:999px;font-size:13px}
+.org-ready span em{font-style:normal;color:var(--soft)}
+.org-ready span>:first-child{filter:grayscale(1);opacity:.7}
+.org-ready span[data-on=true]{border:1px solid var(--cyan);background:#19e3ff1c}
+.org-ready span[data-on=true] em{color:var(--text)}
+.org-ready span[data-on=true]>:first-child{filter:drop-shadow(0 0 8px #19e3ff99);opacity:1}
 :root:root .draw-clubs>button{transition:opacity .2s,translate .2s var(--ease)}
 :root:root .draw-clubs>button[aria-pressed=false]{opacity:.45;filter:grayscale(.8)}
 :root:root .draw-clubs>button:hover{translate:0 -2px}
@@ -1798,6 +1802,37 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 @media(max-width:1100px){:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{display:none}}
 @media(prefers-reduced-motion:reduce){:root:root :is(.cup-tree>svg>path,.cup-tree .game-card[data-next=true],.arena-duel .duel-club,.arena-duel .duel-body::after,.ft-field .ft-ticket .player-foil,.face-rows>li,.plates>*,.front-page h3,body>header #status::before),:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{animation:none!important}}
 :root:root .tera-shell[data-quiet=true] :is(.cup-tree>svg>path,.cup-tree .game-card[data-next=true],.arena-duel .duel-club,.arena-duel .duel-body::after,.ft-field .ft-ticket .player-foil,.face-rows>li,.plates>*,.front-page h3){animation:none!important}
+
+/* ───────── TeraClub: campo em primeiro lugar ───────── */
+/* Avisos viram um botão pequeno; a lista abre por cima, sem empurrar a página. */
+:root:root .club .control.inbox{position:relative;z-index:8;width:fit-content;margin:-10px 0 8px auto;padding:0 14px}
+:root:root .club .inbox>summary{padding:7px 0;font-size:13px}
+:root:root .club .inbox[open]{position:relative;width:fit-content;padding:0 14px}
+.club .inbox[open]>:not(summary){max-width:460px}
+.club .inbox[open]>*+*{margin-top:8px}
+:root:root .club main>.notice:not(:empty){position:fixed;left:50%;bottom:84px;z-index:20;translate:-50% 0;max-width:min(560px,92vw);padding:12px 20px;border:1px solid var(--cyan);box-shadow:0 18px 40px -14px #000;animation:rise .25s var(--ease)}
+:root:root .club main>footer[data-dirty=false]{justify-content:flex-end;background:none;border:0;box-shadow:none;pointer-events:none}
+.club main>footer[data-dirty=false]>*{pointer-events:auto}
+:root:root .club main>footer[data-dirty=false] button{flex:0 0 auto;width:auto;box-shadow:0 12px 26px -10px #000}
+@media(min-width:941px){
+ .club .pitch-panel:not(.wide,:fullscreen) .pitch{width:min(100%,calc((100dvh - 250px)*.81));min-width:440px;margin-inline:auto}
+}
+:root:root .club .pitch button.card{transition:left .45s var(--ease),top .45s var(--ease)}
+:root:root .club .pitch button.card[data-drag=moving]{transition:none}
+.mini-pitch>i{transition:left .6s var(--ease),top .6s var(--ease)}
+.mini-pitch>i[data-walk=true]{animation:walk 1.8s var(--ease) infinite}
+.mini-pitch>i[data-walk=true]::before{content:'';position:absolute;left:50%;top:21px;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:trail 1.8s var(--ease) infinite}
+@keyframes walk{0%{transform:none}55%,75%{transform:translate(var(--dx),var(--dy))}100%{transform:none}}
+@keyframes trail{0%,10%{opacity:0;transform:none}40%{opacity:1}55%,100%{opacity:0;transform:translate(calc(var(--dx)*-1.6),calc(var(--dy)*-1.6))}}
+/* Importar: três cartas viradas esperando o print, como um pacote fechado. */
+.drop-zone::before{content:'';justify-self:center;width:232px;height:96px;background:radial-gradient(circle at 36px 44px,#fff9 0 11px,transparent 12px),radial-gradient(circle at 116px 44px,#fff9 0 11px,transparent 12px),radial-gradient(circle at 196px 44px,#fff9 0 11px,transparent 12px),linear-gradient(160deg,#ffe27a,#c9890f) 0 0/72px 100% no-repeat,linear-gradient(160deg,#7befff,#1478c8) 50% 0/72px 100% no-repeat,linear-gradient(160deg,#ff9ac0,#c2185b) 100% 0/72px 100% no-repeat;clip-path:polygon(0 8%,15.5% 0,31% 8%,31% 82%,15.5% 100%,0 82%,0 8%,34.5% 8%,50% 0,65.5% 8%,65.5% 82%,50% 100%,34.5% 82%,34.5% 8%,69% 8%,84.5% 0,100% 8%,100% 82%,84.5% 100%,69% 82%,69% 8%);animation:pack 3.2s ease-in-out infinite}
+.drop-zone[data-over=true]::before{animation-duration:.7s}
+@keyframes pack{50%{translate:0 -8px}}
+:root:root .club .arrival{padding:10px 16px;margin-bottom:10px}
+.club .arrival>.player-foil{width:64px}
+:root:root .club .arrival h2{margin:0;font-size:20px}
+@media(max-width:600px){.drop-zone::before{display:none}:root:root .club .home{grid-template-columns:minmax(0,1fr)}.club .home>*{min-width:0;overflow:clip}.club .hero{overflow:clip}.club .tactics,.club .tactics>*,.club .tactics .shapes,.club .tactics .shapes>*{grid-template-columns:minmax(0,1fr);min-width:0}.club .tactics select{max-width:100%}}
+@media(prefers-reduced-motion:reduce){:root:root :is(.mini-pitch>i,.mini-pitch>i::before,.drop-zone::before,.club main>.notice){animation:none!important}.mini-pitch>i::before{display:none}}
 
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}

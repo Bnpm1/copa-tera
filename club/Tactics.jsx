@@ -70,9 +70,12 @@ function Pitch({ team, plan, Face }) {
   return (
     <div className="mini-pitch" aria-hidden="true">
       {tacticalLineup(team).map(({ player, pos }, i) => {
-        const [x, y] = lean(spots[i], pos, plan)
+        const [x, y] = lean(spots[i], pos, plan),
+          // Para onde a estratégia empurra o atleta: ele ensaia o passo em laço.
+          dx = Math.round((x - spots[i][0]) * 2.5),
+          dy = Math.round((y - spots[i][1]) * 3)
         return (
-          <i key={player.id} title={player.name} data-away={pos !== player.pos} style={{ left: x + '%', top: y + '%' }}>
+          <i key={player.id} title={player.name} data-away={pos !== player.pos} data-walk={!!(dx || dy)} style={{ left: x + '%', top: y + '%', '--dx': dx + 'px', '--dy': dy + 'px' }}>
             <Face {...{ team, player }} size={42} />
             <b>{pos}</b>
           </i>

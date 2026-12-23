@@ -6889,8 +6889,8 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   <a href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
   <a href="/club/" target="_blank" rel="noopener">Histórico compartilhado ↗</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn></header>
   {shared&&<div className="org-summary">
-   <article className="org-ready"><small>Escalações confirmadas</small><strong>{shared.clubs.filter(t=>t.confirmed).length}<i> / {shared.clubs.length}</i></strong>
-    <div>{shared.clubs.map(t=><span key={t.id} data-on={!!t.confirmed} title={t.name+(t.confirmed?' · confirmada':' · aguardando')}><TeamCrest team={t} size={30}/></span>)}</div></article>
+   <article className="org-ready"><small>Escalações confirmadas · {shared.clubs.filter(t=>t.confirmed).length}</small><strong>{shared.clubs.filter(t=>t.confirmed).length}<i> / {shared.clubs.length}</i></strong>
+    <div>{shared.clubs.map(t=><span key={t.id} data-on={!!t.confirmed} title={t.name+(t.confirmed?' · confirmada':' · aguardando')}><TeamCrest team={t} size={30}/><em>{t.name}</em></span>)}</div></article>
    <article><small>Propostas em aberto</small><strong>{shared.offers?.filter(o=>o.status==='pending').length||0}</strong><p>{shared.frozen?'Preparação congelada':'Trocas liberadas na preparação'}</p></article>
    <article><small>Cópias pré-Copa</small><strong>{shared.archives?.length||0}</strong><p>Recupere em Backups e auditoria</p></article>
   </div>}

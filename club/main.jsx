@@ -116,6 +116,8 @@ function Club({ session }) {
   function tab(index) {
     openInbox(0)
     go(index)
+    // A tela chega depois (carregamento sob demanda): rola quando já houver altura.
+    if ([1, 3, 5].includes(index)) setTimeout(() => nav.current?.scrollIntoView({ block: 'start' }), 450)
   }
   function pendingTrades() {
     go(3)
@@ -166,6 +168,11 @@ function Club({ session }) {
     if (offline) notify('Sem conexão. Aguarde para salvar.')
     else notify((msg) => (msg.startsWith('Sem conexão.') ? 'Conexão restabelecida.' : msg))
   }, [offline])
+  useEffect(() => {
+    if (!['Escalação confirmada.', 'Clube atualizado.', 'Operação registrada.', 'Senha alterada.', 'Conexão restabelecida.'].includes(message)) return
+    const timer = setTimeout(() => notify(''), 4000)
+    return () => clearTimeout(timer)
+  }, [message])
   const offers = state.offers.filter((o) => [o.from, o.to].includes(id)),
     pending = offers.filter((o) => o.status === 'pending' && o.to === id).length
   const recent = offers.find((o) => o.status === 'accept')
@@ -471,13 +478,13 @@ function Club({ session }) {
             <Competitions {...{ state, team, badge, run, admin, act, Card, busy }} archive={session.archive} />
           </React.Suspense>
         )}
-        {(page < 2 || page === 5 || draft) && (
-          <footer>
+        {(draft || ((page < 2 || page === 5) && !current.confirmed)) && (
+          <footer data-dirty={!!draft}>
             {draft && <Review {...{ current, team }} />}
             {draft && !conflict && <button onClick={clear}>Descartar rascunho</button>}
-            <button disabled={locked || !draft} onClick={() => act({ action: 'edit', team }, clear)}>
+            {draft && <button disabled={locked} onClick={() => act({ action: 'edit', team }, clear)}>
               Salvar alterações
-            </button>
+            </button>}
             <button
               className="primary"
               disabled={locked}

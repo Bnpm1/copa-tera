@@ -45,7 +45,7 @@ export default function Inbox({ session, offers, current, tab, pendingTrades }) 
   }
   return (
     <details
-      className="control"
+      className="control inbox"
       onToggle={(e) => {
         if (e.currentTarget.open) mark()
       }}
