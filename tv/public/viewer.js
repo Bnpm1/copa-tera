@@ -816,7 +816,7 @@ function show(d){
   }
   current=previous=null
   put('#phase',d.intro?'Escalações':'Encerrada')
-  put('#action',d.intro?'Titulares em campo':d.next?'Aguardando a próxima partida':'Campeonato encerrado')
+  put('#action',d.intro?'Titulares em campo':d.next?'Aguardando a próxima partida':d.final?'Campeonato encerrado':'Partida encerrada')
   $('#message').hidden=d.intro
   const score=d.pen||d.score
   const winner=score[0]===score[1]?null:d.teams[Number(score[1]>score[0])]

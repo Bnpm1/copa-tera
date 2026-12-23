@@ -8,7 +8,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | Etapa | O que é | Estado |
 |---|---|---|
 | 1 | Trava nos pênaltis | Feita e publicada na `main` (`e6649f7`) |
-| 2 | Transmissão em segundo plano e carta do gol na Tera TV | A fazer |
+| 2 | Transmissão em segundo plano e carta do gol na Tera TV | Feita nesta branch, ainda fora da `main` |
 | 3 | Defesa bem mais solta | A fazer |
 | 4 | Entrada e pré-jogo da Tera TV | A fazer |
 | 5 | Avaliação de direção de arte (sem mudar código) | A fazer |
@@ -17,11 +17,16 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
 
-## Etapa 2 · Transmissão e carta do gol
-- A transmissão precisa continuar com o organizador em outra guia, com a janela minimizada ou em segundo plano. Código: `src/hidden-tick.js`, `src/studio-clock.js`, o envio `update` em `src/App.jsx` (perto da linha 6700), o desenho do campo em `LivePitch` e a reconexão em `tv/public/viewer.js`.
-- A carta do autor do gol precisa aparecer para quem assiste: `matchEvents` em `tv/public/viewer.js`, `goal-card` em `tv/public/events-overlay.js`.
-- Conferir também: na Etapa 1, ao acabar o amistoso o espectador leu `0 : 0` e "Campeonato encerrado". Ver se é texto escondido ou defeito.
-- Computador suspenso ou guia descartada pelo navegador para de transmitir. Dizer o que o teste na nuvem não reproduz.
+## Etapa 2 · Transmissão e carta do gol (feita)
+Conferido em teste local, com o organizador e um espectador no Chromium e o freio de segundo plano ligado:
+- **Segundo plano funciona, sem mudança no código.** Com o organizador em outra guia ou com a janela minimizada, a apresentação levou o mesmo tempo, o amistoso foi até o fim com os pênaltis (cerca de 30 quadros por segundo na TV) e, depois de derrubar e religar o servidor, a transmissão voltou sozinha.
+- **A carta do autor do gol aparece** (foto, número, nome e OVR), em 800, 1000, 1366 e 1920 px e também com as animações reduzidas. Nada mudou nela.
+- **Corrigido:** ao fim de um amistoso a TV dizia "Campeonato encerrado". Agora diz "Partida encerrada"; o texto antigo fica só na grande final (`tv/public/viewer.js`).
+- **`0 : 0` não é defeito:** é o placar do tempo normal; o quadro de fim de jogo mostra os pênaltis. O placar do topo não mostra.
+
+Quem assiste não vê a carta quando: está em outra aba da TV (Apostas, Estatísticas, Jogadores), usa a miniatura (PiP), está com a guia escondida na hora do gol ou entrou depois dele. Se alguém não viu fora desses casos, anotar navegador, aba e momento.
+
+O teste na nuvem não reproduz: computador suspenso, guia descartada ou congelada pela economia de memória ou de energia, Firefox e Safari. Também não foram testados um jogo de campeonato nem a grande final.
 
 ## Etapa 3 · Defesa bem mais solta
 Pedido: quando o atacante chega na área e demora a chutar, quase o time todo recua, e isso quebra a lógica. Escolha feita: **na área, só zaga, laterais e volante marcam**.
