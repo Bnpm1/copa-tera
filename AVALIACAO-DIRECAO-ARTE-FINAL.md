@@ -5,9 +5,9 @@ Capturas novas do branch `claude/brave-mayer-caxnrj`, com dados de teste, em 136
 **Nenhuma tela chegou a 9.** Ajustes de estilo por cima do layout atual renderam cerca de meio ponto. Passar de 8,5 pede redesenho das telas e arte própria (estádio, torcida, taça, ilustrações).
 
 - **Copa e Liga:** 7,5 (antes 7,2)
-- **TeraClub:** 7,4 (antes 6,7)
-- **Tera TV:** 7,4 (antes 6,8)
-- **Site inteiro (32 telas):** 7,5 (antes 7,0)
+- **TeraClub:** 7,1 (antes 6,7)
+- **Tera TV:** 7,3 (antes 6,8)
+- **Site inteiro (32 telas):** 7,4 (antes 7,0)
 
 ## Copa e Liga
 
@@ -29,7 +29,7 @@ Capturas novas do branch `claude/brave-mayer-caxnrj`, com dados de teste, em 136
 | Liga Tera | 8 | 7 | 8 | 8 | 7 | 7 | **7,5** | 7,3 | A tabela continua plana abaixo do palco. |
 | Organização | 7 | 6 | 6 | 7 | 7 | 6 | **6,5** | 6,5 | É um painel de administração; sobra espaço nos cartões. |
 | Súmula | 8 | 7 | 7 | 8 | 7 | 7 | **7,3** | 7,2 | A linha de gols fica estranha quando um time não marcou. |
-| Criar campeonato | 7 | 7 | 7 | 8 | 7 | 7 | **7,2** | 5,7 | Melhorou muito, mas o primeiro passo e os seletores são de formulário. |
+| Criar campeonato | 7 | 6 | 7 | 7 | 7 | 6 | **6,7** | 5,7 | Melhorou muito, mas o primeiro passo e os seletores são de formulário. |
 | Login | 8 | 8 | 7 | 8 | 8 | 7 | **7,7** | 7,3 | Cartão simples sobre o túnel. |
 
 ## TeraClub
@@ -38,8 +38,8 @@ Capturas novas do branch `claude/brave-mayer-caxnrj`, com dados de teste, em 136
 |---|---|---|---|---|---|---|---|---|---|
 | Meu clube | 8 | 6 | 8 | 8 | 7 | 7 | **7,3** | 7,0 | O campo começa abaixo da primeira tela. |
 | Minha escalação | 7 | 7 | 8 | 8 | 7 | 7 | **7,3** | 6,8 | Coluna de ajustes com cara de formulário. |
-| Tática | 8 | 7 | 7 | 8 | 7 | 6 | **7,2** | 6,3 | Controles automáticos apagados e campo cortado em 768 px de altura. |
-| Importar por IA | 8 | 7 | 7 | 8 | 7 | 7 | **7,3** | 6,0 | A abertura do pacote não foi vista: a leitura fica bloqueada no teste. |
+| Tática | 7 | 6 | 6 | 7 | 7 | 6 | **6,5** | 6,3 | Controles automáticos apagados e campo cortado em 768 px de altura. |
+| Importar por IA | 7 | 6 | 6 | 7 | 6 | 6 | **6,3** | 6,0 | A abertura do pacote não foi vista: a leitura fica bloqueada no teste. |
 | Central de trocas | 8 | 7 | 8 | 8 | 7 | 7 | **7,5** | 7,3 | O aviso de chegada ainda empurra a mesa para baixo. |
 | Competições | 8 | 7 | 8 | 8 | 7 | 7 | **7,5** | 7,0 | O destaque do próximo jogo só aparece com a Copa em andamento e não foi visto. |
 
@@ -50,11 +50,11 @@ Capturas novas do branch `claude/brave-mayer-caxnrj`, com dados de teste, em 136
 | Entrada | 8 | 8 | 7 | 8 | 7 | 7 | **7,5** | 7,3 | As cartas têm arte genérica, não os clubes do dia. |
 | Transmissão encerrada | 8 | 7 | 7 | 8 | 7 | 7 | **7,3** | 6,5 | Campo apagado ocupa o centro depois do apito. |
 | Chaveamento | 8 | 7 | 7 | 8 | 7 | 7 | **7,3** | 7,0 | Fases sem time só ficaram apagadas, não recolhidas. |
-| Estatísticas | 8 | 7 | 7 | 8 | 7 | 7 | **7,3** | 6,2 | Os três números grandes resolveram o topo; o resto são barras finas. |
+| Estatísticas | 7 | 6 | 7 | 7 | 7 | 6 | **6,7** | 6,2 | Os três números grandes resolveram o topo; o resto são barras finas. |
 | Jogadores da partida | 8 | 7 | 8 | 8 | 7 | 7 | **7,5** | 6,7 | As tabelas continuam planas. |
 | Súmulas | 8 | 7 | 7 | 8 | 7 | 7 | **7,3** | 7,0 | A linha do tempo ainda é fina e os lances se perdem. |
 | Artilharia | 8 | 7 | 8 | 8 | 8 | 8 | **7,8** | 7,3 | Muitos empates deixam as barras iguais. |
-| Apostas | 8 | 7 | 7 | 8 | 7 | 6 | **7,2** | 6,3 | Cotações em caixas simples e bilhete vazio até escolher. |
+| Apostas | 7 | 7 | 7 | 7 | 7 | 6 | **6,8** | 6,3 | Cotações em caixas simples e bilhete vazio até escolher. |
 
 ## Próximos passos, em ordem de ganho
 
