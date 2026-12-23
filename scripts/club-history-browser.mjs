@@ -32,11 +32,14 @@ try {
   const label = await selected.getAttribute('aria-label')
   assert(label.startsWith(await p.locator('.readable-player b').innerText()))
   await p.locator('nav button').nth(4).click()
-  const editions=p.locator('section .actions button')
-  let selectedEdition=1
+  const champions=p.getByRole('button',{name:'Campeões',exact:true})
+  await champions.click()
+  const editions=p.locator('.cups button').filter({hasText:/Copa #/})
+  let selectedEdition=0
   for(;selectedEdition<await editions.count();selectedEdition++){
     const edition=editions.nth(selectedEdition)
-    const label=await edition.innerText()
+    await champions.click()
+    const label=(await edition.innerText()).match(/Copa #\d+/)[0]
     await edition.click()
     await p.getByRole('heading',{name:label.replace('Copa','Arquivo'),exact:true}).waitFor()
     if(await p.locator('.player-record').count()) break
@@ -44,7 +47,7 @@ try {
     assert.match(await p.locator('.cup-records summary').innerText(),/ · 0 gols$/)
     console.log('Edição sem gols e ranking vazio OK')
   }
-  assert(selectedEdition<await editions.count(),'É necessária uma edição com artilharia no emulador')
+  assert(await p.locator('.player-record').count(),'É necessária uma edição com artilharia no emulador')
   const panel=p.locator('.cup-records')
   await panel.locator('summary').click()
   await panel.getByText('Maior diferença no placar').waitFor()
@@ -53,7 +56,7 @@ try {
   const name = (await records.first().locator(':scope > b').innerText()).split(' · ')[0].replace(/^\d+\. /,'')
   await p.getByLabel('Buscar atleta ou clube').fill(name.toUpperCase())
   assert(await records.count() >= 1)
-  await p.getByLabel(/Comparar confrontos/).selectOption({index:selectedEdition===1?2:1})
+  await p.getByLabel(/Comparar confrontos/).selectOption({index:selectedEdition?1:2})
   await p.getByText(/Comparação com a Copa/).waitFor()
   assert(await records.first().getByText(/Sem registro comparável|Variação de participações/).count())
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -62,7 +65,7 @@ try {
   const compare=p.getByLabel(/Comparar confrontos/)
   await compare.selectOption({index:0})
   await p.getByText(/Comparação com a Copa/).waitFor({state:'hidden'})
-  await compare.selectOption({index:selectedEdition})
+  await compare.selectOption({label:await p.locator('.cups h2').innerText().then(s=>s.replace('Arquivo','Copa'))})
   const graph=records.first().locator('.edition-graph')
   await graph.waitFor()
   const values=await graph.locator('b').allTextContents()

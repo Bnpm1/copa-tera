@@ -4,7 +4,7 @@ import {photoURL} from './photos.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -48,6 +48,7 @@ function select(tab){
  $('#match').hidden=!info||view==='cup'||extra
  $('#cup').hidden=!available||view!=='cup'
  $('#waiting').hidden=!!info||!available||view!=='live'
+ if(view==='stats'&&$('#stats').hidden){$('#stats').classList.add('opening');setTimeout(()=>$('#stats').classList.remove('opening'),900)}
  $('#stats').hidden=view!=='stats'
  $('#match').classList.toggle('stats-only',view==='stats')
  if(view==='live'&&current)paint(performance.now())
@@ -229,69 +230,62 @@ function shotTimeline(d){
   return item
  }))
 }
+// Barra dupla que cresce do centro, na cor de cada clube.
+function mirror(label,a,b,[left,right]=[a,b]){
+ const row=node('div',''),total=a+b
+ row.className='mirror'
+ for(const [i,value] of [[0,a],[1,b]]){
+  const track=node('i',''),bar=node('span','')
+  bar.style.width=(total?100*value/total:0)+'%';track.append(bar)
+  const number=node('b',i?right:left);number.dataset.best=value>(i?a:b)
+  if(i)row.append(track,number);else row.append(number,track,node('small',label))
+ }
+ return row
+}
 const statBefore=new Map()
 function stats(d){
- const grid=$('#stats')
- const rows=(d.stats||[]).map(([label,[a,b]])=>{
-  const row=node('div',''),bar=node('i','')
-  const share=(a+b?100*a/(a+b):50)+'%',key=d.match+'/'+label,before=statBefore.get(key)
-  bar.style.setProperty('--a',before?.share||share)
-  statBefore.set(key,{share,a,b})
-  if(before&&before.share!==share)requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.setProperty('--a',share)))
-  if(!a&&!b)bar.style.opacity='.2'
-  const home=node('b',a),away=node('b',b)
+ const grid=$('#stats'),all=new Map(d.stats||[]),kits=matchKits(d.teams)
+ const tones=kits.map(k=>brighten(k.tint)),rgb=tones.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
+ // Dois tons próximos ou dois neutros confundem as barras: o visitante vira azul.
+ if(Math.hypot(...rgb[0].map((v,i)=>v-rgb[1][i]))<95||rgb.every(c=>Math.max(...c)-Math.min(...c)<32))tones[1]=rgb[0][2]>rgb[0][0]+40?'#ffb35c':'#6ea8ff'
+ tones.forEach((c,i)=>grid.style.setProperty(i?'--away-tint':'--home-tint',c))
+ const part=(title,name)=>{const box=node('section','');box.className=name;if(title)box.append(node('h3',title));return box}
+ const [x,y]=all.get('Finalizações')||[0,0],rate=(goals,n)=>n?Math.round(100*goals/n):0
+ const held=Number.isFinite(d.possession)
+ const main=[
+  ['Posse de bola',held?d.possession:0,held?100-d.possession:0,held?[d.possession+'%',100-d.possession+'%']:['–','–']],
+  ['Finalizações',x,y],
+  ['Aproveitamento',rate(d.score[0],x),rate(d.score[1],y),[x?rate(d.score[0],x)+'%':'–',y?rate(d.score[1],y)+'%':'–']],
+  ...['Escanteios','Defesas'].map(k=>[k,...(all.get(k)||[0,0])])]
+ const top=part('','stat-top')
+ for(const [label,a,b,shown] of main){
+  const cell=node('div',''),bar=node('i',''),key=d.match+'/'+label,before=statBefore.get(key),share=(a+b?100*a/(a+b):50)+'%'
+  const [home,away]=(shown||[a,b]).map(n=>node('b',n))
   if(before&&before.a!==a)home.className='changed'
   if(before&&before.b!==b)away.className='changed'
-  row.append(home,node('span',label),away,bar)
-  return row
- })
+  bar.style.setProperty('--share',share);if(!a&&!b)bar.className='none'
+  statBefore.set(key,{a,b});cell.append(node('span',label),home,away,bar);top.append(cell)
+ }
+ const rows=[top],left=part('Comparação','stat-list'),used=new Set(main.map(m=>m[0]))
+ for(const [label,[a,b]] of d.stats||[])if(!used.has(label))left.append(mirror(label,a,b))
  if(d.halves){
-  const head=node('section','');head.className='periods'
-  for(const name of ['Indicador','1º tempo','2º tempo'])head.append(node('b',name))
-  rows.push(head)
-  d.halves[0].forEach(([name,values],i)=>{
-   const line=node('section','');line.className='periods'
-   for(const value of [name,values.join(' × '),d.secondStarted?d.halves[1][i][1].join(' × '):'—'])line.append(node('span',value))
-   rows.push(line)
-  })
+  const table=node('table',''),line=(tag,cells)=>{const tr=node('tr','');tr.append(...cells.map(c=>node(tag,c)));table.append(tr)}
+  line('th',['Por tempo','1º tempo','2º tempo'])
+  d.halves[0].forEach(([name,values],i)=>line('td',[name,values.join(' × '),d.secondStarted?d.halves[1][i][1].join(' × '):'–']))
+  left.append(table)
  }
- if(d.shots){
-  const chart=node('section','')
-  chart.className='conversion';chart.append(node('b','Conversão de finalizações'))
-  d.shots.forEach((total,i)=>{
-   const pct=total?Math.round(100*d.score[i]/total):0
-   const meter=node('meter',''),line=node('label',i?'Visitante':'Mandante')
-   meter.max=100;meter.value=pct;line.append(meter,node('span',total?pct+'%':'—'));chart.append(line)
-  })
-  const total=d.shots[0]+d.shots[1]
-  if(total){
-   const share=Math.round(d.shots[0]*100/total)
-   const split=node('div','')
-   split.className='shot-share'
-   split.style.setProperty('--home',share+'%')
-   split.append(node('b',share+'%'),node('span','Volume de chutes'),node('b',(100-share)+'%'))
-   chart.prepend(split)
-  }
-  rows.unshift(chart)
- }
+ rows.push(left)
  if(d.trends){
-  const chart=node('section',''),canvas=node('canvas','')
-  canvas.width=600;canvas.height=310
-  drawTrends(canvas,d.trends)
-  chart.append(node('b','Mapa de ações e pressão'),canvas,node('small','Quanto mais intensa a cor, mais ações registradas na zona.'))
-  const total=d.shots[0]+d.shots[1]
-  if(total){
-   const share=Math.round(d.shots[0]*100/total)
-   const split=node('div','')
-   split.className='shot-share'
-   split.style.setProperty('--home',share+'%')
-   split.append(node('b',share+'%'),node('span','Volume de chutes'),node('b',(100-share)+'%'))
-   chart.prepend(split)
-  }
-  rows.unshift(chart)
+  const right=part('Onde o jogo acontece','stat-maps'),pair=node('div',''),peak=Math.max(1,...d.trends.heat.flat())
+  pair.className='action-pair'
+  d.trends.heat.forEach((cells,i)=>{const box=node('figure','');box.className='side-'+i;box.innerHTML=actionMap(cells,peak);box.append(node('figcaption',d.teams[i].name+(i?' ataca para a esquerda':' ataca para a direita')));pair.append(box)})
+  const flow=node('figure','');flow.className='pressure';flow.innerHTML=pressureMap(d.trends.pressure)
+  const scale=node('div','');for(const m of ['0′','45′',d.trends.pressure.length>18?'90+′':'90′'])scale.append(node('span',m))
+  flow.append(scale)
+  right.append(pair,node('h3','Pressão no ataque'),flow,node('small','Ações no terço final a cada 5 minutos. Mandante para cima, visitante para baixo.'));rows.push(right)
  }
  if(d.maps?.length){
-  const pair=node('div','');pair.className='zone-pair'
+  const pair=node('section','');pair.className='zone-pair'
   const panels=[]
   function redraw(){
    const grids=panels.map(({choice,period})=>{

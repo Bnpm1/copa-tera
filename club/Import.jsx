@@ -15,6 +15,9 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
   const [issuesOnly, filterIssues] = useState(false)
   const [reading, step] = useState(null)
   const active = useRef(null)
+  const picker = useRef(null)
+  const [scanning, setScanning] = useState(false)
+  const [over, hover] = useState(false)
   const [queue, setQueue] = useState(null)
   const [now, tick] = useState(Date.now)
   const originals = useRef([])
@@ -54,6 +57,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
   async function scan() {
     const controller = new AbortController()
     active.current = controller
+    setScanning(true)
     let result, plan
     try {
       const print = await combine(images)
@@ -69,6 +73,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
       throw error
     } finally {
       active.current = null
+      setScanning(false)
       await send({action:'usage'}).then(setUsage).catch(()=>setUsage(null))
     }
     release()
@@ -125,101 +130,110 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
     if (!admin && !same(row.name, p.name) && !cameFromPrint(row.name, [row.read])) return 'Mantenha o nome lido no print. Só corrija letras.'
     return ''
   }
+  const choose = (list) =>
+    run(async () => {
+      setDraft(null)
+      showText(null)
+      setImages([])
+      const files = Array.from(list)
+      if (files.length > 3) throw Error('Selecione até três imagens.')
+      const batch = []
+      for (const file of files) batch.push({ file, src: await compress(file), cuts: [0, 0, 0, 0] })
+      setImages(batch)
+    })
+  function crop(i, j, value) {
+    setDraft(null)
+    showText(null)
+    setImages(images.map((item, k) => (i === k ? { ...item, cuts: item.cuts.map((n, m) => (j === m ? value : n)) } : item)))
+  }
+  const light = scanning || reading !== null
+  const state = (n) => (n < (draft ? 3 : images.length ? 2 : 1) ? 'done' : n === (draft ? 3 : images.length ? 2 : 1) ? 'now' : 'next')
   return (
-    <section>
-      <h2>Leitura do elenco</h2>
-      <p>
-        Recorte só os titulares. O botão Ler imagem envia os recortes ao Gemini gratuito. O Google pode usar o conteúdo para
-        melhorar produtos. Evite dados pessoais.
-      </p>
-      <p>
-        A leitura traz formação, nomes, posições e a foto de cada carta. Confira tudo na prévia antes de aplicar.
-        {admin ? ' Marque os atributos visíveis que deseja aplicar.'
-          : ' As notas não mudam: personagem novo fica com as da vaga que ocupar.'}
-      </p>
-      {blocked && !queue && !active.current && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
+    <section className="importer">
+      <h2>Importar por IA</h2>
+      <p>Mande o print do seu time e a IA preenche nomes, posições, formação e fotos.</p>
+      {blocked && !queue && !scanning && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
+      <ol className="steps">
+        {['Solte o print', 'Recorte e leia', 'Confira e aplique'].map((name, i) => (
+          <li key={name} data-state={state(i + 1)} aria-current={state(i + 1) === 'now' ? 'step' : undefined}><b>{i + 1}</b>{name}</li>
+        ))}
+      </ol>
       <input
+        ref={picker}
+        className="drop-input"
         aria-label="Imagem do elenco"
         disabled={blocked}
         type="file"
         multiple
         accept="image/png,image/jpeg,image/webp"
-        onChange={(e) =>
-          run(async () => {
-            setDraft(null)
-            showText(null)
-            setImages([])
-            const files = Array.from(e.target.files)
-            if (files.length > 3) throw Error('Selecione até três imagens.')
-            const batch = []
-            for (const file of files) batch.push({ file, src: await compress(file), cuts: [0, 0, 0, 0] })
-            setImages(batch)
-          })
-        }
+        onChange={(e) => choose(e.target.files)}
       />
-      <p>Até três prints em uma leitura. Selecione juntos e recorte antes de enviar.</p>
-      {images.map(({ src, cuts }, i) => (
-        <article key={i}>
-          <img
-            className="preview"
-            src={src}
-            style={{ clipPath: 'inset(' + cuts.join('% ') + '%)' }}
-            alt={'Print ' + (i + 1)}
-          />
-          <details>
-            <summary>Recortar print {i + 1}</summary>
-            {['Topo', 'Direita', 'Base', 'Esquerda'].map((l, j) => (
-              <label key={j}>
-                {l} · {cuts[j]}%
-                <input
-                  disabled={blocked}
-                  type="range"
-                  min="0"
-                  max={95 - cuts[(j + 2) % 4]}
-                  value={cuts[j]}
-                  onChange={(e) => {
-                    setDraft(null)
-                    showText(null)
-                    setImages(
-                      images.map((item, k) =>
-                        i === k
-                          ? { ...item, cuts: cuts.map((n, m) => (j === m ? Number(e.target.value) : n)) }
-                          : item,
-                      ),
-                    )
-                  }}
-                />
-              </label>
-            ))}
-          </details>
-        </article>
-      ))}
-      <button onClick={() => run(async () => setUsage(await send({ action: 'usage' })))}>
-        Consultar cota
-      </button>
+      {!images.length ? (
+        <div
+          className="drop-zone"
+          data-over={over}
+          onDragOver={(e) => { e.preventDefault(); hover(!blocked) }}
+          onDragLeave={() => hover(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            hover(false)
+            const files = Array.from(e.dataTransfer.files).filter((x) => /^image\/(png|jpeg|webp)$/.test(x.type))
+            if (!blocked && files.length) choose(files)
+          }}
+        >
+          <strong>Solte o print aqui</strong>
+          <p>Até três imagens, só com os titulares.</p>
+          <button type="button" className="primary" disabled={blocked} onClick={() => picker.current.click()}>Escolher imagem</button>
+        </div>
+      ) : (
+        <>
+          {images.map(({ src, cuts }, i) => (
+            <div className="print-stage" key={i} data-scanning={light}>
+              <div className="print-view">
+                <img className="preview" src={src} style={{ clipPath: 'inset(' + cuts.join('% ') + '%)' }} alt={'Print ' + (i + 1)} />
+              </div>
+              <details open>
+                <summary>Recortar print {i + 1}</summary>
+                {['Topo', 'Direita', 'Base', 'Esquerda'].map((l, j) => (
+                  <label key={j}>
+                    {l} · {cuts[j]}%
+                    <input disabled={blocked || light} type="range" min="0" max={95 - cuts[(j + 2) % 4]} value={cuts[j]}
+                      onChange={(e) => crop(i, j, Number(e.target.value))} />
+                  </label>
+                ))}
+              </details>
+            </div>
+          ))}
+          <div className="read-actions">
+            <button className={draft ? undefined : 'primary'} disabled={blocked || light} onClick={() => run(scan)}>Ler imagem</button>
+            <button disabled={blocked || light} onClick={() => { picker.current.value = ''; picker.current.click() }}>Trocar print</button>
+            {scanning && !queue && <span role="status">Lendo o print…</span>}
+          </div>
+        </>
+      )}
       <div className="reading-balance">
-        <strong>1 leitura por clube + 5 extras por dia</strong>
-        <p>Até 3 prints juntos contam como uma leitura. Renovação às 21h de Brasília.</p>
-        {usage && (!reset || seconds > 0 ? <>
-          <p>{usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 no grupo · UTC</p>
+        <div>
+          <strong>1 leitura por clube + 5 extras por dia</strong>
+          <p>Até 3 prints juntos contam como uma leitura. Renovação às 21h de Brasília.</p>
+        </div>
+        {usage && (!reset || seconds > 0 ? <div>
+          <p>{usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 no grupo</p>
           {reset && <>
             <p>{admin ? 'Administração usa apenas extras' : usage.reserved ? 'Sua reserva está disponível' : 'Reserva utilizada'} · {usage.extras}/5 extras restantes</p>
             {usage.pendingExtras > 0 && <p>Extras em fila · {usage.pendingExtras}</p>}
             <p>Renova em <b>{clock}</b></p>
           </>}
-        </> : <p>Dia renovado. Consulte a cota novamente.</p>)}
-        {queue && <div>
+        </div> : <p>Dia renovado. Consulte a cota novamente.</p>)}
+        <button onClick={() => run(async () => setUsage(await send({ action: 'usage' })))}>
+          Consultar cota
+        </button>
+        {queue && <div className="queue-line">
           <p role="status">Fila do Gemini · posição {queue.position}</p>
           <p>{queue.position === 1 ? 'Envio em '+Math.max(0, Math.ceil((queue.next-now)/1000))+' s.' :
             'Há '+(queue.position-1)+' à frente. Intervalo mínimo de 15 s entre leituras.'} Mantenha esta aba aberta.</p>
           <button onClick={()=>active.current?.abort()}>Sair da fila</button>
         </div>}
       </div>
-      <button disabled={!images.length || blocked} onClick={() => run(scan)}>
-        Ler imagem
-      </button>{' '}
-      <button disabled={!images.length || blocked} onClick={() => run(localScan)}>Ler neste aparelho</button>
-      <p>Leitura local experimental · baixa cerca de 9 MB na primeira vez. O print fica no aparelho e não consome cota. Confira números e acentos.</p>
       {reading !== null && <p role="status">{reading ? 'Conferindo texto · etapa ' + reading + ' de ' + images.length * 2 : 'Preparando leitura local…'}</p>}
       {local && <div className="local-reading">
         <h3>Conferência local</h3>
@@ -236,9 +250,8 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
         })}
         <button onClick={() => showText(null)}>Limpar leitura</button>
       </div>}
-      <button onClick={() => tab(1)}>Editar manualmente</button>
       {draft && (
-        <>
+        <div className="print-check">
           <h3>Prévia · {draft.players.length} de 11</h3>
           <p role="status">
             {draft.players.filter(p => p.ovr != null).length} OVR lidos ·{' '}
@@ -356,6 +369,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
           )}
           <p>Quem não está no print continua no elenco. Nada muda até você salvar o clube.</p>
           <button
+            className="primary"
             disabled={
               blocked ||
               draft.players.some(problem) ||
@@ -391,8 +405,20 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
           >
             Aplicar ao rascunho
           </button>
-        </>
+        </div>
       )}
+      <details className="other-ways">
+        <summary>Outras opções</summary>
+        <div className="actions">
+          <button disabled={!images.length || blocked || light} onClick={() => run(localScan)}>Ler neste aparelho</button>
+          <button onClick={() => tab(1)}>Editar manualmente</button>
+        </div>
+        <p>A leitura neste aparelho é experimental e só confere o texto. Baixa cerca de 9 MB na primeira vez, não gasta cota e o print não sai daqui.</p>
+      </details>
+      <p className="fine-print">
+        Ler imagem envia os recortes ao Gemini gratuito, e o Google pode usar o conteúdo para melhorar produtos. Evite dados pessoais.
+        {admin ? ' Marque os atributos visíveis que deseja aplicar.' : ' As notas não mudam: personagem novo fica com as da vaga que ocupar.'}
+      </p>
     </section>
   )
 }

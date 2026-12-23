@@ -1,7 +1,6 @@
 import { fixtureIds, sameFixture } from '../tv/club/fixtures'
 import { athlete, rankingById, highlights } from './retrospect'
 import React, { useState } from 'react'
-import { phaseName } from './session'
 import { tacticalLineup } from '../tv/club/model'
 
 const totals = ({g,a,j}) =>
@@ -37,10 +36,11 @@ function PlayerComparison({current,prior,edition,comparison}) {
   </div>
 }
 
-export default function Competitions({ state, archive, run, admin, act, Card, busy }) {
+export default function Competitions({ state, team, badge, archive, run, admin, act, Card, busy }) {
   const [sort, setSort] = useState('g')
   const [past, setPast] = useState(null),
     report = past?.report || state.report
+  const [view, show] = useState('edition')
   const [other, compare] = useState(null)
   const clubs = past?.clubs || state.clubs
   const tv = ['127.0.0.1', 'localhost'].includes(location.hostname)
@@ -55,24 +55,59 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
   const previous = other && rankingById(other.report,other.clubs)
   const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
   const leaders = report?.ranking.slice().sort((a, b) => b[sort] - a[sort] || a.name.localeCompare(b.name))
+  const crest = (t) => t && badge(t) ? <img className="mini-crest" src={badge(t)} alt="" /> : <i className="mini-crest" />
+  const byName = (name) => clubs.find((c) => c.name === name)
+  const games = report?.games.map((g, i) => ({ ...g, n: i + 1, ids: fixtureIds(g, clubs) })) || []
+  const mine = games.filter((g) => g.ids.includes(team.id))
+  const next = !past && mine.find((g) => !g.score)
+  const recent = mine.filter((g) => g.score).at(-1)
+  const spotlight = next || recent || games.find((g) => !g.score && g.ids.every(Boolean))
+  const nextEdition = Math.max(0, ...state.titles.map((x) => x.edition), ...state.archives.map((x) => x.edition)) + 1
+  const champion = report?.champion && byName(report.champion)
+  const open = (x) => run(async () => { setPast(await archive(x.id)); show('edition') })
+  const titles = state.titles.slice().sort((a, b) => b.edition - a.edition)
   return (
-    <section>
-      <h2>{past ? 'Arquivo #' + report.edition : phaseName[state.phase]}</h2>
-      <div className="actions">
-        <button onClick={() => setPast(null)}>Atual</button>
-        {state.archives.map((x) => (
-          <button key={x.id} onClick={() => run(async () => setPast(await archive(x.id)))}>
-            Copa #{x.edition}
-          </button>
-        ))}
+    <section className="cups">
+      <div className="cup-hero" style={{ '--club': (champion || team).color }}>
+        <div>
+          <h2>{past ? 'Arquivo #' + report.edition : report ? 'Copa #' + report.edition : 'Copa #' + nextEdition}</h2>
+          <p>{!report ? 'Em preparação. Os jogos aparecem aqui quando a organização iniciar a Copa.'
+            : report.format + (past ? '' : state.phase === 'running' ? ', em andamento' : ', encerrada')}</p>
+        </div>
+        {report?.champion ? <div className="cup-champion">{crest(champion)}<span><small>Campeão</small><strong>{report.champion}</strong></span></div>
+          : spotlight && <div className="cup-next">
+            <small>{next ? 'Seu próximo jogo' : recent ? 'Seu último jogo' : 'Próximo jogo da Copa'} · {spotlight.stage}</small>
+            <p>{spotlight.names[0]} {crest(clubs.find((c) => c.id === spotlight.ids[0]))}
+              <b>{spotlight.score?.join(' × ') || '×'}</b>
+              {crest(clubs.find((c) => c.id === spotlight.ids[1]))} {spotlight.names[1]}</p>
+          </div>}
       </div>
-      {!report && <p>Quando a organização iniciar a Copa, os jogos e os resultados aparecerão aqui.</p>}
-      {report && (
+      <div className="cup-tabs" role="group" aria-label="Edição atual ou campeões">
+        <button aria-pressed={view === 'edition' && !past} onClick={() => { setPast(null); show('edition') }}>Edição atual</button>
+        {past && <button aria-pressed={view === 'edition'} onClick={() => show('edition')}>Arquivo da Copa {report.edition}</button>}
+        <button aria-pressed={view === 'champions'} onClick={() => show('champions')}>Campeões</button>
+      </div>
+      {(view === 'champions' || !report) && <>
+        {!report && view === 'edition' && <h3>Quem já levantou a taça</h3>}
+        <div className="cup-gallery">
+          {titles.map((x) => {
+            const saved = state.archives.find((a) => a.edition === x.edition),
+              holder = state.clubs.find((c) => c.id === x.championId)
+            const inside = <><b>{x.edition}</b>{crest(holder)}<strong>{x.champion}</strong>
+              <small>{saved ? 'Copa #' + x.edition + ', ver arquivo' : x.championId === team.id ? 'Seu título' : 'Copa Tera'}</small></>
+            const look = { 'data-mine': x.championId === team.id, style: { '--club': holder?.color } }
+            return saved ? <button key={x.edition} {...look} disabled={busy} onClick={() => open(saved)}>{inside}</button>
+              : <article key={x.edition} {...look}>{inside}</article>
+          })}
+        </div>
+        {!titles.length && <p>A primeira Copa ainda não tem campeão.</p>}
+        {state.archives.some((a) => !titles.some((x) => x.edition === a.edition)) && <div className="actions">
+          {state.archives.filter((a) => !titles.some((x) => x.edition === a.edition)).map((x) =>
+            <button key={x.id} disabled={busy} onClick={() => open(x)}>Copa #{x.edition}</button>)}
+        </div>}
+      </>}
+      {report && view === 'edition' && (
         <>
-          <h3>
-            {report.format} · #{report.edition}
-          </h3>
-          {report.champion && <strong>Campeão · {report.champion}</strong>}
           <Records report={report} />
           {report.table.length > 0 && (
             <div className="standings">
@@ -87,9 +122,9 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
                 </thead>
                 <tbody>
                   {report.table.map(([name, ...stats], i) => (
-                    <tr key={name}>
+                    <tr key={name} data-mine={byName(name)?.id === team.id}>
                       <th>
-                        {i + 1}. {name}
+                        <span>{i + 1}</span>{crest(byName(name))}{name}
                       </th>
                       {stats.slice(0, 6).map((v, j) => (
                         <td key={j}>{v}</td>
@@ -138,7 +173,7 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
               )}
             </>
           )}
-          <label>
+          <label className="cup-compare">
             Comparar confrontos e titulares com
             <select
               disabled={busy}
@@ -162,12 +197,12 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
                 <h4>{stage}</h4>
                 {games.map((g) => (
                   <details key={g.n} id={'game-' + g.n}>
-                    <summary>
-                      Jogo {g.n}
+                    <summary data-mine={fixtureIds(g, clubs).includes(team.id)}>
+                      <small>Jogo {g.n}</small>
                       <span className="score-row">
-                        <span>{g.names[0]}</span>
+                        <span>{g.names[0]}{crest(byName(g.names[0]))}</span>
                         <b>{g.score?.join(' × ') || '×'}</b>
-                        <span>{g.names[1]}</span>
+                        <span>{crest(byName(g.names[1]))}{g.names[1]}</span>
                       </span>
                       {g.pen && <strong>Pênaltis {g.pen.join(' × ')}</strong>}
                     </summary>
@@ -225,40 +260,36 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
               </div>
             ))}
           </div>
-          <h3>Seleção por participações em gols</h3>
-          <p>Até 11 destaques por gols e assistências, sem simular uma formação.</p>
+          <h3>Quem mais decidiu</h3>
           <div className="honors">
             {[...leaders]
               .sort((a, b) => b.g + b.a - a.g - a.a || a.name.localeCompare(b.name))
-              .slice(0, 11)
+              .filter((p) => p.g + p.a > 0)
+              .slice(0, 5)
               .map((p, i) => {
                 const match = athlete(p, clubs)
                 return (
                   <article key={i}>
                     {match ? <Card team={match.team} player={match.player} /> : p.name}
                     <div>
-                      {p.team} · {p.g + p.a}
+                      {p.g + p.a} {p.g + p.a === 1 ? 'participação' : 'participações'}
                     </div>
                   </article>
                 )
               })}
           </div>
-          <div className="actions">
-            <button aria-pressed={sort === 'g'} onClick={() => setSort('g')}>
-              Artilharia
-            </button>
-            <button aria-pressed={sort === 'a'} onClick={() => setSort('a')}>
-              Assistências
-            </button>
+          <h3>Ranking de atletas</h3>
+          <div className="one-bar">
+            <input type="search" aria-label="Buscar atleta ou clube" placeholder="Buscar atleta ou clube" value={search} onChange={e=>setSearch(e.target.value)} />
+            <button aria-pressed={sort === 'g'} onClick={() => setSort('g')}>Artilharia</button>
+            <button aria-pressed={sort === 'a'} onClick={() => setSort('a')}>Assistências</button>
           </div>
-          <label>Buscar atleta ou clube
-            <input type="search" value={search} onChange={e=>setSearch(e.target.value)} />
-          </label>
           {other && <p>Comparação com a Copa #{other.report.edition}. A lista inclui quem marcou ou deu assistência.</p>}
           {leaders.map((p, i) => {
             if (!normalize(p.name+' '+p.team).includes(normalize(search.trim()))) return null
             const prior = previous?.get(athlete(p,clubs)?.player.id)
             return <article key={i} className="player-record">
+              {crest(byName(p.team))}
               <b>{i+1}. {p.name} · {p.team}</b>
               <p>{totals(p)}</p>
               <span>{p.g+p.a} {p.g+p.a===1 ? 'participação' : 'participações'} · {p.j ? ((p.g+p.a)/p.j).toFixed(2).replace('.',',') : '—'} por jogo</span>
@@ -271,7 +302,7 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
             <p>Nenhum atleta encontrado neste ranking.</p>}
         </>
       )}
-      {past && (
+      {past && view === 'edition' && (
         <details>
           <summary>Escalações congeladas</summary>
           {past.clubs.map((t) => (
@@ -288,12 +319,6 @@ export default function Competitions({ state, archive, run, admin, act, Card, bu
           ))}
         </details>
       )}
-      <h3>Histórico de campeões</h3>
-      {state.titles.map((x, i) => (
-        <article key={i}>
-          #{x.edition}　{x.champion}
-        </article>
-      ))}
     </section>
   )
 }

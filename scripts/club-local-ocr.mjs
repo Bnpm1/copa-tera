@@ -28,6 +28,7 @@ try {
   await p.getByLabel('Imagem do elenco').setInputFiles(tables ? ['avaliacao-teraclub/conferencia/vazios.jpg','avaliacao-teraclub/conferencia/invertida.jpg','avaliacao-teraclub/precisao/colunas.png'] : [0,1,2].map(i=>'avaliacao-teraclub/'+prefix+i+'.jpg'))
   await p.locator('.preview').nth(2).waitFor()
   calls.length = 0
+  await p.getByText('Outras opções',{exact:true}).click()
   await p.getByText('Ler neste aparelho',{exact:true}).click()
   await p.locator('.local-reading pre').nth(2).waitFor({timeout:24000})
   const text = await p.locator('.local-reading pre').allTextContents()

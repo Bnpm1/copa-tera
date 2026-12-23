@@ -438,12 +438,32 @@ Notas dadas por mim, com os mesmos seis pilares. Copa Tera **6,0 → 6,3** · Te
 
 ---
 
+# Etapa 2: notas depois das sete piores telas
+
+Notas dadas por mim, com os mesmos seis pilares. O movimento (cartas que se cruzam, contagens, cerimônias) fica para a Etapa 5, por isso nenhuma chega a 9 ainda.
+
+| Tela | Etapa 1 | Etapa 2 | O que mudou |
+|---|---|---|---|
+| 7. Mercado | 5,2 | 8,0 | Mesa com duas cartas grandes nas cores dos clubes; escolha clicando nas cartas do elenco; efeito da troca nos dois times |
+| 11. Imprensa | 5,0 | 7,9 | Uma capa só, com a carta do craque; três matérias; bastidores em lista com rosto |
+| 12. Histórico | 5,0 | 7,8 | Abre direto nas partidas; uma barra de filtros; autor do gol com rosto; gráfico na gaveta |
+| 19. Importar por IA | 4,4 | 7,9 | Três passos, área de soltar o print, recorte ao lado da imagem, luz de leitura |
+| 21. Competições | 5,1 | 7,8 | Destaque da edição com o próximo jogo, abas e galeria de campeões com escudo |
+| 25. Estatísticas | 4,8 | 7,9 | Cinco números no topo, duas colunas, mapas nítidos, tudo na cor dos clubes |
+| 26. Jogadores da partida | 5,6 | 8,0 | Três destaques com carta, dois times lado a lado, rosto em cada linha, zeros apagados |
+
+A aba Notas das Súmulas da Tera TV usa a mesma lista e ganhou o mesmo visual.
+
+---
+
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. A Etapa 1 desta crítica está pronta e **aguarda aprovação**. A próxima é a Etapa 2 (as sete piores telas).
+- **Estado:** as seis fases do projeto estão prontas neste branch. As Etapas 1 e 2 desta crítica estão prontas. A Etapa 2 **aguarda aprovação**. A próxima é a Etapa 3 (rosto em tudo).
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
 - **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
+- **O que a Etapa 2 deixou pronto para usar:** em `neo.css`, `.one-bar` (barra única de 44 px), `.face` (rosto redondo com aro do clube), `.tag` e `.mirror` (barra dupla do centro); em `App.jsx`, `Face`, `athleteOf` e `headline`; em `tv/public/desk.js`, `face()` e `card()`; em `pitch.js`, `brighten()`. O placar da TV já recebe foto e OVR de cada atleta. Não use `--a` como cor: `broadcast.css` reserva esse nome para porcentagem.
+- **Testes de navegador antigos:** `scripts/check.cjs`, `visual-regression.cjs` e `tv.cjs` param antes das telas desta etapa, em passos de versões anteriores (criar campeonato, `.squad-pulse`, entrar na sala).
 - **Onde fica o visual:** `tv/public/neo.css` atende aos três sites. O prefixo `:root:root` vence os estilos antigos.
 - **Capturas com dados:** na Copa, use "Resultado Rápido" para disputar jogos. O botão "Jogo" só rola a página.
 - **Firebase de teste:** passos em `TERACLUB.md`.

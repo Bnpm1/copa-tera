@@ -119,8 +119,8 @@ const assert=require('node:assert/strict');
  assert.equal(await a.locator('.viewer-heat option').count(),24)
  await a.locator('.viewer-heat summary').click()
  await a.locator('nav [data-view="stats"]').click();
- assert.equal(await a.locator('#stats>div').count(),9);
- assert.ok(await a.locator("#stats canvas").isVisible())
+ assert.equal(await a.locator('#stats .stat-top>div').count(),5);
+ assert.ok(await a.locator("#stats .action-pair svg").first().isVisible())
  await a.screenshot({path:'/tmp/estat.png'});
  await a.getByText('Transmissão',{exact:true}).click();
  await a.screenshot({path:'/tmp/viewTV.png'});await b.screenshot({path:'/tmp/viewTVdesktop.png'});

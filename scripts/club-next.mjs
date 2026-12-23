@@ -94,7 +94,6 @@ try {
   await a
     .getByLabel('Imagem do elenco')
     .setInputFiles(['public/club/icon-192.png', 'public/club/icon-512.png'])
-  await a.getByText('Recortar print 2').click()
   await a.getByLabel(/Topo/).last().press('ArrowRight')
   await a.getByText('Topo · 1%').waitFor()
   await button(a, 'Consultar cota').click()
@@ -103,7 +102,8 @@ try {
   await a.getByText(/IA indisponível/).waitFor()
   console.log('Auditoria, bloqueios entre sessões, backup, dois recortes, consumo e indisponibilidade OK')
   await nav(p, 4)
-  await p.locator('section .actions button').nth(1).click()
+  await button(p, 'Campeões').click()
+  await p.locator('.cups button').filter({ hasText: /Copa #/ }).first().click()
   await p.getByText(/^Arquivo #/).waitFor()
   await p.locator('.rounds summary').first().click()
   await p.getByLabel(/Comparar confrontos/).selectOption({ index: 1 })

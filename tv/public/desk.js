@@ -1,6 +1,9 @@
-import {goalPath} from './pitch.js'
+import {goalPath,brighten} from './pitch.js'
 import {cashValue} from './cash.js'
 import {iconNode} from './icons.js'
+import {photoURL} from './photos.js'
+import {portraitStyle} from './limoeiro.js'
+import {genericFace} from './portrait.js'
 const $=s=>document.querySelector(s)
 function el(tag,text='',cls=''){
  const n=document.createElement(tag);n.textContent=text;n.className=cls;return n
@@ -10,6 +13,22 @@ function button(label,fn){const b=el('button',label);b.onclick=fn;return b}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')}
 // Aba sem conteúdo: um ícone e uma frase.
 function empty(icon,title,text){const n=el('div','','empty-state');n.append(iconNode(icon),el('h3',title),el('p',text));return n}
+// Rosto do atleta: foto enviada, arte da carta ou o avatar.
+function face(p,color){
+ const src=photoURL(p.pic)
+ if(src||p.photo){
+  const i=el('i','','ft-face wave-face')
+  Object.assign(i.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))
+  return i
+ }
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 84 82');svg.setAttribute('class','ft-face');svg.innerHTML=genericFace(p.team+p.name,p.pos,color)
+ return svg
+}
+function card(p,color){
+ const foil=el('span','','player-foil');foil.dataset.club=p.team;foil.dataset.long=p.name.length>16
+ foil.append(face(p,color),el('small',(p.ovr?p.ovr+' · ':'')+p.pos),el('b',p.name));return foil
+}
 const names={won:'Ganho',lost:'Perdido',pending:'Em aberto',void:'Devolvido',cashed:'Encerrado'}
 const tc=n=>n.toLocaleString('pt-BR')+' TC'
 const MAX_LEGS=8
@@ -31,18 +50,36 @@ export function desk(send,badge){
  const root=$('#desk')
  const active=()=>['players','archive','ranking','bets'].includes(tab)
  const club=id=>cup?.clubs.find(x=>x[0]===id)?.[1]||''
+ const tone=id=>ack?.teams?.find(t=>t.id===id)?.color||cup?.clubs.find(x=>x[0]===id)?.[2]||'#35508f'
  function title(t){root.append(el('h2',t))}
  let order='rating',reportTab='Estatísticas'
  try{const saved=localStorage.getItem('tera-tv-sort');if(['rating','g','a','saves'].includes(saved))order=saved}catch{}
  const previous=read('report')
  if(['Estatísticas','Acontecimentos','Notas'].includes(previous))reportTab=previous
  let position='',pinned='',goalsOnly=false,playerQuery=''
+ // Quem está decidindo: a nota manda e, com a bola rolando, gols, passes e defesas.
+ const weight=p=>Number.isFinite(p.rating)?p.rating*10+p.g:p.g*30+p.a*20+p.saves*6+p.shots*4
+ function stars(list,mvp){
+  const best=list.filter(p=>weight(p)>0).sort((a,b)=>(b.name===mvp)-(a.name===mvp)||weight(b)-weight(a)).slice(0,3)
+  if(!best.length)return
+  const box=el('div','','match-stars');box.setAttribute('aria-label','Destaques da partida')
+  for(const p of best){
+   const item=el('article'),text=el('div')
+   item.style.setProperty('--club',tone(p.team))
+   const facts=[[p.g,'gol','gols'],[p.a,'assistência','assistências'],[p.saves,'defesa','defesas'],[p.shots,'chute','chutes']].filter(x=>x[0]).map(([n,a,b])=>n+' '+(n===1?a:b))
+   text.append(el('small',p.name===mvp?'Craque da partida':club(p.team)),el('strong',p.name),el('p',facts.join(', ')||'Boa atuação'))
+   item.append(card(p,tone(p.team)),text)
+   if(Number.isFinite(p.rating))item.append(el('b',p.rating.toFixed(1).replace('.',',')))
+   box.append(item)
+  }
+  root.append(box)
+ }
  function players(list,mvp=''){
+  stars(list,mvp)
   const search=el('input'),count=el('output')
   search.type='search';search.value=playerQuery;search.placeholder='Buscar jogador ou clube'
   search.setAttribute('aria-label',search.placeholder)
-  const toolbar=el('div','','player-tools')
-  toolbar.append(search,count);root.append(toolbar)
+  const toolbar=el('div','','one-bar player-tools');root.append(toolbar)
   const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
   const rows=[]
   function filter(){
@@ -62,29 +99,32 @@ export function desk(send,badge){
   if(![...role.options].some(o=>o.value===position))position=''
   role.value=position
   role.onchange=()=>{position=role.value;render()}
-  root.append(role)
   if(position)list=list.filter(p=>p.pos===position)
   const sort=el('select');sort.setAttribute('aria-label','Ordenar jogadores')
-  for(const [id,label] of Object.entries({rating:'Nota',g:'Gols',a:'Assistências',saves:'Defesas'}))sort.append(new Option(label,id))
-  sort.value=order;sort.onchange=()=>{order=sort.value;try{localStorage.setItem('tera-tv-sort',order)}catch{}render()};root.append(sort)
-  const teams=[...new Set(list.map(p=>p.team))]
-  for(const team of teams){
-   const top=el('h3',club(team),'team-heading');top.prepend(badge(team,club(team)));root.append(top)
-   const wrap=el('div','','table-scroll'),table=el('table')
-   const row=(tag,cells)=>{const r=el('tr');for(const x of cells)r.append(el(tag,x));table.append(r);return r}
+  for(const [id,label] of Object.entries({rating:'nota',g:'gols',a:'assistências',saves:'defesas'}))sort.append(new Option('Ordenar por '+label,id))
+  sort.value=order;sort.onchange=()=>{order=sort.value;try{localStorage.setItem('tera-tv-sort',order)}catch{}render()}
+  toolbar.append(search,role,sort,count)
+  const pair=el('div','','duel-tables');root.append(pair)
+  for(const team of [...new Set(list.map(p=>p.team))]){
+   const side=el('section'),top=el('h3',club(team),'team-heading'),table=el('table')
+   side.style.setProperty('--club',brighten(tone(team)));top.prepend(badge(team,club(team)));side.append(top)
+   const row=(tag,cells)=>{const r=el('tr');for(const x of cells)r.append(el(tag,x,x===0?'zero':''));table.append(r);return r}
    row('th',['Jogador','Pos.','Gols','Assist.','Chutes','Defesas','Nota'])
-   for(const p of list.filter(p=>p.team===team).sort((a,b)=>(b[order]??-1)-(a[order]??-1)||a.name.localeCompare(b.name))){
-    const tr=row('td',[p.name,p.pos,p.g,p.a,p.shots,p.saves,p.rating?.toFixed(1)??'–'])
+   for(const p of list.filter(p=>p.team===team).sort((a,b)=>(b[order]??-1)-(a[order]??-1)||weight(b)-weight(a)||a.name.localeCompare(b.name))){
+    const tr=row('td',[p.name,p.pos,p.g,p.a,p.shots,p.saves,p.rating?.toFixed(1).replace('.',',')??'–'])
     const key=JSON.stringify([team,p.name,p.pos])
-    const pin=button((mvp===p.name?'★ ':'')+p.name,()=>{pinned=pinned===key?'':key;render()})
+    const pin=button(p.name,()=>{pinned=pinned===key?'':key;render()})
     pin.setAttribute('aria-pressed',String(pinned===key))
     pin.title='Destacar jogador'
     tr.classList.toggle('pinned',pinned===key)
     tr.classList.toggle('match-mvp',mvp===p.name)
-    tr.firstChild.replaceChildren(pin)
+    tr.classList.toggle('scored',p.g>0)
+    const photo=el('span','','face');photo.append(face(p,tone(team)))
+    tr.firstChild.replaceChildren(photo,pin)
+    if(p.rating)tr.lastChild.dataset.level=p.rating>=8?'high':p.rating>=7?'good':'base'
     rows.push([tr,normalize(p.name+' '+club(team))])
    }
-   wrap.append(table);root.append(wrap)
+   side.append(table);pair.append(side)
   }
   filter()
  }
@@ -319,9 +359,8 @@ export function desk(send,badge){
   if(tab==='ranking')ranking()
   if(tab==='players'){
    title('Jogadores da partida')
-   if(ack?.mvp)root.append(el('h3','★ Craque · '+ack.mvp))
    if(!ack?.individual?.length)root.append(empty('players','Nenhum jogo no ar','As notas e os números aparecem durante a partida.'))
-   else players(ack.individual)
+   else players(ack.individual,ack.mvp||'')
   }
   if(cursor){
    const input=root.querySelector('.player-tools input')

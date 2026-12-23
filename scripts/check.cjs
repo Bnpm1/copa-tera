@@ -131,7 +131,7 @@ const path=require('node:path');
   assert.equal(await page.locator('.pick-card [aria-pressed=true]').count(),2);
   await click('Mercado');
   assert.ok(await page.getByLabel('Clube 2',{exact:true}).locator('option').first().isDisabled());
-  for(const n of [1,2])await page.getByLabel('Atleta '+n,{exact:true}).selectOption({index:1});
+  for(const n of [1,2])await page.getByRole('button',{name:new RegExp('^Atleta '+n+':')}).first().click();
   await page.locator('.trade-graph').waitFor();
   await click('Jogadores');
   assert.equal(await page.locator('.pick-card [aria-pressed=true]').count(),2);

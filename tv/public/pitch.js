@@ -15,6 +15,14 @@ export function shirtDesign(team,keep=false){
 }
 const shorts={MBJ:'BAN',XPP:'CAR',CFC:'ASC'}
 const ink=color=>parseInt(color.slice(1,3),16)*.3+parseInt(color.slice(3,5),16)*.59+parseInt(color.slice(5),16)*.11>145?'#111827':'#fff'
+// Cor de clube legível sobre fundo escuro: clareia só as que somem.
+export function brighten(hex){
+ if(!/^#[0-9a-f]{6}$/i.test(hex||''))return '#8fb0ff'
+ let rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))
+ const light=()=>.2126*(rgb[0]/255)**2.2+.7152*(rgb[1]/255)**2.2+.0722*(rgb[2]/255)**2.2
+ for(let i=0;i<20&&light()<.19;i++)rgb=rgb.map(v=>v+(255-v)*.08)
+ return '#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')
+}
 export function matchKits(teams){
  const kits=teams.map((team,i)=>{
   const {tint,trim}=/^#[0-9a-f]{6}$/i.test(team.color||'')?shirtDesign(team):{tint:i?'#fb7185':'#38bdf8',trim:'#e2e8f0'}
@@ -880,6 +888,16 @@ export function drawTrends(canvas,{heat,pressure}){
  canvas.style.width='100%';canvas.style.borderRadius='12px'
 }
 
+// Mapas em SVG para a aba Estatísticas: nítidos em qualquer tamanho de tela.
+export function actionMap(cells,peak){
+ const zones=cells.map((n,i)=>+n?`<rect x="${i%8*40+1}" y="${Math.floor(i/8)*40+1}" width="38" height="38" fill="currentColor" opacity="${(.14+.8*n/peak).toFixed(2)}"/>`:'').join('')
+ return `<svg viewBox="-2 -2 324 204" role="img" aria-label="${cells.reduce((a,b)=>a+ +b,0)} ações no mapa">${zones}<path fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.5" d="M0 0H320V200H0ZM160 0V200M0 50H48V150H0M320 50H272V150H320M188 100a28 28 0 1 1-56 0 28 28 0 0 1 56 0"/></svg>`
+}
+export function pressureMap(pressure){
+ const step=600/pressure.length,peak=Math.max(1,...pressure.flat())
+ const bars=pressure.map((pair,j)=>pair.map((n,i)=>+n?`<rect class="side-${i}" x="${(j*step+2).toFixed(1)}" width="${(step-4).toFixed(1)}" y="${i?61:59-54*n/peak}" height="${54*n/peak}"/>`:'').join('')).join('')
+ return `<svg viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Ações no terço final a cada cinco minutos">${bars}<path stroke="#fff" stroke-opacity=".42" d="M0 60H600"/></svg>`
+}
 // Mini-pitches use the radar's fixed coordinates, with the home side on the left.
 function miniPitch(canvas){
  const c=canvas.getContext('2d')
