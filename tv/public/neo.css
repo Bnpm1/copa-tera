@@ -1355,7 +1355,6 @@ button.swap-card:hover{transform:translateY(-3px)}
 .game-card b small{color:var(--soft)}
 :root:root .tera-shell [role=dialog]:has(.club-sheet){width:min(94vw,860px);max-width:none}
 .tera-shell .lineup-field{border:0!important;border-radius:6px;background:radial-gradient(ellipse at 50% 40%,#3cd6a63b,transparent 68%),repeating-linear-gradient(90deg,#0f5147 0 9%,#0d493f 9% 18%)}
-:root:root .tera-shell .squad-table th{text-transform:none!important;letter-spacing:0!important;font-size:13px;font-weight:600}
 :root:root:root .tera-shell .roster-edit>.ft-workbench{border:0!important;padding-left:0}
 
 /* ───────── Etapa 4: chave da Tera TV ───────── */
@@ -2269,22 +2268,44 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root .club main>footer[data-dirty=false] button{flex:0 0 auto;width:auto}
 
 /* Times */
-.squad-face{display:flex;align-items:center;gap:10px}
-.squad-face .face{box-shadow:0 0 0 2px var(--club)}
-:root:root .tera-shell .squad-table tbody tr{box-shadow:inset 3px 0 0 var(--club)}
-:root:root .tera-shell .squad-table td:nth-child(4)>div{font:700 24px/1 var(--display)}
-.roster-edit{max-width:1100px;margin-inline:auto}
-@media(hover:hover){
- .squad-table .row-actions{opacity:0;translate:8px 0;transition:opacity .15s,translate .15s}
- .squad-table tr:hover .row-actions,.squad-table tr:focus-within .row-actions{opacity:1;translate:none}
+.squad-list{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.squad-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto 56px auto;align-items:center;gap:16px;padding:10px 14px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--club) 18%,#0e1223),#0e1223 45%);box-shadow:inset 3px 0 0 var(--club)}
+.squad-list>li.ct-hide{display:none}
+.squad-list>li[data-open]{box-shadow:inset 3px 0 0 var(--club),0 0 0 1px #37e8ff80}
+:root:root .tera-shell .squad-list .squad-who{display:flex;align-items:center;gap:12px;min-width:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:var(--text)}
+.squad-who>i{width:22px;flex:none;font-style:normal;text-align:right;color:var(--muted,#9aa3c7)}
+.squad-who .face{flex:none;box-shadow:0 0 0 2px var(--club)}
+.squad-who>span{display:grid;min-width:0}
+.squad-who strong{font-size:16px;overflow-wrap:anywhere}
+.squad-who small{font-size:13px;color:#ffe880}
+.squad-stats{display:grid;grid-template-columns:repeat(6,46px);gap:6px;margin:0}
+.squad-stats>div{display:grid;justify-items:center;padding:4px 0 7px;border-radius:3px;background:linear-gradient(#37e8ff,#37e8ff) 6px calc(100% - 3px)/calc(var(--v) - 8px) 2px no-repeat,#080b1d}
+.squad-stats dt{font-size:12px;color:#aab2d5}
+.squad-stats dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.squad-ovr{display:grid;justify-items:center;margin:0}
+.squad-ovr b{font:700 30px/1 var(--display);color:#ffe880}
+.squad-ovr small{font-size:12px;color:#aab2d5}
+.squad-form{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 110px auto;align-items:end;gap:10px;padding-top:10px;border-top:1px solid #262f5d}
+.squad-form label{display:grid;gap:4px;font-size:13px}
+.squad-actions{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:820px){
+ .squad-list>li{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+ .squad-stats{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .squad-form{grid-template-columns:minmax(0,1fr) 90px}
+ .squad-actions{grid-column:1/-1}
 }
+@media(max-width:520px){
+ .squad-list>li{grid-template-columns:minmax(0,1fr) auto;padding:10px}
+ .squad-who>i{display:none}
+ .squad-list>li>.tera-btn{grid-column:1/-1;grid-row:3}
+}
+.roster-edit{max-width:1100px;margin-inline:auto}
 @media(min-width:1000px){
  :root:root .tera-shell .ft-plan{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
  .ft-plan>.plan-field{order:-1;grid-column:2;grid-row:1;max-width:none}
  .ft-plan>:first-child{grid-column:1;grid-row:1}
 }
 .club-edit>summary{font-size:16px;font-weight:700;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.squad-table .row-actions{transition:none}}
 
 /* Sorteio: um confronto por vez, na Copa e na Tera TV */
 .prelim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}

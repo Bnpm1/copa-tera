@@ -182,8 +182,7 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .edit-heading,.clip-nav,.title-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .title-card{color:#ffe884;font-weight:800}
 .registration p,.edit-heading small,.crown-action small,.jump-stage{display:block;color:#afc7d9;font-size:13px;margin-block:5px}
-.registration input:focus,.squad-table input:focus{outline:2px solid #37e8ff;outline-offset:1px}
-.squad-table tr:focus-within{background:#192146}
+.registration input:focus{outline:2px solid #37e8ff;outline-offset:1px}
 .jump-stage{grid-column:1/-1;padding:10px;border-radius:2px;background:#151b35}
 .clip-nav{justify-content:space-between;font-size:13px;margin-top:10px}
 .moment-strip{position:relative}
@@ -499,17 +498,6 @@ body{margin:0;min-width:320px;font-family:system-ui,-apple-system,BlinkMacSystem
 .tera-main:has([role=dialog]){isolation:auto;animation:none}
 body:has(.tera-shell [role=dialog]){overflow:hidden}
 @media(max-width:767px){
- .squad-table,.squad-table tbody{display:block;min-width:0;width:100%}
- .squad-table thead{display:none}
- .squad-table tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #26305e}
- .squad-table td{padding:0;min-width:0;width:auto}
- .squad-table td:first-child{display:none}
- .squad-table td:nth-child(2),.squad-table td:last-child{grid-column:1/-1}
- .squad-table td:nth-child(4)>div:first-child:before{content:"OVR "}
- .squad-table td:nth-child(4)>div:last-child{display:none}
- .squad-table td:last-child>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- .tera-shell .squad-table button{font-size:12px;padding:4px 0;gap:0}
- .squad-table button svg{display:none}
 }
 .bank-create{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 .bank-create>*{min-width:0}
@@ -777,7 +765,6 @@ body:has(.stadium-view){overflow:hidden}
 .ct-trophies svg{width:52px;height:54px;margin:auto}.podium>svg{width:108px;height:108px}
 .ct-float{position:fixed!important;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,740px);background:#0c0f22fa;box-shadow:0 4px 35px #0009;z-index:90;padding:10px;border-radius:2px;justify-content:center}
 .ct-hide,.ct-close{display:none!important}
-.tera-shell .squad-table tr.ct-hide{display:none!important}
 .history-game{position:relative}.history-game:before{content:"";width:4px;height:52%;position:absolute;left:0;top:24%;background:#31e7ff;border-radius:2px}
 .tera-shell .kit-mark svg{max-height:105px}
 .tera-shell .ct-box select{margin-block:6px}
@@ -1701,14 +1688,6 @@ button.ft-feature:hover{border-color:#67edff}
  .ft-comparison{font-size:.76rem;padding:9px}
  .ft-comparison>div{gap:4px}
  .ft-workbench>*{width:100%}
- .tera-shell .squad-table{display:block;min-width:0!important;width:100%;white-space:normal}
- .squad-table thead{display:none}
- .squad-table tbody{display:grid;gap:10px;width:100%}
- .squad-table tbody tr:not(.ct-hide){display:grid;grid-template-columns:28px minmax(0,1fr) minmax(65px,auto);align-items:center;padding:8px;border:1px solid #262f5d;border-radius:2px}
- .squad-table td:nth-child(2){grid-column:2/-1}
- .squad-table td:nth-child(3){grid-column:1/3}
- .squad-table td:last-child{grid-column:1/-1}
- .squad-table td :is(input,select){width:100%;min-width:0}
  .tera-shell .tera-main{padding:10px}
  .tera-shell .tera-btn{min-height:42px;white-space:normal}
  .tera-shell [role=dialog]{padding:12px}
@@ -1761,16 +1740,6 @@ button.ft-feature:hover{border-color:#67edff}
 .ft-storage{border-top:2px solid #40e9ff}
 .ft-checkpoints>button:disabled{opacity:.76}
 @media(max-width:660px){
- table.squad-table{min-width:0;width:100%;display:block}
- .squad-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .squad-table tbody{display:grid;gap:.6rem}
- .squad-table tbody tr:not(.ct-hide){display:grid;align-items:center;grid-template-columns:2rem minmax(0,1fr) 5rem;background:#0e1223;border-radius:2px;padding:.5rem}
- .squad-table tbody td{min-width:0;width:auto}
- .squad-table td:nth-child(2){grid-column:2/-1}
- .squad-table td:nth-child(3){grid-column:1/3}
- .squad-table td:last-child{grid-column:1/-1}
- .squad-table td:last-child>div{flex-wrap:wrap}
- .squad-table :is(input,select,button){min-height:42px;font-size:16px}
  .ft-exchange{grid-template-columns:1fr}
 }
 .ft-seek,.ft-rankings,.ft-attributes{display:grid;gap:.65rem;margin:.75rem 0;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr))}
