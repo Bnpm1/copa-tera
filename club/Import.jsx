@@ -270,6 +270,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
               {options(Object.keys(TACTICS))}
             </select>
           </label>
+          <div className="pack-burst" aria-hidden="true" />
           <div className="print-deck">
           {draft.players.map((p, i) => {
             const slot = team.players.find((x) => x.id === p.id),

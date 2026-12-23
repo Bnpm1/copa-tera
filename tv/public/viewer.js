@@ -653,6 +653,18 @@ function say(text){
  speechSynthesis.cancel()
  const msg=new SpeechSynthesisUtterance(text);msg.volume=+$('#voiceVolume').value/100;msg.lang='pt-BR';msg.pitch=/gol|rede|trave/i.test(text)?1.17:1;msg.rate=info?.speed>1?1.13:1.02;speechSynthesis.speak(msg)
 }
+// Quadro de fim de jogo: escudos, placar grande e o vencedor aceso.
+function fullTime(d,score,winner){
+ const box=$('#message'),key=[d.match,...score].join()
+ box.className='full-time'
+ if(box.dataset.end===key&&box.childElementCount)return
+ box.dataset.end=key
+ const side=i=>{const el=node('span','');el.append(badge(d.teams[i].id,d.teams[i].name),node('b',d.teams[i].name));el.dataset.won=winner===d.teams[i];return el}
+ const board=node('div','');board.append(side(0),node('strong',d.score.join(' × ')),side(1))
+ box.replaceChildren(node('small','FIM DE JOGO'),board)
+ if(d.pen)box.append(node('em','Pênaltis '+d.pen.join(' × ')))
+ if(winner)box.append(node('i','Vitória · '+winner.name))
+}
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
 for(const btn of document.querySelectorAll('nav button')){btn.prepend(iconNode(views[btn.dataset.view]));btn.onclick=()=>select(btn.dataset.view)}
 $('#crowd').onclick=()=>{
@@ -809,7 +821,8 @@ function show(d){
   const score=d.pen||d.score
   const winner=score[0]===score[1]?null:d.teams[Number(score[1]>score[0])]
   $('#message').className=''
-  put('#message',d.finished?'FIM DE JOGO'+(d.pen?'\nPênaltis '+d.pen.join(' × '):'')+(winner?'\nVitória · '+winner.name:''):'')
+  if(d.finished)fullTime(d,score,winner)
+  else put('#message','')
  }else if(!current){$('#message').hidden=true;put('#phase','Em campo');put('#action','Sincronizando…')}
 }
 // Buffer a small amount of jitter without extrapolating tackles or possession.

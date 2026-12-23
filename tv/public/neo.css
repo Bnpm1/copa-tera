@@ -1853,6 +1853,104 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 @media(prefers-reduced-motion:reduce){:root:root :is(.champion,.cup-hero,.mvp-card),:root:root :is(.champion,.cup-hero) svg{animation:none!important}}
 :root:root .tera-shell[data-quiet=true] :is(.champion,.cup-hero,.mvp-card,.champion svg,.cup-hero svg),.quiet-view .mvp-card{animation:none!important}
 
+/* ───────── Criar campeonato em duas etapas ───────── */
+:root:root .tera-shell [role=dialog]:has(.setup-steps){width:min(1100px,94vw);max-width:none}
+.setup-steps{display:flex;gap:8px;margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.setup-steps li{flex:1;display:flex;align-items:center;gap:8px;padding:10px 0;border-top:3px solid var(--hair);font:700 16px var(--display);color:var(--soft);counter-increment:s;transition:border-color .25s,color .25s}
+.setup-steps li::before{content:counter(s);color:var(--cyan);font-size:20px}
+.setup-steps li[aria-current]{border-color:var(--gold);color:var(--text)}
+.setup-steps svg{color:var(--gold)}
+:root:root [role=dialog] .prelim-desk{animation:slide-step .3s var(--ease)}
+@keyframes slide-step{from{opacity:0;translate:40px 0}}
+:root:root [role=dialog] .prelim-desk .prelim-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+:root:root [role=dialog] .prelim-grid>div{border:1px solid var(--hair-2);border-radius:6px;background:var(--panel);box-shadow:var(--lift)}
+:root:root [role=dialog] .draw-duel span{width:66px;height:66px}
+:root:root [role=dialog] .draw-duel span:not([data-empty=true])>*{filter:drop-shadow(0 8px 10px #000a)}
+@media(prefers-reduced-motion:reduce){:root:root [role=dialog] .prelim-desk{animation:none!important}}
+:root:root .tera-shell[data-quiet=true] .prelim-desk{animation:none!important}
+
+/* ───────── Fim de transmissão: o campo continua ao fundo ───────── */
+:root:root #screen #message.full-time:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:radial-gradient(ellipse 70% 60% at 50% 42%,#0b1330cc,#070a14a8);white-space:normal;font-style:normal;text-shadow:none}
+#message.full-time>small{font:700 16px/1 var(--display);letter-spacing:.3em;color:var(--cyan)}
+#message.full-time>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(12px,3vw,36px);width:100%}
+#message.full-time>div>span{display:grid;justify-items:center;gap:10px;min-width:0;opacity:.5;animation:from-left .45s var(--ease) backwards}
+#message.full-time>div>span:last-child{animation-name:from-right}
+#message.full-time>div>span[data-won=true]{opacity:1;filter:drop-shadow(0 0 18px #ffcf4a80)}
+#message.full-time>div>span>:first-child{width:clamp(48px,7vw,92px);height:clamp(48px,7vw,92px);object-fit:contain}
+#message.full-time>div>span>b{font:700 clamp(14px,1.6vw,22px)/1.15 var(--display);text-align:center}
+#message.full-time>div>strong{font:700 clamp(46px,7vw,96px)/1 var(--display);font-variant-numeric:tabular-nums;animation:turn-up .5s .2s var(--ease) backwards}
+#message.full-time>em{font:600 18px/1 var(--display);color:var(--soft)}
+#message.full-time>i{font:700 clamp(18px,2vw,28px)/1.2 var(--display);color:var(--gold);animation:rise .4s .45s var(--ease) backwards}
+@keyframes from-left{from{opacity:0;translate:-30px 0}}
+@keyframes from-right{from{opacity:0;translate:30px 0}}
+.quiet-view #message.full-time *{animation:none!important}
+
+/* ───────── Estatísticas: três números grandes primeiro ───────── */
+@media(min-width:941px){
+ .stat-top{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+ .stat-top>div{grid-column:span 3}
+ .stat-top>div:nth-child(-n+3){grid-column:span 2}
+ .stat-top>div:nth-child(-n+3) b{font-size:58px}
+}
+:root:root body #stats .stat-top>div{padding:16px 18px;border:1px solid var(--hair);border-radius:6px;background:linear-gradient(100deg,color-mix(in srgb,var(--home-tint) 18%,#10172c),#10172c 45%,#10172c 55%,color-mix(in srgb,var(--away-tint) 18%,#10172c));box-shadow:var(--lift)}
+:root:root body #stats>section:not(.stat-top){padding:18px;border:1px solid var(--hair);border-radius:6px;background:var(--panel);box-shadow:var(--lift)}
+.stat-maps svg rect{transition:fill-opacity .5s,opacity .5s}
+#stats.opening .stat-maps svg{animation:rise .6s var(--ease)}
+
+/* ───────── Apostas: o bilhete é um ingresso ───────── */
+:root:root body>main #desk .tera-ticket{position:relative;border:0!important;border-top:4px solid var(--gold)!important;border-radius:10px!important;background:linear-gradient(175deg,#2a2440,#151b33 55%)!important;box-shadow:0 24px 40px -22px #000!important;-webkit-mask:radial-gradient(circle at 0 64px,#0000 11px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 64px,#0000 11px,#000 12px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 64px,#0000 11px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 64px,#0000 11px,#000 12px) right/51% 100% no-repeat}
+:root:root body>main #desk .tera-ticket>:first-child{padding-bottom:14px;border-bottom:2px dashed #ffcf4a66}
+.tera-ticket>p,.tera-ticket>div{animation:rise .25s var(--ease)}
+.bet-games button[aria-pressed=true]{animation:odd-pop .35s var(--spring);box-shadow:0 0 18px -4px var(--cyan)!important}
+.bet-games button{transition:translate .15s var(--ease),scale .12s}
+.bet-games button:hover:not(:disabled){translate:0 -3px}
+@keyframes odd-pop{50%{scale:1.1}}
+.bet-card{animation:rise .35s var(--ease)}
+.quiet-view :is(.tera-ticket>*,.bet-games button,.bet-card){animation:none!important}
+@media(prefers-reduced-motion:reduce){:root:root :is(#message.full-time *,.tera-ticket>*,.bet-games button,.bet-card,#stats svg){animation:none!important}}
+
+/* ───────── Tática: a prancheta do vestiário ───────── */
+@media(min-width:941px){
+ :root:root .club .tactics{grid-template-columns:minmax(0,1fr)}
+ :root:root .club .tactics>section:first-child{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 28px;align-items:start;padding:16px 24px}
+ .club .tactics>section:first-child>h2{grid-column:1/-1;margin:0}
+ .club .tactics>section:first-child>fieldset{grid-column:2;grid-row:2/span 3}
+ .club .tactics>section:first-child>:not(h2,fieldset){grid-column:1}
+ .club .tactics .axes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 24px;margin:0;align-items:start}
+ .club .tactics .axes>.switch{grid-column:1/-1}
+ .club .tactics .shapes{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+ .club .tactics .mini-pitch{aspect-ratio:auto;height:clamp(330px,calc(100dvh - 450px),540px)}
+}
+:root:root .club .mini-pitch{border:7px solid #3a2a1c;border-radius:10px;box-shadow:inset 0 0 0 2px #ffffff40,inset 0 0 60px #0008,0 20px 34px -20px #000;background-color:#0f5a4a}
+.club .mini-pitch::after{content:'';position:absolute;inset:14px;border:2px dashed #ffffff3d;border-radius:4px;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff0a 0 36px,transparent 36px 72px)}
+.club .mini-pitch>i{z-index:1}
+:root:root .club .shape-notes .mirror b{font:700 24px/1 var(--display)}
+.club .shape-notes .mirror span{animation:stat-grow .7s var(--ease);transform-origin:left}
+@media(prefers-reduced-motion:reduce){.club .shape-notes .mirror span{animation:none}}
+
+/* ───────── Organização: a sala da diretoria ───────── */
+:root:root .tera-shell .org-page{position:relative;overflow:hidden}
+.org-page>:first-child{margin:-20px -20px 18px!important;padding:22px 24px!important;background:radial-gradient(ellipse 40% 120% at 8% 0,#35e4ff33,transparent 70%),radial-gradient(ellipse 40% 120% at 92% 0,#ffcf4a2e,transparent 70%),repeating-linear-gradient(90deg,#14523f 0 60px,#115038 60px 120px);border-bottom:2px solid #ffffff30}
+.org-summary>article{transition:translate .18s var(--ease),box-shadow .18s;animation:rise .4s var(--ease) backwards;box-shadow:var(--lift)}
+.org-summary>article:nth-child(2){animation-delay:.08s}.org-summary>article:nth-child(3){animation-delay:.16s}
+.org-summary>article:hover{translate:0 -4px}
+.org-ready>span{animation:rise .3s var(--ease) backwards}
+.org-ready>span[data-on=true]>:first-child{animation:checked 1.8s var(--ease) 2}
+@keyframes checked{30%{scale:1.25}}
+:root:root .tera-shell[data-quiet=true] :is(.org-summary>article,.org-ready>span,.org-ready>span>*){animation:none!important}
+@media(prefers-reduced-motion:reduce){:root:root :is(.org-summary>article,.org-ready>span,.org-ready>span>*){animation:none!important}}
+
+/* ───────── Importar: o pacote se abre com as cartas lidas ───────── */
+.pack-burst{position:relative;height:0;z-index:5}
+.pack-burst::before,.pack-burst::after{content:'★';position:absolute;left:calc(50% - 90px);top:0;width:180px;height:110px;display:grid;place-items:center;font:700 44px var(--display);color:#1a1000;background:linear-gradient(160deg,#ffe27a,#c9890f);pointer-events:none;animation:tear .9s var(--ease) forwards}
+.pack-burst::before{clip-path:polygon(0 0,100% 0,100% 40%,75% 52%,50% 40%,25% 52%,0 40%)}
+.pack-burst::after{clip-path:polygon(0 40%,25% 52%,50% 40%,75% 52%,100% 40%,100% 100%,0 100%);animation-name:tear-down}
+@keyframes tear{0%{opacity:0;scale:.6}20%{opacity:1;scale:1.08}45%{translate:0 0;rotate:0deg}100%{opacity:0;translate:-70px -90px;rotate:-18deg}}
+@keyframes tear-down{0%{opacity:0;scale:.6}20%{opacity:1;scale:1.08}45%{translate:0 0;rotate:0deg}100%{opacity:0;translate:60px 90px;rotate:12deg}}
+:root:root .club .print-deck>div{animation:deal-card .5s calc(.45s + var(--i,0)*90ms) var(--spring) backwards}
+@keyframes deal-card{from{opacity:0;translate:0 -60px;rotate:-6deg;scale:.7}}
+@media(prefers-reduced-motion:reduce){.pack-burst{display:none}:root:root .club .print-deck>div{animation:none!important}}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}
