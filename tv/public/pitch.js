@@ -863,7 +863,8 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   drawSparks(ctx,canvas,saved||hit,saved?ball:hit&&positions[m.contact.victim],saved?'#4fd8ff':'#ff3b52')
  }
  ctx.restore();ctx.restore();
- if(c.ground)drawScorebug(ctx,ground,c.kits,m.tv?.score||[0,0],m.tv?.away)
+ // Onde há um placar fora do campo (c.boardClock), o mini placar do campo seria repetido.
+ if(c.ground&&c.bug!==false&&!c.boardClock)drawScorebug(ctx,ground,c.kits,m.tv?.score||[0,0],m.tv?.away)
 }
 // Ask for a crowd wave on the next frames of this pitch.
 const surges=new WeakMap()

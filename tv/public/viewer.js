@@ -114,7 +114,7 @@ function intermission(el){
    function show(i){
     index=(i+cup.awards.length)%cup.awards.length
     const p=cup.awards[index]
-    item.replaceChildren(node('small',p.label+' · '+(index+1)+'/'+cup.awards.length),node('b',p.name),node('span',p.team+' · '+p.value))
+    item.replaceChildren(node('small',p.label+' · '+(index+1)+'/'+cup.awards.length),node('b',p.name),node('span',(cup.clubs?.find(c=>c[0]===p.team)?.[1]||p.team)+' · '+p.value))
    }
    prev.setAttribute('aria-label','Premiado anterior');next.setAttribute('aria-label','Próximo premiado')
    prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1)
@@ -370,7 +370,7 @@ officialOnly.onclick=()=>{
 const chatTools=node('div',''),lookup=node('input','')
 chatTools.className='chat-lookup'
 lookup.type='search'
-lookup.placeholder='Nome ou mensagem'
+lookup.placeholder='Buscar no chat'
 lookup.setAttribute('aria-label','Buscar nas últimas 50 mensagens')
 const plain=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
 const matchCount=node('small','')
@@ -974,7 +974,7 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
+ drawRadar($('#screen canvas'),m,{bug:!!document.pictureInPictureElement||document.body.classList.contains('mini-field'),specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }

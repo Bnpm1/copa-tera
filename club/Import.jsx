@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef } from 'react'
 import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model'
 import { fields, options, compress } from './editor'
 import { cleanName } from '../src/card-art'
-import { Framer, encode, openImage, squareView, wholeView } from './Photo'
+import { Framer, encode, openImage, squareView, wholeView, viewCrop, fitView } from './Photo'
+import { createUpscaler } from './upscale'
 import { layout, linkRows, squareOnPrint } from './print'
 import { cameFromPrint } from '../tv/club/names'
 
@@ -22,7 +23,45 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
   const [now, tick] = useState(Date.now)
   const originals = useRef([])
   const [framing, frame] = useState(null)
+  const [enhancing, setEnhancing] = useState(null)
+  const [plain, setPlain] = useState(false)
+  const upscaler = useRef(null)
+  const batch = useRef(0)
+  // Para o que estiver em andamento; as fotos ficam como estão.
+  function stopEnhance() {
+    batch.current++
+    upscaler.current?.close()
+    upscaler.current = null
+    setEnhancing(null)
+  }
+  // Melhora os recortes um a um. Cada foto pronta substitui a simples no rascunho.
+  async function enhance(rows) {
+    const list = rows.filter((row) => row.shot)
+    if (!list.length) return
+    const run = batch.current
+    upscaler.current ||= createUpscaler()
+    setPlain(false)
+    let done = 0
+    setEnhancing({ done, total: list.length })
+    for (const { image, view } of list) {
+      try {
+        const square = await upscaler.current.enhance(originals.current[image], viewCrop(view))
+        if (batch.current !== run) return
+        if (square) {
+          const shot = encode(square, fitView(square))
+          setDraft((d) => d && { ...d, players: d.players.map((p) => (p.view === view ? { ...p, shot } : p)) })
+        }
+      } catch {
+        if (batch.current !== run) return
+        setPlain(true)
+        break
+      }
+      setEnhancing({ done: ++done, total: list.length })
+    }
+    setEnhancing(null)
+  }
   function release() {
+    stopEnhance()
     originals.current.forEach((img) => img.close())
     originals.current = []
   }
@@ -92,6 +131,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
       }
     })
     setDraft({ ...result, version: team.version, players })
+    enhance(players.filter((row) => photoOf(row).kind === 'print'))
   }
   const same = (a, b) => cleanName(a) === cleanName(b)
   // Foto já enviada do personagem, arte original dele e, por último, o recorte do print.
@@ -363,15 +403,28 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
               image = row.image ?? 0,
               img = originals.current[image]
             return <Framer key={framing} img={img} start={row.view || wholeView(img)} close={() => frame(null)}
-              done={(view) => run(async () => update(framing, { image, view, shot: encode(img, view), useShot: true }))} />
+              done={(view) => run(async () => {
+                update(framing, { image, view, shot: encode(img, view), useShot: true })
+                stopEnhance()
+                enhance(draft.players.map((p, j) => (j === framing ? { ...p, image, view, shot: true } : p))
+                  .filter((p, j) => j === framing || enhancing))
+              })} />
           })()}
           {draft.version !== team.version && (
             <p className="warn">Elenco alterado. Leia a imagem novamente.</p>
           )}
           <p>Quem não está no print continua no elenco. Nada muda até você salvar o clube.</p>
+          {enhancing && (
+            <p role="status">
+              Melhorando as fotos com IA: {enhancing.done} de {enhancing.total}. A primeira vez baixa o modelo.{' '}
+              <button type="button" onClick={stopEnhance}>Usar sem melhorar</button>
+            </p>
+          )}
+          {plain && <p className="warn">Não deu para melhorar as fotos neste computador. Elas vão como no print.</p>}
           <button
             className="primary"
             disabled={
+              !!enhancing ||
               blocked ||
               draft.players.some(problem) ||
               draft.version !== team.version ||

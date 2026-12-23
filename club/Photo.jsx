@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 const SIDE = 280,
-  OUT = 224
+  OUT = 720
 const limit = (v, max) => Math.min(0, Math.max(max, v))
 
 // O navegador recorta e compacta antes do envio. O arquivo original não sai do aparelho.
@@ -16,7 +16,7 @@ export function encode(img, view) {
   for (const quality of [0.86, 0.74, 0.6, 0.45]) {
     const data = canvas.toDataURL('image/webp', quality)
     if (!data.startsWith('data:image/webp')) throw Error('Este navegador não gera WebP. Use Chrome ou Edge.')
-    if (data.length <= 40000) return data
+    if (data.length <= 80000) return data
   }
   throw Error('Imagem muito detalhada. Aproxime o rosto e tente de novo.')
 }
@@ -35,6 +35,10 @@ export function wholeView(img) {
   const scale = SIDE / Math.min(img.width, img.height)
   return place(img, scale, (SIDE - img.width * scale) / 2, (SIDE - img.height * scale) * 0.2)
 }
+// O quadrado da imagem original que a view mostra.
+export const viewCrop = (view) => ({ x: -view.x / view.scale, y: -view.y / view.scale, side: SIDE / view.scale })
+// Encaixa no quadro um quadrado que já foi recortado.
+export const fitView = (square) => ({ x: 0, y: 0, scale: SIDE / square.width })
 export function squareView(img, { x, y, side }) {
   const scale = Math.max(SIDE / side, SIDE / Math.min(img.width, img.height))
   return place(img, scale, -x * scale, -y * scale)

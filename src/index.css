@@ -1414,7 +1414,7 @@ button.ft-feature:hover{border-color:#67edff}
 
 /* Individual portraits share one cached sheet. Fit a square inside the free
    space above the name so that changes to label height never stretch a face. */
-.ft-photo{display:block;aspect-ratio:1;background:url('./titulares.webp') no-repeat;background-size:1100% 1200%;border-radius:50%;box-shadow:0 0 0 1px #f9df95}
+.ft-photo{display:block;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #f9df95}
  .ft-lineup .ft-field button.ft-ticket{grid-template:100% / 100%;padding:0;justify-items:center}
  .ft-field button.ft-ticket .player-foil{padding:0}
  .ft-field button.ft-ticket .player-foil>small{color:#170e0c}

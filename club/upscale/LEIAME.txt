@@ -1,0 +1,2 @@
+anime6b.onnx é o RealESRGAN_x4plus_anime_6B convertido para ONNX.
+Fonte: https://github.com/xinntao/Real-ESRGAN (licença BSD-3-Clause, Copyright (c) 2021, Xintao Wang).

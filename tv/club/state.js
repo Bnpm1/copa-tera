@@ -385,6 +385,7 @@ export function change(state, cmd, actor, read = []) {
       (s.phase !== 'preparation' || s.blocked?.includes(o.from) || s.blocked?.includes(o.to) || club(s, o.from).version !== o.a || club(s, o.to).version !== o.b)
     ) {
       o.status = 'expired'
+      o.why = s.phase !== 'preparation' ? 'phase' : s.blocked?.includes(o.from) || s.blocked?.includes(o.to) ? 'blocked' : 'squad'
       o.resolved = Date.now()
     }
     if (o.status !== 'pending' && state.offers.some(old => old.id === o.id && old.status === 'pending'))

@@ -445,8 +445,6 @@ body {
   filter: drop-shadow(0 0 5px #ffeaa0);
 }
 .club .ft-photo {
-  background: url('../src/titulares.webp') no-repeat;
-  background-size: 1100% 1200%;
 }
 .squad-deck {
   display: grid;

@@ -1469,6 +1469,7 @@ body>main .game-card em:not([data-x]){letter-spacing:0}
 :root:root .club .file-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 :root:root .club .file-button:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:3px}
 :root:root .club .file-button:has(:disabled){opacity:.5;cursor:default}
+:root:root .club main>footer:not([data-stick=true]){position:static}
 :root:root .club main>footer{position:sticky;bottom:0;z-index:5;margin:20px 0 0;border-radius:6px 6px 0 0;background:#0f1527f5;filter:none;box-shadow:0 -18px 30px -18px #000}
 :root:root:root .club main>footer .primary:not(:disabled):not(#_){--face:var(--kit);color:var(--on-kit)!important;--icon-b:currentColor}
 
@@ -1810,7 +1811,7 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root .club .inbox[open]{position:relative;width:fit-content;padding:0 14px}
 .club .inbox[open]>:not(summary){max-width:460px}
 .club .inbox[open]>*+*{margin-top:8px}
-:root:root .club main>.notice:not(:empty){position:fixed;left:50%;bottom:84px;z-index:20;translate:-50% 0;max-width:min(560px,92vw);padding:12px 20px;border:1px solid var(--cyan);box-shadow:0 18px 40px -14px #000;animation:rise .25s var(--ease)}
+:root:root .club main>.notice:not(:empty){position:fixed;top:auto;left:50%;bottom:84px;z-index:20;translate:-50% 0;max-width:min(560px,92vw);padding:12px 20px;border:1px solid var(--cyan);box-shadow:0 18px 40px -14px #000;animation:rise .25s var(--ease)}
 :root:root .club main>footer[data-dirty=false]{justify-content:flex-end;background:none;border:0;box-shadow:none;pointer-events:none}
 .club main>footer[data-dirty=false]>*{pointer-events:auto}
 :root:root .club main>footer[data-dirty=false] button{flex:0 0 auto;width:auto;box-shadow:0 12px 26px -10px #000}
@@ -1977,7 +1978,7 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root .tera-shell .tera-main .player-foil[data-rarity=gold]::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff66 48%,#7befff44 54%,transparent 66%) 0 0/300% 100%;mix-blend-mode:screen;animation:holo 3.6s ease-in-out infinite}
 @keyframes holo{0%,40%{background-position:120% 0}100%{background-position:-40% 0}}
 /* Times: campo dentro da janela */
-@media(min-width:941px){:root:root:root .tera-shell[data-tab=teams] .ft-field{aspect-ratio:auto!important;height:clamp(430px,calc(100dvh - 360px),720px)!important;min-height:0!important}}
+@media(min-width:941px){:root:root:root .tera-shell[data-tab=teams] .ft-field{aspect-ratio:auto!important;height:clamp(620px,calc(100dvh - 200px),780px)!important;min-height:0!important}}
 /* Mercado: vitrine */
 .showcase{margin-top:22px}.showcase h3{margin:0 0 14px;font:700 22px var(--display)}
 .showcase>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
@@ -2021,7 +2022,7 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .tc-access>section{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){:root:root :is(.tera-header::after,.tera-header svg,.stadium-art,.duel-club,.duel-club>.player-foil,.player-foil::after,.showcase figure,.transfer-grid>article>svg,.ticker p,.report-part,.duel-radar polygon,.tera-shell[data-tab=live] article){animation:none!important}.tera-header::after{animation:none!important}}
 :root:root .tera-shell[data-quiet=true] :is(.tera-header,.stadium-art,.duel-club,.duel-club>.player-foil,.showcase figure,.transfer-grid>article>svg,.ticker p,.report-part,.duel-radar polygon){animation:none!important}
-:root:root .tera-shell[data-quiet=true] :is(.tera-header::after,.player-foil::after){animation:none!important}
+:root:root .tera-shell[data-quiet=true] .tera-header::after,:root:root .tera-shell[data-quiet=true] .player-foil::after{animation:none!important}
 
 /* ───────── TeraClub e Tera TV rumo ao 9 ───────── */
 /* Competições: o próximo jogo do clube é o destaque. */
@@ -2058,13 +2059,13 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 
 /* Entrada: as cartas ganham retrato e brilho. */
 :root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★ TERA';align-items:end;padding:0 0 18px;font-size:22px;text-shadow:none}
-:root:root body>main>#lobby::before{background:url('titulares.webp') -300px -150px/1650px 1800px no-repeat,linear-gradient(160deg,#ffe27a,#c9890f)}
-:root:root body>main>#lobby::after{background:url('titulares.webp') -900px -450px/1650px 1800px no-repeat,linear-gradient(160deg,#19c8e8,#ff3b6b)}
+:root:root body>main>#lobby::before{background:url('cartas/13-2.webp') top/150px 150px no-repeat,linear-gradient(160deg,#ffe27a,#c9890f)}
+:root:root body>main>#lobby::after{background:url('cartas/3-6.webp') top/150px 150px no-repeat,linear-gradient(160deg,#19c8e8,#ff3b6b)}
 /* Trocas: o aviso de chegada ocupa uma linha só. */
 :root:root .club .swap-table{margin-top:8px}
 
-/* Destaques: o primeiro é o craque e ganha o dobro do espaço. */
-@media(min-width:900px){:root:root body>main .match-stars{grid-template-columns:2fr 1fr 1fr!important}}
+/* O craque ocupa a linha inteira: com o chat aberto, três colunas sobrepunham nota e nome. */
+@media(min-width:900px){:root:root body>main .match-stars{grid-template-columns:repeat(2,minmax(0,1fr))!important}:root:root body>main .match-stars>article:first-child{grid-column:1/-1}}
 :root:root body>main .match-stars>article:first-child{box-shadow:inset 0 0 0 2px var(--gold),0 0 30px -10px #ffcf4a99;padding-block:18px}
 :root:root body>main .match-stars>article:first-child strong{font-size:32px;line-height:1.05}
 :root:root body>main .match-stars>article:first-child>b{font-size:48px;color:var(--gold)}
@@ -2141,3 +2142,13 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
  :root:root :is(.tera-shell,.club,.tc-access,body>header,body>main) :is(button,.clubs>div,.game):is(:hover,:active):not(.card){transform:none!important}
  :root:root:root body :is(.swap-card[data-dealt],.swap-card>div,.swap-side>*,.swap-mid>*,.deal-side,.print-deck>div,.hall-cup>*,.cup-gleam,.tree-final>svg,.podium,.podium *,.ceremony,.ceremony *,.stand>*,#desk.opening *),:root:root:root body :is(.swap-mid,.podium)::before,:root:root:root body .print-view::after{animation:none!important}
 }
+/* Criar campeonato em uma linha. */
+:root:root .tera-shell .one-bar .tera-gold{white-space:nowrap}
+/* Um relógio só: o do placar. */
+.live-stage .pitch-wrap .radar-clock{visibility:hidden}
+/* Fim de jogo: gols num eixo de 0 a 90 minutos. */
+.goal-axis{margin-top:4px}
+:root:root .goal-axis.goal-line{height:96px}
+.goal-none{padding:6px 0;text-align:center;color:var(--soft)}
+/* Nomes legíveis nos campos do TeraClub. */
+:root:root .club .pitch .player-foil[data-club]>b{inset:auto 50% 4% auto;transform:translateX(50%);width:max-content;min-width:118%;max-width:138%;padding:2px 6px;font-size:max(12px,10.9cqw);line-height:1.05;white-space:normal;overflow-wrap:normal}

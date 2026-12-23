@@ -58,7 +58,7 @@
  body .possession{margin-bottom:5px;font-size:15px}
  body .possession small{display:none}
  /* O campo inteiro cabe na altura da janela. */
- body #screen .field canvas{max-height:max(330px,calc(100vh - 300px));margin-inline:auto;width:auto;max-width:100%}
+ body #screen .field canvas{max-height:max(330px,calc(100dvh - 354px));margin-inline:auto;width:auto;max-width:100%}
 }
 @media(max-width:600px){
  body>header{height:auto;min-height:52px}

@@ -11,6 +11,11 @@ const status = {
   reject: 'Recusada',
   expired: 'Desatualizada',
 }
+const why = {
+  phase: 'A janela de trocas fechou.',
+  blocked: 'Um dos clubes foi bloqueado.',
+  squad: 'Um dos elencos mudou depois do envio.',
+}
 export default function Trades({ Card, Face, badge, state, team, locked, act, admin, trades, run, request }) {
   const [history, showHistory] = useState(null),
     [more, setMore] = useState(false)
@@ -219,6 +224,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
               <div className="deal-state">
                 {o.status === 'pending' && o.to === team.id ? <span className="tag">Aguardando sua resposta</span>
                   : <b data-status={o.status}>{status[o.status]}</b>}
+                {o.status === 'expired' && <small>{why[o.why] || 'O elenco mudou ou a janela fechou.'}</small>}
                 <small>{new Date(o.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}{o.admin ? ', pela administração' : ''}</small>
               </div>
               <div className="actions">

@@ -26,7 +26,7 @@ Avaliação nova, só de crítica: nenhum código mudou. Capturas tiradas agora 
 | # | Defeito | Gravidade | Conserto |
 |---|---|---|---|
 | 1 | Janela "Ir para" (Ctrl K) abre cortada no topo (-260 px). Ela é desenhada dentro do cabeçalho, e o desfoque dele (`src/index.css:213`) a prende. | 🔴 Crítico | Desenhar a janela fora do cabeçalho. |
-| 2 | Na TV ao vivo, em 1366×768, só a metade de cima do campo aparece sem rolar. | 🔴 Crítico | Placar compacto e campo limitado à altura da tela. |
+| 2 | Na TV ao vivo, em 1366×768, o campo passa cerca de 25 px da tela. (Corrigido: a primeira versão dizia "só a metade", mas aquela captura foi tirada durante o zoom do gol.) | 🔴 Crítico | Placar compacto e campo limitado à altura da tela. |
 | 3 | Aviso de operação do TeraClub vira uma coluna alta que cobre o conteúdo (`club/style.css:196` somado a `tv/public/neo.css:1813`). | 🔴 Crítico | Anular o `top` fixo no aviso flutuante. |
 | 4 | Botão flutuante "Confirmar escalação" cobre troféus, seletor de posição, campo da Tática e formulário de editar clube. | 🟡 Moderado | Reservar espaço no rodapé ou mostrar só na escalação. |
 | 5 | Notas dos jogadores mostram códigos internos ("XPP", "GEN-D-17") no lugar do nome do clube. | 🟡 Moderado | Trocar pelo nome e escudo. |
@@ -39,6 +39,23 @@ Avaliação nova, só de crítica: nenhum código mudou. Capturas tiradas agora 
 | 12 | No campo de Times, goleiro e atacante vazam; nomes de 6 a 11 px nos campos (7 a 9 px na escalação do TeraClub). | 🟡 Moderado | Margem interna no campo e nome com pelo menos 12 px. |
 | 13 | "Aguarde a sincronização da edição oficial." ficou na tela ao trocar de aba depois de simulações rápidas. Pode ser efeito do teste. | 🟢 A confirmar | Sumir sozinho ao sincronizar. |
 | 14 | Proposta antiga aparece "Desatualizada" sem dizer por quê; o campo do chat corta o texto "Nome ou mensagem". | 🟢 Menor | Dizer o motivo e encurtar o texto. |
+
+#### Estado dos defeitos (rodada de consertos)
+
+As notas deste relatório são de **antes** dos consertos; não reavaliei as telas.
+
+| # | Estado | Como foi conferido |
+|---|---|---|
+| 1, 2, 3, 4, 6, 7, 10, 11, 12 | Consertado | Captura ou medição na tela, em 1366 px |
+| 5, 8, 9 | Consertado | Captura, contagem de animações e busca pelos códigos na tela |
+| 13 | Consertado no código | Não reproduzi o aviso preso para confirmar |
+| 14 | Consertado no código | Não gerei uma proposta vencida para ver o motivo na tela |
+
+Também nesta rodada:
+
+- **Cartas:** cada retrato virou um arquivo de 720×720 (`tv/public/cartas/`, 154 arquivos, 5,4 MB), ampliado por IA, sem os restos de texto dos pôsteres. As folhas antigas continuam no repositório.
+- **Fotos enviadas:** as novas são salvas em 720 px. As antigas continuam como estão até reenviar.
+- **Importar por IA:** os recortes do print são melhorados no próprio navegador antes de aplicar (modelo de 18 MB, baixado na primeira vez). Testado com leitura simulada; a leitura real do Gemini não roda aqui.
 
 ### Hierarquia, leitura e acessibilidade
 
@@ -813,7 +830,7 @@ Avaliação nova, só de crítica: nenhum código mudou. Capturas tiradas agora 
 
 **Top 1:** Uma cena só na altura da janela: campo ao lado e carta do atleta apresentado grande.
 
-### V4 · Durante o jogo na TV — média 7,0
+### V4 · Durante o jogo na TV — média 7,3 (corrigida)
 
 **Falta:** ajuste de estilo.
 
@@ -821,12 +838,14 @@ Avaliação nova, só de crítica: nenhum código mudou. Capturas tiradas agora 
 |---|---|---|---|
 | Identidade | 9 | Placar de transmissão, faixa de posse, torcida. | — |
 | Juice | 8 | Lances entram, replay com selo. | Posse se move com 600 ms. |
-| Hierarquia | 5 | Nome do canal, abas, contexto, placar e posse consomem 345 px antes do campo. | Abas no cabeçalho; posse dentro do placar; campo com altura da janela. |
+| Hierarquia | 6 | Nome do canal, abas, contexto, placar e posse consomem 345 px antes do campo. | Abas no cabeçalho; posse dentro do placar; campo com altura da janela. |
 | Tipografia | 7 | Placar ótimo; lances em 13 px para quem assiste de longe. | 16 px no atual. |
 | Profundidade | 8 | Boa. | Painel de lances com faixa do clube no lance de gol, entrando em 220 ms. |
-| Grid | 5 | Ação abaixo da dobra e mini placar repetido dentro do campo. | Tirar o mini placar; modo cinema. |
+| Grid | 6 | Campo cortado em cerca de 25 px e mini placar repetido dentro do campo. | Tirar o mini placar; modo cinema. |
 
-**Top 1:** Campo inteiro na primeira dobra: a 1366x768 só se vê a metade de cima.
+**Top 1:** Campo inteiro na primeira dobra, com menos altura gasta acima dele.
+
+*Correção: a nota anterior (7,0) partia de uma captura feita durante o zoom do gol. As médias da Tera TV e do site mudam menos de 0,1 e não foram recalculadas.*
 
 ### V5 · Gol na TV — média 8,8
 
