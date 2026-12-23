@@ -3,7 +3,7 @@ import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {photoURL} from './photos.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
-import {slideTab,enter,liveCards} from './motion.js'
+import {slideTab,enter as enterView,liveCards} from './motion.js'
 liveCards()
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
@@ -56,7 +56,7 @@ function select(tab){
  $('#match').classList.toggle('stats-only',view==='stats')
  slideTab($('nav'),$('nav [aria-pressed=true]'))
  // A transmissão entra direto, para não pesar no campo.
- if(opened&&view!=='live')enter(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
+ if(opened&&view!=='live')enterView(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
  if(view==='live'&&current)paint(performance.now())
 }
 document.querySelector('nav').addEventListener('keydown',e=>{
@@ -1017,6 +1017,7 @@ function wires(tree){
   const x=from.right-o.left,y=from.top+from.height/2-o.top,end=to.left-o.left,ty=to.top-o.top+to.height*(i?.7:.3)
   const path=document.createElementNS(ns,'path'),id=prev.win>=0?prev.clubIds[prev.win]:''
   path.setAttribute('d','M'+x+' '+y+'H'+(end-(i?20:14))+'V'+ty+'H'+end)
+  path.setAttribute('pathLength','1');path.style.setProperty('--i',svg.childElementCount)
   if(id){path.dataset.lit=true;if(!follow||follow===id)path.style.stroke=clubTone(id);else path.dataset.dim=true}
   svg.append(path)
  })

@@ -1728,6 +1728,77 @@ body>main .ceremony>.laureate{animation:rise .45s 1.4s var(--ease) backwards}
 @media(prefers-reduced-motion:reduce){:root:root :is(.impact-view tbody tr,.impact-view .cell-bar>i,.game-report>*,.game-report .report-score>b,.game-report .mvp-card,.tunnel>i,.tc-access section){animation:none!important}.tunnel>b{display:none}}
 :root:root .tera-shell[data-quiet=true] :is(.impact-view tbody tr,.impact-view .cell-bar>i,.game-report>*,.game-report .report-score>b,.game-report .mvp-card){animation:none!important}
 
+/* ───────── Noite de Final: faixa única, chave, duelo, acervo e Tera TV ───────── */
+@media(min-width:1340px){
+ :root:root .tera-shell .tera-header{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:64px;padding:0 18px;background:#0a0e1ce0!important}
+ .tera-header::before{content:'';position:absolute;inset:0;z-index:-1;backdrop-filter:blur(14px)}
+ :root:root .tera-shell .tera-header .topline{display:contents}
+ :root:root .tera-header>[role=alert]{order:-1;width:100%}
+ :root:root .tera-header .topline>:first-child{order:0}
+ :root:root .tera-header .site-nav{order:1;display:flex;flex:1 1 auto;width:auto;margin:0;padding:0;gap:0}
+ :root:root .tera-header .nav-groups{margin-left:0;padding-left:6px;border-left:1px solid var(--hair);gap:0}
+ :root:root .tera-header .nav-main,:root:root .tera-header .nav-groups{gap:0}
+ :root:root .tera-header .site-nav button{min-height:64px;padding:0 9px;gap:6px;font-size:14px}
+ :root:root .tera-header .nav-pop button{min-height:44px}
+ :root:root .tera-header .nav-main>button svg,:root:root .tera-header .nav-org svg{display:none}
+ :root:root .tera-header .topline>:nth-child(n+2){order:2}
+ :root:root .tera-shell .modes button{padding:8px 10px;white-space:nowrap}
+ :root:root .tera-shell .impact-view th{top:64px}
+}
+@media(min-width:1340px) and (max-width:1859px){.tera-header .save-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(min-width:1340px) and (max-width:1499px){
+ :root:root .tera-shell .tera-header{flex-wrap:nowrap;column-gap:6px;padding:0 12px}
+ :root:root .tera-header .site-nav{min-width:0}
+ :root:root .tera-header .site-nav button{padding:0 7px;gap:4px;font-size:13.5px}
+ :root:root .tera-shell .tera-brand{font-size:20px}
+}
+@media(min-width:1860px){:root:root .tera-header .site-nav button{padding:0 15px;font-size:15px}:root:root .tera-header .nav-main>button svg,:root:root .tera-header .nav-org svg{display:block}}
+.cup-tree>svg>path{stroke-dasharray:1;animation:draw-line .6s calc(var(--i,0)*70ms) var(--ease) backwards}
+.cup-tree>svg>path[data-lit=true]:not([data-dim=true]){filter:drop-shadow(0 0 5px #ffffff66)}
+.cup-tree .game-card[data-next=true]{animation:next-glow 2.2s ease-in-out infinite}
+.cup-bracket .tree-scroll{border-radius:8px;background:radial-gradient(60% 45% at 50% 108%,#12a86a3d,transparent),repeating-linear-gradient(90deg,#ffffff05 0 90px,transparent 90px 180px)}
+@keyframes draw-line{from{stroke-dashoffset:1}}
+@keyframes next-glow{50%{box-shadow:0 0 0 2px var(--cyan),0 0 26px #19e3ff80}}
+.arena-duel .duel-body{position:relative}
+.arena-duel .duel-club[data-side='0']{animation:clash-left .65s var(--ease) backwards}
+.arena-duel .duel-club[data-side='1']{animation:clash-right .65s var(--ease) backwards}
+.arena-duel .duel-body::after{content:'VS';position:absolute;left:50%;top:50%;translate:-50% -50%;font:700 150px/1 var(--display);font-style:italic;color:#fff;text-shadow:0 0 40px var(--gold);pointer-events:none;opacity:0;animation:vs-hit .9s .45s var(--ease)}
+@keyframes clash-left{from{opacity:0;translate:-140px 0}70%{opacity:1;translate:12px 0}}
+@keyframes clash-right{from{opacity:0;translate:140px 0}70%{opacity:1;translate:-12px 0}}
+@keyframes vs-hit{0%{opacity:0;scale:2.6}30%{opacity:.95;scale:1}100%{opacity:0;scale:1.15}}
+.ft-field .ft-ticket .player-foil{animation:card-drop .45s var(--ease) backwards}
+.ft-field .ft-ticket:nth-of-type(2) .player-foil{animation-delay:50ms}.ft-field .ft-ticket:nth-of-type(3) .player-foil{animation-delay:100ms}.ft-field .ft-ticket:nth-of-type(4) .player-foil{animation-delay:150ms}.ft-field .ft-ticket:nth-of-type(5) .player-foil{animation-delay:200ms}.ft-field .ft-ticket:nth-of-type(n+6) .player-foil{animation-delay:260ms}.ft-field .ft-ticket:nth-of-type(n+9) .player-foil{animation-delay:340ms}
+@keyframes card-drop{from{opacity:0;translate:0 -30px;scale:1.14}}
+:root:root .face-rows>li{background-image:linear-gradient(var(--club,#19e3ff),var(--club,#19e3ff));background-repeat:no-repeat;background-position:0 100%;background-size:var(--share,0%) 3px;animation:row-fill .7s calc(var(--i,0)*50ms) var(--ease) backwards}
+:root:root .face-rows>li:hover{background-color:color-mix(in srgb,var(--club,#19e3ff) 18%,transparent);background-size:var(--share,0%) 5px}
+.face-rows>li>b{font-size:24px;font-family:var(--display)}
+@keyframes row-fill{from{background-size:0 3px;opacity:0}}
+:root:root .tera-shell .plates>*{background:linear-gradient(155deg,#33405f,#161d33 45%,#0f1528);box-shadow:inset 0 1px 0 #ffffff38,0 16px 30px -18px #000;animation:turn-up .55s var(--ease) backwards;transition:translate .2s var(--ease),box-shadow .2s}
+:root:root .tera-shell .plates>:first-child{background:linear-gradient(155deg,#5a4715,#2a2210 45%,#15110a)}
+:root:root .tera-shell .plates>*:hover{translate:0 -4px;box-shadow:inset 0 1px 0 #ffffff55,0 22px 34px -18px #000,0 0 0 1px var(--gold)}
+.plates>:nth-child(2){animation-delay:.09s}.plates>:nth-child(3){animation-delay:.18s}.plates>:nth-child(4){animation-delay:.27s}
+.front-page h3{animation:stamp .45s .1s var(--ease) backwards}
+.front-page>.player-foil{width:240px;rotate:4deg;margin-block:-14px}
+:root:root .press-cards>article{padding:16px 18px;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#19213c,#10162a);box-shadow:0 18px 30px -22px #000;transition:translate .2s var(--ease)}
+:root:root .press-cards>article:hover{translate:0 -4px}
+@keyframes stamp{from{opacity:0;scale:1.25}}
+:root:root .tera-shell .history-game{transition:background .2s,translate .2s var(--ease),box-shadow .2s}
+:root:root .tera-shell .history-game:hover{translate:6px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--home-tint) 34%,transparent),transparent 45%,transparent 55%,color-mix(in srgb,var(--away-tint) 34%,transparent))}
+.history-game :is(img,svg){transition:scale .2s var(--ease)}.history-game:hover :is(img,svg){scale:1.18}
+.hall-edition+*{opacity:.9}
+:root:root body>main>#lobby{position:relative;overflow:hidden}
+body>main>#lobby::before,body>main>#lobby::after{white-space:pre;text-align:center;line-height:1.05;font-family:var(--display)}
+:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★\A TERA';box-shadow:inset 0 0 0 7px #ffffff26,inset 0 -64px 0 #00000040;position:absolute;top:70px;display:grid;place-items:start center;width:150px;height:205px;padding-top:34px;box-sizing:border-box;font-size:74px;color:#1a1000;background:linear-gradient(160deg,#ffe27a,#c9890f);clip-path:polygon(0 8%,50% 0,100% 8%,100% 78%,50% 100%,0 78%);pointer-events:none;animation:float-card 6s ease-in-out infinite}
+:root:root body>main>#lobby::before{right:200px;rotate:-9deg}
+:root:root body>main>#lobby::after{right:56px;top:120px;rotate:8deg;color:#fff;background:linear-gradient(160deg,#19c8e8,#ff3b6b);animation-delay:-3s}
+body>main>#lobby>:not(.art){position:relative;z-index:1}
+body>header #status::before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--live);animation:on-air 1.6s ease-in-out infinite}
+@keyframes float-card{50%{translate:0 -18px}}
+@keyframes on-air{50%{opacity:.25}}
+@media(max-width:1100px){:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{display:none}}
+@media(prefers-reduced-motion:reduce){:root:root :is(.cup-tree>svg>path,.cup-tree .game-card[data-next=true],.arena-duel .duel-club,.arena-duel .duel-body::after,.ft-field .ft-ticket .player-foil,.face-rows>li,.plates>*,.front-page h3,body>header #status::before),:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{animation:none!important}}
+:root:root .tera-shell[data-quiet=true] :is(.cup-tree>svg>path,.cup-tree .game-card[data-next=true],.arena-duel .duel-club,.arena-duel .duel-body::after,.ft-field .ft-ticket .player-foil,.face-rows>li,.plates>*,.front-page h3){animation:none!important}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}
