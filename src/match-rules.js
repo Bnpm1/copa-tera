@@ -64,14 +64,22 @@ export const LIVE = {
     wide: 2.1,    // corpo aberto na defesa
     setPiece: .2, // quanto disso vale em falta direta e bola aérea
     burst: 2.4,   // arranque do salto em relação a quem corre livre
+    hold: 1.4, steer: .3, flex: .16, // encaixe e quanto ele escolhe para onde vai o rebote
     hesitate: .3, // chance média de hesitar no um contra um
     spread: 19, narrow: .09, doubt: .05, // corpo aberto ao sair; efeito na pontaria
   },
+  tactics: {     // efeito dos sliders no posicionamento, em unidades do campo
+    line: 70,    // pressão: linha mais alta, com espaço nas costas
+    riskBack: 70, riskMid: 55, riskFront: 12, riskGuard: 32, // risco: gente à frente, contra-ataque aberto
+    wide: .28, wideBack: .14,                 // amplitude: time aberto, meio mais vazio
+  },
+  drama: {from: 75, risk: .75, press: .45, chances: 1.45, slip: 9}, // Drama Máximo: vale igual para os dois lados
+  aura: {minutes: 6, GOL: 14, ZAG: 14, MEI: .5, ATA: 14},          // bônus curto por setor
   penalty: {burst: 2.2, read: .3, corner: 55}, // salto na cobrança (`read` quando acerta o canto) e mira do batedor
   foul: {        // bote atrasado
     beaten: .17, tackle: .08, gap: .003, // driblado, na dividida e pela diferença entre os dois
     box: .8,     // cuidado extra dentro da própria área
-    card: .16, danger: .2, lastMan: .3,
+    card: .16, danger: .2, lastMan: .2,
   },
   freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .43}, // cobrança direta
   pack: {relief: 0, screen: 1, trapper: 0, effort: .92}, // defensores em volta da bola
