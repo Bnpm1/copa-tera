@@ -4,7 +4,7 @@ import {photoURL} from './photos.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {directLink} from './direct.js'
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
+import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -245,9 +245,7 @@ function mirror(label,a,b,[left,right]=[a,b]){
 const statBefore=new Map()
 function stats(d){
  const grid=$('#stats'),all=new Map(d.stats||[]),kits=matchKits(d.teams)
- const tones=kits.map(k=>brighten(k.tint)),rgb=tones.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
- // Dois tons próximos ou dois neutros confundem as barras: o visitante vira azul.
- if(Math.hypot(...rgb[0].map((v,i)=>v-rgb[1][i]))<95||rgb.every(c=>Math.max(...c)-Math.min(...c)<32))tones[1]=rgb[0][2]>rgb[0][0]+40?'#ffb35c':'#6ea8ff'
+ const tones=apart(kits.map(k=>brighten(k.tint)))
  tones.forEach((c,i)=>grid.style.setProperty(i?'--away-tint':'--home-tint',c))
  const part=(title,name)=>{const box=node('section','');box.className=name;if(title)box.append(node('h3',title));return box}
  const [x,y]=all.get('Finalizações')||[0,0],rate=(goals,n)=>n?Math.round(100*goals/n):0

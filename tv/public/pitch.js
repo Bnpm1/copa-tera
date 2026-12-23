@@ -23,6 +23,12 @@ export function brighten(hex){
  for(let i=0;i<20&&light()<.19;i++)rgb=rgb.map(v=>v+(255-v)*.08)
  return '#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')
 }
+// Dois tons próximos ou dois neutros confundem as barras: o segundo vira azul ou laranja.
+export function apart([a,b]){
+ const rgb=[a,b].map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
+ const close=Math.hypot(...rgb[0].map((v,i)=>v-rgb[1][i]))<95||rgb.every(c=>Math.max(...c)-Math.min(...c)<32)
+ return [a,close?rgb[0][2]>rgb[0][0]+40?'#ffb35c':'#6ea8ff':b]
+}
 export function matchKits(teams){
  const kits=teams.map((team,i)=>{
   const {tint,trim}=/^#[0-9a-f]{6}$/i.test(team.color||'')?shirtDesign(team):{tint:i?'#fb7185':'#38bdf8',trim:'#e2e8f0'}

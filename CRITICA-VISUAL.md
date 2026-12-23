@@ -456,13 +456,35 @@ A aba Notas das Súmulas da Tera TV usa a mesma lista e ganhou o mesmo visual.
 
 ---
 
+# Etapa 3: notas depois do rosto em tudo
+
+Notas dadas por mim, com os mesmos seis pilares. O movimento continua para a Etapa 5.
+
+| Tela | Etapas 1 e 2 | Etapa 3 | O que mudou |
+|---|---|---|---|
+| 6. Jogadores | 7,5 | 8,2 | A carta oficial no pódio e na grade; "Comparar" aparece ao passar o mouse; comparação carta contra carta |
+| 8. Artilharia e Elencos | 5,6 | 8,0 | Quatro rankings em abas, pódio com carta, rosto do 4º em diante e nos elencos |
+| 9. Impacto e Dados | 6,0 | 8,0 | Líder com a carta, duelo com barras nas cores dos clubes, tabela inteira com rosto e barra de influência |
+| 10. Almanaque | 5,8 | 7,9 | Quatro placas de recorde com carta ou escudo, pódio da Bola de Ouro, o resto em cinco abas |
+| 20. Central de trocas | 6,8 | 8,1 | Mesa com duas cartas e o ganho de OVR no meio; elencos em cartas; propostas em linhas com rosto |
+| 27. Súmulas da Tera TV | 6,3 | 8,1 | Fileira de jogos com escudo, placar grande, craque com carta, linha do tempo com o rosto de quem fez o gol |
+| 28. Artilharia da Tera TV | 5,9 | 8,0 | Gols e assistências lado a lado, líder com carta e rosto em cada linha |
+
+A súmula da Copa também ganhou o craque com carta e o rosto em cada nota.
+
+Correção junto: em Jogadores, comparar dois atletas derrubava a tela. O erro era anterior a esta etapa.
+
+---
+
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. As Etapas 1 e 2 desta crítica estão prontas. A Etapa 2 **aguarda aprovação**. A próxima é a Etapa 3 (rosto em tudo).
+- **Estado:** as seis fases do projeto estão prontas neste branch. As Etapas 1, 2 e 3 desta crítica estão prontas. A Etapa 3 **aguarda aprovação**. A próxima é a Etapa 4.
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
 - **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
 - **O que a Etapa 2 deixou pronto para usar:** em `neo.css`, `.one-bar` (barra única de 44 px), `.face` (rosto redondo com aro do clube), `.tag` e `.mirror` (barra dupla do centro); em `App.jsx`, `Face`, `athleteOf` e `headline`; em `tv/public/desk.js`, `face()` e `card()`; em `pitch.js`, `brighten()`. O placar da TV já recebe foto e OVR de cada atleta. Não use `--a` como cor: `broadcast.css` reserva esse nome para porcentagem.
+- **O que a Etapa 3 deixou pronto para usar:** em `App.jsx`, `Stand` (pódio com cartas), `RowFace`, `MatchBest` (craque), `duelTones` e `dec`; em `neo.css`, `.stand`, `.face-rows`, `.face-duel`, `.mvp-card`, `.plates` e `.who`; em `pitch.js`, `apart()` (separa duas cores parecidas); em `desk.js`, `round()` e `moments()`. `studioCup()` também monta o relatório salvo no Firebase: foto e OVR entram só na transmissão, em `publicRanking`.
+- **Falta e cartão:** no jogo, `side` e `name` são de quem sofreu. Quem levou o cartão é o outro lado.
 - **Testes de navegador antigos:** `scripts/check.cjs`, `visual-regression.cjs` e `tv.cjs` param antes das telas desta etapa, em passos de versões anteriores (criar campeonato, `.squad-pulse`, entrar na sala).
 - **Onde fica o visual:** `tv/public/neo.css` atende aos três sites. O prefixo `:root:root` vence os estilos antigos.
 - **Capturas com dados:** na Copa, use "Resultado Rápido" para disputar jogos. O botão "Jogo" só rola a página.

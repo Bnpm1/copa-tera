@@ -31,7 +31,7 @@ try {
   await p.getByText(/^Avisos/).click()
   await p.getByText('Ver propostas', { exact: true }).click()
   await p.getByLabel('Filtrar posição').selectOption('GOL')
-  assert.equal(await p.locator('.list button').count(), 2)
+  assert.equal(await p.locator('.swap-grid button').count(), 2)
   await nav(p, 1)
   await p.locator('.scout summary').click()
   await p.getByLabel('Comparar titular').selectOption({ index: 1 })

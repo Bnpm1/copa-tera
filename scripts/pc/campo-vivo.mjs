@@ -46,7 +46,7 @@ try{
   await show(19)
   const input=page.getByLabel('Buscar no ranking')
   await input.fill('nenhum atleta com este nome')
-  assert.equal(await page.locator('.rank-line').count(),0)
+  assert.equal(await page.locator('.face-rows>li,.stand>article').count(),0)
   await input.fill('')
   await fit('artilharia')
   await show(26)

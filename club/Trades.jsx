@@ -3,6 +3,7 @@ import { fields, options } from './editor'
 import { Shuffle } from '../src/Icons'
 import { differences, filterHistory } from './exchange'
 import { POS } from '../tv/club/model'
+import { brighten, apart } from '../tv/public/pitch'
 const status = {
   pending: 'Pendente',
   counter: 'Contraproposta',
@@ -10,7 +11,7 @@ const status = {
   reject: 'Recusada',
   expired: 'Desatualizada',
 }
-export default function Trades({ Card, badge, state, team, locked, act, admin, trades, run, request }) {
+export default function Trades({ Card, Face, badge, state, team, locked, act, admin, trades, run, request }) {
   const [history, showHistory] = useState(null),
     [more, setMore] = useState(false)
   const fetchOlder = () =>
@@ -55,134 +56,127 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
     o.from === to && o.out === want && o.want === out)
   const unavailable = state.blocked?.includes(to) || state.blocked?.includes(team.id)
   const stale = counter && !state.offers.some(o => o.id === counter && o.status === 'pending')
-  const list = (t, value, select) =>
-    t.players
-      .filter((p) => (!position || position === p.pos) && p.ovr >= minimum)
-      .map((p) => (
-        <button key={p.id} aria-pressed={p.id === value} onClick={() => select(p.id)}>
-          <small>{p.pos}</small>
-          {p.name}
-          <strong>{p.ovr}</strong>
-        </button>
-      ))
+  const gap = left && right ? right.ovr - left.ovr : null
+  const [leftTone, rightTone] = apart([team, rival].map(t => brighten(t.color)))
+  const list = (t, value, select) => {
+    const rows = t.players.filter((p) => (!position || position === p.pos) && p.ovr >= minimum)
+    return <section aria-label={'Titulares do ' + t.name}>
+      <h3>{t.name}</h3>
+      <div className="swap-grid">
+        {rows.map((p) => (
+          <button type="button" key={p.id} aria-pressed={p.id === value} aria-label={p.name + ', ' + p.pos + ', ' + p.ovr}
+            onClick={() => select(p.id === value ? '' : p.id)}>
+            <Card team={t} player={p} />
+          </button>
+        ))}
+      </div>
+      {!rows.length && <p>Nenhum titular neste filtro.</p>}
+    </section>
+  }
+  // O jogador pode já ter mudado de clube quando a proposta aparece no histórico.
+  const person = (id, name, club) => {
+    const home = state.clubs.find(t => t.id === club)
+    const player = state.clubs.flatMap(t => t.players).find(p => p.id === id)
+    return <div className="deal-side" key={club}>
+      {home && <Face team={home} player={player || { id, name, pos: '' }} size={48} />}
+      <div><b>{name}</b><small>{home?.name || club}</small></div>
+    </div>
+  }
+  const deal = (o) => <div className="deal-pair">
+    {person(o.out, o.names[0], o.from)}<Shuffle size={26} />{person(o.want, o.names[1], o.to)}
+  </div>
   return (
     <>
       <section>
         <h2 id="trade-preview" tabIndex={-1}>{counter ? 'Contraproposta' : 'Troca direta'}</h2>
         <p>Escolha um titular de cada clube. Goleiros só podem trocar entre si.</p>
-        <div className="cols">
-          <label>
-            Filtrar posição
-            <select value={position} onChange={(e) => filter(e.target.value)}>
-              <option value="">Todas</option>
-              {options(POS)}
-            </select>
-          </label>
-          <label>
-            OVR mínimo · {minimum}
-            <input
-              type="range"
-              min="0"
-              max="99"
-              value={minimum}
-              onChange={(e) => min(Number(e.target.value))}
-            />
-          </label>
-        </div>
-        <div className="comparison">
-          {[
-            [team, left],
-            [rival, right],
-          ].map(([club, player]) => (
-            <div key={club.id}>
-              {player ? <Card team={club} player={player} /> : <img alt="" src={badge(club)} />}
-              <b>{player?.name || 'Escolha um titular'}</b>
-              <small>
-                {club.id} · {player ? player.pos + ' · ' + player.ovr : 'Destino'}
-              </small>
+        <div className="swap-table" aria-label="Mesa de troca" style={{ '--home-tint': team.color, '--away-tint': rival.color }}>
+          {[[team, left], [rival, right]].map(([club, player], i) => (
+            <div className="swap-side" key={club.id}>
+              <label>
+                <img className="mini-crest" alt="" src={badge(club)} />
+                {i ? <select aria-label="Clube desejado" disabled={!!counter} value={to}
+                  onChange={(e) => {
+                    setTo(e.target.value)
+                    setWant('')
+                  }}>
+                  {others.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select> : <strong>{club.name}</strong>}
+              </label>
+              {player ? <div className="swap-card"><Card team={club} player={player} /></div>
+                : <div className="swap-card" data-empty="true"><span>Escolha um titular abaixo</span></div>}
             </div>
           ))}
+          <div className="swap-mid">
+            <Shuffle size={56} />
+            {gap !== null && <p className="swap-gap"><strong data-sign={Math.sign(gap)}>{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</strong>de OVR para o seu time</p>}
+            <button
+              className="primary"
+              disabled={locked || sent>=6 || !left || !right || incompatible || received || duplicate || unavailable || !!stale}
+              onClick={() =>
+                act(
+                  {
+                    action: counter ? 'counter' : 'offer',
+                    id: counter,
+                    from: team.id,
+                    to,
+                    out,
+                    want,
+                    a: team.version,
+                    b: rival.version,
+                  },
+                  () => {
+                    setCounter(null)
+                    setWant('')
+                  },
+                )
+              }
+            >
+              Enviar {counter ? 'contraproposta' : 'proposta'}
+            </button>
+            {counter && <button onClick={() => setCounter(null)}>Cancelar</button>}
+            <p role="status">{sent} de 6 propostas enviadas em aberto{sent>=6 && '. Aguarde uma resposta antes de enviar outra.'}</p>
+            {unavailable && <p className="warn">Trocas suspensas para um dos clubes.</p>}
+            {received && <p role="status">Você já recebeu esta oferta. Responda em Propostas e histórico ou escolha outros jogadores.</p>}
+            {duplicate && <p className="warn">Você já enviou esta proposta. Consulte as pendentes.</p>}
+            {stale && <p className="warn">Esta proposta já foi encerrada. Cancele a contraproposta para continuar.</p>}
+            {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
+          </div>
         </div>
-        {left && right && <p className="trade-summary" role="status">
-          Sai {left.name} · Entra {right.name} · Diferença de OVR {right.ovr > left.ovr ? '+' : ''}{right.ovr - left.ovr}
-        </p>}
         {changes.length>0 && <div className="trade-deltas">
           <strong>Com a chegada de {right.name}</strong>
           <p>{changes.filter(x=>x.delta>0).length} atributos sobem · {changes.filter(x=>x.delta<0).length} caem · {changes.filter(x=>!x.delta).length} iguais</p>
           {changes.filter(x=>x.delta).slice(0,4).map(({name,delta})=>
             <span key={name} data-gain={delta>0}>{name} {delta>0?'+':''}{delta}</span>)}
         </div>}
-        <p role="status">{sent} de 6 propostas enviadas em aberto{sent>=6 && ' · Aguarde uma resposta antes de enviar outra.'}</p>
-        {unavailable && <p className="warn">Trocas suspensas para um dos clubes.</p>}
-        {received && <p role="status">Você já recebeu esta oferta. Responda em Propostas e histórico ou escolha outros jogadores.</p>}
-        {duplicate && <p className="warn">Você já enviou esta proposta. Consulte as pendentes.</p>}
-        {stale && <p className="warn">Esta proposta já foi encerrada. Cancele a contraproposta para continuar.</p>}
-        {incompatible && <p className="warn">Escolha dois goleiros ou dois jogadores de linha.</p>}
         {left && right && (
-          <details>
+          <details className="trade-compare" style={{ '--home-tint': leftTone, '--away-tint': rightTone }}>
             <summary>Comparar os 31 atributos</summary>
             {fields.map(([key, label], i) => (
-              <div className="compare-stat" key={key}>
+              <div className="mirror compare-stat" key={key}>
                 <b data-best={left.detail[i] > right.detail[i]}>{Math.round(left.detail[i])}</b>
-                <span
-                  className="duel"
-                  style={{ '--l': left.detail[i] + '%', '--r': right.detail[i] + '%' }}
-                  data-ahead={left.detail[i] >= right.detail[i]}
-                >
-                  {label}
-                </span>
+                <i><span style={{ width: left.detail[i] + '%' }} /></i>
+                <small>{label}</small>
+                <i><span style={{ width: right.detail[i] + '%' }} /></i>
                 <b data-best={right.detail[i] > left.detail[i]}>{Math.round(right.detail[i])}</b>
               </div>
             ))}
           </details>
         )}
-        <div className="cols">
-          <div>
-            <b>{team.name}</b>
-          </div>
-          <select
-            aria-label="Clube desejado"
-            disabled={!!counter}
-            value={to}
-            onChange={(e) => {
-              setTo(e.target.value)
-              setWant('')
-            }}
-          >
-            {others.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
+        <div className="one-bar">
+          <select aria-label="Filtrar posição" value={position} onChange={(e) => filter(e.target.value)}>
+            <option value="">Todas as posições</option>
+            {options(POS)}
           </select>
-          <div className="list">{list(team, out, setOut)}</div>
-          <div className="list">{list(rival, want, setWant)}</div>
+          <label className="ovr-range">
+            OVR mínimo {minimum}
+            <input type="range" min="0" max="99" value={minimum} onChange={(e) => min(Number(e.target.value))} />
+          </label>
         </div>
-        <button
-          className="primary"
-          disabled={locked || sent>=6 || !left || !right || incompatible || received || duplicate || unavailable || !!stale}
-          onClick={() =>
-            act(
-              {
-                action: counter ? 'counter' : 'offer',
-                id: counter,
-                from: team.id,
-                to,
-                out,
-                want,
-                a: team.version,
-                b: rival.version,
-              },
-              () => {
-                setCounter(null)
-                setWant('')
-              },
-            )
-          }
-        >
-          Enviar {counter ? 'contraproposta' : 'proposta'}
-        </button>
-        {counter && <button onClick={() => setCounter(null)}>Cancelar</button>}
+        <div className="swap-rosters">
+          {list(team, out, setOut)}
+          {list(rival, want, setWant)}
+        </div>
       </section>
       <section>
         <h2 tabIndex={-1} ref={proposals}>Propostas e histórico</h2>
@@ -203,23 +197,22 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
               }
             </button>
           ))}
+          <button aria-pressed={pendingOnly} onClick={() => setPendingOnly(!pendingOnly)}>Somente pendentes</button>
         </div>
-        <button aria-pressed={pendingOnly} onClick={() => setPendingOnly(!pendingOnly)}>Somente pendentes</button>
         {!visible.length && <div className="empty-state" role="status">
           <Shuffle size={56} />
           <h3>Nenhuma proposta aqui</h3>
           <p>Escolha um titular de cada clube acima e envie a primeira.</p>
         </div>}
         {visible.map((o) => (
-            <article key={o.id} className={o.status === 'pending' ? 'pending-trade' : ''}>
-              {o.status === 'pending' && o.to === team.id && <small>Aguardando sua resposta</small>}
-              <b>
-                {o.from} · {o.names[0]} ⇄ {o.to} · {o.names[1]}
-              </b>
-              <p>
-                {status[o.status]} {o.admin ? '· intervenção administrativa' : ''} ·{' '}
-                {new Date(o.at).toLocaleString('pt-BR')}
-              </p>
+            <article key={o.id} className={'deal-row' + (o.status === 'pending' ? ' pending-trade' : '')}>
+              {deal(o)}
+              <div className="deal-state">
+                {o.status === 'pending' && o.to === team.id ? <span className="tag">Aguardando sua resposta</span>
+                  : <b data-status={o.status}>{status[o.status]}</b>}
+                <small>{new Date(o.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}{o.admin ? ', pela administração' : ''}</small>
+              </div>
+              <div className="actions">
               {o.status==='pending' && [o.from,o.to].includes(team.id) && !counter &&
                 <button onClick={()=>{
                   const sentByUs=o.from===team.id
@@ -231,7 +224,7 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
                   document.getElementById('trade-preview')?.focus()
                 }}>Conferir jogadores</button>}
               {o.status === 'pending' && (admin || o.to === team.id) && (
-                <div className="actions">
+                <>
                   <button
                     disabled={locked}
                     onClick={() => {
@@ -261,8 +254,9 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
                       Contrapropor
                     </button>
                   )}
-                </div>
+                </>
               )}
+              </div>
             </article>
           ))}
         <button
@@ -287,10 +281,13 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
             <button aria-pressed={own} onClick={()=>mine(!own)}>Só do {team.id}</button>
             <p role="status">{matches.length} de {history.length} registros carregados{more?' · Carregue mais para ampliar a busca.':''}</p>
             {matches.map((o) => (
-              <article key={o.id}>
-                #{o.version} · {status[o.status]} · {o.from} {o.names[0]} ⇄ {o.to} {o.names[1]} ·{' '}
-                {new Date(o.resolved).toLocaleString('pt-BR')}
-                {o.admin ? ' · Administração' : ''}
+              <article key={o.id} className="deal-row">
+                <small>#{o.version}</small>
+                {deal(o)}
+                <div className="deal-state">
+                  <b data-status={o.status}>{status[o.status]}</b>
+                  <small>{new Date(o.resolved).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}{o.admin ? ', pela administração' : ''}</small>
+                </div>
               </article>
             ))}
             {!history.length && <p>Ainda não houve trocas concluídas.</p>}

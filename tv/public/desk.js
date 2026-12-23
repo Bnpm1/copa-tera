@@ -1,4 +1,4 @@
-import {goalPath,brighten} from './pitch.js'
+import {goalPath,brighten,apart} from './pitch.js'
 import {cashValue} from './cash.js'
 import {iconNode} from './icons.js'
 import {photoURL} from './photos.js'
@@ -52,6 +52,9 @@ export function desk(send,badge){
  const club=id=>cup?.clubs.find(x=>x[0]===id)?.[1]||''
  const tone=id=>ack?.teams?.find(t=>t.id===id)?.color||cup?.clubs.find(x=>x[0]===id)?.[2]||'#35508f'
  function title(t){root.append(el('h2',t))}
+ // Rosto redondo com o aro do clube.
+ const round=(p,size)=>{const f=el('span','','face');if(size)f.style.setProperty('--size',size+'px');f.style.setProperty('--club',tone(p.team));f.append(face(p,tone(p.team)));return f}
+ const plural=(n,a,b)=>n+' '+(n===1?a:b)
  let order='rating',reportTab='Estatísticas'
  try{const saved=localStorage.getItem('tera-tv-sort');if(['rating','g','a','saves'].includes(saved))order=saved}catch{}
  const previous=read('report')
@@ -74,8 +77,8 @@ export function desk(send,badge){
   }
   root.append(box)
  }
- function players(list,mvp=''){
-  stars(list,mvp)
+ function players(list,mvp='',top=true){
+  if(top)stars(list,mvp)
   const search=el('input'),count=el('output')
   search.type='search';search.value=playerQuery;search.placeholder='Buscar jogador ou clube'
   search.setAttribute('aria-label',search.placeholder)
@@ -119,8 +122,7 @@ export function desk(send,badge){
     tr.classList.toggle('pinned',pinned===key)
     tr.classList.toggle('match-mvp',mvp===p.name)
     tr.classList.toggle('scored',p.g>0)
-    const photo=el('span','','face');photo.append(face(p,tone(team)))
-    tr.firstChild.replaceChildren(photo,pin)
+    tr.firstChild.replaceChildren(round(p),pin)
     if(p.rating)tr.lastChild.dataset.level=p.rating>=8?'high':p.rating>=7?'good':'base'
     rows.push([tr,normalize(p.name+' '+club(team))])
    }
@@ -128,39 +130,89 @@ export function desk(send,badge){
   }
   filter()
  }
+ let stripAt=0
+ // Cada lance com o minuto do texto e com o atleta citado primeiro (no gol, quem marcou).
+ // Em falta e cartão, o lado que chega do jogo é o de quem sofreu.
+ function moments(){
+  const ids=selected.split(':').slice(-2)
+  return (report.lines||[]).map((line,i)=>{
+   const [minute,type,at,name]=report.marks?.[i]||[parseInt(line,10)],cut=line.indexOf(' '),text=line.slice(cut+1)
+   const cited=(report.players||[]).map(p=>[text.indexOf(p.name),p]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||b[1].name.length-a[1].name.length)[0]?.[1]
+   const who=type==='goal'?report.players?.find(p=>p.name===name&&p.team===ids[at]):cited
+   return {minute,type,label:line.slice(0,cut),text,name,who,side:who?ids.indexOf(who.team):at}
+  })
+ }
+ // Gols e cartões no tempo: mandante em cima, visitante embaixo.
+ function timeline(r){
+  const marks=moments().filter(m=>['goal','red','yellow'].includes(m.type)&&(m.side===0||m.side===1))
+  if(!marks.length)return
+  const end=Math.max(r.secondEnd||90,...marks.map(m=>m.minute)),line=el('div','','goal-line'),half=el('i','','half')
+  line.setAttribute('role','list');line.setAttribute('aria-label','Gols e cartões')
+  half.style.left=100*(r.firstEnd||45)/end+'%';line.append(half)
+  for(const {minute,type,side,who,label:at} of marks.sort((a,b)=>(a.type==='goal')-(b.type==='goal'))){
+   const n=el('span','',type),label=at+' '+({goal:'Gol',red:'Cartão vermelho',yellow:'Cartão amarelo'})[type]+(who?', '+who.name:'')
+   n.style.left=100*minute/end+'%';n.dataset.side=side;n.title=label
+   n.setAttribute('role','listitem');n.setAttribute('aria-label',label)
+   if(type==='goal'){if(who)n.append(round(who,34));n.append(el('small',at))}
+   line.append(n)
+  }
+  root.append(line)
+ }
  function archive(){
   title('Resultados e súmulas')
   const games=cup.games.filter(g=>g.state==='done').reverse()
   if(!games.length){root.append(empty('report','Nenhuma súmula ainda','Os resultados aparecem depois do apito final.'));return}
-  const input=el('select');input.setAttribute('aria-label','Escolha uma partida')
-  for(const g of games)input.append(new Option(g.num+' · '+g.names.join(' × '),g.key))
   if(!games.some(g=>g.key===selected)){selected=games[0].key;report=null}
-  input.value=selected;input.onchange=()=>{selected=input.value;remember('game',selected);report=null;render()}
-  root.append(input)
-  const g=games.find(g=>g.key===selected)
-  const pager=el('div','','report-pager'),at=games.indexOf(g)
-  for(const [label,delta] of [['← Anterior',1],['Mais recente →',-1]]){
-   const target=games[at+delta]
-   const b=button(label,()=>{input.value=target.key;input.onchange()})
-   b.disabled=!target;pager.append(b)
+  const strip=el('div','','score-strip');strip.setAttribute('aria-label','Escolha uma partida');root.append(strip)
+  for(const g of games){
+   const b=button('',()=>{if(g.key===selected)return;selected=g.key;remember('game',selected);report=null;render()})
+   b.setAttribute('aria-pressed',String(g.key===selected))
+   b.setAttribute('aria-label','Jogo '+g.num+', '+g.stage+': '+g.names[0]+' '+g.score.join(' a ')+' '+g.names[1])
+   b.append(el('small',g.stage),badge(g.clubIds[0],g.names[0]),el('b',g.score.join(' × ')),badge(g.clubIds[1],g.names[1]));strip.append(b)
   }
-  root.append(pager)
-  root.append(el('h3',g.stage+' · '+g.names[0]+' '+g.score.join(' × ')+' '+g.names[1]+(g.pen?' • Pênaltis '+g.pen.join(' × '):'')))
+  // A fileira volta para onde estava: a tela é refeita a cada escolha.
+  strip.scrollLeft=stripAt;strip.onscroll=()=>{stripAt=strip.scrollLeft}
+  const g=games.find(g=>g.key===selected),tones=apart(g.clubIds.map(id=>brighten(tone(id))))
+  const head=el('section','','report-head');head.setAttribute('aria-label','Placar')
+  tones.forEach((c,i)=>root.style.setProperty(i?'--away-tint':'--home-tint',c))
+  const goals=[0,1].map(i=>{
+   const by=new Map()
+   for(const m of report?.marks?moments():[])if(m.type==='goal'&&m.side===i&&m.name)by.set(m.name,[...(by.get(m.name)||[]),m.label])
+   return [...by].map(([name,at])=>name+' '+at.join(', '))
+  })
+  const side=i=>{
+   const n=el('div'),names=el('p',goals[i].join(' · '));n.append(badge(g.clubIds[i],g.names[i]),el('h3',g.names[i]),names)
+   n.dataset.lost=String(g.win===1-i);return n
+  }
+  const mid=el('div','','report-score')
+  mid.append(el('small',g.stage),el('b',g.score.join(' × ')));if(g.pen)mid.append(el('small','Pênaltis '+g.pen.join(' × ')))
+  head.append(side(0),mid,side(1));root.append(head)
   if(!report){send({type:'report',key:selected});root.append(el('p','Buscando súmula…'));return}
   if(report.type==='absent'){root.append(button('Tentar novamente',()=>{report=null;render()}));return}
-  root.append(el('h3','★ Craque · '+report.mvp,'match-star'))
+  const best=report.players?.find(p=>p.name===report.mvp)
+  if(best){
+   const box=el('section','','mvp-card'),text=el('div')
+   box.style.setProperty('--club',tone(best.team))
+   const facts=[[best.g,'gol','gols'],[best.a,'assistência','assistências'],[best.saves,'defesa','defesas'],[best.shots,'chute','chutes']].filter(x=>x[0]).map(x=>plural(...x))
+   text.append(el('small','Craque da partida'),el('strong',best.name),el('p',facts.join(', ')||club(best.team)))
+   box.append(card(best,tone(best.team)),text)
+   if(Number.isFinite(best.rating))box.append(el('b',best.rating.toFixed(1).replace('.',',')))
+   head.after(box)
+  }
+  timeline(report)
   const tabs=el('div','','reportTabs')
   for(const label of ['Estatísticas','Acontecimentos','Notas']){
    const choice=button(label,()=>{reportTab=label;remember('report',label);render()})
    choice.setAttribute('aria-pressed',label===reportTab);tabs.append(choice)
   }
   root.append(tabs)
-  if(reportTab==='Estatísticas')for(const [label,[a,b]] of report.stats){
-   const row=el('div','','report-stat'),meter=el('meter')
-   const x=parseFloat(a)||0,y=parseFloat(b)||0
-   meter.max=x+y||1;meter.value=x+y?x:.5
-   meter.setAttribute('aria-label',label)
-   row.append(el('strong',a),el('span',label+' · Δ '+Number(Math.abs(x-y).toFixed(2)).toLocaleString('pt-BR')),el('strong',b),meter);root.append(row)
+  if(reportTab==='Estatísticas'){
+   const box=el('div','','report-stats');root.append(box)
+   for(const [label,[a,b]] of report.stats){
+    const x=parseFloat(a)||0,y=parseFloat(b)||0,row=el('div','','mirror'),bar=v=>{const i=el('i'),s=el('span');s.style.width=(x+y?100*v/(x+y):0)+'%';i.append(s);return i}
+    const [l,r]=[el('b',a),el('b',b)];l.dataset.best=x>y;r.dataset.best=y>x
+    row.append(l,bar(x),el('small',label),bar(y),r);box.append(row)
+   }
   }
   if(reportTab==='Acontecimentos'){
    if(report.marks){
@@ -168,15 +220,15 @@ export function desk(send,badge){
     toggle.setAttribute('aria-pressed',String(goalsOnly));root.append(toggle)
    }
    let last=0
-   report.lines.forEach((line,i)=>{
-    const [minute,type]=report.marks?.[i]||[parseInt(line,10)]
+   moments().forEach(({minute,type,label,text,who,side:at})=>{
     if(goalsOnly&&report.marks&&type!=='goal')return
     const half=minute<=(report.firstEnd??45)?1:!report.secondEnd||minute<=report.secondEnd?2:minute<=report.extraHalf?3:4
     if(half!==last)root.append(el('h3',['','1º tempo','2º tempo','Prorrogação, 1º tempo','Prorrogação, 2º tempo'][half],'half-heading'))
     last=half
-    const row=el('div','','report-event'),split=line.indexOf(' ')
+    const row=el('div','','report-event')
     if(type==='goal')row.classList.add('scored')
-    row.append(el('b',line.slice(0,split)),el('span',line.slice(split+1)))
+    if(at===0||at===1)row.style.setProperty('--club',tones[at])
+    row.append(el('b',label),who?round(who,34):el('i'),el('span',text))
     root.append(row)
     const clip=report.clips?.[minute]
     if(type==='goal'&&clip){
@@ -194,7 +246,7 @@ export function desk(send,badge){
    })
    if(!last)root.append(el('p',goalsOnly?'Sem gols neste jogo.':'Sem acontecimentos registrados.'))
   }
-  if(reportTab==='Notas')players(report.players,report.mvp)
+  if(reportTab==='Notas')players(report.players,report.mvp,false)
  }
  function ranking(){
   title('Artilharia e assistências')
@@ -203,25 +255,29 @@ export function desk(send,badge){
   query.type='search';query.placeholder='Localizar jogador ou clube'
   query.setAttribute('aria-label',query.placeholder)
   query.className='tv-rank-query'
+  const bar=el('div','','one-bar');bar.append(query,el('p','Empates dividem a posição'))
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
   query.oninput=()=>{for(const [row,label] of list)row.hidden=!label.includes(norm(query.value))}
-  root.append(query)
-  root.append(el('small','Empates dividem a posição · média por partida ao lado do total'))
-  const grid=el('div','','boards');root.append(grid)
+  root.append(bar)
+  const grid=el('div','','rank-boards');root.append(grid)
   for(const k of ['g','a']){
    const board=el('section');board.append(el('h3',k==='g'?'Gols':'Assistências'));grid.append(board)
    const ranked=(cup.ranking||[]).filter(p=>p[k]).sort((a,b)=>b[k]-a[k]||a.name.localeCompare(b.name))
    if(!ranked.length)board.append(el('p','Aguardando os primeiros resultados.'))
-   if(ranked.length){
-    const lead=ranked.filter(p=>p[k]===ranked[0][k])
-    board.append(el('p',lead.length===1?lead[0].name+' lidera por '+(lead[0][k]-(ranked[1]?.[k]||0)):lead.length+' empatados na liderança','rank-gap'))
-   }
-   let place=0
+   let place=0,rows
    ranked.forEach((p,i)=>{
     if(!i||ranked[i-1][k]!==p[k])place=i+1
-    const row=el('div','',place===1?'rank leader':'rank')
-    list.push([row,norm(p.name+' '+club(p.team))])
-    row.append(el('small',place),badge(p.team,club(p.team)),el('span',p.name+' · '+club(p.team)),el('b',p[k]),el('small',p.j?p.j+' J · '+(p[k]/p.j).toFixed(2).replace('.',',')+'/jogo':''));board.append(row)
+    const label=norm(p.name+' '+club(p.team)),rate=(p[k]/p.j).toFixed(2).replace('.',',')+' por jogo'
+    if(!i){
+     const tied=ranked.filter(x=>x[k]===p[k]).length,gap=p[k]-(ranked[1]?.[k]||0)
+     const lead=el('article','','rank-lead'),text=el('div');lead.style.setProperty('--club',tone(p.team))
+     text.append(el('small',tied>1?tied+' empatados na liderança':'Lidera por '+gap),el('strong',p.name),el('p',club(p.team)+', '+rate))
+     lead.append(card({pos:'',...p},tone(p.team)),text,el('b',p[k]));board.append(lead);list.push([lead,label]);return
+    }
+    if(!rows){rows=el('ol','','face-rows');board.append(rows)}
+    const row=el('li'),text=el('div');if(place<4)row.dataset.place=place
+    text.append(el('strong',p.name),el('small',club(p.team)))
+    row.append(el('em',place),round(p,40),text,el('span',plural(p.j,'jogo','jogos')),el('b',p[k]));rows.append(row);list.push([row,label])
    })
   }
  }

@@ -29,7 +29,7 @@ try {
       await nav(i)
       await p.locator("main section:not([role=status])").first().waitFor()
       assert.equal(await p.getByText(/^Avisos/).count(),1)
-      if (i === 3) await p.locator('.list').last().locator('button').nth(2).click()
+      if (i === 3) await p.locator('.swap-grid').last().locator('button').nth(2).click()
       await p.evaluate(() => document.fonts.ready)
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ' aba ' + i)
       if (dir && (width === 1440 || (i === 1 && [360,768].includes(width)))) {

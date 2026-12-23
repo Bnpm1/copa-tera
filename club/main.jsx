@@ -15,7 +15,7 @@ import {
   playerPrefix,
 } from '../tv/club/model'
 import crests from '../src/official-crests'
-import { PlayerFoil } from '../src/PlayerFoil'
+import { PlayerFoil, PlayerPortrait } from '../src/PlayerFoil'
 import { artFinder } from '../src/card-art'
 import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
@@ -61,6 +61,11 @@ function Card({ team, player: p, pos = p.pos, index }) {
   const art = findArt(p)
   const number = squadNo(team, p, index ?? team.players.indexOf(p))
   return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
+}
+function Face({ team, player, size = 40 }) {
+  return <span className="face" style={{ '--size': size + 'px', '--club': team.color }}>
+    <PlayerPortrait p={player} team={team} art={findArt(player)} />
+  </span>
 }
 function panel(load) {
   return React.lazy(() =>
@@ -437,6 +442,7 @@ function Club({ session }) {
           <React.Suspense fallback={<section role="status">Carregando trocas…</section>}>
             <Trades
               Card={Card}
+              Face={Face}
               badge={badge}
               key={id + current.version}
               {...{ state, admin, act, run }}

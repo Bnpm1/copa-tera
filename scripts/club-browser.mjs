@@ -136,7 +136,7 @@ try {
     console.log('IA desligada e prévia simulada corrigida e descartada')
     await a.locator('nav button').nth(3).click()
     await b.locator('nav button').nth(3).click()
-    await a.locator('.list').last().locator('button').nth(2).click()
+    await a.locator('.swap-grid').last().locator('button').nth(2).click()
     await a.getByText('Comparar os 31 atributos').click()
     assert.equal(await a.locator('.compare-stat').count(), 31)
     await click(a, 'Enviar proposta')
@@ -152,7 +152,7 @@ try {
     assert.equal(await b.locator('.compare-stat').count(),31)
     if(process.env.SHOTS)await b.locator('.trade-deltas').screenshot({path:process.env.SHOTS+'/troca.png'})
     await click(b, 'Contrapropor')
-    await b.locator('.list').first().locator('button').nth(3).click()
+    await b.locator('.swap-grid').first().locator('button').nth(3).click()
     await click(b, 'Enviar contraproposta')
     let confirmations=0
     const approve=d=>{confirmations++;return d.accept()}
