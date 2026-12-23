@@ -38,7 +38,7 @@ export const LIVE = {
     take: .19,   // chance de gol a partir da qual o portador finaliza
     square: .05, // quanto o companheiro precisa ter a mais para receber
     far: 140,    // distância em que a pontaria começa a cair
-    fade: .0008, // queda da pontaria por unidade além de `far`
+    fade: .0003, // queda da pontaria por unidade além de `far`
     chip: .2,    // cavadinha quando o goleiro sai
     place: .8,   // o quanto a bola vai no canto
     aim: 0,      // pontaria geral
@@ -47,7 +47,7 @@ export const LIVE = {
   carry: {min: 765, max: 905, step: 270}, // avanço antes do chute, em profundidade do campo
   through: {     // bola enfiada
     value: .13,  // nota mínima (chance de gol × chegar primeiro)
-    try: .35,     // frequência com que um passador médio arrisca
+    try: .33,     // frequência com que um passador médio arrisca
     vision: .008,
     control: .5, // chance mínima de o corredor chegar antes
     speed: .105,
@@ -55,13 +55,13 @@ export const LIVE = {
   flow: {        // circulação da bola
     shoot: 600,  // antes desta profundidade ninguém arrisca por sorteio
     keep: 640,   // profundidade em que a posse não muda de lado sem disputa
-    miss: .4,    // erro sorteado do passe; o corte continua na física
+    miss: .37,   // erro sorteado do passe; o corte continua na física
     reach: .7, extend: .5, touch: .5, // alcance do corte e risco no domínio
   },
   keeper: {
-    dive: 1.35,   // alcance no tempo que ele tem para ler o chute
+    dive: 1.27,   // alcance no tempo que ele tem para ler o chute
     track: .85,   // o quanto acompanha a bola antes do chute
-    wide: 2.1,    // corpo aberto na defesa
+    wide: 1.8,    // corpo aberto na defesa
     setPiece: .2, // quanto disso vale em falta direta e bola aérea
     burst: 2.4,   // arranque do salto em relação a quem corre livre
     hold: 1.4, steer: .3, flex: .16, // encaixe e quanto ele escolhe para onde vai o rebote
@@ -77,11 +77,11 @@ export const LIVE = {
   aura: {minutes: 6, GOL: 14, ZAG: 14, MEI: .5, ATA: 14},          // bônus curto por setor
   penalty: {burst: 2.2, read: .3, corner: 55}, // salto na cobrança (`read` quando acerta o canto) e mira do batedor
   foul: {        // bote atrasado
-    beaten: .17, tackle: .08, gap: .003, // driblado, na dividida e pela diferença entre os dois
-    box: .8,     // cuidado extra dentro da própria área
+    beaten: .19, tackle: .08, gap: .003, // driblado, na dividida e pela diferença entre os dois
+    box: 1.15,   // dentro da própria área: acima de 1, arrisca mais o bote
     card: .16, danger: .2, lastMan: .2,
   },
-  freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .43}, // cobrança direta
+  freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .42}, // cobrança direta
   pack: {relief: 0, screen: 1, trapper: 0, effort: .92}, // defensores em volta da bola
   space: {reach: 26, react: .16, sharp: 5.2}, // mapa de espaço
 };

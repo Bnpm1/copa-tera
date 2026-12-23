@@ -1872,7 +1872,10 @@ function* playMinutes(home,away,opts={}){
    const priorTotals={forte:[1323,103,113.789],rasteira:[1048,128,143.994],'cabeça':[351,159,189.645],colocada:[160,24,30.052],peito:[351,75,80.291],pen:[146,85,78.809],coxa:[67,23,20.969],cavadinha:[108,42,50.522],free:[110,24,29.442]}
    const [attempts,goals,expected]=priorTotals[kind]||[0,0,0]
    const offset=Math.log((goals+20)*(attempts-expected+20)/((expected+20)*(attempts-goals+20)))
-   action.xG=+clamp(1/(1+Math.exp(-logOdds-offset)),.001,.999).toFixed(4)
+   // Recalibrado com 420 partidas do motor atual (scripts/ajustar-motor.mjs partidas): [deslocamento, inclinação] por tipo.
+   const [shiftKind,slope]={rasteira:[.803,1.819],forte:[.95,1.619],colocada:[.309,1.046],cavadinha:[-.082,.796],free:[0,1.135],pen:[.583,.82],'cabeça':[-2.062,1.031],peito:[-.395,1.008],coxa:[-.657,.999]}[kind]||[0,1]
+   const settled=logOdds+offset
+   action.xG=+clamp(1/(1+Math.exp(-shiftKind-slope*settled)),.001,.999).toFixed(4)
    // Keep the kick and the match report on the same calibrated probability.
    if(penaltyKick&&action.penaltyPlan){
     action.penaltyPlan.beforeCalibration=action.penaltyPlan.probability
