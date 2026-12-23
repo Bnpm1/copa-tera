@@ -700,10 +700,11 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  }
  if(!calm&&!party)drawTrail(ctx,canvas,m.ball.x,m.ball.y+(m.flight?.curve||0)-(m.flight?.height||0),m.flight)
  else ballTrails.delete(canvas)
+ if(!calm&&!party){const x=m.ball.x,y=m.ball.y,glow=ctx.createRadialGradient(x,y,10,x,y,150);glow.addColorStop(0,'#eafff52e');glow.addColorStop(1,'#eafff500');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,150,0,Math.PI*2);ctx.fill()}
  let gait=strides.get(canvas)
  if(!gait||gait.size>48){gait=new Map();strides.set(canvas,gait)}
  const stamp=performance.now()
- let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?9.5:smallPitch?17:13.5;ctx.beginPath();ctx.ellipse(v.x+3,v.y+6,r+1.5,r*.82,0,0,Math.PI*2);ctx.fillStyle='#02140c40';ctx.fill();ctx.beginPath();ctx.ellipse(v.x+2,v.y+4,r*.82,r*.66,0,0,Math.PI*2);ctx.fillStyle='#02140c4d';ctx.fill();const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
+ let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?9.5:smallPitch?18:15.5;ctx.beginPath();ctx.ellipse(v.x+3,v.y+6,r+1.5,r*.82,0,0,Math.PI*2);ctx.fillStyle='#02140c40';ctx.fill();ctx.beginPath();ctx.ellipse(v.x+2,v.y+4,r*.82,r*.66,0,0,Math.PI*2);ctx.fillStyle='#02140c4d';ctx.fill();if(!waiting){ctx.beginPath();ctx.ellipse(v.x,v.y+7,r+7,r*.86,0,0,Math.PI*2);ctx.strokeStyle=c.kits[z.i].tint;ctx.globalAlpha=.8;ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=1}const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
  const f=m.flight,u=f?.progress
  const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&(f?.kind==='shot'||f?.kind==='pass'||f?.kind==='cross')&&u<.49&&f.kicker===z.id
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
@@ -729,6 +730,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   const pace=clamp(step.speed/105,.4,1)
   const swing=Math.sin(step.phase)
   const lean=clamp((paceNow-step.speed)/80,-1,1)
+  if(!calm&&step.speed>62)for(let k=1;k<=3;k++){ctx.fillStyle='#d9ffc8';ctx.globalAlpha=.4/k;ctx.beginPath();ctx.arc(-r-k*6,Math.sin(step.phase*2+k*2)*4,3.4-k*.6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
   ctx.translate(lean*1.7,(step.bank||0)*pace*3+Math.sin(2*step.phase)*pace*.68)
   for(let sign=-1;sign<=1;sign+=2){
    ctx.lineWidth=4.5;ctx.strokeStyle=kit.trim
