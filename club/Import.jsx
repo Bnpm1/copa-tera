@@ -192,7 +192,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
     <section className="importer">
       <h2>Importar por IA</h2>
       <p>Mande o print do seu time e a IA preenche nomes, posições, formação e fotos.</p>
-      {blocked && !queue && !scanning && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização.</p>}
+      {blocked && !queue && !scanning && reading === null && <p className="warn">Leitura indisponível. Confira conexão, fase, bloqueios e permissão de IA com a organização. Enquanto isso, monte o time em Minha escalação.</p>}
       <ol className="steps">
         {['Solte o print', 'Recorte e leia', 'Confira e aplique'].map((name, i) => (
           <li key={name} data-state={state(i + 1)} aria-current={state(i + 1) === 'now' ? 'step' : undefined}><b>{i + 1}</b>{name}</li>
@@ -208,7 +208,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
         accept="image/png,image/jpeg,image/webp"
         onChange={(e) => choose(e.target.files)}
       />
-      {!images.length ? (
+      {!images.length ? (!blocked && (
         <div
           className="drop-zone"
           data-over={over}
@@ -225,7 +225,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
           <p>Até três imagens, só com os titulares.</p>
           <button type="button" className="primary" disabled={blocked} onClick={() => picker.current.click()}>Escolher imagem</button>
         </div>
-      ) : (
+      )) : (
         <>
           {images.map(({ src, cuts }, i) => (
             <div className="print-stage" key={i} data-scanning={light}>

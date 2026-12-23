@@ -205,7 +205,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
               {
                 state.offers.filter(
                   (o) =>
-                    o.status === 'pending' &&
+                    (!pendingOnly || o.status === 'pending') &&
                     (key === 'all' ? admin || [o.to, o.from].includes(team.id) : o[key] === team.id),
                 ).length
               }

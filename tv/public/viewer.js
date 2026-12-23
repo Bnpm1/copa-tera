@@ -199,18 +199,20 @@ function intermission(el){
 }
 function playerOfMatch(d){
  const card=node('section','')
- card.className='star-card'
+ card.className='star-card mvp-card'
  const p=d.star,team=d.teams.find(t=>t.id===p?.team)
  const body=node('div','')
- body.append(node('small','★ CRAQUE DA PARTIDA'),node('h3',d.mvp))
+ body.append(node('small','★ CRAQUE DA PARTIDA'),node('strong',d.mvp))
  if(team){
-  card.append(badge(team.id,team.name))
+  const tone=clubTone(team.id)
+  card.style.setProperty('--club',tone)
+  card.append(starCard({...p,id:team.id+p.name},team.id,tone))
   body.append(node('span',team.name+' · '+p.pos))
   const line=p.pos==='GOL'?[['Defesas',p.saves],['Assistências',p.a]]:[['Gols',p.g],['Assistências',p.a],['Chutes',p.shots]]
   body.append(node('p',line.map(([title,value])=>title+' '+(value||0)).join('  ·  ')))
  }
  card.append(body)
- if(Number.isFinite(p?.rating))card.append(node('b','Nota '+p.rating.toFixed(1).replace('.',',')))
+ if(Number.isFinite(p?.rating))card.append(node('b',p.rating.toFixed(1).replace('.',',')))
  return card
 }
 function opening(d){

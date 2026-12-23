@@ -2034,10 +2034,6 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root body>main .game-card[data-empty=true]>span :is(img,.badge){width:16px;height:16px}
 :root:root body>main .game-card[data-next=true]{animation:next-game 2s ease-in-out infinite}
 /* Jogadores da partida: o craque é o maior da tela. */
-:root:root body>main .star-card{gap:28px;padding:26px 32px}
-:root:root body>main .star-card>:is(img,.badge,.crest){width:128px;height:128px}
-:root:root body>main .star-card h3{margin:4px 0;font-size:48px;line-height:1}
-:root:root body>main .star-card>b{margin-left:auto;font:700 56px/1 var(--display);color:var(--gold)}
 /* Súmulas: gols grandes na linha do tempo. */
 :root:root body>main .goal-line>span.goal{animation:goal-pop .5s var(--spring) backwards}
 :root:root body>main .goal-line>span.goal small{font-size:13px;font-weight:700}

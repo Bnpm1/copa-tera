@@ -173,20 +173,12 @@ nav:not([hidden]){flex-wrap:wrap}
 #intro .final-duel>div:last-child img{animation-name:arrive-right}
 @keyframes arrive-right{from{transform:translateX(50px) scale(.7) rotate(10deg);opacity:.1}}
 #intro:has(.final-duel)>div:nth-child(2)>img{display:none}
-#next .star-card{box-sizing:border-box;width:min(100%,560px);display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;border-radius:2px;border:1px solid #ffe05766;background:linear-gradient(115deg,#231733,#0d1121 58%);text-align:left}
-#next .star-card img{width:54px;height:54px;object-fit:contain}
-#next .star-card div{width:auto;min-width:0;overflow-wrap:anywhere}
-.star-card small,.star-card b{color:#ffe985;letter-spacing:.05em}
-.star-card h3{margin:4px 0;font-size:20px;color:white}
-.star-card p,.star-card span{margin:4px 0;font-size:13px;color:#b7d1e6}
-.star-card b{flex:none;font-size:15px}
+#next .star-card{box-sizing:border-box;width:min(100%,720px);margin:0;text-align:left}
+.star-card>div{min-width:0;overflow-wrap:break-word}
 @media(max-width:710px){
  #intro:not([hidden]) img{display:block;width:52px;height:52px;margin:0 auto 7px}
  #intro:not([hidden]):has(.final-duel)>div:nth-child(2)>img{display:none}
  .final-duel b{font-size:12px}
- #next .star-card{flex-wrap:wrap;gap:8px;text-align:center;padding:12px}
- #next .star-card div{width:100%}
- #next .star-card img{height:40px;width:40px}
 }
 #match.final-night:not(.stats-only):has(#intro:not([hidden])) .score{display:none}
 

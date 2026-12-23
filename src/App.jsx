@@ -5046,9 +5046,10 @@ function LiveShape({event}){
 }
 // Placar da transmissão: um só, com minuto, autores dos gols, chutes e cartões.
 function LiveBoard({home,away,score,pen,paused,visible,penalty,pp,extra,clockRef,period}){
+ const finishes=collectiveStats(visible)[0][1]
  const side=(team,i)=>{
   const mine=visible.filter(e=>e.side===i),theirs=visible.filter(e=>e.side!==i),goals=mine.filter(e=>e.type==='goal')
-  const shots=mine.filter(e=>['goal','save','shot','post'].includes(e.type)).length,yellow=theirs.filter(e=>e.type==='yellow'||e.card==='secondYellow').length,red=theirs.filter(e=>e.type==='red').length
+  const shots=finishes[i],yellow=theirs.filter(e=>e.type==='yellow'||e.card==='secondYellow').length,red=theirs.filter(e=>e.type==='red').length
   return <div className="board-club" data-side={i}><TeamCrest team={team} size={64}/><div><strong>{team.name}</strong>
    <p>{goals.map((e,j)=><span key={j}>{e.name||e.player} {minuteLabel(e)}</span>)}</p>
    <small>{qtd(shots,'chute','chutes')}{yellow>0&&<i data-card="yellow" title="Cartões amarelos">{yellow}</i>}{red>0&&<i data-card="red" title="Cartões vermelhos">{red}</i>}</small></div></div>

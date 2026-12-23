@@ -178,7 +178,7 @@ const assert=require('node:assert/strict');
  await b.locator('#g1.done').waitFor({state:'attached'});
  await a.locator('#next.break-card img').first().waitFor();
  await a.locator('.star-card b').first().waitFor();
- assert.match(await a.locator('.star-card').innerText(),/Nota [0-9]+,[0-9]/);
+ assert.match(await a.locator('.star-card').innerText(),/[0-9]+,[0-9]/);
  if(await host.getByLabel('Rever lance',{exact:true}).count()){
   await host.getByLabel('Rever lance',{exact:true}).selectOption({index:1});
   await a.locator('#phase').getByText('Replay',{exact:true}).waitFor();
