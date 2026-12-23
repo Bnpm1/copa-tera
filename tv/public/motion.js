@@ -62,7 +62,12 @@ function countUp(node){
 }
 function play(node){
  blocks(node).forEach((el,i)=>el.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:320,delay:i*45,easing:EASE,fill:'backwards'}))
- growBars(node);countUp(node)
+ rows(node);growBars(node);countUp(node)
+}
+// Depois dos blocos, as linhas: tabela, lista e chave entram uma a uma.
+function rows(node){
+ [...node.querySelectorAll('tbody tr,ol>li,ul>li')].filter(el=>el.offsetWidth>0).slice(0,14)
+  .forEach((el,i)=>el.animate([{opacity:0,translate:'-12px 0'},{opacity:1,translate:'0 0'}],{duration:260,delay:120+i*35,easing:EASE,fill:'backwards'}))
 }
 const waiting=new WeakMap()
 // Corte de transmissão: varredura, blocos em cascata, barras e números.

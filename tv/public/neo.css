@@ -1834,6 +1834,25 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 @media(max-width:600px){.drop-zone::before{display:none}:root:root .club .home{grid-template-columns:minmax(0,1fr)}.club .home>*{min-width:0;overflow:clip}.club .hero{overflow:clip}.club .tactics,.club .tactics>*,.club .tactics .shapes,.club .tactics .shapes>*{grid-template-columns:minmax(0,1fr);min-width:0}.club .tactics select{max-width:100%}}
 @media(prefers-reduced-motion:reduce){:root:root :is(.mini-pitch>i,.mini-pitch>i::before,.drop-zone::before,.club main>.notice){animation:none!important}.mini-pitch>i::before{display:none}}
 
+/* ───────── Peças comuns rumo ao 9 ───────── */
+/* Texto de apoio nunca abaixo de 14 px (cartas e campo ficam como estão). */
+:root:root :is(.tera-shell,.club,body>main,dialog,[role=dialog]) :is(small,.text-xs,.text-sm):not(:where(.player-foil,.player-foil *,.field *,.pitch *,.mini-pitch *,.bracket *,.tree *)){font-size:max(14px,.875em)}
+/* Toda ação responde ao clique. */
+:root:root :is(button,[role=button],summary):not(:disabled,.card,.pitch *):active{scale:.96}
+:root:root :is(button,[role=button],summary){transition:scale .12s var(--ease),background-color .16s,border-color .16s,filter .16s,translate .16s var(--ease),box-shadow .16s}
+/* Cartões levantam sob o ponteiro; linhas de tabela acendem. */
+:root:root :is(.tera-shell .tera-main :is(.shelf>div,.tera-choice,.clubs>div,.tera-round,.podium>*),body>main :is(.tera-ticket,.game),.club :is(.cup-records>*,.museum article)){transition:translate .18s var(--ease),box-shadow .18s var(--ease),filter .18s}
+:root:root :is(.tera-shell .tera-main :is(.shelf>div,.tera-choice,.clubs>div,.tera-round,.podium>*),body>main :is(.tera-ticket,.game),.club :is(.cup-records>*,.museum article)):hover{translate:0 -3px;box-shadow:inset 0 1px 0 #ffffff1f,0 18px 30px -16px #000,0 0 0 1px var(--hair-2)}
+:root:root :is(.tera-shell .tera-main,.club main,body>main) tbody tr{transition:background-color .16s,box-shadow .16s}
+:root:root :is(.tera-shell .tera-main,.club main,body>main) tbody tr:hover{background-color:#35e4ff14;box-shadow:inset 3px 0 0 var(--cyan)}
+/* Os destaques respiram: a luz vai e volta devagar, sem cobrir nada. */
+:root:root :is(.tera-shell :is(.champion,.cup-hero),.mvp-card){animation:breathe 4.8s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 34px -6px #ffcf4a66,0 20px 40px -24px #000}}
+:root:root .tera-shell :is(.champion,.cup-hero) svg:not(.neo-icon,.stadium-art,.player-foil svg){animation:float 4.8s ease-in-out infinite}
+@keyframes float{50%{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){:root:root :is(.champion,.cup-hero,.mvp-card),:root:root :is(.champion,.cup-hero) svg{animation:none!important}}
+:root:root .tera-shell[data-quiet=true] :is(.champion,.cup-hero,.mvp-card,.champion svg,.cup-hero svg),.quiet-view .mvp-card{animation:none!important}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}
