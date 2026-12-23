@@ -1185,3 +1185,12 @@ Menu Campeonato 7,6 → 7,8. Copa e Liga segue 7,7 e o site 7,8. O palco do sort
 
 A subida e descida das linhas da tabela já existia; o lote não mudou isso.
 
+## Lote 8 (Ao Vivo limpo)
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C12 Apresentação antes do jogo | 7,2 | 7,8 | Campo central largo e estádio ao fundo |
+| C13 Durante o jogo | 8,3 | 8,6 | Lista subir e "Leitura de jogo" sair de cima |
+| V3 Apresentação na TV | 7,8 | 8,3 | Estádio ao fundo e zoom no setor |
+| V4 Durante o jogo na TV | 8,3 | 8,5 | Rodapé único; números abaixo da lista |
+

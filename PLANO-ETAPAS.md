@@ -12,7 +12,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
 | 5 | Avaliação de direção de arte (sem mudar código) | Feita nesta branch: site 7,6 |
-| 6+ | Um lote aprovado da avaliação por vez | Lotes 1 a 7 e 9 feitos na branch; em andamento até 9 |
+| 6+ | Um lote aprovado da avaliação por vez | Lotes 1 a 9 feitos na branch; em andamento até 9 |
 
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
@@ -74,6 +74,7 @@ Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegar
 - **Lote 5 (feito, sem fundir com Elencos):** Tática com o campo de cartas em duas colunas; Elenco com rosto e botões só na linha apontada; edição do clube recolhida. Conferido na tela; build passa. `scripts/tv.cjs` abre a edição antes de preencher (não rodado).
 - **Lote 7 (feito):** sorteio confronto a confronto com "Pular", transmitido na Tera TV dentro do pacote `cup` (o `tv/server.js` não mudou); taça e entrada dos escudos antes da edição. Conferido com organizador e espectador, 10 e 13 clubes e com animações reduzidas. Para a TV mostrar, o servidor da Tera TV também precisa ser publicado.
 - **Lote 9 (feito):** palco compacto na Liga, rodadas como placares com as cores dos clubes, forma em bolinhas, nota por faixa, estádio no Ao Vivo sem partida, refletor nas esperas da TV e link escondido quando o convite já vem preenchido.
+- **Lote 8 (feito, após o fim do campeonato):** uma legenda de lance só, que entra deslizando; lances sem caixa; controles apagados até passar o mouse; apresentação sem blocos repetidos; na TV, sem controles nem placar 0:0 durante as escalações.
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.
