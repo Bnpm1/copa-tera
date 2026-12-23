@@ -521,7 +521,7 @@ Correção junto: no Mercado, escolher dois jogadores apagava a tela inteira. A 
 
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. As cinco etapas desta crítica estão prontas. A Etapa 5 foi aprovada e é a última. A `main` já foi juntada **dentro deste branch**; falta levar o branch para a `main`.
+- **Estado:** as seis fases do projeto estão prontas neste branch. As cinco etapas desta crítica estão prontas. A Etapa 5 foi aprovada e é a última. Tudo foi publicado na `main` em 23/12/2026.
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
 - **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
@@ -538,4 +538,4 @@ Correção junto: no Mercado, escolher dois jogadores apagava a tela inteira. A 
 - **Firebase de teste:** passos em `TERACLUB.md`.
 - **Testes:** o "query oficial" voltou a passar com a junção. `scripts/firestore-rules.test.mjs` só roda com o emulador do Firebase e deixa uma carreira falsa nele; apague antes de abrir a Copa. `tv/test.js` roda de dentro de `tv/`.
 - **Salvamento:** a carreira da Copa fica só no Firebase, igual para todos os administradores. Não há mais exportar, importar nem salvar no navegador.
-- **Publicação:** levar à `main` só com pedido. Os conflitos já estão resolvidos neste branch.
+- **Publicação:** feita em 23/12/2026. A versão anterior da `main` é `3e74043`. Mudança nova vai para a `main` só com pedido.
