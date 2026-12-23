@@ -1124,3 +1124,33 @@ Capturas novas do branch `claude/brave-mayer-caxnrj`, com dados de teste, em 136
 4. **Ver em movimento:** gravar as transições e conferir o que as capturas não mostram (abertura do pacote, próximo jogo em Competições, PiP em janela real).
 
 As tabelas ainda mais antigas, com ajuste visual e motion pilar por pilar, estão no histórico do Git deste arquivo.
+
+## Reavaliação depois dos lotes 1, 2, 3, 4 e 6
+
+Só as telas que mudaram receberam nota nova, pelos mesmos seis pilares, em capturas novas a 1366 px (V7 pela captura feita no lote 2). As demais mantêm a nota acima. Quem deu a nota foi quem fez as mudanças, então leia com essa ressalva.
+
+| Site | Antes | Depois |
+|---|---|---|
+| Copa e Liga | 7,5 | 7,6 |
+| TeraClub | 7,7 | 7,9 |
+| Tera TV | 7,9 | 8,1 |
+| **Total** | **7,6** | **7,7** |
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C3 Ir para | 6,5 | 7,3 | Agrupar as treze opções |
+| C8 Festa do campeão | 8,0 | 8,3 | Coluna direita solta; janela ainda tem cabeçalho |
+| C16 Estatísticas do fim | 5,8 | 7,0 | "Mandante/Visitante" nos mapas e filtros; controles de formulário |
+| C34 Organização | 6,3 | 7,2 | Aba de contas e ações continuam genéricas |
+| C35 Ajustes | 6,0 | 6,5 | Uma coluna só; armazenamento ainda ocupa metade |
+| C36 Estúdio | 6,0 | 6,8 | Sem monitor; texto corrido embaixo |
+| K7 Importar | 8,2 | 8,3 | Os três passos aparecem mesmo indisponível |
+| K8 Trocas | 8,2 | 8,3 | Nomes pequenos nas grades |
+| K9 Aceite | 6,3 | 8,0 | Sem comemoração depois de fechar |
+| V7 Fim de jogo na TV | 6,2 | 7,7 | Página longa; craque abaixo do campo |
+| V8 Festa na TV | 6,3 | 8,0 | Craque da final fora da primeira tela; números soltos no topo |
+
+**Menus:** Organização e ajustes 6,1 → 6,8 · Entrada, menu e vazios 7,5 → 7,8 · Ao Vivo 7,7 → 7,8 · Central de trocas 7,2 → 8,2 · Transmissão 7,7 → 8,1. Os outros não mudaram.
+
+**Meta 9:** só 2 das 61 telas estão em 9 (os dois gols). Os lotes que faltam (5, 7, 8, 9 e 10) não bastam para levar as médias a 9 sem arte nova e um segundo acabamento nas telas já mexidas.
+

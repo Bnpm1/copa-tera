@@ -1804,9 +1804,6 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .club .inbox[open]>:not(summary){max-width:460px}
 .club .inbox[open]>*+*{margin-top:8px}
 :root:root .club main>.notice:not(:empty){position:fixed;top:auto;left:50%;bottom:84px;z-index:20;translate:-50% 0;max-width:min(560px,92vw);padding:12px 20px;border:1px solid var(--cyan);box-shadow:0 18px 40px -14px #000;animation:rise .25s var(--ease)}
-:root:root .club main>footer[data-dirty=false]{justify-content:flex-end;background:none;border:0;box-shadow:none;pointer-events:none}
-.club main>footer[data-dirty=false]>*{pointer-events:auto}
-:root:root .club main>footer[data-dirty=false] button{flex:0 0 auto;width:auto;box-shadow:0 12px 26px -10px #000}
 @media(min-width:941px){
  .club .pitch-panel:not(.wide,:fullscreen) .pitch{width:min(100%,calc((100dvh - 250px)*.81));min-width:440px;margin-inline:auto}
 }
@@ -2268,3 +2265,5 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .moment-strip>button:nth-child(n+4){animation-delay:.08s}.moment-strip>button:nth-child(n+8){animation-delay:.16s}
 @media(prefers-reduced-motion:reduce){:root:root .tera-shell .moment-strip>button{animation:none}}
 .tera-shell[data-quiet=true] .moment-strip>button{animation:none!important}
+:root:root .club main>footer[data-dirty=false]{display:flex;justify-content:flex-end;padding:10px 14px}
+:root:root .club main>footer[data-dirty=false] button{flex:0 0 auto;width:auto}
