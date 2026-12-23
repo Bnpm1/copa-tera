@@ -4536,9 +4536,9 @@ function FieldTrends({events}){
  useEffect(()=>{drawTrends(ref.current,actionTrends(events))},[events])
  return <section className="mx-auto my-3 max-w-xl"><h4 className="mb-2 font-semibold">Mapa de ações e pressão</h4><canvas ref={ref} width="600" height="310"/><small>Quanto mais intensa a cor, mais ações registradas na zona.</small></section>
 }
-function MatchStats({events=[]}){const rows=collectiveStats(events);return <div className="match-stats my-3 rounded-xl border border-zinc-800 p-3"><h3 className="mb-2 text-center text-xs font-black uppercase text-zinc-400">Estatísticas da partida</h3>{events.length>0&&<FieldTrends events={events}/>}<section className="conversion"><b>Conversão de finalizações</b>{rows[0][1].map((shots,i)=>{
+function MatchStats({events=[],clubs}){const rows=collectiveStats(events),names=[clubs?.[0]?.name||'Mandante',clubs?.[1]?.name||'Visitante'];return <div className="match-stats my-3 rounded-xl border border-zinc-800 p-3"><h3 className="mb-2 text-center text-xs font-black uppercase text-zinc-400">Estatísticas da partida</h3>{clubs&&<div className="stat-clubs">{clubs.map((t,i)=><b key={i}><TeamCrest team={t} size={36}/>{t.name}</b>)}</div>}{events.length>0&&<FieldTrends events={events}/>}<section className="conversion"><b>Conversão de finalizações</b>{rows[0][1].map((shots,i)=>{
  const pct=shots?Math.round(100*events.filter(e=>e.type==='goal'&&e.side===i).length/shots):0
- return <label key={i}>{i?'Visitante':'Mandante'}<meter min="0" max="100" value={pct}/>{shots?pct+'%':'—'}</label>
+ return <label key={i}>{names[i]}<meter min="0" max="100" value={pct}/>{shots?pct+'%':'—'}</label>
  })}</section>{rows.map(([name,counts])=>{return <div key={name} className="grid grid-cols-[1fr_2fr_1fr] items-center border-t border-zinc-800 py-1 text-center text-xs"><b className="text-sky-300">{counts[0]}</b><span className="text-zinc-400">{name}</span><b className="text-rose-300">{counts[1]}</b><span aria-hidden="true" className="stat-track" style={{'--split':counts[0]+counts[1]?100*counts[0]/(counts[0]+counts[1])+'%':'50%',opacity:counts[0]+counts[1]?1:.18}}/></div>})}</div>}
 function Discipline({events=[]}){const rows=events.filter(e=>['yellow','red','penaltyMiss','offside','injury','var'].includes(e.type)||e.penaltyKick);return <div className="my-3 rounded-lg border border-zinc-800 p-3 text-xs"><div className="font-bold text-zinc-300">Arbitragem e ocorrências • 🟨 {events.filter(e=>e.card==='yellow'||e.card==='secondYellow').length} • 🟥 {events.filter(e=>e.type==='red').length}</div>{rows.slice(-12).map((e,i)=><div key={i} className="mt-1 text-zinc-400">{minuteLabel(e)} • {e.text||e.type}</div>)}</div>}
 function PlayerZones({maps}){
@@ -4568,7 +4568,7 @@ function ShotReview({events}){
  aria-label={x.minute+' minutos, '+Math.round(x.xG*100)+'%, '+x.text}><span style={{height:6+Math.round(54*x.xG)}}/>{x.minute}′</button>)}</div>
  <p aria-live="polite">{focus?<><b>{focus===best?'Maior chance · ':''}{Math.round(focus.xG*100)}%</b> {focus.text}</>:'Sem finalizações com estimativa.'}</p></section>
 }
-function ResultDetails({r,hideRatings,teams}){return <>{!hideRatings&&<MatchBest r={r} teams={teams}/>}<ShotReview events={r.events}/><PlayerZones maps={fieldData.get(r)}/><MatchStats events={r.events}/><Discipline events={r.events}/>{!hideRatings&&<PlayerRatings r={r} teams={teams}/>}</>}
+function ResultDetails({r,hideRatings,teams,noBest}){return <>{!hideRatings&&!noBest&&<MatchBest r={r} teams={teams}/>}<ShotReview events={r.events}/><PlayerZones maps={fieldData.get(r)}/><MatchStats events={r.events} clubs={r.teamSnapshot}/><Discipline events={r.events}/>{!hideRatings&&<PlayerRatings r={r} teams={teams}/>}</>}
 // Fim de jogo: placar gigante, vencedor aceso, craque e o próximo passo.
 function FullTime({r,home,away,score,pen,label,children}){
  const lead=score[0]-score[1]||(pen?pen[0]-pen[1]:0)
@@ -5112,8 +5112,8 @@ function Live({data,navigate,session,onKickoff,teams,speed,setSpeed,paused,setPa
   <div className="live-pane" hidden={view!=='venue'}><div className="venue-live"><Stadium team={home}/></div><p className="live-note">{matchGround(home,r.id).night?"Noite":"Dia"} · {matchGround(home,r.id).weather}</p><div className="tv-plans">{[home,away].map((team,i)=><span key={team.id}>{team.name}: {team.formation}{event?.shifts?.[i]===1?', busca o empate':event?.shifts?.[i]===-1?', protege a vantagem':''} {(i===0)===!!(periodOf(event||undefined)%2)?'→':'←'}</span>)}</div><div className="live-sound"><VoicePanel key={'VoicePanel-'+r.id} home={home} away={away} r={r} event={event} step={liveStep} phase={phase} penalty={penalty} pp={pp} paused={paused} done={done} speed={speed}/></div></div>
  </div>}
  {done&&<>
-  {view==='replay'&&<div className="live-pane"><MatchDigest r={r}/><Highlights key={r.id} timeline={session.timeline} {...{r,home,away,radarState}}/></div>}
-  {view==='stats'&&<div className="live-pane"><ResultDetails r={r}/></div>}
+  {view==='replay'&&<div className="live-pane"><MatchDigest r={r} plain/><Highlights key={r.id} timeline={session.timeline} {...{r,home,away,radarState}}/></div>}
+  {view==='stats'&&<div className="live-pane result-grid"><ResultDetails r={r} noBest/></div>}
   {view==='feed'&&<div className="live-pane"><ScoreLine r={r}/>{shootout}<div className="finished-feed">{feed}</div></div>}
  </>}
  </div></Panel></div>}
@@ -7332,7 +7332,7 @@ function TableTrend({div,t,teams}){
 }
 
 function Highlights({r,home,away,radarState,timeline}){
- const [selected,Pick]=useState(null),[run,Run]=useState(0),[filter,Filter]=useStoredFilter('replay-event','all'),[rate,Rate]=useState(1);
+ const [selected,Pick]=useState(()=>{const i=['goal','post','save'].map(t=>r.events.findIndex(e=>e.type===t)).find(i=>i>=0);return i??null}),[run,Run]=useState(0),[filter,Filter]=useStoredFilter('replay-event','all'),[rate,Rate]=useState(1);
  const all=r.events.map((e,i)=>({...e,i})).filter(e=>['goal','post','save','penaltyMiss','var','yellow','red'].includes(e.type)||e.card);
  const clips=all.filter(e=>filter==='all'||(filter==='card'?e.card||['yellow','red'].includes(e.type):e.type===filter))
  const strip=useRef(null),index=clips.findIndex(e=>e.i===selected)

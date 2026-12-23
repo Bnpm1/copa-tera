@@ -2252,3 +2252,19 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .cv-jump>button:nth-child(-n+4){animation-delay:.05s}.cv-jump>button:nth-child(n+5){animation-delay:.1s}.cv-jump>button:nth-child(n+9){animation-delay:.15s}
 @media(prefers-reduced-motion:reduce){:root:root :is(.org-ready span,.cv-jump>button),.studio-card .on-air::before{animation:none!important}}
 .tera-shell[data-quiet=true] :is(.org-ready span,.cv-jump>button),.tera-shell[data-quiet=true] .on-air::before{animation:none!important}
+
+/* Fim de jogo: números dos dois lados e lances em fichas */
+.stat-clubs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat-clubs b{display:flex;align-items:center;gap:10px;font:700 18px/1.1 var(--display)}
+.stat-clubs b:last-child{flex-direction:row-reverse;text-align:right}
+:root:root .tera-shell .match-stats>div>b{font:700 22px/1.2 var(--display)}
+:root:root .tera-shell .match-stats>div>span:not(.stat-track){font-size:14px}
+@media(min-width:1000px){
+ .result-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+ .result-grid>.match-stats{grid-column:1;grid-row:1/span 4;margin:0}
+ .result-grid>:not(.match-stats){grid-column:2;margin-block:0;min-width:0}
+}
+:root:root .tera-shell .moment-strip>button{animation:rise .3s var(--ease) backwards}
+.moment-strip>button:nth-child(n+4){animation-delay:.08s}.moment-strip>button:nth-child(n+8){animation-delay:.16s}
+@media(prefers-reduced-motion:reduce){:root:root .tera-shell .moment-strip>button{animation:none}}
+.tera-shell[data-quiet=true] .moment-strip>button{animation:none!important}
