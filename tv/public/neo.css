@@ -2382,7 +2382,7 @@ body>main .grid aside ol>li:first-child{font-size:17px;line-height:1.35}
 .pass-foil{display:flex;justify-content:center;margin:6px 0}
 .pass-foil>.player-foil{width:min(250px,80%);height:auto;aspect-ratio:.81;filter:drop-shadow(0 18px 24px #000a);animation:turn-up .6s var(--ease) backwards}
 :root:root .tera-shell [role=dialog]:has(.athlete-view){width:min(100%,900px);max-width:900px}
-@media(min-width:860px){.athlete-view{grid-template-columns:400px minmax(0,1fr);align-items:start}.athlete-view>.player-pass{grid-row:span 9}}
+@media(min-width:860px){.athlete-view{grid-template-columns:400px minmax(0,1fr);align-items:start}.tera-shell .athlete-view>.player-pass{grid-row:span 9;margin-block:0}.athlete-view .pass-foil>.player-foil{width:clamp(170px,calc((100vh - 520px)*.81),250px)}}
 /* Tática: os titulares correm para a nova posição */
 .ft-lineup .ft-ticket{transition:left .55s var(--ease),top .55s var(--ease)}
 .ft-lineup>small,.ft-lineup .ft-tools small{font-size:14px}

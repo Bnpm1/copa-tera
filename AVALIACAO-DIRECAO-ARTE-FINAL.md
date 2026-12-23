@@ -106,7 +106,7 @@ Ganho = 9 menos a nota. No empate, vem antes a tela mais usada em dia de jogo.
 
 #### Copa e Liga Tera
 
-1. **C23 Carta oficial do atleta** (6,8, ganho 2,2): A carta fica cortada no fim da janela e a metade esquerda vazia; ela precisa aparecer inteira ao abrir.
+1. **C23 Carta oficial do atleta** (6,8, ganho 2,2): A carta fica cortada no fim da janela e a metade esquerda vazia; ela precisa aparecer inteira ao abrir. **Corrigido depois desta avaliação: a carta abre inteira (nota ainda não revista).**
 2. **C38 Pênaltis (organizador)** (7,0, ganho 2,0): Aproximar a câmera no batedor e no goleiro, com placar de cobranças grande e uma pausa de suspense.
 3. **C20 Times: Elenco** (7,0, ganho 2,0): Deixar de ser planilha: linha com carta e atributos, edição só ao clicar.
 4. **C35 Ajustes** (7,0, ganho 2,0): Separar em abas e guardar o texto técnico, que ocupa metade da janela e obriga a rolar.
