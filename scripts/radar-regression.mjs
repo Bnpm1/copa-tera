@@ -1,4 +1,6 @@
 // Reproducible regression suite for the actual simulation and Canvas trajectory code.
+import * as rules from '../src/match-rules.js';
+import * as extraTime from '../src/extra-time.js';
 export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=72291,renderSpeeds=[1],stress=false,progressive=false,auditOnly=false,pairs=false}={}){
  // Capture the intended partner in the in-memory engine only. The paired
  // fixture already injects this field. Never infer it from the eventual pass.
@@ -11,7 +13,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURAS=","const clamp=","const uid=","const pick=","const shuffle=","const weighted="].map(line).join("\n")+"\n"+cut("const DETAIL_GROUPS=","function athlete(")+line("function athlete(")+"\n"+cut("const TACTICS=","const classic=")+line("function fieldPositions(")+"\n"+cut("function shootout(","function simulate(")+cut("function simulate(","\nfunction ")+"\n"+["const screenPos=","const LIVE_PHASE_MS=","const radarDistance=","const radarFoot=","const attackDepth="].map(line).join("\n")+"\n"+cut("const lerpRadar=","function LivePitch(")+"\n"+cut("function liveWindow(","export function planLiveMatch");
  const stream=Function("const performance={now:()=>Date.now()};\n"+workerSource.replaceAll("export ","")+"\nreturn createRadarStream;")();
  const original=Math.random;
- try{return Function("createRadarStream","START","END","SEED","SPEEDS","STRESS","PROGRESSIVE","AUDIT","PAIRS",source+`
+ try{return Function("defensiveScale","inPenaltyArea","foulAreaBoost","penaltyFlight",...Object.keys(extraTime),"createRadarStream","START","END","SEED","SPEEDS","STRESS","PROGRESSIVE","AUDIT","PAIRS",source+`
  let seed=SEED;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const fs=Object.keys(TACTICS),mk=(i,f,o,n)=>({id:'t'+i,name:'Clube '+i,formation:f,players:TACTICS[f].map(([pos],j)=>{const p=athlete(i+'-'+j,'P'+i+'-'+j,pos,clamp(o+(j%5)-2,25,99));if(STRESS){p.fitness=35+(n*23+j*17)%66;p.morale=20+(n*11+j*13)%81;}return p;})});
  const types=['foul','yellow','red','injury'];const q={formations:{},intents:{},games:0,minutes:0,phases:0,segments:0,samples:0,renderSamples:0,possessedSamples:0,passes:0,misses:0,goals:0,penalties:0,reds:0,physical:0,penaltyFouls:0,confirmed:0,types:{},failures:{},examples:[],maxContactGap:0,minContactGap:Infinity,minContactMs:Infinity,maxPossessionGap:0,maxBoundary:0,maxPlayerStep1x:0,maxBallStep1x:0,regulationMin:Infinity,regulationMax:0,addedMin:Infinity,addedMax:0};
@@ -368,7 +370,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   if(move>3)q.addedFast=(q.addedFast||0)+1
  }
  if(move>=3)error('playerSpeed',n,i,{move,speed});if(move>=3)q.fastSteps=(q.fastSteps||0)+1;if(move>q.maxPlayerStep1x)q.peak={n,i,t,move,budget,p,kinds:frame.segments.map(s=>s.kind),duration:frame.duration};q.maxPlayerStep1x=Math.max(q.maxPlayerStep1x,move);}}prev=c;}}
- }}q.meanPlayerStep1x=q.movement/q.steps;return q;`)(stream,start,end,seed,renderSpeeds,stress,progressive,auditOnly,pairs);}finally{Math.random=original;}
+ }}q.meanPlayerStep1x=q.movement/q.steps;return q;`)(rules.defensiveAI,rules.isPenaltyArea,rules.foulAreaBoost,rules.penaltyFlight,...Object.values(extraTime),stream,start,end,seed,renderSpeeds,stress,progressive,auditOnly,pairs);}finally{Math.random=original;}
 }
 // Run locally: node scripts/radar-regression.mjs [start] [end] [seed] [stress]
 if(typeof process!=='undefined'&&process.argv?.[1]?.endsWith('radar-regression.mjs')){

@@ -2049,12 +2049,28 @@ function radarPlanner(home,away,interval=true,compile=null){
  let tactics=[{},{}],currentPlay={}
  const assignments=new Map()
  let rotation=null,loss=null
+ // Quem não marca quando a bola está na área. Sem volante, o meia central mais recuado
+ // faz a função; sem laterais (três zagueiros), os alas marcam como laterais.
+ function forwards(i){
+  const men=team(i).filter(z=>z.p.pos!=='GOL'),slot=z=>z.slot||z.p.pos
+  const markers=new Set(men.filter(z=>['LD','LE','ZAG','VOL'].includes(slot(z))))
+  if(!men.some(z=>slot(z)==='VOL')){
+   const stand=men.filter(z=>['MC','MEI'].includes(slot(z))).sort((a,c)=>attackDepth(a.base.x,i)-attackDepth(c.base.x,i))[0]
+   if(stand)markers.add(stand)
+  }
+  if(!men.some(z=>['LD','LE'].includes(slot(z))))for(const z of men)if(['ME','MD'].includes(slot(z)))markers.add(z)
+  return new Set(men.filter(z=>!markers.has(z)).map(z=>z.id))
+ }
  function shape(b,side,focus,k,overrides={},restart=false){
   const ps=clone(state.players),d=dir(side),progress=clamp(attackDepth(b.x,side)/1000,0,1),outfield=active().filter(z=>z.p.pos!=='GOL');
   const rank=arr=>[...arr].filter(z=>z.id!==focus&&z.p.pos!=='GOL').sort((a,b2)=>radarDistance(state.players[a.id],b)-radarDistance(state.players[b2.id],b));
   const breaking=side===counterSide&&!restart,intent=breaking?1:currentMind[side],block=currentMind[1-side];
   const plan=tactics[1-side]||{}
   const step=!restart&&!breaking&&progress<.78?(plan.step||0)*(currentPlay.trap?44:18):0
+  // Na área só zaga, laterais e volante marcam; o resto fica à frente. Bola parada não muda.
+  const boxed=!restart&&!duelPreview&&attackDepth(b.x,side)>=800&&Math.abs(b.y-275)<=175&&!currentPlay.penaltyKick&&
+   ![currentPlay.restartInfo?.kind,currentPlay.delivery?.kind].some(v=>v==='corner'||v==='freeKick')
+  const ahead=boxed?forwards(1-side):new Set()
   const line=clamp(step+253+(500-attackDepth(b.x,side))*.32+block*34-(breaking?60:0),106,410);
   const onTouchline=(b.y<82||b.y>468)&&progress<.6
   const hunt=!restart&&loss?.side===1-side&&k-loss.k<5&&!duelPreview
@@ -2083,13 +2099,13 @@ function radarPlanner(home,away,interval=true,compile=null){
    if(flank&&Math.abs(b.y-275)>105&&gap<155&&Math.abs(from.y-b.y)<85)return -.18-ability(z.p,'pace')*.002
    return SECTOR(z.slot||z.p.pos)==='ZAG'&&gap>100?.17:0
   }
-  const press=rank(team(1-side)).sort((u,v)=>{
+  const press=rank(team(1-side)).filter(z=>!ahead.has(z.id)).sort((u,v)=>{
    const cost=z=>radarDistance(state.players[z.id],b)/(55+.45*ability(z.p,'pace'))+((state.players[z.id].x-b.x)*d<-14?.48:0)+((beaten.get(z.id)||0)>k?.8:0)+(100-defensiveAbility(z.p))*.004+(SECTOR(z.slot)==='ZAG'&&progress<.65?.35:0);
    return cost(u)+counterCost(u)-cost(v)-counterCost(v);
   }).filter(z=>(Math.abs(z.base.x-b.x)<225+block*35+(counterPress?65:0)||radarDistance(state.players[z.id],b)<155)&&radarDistance(state.players[z.id],b)<240+block*30+(counterPress?55:0)).slice(0,pressingCount(team(1-side).length,team(side).length,progress,counterPress,block));
   // The spare defender protects the goal-side channel instead of chasing the ball.
   const screen=!restart&&progress>.27?rank(team(1-side)).find(z=>
-   !press.includes(z)&&SECTOR(z.slot||z.p.pos)!=='ATA'&&
+   !press.includes(z)&&!ahead.has(z.id)&&SECTOR(z.slot||z.p.pos)!=='ATA'&&
    (state.players[z.id].x-b.x)*d>8&&radarDistance(state.players[z.id],b)<258):null
   // A cover player takes over behind the first defender during the carry.
   // Preserve the block after dismissals and never pull the last central defender out.
@@ -2098,7 +2114,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   // Protect the goal-facing shoulder even if the first marker is beaten.
   // Stay with a reachable screen, avoid sending both centre backs.
   const shield=equal&&!restart&&!duelPreview&&progress<.97?
-   rank(team(1-side)).filter(q=>!overrides[q.id]&&(!hunt||q!==press[0])&&(beaten.get(q.id)||0)<=k&&
+   rank(team(1-side)).filter(q=>!ahead.has(q.id)&&!overrides[q.id]&&(!hunt||q!==press[0])&&(beaten.get(q.id)||0)<=k&&
     (state.players[q.id].x-b.x)*d> -22&&radarDistance(state.players[q.id],coverPoint)<188)
     .sort((u,v)=>radarDistance(state.players[u.id],coverPoint)-radarDistance(state.players[v.id],coverPoint))[0]:null
   const coverCostAt=z=>{
@@ -2107,14 +2123,14 @@ function radarPlanner(home,away,interval=true,compile=null){
     (SECTOR(z.slot||z.p.pos)==='ZAG'&&progress<.52?32:0)
   }
   const relief=!restart&&equal&&!duelPreview&&progress>.19&&progress<.93&&
-   team(1-side).filter(q=>q.p.pos!=='GOL'&&q!==press[0]&&(beaten.get(q.id)||0)<=k&&
+   team(1-side).filter(q=>q.p.pos!=='GOL'&&!ahead.has(q.id)&&q!==press[0]&&(beaten.get(q.id)||0)<=k&&
     radarDistance(state.players[q.id],coverPoint)<166).sort((a,b)=>coverCostAt(a)-coverCostAt(b))[0]
   // Reserve separate cover and interception lanes, even with only two pressers.
   const escape=hunt&&!spare&&rank(team(side)).filter(q=>{
    const v=state.players[q.id]
    return (v.x-b.x)*d>0&&radarDistance(v,b)<225
   }).sort((q,r)=>Math.abs(state.players[q.id].y-275)-Math.abs(state.players[r.id].y-275))[0]
-  const trapper=escape&&rank(team(1-side)).find(q=>q!==press[0]&&q!==relief&&q!==screen&&
+  const trapper=escape&&rank(team(1-side)).find(q=>!ahead.has(q.id)&&q!==press[0]&&q!==relief&&q!==screen&&
    radarDistance(state.players[q.id],state.players[escape.id])<156)
   const support=rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)!=='ZAG'&&Math.abs(z.base.x-b.x)<285&&radarDistance(state.players[z.id],b)<300).slice(0,2);
   const pair=progress>.5&&!restart?rank(team(side)).filter(z=>SECTOR(z.slot||z.p.pos)==='ATA').slice(0,2):[];
@@ -2168,7 +2184,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     if(best&&best.score>10)runs.set(q.id,best.p)
    }
   }
-  const marks={};for(const i of [0,1]){const used=new Set();const defending=team(i).filter(z=>z.p.pos!=='GOL'&&z.id!==press[0]?.id&&z.id!==press[1]?.id&&(i!==side||SECTOR(z.slot||z.p.pos)==='ZAG'));defending.sort((a,b2)=>attackDepth(a.base.x,i)-attackDepth(b2.base.x,i));for(const z of defending){const role=SECTOR(z.slot||z.p.pos),v=state.players[z.id],candidates=team(1-i).filter(q=>q.p.pos!=='GOL'&&!used.has(q.id)).map(q=>({q,p:state.players[q.id]})).filter(({p})=>Math.abs(p.x-z.base.x)<(role==='ZAG'?180:230)&&radarDistance(v,p)<(role==='ZAG'?210:255)).sort((a,b2)=>(tactics[i]?.target===a.q.id?-65:0)-(tactics[i]?.target===b2.q.id?-65:0)+radarDistance(v,a.p)-radarDistance(v,b2.p)+(assignments.get(z.id)===a.q.id?-42:0)-(assignments.get(z.id)===b2.q.id?-42:0)+(SECTOR(a.q.slot||a.q.p.pos)==='ATA'?-25:0)-(SECTOR(b2.q.slot||b2.q.p.pos)==='ATA'?-25:0));if(candidates[0]){marks[z.id]=candidates[0].q;used.add(candidates[0].q.id);}}}
+  const marks={};for(const i of [0,1]){const used=new Set();const defending=team(i).filter(z=>z.p.pos!=='GOL'&&!ahead.has(z.id)&&z.id!==press[0]?.id&&z.id!==press[1]?.id&&(i!==side||SECTOR(z.slot||z.p.pos)==='ZAG'));defending.sort((a,b2)=>attackDepth(a.base.x,i)-attackDepth(b2.base.x,i));for(const z of defending){const role=SECTOR(z.slot||z.p.pos),v=state.players[z.id],candidates=team(1-i).filter(q=>q.p.pos!=='GOL'&&!used.has(q.id)).map(q=>({q,p:state.players[q.id]})).filter(({p})=>Math.abs(p.x-z.base.x)<(role==='ZAG'?180:230)&&radarDistance(v,p)<(role==='ZAG'?210:255)).sort((a,b2)=>(tactics[i]?.target===a.q.id?-65:0)-(tactics[i]?.target===b2.q.id?-65:0)+radarDistance(v,a.p)-radarDistance(v,b2.p)+(assignments.get(z.id)===a.q.id?-42:0)-(assignments.get(z.id)===b2.q.id?-42:0)+(SECTOR(a.q.slot||a.q.p.pos)==='ATA'?-25:0)-(SECTOR(b2.q.slot||b2.q.p.pos)==='ATA'?-25:0));if(candidates[0]){marks[z.id]=candidates[0].q;used.add(candidates[0].q.id);}}}
   assignments.clear()
   if(!restart)for(const [id,q] of Object.entries(marks))assignments.set(id,q.id)
   for(const z of active()){const v=state.players[z.id],slot=z.slot||z.p.pos,role=SECTOR(slot),own=dir(z.i),pi=press.findIndex(q=>q.id===z.id),si=support.findIndex(q=>q.id===z.id),attacking=z.i===side,baseDepth=attackDepth(z.base.x,z.i)+(restart?0:(attacking?intent:block)*(role==='MEI'?36:22)),ballDepth=attackDepth(b.x,z.i),phase=k*.38+z.j*1.83;
@@ -2593,6 +2609,11 @@ function radarPlanner(home,away,interval=true,compile=null){
     const runTo=pockets.sort((u,v)=>cost(v)-cost(u))[0]
     x=runTo.x;y=runTo.y;limit=122
    }
+   if(ahead.has(z.id)&&!overrides[z.id]){
+    // Meias na entrada do campo de defesa, atacantes mais à frente, cada um no seu lado.
+    const depth=Math.max(attackDepth(x,z.i),role==='ATA'?540:370)
+    x=z.i?1000-depth:depth;y=lerpRadar(z.base.y,y,.35)
+   }
    const g=bound(x,y);let dist=radarDistance(v,g);
    // Brake before reversing, except on restarts, tackles or scripted ball contacts.
    if(!restart&&!duelPreview&&attacking&&z.id!==focus&&!overrides[z.id]&&['MEI','ATA'].includes(role)){
@@ -2670,6 +2691,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     if(z===trapper&&hunt)limit=Math.max(limit,Math.min(66,dist*.76))
     if(hunt&&equal&&pi===0)limit=Math.max(limit,Math.min(82,dist*.92))
    }
+   if(ahead.has(z.id))limit=Math.max(limit,Math.min(dist,60))
    // Durante as disputas o resto do time ajusta o bloco em vez de assistir parado.
    if(!restart&&!duelPreview&&z.id!==focus&&role!=='GOL'&&!overrides[z.id]&&!((beaten.get(z.id)||0)>k)&&(attacking||radarDistance(v,b)>STEP_FREE))limit=Math.max(limit,Math.min(dist,STEP_MIN))
    const t=dist>limit?limit/dist:1;ps[z.id]={x:lerpRadar(v.x,g.x,t),y:lerpRadar(v.y,g.y,t)};
@@ -2683,7 +2705,7 @@ function radarPlanner(home,away,interval=true,compile=null){
     // Compensate an exceptional run or press with the remaining row.
     // A player engaged in a duel never gets pulled out of it.
     if(Math.abs(stretch)>32)for(const q of compact){
-     if(q.id===focus||overrides[q.id]||q===press[0]||q.id===duelPreview?.opponent)continue
+     if(q.id===focus||overrides[q.id]||ahead.has(q.id)||q===press[0]||q.id===duelPreview?.opponent)continue
      const v=state.players[q.id],goal=ps[q.id]
      const shift=(SECTOR(q.slot||q.p.pos)==='ZAG'?1:-1)*dir(shortSide)*clamp((stretch-24)*.54,-36,36)
      goal.x=clamp(goal.x+shift,Math.max(34,v.x-75),Math.min(966,v.x+75))
@@ -2726,9 +2748,9 @@ function radarPlanner(home,away,interval=true,compile=null){
   }
   return out
  }
- function add(list,players,ball,owner,label,kind,min=350,keepPositions=false){
+ function add(list,players,ball,owner,label,kind,min=350,keepPositions=false,marker){
   if(!keepPositions&&!currentPlay.restartInfo&&!['foul','yellow','red','injury'].includes(currentPlay.type)&&(!byId[owner||state.owner]||attackDepth(ball.x,byId[owner||state.owner].i)<780)&&['carry','pass','hold'].includes(kind))players=alive(players,ball,owner,kind,min)
-  const ids=active().map(z=>z.id);if(!keepPositions)spreadRadar(players,ids,sides,[owner],49,12);const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
+  const ids=active().map(z=>z.id);if(!keepPositions)spreadRadar(players,ids,sides,[owner,marker],49,12);const start={players:clone(state.players),ball:{...state.ball},owner:state.owner},end={players,ball:{...ball},owner};
   let move=0;for(const z of active())move=Math.max(move,radarDistance(start.players[z.id],players[z.id]));
   const distance=radarDistance(start.ball,ball),duration=Math.max(min,move/.10,distance/(kind==='carry'?.135:kind==='reset'?.48:.52));
   const kicker=byId[state.owner]?.p
@@ -2805,7 +2827,7 @@ function radarPlanner(home,away,interval=true,compile=null){
  function missPass(list,side,id,k){const q=state.players[id],d=dir(side),from=byId[state.owner];const target=bound(q.x+d*55,q.y+(q.y<275?75:-75));const ps=shape(target,side,id,k);if(from)ps[from.id]={...state.players[from.id]};add(list,ps,target,null,'Passe errado de '+(from?.p.name||'')+' • bola em disputa','miss',650);}
 
  function acquire(list,side,id,k){if(state.owner&&state.owner!==id&&byId[state.owner]?.i===side&&!removed.has(state.owner)){receiveFrom(list,side,id,k);return;}const b={...state.ball},ps=shape(b,side,id,k,{[id]:contact(b,id)});if(state.owner&&state.owner!==id&&!removed.has(state.owner))ps[state.owner]={...state.players[state.owner]};add(list,ps,b,id,state.owner&&byId[state.owner]?.i!==side?'Recuperação • '+byId[id].p.name:'Domínio • '+byId[id].p.name,'contact',450);}
- function challenge(list,side,victim,opponent,type,k){const v=state.players[victim],o=state.players[opponent],dx=o.x-v.x,dy=o.y-v.y,angle=Math.hypot(dx,dy)>.01?Math.atan2(dy,dx):0,goal=bound(v.x+Math.cos(angle)*24,v.y+Math.sin(angle)*24),ps=shape(state.ball,side,victim,k,{[victim]:v,[opponent]:goal});const a=byId[victim].p.name,b=byId[opponent].p.name;add(list,ps,state.ball,victim,'Disputa entre '+a+' e '+b,'challenge',700);list.at(-1).challenge={victim,opponent,type,label:type==='injury'?'Choque entre '+a+' e '+b:type==='penalty'?'Falta na área de '+b+' sobre '+a:'Falta de '+b+' em '+a};duelPreview=null;}
+ function challenge(list,side,victim,opponent,type,k){const v=state.players[victim],o=state.players[opponent],dx=o.x-v.x,dy=o.y-v.y,angle=Math.hypot(dx,dy)>.01?Math.atan2(dy,dx):0,goal=bound(v.x+Math.cos(angle)*24,v.y+Math.sin(angle)*24),ps=shape(state.ball,side,victim,k,{[victim]:v,[opponent]:goal});const a=byId[victim].p.name,b=byId[opponent].p.name;add(list,ps,state.ball,victim,'Disputa entre '+a+' e '+b,'challenge',700,false,opponent);list.at(-1).challenge={victim,opponent,type,label:type==='injury'?'Choque entre '+a+' e '+b:type==='penalty'?'Falta na área de '+b+' sobre '+a:'Falta de '+b+' em '+a};duelPreview=null;}
  function exitBall(list,side,info,spot,k){
   const toucher=pick(info.lastTouchSide,info.lastTouch,state.ball),origin=state.ball;
   if(state.owner!==toucher.id)acquire(list,info.lastTouchSide,toucher.id,k);

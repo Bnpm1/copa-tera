@@ -9,7 +9,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 |---|---|---|
 | 1 | Trava nos pênaltis | Feita e publicada na `main` (`e6649f7`) |
 | 2 | Transmissão em segundo plano e carta do gol na Tera TV | Feita nesta branch, ainda fora da `main` |
-| 3 | Defesa bem mais solta | A fazer |
+| 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | A fazer |
 | 5 | Avaliação de direção de arte (sem mudar código) | A fazer |
 | 6+ | Um lote aprovado da avaliação por vez | Depois da 5 |
@@ -28,11 +28,24 @@ Quem assiste não vê a carta quando: está em outra aba da TV (Apostas, Estatí
 
 O teste na nuvem não reproduz: computador suspenso, guia descartada ou congelada pela economia de memória ou de energia, Firefox e Safari. Também não foram testados um jogo de campeonato nem a grande final.
 
-## Etapa 3 · Defesa bem mais solta
-Pedido: quando o atacante chega na área e demora a chutar, quase o time todo recua, e isso quebra a lógica. Escolha feita: **na área, só zaga, laterais e volante marcam**.
-- `radarPlanner`, função `shape`, em `src/App.jsx` (perto das linhas 2015 e 2052). Atacantes e os outros meias ficam à frente, fora da lista de marcação (`marks`) e da pressão (`press`). Hoje `marks` inclui os atacantes do time que defende e os puxa até o marcado.
-- Ver também a demora do atacante para finalizar.
-- Risco: a posição dos jogadores pode mudar defesas e placares. Medir antes e depois com `scripts/balance.mjs` e `scripts/radar-regression.mjs` e mostrar os números antes de publicar.
+## Etapa 3 · Defesa bem mais solta (feita)
+Com a bola perto ou dentro da área, só **zaga, laterais e volante** marcam. Os outros ficam à frente: não marcam, não pressionam e não fazem cobertura. Sem volante, o meia central mais recuado faz a função; sem laterais (três zagueiros), os alas marcam. Escanteios, faltas, pênaltis e duelos continuam como antes. Código: `forwards` e `boxed` em `radarPlanner` (`src/App.jsx`). Na falta, o marcador agora fica fixo ao lado da vítima.
+
+Medido com o campo em 1.400 partidas de cada lado (mesma semente; o "depois" diverge lance a lance):
+
+| | Antes | Depois |
+|---|---|---|
+| Atacantes e meias recuados perto da própria área, com a bola na área do rival | 1,9 a 2,0 | 0,8 a 0,9 |
+| O mesmo, em jogadas de mais de 2 s | 1,2 a 1,4 | 0,7 a 0,8 |
+| Gols por jogo | 2,30 a 2,44 | 2,31 a 2,47 |
+| Chutes por jogo | 13,2 a 13,5 | 13,2 a 13,7 |
+| Espera até o chute: média / 9 em cada 10 | 0,47 a 0,52 s / 1,3 a 1,5 s | 0,43 a 0,54 s / 1,3 a 1,5 s |
+
+- **Demora para finalizar:** não mudei nada. A espera típica é de 0,1 s no motor; as longas que examinei são cobranças de falta, não a defesa recuando.
+- **Simulação rápida** não usa o campo, então não muda (`npm run test:balance` passa).
+- **Falhas do teste de campo** (`radar-regression.mjs`): as mesmas famílias já existiam antes. A falta com os dois jogadores um pouco perto demais apareceu 5 vezes em 1.400 partidas (antes, 2). Uma vez em 1.400, o cobrador de um tiro livre após impedimento ficou preso entre companheiros e a bola "pulou" até ele; não vi esse caso no código antigo.
+- O `radar-regression.mjs` não rodava (faltavam funções importadas pelo jogo). Foi consertado.
+- Conferido um amistoso no Chromium, sem erro de página. Não testados: jogo de campeonato, grande final e a Tera TV.
 
 ## Etapa 4 · Entrada e pré-jogo da Tera TV
 - Tirar as duas cartas da entrada (`#lobby::before` e `::after`, `tv/public/neo.css`, perto da linha 2062).
