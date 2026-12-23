@@ -186,6 +186,10 @@ export default function Session({ children, admin = false, career = false }) {
   }
   return (
     <main className="tc-access">
+      <div className="tunnel" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ '--i': i }} />)}
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => <b key={i} style={{ '--i': i }} />)}
+      </div>
       <section>
         <Shield size={64} />
         <small>COPA TERA　/　{admin ? 'ORGANIZAÇÃO' : 'PRESIDENTES'}</small>

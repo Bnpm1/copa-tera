@@ -1699,6 +1699,35 @@ body>main .ceremony>.laureate{animation:rise .45s 1.4s var(--ease) backwards}
 @media(prefers-reduced-motion:reduce){:root:root :is(.full-side,.full-score,.full-after>*,.transfer-grid>article,.draw-duel span,.draw-clubs>button>*){animation:none!important}}
 :root:root .tera-shell[data-quiet=true] :is(.full-side,.full-score,.full-after>*,.transfer-grid>article,.draw-duel span,.draw-clubs>button>*){animation:none!important}
 
+/* ───────── Noite de Final: Liga, Impacto, Súmula e entrada ───────── */
+.tera-shell[data-series]{--serie:#19e3ff}
+.tera-shell[data-series=A]{--serie:#ffd60a}.tera-shell[data-series=B]{--serie:#c9d6f2}.tera-shell[data-series=C]{--serie:#ff9a4a}.tera-shell[data-series=D]{--serie:#3ee38a}
+:root:root .tera-shell[data-series] .league-bar .quick-path button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--serie)!important;color:var(--serie)}
+:root:root .tera-shell[data-series] .league-table{border-top:3px solid var(--serie);background:linear-gradient(180deg,color-mix(in srgb,var(--serie) 14%,transparent),transparent 220px)}
+:root:root .league-table tr[data-club]:hover td:first-child,:root:root .league-table tr[data-followed=true] td{background:color-mix(in srgb,var(--club,#19e3ff) 30%,transparent)}
+.impact-view .cell-bar>i{animation:bar-wipe .7s .15s var(--ease) backwards}
+.impact-view tbody tr{animation:rise .35s var(--ease) backwards}
+.impact-view tbody tr:nth-child(2){animation-delay:40ms}.impact-view tbody tr:nth-child(3){animation-delay:80ms}.impact-view tbody tr:nth-child(4){animation-delay:120ms}.impact-view tbody tr:nth-child(5){animation-delay:160ms}.impact-view tbody tr:nth-child(n+6){animation-delay:200ms}
+:root:root .tera-shell .impact-view td{font-size:15px}
+:root:root .cell-bar b{font-size:22px}
+@keyframes bar-wipe{from{clip-path:inset(0 100% 0 0)}}
+:root:root .tera-shell [role=dialog]:has(.game-report){width:min(100%,780px);max-width:780px}
+.game-report .report-score{border-radius:8px;padding-inline:14px;background:radial-gradient(60% 140% at 0 50%,color-mix(in srgb,var(--home,#19e3ff) 55%,transparent),transparent),radial-gradient(60% 140% at 100% 50%,color-mix(in srgb,var(--away,#ff3b6b) 55%,transparent),transparent)}
+.game-report>*{animation:rise .4s var(--ease) backwards}
+.game-report>:nth-child(2){animation-delay:.25s}.game-report>:nth-child(3){animation-delay:.4s}.game-report>:nth-child(n+4){animation-delay:.55s}
+.game-report .report-score>b{animation:light-up .5s .12s var(--ease) backwards}
+.game-report .mvp-card{animation:turn-up .6s .55s var(--ease) backwards}
+:root:root .game-report .ui-panel button:only-child,:root:root .game-report>:nth-child(3) button{width:auto;min-height:36px;padding:6px 14px;font-size:13px}
+.tc-access{position:relative;isolation:isolate;overflow:hidden}
+.tunnel{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,#19e3ff33,transparent 32%),radial-gradient(120% 60% at 50% 110%,#0b7a4e66,transparent 60%)}
+.tunnel>i{grid-area:1/1;width:calc(520px + var(--i)*190px);height:calc(620px + var(--i)*130px);border:2px solid #7befff;border-bottom:0;border-radius:44% 44% 0 0;opacity:.07;animation:tunnel-light 3.6s calc(var(--i)*-.6s) linear infinite}
+.tunnel>b{position:absolute;bottom:-12px;left:calc(6% + var(--i)*9.4%);width:5px;height:5px;border-radius:50%;background:#bff6ff;opacity:0;animation:mote 9s calc(var(--i)*-.9s) linear infinite}
+:root:root .tc-access section{background:linear-gradient(180deg,#18213de0,#0d1222f0);backdrop-filter:blur(12px);animation:rise .6s var(--ease) backwards}
+@keyframes tunnel-light{0%,100%{opacity:.07}50%{opacity:.42}}
+@keyframes mote{0%{opacity:0;translate:0 0}15%,70%{opacity:.7}100%{opacity:0;translate:30px -80vh}}
+@media(prefers-reduced-motion:reduce){:root:root :is(.impact-view tbody tr,.impact-view .cell-bar>i,.game-report>*,.game-report .report-score>b,.game-report .mvp-card,.tunnel>i,.tc-access section){animation:none!important}.tunnel>b{display:none}}
+:root:root .tera-shell[data-quiet=true] :is(.impact-view tbody tr,.impact-view .cell-bar>i,.game-report>*,.game-report .report-score>b,.game-report .mvp-card){animation:none!important}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}
