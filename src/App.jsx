@@ -3980,10 +3980,10 @@ function radarPlanner(home,away,interval=true,compile=null){
   compiledKicks.add(p)
   const side=p.side,id=pick(side,p.player,state.ball).id,spot={x:875,y:275},keeper=team(1-side).find(z=>z.p.pos==='GOL'),ownKeeper=team(side).find(z=>z.p.pos==='GOL'),a=[],b=[],c=[],ps=clone(state.players),targets={};
   const waiting=active().filter(z=>z.id!==id&&z.id!==keeper?.id&&z.id!==ownKeeper?.id);
-  for(const i of [0,1]){const group=team(i).filter(z=>z.p.pos!=='GOL').sort((a,b)=>a.id.localeCompare(b.id));group.forEach((z,j)=>{if(z.id===id)return;targets[z.id]={x:500+(i===0?-1:1)*(14+28*(j%2)),y:275+(Math.floor(j/2)-2)*27};});}
+  for(const i of [0,1]){const group=team(i).filter(z=>z.p.pos!=='GOL').sort((a,b)=>a.id.localeCompare(b.id));group.filter(z=>z.id!==id).forEach((z,j,row)=>{targets[z.id]={x:500+(i===0?-24:24),y:275+(j-(row.length-1)/2)*40};});}
   targets[id]={x:859,y:271};if(keeper)targets[keeper.id]={x:954,y:275};if(ownKeeper&&ownKeeper.id!==id)targets[ownKeeper.id]={x:955,y:95};Object.assign(ps,clone(targets));
   const shootout={side,goalEnd:0,taker:id,keeper:keeper?.id,otherKeeper:ownKeeper?.id===id?null:ownKeeper?.id,waiting:waiting.map(z=>z.id),aimHeight:p.aimHeight??3};
-  add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
+  add(a,ps,spot,id,'Preparação da cobrança • demais atletas em fila no meio-campo','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
   let saved=!resolve&&p.outcome==='save'&&keeper
   const aim={x:p.outcome==='over'?OVER_X:988,y:p.aimY??275+(p.round%2?1:-1)*(p.success?30:66)},next=clone(state.players);
   if(keeper)next[keeper.id]={x:950,y:p.diveY??275};
