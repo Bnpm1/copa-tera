@@ -479,7 +479,7 @@ function Club({ session }) {
           </React.Suspense>
         )}
         {(draft || ((page < 2 || page === 5) && !current.confirmed)) && (
-          <footer data-dirty={!!draft} data-stick={!!draft}>
+          <footer data-dirty={!!draft} data-stick>
             {draft && <Review {...{ current, team }} />}
             {draft && !conflict && <button onClick={clear}>Descartar rascunho</button>}
             {draft && <button disabled={locked} onClick={() => act({ action: 'edit', team }, clear)}>

@@ -34,6 +34,11 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
   const [own,mine]=useState(false)
   // Proposta aceita agora: os rostos trocam de lado quando o servidor confirma.
   const [accepted,accept]=useState('')
+  // Antes de aceitar, a cena do contrato mostra as duas cartas.
+  const [closing,close]=useState(null)
+  const scene=React.useRef(null)
+  const signing=state.offers.find(o=>o.id===closing && o.status==='pending')
+  React.useEffect(()=>{ if(signing && !scene.current.open) scene.current.showModal() },[signing])
   const dealt=state.offers.some(o=>o.id===accepted && o.status==='accept')
   const dealtRow=React.useRef(null)
   React.useEffect(()=>{ if(dealt) dealtRow.current?.scrollIntoView({block:'nearest'}) },[dealt])
@@ -242,13 +247,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
                 <>
                   <button
                     disabled={locked}
-                    onClick={() => {
-                      if (
-                        confirm(o.from + ' · ' + o.names[0] + ' ⇄ ' + o.to + ' · ' + o.names[1] + '?') &&
-                        confirm('Concluir agora? As duas escalações precisarão de nova confirmação.')
-                      )
-                        act({ action: 'accept', id: o.id }, () => accept(o.id))
-                    }}
+                    onClick={() => close(o.id)}
                   >
                     Aceitar
                   </button>
@@ -310,6 +309,28 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
           </>
         )}
       </section>
+      {signing && <dialog ref={scene} className="deal-scene" aria-labelledby="deal-title" onClose={() => close(null)}>
+        <h2 id="deal-title">Fechar negócio?</h2>
+        <div className="deal-cards">
+          {[[signing.from, signing.out, signing.to], [signing.to, signing.want, signing.from]].map(([from, id, to], i) => {
+            const club = state.clubs.find(c => c.id === from), player = club?.players.find(p => p.id === id)
+            const next = state.clubs.find(c => c.id === to)
+            return <div key={from} style={{ '--i': i }}>
+              {player ? <div className="swap-card"><Card team={club} player={player} /></div> : <b>{signing.names[i]}</b>}
+              <p><b>{signing.names[i]}</b><small>{club?.name} → {next?.name}</small></p>
+            </div>
+          })}
+          <Shuffle size={48} />
+        </div>
+        <p>As duas escalações precisarão de nova confirmação.</p>
+        <div className="actions">
+          <button type="button" onClick={() => scene.current.close()}>Voltar</button>
+          <button type="button" className="primary" disabled={locked} onClick={() => {
+            act({ action: 'accept', id: signing.id }, () => accept(signing.id))
+            scene.current.close()
+          }}>Fechar negócio</button>
+        </div>
+      </dialog>}
     </>
   )
 }
