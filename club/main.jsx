@@ -339,6 +339,14 @@ function Club({ session }) {
         {page === 0 && editing && (
             <section className="club-form">
               <h2>Dados do clube</h2>
+              <div className="club-preview" style={{ '--club': team.color, '--club-2': team.bg }} aria-hidden="true">
+                <img src={badge(team)} alt="" />
+                <b>{team.name}</b>
+                <small>{team.creator}</small>
+              </div>
+              <button type="button" className="drawer-close" onClick={() => edit(false)}>
+                Fechar
+              </button>
               <fieldset disabled={locked}>
                 <div className="cols">
                   {[

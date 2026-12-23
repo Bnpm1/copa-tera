@@ -1194,3 +1194,18 @@ A subida e descida das linhas da tabela já existia; o lote não mudou isso.
 | V3 Apresentação na TV | 7,8 | 8,3 | Estádio ao fundo e zoom no setor |
 | V4 Durante o jogo na TV | 8,3 | 8,5 | Rodapé único; números abaixo da lista |
 
+## Segunda passada nas telas fracas
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C15 Fim de jogo, lances | 8,5 | 8,7 | Marca correndo de 0 a 90 |
+| C16 Fim de jogo, estatísticas | 7,0 | 7,3 | Replay em fita não foi feito; duas colunas |
+| C17 Súmula | 7,5 | 8,3 | Escudos batendo ao abrir |
+| C19 Tática | 7,2 | 7,4 | Campo com pouco espaço para os controles ao lado |
+| C23 Carta do atleta | 7,2 | 8,2 | Atributos contando; textura por faixa |
+| C24 Mercado | 6,7 | 7,8 | Carrossel; histórico com mais peso |
+| C35 Ajustes | 6,5 | 7,8 | Textos técnicos ainda visíveis |
+| C36 Estúdio | 6,8 | 7,8 | Medidor de sinal animado; link no topo |
+| K3 Editar clube | 6,8 | 7,9 | Salvar dentro da gaveta; arrastar o escudo |
+| K5 Enquadrar foto | 7,0 | 7,8 | Prévia da carta ao lado |
+

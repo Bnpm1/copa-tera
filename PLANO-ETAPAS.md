@@ -75,6 +75,7 @@ Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegar
 - **Lote 7 (feito):** sorteio confronto a confronto com "Pular", transmitido na Tera TV dentro do pacote `cup` (o `tv/server.js` não mudou); taça e entrada dos escudos antes da edição. Conferido com organizador e espectador, 10 e 13 clubes e com animações reduzidas. Para a TV mostrar, o servidor da Tera TV também precisa ser publicado.
 - **Lote 9 (feito):** palco compacto na Liga, rodadas como placares com as cores dos clubes, forma em bolinhas, nota por faixa, estádio no Ao Vivo sem partida, refletor nas esperas da TV e link escondido quando o convite já vem preenchido.
 - **Lote 8 (feito, após o fim do campeonato):** uma legenda de lance só, que entra deslizando; lances sem caixa; controles apagados até passar o mouse; apresentação sem blocos repetidos; na TV, sem controles nem placar 0:0 durante as escalações.
+- **Segunda passada (feita):** Súmula larga com rostos na linha do tempo, nomes dos clubes nos filtros, Ajustes em duas colunas, Estúdio com monitor, Mercado com vitrine no topo, Editar clube em gaveta com prévia, moldura no enquadrar foto e a carta do site na carta oficial. Faltam: replay em fita, arte própria (lote 10) e juntar Times com Elencos.
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.

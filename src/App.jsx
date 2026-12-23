@@ -4507,13 +4507,14 @@ function archiveSeason(matches){
  return rows
 }
 function leagueNext(l){if(!DIVS.every(d=>l.fixtures[d].games.every(g=>g.result)))return l;const ranked=Object.fromEntries(DIVS.map(d=>[d,standings(l.fixtures[d])]));const groups={};const changes={};DIVS.forEach((d,i)=>{const rows=ranked[d];rows.forEach((r,j)=>{const dest=j<4&&i>0?DIVS[i-1]:j>=16&&i<3?DIVS[i+1]:d;changes[r.id]={from:d,to:dest,rank:j+1};});groups[d]=[];});l.clubs.forEach(t=>groups[changes[t.id].to].push(t.id));const evaluation=championshipBoost(l.clubs,DIVS.flatMap(d=>l.fixtures[d].games),'Liga • Temporada '+l.season),clubs=evaluation.clubs;return {...l,season:l.season+1,round:1,clubs,groups,fixtures:Object.fromEntries(DIVS.map(d=>[d,returnLeg(makeTournament('league',groups[d]))])),archive:[{evaluation:evaluation.summary,season:l.season,champions:Object.fromEntries(DIVS.map(d=>[d,ranked[d][0].id])),changes,ranked,matches:archiveSeason(DIVS.flatMap(div=>archiveMatches(l.fixtures[div],{mode:'league',edition:l.season,div})))},...l.archive]};}
-function ScoreLine({r,home,away,events}){
+function ScoreLine({r,home,away,events,teams=[]}){
+ const all=[...teams,...(r?.teamSnapshot||[]).map(t=>({...t,players:[]}))],face=e=>{const row=r?.stats?.find(p=>p.name===e.name&&p.team===r.teams?.[e.side]);return row&&all.length?<RowFace teams={all} row={row} size={30}/>:'⚽'}
  const goals=(events||r?.events||[]).filter(e=>e.type==='goal'),end=Math.max(90,...goals.map(e=>e.minute||0))
  const unrecorded=!r?.events?.length&&r?.score?.some(x=>x>0)
  return <div className="border-t border-zinc-800 pt-3 text-xs sm:text-sm">
-  {goals.length>0?<div className="goal-line goal-axis" aria-hidden="true"><i className="half" style={{left:100*(r?.firstEnd||45)/end+'%'}}/>{goals.map((e,j)=><span key={j} className="goal" data-side={e.side} style={{left:100*(e.minute||0)/end+'%'}}><b aria-hidden="true">⚽</b><small>{minuteLabel(e)}</small></span>)}</div>
+  {goals.length>0?<div className="goal-line goal-axis" aria-hidden="true"><i className="half" style={{left:100*(r?.firstEnd||45)/end+'%'}}/>{goals.map((e,j)=><span key={j} className="goal" data-side={e.side} style={{left:100*(e.minute||0)/end+'%'}}><b aria-hidden="true">{face(e)}</b><small>{minuteLabel(e)}</small></span>)}</div>
   :<p className="goal-none">{unrecorded?'Gols registrados nas estatísticas':'Nenhum gol'}</p>}
-  <div className="grid grid-cols-2 gap-6">{[0,1].map(i=><div key={i} className={i?'text-right':'text-left'}>{goals.filter(e=>e.side===i).map((e,j)=><div key={j} className="mb-2"><span className="font-bold text-emerald-300">⚽ {e.name} {minuteLabel(e)}</span>{e.assistName&&<div className="text-zinc-400">↳ {e.assistName}</div>}</div>)}{goals.length>0&&!goals.some(e=>e.side===i)&&<span className="text-zinc-500">Não marcou</span>}</div>)}</div>
+  <div className="grid grid-cols-2 gap-6">{[0,1].map(i=><div key={i} className={i?'text-right':'text-left'}>{goals.filter(e=>e.side===i).map((e,j)=><div key={j} className="mb-2"><span className="font-bold text-emerald-300">⚽ {e.name} {minuteLabel(e)}</span>{e.assistName&&<div className="text-zinc-400">↳ {e.assistName}</div>}</div>)}</div>)}</div>
  </div>}
 function MatchScore({home,away,score=[0,0],pen,label}){return <div style={{'--home':home?.color||'#026b85','--away':away?.color||'#2259ae'}} className="tera-score grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-4 text-center sm:gap-6"><div className="flex min-w-0 flex-col items-center gap-1"><TeamCrest team={home} size={74}/><div className="text-sm font-black sm:text-lg">{home?.name||'A definir'}</div>{home?.creator&&home.creator!=='A definir'&&<div className="text-xs text-zinc-400">{home.creator}</div>}<span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-amber-300">OVR {strength(home).ovr.toFixed(1)}</span></div><div><div className="text-xs font-bold uppercase tracking-widest text-amber-400">{label}</div><div key={score.join()} data-changed={score[0]+score[1]>0||undefined} className="tera-digits whitespace-nowrap font-black tabular-nums text-4xl sm:text-6xl">{score[0]} <span className="text-zinc-600">:</span> {score[1]}</div>{pen&&<div className="text-sm font-bold text-amber-400">Pênaltis {pen.join(' × ')}</div>}</div><div className="flex min-w-0 flex-col items-center gap-1"><TeamCrest team={away} size={74}/><div className="text-sm font-black sm:text-lg">{away?.name||'A definir'}</div>{away?.creator&&away.creator!=='A definir'&&<div className="text-xs text-zinc-400">{away.creator}</div>}<span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-amber-300">OVR {strength(away).ovr.toFixed(1)}</span></div></div>}
 function Speed({speed,setSpeed}){return <div className="speed-options flex flex-wrap gap-1">{[.5,1,2,4].map((v,i)=><Btn key={v} aria-label={'Velocidade '+String(v).replace('.',',')+' vezes'} aria-pressed={speed===v} className={speed===v?'!border-amber-500 !text-amber-300':''} onClick={()=>setSpeed(v)}>{['0,5× Lento','1× Normal','2× Rápido','4× Turbo'][i]}</Btn>)}</div>}
@@ -4555,20 +4556,20 @@ function ZonePanel({maps,start}){
  <canvas ref={canvas} width="1000" height="550" role="img"/>
  <small>Uma posição por fase. Mandante ataca para a direita. Tons quentes mostram maior presença.</small></section>
 }
-function ShotReview({events}){
+function ShotReview({events,names}){
  const [side,Side]=useState(-1),[selected,Select]=useState(null)
  const shots=(events||[]).filter(e=>Number.isFinite(e.xG)&&(side===-1||side===e.side))
  if(!events?.some(e=>Number.isFinite(e.xG)))return null
  const best=shots.reduce((a,b)=>!a||a.xG<b.xG?b:a,null)
  const focus=shots.includes(selected)?selected:best
  return <section className="ft-shots"><div className="ft-wire" aria-label="Finalizações">
- {['Todos','Mandante','Visitante'].map((name,i)=><button type="button" key={name} aria-pressed={side===i-1} onClick={()=>{Side(i-1);Select(null)}}>{name}</button>)}
+ {['Todos',names?.[0]||'Mandante',names?.[1]||'Visitante'].map((name,i)=><button type="button" key={name} aria-pressed={side===i-1} onClick={()=>{Side(i-1);Select(null)}}>{name}</button>)}
  </div><strong>{qtd(shots.length,'chute com estimativa','chutes com estimativa')} · {shots.reduce((v,e)=>v+e.xG,0).toFixed(2).replace('.',',')} xG</strong>
  <div className="ft-bars">{shots.map((x,j)=><button key={j} type="button" data-side={x.side} aria-pressed={x===focus} onClick={()=>Select(x)}
  aria-label={x.minute+' minutos, '+Math.round(x.xG*100)+'%, '+x.text}><span style={{height:6+Math.round(54*x.xG)}}/>{x.minute}′</button>)}</div>
  <p aria-live="polite">{focus?<><b>{focus===best?'Maior chance · ':''}{Math.round(focus.xG*100)}%</b> {focus.text}</>:'Sem finalizações com estimativa.'}</p></section>
 }
-function ResultDetails({r,hideRatings,teams,noBest}){return <>{!hideRatings&&!noBest&&<MatchBest r={r} teams={teams}/>}<ShotReview events={r.events}/><PlayerZones maps={fieldData.get(r)}/><MatchStats events={r.events} clubs={r.teamSnapshot}/><Discipline events={r.events}/>{!hideRatings&&<PlayerRatings r={r} teams={teams}/>}</>}
+function ResultDetails({r,hideRatings,teams,noBest}){return <>{!hideRatings&&!noBest&&<MatchBest r={r} teams={teams}/>}<ShotReview events={r.events} names={r.teamSnapshot?.map(t=>t.name)}/><PlayerZones maps={fieldData.get(r)}/><MatchStats events={r.events} clubs={r.teamSnapshot}/><Discipline events={r.events}/>{!hideRatings&&<PlayerRatings r={r} teams={teams}/>}</>}
 // Fim de jogo: placar gigante, vencedor aceso, craque e o próximo passo.
 function FullTime({r,home,away,score,pen,label,children}){
  const lead=score[0]-score[1]||(pen?pen[0]-pen[1]:0)
@@ -4587,9 +4588,10 @@ function TransferWall({session}){
  const open=session.state?.offers?.filter(o=>o.status==='pending').length||0
  return <div className="transfer-wall">
   <header className="transfer-hero"><Shuffle size={56}/><div><h1>Janela de trocas</h1><p>{open?qtd(open,'proposta aguardando resposta','propostas aguardando resposta'):'Nenhuma proposta em aberto'}</p></div><a className="transfer-go" href="/club/" target="_blank" rel="noopener">Abrir central de trocas <ChevronRight size={20}/></a></header>
-  {failed?<p role="alert">Não foi possível consultar as trocas. Confira a conexão.</p>:!rows?<p role="status">Consultando trocas…</p>:!rows.length?<Empty icon={Shuffle} title="Nenhuma troca concluída ainda">A primeira troca entre presidentes aparece aqui, carta contra carta.</Empty>:
-  <div className="transfer-grid">{rows.map((o,i)=><article key={o.id} style={{'--i':i}}>{card(o.want,o.from)}<Shuffle size={28}/>{card(o.out,o.to)}</article>)}</div>}
   {rows&&rows.length<4&&clubs.length>0&&<section className="showcase" aria-label="Vitrine"><h3>Na vitrine</h3><div>{clubs.flatMap(t=>t.players.map(p=>({t,p}))).sort((a,b)=>b.p.ovr-a.p.ovr).slice(0,8).map(({t,p},i)=><figure key={p.id} style={{'--i':i}}><PlayerFoil team={t} p={p} pos={p.pos}/><figcaption><TeamCrest team={t} size={20}/>{t.name}</figcaption></figure>)}</div></section>}
+  {failed?<p role="alert">Não foi possível consultar as trocas. Confira a conexão.</p>:!rows?<p role="status">Consultando trocas…</p>:!rows.length?<div className="trade-wait"><i aria-hidden="true">?</i><Shuffle size={32}/><i aria-hidden="true">?</i><h3>Nenhuma troca concluída ainda</h3><p>A primeira troca entre presidentes aparece aqui, carta contra carta.</p></div>:
+  <div className="transfer-grid">{rows.map((o,i)=><article key={o.id} style={{'--i':i}}>{card(o.want,o.from)}<Shuffle size={28}/>{card(o.out,o.to)}</article>)}</div>}
+  
  </div>
 }
 function MatchBest({r,teams=[]}){
@@ -4875,8 +4877,8 @@ function GameReport({r,teams,onClose}){
  const [home,away]=r.teams.map((id,i)=>teamOf(teams,id)||r.teamSnapshot?.[i])
  return <Modal title={r.stage||'Súmula'} onClose={onClose}><div className="game-report" style={{'--home':home?.color,'--away':away?.color}}><div className="report-score"><TeamCrest team={home} size={64}/><strong>{home?.name}</strong><b>{r.score.join(' × ')}{r.pen&&<small>Pênaltis {r.pen.join(' × ')}</small>}</b><strong>{away?.name}</strong><TeamCrest team={away} size={64}/></div>
  <div className="report-tabs" role="group" aria-label="Partes da súmula">{[['resumo','Resumo'],['lances','Lances e notas']].map(([id,label])=><button key={id} type="button" aria-pressed={part===id} onClick={()=>Part(id)}>{label}</button>)}</div>
- <div className="report-part" key={part}>{part==='resumo'?<>{r.events?.some(e=>e.type==='goal')&&<ScoreLine r={r}/>}<MatchBest r={r} teams={teams}/><MatchStats events={r.events}/><Discipline events={r.events}/></>
- :<><ArchiveReplay r={r} names={[home?.name,away?.name]}/><ShotReview events={r.events}/><PlayerZones maps={fieldData.get(r)}/><PlayerRatings r={r} teams={teams}/></>}</div></div></Modal>
+ <div className="report-part" key={part}>{part==='resumo'?<>{r.events?.some(e=>e.type==='goal')&&<ScoreLine r={r} teams={teams}/>}<MatchBest r={r} teams={teams}/><MatchStats events={r.events} clubs={[home,away]}/><Discipline events={r.events}/></>
+ :<><ArchiveReplay r={r} names={[home?.name,away?.name]}/><ShotReview events={r.events} names={[home?.name,away?.name]}/><PlayerZones maps={fieldData.get(r)}/><PlayerRatings r={r} teams={teams}/></>}</div></div></Modal>
 }
 const starOf=t=>tacticalLineup(t).map(z=>z.player).filter(Boolean).sort((a,b)=>b.ovr-a.ovr)[0]
 // Todos os encontros entre os dois, em qualquer competição, e a fase de cada um.
@@ -5323,7 +5325,7 @@ function PlayerCard({p,t}){
  const change=p.ovr-(p.initialOvr??p.ovr);
  return <div className="athlete-view"><header className="identity-pin"><TeamCrest team={t} size={32}/><strong>{p.name}</strong><span>{p.pos} · {p.ovr} OVR</span></header><div style={{'--club':t.color,borderColor:p.ovr>=85?'#87f8ff':p.ovr>=75?'#facc64':p.ovr>=65?'#cbd5e1':'#d59c78'}} className="player-pass relative overflow-hidden rounded-2xl border p-5" >
  <div className="card-ribbon"><span> {p.ovr>=85?'Diamante':p.ovr>=75?'Ouro':p.ovr>=65?'Prata':'Bronze'} • {p.pos}</span><span>{trait(p)}</span></div>
- <div className="flex justify-between items-center"><div className="kit-mark" aria-hidden="true"><Portrait p={p} team={t}/></div><div><div className="text-5xl font-black text-amber-300">{p.ovr}</div><div className="font-bold">{p.pos}</div></div><TeamCrest team={t} size={78}/></div><div className="mt-3 text-2xl font-black">{p.name}</div><div className="text-sm text-zinc-400">{t.name}</div><div className="mt-3 rounded bg-amber-500/10 p-2 text-sm text-amber-300">✦ {p.aura}{p.competitionDevelopment?.some(x=>x.average>=8)&&<strong className="block">★ Destaque • média 8+</strong>}{p.careerGames>=50&&<strong className="block">◆ Veterano • {qtd(p.careerGames,'jogo','jogos')}</strong>}</div><div className="mt-4 grid grid-cols-3 gap-2">{(p.pos==='GOL'?[['ELA','div'],['MAN','hand'],['REP','kick'],['REF','ref'],['POS','gpos'],['RIT','acc']].map(([a,k])=>[a,Math.round(detailValue(withDetails(p).detail,k))]):['RIT','CHU','PAS','DRI','DEF','FÍS'].map((a,i)=>[a,groupRatings(withDetails(p).detail)[i]])).map(([a,v])=><div key={a} className="rounded bg-black/30 p-2 text-center"><div className="text-xs text-zinc-400">{a}</div><div className="text-xl font-black">{v}</div><progress value={v} max="99" aria-label={a}/></div>)}</div></div>
+ <div className="pass-foil"><PlayerFoil team={t} p={p} pos={p.pos}/></div><div className="text-sm text-zinc-400 text-center">{t.name}</div><div className="mt-3 rounded bg-amber-500/10 p-2 text-sm text-amber-300">✦ {p.aura}{p.competitionDevelopment?.some(x=>x.average>=8)&&<strong className="block">★ Destaque • média 8+</strong>}{p.careerGames>=50&&<strong className="block">◆ Veterano • {qtd(p.careerGames,'jogo','jogos')}</strong>}</div><div className="mt-4 grid grid-cols-3 gap-2">{(p.pos==='GOL'?[['ELA','div'],['MAN','hand'],['REP','kick'],['REF','ref'],['POS','gpos'],['RIT','acc']].map(([a,k])=>[a,Math.round(detailValue(withDetails(p).detail,k))]):['RIT','CHU','PAS','DRI','DEF','FÍS'].map((a,i)=>[a,groupRatings(withDetails(p).detail)[i]])).map(([a,v])=><div key={a} className="rounded bg-black/30 p-2 text-center"><div className="text-xs text-zinc-400">{a}</div><div className="text-xl font-black">{v}</div><progress value={v} max="99" aria-label={a}/></div>)}</div></div>
  <GrowthPlot p={p}/>{p.collective!=null&&<small>Último ajuste coletivo de atributos · {p.collective>0?'+':''}{p.collective.toFixed(2)}</small>}<div className="growth-strip"><span>OVR inicial <b>{p.initialOvr??p.ovr}</b></span><strong>{change>0?'+':''}{change} OVR</strong><span>Atual <b>{p.ovr}</b></span></div>
  <Panel className="p-4"><div className="ft-attributes">{Object.entries({pace:'Ritmo',pass:'Passe',finish:'Finalização',dribble:'Drible',defend:'Defesa',keeper:'Goleiro'}).filter(([k])=>k!=='keeper'||p.pos==='GOL').map(([k,label])=>{
  const value=Math.round(ability(p,k))
@@ -6393,7 +6395,7 @@ function rememberField(session){
    }
   })
  }
- fieldData.set(r,r.stats.map(p=>({name:(p.team===session.home.id?'Mandante':'Visitante')+' · '+p.name,cells:cells.get(p.id)[0],periods:cells.get(p.id).slice(1)})))
+ fieldData.set(r,r.stats.map(p=>({name:(p.team===session.home.id?session.home.name:session.away.name)+' · '+p.name,cells:cells.get(p.id)[0],periods:cells.get(p.id).slice(1)})))
  recordClips(r,timeline,session.home)
 }
 function goalLog(t,clips=false){
@@ -6767,7 +6769,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
  if(!cupMode&&!secret)return null;
  return <><button type="button" className="studio-trigger" aria-label="Transmitir na TERA TV" aria-pressed={!!secret} onClick={()=>Open(true)}><Radio size={16}/>{secret?count:'TV'}</button>
  {open&&<StudioDialog onClose={()=>Open(false)}>
- <section className="studio-card" data-air={!!secret}>{secret&&<span className="on-air">No ar</span>}<b>{secret?status:'Canal do espectador'}</b>
+ <section className="studio-card" data-air={!!secret}>{secret&&<div className="studio-monitor" aria-hidden="true"><i/><i/></div>}{secret&&<span className="on-air">No ar</span>}<b>{secret?status:'Canal do espectador'}</b>
  <p>{secret?<><strong className="studio-audience">{count}</strong>{' assistindo · '}</>:null}{secret?(official?.done?'Partida encerrada':tab==='live'&&official?(official.kind==='friendly'?'Transmitindo amistoso':'Transmitindo a Copa'):'Aguardando Copa ou amistoso ao vivo'):'O mesmo link transmite a Copa e os amistosos ao vivo. Para um amistoso, abra Amistoso, escolha os clubes e clique em Iniciar amistoso. Não é preciso criar uma Copa.'}</p>
  {secret&&<><small className="block" role="status">{health}</small>{betting!==null&&<small className="block" role="status">{betting&&settles===false?'Apostas fechadas. Esta Copa não está ligada ao TeraClub.':betting?'Apostas abertas · pagamento automático no fim de cada jogo':'Apostas fechadas. Saia e entre de novo como administrador para abrir.'}</small>}
  {chat&&<StudioChat chat={chat} send={post}/>}
