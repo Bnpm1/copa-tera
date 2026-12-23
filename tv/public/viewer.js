@@ -122,6 +122,34 @@ function clubWall(el,...head){
  box.append(...head,wall)
  return box
 }
+// Sorteio ao vivo: chega dentro do pacote da Copa, com os mesmos tempos da tela do organizador.
+let drawClosed
+function drawStage(d){
+ let box=$('#draw-stage')
+ const draw=d.draw
+ if(!draw||draw.id===drawClosed){box?.remove();return}
+ if(box?.dataset.id!==String(draw.id)){
+  box?.remove()
+  box=node('section','');box.id='draw-stage';box.dataset.id=draw.id
+  box.setAttribute('aria-label','Sorteio da fase preliminar')
+  const list=node('div',''),close=node('button','Fechar')
+  draw.pairs.forEach((pair,i)=>{
+   const card=node('article','');card.style.setProperty('--i',i)
+   card.append(node('small','Preliminar · Jogo '+(i+1)))
+   for(const id of pair){
+    const name=d.clubs?.find(c=>c[0]===id)?.[1]||id,side=node('p','')
+    side.style.setProperty('--club',brighten(d.clubs?.find(c=>c[0]===id)?.[2]))
+    side.append(badge(id,name),node('b',name));card.append(side)
+   }
+   card.children[1].after(node('em','×'))
+   list.append(card)
+  })
+  close.type='button';close.onclick=()=>{drawClosed=draw.id;box.remove()}
+  box.append(node('small','COPA TERA / EDIÇÃO '+d.edition),node('h2','Sorteio oficial'),list,close)
+  document.body.append(box)
+ }
+ box.classList.toggle('done',!!draw.skip)
+}
 const viewBracket=()=>{const b=node('button','Ver chaveamento');b.onclick=()=>select('cup');return b}
 function intermission(el){
  el.hidden=false
@@ -1279,7 +1307,7 @@ function connect(){
    }
    panel.receive(d)
    if(d.type==='count')put('#audience',d.count+' online')
-   if(d.type==='cup')bracket(d)
+   if(d.type==='cup'){bracket(d);drawStage(d)}
    if(d.type==='info')show(d)
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){clearPlayback();direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}

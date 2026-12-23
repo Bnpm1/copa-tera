@@ -1164,3 +1164,12 @@ Só as telas que mudaram receberam nota nova, pelos mesmos seis pilares, em capt
 
 Menu Times 6,4 → 7,6. Copa e Liga 7,6 → 7,7. Site 7,7 → 7,8. A fusão de Times com Elencos (C26) não foi feita.
 
+## Lote 7 (sorteio e abertura)
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C4 Antes de criar a edição | 7,7 | 8,0 | Arte de abertura de temporada; campeão anterior ainda com muito vazio |
+| C5 Criar campeonato | 6,3 | 7,3 | A janela ainda rola a 768 px de altura; botões de montagem acima dos jogos; passo 1 sem mudança |
+
+Menu Campeonato 7,6 → 7,8. Copa e Liga segue 7,7 e o site 7,8. O palco do sorteio na Tera TV é tela nova e não entrou nas médias.
+
