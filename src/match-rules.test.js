@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defensiveAI, foulAreaBoost, isPenaltyArea, penaltyFlight} from './match-rules.js';
+import {bestSpace, defensiveAI, foulAreaBoost, isPenaltyArea, penaltyFlight, shotOdds, spaceControl} from './match-rules.js';
 
 test('a área de pênalti respeita a orientação dos dois ataques', () => {
   assert.equal(isPenaltyArea({x:900,y:275},0), true);
@@ -37,4 +37,24 @@ test('chute no meio nunca sai ao lado do gol', () => {
   }
   assert.equal(seen['0:wide'], undefined);
   for (const key of ['0:goal', '0:over', '0:save', '-1:wide', '1:wide', '-1:goal', '1:goal']) assert.ok(seen[key] > 20, key);
+});
+
+test('a chance de gol cresce perto, no centro e com espaço, em qualquer OVR', () => {
+  const at = (x, y, extra = {}) => shotOdds({x, y, side:0, gap:60, open:40, ...extra});
+  assert.ok(at(900, 275) > at(800, 275) && at(800, 275) > at(650, 275));
+  assert.ok(at(900, 275) > at(900, 400));
+  assert.ok(at(900, 275, {gap:15}) < at(900, 275));
+  assert.ok(at(900, 275, {edge:20}) > at(900, 275));
+  assert.ok(at(900, 275) > .3 && at(650, 275) < .06);
+  // O lado do campo não muda a conta.
+  assert.equal(shotOdds({x:900,y:260,side:0}), shotOdds({x:100,y:260,side:1}));
+});
+
+test('o mapa de espaço favorece quem chega primeiro', () => {
+  const a = {x:500, y:275, speed:110, react:60}, b = {x:700, y:275, speed:110, react:60};
+  assert.ok(spaceControl({x:520, y:275}, [a], [b]) > .9);
+  assert.ok(spaceControl({x:690, y:275}, [a], [b]) < .1);
+  assert.ok(Math.abs(spaceControl({x:600, y:275}, [a], [b]) - .5) < .01);
+  assert.equal(spaceControl({x:600, y:275}, [a], []), 1);
+  assert.equal(bestSpace([{x:520,y:275},{x:690,y:275}], [a], [b], () => 1).x, 520);
 });

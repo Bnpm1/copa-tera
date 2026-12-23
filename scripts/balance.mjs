@@ -10,7 +10,7 @@ const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURA
 let seed=Number(process.env.SEED||1234);
 const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const {TACTICS,athlete,simulate,strength}=Function('Math','defensiveScale','inPenaltyArea','foulAreaBoost','penaltyFlight','advanceMatchEnd','shouldPlayExtraTime',source+'\nreturn {TACTICS,athlete,simulate,strength}')(rng,rules.defensiveAI,rules.isPenaltyArea,rules.foulAreaBoost,rules.penaltyFlight,extra.advanceMatchEnd,extra.shouldPlayExtraTime);
+const {TACTICS,athlete,simulate,strength}=Function('Math','defensiveScale','inPenaltyArea',...Object.keys(rules),...Object.keys(extra),source+'\nreturn {TACTICS,athlete,simulate,strength}')(rng,rules.defensiveAI,rules.isPenaltyArea,...Object.values(rules),...Object.values(extra));
 let formation='4-3-3';
 function club(id,ovr){
  return {id,name:id,formation,players:TACTICS[formation].map(([pos],i)=>({...athlete('base'+i,'Atleta '+i,pos,ovr),id:id+i}))};

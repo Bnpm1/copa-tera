@@ -29,3 +29,52 @@ export function penaltyFlight(chance, random = Math.random, live = false) {
   const diveY = 275 + dive * (dive === 0 ? 0 : live ? 20 + 14 * roll : outcome === 'save' ? Math.abs(aimY - 275) : 32);
   return {outcome, aimY, aimHeight, diveY, lane: sign, diveLane: dive, matched, probability: chance, success: outcome === 'goal'};
 }
+
+// Calibração da partida Ao Vivo num lugar só. Nada aqui vale para a Liga em lote.
+// scripts/ajustar-motor.mjs testa valores novos sem editar o arquivo.
+export const LIVE = {
+  shot: {        // decisão de finalizar
+    base: -.62, angle: 1.05, range: .0105, crowd: .75, keeper: .55, skill: .021, header: .5,
+    take: .17,   // chance de gol a partir da qual o portador finaliza
+    square: .06, // quanto o companheiro precisa ter a mais para receber o passe
+  },
+  space: {reach: 26, react: .16, sharp: 5.2}, // mapa de espaço
+};
+
+const limit = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// Chance de gol por posição (xG) usada na decisão. O gol continua saindo da física da bola.
+// `gap` é a distância do marcador, `open` a folga do caminho até o gol,
+// `edge` a finalização menos o goleiro e `off` o quanto o goleiro está fora do centro.
+export function shotOdds({x, y, side, gap = 60, open = 30, edge = 0, off = 0, header = false}, tune = LIVE.shot) {
+  const dx = Math.max(1, side ? x - 25 : 975 - x), dy = y - 275;
+  const arc = Math.atan2(90 * dx, dx * dx + dy * dy - 2025);
+  const z = tune.base + tune.angle * Math.min(arc, 1.8) * 1.5 - tune.range * Math.max(0, Math.hypot(dx, dy) - 60)
+    - tune.crowd * (limit(1 - gap / 70, 0, 1) + limit(1 - open / 24, 0, 1)) + tune.keeper * limit(off / 45, 0, 1)
+    + tune.skill * limit(edge, -40, 40) - (header ? tune.header : 0);
+  return 1 / (1 + Math.exp(-z));
+}
+
+// Mapa de espaço: probabilidade de `mine` chegar antes de `theirs` a um ponto.
+// Cada jogador traz posição, velocidade (unidades por segundo) e reação (0 a 100).
+export function arrivalTime(p, point, tune = LIVE.space) {
+  const gap = Math.max(0, Math.hypot(p.x - point.x, p.y - point.y) - tune.reach * .5);
+  return gap / Math.max(1, p.speed) + tune.react * (1.5 - (p.react ?? 60) / 100);
+}
+export function spaceControl(point, mine, theirs, delay = 0, tune = LIVE.space) {
+  const first = group => group.reduce((best, p) => Math.min(best, arrivalTime(p, point, tune)), Infinity);
+  // Quem chega antes da bola espera por ela.
+  const a = Math.max(delay, first(mine)), b = Math.max(delay * .92, first(theirs));
+  if (!Number.isFinite(b)) return 1;
+  if (!Number.isFinite(a)) return 0;
+  return 1 / (1 + Math.exp(tune.sharp * (a - b)));
+}
+// Melhor ponto de uma grade grossa para atacar o espaço.
+export function bestSpace(points, mine, theirs, value, delay = () => 0, tune = LIVE.space) {
+  let best = null;
+  for (const point of points) {
+    const control = spaceControl(point, mine, theirs, delay(point), tune), score = control * value(point);
+    if (!best || score > best.score) best = {...point, control, score};
+  }
+  return best;
+}
