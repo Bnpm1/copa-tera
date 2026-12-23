@@ -1230,3 +1230,9 @@ A aba de clube saiu de "Artilharia & Elencos", que agora é só "Artilharia". En
 |---|---|---|
 | C26 Elencos: clubes e campinho | 7,3 | removida (função em Times) |
 
+## Replay em fita (C15 e Súmula)
+
+A lista de seletores virou uma fita com um minicampo por lance (onde foi, cor do clube, minuto e jogador). C15: 8,7 → 8,9 (nota de quem fez, a confirmar numa reavaliação).
+
+A inscrição de atleta não aparece no app publicado, porque ele sempre abre com login de administrador. Já era assim antes da fusão.
+

@@ -2431,3 +2431,11 @@ body>main .grid aside ol>li:first-child{font-size:17px;line-height:1.35}
 .field>.shape-news b,.pitch-wrap>.shape-news b{font-size:11px}
 .field>.shape-news svg,.pitch-wrap>.shape-news svg{max-width:26px;max-height:30px}
 .pitch-wrap{position:relative}
+
+/* Replay em fita */
+:root:root .tera-shell .moment-strip.film-strip{flex-wrap:nowrap;max-height:none;overflow-x:auto;gap:8px}
+:root:root .tera-shell .film-strip>button{flex:0 0 148px;display:flex;flex-direction:column;gap:3px;padding:6px;text-align:left;overflow:hidden}
+.film-strip svg{width:100%;display:block;background:#17543a;border-radius:3px;fill:none;stroke:#ffffff55;stroke-width:1}
+.film-strip .film-ball{stroke:#fff;stroke-width:2}
+.film-strip span,.film-strip small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.film-strip small{font-weight:500;color:inherit;font-size:11px}
