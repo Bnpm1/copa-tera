@@ -20,7 +20,8 @@ import crests from '../src/official-crests'
 import { PlayerFoil, PlayerPortrait } from '../src/PlayerFoil'
 import { artFinder } from '../src/card-art'
 import { StadiumArt } from '../src/Stadium'
-import { slideTab } from '../tv/public/motion'
+import { slideTab, enter, liveCards } from '../tv/public/motion'
+liveCards()
 import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
 import { options, compress } from './editor'
@@ -109,6 +110,8 @@ function Club({ session }) {
     [busy, wait] = useState(false),
     [message, notify] = useState('')
   const nav = React.useRef(null)
+  const screen = React.useRef(null)
+  React.useLayoutEffect(() => enter(screen.current), [page])
   React.useLayoutEffect(() => slideTab(nav.current, nav.current?.querySelector('[aria-current]')), [page])
   function tab(index) {
     openInbox(0)
@@ -235,7 +238,7 @@ function Club({ session }) {
           </button>
         </div>
       </header>
-      <main>
+      <main ref={screen}>
         {state.frozen && <p className="warn">Preparação congelada pela organização.</p>}
         {!admin && state.blocked?.includes(id) && (
           <p className="warn">Edições e propostas suspensas pela organização.</p>

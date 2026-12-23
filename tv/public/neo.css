@@ -1641,6 +1641,12 @@ body>main .ceremony>.laureate{animation:rise .45s 1.4s var(--ease) backwards}
  :root:root body>main>:is(#lobby,#pre){padding:24px 18px}
 }
 
+/* ───────── Noite de Final: varredura e carta viva ───────── */
+.tv-sweep{position:fixed;z-index:80;top:0;bottom:0;left:0;width:30vw;pointer-events:none;background:linear-gradient(90deg,transparent,#19e3ff14 45%,#ffffff26 50%,#ff3b6b14 55%,transparent)}
+.player-foil{transition:transform .22s var(--ease),filter .22s}
+.player-foil[data-live]{z-index:5;transform:perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.06);transition-duration:.08s;filter:drop-shadow(0 16px 18px #000b) drop-shadow(0 0 10px #ffeaa066)}
+.player-foil>.foil-glare{position:absolute;inset:0;z-index:4;pointer-events:none;clip-path:var(--crest);mix-blend-mode:screen;background:radial-gradient(circle at var(--shine-x) var(--shine-y),#ffffff8c,#7befff2e 24%,transparent 52%)}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}

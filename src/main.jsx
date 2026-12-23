@@ -4,6 +4,8 @@ import './index.css'
 import '../tv/public/broadcast.css'
 import '../tv/public/arcade.css'
 import '../tv/public/neo.css'
+import { liveCards } from '../tv/public/motion.js'
+liveCards()
 const engine = () => new Worker(new URL('./live-engine.js', import.meta.url), { type: 'module' })
 const root = createRoot(document.getElementById('root'))
 // Gestão da Copa, do TeraClub e das contas da Tera TV em um só lugar.

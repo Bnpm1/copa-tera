@@ -3,7 +3,8 @@ import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {photoURL} from './photos.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
-import {slideTab,arrive} from './motion.js'
+import {slideTab,enter,liveCards} from './motion.js'
+liveCards()
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
@@ -55,7 +56,7 @@ function select(tab){
  $('#match').classList.toggle('stats-only',view==='stats')
  slideTab($('nav'),$('nav [aria-pressed=true]'))
  // A transmissão entra direto, para não pesar no campo.
- if(opened&&view!=='live')arrive(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
+ if(opened&&view!=='live')enter(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
  if(view==='live'&&current)paint(performance.now())
 }
 document.querySelector('nav').addEventListener('keydown',e=>{

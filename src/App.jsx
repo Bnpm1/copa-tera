@@ -10,7 +10,7 @@ import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {directLink} from '../tv/public/direct.js';
-import {slideTab} from '../tv/public/motion.js';
+import {slideTab,enter} from '../tv/public/motion.js';
 import {createOverlay,dangerWatch,noticeFor} from '../tv/public/events-overlay.js';
 import {supportBeat} from '../tv/public/atmosphere.js';
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,drawTrends,drawRadar,shirtDesign,matchKits,brighten,apart,crowdSurge,ARENA,auraSector} from '../tv/public/pitch.js';
@@ -7011,6 +7011,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  const [pins,Pins]=useState(()=>{try{const p=JSON.parse(localStorage.getItem('tera-pins'));if(Array.isArray(p)&&p.length===2&&new Set(p).size===2&&p.every(k=>TABS.slice(1).some(x=>x[0]===k)))return p}catch{}return ['friendly','live']});
  const [jump,Jump]=useState(null)
  const content=useRef(null)
+ React.useLayoutEffect(()=>enter(content.current),[tab,mode,ready])
  useEffect(()=>{
   const key=e=>{
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('[role="dialog"],dialog[open]')&&ready===true&&!busy){
