@@ -1154,3 +1154,13 @@ Só as telas que mudaram receberam nota nova, pelos mesmos seis pilares, em capt
 
 **Meta 9:** só 2 das 61 telas estão em 9 (os dois gols). Os lotes que faltam (5, 7, 8, 9 e 10) não bastam para levar as médias a 9 sem arte nova e um segundo acabamento nas telas já mexidas.
 
+## Lote 5 (Times)
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C18 Identidade | 7,7 | 8,2 | Fundo com a cor do clube e cartas entrando ao trocar |
+| C19 Tática | 6,0 | 7,2 | Sem animação dos jogadores; textos de ajuda miúdos |
+| C20 Elenco | 5,5 | 7,3 | Campos com cara de cadastro; linha salva sem retorno visual |
+
+Menu Times 6,4 → 7,6. Copa e Liga 7,6 → 7,7. Site 7,7 → 7,8. A fusão de Times com Elencos (C26) não foi feita.
+

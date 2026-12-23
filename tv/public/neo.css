@@ -2267,3 +2267,21 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .tera-shell[data-quiet=true] .moment-strip>button{animation:none!important}
 :root:root .club main>footer[data-dirty=false]{display:flex;justify-content:flex-end;padding:10px 14px}
 :root:root .club main>footer[data-dirty=false] button{flex:0 0 auto;width:auto}
+
+/* Times */
+.squad-face{display:flex;align-items:center;gap:10px}
+.squad-face .face{box-shadow:0 0 0 2px var(--club)}
+:root:root .tera-shell .squad-table tbody tr{box-shadow:inset 3px 0 0 var(--club)}
+:root:root .tera-shell .squad-table td:nth-child(4)>div{font:700 24px/1 var(--display)}
+.roster-edit{max-width:1100px;margin-inline:auto}
+@media(hover:hover){
+ .squad-table .row-actions{opacity:0;translate:8px 0;transition:opacity .15s,translate .15s}
+ .squad-table tr:hover .row-actions,.squad-table tr:focus-within .row-actions{opacity:1;translate:none}
+}
+@media(min-width:1000px){
+ :root:root .tera-shell .ft-plan{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+ .ft-plan>.plan-field{order:-1;grid-column:2;grid-row:1;max-width:none}
+ .ft-plan>:first-child{grid-column:1;grid-row:1}
+}
+.club-edit>summary{font-size:16px;font-weight:700;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.squad-table .row-actions{transition:none}}
