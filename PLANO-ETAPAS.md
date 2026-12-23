@@ -12,7 +12,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
 | 5 | Avaliação de direção de arte (sem mudar código) | Feita nesta branch: site 7,6 |
-| 6+ | Um lote aprovado da avaliação por vez | Lotes 1 a 3 feitos na branch; em andamento até 9 |
+| 6+ | Um lote aprovado da avaliação por vez | Lotes 1, 2, 3 e 6 feitos na branch; em andamento até 9 |
 
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
@@ -69,6 +69,7 @@ Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegar
 - **Lote 1 (feito):** craque da partida na TV com carta e nome sem quebrar; chutes do placar ao vivo iguais aos das Estatísticas; "Todas · N" conta o que a lista mostra; Importar indisponível sem área de envio. Conferido na tela; build e `tv/test.js` passam. `scripts/tv.cjs` ajustado ao novo texto da nota (não rodado).
 - **Lote 2 (feito):** no fim do jogo na TV o craque vem antes do próximo jogo; festa do campeão em tela cheia na Copa e na TV, com raios e carta dos premiados. Conferido na tela em 1366 px; build e `tv/test.js` passam.
 - **Lote 3 (feito):** aceitar troca abre a cena "Fechar negócio" com as duas cartas; "Confirmar escalação" sempre à vista. Troca conferida na tela. `scripts/club-browser.mjs` já falhava antes na leitura por IA (texto "Apenas formação e vagas" não existe e "Ler imagem" fica desligado), então o teste não chega às trocas.
+- **Lote 6 (feito):** Organização com grade de escudos; "Ajustes" mais largo, com leitura primeiro; Estúdio com "No ar" e público em destaque; "Ir para" com cor por item. Conferido na tela; build passa.
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.

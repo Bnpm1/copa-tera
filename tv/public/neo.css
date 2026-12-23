@@ -2229,3 +2229,26 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .deal-scene .actions{justify-content:center;margin-top:18px}
 @keyframes deal-in{from{opacity:0;transform:translateY(28px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.deal-cards>div{animation:none}}
+
+/* Telas de sistema */
+.org-summary{grid-template-columns:1fr 1fr}
+.org-summary>.org-ready{grid-column:1/-1}
+:root:root .org-ready>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+:root:root .org-ready span{flex-direction:column;justify-content:center;gap:8px;padding:14px 8px;border-radius:8px;text-align:center;font-size:14px;animation:rise .4s var(--ease) backwards}
+:root:root .org-ready span>:first-child{width:60px!important;height:60px!important;object-fit:contain}
+:root:root #root [role=dialog]:has(.tera-settings){width:min(100%,760px);max-width:760px}
+.tera-settings{display:flex;flex-direction:column}
+.tera-settings>.df-reader{order:-1}
+.studio-card .on-air{width:max-content;white-space:nowrap;display:inline-flex!important;align-items:center;gap:8px;margin:0 12px 8px 0;padding:6px 14px;border-radius:4px;background:#d81e46;color:#fff;font:700 18px/1 var(--display);text-transform:uppercase}
+.studio-card .on-air::before{content:'';width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1.4s steps(2,jump-none) infinite}
+.studio-audience{margin-right:4px;font:700 48px/1 var(--display);color:var(--cyan);vertical-align:-4px}
+@keyframes blink{50%{opacity:.2}}
+:root:root .cv-jump>button{--area:#35e4ff;min-height:52px;font-size:16px;border-left:4px solid var(--area);animation:rise .3s var(--ease) backwards}
+.cv-jump>button:nth-child(4n+2){--area:#ffcf4a!important}
+.cv-jump>button:nth-child(4n+3){--area:#ff6f9d!important}
+.cv-jump>button:nth-child(4n){--area:#4ade9a!important}
+.cv-jump>button>svg{width:24px;height:24px;color:var(--area)}
+:root:root .cv-jump>button:focus-visible{background:#ffffff1a;translate:4px 0}
+.cv-jump>button:nth-child(-n+4){animation-delay:.05s}.cv-jump>button:nth-child(n+5){animation-delay:.1s}.cv-jump>button:nth-child(n+9){animation-delay:.15s}
+@media(prefers-reduced-motion:reduce){:root:root :is(.org-ready span,.cv-jump>button),.studio-card .on-air::before{animation:none!important}}
+.tera-shell[data-quiet=true] :is(.org-ready span,.cv-jump>button),.tera-shell[data-quiet=true] .on-air::before{animation:none!important}
