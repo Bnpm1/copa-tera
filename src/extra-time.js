@@ -31,7 +31,9 @@ export function clockLabel(seconds, period = 1) {
   return (time > limit ? limit / 60 + '+' : '') + String(Math.floor(rest / 60)).padStart(2, '0') + ':' + String(rest % 60).padStart(2, '0');
 }
 // Pausa mostrada depois do último lance de cada tempo.
-export function breakAfter({minute, firstEnd, secondEnd, extraHalf} = {}) {
+export function breakAfter(event) {
+  // Nos pênaltis não há lance: a transmissão passa null.
+  const {minute, firstEnd, secondEnd, extraHalf} = event || {};
   if (!minute) return null;
   if (minute === firstEnd) return {ms: 4000, banner: 'INTERVALO', label: 'INTERVALO  •  Troca de campo'};
   if (minute === secondEnd) return {ms: 4000, banner: 'PRORROGAÇÃO', label: 'PRORROGAÇÃO  •  Mais dois tempos'};

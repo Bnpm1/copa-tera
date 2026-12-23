@@ -39,4 +39,5 @@ test('há pausa no intervalo, antes da prorrogação e na troca de lado', () => 
   assert.deepEqual([47,94,109].map(minute => breakAfter({...marks, minute}).ms), [4000,4000,2500]);
   assert.equal(breakAfter({...marks, minute:60}), null);
   assert.equal(breakAfter(undefined), null);
+  assert.equal(breakAfter(null), null);
 });
