@@ -11,8 +11,8 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 2 | Transmissão em segundo plano e carta do gol na Tera TV | Feita nesta branch, ainda fora da `main` |
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
-| 5 | Avaliação de direção de arte (sem mudar código) | A fazer |
-| 6+ | Um lote aprovado da avaliação por vez | Depois da 5 |
+| 5 | Avaliação de direção de arte (sem mudar código) | Feita nesta branch: site 7,6 |
+| 6+ | Um lote aprovado da avaliação por vez | Aguardando escolha do lote |
 
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
@@ -56,18 +56,13 @@ Medido com o campo em 1.400 partidas de cada lado (mesma semente; o "depois" div
 - Conferido em teste local, no Chromium, em 1366 e 1920 px (e 1000 px depois do jogo), sem erro de página, incluindo a tela de campeão; `tv/test.js` passa. Não testados: Liga, amistoso, Firefox e Safari.
 - Visto e não mexido: no quadro "Craque da partida" um nome longo pode quebrar no meio da palavra ("Cachorr / o Orelha"). Entra na Etapa 5.
 
-## Etapa 5 · Avaliação de direção de arte
-Pedido original. **Só avaliar e sugerir, sem mudar código.** Meta: nota 9.
-- Usar a habilidade `design:design-critique`, como Diretor de Arte Sênior, especialista em UI/UX de jogos e Motion Designer.
-- Projeto: Copa e Liga Tera (`src/`), TeraClub (`club/`), Tera TV (`tv/`). Ler o `CRITICA-VISUAL.md` antes.
-- Avaliar todas as telas e janelas, incluindo Ao Vivo antes, durante e no fim. Capturas novas em 1366 px, 1920 px onde o layout muda. Julgar pelas capturas e pelo código e dizer o que não deu para ver.
-- Notas de 1 a 10 em 6 pilares: identidade temática, dinamismo/juice, hierarquia visual, tipografia, profundidade/acabamento, grid/respiro.
-- Dar as notas **antes** de ler o `AVALIACAO-DIRECAO-ARTE-FINAL.md`. Lista de telas sem notas:
-  `grep '^### [CKV][0-9]' AVALIACAO-DIRECAO-ARTE-FINAL.md | sed 's/ — média.*//'`
-- Por tela: nota e motivo de cada pilar, média, ajuste visual e animação para todo pilar abaixo de 9, Top 1, e se falta estilo, redesenho ou arte nova.
-- No fim: coesão do site, médias por área (Copa e Liga, TeraClub, Tera TV) e do site, e lotes em ordem de prioridade (o que muda, telas e arquivos, esforço, ganho, risco, arte nova). Separar o que chega a 9 só com código do que precisa de arte.
-- Salvar em `AVALIACAO-DIRECAO-ARTE-FINAL.md`, guardando a avaliação atual no histórico do arquivo.
-- Bug conhecido e aberto: na Central de trocas, "Todas · 0" conta só as propostas pendentes.
+## Etapa 5 · Avaliação de direção de arte (feita)
+Está em `AVALIACAO-DIRECAO-ARTE-FINAL.md`. Nenhum código mudou.
+- **Notas:** Copa e Liga 7,5; TeraClub 7,7; Tera TV 7,9; **site 7,6**. A 9 chegaram só o gol da Copa e o da TV.
+- A avaliação anterior dava 6,9. A diferença é quase toda de rigor entre as rodadas (+0,6 nas telas sem mudança de desenho), não melhora do site.
+- **Defeito mais visível:** na TV, o nome do "Craque da partida" quebra no meio ("Ken Desarm / u"), no fim do jogo e na festa do campeão.
+- **Outros:** o placar ao vivo da Copa conta menos chutes que a TV; "Todas · 0" na Central de trocas; aviso do Importar junto da área ativa; aceite da troca com caixas do navegador.
+- **Lotes, em ordem:** 1 defeitos à vista · 2 fim de jogo e campeão · 3 TeraClub (fechar negócio e confirmar) · 4 fim de jogo e súmula da Copa · 5 Times · 6 telas de sistema · 7 sorteio e abertura · 8 Ao Vivo limpo (só entre edições) · 9 Liga e esperas · 10 arte própria.
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.
@@ -100,7 +95,7 @@ Leia o PLANO-ETAPAS.md na branch claude/brave-mayer-caxnrj e faça só a Etapa 4
 Use a habilidade design:design-critique. Leia o PLANO-ETAPAS.md na branch claude/brave-mayer-caxnrj e faça só a Etapa 5: avaliar e sugerir, sem mudar código. Não envie nada para a main. Ao terminar, atualize o arquivo e pare.
 ```
 
-**Etapa 6 em diante**
+**Etapa 6 em diante** (trocar N pelo número do lote)
 ```
 Leia o PLANO-ETAPAS.md e o AVALIACAO-DIRECAO-ARTE-FINAL.md na branch claude/brave-mayer-caxnrj e faça só o lote N. Não envie nada para a main sem eu pedir. Ao terminar, mostre antes e depois, atualize o arquivo e pare.
 ```
