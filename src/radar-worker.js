@@ -115,6 +115,8 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
   // Retain the nearest legacy candidate until the WHOLE sweep has been
   // checked. A loose reach envelope can no longer mask a later wrist touch.
   let nearest=null
+  // Corpo aberto: quanto o goleiro cobre a mais em bola rolando.
+  const wide=seg.wide||0
   for(let k=1;j>=0&&k<=n;k++){
    // Ball samples run at twice the player frequency.
    const offset=(Math.floor(k/2)*width+j)*2
@@ -136,7 +138,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    for(const h of hands){
     const phase=clamp((elapsed-h.begin)/h.reachMs,0,1)
     const t=phase*phase*(3-2*phase),z=lerpRadar(12,h.z,t)
-    const margin=Math.hypot(dx-h.push*(.22+.78*t),dy-h.sign*6-h.shift*t,height-z)-6
+    const margin=Math.hypot(dx-h.push*(.22+.78*t),dy-h.sign*6-h.shift*t,height-z)-6-wide
     if(margin<handMargin){handMargin=margin;handZ=z;hand=h}
    }
    // A glancing touch can still go in. Require a square interception before
@@ -152,7 +154,7 @@ const loft=seg.kind==='pass'&&seg.intermediate&&len>260&&!seg.shortCorner
    // Lean toward the supporting leg before impact. The axis follows
    // the pre-planned stance, never the measured ball coordinate.
    const lean=basket?plant*3:0
-   const chest=Math.hypot(front-(basket?3+7*plant:3),dy-lean,Math.max(0,Math.abs(height-11)-4))-(7+plant*clamp(1-Math.abs(height-13)/6,0,1))
+   const chest=Math.hypot(front-(basket?3+7*plant:3),dy-lean,Math.max(0,Math.abs(height-11)-4))-(7+wide+plant*clamp(1-Math.abs(height-13)/6,0,1))
    // A low shot can hit the planted shin between ankle and knee.
    const shin=lowBlock?Math.min(...[-1,1].map(sign=>{
     const knee=sign*(sign===lead?5+stride*.6:5)
@@ -257,7 +259,7 @@ function intercept(seg,endpoint){
    const gap=Math.hypot(px-x,py-y)
    const reaction=clamp((u*seg.duration-110-55*(seg.bodies?.[id]?.fatigue||0))/210,0,1)
    const fatigue=clamp(seg.bodies?.[id]?.fatigue||0,0,1)
-   const extension=reaction*(seg.bodies?.[id]?.agility||55)*.082*(1-.32*fatigue)
+   const extension=reaction*(seg.bodies?.[id]?.agility||55)*.082*(1-.32*fatigue)*(seg.extend??1)
    const reach=height<7?Math.min(22,radius+extension*(shot?.37:1)):radius
    if(gap>reach)continue
    const deflected=shot||gap>radius*.74
@@ -269,7 +271,7 @@ function intercept(seg,endpoint){
   }
  }
 }
-function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null){
+function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=null,duel=null,spacing=34,momentum=null,bodies=null,burst=null){
  // Index each position once. The ordered resolver updates the same
  // scratch points, so later players still see the accepted earlier moves.
  const current={},positions=[]
@@ -302,15 +304,17 @@ function reserveRadarSpace(previous,wanted,ids,sides,dt,anchors,forwardCarrier=n
    const body=bodies?.[id],agility=clamp(1+((body?.agility??65)-65)*.005,.78,1.18)
    const accel=clamp(1+((body?.acc??65)-65)*.004-((body?.mass??76)-76)*.002,.78,1.18)
    const traction=clamp(1+((body?.balance??65)-65)*.004-((body?.mass??76)-76)*.003-(body?.fatigue||0)*.12,.70,1.17)
+   // O goleiro que salta para a bola arranca mais forte do que quem corre livre.
+   const spring=burst?.id===id?burst.gain:1
    const braking=momentum&&incoming**2>2*.00012*traction*len
-   const runSpeed=clamp(.041+((body?.acc??65)-65)*.00024-(body?.fatigue||0)*.008,.027,.052)
-   const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011*traction : .00094)*len),len/dt);
+   const runSpeed=clamp(.041+((body?.acc??65)-65)*.00024-(body?.fatigue||0)*.008,.027,.052)*spring
+   const speed=Math.min((momentum ? runSpeed : .143)*(1-.62*turn),Math.sqrt((momentum ? .00011*traction*spring : .00094)*len),len/dt);
    const ax=dx/len*speed-prior.x,ay=dy/len*speed-prior.y;
    // Brake earlier on a tired outside leg, particularly in a sharp turn.
    const fatigue=clamp(body?.fatigue||0,0,1)
    const stability=(1-turn*.32*(1-(body?.balance??65)/120))*(1-fatigue*turn*.2)
-   const mix=Math.min(1,dt*stability*(momentum ? (braking?.00019*agility*traction:.000135*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
-   const maxDelta=dt*(braking?.00032*traction:.000225*accel)*(1-turn*.25)
+   const mix=Math.min(1,dt*spring*stability*(momentum ? (braking?.00019*agility*traction:.000135*accel)+.000076*turn*agility : .00063+.00023*turn)/(Math.hypot(ax,ay)||1));
+   const maxDelta=dt*spring*(braking?.00032*traction:.000225*accel)*(1-turn*.25)
    const turnMix=Math.min(mix,maxDelta/(Math.hypot(ax,ay)||1))
    const vx=prior.x+ax*turnMix,vy=prior.y+ay*turnMix;
    step=Math.min(len,dt*Math.hypot(vx,vy));angle=Math.atan2(vy,vx);
@@ -509,7 +513,9 @@ function* bakeRadarPaths(frames){
     current[shadow].x=lerpRadar(current[shadow].x,clamp(x,34,966),.86)
     current[shadow].y=lerpRadar(current[shadow].y,clamp(y,26,524),.82)
    }
-   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...(seg.chasers||[]),...(seg.contest||[]),...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum,seg.bodies);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
+   // Lido o chute, o goleiro vai direto ao ponto da defesa, em vez de acompanhar a fase inteira.
+   if(seg.burst&&seg.diver&&previous&&k*dt>235-(seg.bodies?.[seg.diver]?.react||60)*1.5+(recovery[seg.diver]?.ms||0)*.5)current[seg.diver]={...seg.end.players[seg.diver]}
+   if(!previous){spreadRadar(current,ids,seg.sides,[seg.start.owner],47,30);}else if(k>0){current=reserveRadarSpace(previous,current,ids,seg.sides,dt,[stationary,duel?.opponent,aftermath?.opponent,seg.start.owner,seg.end.owner,...(seg.chasers||[]),...(seg.contest||[]),...Object.keys(ready?.targets||{})],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,duel,ready?.kind==='shootout'||seg.shootout?20:34,momentum,seg.bodies,seg.burst&&seg.diver?{id:seg.diver,gain:seg.burst}:null);}else{current=Object.fromEntries(ids.map(id=>[id,{...(previous[id]||current[id])}]));}for(const id of ids){offsets[id].x=current[id].x-base[id].x;offsets[id].y=current[id].y-base[id].y;}for(let i=0;i<ids.length;i++){const p=current[ids[i]],idx=(k*ids.length+i)*2;seg.samples[idx]=p.x;seg.samples[idx+1]=p.y;}
    if(k&&previous)for(const id of ids)if(previous[id])momentum[id]={x:(current[id].x-previous[id].x)/dt,y:(current[id].y-previous[id].y)/dt};
    previous=current
    if(seg.duelRun&&carrier&&k>0){

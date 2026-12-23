@@ -318,7 +318,7 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
  const j=Math.floor(i/4)
  if(event.penaltyKick){
   q.penaltyFouls++
-  if(event.type!==(event.penaltyPlan.outcome==='wide'?'penaltyMiss':event.penaltyPlan.outcome)||event.xG!==event.penaltyPlan.probability)error('penaltyResult',n,i,{})
+  if(event.type!==(['wide','over'].includes(event.penaltyPlan.outcome)?'penaltyMiss':event.penaltyPlan.outcome)||event.xG!==event.penaltyPlan.probability)error('penaltyResult',n,i,{})
   const kicks=q.kicks??={}
   kicks[event.type]=(kicks[event.type]||0)+1
   if(!r.events[j-1]?.penaltyAwarded||event.side!==r.events[j-1].side)error('missingPenaltyFoul',n,i,{})

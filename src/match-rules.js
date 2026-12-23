@@ -33,11 +33,39 @@ export function penaltyFlight(chance, random = Math.random, live = false) {
 // Calibração da partida Ao Vivo num lugar só. Nada aqui vale para a Liga em lote.
 // scripts/ajustar-motor.mjs testa valores novos sem editar o arquivo.
 export const LIVE = {
-  shot: {        // decisão de finalizar
+  shot: {        // chance de gol por posição e decisão de finalizar
     base: -.62, angle: 1.05, range: .0105, crowd: .75, keeper: .55, skill: .021, header: .5,
-    take: .17,   // chance de gol a partir da qual o portador finaliza
-    square: .06, // quanto o companheiro precisa ter a mais para receber o passe
+    take: .19,   // chance de gol a partir da qual o portador finaliza
+    square: .05, // quanto o companheiro precisa ter a mais para receber
+    far: 140,    // distância em que a pontaria começa a cair
+    fade: .0012, // queda da pontaria por unidade além de `far`
+    chip: .2,    // cavadinha quando o goleiro sai
+    place: .8,   // o quanto a bola vai no canto
+    aim: 0,      // pontaria geral
+    carrier: .6, // chance de o portador perto do gol ser o finalizador da jogada
   },
+  carry: {min: 765, max: 905, step: 270}, // avanço antes do chute, em profundidade do campo
+  through: {     // bola enfiada
+    value: .13,  // nota mínima (chance de gol × chegar primeiro)
+    try: .35,     // frequência com que um passador médio arrisca
+    vision: .008,
+    control: .5, // chance mínima de o corredor chegar antes
+    speed: .105,
+  },
+  flow: {        // circulação da bola
+    keep: 640,   // profundidade em que a posse não muda de lado sem disputa
+    miss: .4,    // erro sorteado do passe; o corte continua na física
+    reach: .7, extend: .5, touch: .5, // alcance do corte e risco no domínio
+  },
+  keeper: {
+    dive: 1.35,   // alcance no tempo que ele tem para ler o chute
+    track: .85,   // o quanto acompanha a bola antes do chute
+    wide: 2.4,    // corpo aberto na defesa
+    burst: 2.4,   // arranque do salto em relação a quem corre livre
+    hesitate: .3, // chance média de hesitar no um contra um
+    spread: 19, narrow: .09, doubt: .05, // corpo aberto ao sair; efeito na pontaria
+  },
+  pack: {relief: 0, screen: 1, trapper: 0, effort: .92}, // defensores em volta da bola
   space: {reach: 26, react: .16, sharp: 5.2}, // mapa de espaço
 };
 
