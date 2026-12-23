@@ -683,12 +683,13 @@ const valid=id=>/^[a-f0-9]{64}$/.test(id)
 let kits
 let channel=location.hash.slice(1),info,previous,current,received=0,delay=100,voice=false,latest='',socket,stopped=false
 function status(text){put('#status',text);$('#lobby').classList.toggle('connecting',text==='CONECTANDO');$('#status').classList.toggle('live',text==='● AO VIVO')}
-function notice(text){put('#notice',text);$('#lobby').hidden=false;$('#match').hidden=true}
+function notice(text){$('#invite').closest('label').hidden=false;put('#notice',text);$('#lobby').hidden=false;$('#match').hidden=true}
 const invite=$('#invite'),nick=$('#nick'),password=$('#password'),joinButtons=[...document.querySelectorAll('#join button')]
 const join={get disabled(){return joinButtons[0].disabled},set disabled(v){for(const b of joinButtons)b.disabled=v}}
 if(valid(channel)){
  invite.value=location.href
  put('#notice','Convite preenchido. Entre com sua conta para assistir.')
+ invite.closest('label').hidden=true
 }
 join.disabled=false
 async function enter(id){

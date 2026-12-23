@@ -2319,3 +2319,29 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 @media(prefers-reduced-motion:reduce){:root:root :is(.prelim-grid>.prelim-card,.prelim-card .draw-duel>span>*,#draw-stage article,#draw-stage article p>*,.cup-start .tera-gold,.cup-start~.overview .clubs>*){animation:none!important}}
 :root:root .tera-shell[data-quiet=true] :is(.prelim-grid>.prelim-card,.prelim-card .draw-duel>span>*,.cup-start .tera-gold,.cup-start~.overview .clubs>*),:root:root.quiet-view #draw-stage :is(article,article p>*){animation:none!important}
 .prelim-desk>.rules>summary{font-size:14px;color:var(--soft);cursor:pointer}
+
+/* Liga: rodadas como placares, forma em bolinhas e notas por faixa */
+.ct-form{display:inline-flex;gap:4px}
+:root:root .ct-form i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11px/1 Inter,system-ui,sans-serif;background:color-mix(in srgb,currentColor 24%,#0d1330);box-shadow:inset 0 0 0 1px currentColor}
+.round-games.scoreboards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));animation:round-in .35s var(--ease)}
+:root:root .scoreboards .game-card{padding:6px 0;background:linear-gradient(160deg,#1c2850,#0e1531)}
+.scoreboards .game-card>span{grid-template-columns:40px minmax(0,1fr) auto;min-height:52px;box-shadow:inset 4px 0 0 var(--club,#32406e);background:linear-gradient(90deg,color-mix(in srgb,var(--club,#32406e) 24%,transparent),transparent 70%)}
+:root:root .scoreboards .game-card>span>:first-child{width:40px!important;height:40px!important;object-fit:contain}
+.scoreboards .game-card em{font-size:16px}
+.scoreboards .game-card>span>b{font-size:32px;animation:stamp .4s .15s var(--ease) backwards}
+:root:root .report-grid td.note{font:700 22px/1 var(--display);color:#c6d2ee;font-variant-numeric:tabular-nums}
+:root:root .report-grid td.note[data-level=good]{color:#5fe3a1}:root:root .report-grid td.note[data-level=high]{color:var(--gold)}:root:root .report-grid td.note[data-level=low]{color:#ff9d91}
+@keyframes round-in{from{opacity:0;translate:32px 0}}
+@keyframes stamp{from{opacity:0;transform:scale(2.2)}}
+/* Esperas: estádio aceso atrás, refletor e linhas do campo */
+:root:root .tera-shell .tera-main .on-hold{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 130px);align-content:center}
+.on-hold>.stadium-art{position:absolute;inset:auto 0 0;z-index:-2;width:100%;height:auto;opacity:.5;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+.on-hold::before,:is(#waiting,#next):not(.ceremony)::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,#bfe6ff17 50%,transparent 62%) 0 0/300% 100%;animation:beam 7s ease-in-out infinite}
+.on-hold::before{z-index:-1}
+:root:root body>main>:is(#waiting,#next):not(.ceremony){position:relative;overflow:hidden}
+.on-hold>svg:not(.stadium-art){animation:call 2.4s ease-in-out infinite}
+:root:root body>main #lobby .art{animation:pitch-lines 5s ease-in-out infinite}
+@keyframes beam{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes pitch-lines{50%{opacity:.26}}
+@media(prefers-reduced-motion:reduce){:root:root :is(.round-games.scoreboards,.scoreboards .game-card>span>b,.on-hold>svg,#lobby .art),:root:root .on-hold::before,:root:root :is(#waiting,#next)::after{animation:none!important}}
+:root:root .tera-shell[data-quiet=true] :is(.round-games.scoreboards,.scoreboards .game-card>span>b,.on-hold>svg),:root:root .tera-shell[data-quiet=true] .on-hold::before,:root:root.quiet-view :is(#waiting,#next)::after{animation:none!important}

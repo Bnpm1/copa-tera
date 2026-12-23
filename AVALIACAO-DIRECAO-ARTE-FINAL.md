@@ -1173,3 +1173,15 @@ Menu Times 6,4 → 7,6. Copa e Liga 7,6 → 7,7. Site 7,7 → 7,8. A fusão de T
 
 Menu Campeonato 7,6 → 7,8. Copa e Liga segue 7,7 e o site 7,8. O palco do sorteio na Tera TV é tela nova e não entrou nas médias.
 
+## Lote 9 (Liga e esperas)
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C11 Ao Vivo sem partida | 7,3 | 8,1 | Próximos jogos embaixo |
+| C32 Liga: tabela | 8,0 | 8,3 | Gavetas em abas; lateral a 1920 |
+| C33 Liga: rodadas e notas | 6,3 | 7,8 | Carta do melhor da partida |
+| V1 Entrada da Tera TV | 7,8 | 8,0 | Jogo do dia à direita (precisa de dado antes do login) |
+| V2 Espera e "a seguir" | 8,3 | 8,4 | Contagem e ajuste do nome longo |
+
+A subida e descida das linhas da tabela já existia; o lote não mudou isso.
+
