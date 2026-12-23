@@ -16,7 +16,7 @@ export function PlayerPortrait({p,team,art}){
  return <svg className="ft-face" aria-hidden="true" viewBox="0 0 84 82" dangerouslySetInnerHTML={{__html:genericFace(p.id,p.pos,team.color)}}/>
 }
 export function PlayerFoil({team,p,pos,captain,number,art}){
- return <span className="player-foil" data-club={team.id} data-long={p.name.length>16}>
+ return <span className="player-foil" data-rarity={p.ovr>=60?'gold':undefined} data-club={team.id} data-long={p.name.length>16}>
   <PlayerPortrait art={art} p={p} team={team}/>
   {/* The TTS sheet has a position printed inside the portrait itself. */}
   {art?.row===4&&

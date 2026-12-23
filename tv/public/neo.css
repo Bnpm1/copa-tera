@@ -1951,6 +1951,78 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 @keyframes deal-card{from{opacity:0;translate:0 -60px;rotate:-6deg;scale:.7}}
 @media(prefers-reduced-motion:reduce){.pack-burst{display:none}:root:root .club .print-deck>div{animation:none!important}}
 
+/* ───────── Copa e Liga rumo ao 9 ───────── */
+/* Cabeçalho: linha de gramado com uma luz que passa devagar. */
+.tera-shell .tera-header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent 30%,#d8ffe8,transparent 70%) 0 0/40% 100% no-repeat,linear-gradient(90deg,#1c7a57,#35e4ff 50%,#1c7a57);animation:pitchline 7s linear infinite}
+@keyframes pitchline{from{background-position:-70% 0,0 0}to{background-position:170% 0,0 0}}
+.tera-header [aria-current] svg,.tera-header [data-current=true] svg{animation:hop .4s var(--spring)}
+@keyframes hop{50%{translate:0 -4px}}
+/* Palco: holofotes respiram e as cartas flutuam. */
+.arena-duel>.stadium-art{animation:lights 5s ease-in-out infinite}
+@keyframes lights{50%{opacity:.82}}
+.duel-club>.player-foil{animation:float 5s ease-in-out infinite}
+.duel-club[data-side='1']>.player-foil{animation-delay:-2.5s}
+.duel-club{animation:from-left .45s var(--ease) backwards}
+.duel-club[data-side='1']{animation-name:from-right}
+.last-result{display:flex;align-items:center;gap:12px;width:100%;margin:-8px 0 20px;padding:10px 18px;border:1px solid var(--hair);border-radius:6px;background:var(--panel);color:var(--text);text-align:left}
+.last-result small{color:var(--gold);font-weight:700}
+.last-result strong{font:700 22px/1 var(--display)}
+.last-result em{margin-left:auto;font-style:normal;color:var(--cyan);font-size:14px}
+/* Ao Vivo */
+:root:root .tera-shell[data-tab=live] article{animation:rise .3s var(--ease)}
+:root:root .tera-shell[data-tab=live] .game-clock,:root:root .tera-shell[data-tab=live] [data-clock]{font-size:30px}
+:root:root .tera-shell[data-tab=live] article p{font-size:16px;line-height:1.45}
+/* Jogadores: raridade visível */
+:root:root .tera-shell .tera-main .player-foil[data-rarity=gold]{filter:drop-shadow(0 0 10px #ffcf4a90)}
+:root:root .tera-shell .tera-main .player-foil[data-rarity=gold]::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff66 48%,#7befff44 54%,transparent 66%) 0 0/300% 100%;mix-blend-mode:screen;animation:holo 3.6s ease-in-out infinite}
+@keyframes holo{0%,40%{background-position:120% 0}100%{background-position:-40% 0}}
+/* Times: campo dentro da janela */
+@media(min-width:941px){:root:root:root .tera-shell[data-tab=teams] .ft-field{aspect-ratio:auto!important;height:clamp(470px,calc(100dvh - 250px),760px)!important;min-height:0!important}}
+/* Mercado: vitrine */
+.showcase{margin-top:22px}.showcase h3{margin:0 0 14px;font:700 22px var(--display)}
+.showcase>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.showcase figure{margin:0;display:grid;justify-items:center;gap:8px;animation:deal-card .45s calc(var(--i)*60ms) var(--spring) backwards}
+.showcase .player-foil{width:100%;max-width:130px;height:auto;aspect-ratio:.81}
+.showcase figcaption{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);text-align:center}
+.transfer-grid>article>svg{animation:swap-spin 3s var(--ease) infinite}
+@keyframes swap-spin{60%,100%{rotate:180deg}}
+/* Imprensa: faixa de últimas */
+.ticker{display:flex;align-items:center;gap:14px;margin:0 0 16px;overflow:hidden;border-block:1px solid var(--hair);background:#0d1222}
+.ticker>b{flex:none;padding:10px 14px;background:var(--live);color:#fff;font:700 15px var(--display)}
+.ticker>div{overflow:hidden;min-width:0}
+.ticker p{display:flex;gap:48px;width:max-content;margin:0;white-space:nowrap;animation:ticker 45s linear infinite}
+.ticker:hover p{animation-play-state:paused}
+@keyframes ticker{to{translate:-50% 0}}
+/* Histórico: fases decisivas maiores */
+:root:root .history-game[data-stage]{padding-block:18px;border:1px solid #ffcf4a66!important}
+:root:root .history-game[data-stage=final]{padding-block:26px;border-color:var(--gold)!important;box-shadow:0 0 34px -10px #ffcf4a99}
+:root:root .history-game[data-stage=final]>strong{font-size:40px;color:var(--gold)}
+.history-game>div>:last-child{transition:scale .2s var(--ease)}.history-game:hover>div>:last-child{scale:1.18}
+/* Hall e Artilharia */
+.hall-cards>*{align-content:start}.hall-more summary{cursor:pointer;color:var(--cyan)}
+:root:root .tera-shell[data-tab=roster] :is(.quick-path,.one-bar,.catalog-search){margin-bottom:8px}
+/* Almanaque: o recorde ganha cena */
+:root:root .tera-shell .tera-main [class*=record]:is(section,article,div):has(>strong){background:radial-gradient(ellipse 45% 120% at 50% 0,#ffcf4a33,transparent),repeating-linear-gradient(90deg,#10253a 0 70px,#0e2033 70px 140px)}
+/* Súmula */
+.report-tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:1px solid var(--hair)}
+.report-tabs button{padding:10px 18px;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft);font-weight:700}
+.report-tabs button[aria-pressed=true]{color:var(--text);border-color:var(--cyan)}
+.report-part{animation:rise .3s var(--ease)}
+/* Impacto: radar */
+.duel-radar{grid-column:1/-1;width:100%;max-width:420px;height:230px;margin:0 auto}
+.duel-radar .ring{fill:none;stroke:var(--hair)}
+.duel-radar text{fill:var(--soft);font-size:10px;text-anchor:middle;dominant-baseline:middle}
+.duel-radar .side-0,.duel-radar .side-1{fill-opacity:.25;stroke-width:2;transform-origin:100px 100px;animation:radar-in .6s var(--ease)}
+.duel-radar .side-0{fill:var(--home-tint,var(--cyan));stroke:var(--home-tint,var(--cyan))}
+.duel-radar .side-1{fill:var(--away-tint,var(--gold));stroke:var(--away-tint,var(--gold))}
+@keyframes radar-in{from{scale:0}}
+/* Login: túnel que sai num gramado iluminado */
+:root:root .tc-access .tunnel::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34vh;background:radial-gradient(ellipse 30% 70% at 50% 0,#eafff5aa,transparent 70%),linear-gradient(90deg,transparent calc(50% - 1px),#ffffff80 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),repeating-linear-gradient(0deg,#14603f 0 22px,#115336 22px 44px);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.tc-access>section{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){:root:root :is(.tera-header::after,.tera-header svg,.stadium-art,.duel-club,.duel-club>.player-foil,.player-foil::after,.showcase figure,.transfer-grid>article>svg,.ticker p,.report-part,.duel-radar polygon,.tera-shell[data-tab=live] article){animation:none!important}.tera-header::after{animation:none!important}}
+:root:root .tera-shell[data-quiet=true] :is(.tera-header,.stadium-art,.duel-club,.duel-club>.player-foil,.showcase figure,.transfer-grid>article>svg,.ticker p,.report-part,.duel-radar polygon){animation:none!important}
+:root:root .tera-shell[data-quiet=true] :is(.tera-header::after,.player-foil::after){animation:none!important}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}

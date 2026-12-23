@@ -4559,6 +4559,7 @@ function TransferWall({session}){
   <header className="transfer-hero"><Shuffle size={56}/><div><h1>Janela de trocas</h1><p>{open?qtd(open,'proposta aguardando resposta','propostas aguardando resposta'):'Nenhuma proposta em aberto'}</p></div><a className="transfer-go" href="/club/" target="_blank" rel="noopener">Abrir central de trocas <ChevronRight size={20}/></a></header>
   {failed?<p role="alert">Não foi possível consultar as trocas. Confira a conexão.</p>:!rows?<p role="status">Consultando trocas…</p>:!rows.length?<Empty icon={Shuffle} title="Nenhuma troca concluída ainda">A primeira troca entre presidentes aparece aqui, carta contra carta.</Empty>:
   <div className="transfer-grid">{rows.map((o,i)=><article key={o.id} style={{'--i':i}}>{card(o.want,o.from)}<Shuffle size={28}/>{card(o.out,o.to)}</article>)}</div>}
+  {rows&&rows.length<4&&clubs.length>0&&<section className="showcase" aria-label="Vitrine"><h3>Na vitrine</h3><div>{clubs.flatMap(t=>t.players.map(p=>({t,p}))).sort((a,b)=>b.p.ovr-a.p.ovr).slice(0,8).map(({t,p},i)=><figure key={p.id} style={{'--i':i}}><PlayerFoil team={t} p={p} pos={p.pos}/><figcaption><TeamCrest team={t} size={20}/>{t.name}</figcaption></figure>)}</div></section>}
  </div>
 }
 function MatchBest({r,teams=[]}){
@@ -4840,9 +4841,12 @@ function MoreMenu({label,children}){
  {open&&<div onClick={e=>{if(e.target.closest('button'))Open(false)}}>{children}</div>}</div>
 }
 function GameReport({r,teams,onClose}){
+ const [part,Part]=useState('resumo')
  const [home,away]=r.teams.map((id,i)=>teamOf(teams,id)||r.teamSnapshot?.[i])
  return <Modal title={r.stage||'Súmula'} onClose={onClose}><div className="game-report" style={{'--home':home?.color,'--away':away?.color}}><div className="report-score"><TeamCrest team={home} size={64}/><strong>{home?.name}</strong><b>{r.score.join(' × ')}{r.pen&&<small>Pênaltis {r.pen.join(' × ')}</small>}</b><strong>{away?.name}</strong><TeamCrest team={away} size={64}/></div>
- <ScoreLine r={r}/><ArchiveReplay r={r} names={[home?.name,away?.name]}/><ResultDetails r={r} teams={teams}/></div></Modal>
+ <div className="report-tabs" role="group" aria-label="Partes da súmula">{[['resumo','Resumo'],['lances','Lances e notas']].map(([id,label])=><button key={id} type="button" aria-pressed={part===id} onClick={()=>Part(id)}>{label}</button>)}</div>
+ <div className="report-part" key={part}>{part==='resumo'?<>{r.events?.some(e=>e.type==='goal')&&<ScoreLine r={r}/>}<MatchBest r={r} teams={teams}/><MatchStats events={r.events}/><Discipline events={r.events}/></>
+ :<><ArchiveReplay r={r} names={[home?.name,away?.name]}/><ShotReview events={r.events}/><PlayerZones maps={fieldData.get(r)}/><PlayerRatings r={r} teams={teams}/></>}</div></div></Modal>
 }
 const starOf=t=>tacticalLineup(t).map(z=>z.player).filter(Boolean).sort((a,b)=>b.ovr-a.ovr)[0]
 // Todos os encontros entre os dois, em qualquer competição, e a fase de cada um.
@@ -4856,8 +4860,14 @@ function Retrospect({data,home,away}){
  <div className="ft-duo">{[home,away].map(club=><FormStrip key={club.id} games={recent(club)} club={club}/>)}</div></div>
 }
 // O confronto: estádio do mandante ao fundo, craque de cada lado e um só bloco de início.
-function Arena({data,home,away,match,onStart,speed,setSpeed,drama,setDrama,busy,head,compact,onNext,onPick,action}){
- const [panel,Open]=useState(''),[report,Report]=useState(false),r=match?.result
+// Último jogo disputado, numa faixa só, para o palco ficar com o que vem.
+function LastResult({g,ids,teams,open}){
+ const clubs=ids.map(id=>teamOf(teams,id)),r=g.result
+ if(!clubs.every(Boolean))return null
+ return <button type="button" className="last-result" onClick={open}><small>Último resultado</small><TeamCrest team={clubs[0]} size={28}/><b>{clubs[0].name}</b><strong>{r.score[0]} × {r.score[1]}</strong><b>{clubs[1].name}</b><TeamCrest team={clubs[1]} size={28}/><em>{r.pen?'Pênaltis '+r.pen.join(' × '):'Ver súmula'}</em></button>
+}
+function Arena({data,home,away,match,onStart,speed,setSpeed,drama,setDrama,busy,head,compact,onNext,onPick,action,past}){
+ const [panel,Open]=useState(past?'past':''),[report,Report]=useState(false),r=match?.result
  if(!home||!away)return <section className="arena-duel" data-empty="true">{head}<p>Este jogo ainda espera os dois clubes.</p></section>
  const clubs=[home,away],short=r?[]:clubs.filter(t=>!validTeam(t)),derby=classic(home.id,away.id)
  const goals=i=>r?.events?.filter(e=>e.type==='goal'&&e.side===i)||[]
@@ -5287,6 +5297,13 @@ function AthleteMatches({player,t,teams}){
    <p>{p.g} G · {p.a} A · Nota {p.rating.toFixed(1)} · Influência {p.influence}</p></div>
  })}</Modal>}</>
 }
+// Radar do duelo: cada ponta é o melhor número da lista naquele item.
+function Radar({lines,pair,rows}){
+ const tops=lines.map(([,read])=>Math.max(1e-9,...rows.map(p=>read(p)||0)))
+ const at=(i,v)=>{const a=i/lines.length*Math.PI*2-Math.PI/2;return (100+Math.cos(a)*v*78).toFixed(1)+','+(100+Math.sin(a)*v*78).toFixed(1)}
+ const shape=p=>lines.map(([,read],i)=>at(i,Math.max(.04,(read(p)||0)/tops[i]))).join(' ')
+ return <svg className="duel-radar" viewBox="-40 0 280 200" aria-hidden="true">{[1,.66,.33].map(v=><polygon key={v} className="ring" points={lines.map((_,i)=>at(i,v)).join(' ')}/>)}{pair.map((p,i)=><polygon key={p.id} className={'side-'+i} points={shape(p)}/>)}{lines.map(([label],i)=>{const [x,y]=at(i,1.17).split(',');return <text key={label} x={x} y={y}>{label}</text>})}</svg>
+}
 function Matchup({rows,teams}){
  const [chosen,setChosen]=useState(['',''])
  if(rows.length<2)return null
@@ -5300,7 +5317,7 @@ function Matchup({rows,teams}){
  {pair.map((p,i)=><div key={i} className="duel-side">{people[i]&&<PlayerFoil team={people[i].team} p={people[i].p} pos={people[i].p.pos}/>}
  <select className={cls.input} aria-label={'Comparar atleta '+(i+1)} value={p.id} onChange={e=>setChosen(pair.map((q,j)=>j===i?e.target.value:q.id))}>
  {rows.map(q=><option key={q.id} value={q.id} disabled={q===pair[1-i]}>{q.name} · {teamOf(teams,q.team)?.name}</option>)}</select></div>)}
- <div className="duel-lines">{lines.map(([label,read])=>{
+ <div className="duel-lines"><Radar lines={lines} pair={pair} rows={rows}/>{lines.map(([label,read])=>{
  const values=pair.map(read),top=Math.max(...values.map(v=>v||0)),show=v=>v==null?'–':Number.isInteger(v)?v:dec(v)
  return <div className="mirror" key={label}><b data-best={values[0]>values[1]}>{show(values[0])}</b><i><span style={{width:(top?100*(values[0]||0)/top:0)+'%'}}/></i><small>{label}</small><i><span style={{width:(top?100*(values[1]||0)/top:0)+'%'}}/></i><b data-best={values[1]>values[0]}>{show(values[1])}</b></div>
  })}
@@ -5379,6 +5396,7 @@ function Press({t,teams,go,scope,division,onDivision,news:feed=[]}){
  const tone=r&&(teamOf(teams,winner(r))||clubs[0])?.color,where=g=>g.stage||'Rodada '+g.round
  const form=pressClub?done.slice(0,5).map(({result:r})=>{const i=r.teams.indexOf(pressClub);return Math.sign(r.score[i]-r.score[1-i])}):[]
  return <><Heading icon={Newspaper} title="Imprensa Tera" sub={scope}/>
+ {done.length>0&&<div className="ticker" aria-hidden="true"><b>Últimas</b><div><p>{[0,1].map(n=>done.slice(0,6).map(g=><span key={n+g.id}>{headline(g.result,teams).title}</span>))}</p></div></div>}
  <div className="press-bar">{series}<div className="one-bar"><select aria-label="Clube na imprensa" value={pressClub} onChange={e=>{PressClub(e.target.value);More(10)}}><option value="">Todos os clubes</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
  {topics.length>0&&<select aria-label="Tema das notícias" value={topic} onChange={e=>{Topic(e.target.value);More(10)}}><option value="">Todos os temas</option>{topics.map(x=><option key={x} value={x}>{x}</option>)}</select>}
  {form.length>0&&<p>Últimos {form.length}: {[[1,'vitória','vitórias'],[0,'empate','empates'],[-1,'derrota','derrotas']].map(([k,a,b])=>qtd(form.filter(n=>n===k).length,a,b)).join(', ')}</p>}</div></div>
@@ -5421,7 +5439,7 @@ function Hall({history,league,teams}){
  </section>}
  <div className="hall-tools"><h3>Todas as edições</h3>{champion&&<Btn onClick={()=>Champion('')}>Só {champion} <X size={15}/></Btn>}
  <input className={cls.input} inputMode="numeric" aria-label="Buscar edição ou temporada" placeholder="Número da edição" value={query} onChange={e=>Query(e.target.value.replace(/[^0-9]/g,''))}/></div>
- {!cups.length&&!seasons.length&&<Empty title="Nenhuma edição encontrada">Tente outro número de edição.</Empty>}<div className="hall-cards grid gap-4 md:grid-cols-2">{cups.slice(0,visible).map(h=><Panel key={h.edition} className="p-5"><div className="flex items-center justify-between"><strong className="hall-edition">Edição {h.edition}</strong><span className="text-xs text-zinc-400">{h.date||'Histórico oficial'}</span></div><div className="my-4 flex items-center gap-4"><TeamCrest team={teamOf(teams,h.championId)} size={82}/><div><h3 className="text-xl font-black">{h.champion}</h3>{h.unbeaten&&<strong className="text-emerald-300">Invicto no tempo normal</strong>}<p className="text-zinc-400">{h.creator}</p></div></div><div className="space-y-1 text-sm">{h.runner&&<p>🥈 {h.runner}</p>}{h.bronze&&<p>🥉 {h.bronze}</p>}{h.star&&<p>⭐ Craque • {h.star}</p>}{h.mvp&&<p>🏅 MVP da final • {h.mvp}</p>}</div><ChampionshipEvaluation evaluation={h.evaluation}/>{h.campaign&&<div className="mt-3 space-y-1 border-t border-zinc-800 pt-3 text-xs text-zinc-400">{h.campaign.map(x=><div key={x}>{x}</div>)}</div>}</Panel>)}</div>{league?.archive?.length>0&&<><h3 className="my-4 text-lg font-black">Histórico • Liga Tera</h3>{seasons.slice(0,visible).map(a=><Panel key={a.season} className="mb-3 p-4"><b>Temporada {a.season}</b><div className="mt-2 grid gap-2 sm:grid-cols-4">{DIVS.map(d=><div key={d} className="rounded bg-zinc-950 p-3"><span className="text-amber-400">Série {d}</span><div>{teamOf(league.clubs,a.champions[d])?.name}</div></div>)}</div><ChampionshipEvaluation evaluation={a.evaluation}/></Panel>)}</>}{Math.max(cups.length,seasons.length)>visible&&<Btn onClick={()=>More(visible+8)}>Ver mais edições</Btn>}
+ {!cups.length&&!seasons.length&&<Empty title="Nenhuma edição encontrada">Tente outro número de edição.</Empty>}<div className="hall-cards grid gap-4 md:grid-cols-2">{cups.slice(0,visible).map(h=><Panel key={h.edition} className="p-5"><div className="flex items-center justify-between"><strong className="hall-edition">Edição {h.edition}</strong><span className="text-xs text-zinc-400">{h.date||'Histórico oficial'}</span></div><div className="my-4 flex items-center gap-4"><TeamCrest team={teamOf(teams,h.championId)} size={82}/><div><h3 className="text-xl font-black">{h.champion}</h3>{h.unbeaten&&<strong className="text-emerald-300">Invicto no tempo normal</strong>}<p className="text-zinc-400">{h.creator}</p></div></div><div className="space-y-1 text-sm">{h.runner&&<p>🥈 {h.runner}</p>}{h.bronze&&<p>🥉 {h.bronze}</p>}{h.star&&<p>⭐ Craque • {h.star}</p>}{h.mvp&&<p>🏅 MVP da final • {h.mvp}</p>}</div>{(h.evaluation||h.campaign)&&<details className="hall-more"><summary>Ver campanha</summary><ChampionshipEvaluation evaluation={h.evaluation}/>{h.campaign&&<div className="mt-3 space-y-1 text-zinc-400">{h.campaign.map(x=><div key={x}>{x}</div>)}</div>}</details>}</Panel>)}</div>{league?.archive?.length>0&&<><h3 className="my-4 text-lg font-black">Histórico • Liga Tera</h3>{seasons.slice(0,visible).map(a=><Panel key={a.season} className="mb-3 p-4"><b>Temporada {a.season}</b><div className="mt-2 grid gap-2 sm:grid-cols-4">{DIVS.map(d=><div key={d} className="rounded bg-zinc-950 p-3"><span className="text-amber-400">Série {d}</span><div>{teamOf(league.clubs,a.champions[d])?.name}</div></div>)}</div><ChampionshipEvaluation evaluation={a.evaluation}/></Panel>)}</>}{Math.max(cups.length,seasons.length)>visible&&<Btn onClick={()=>More(visible+8)}>Ver mais edições</Btn>}
  <details className="ct-box hall-more"><summary>Explorar o arquivo</summary><TrophyRoom teams={teams} history={history} league={league}/><ClubHonors {...{teams,history,league}} id={filter} Select={Filter}/><TitleTimeline {...{history,league,teams}}/><HonourBoard {...{history,league,teams}}/></details></>}
 function Roster({go,teams,fixtures,t,onPlayer,onAdd,canAdd,onCrest,busy}){const [sub,S]=useStoredFilter('squad-view','rank'),[club,C]=useState(teams[0]?.id||''),[kind,K]=useState('player');const [name,N]=useState(''),[creator,Cr]=useState(''),[coach,Co]=useState(''),[pos,P]=useState('CA'),[ovr,O]=useState(55),[story,St]=useState('');const current=teamOf(teams,club)||teams[0];const [sector,Sector]=useStoredFilter('rank-sector','');const [metric,Metric]=useStoredFilter('rank-metric','g');const [exact,Exact]=useState(''),[minimum,Minimum]=useState(1);const [series,Series]=useState(''),[minutes,Minutes]=useState(0)
  const [lookup,Lookup]=useState('')
@@ -5907,7 +5925,7 @@ function MatchHistory({data,initial,go}){const [preferences]=useState(()=>localO
  {duel.some(Boolean)&&ordered.length>0&&<DuelBalance entries={ordered} club={duel[0]||duel[1]} names={options} flip={duel.every(Boolean)?()=>Duel([duel[1],duel[0]]):null}/>}
  <section className="results-list" aria-label="Partidas">{ordered.slice(page*10,(page+1)*10).map((e,i,part)=>{const r=e.result,ts=[clubOf(e,0),clubOf(e,1)],w=winner(r),heading=place(e)
   return <React.Fragment key={r.id}>{(!i||place(part[i-1])!==heading)&&<h4>{heading}</h4>}
-  <button type="button" onClick={()=>O({entry:e,source:all})} className="history-game" style={{'--home-tint':ts[0]?.color||'#35508f','--away-tint':ts[1]?.color||'#35508f'}} aria-label={clubName(r,0)+' '+r.score.join(' a ')+' '+clubName(r,1)+'. Ver súmula'}>
+  <button type="button" onClick={()=>O({entry:e,source:all})} className="history-game" data-stage={/semi/i.test(r.stage||'')?'semi':/\bfinal\b/i.test(r.stage||'')&&!/quartas|oitavas/i.test(r.stage)?'final':undefined} style={{'--home-tint':ts[0]?.color||'#35508f','--away-tint':ts[1]?.color||'#35508f'}} aria-label={clubName(r,0)+' '+r.score.join(' a ')+' '+clubName(r,1)+'. Ver súmula'}>
   {[0,1].map(k=>{const goals=(r.events||[]).filter(x=>x.type==='goal'&&x.side===k),by=new Map();for(const g of goals)by.set(g.name,[...(by.get(g.name)||[]),minuteLabel(g)])
    const top=[...by].sort((a,b)=>b[1].length-a[1].length)[0],who=top&&(ts[k]?.players.find(p=>p.name===top[0])||{id:top[0],name:top[0],pos:'ATA'})
    return <div key={k} data-lost={!!w&&w!==r.teams[k]}>{who&&ts[k]?<Face p={who} team={ts[k]} size={46}/>:<span className="face-gap"/>}
@@ -6833,7 +6851,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  },[data,retrySave])
  const league=data.league;const isLeague=mode==='league';const frozen=official?.state?.phase==='running'&&official.state.run===data.clubRun&&data.frozenTeams
  const cupTeams=frozen||data.teams
- const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current= t?.games.find(g=>g.id===selected)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.at(-1);const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
+ const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current=t?.games.find(g=>g.id===selected&&!g.result)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.find(g=>g.id===selected)||t?.games.at(-1);const played=t?.games.find(g=>g.id===selected&&g.result)||t?.games.filter(g=>g.result).at(-1);const lastResult=played&&played.id!==current?.id&&<LastResult g={played} ids={sides(played,t)} teams={teams} open={()=>OpenReport(played.result)}/>;const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
  useEffect(()=>{if(!batch)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[!!batch]);
  const shared=official?.state
  const [publishing,publish]=useState(false),[retrySync,retryReport]=useState(0)
@@ -7134,7 +7152,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
    <div className="quick-path view-tabs" role="group" aria-label="Ver">{[['table','Tabela'],['rounds','Rodadas'],['ratings','Notas']].map(([id,label])=><button key={id} type="button" aria-pressed={leagueView===id} onClick={()=>{showLeague(id);if(id==='rounds'&&next?.round)Round(next.round)}}>{label}</button>)}</div>
    {leagueDone?<Btn gold disabled={busy} onClick={()=>{setData(d=>({...d,league:admitNew(leagueNext(d.league),d.teams)}));Selected('');Round(1);showLeague('table')}}>Próxima temporada</Btn>:<Btn disabled={busy} onClick={()=>batchLeague(false)}><FastForward size={15}/>Simular rodada (4 séries)</Btn>}
    <MoreMenu label="Mais ações da Liga"><Btn disabled={busy||leagueDone} onClick={()=>{if(window.confirm('Simular todas as partidas restantes da temporada?'))batchLeague(true)}}>Simular temporada inteira</Btn><p>Quatro clubes sobem e quatro descem entre séries vizinhas. OVR inicial de 50 a 60 na D, 60 a 69 na C, 70 a 79 na B e 80 a 90 na A. A evolução depende dos jogos e treinos.</p></MoreMenu></div>
-  <div id="match-area"/><Arena compact data={data} home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>{Selected(current.id);launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)}} onNext={next&&(()=>choose(next.id))} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/>
+  <div id="match-area"/><Arena data={data} home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>{Selected(current.id);launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)}} onNext={next&&(()=>choose(next.id))} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}/>
   {leagueView==='rounds'?<Panel className="p-5"><RoundDesk key={div} {...{teams,t,round,Round,current,choose,div}}/></Panel>:leagueView==='ratings'?<LeagueRatings key={div+league.season+selected} t={t} current={current} teams={teams}/>:<><Panel className="p-5"><Standings key={div} t={t} teams={teams} div={div}/></Panel>
   <div className="league-drawers"><TableTrend key={div} {...{div,t,teams}}/><Forecast key={div+league.season+":"+t.games.filter(g=>g.result).length} {...{t,teams,div}}/><LeagueChanges league={league}/>{t.games.some(g=>g.result)&&<details className="ct-box"><summary>Destaques da campanha</summary><SeasonDigest {...{t,teams}}/></details>}<LeagueMoves {...{league,div,teams}}/></div></>}</>
  :<>{t?<><Arena data={data} home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>{Selected(current.id);launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)}} onNext={next&&(()=>choose(next.id))} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}
@@ -7142,6 +7160,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
    head={<header className="duel-head"><h1>Edição #{data.edition}</h1><progress max={t.games.length||1} value={finishedCount} aria-label="Jogos concluídos"/><span>{finishedCount} de {t.games.length} jogos</span>
     <MoreMenu label="Mais ações da edição"><p><b>{FORMATS[t.format].replace(' • ',', ')}</b></p><p>Copa equilibrada: o desempenho individual conta e a força média dos titulares fica próxima entre os clubes.</p>{!completed&&<Btn className="text-red-300" disabled={!!batch||busy&&(session?.kind!=='cup'||session.mode!=='cup')} onClick={endCurrentCup}>Cancelar edição sem campeão</Btn>}</MoreMenu></header>}/>
   {completed&&title&&<section className="cup-start"><div><h2>Próxima edição</h2><p>{title.champion} já está no Hall da Fama.</p></div>{cupSetup}</section>}
+  {lastResult}
   {t.format==='league'&&<Panel className="mb-5 p-5"><div id="cup-rank"><Standings t={t} teams={teams}/></div></Panel>}
   <Bracket t={t} teams={teams} selected={current?.id} onSelect={choose} view={view} setView={View}/>
   {finishedCount>0&&<details className="ct-box"><summary>Destaques da campanha</summary><SeasonDigest {...{t,teams}}/></details>}</>
@@ -7151,7 +7170,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  {data.cancelledCups?.length>0&&<details className="ct-box"><summary>Edições encerradas sem campeão</summary>{data.cancelledCups.map(c=><p key={c.edition}>Edição #{c.edition}, {FORMATS[c.format].replace(' • ',', ')}, {c.played} de {c.total} partidas disputadas</p>)}</details>}</>}
  {opened&&<GameReport r={opened} teams={teams} onClose={()=>OpenReport(null)}/>}</>}
  {tab==='friendly'&&<>
-  {h&&a&&h.id!==a.id?<div className="friendly-duel"><Arena key={homeId+awayId} data={data} home={h} away={a} match={friendlyMatch} onPick={Picking} onStart={(q,m)=>launch(h,a,null,q,m,'friendly')} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}
+  {h&&a&&h.id!==a.id?<div className="friendly-duel"><Arena past key={homeId+awayId} data={data} home={h} away={a} match={friendlyMatch} onPick={Picking} onStart={(q,m)=>launch(h,a,null,q,m,'friendly')} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}
    action={<Btn gold onClick={()=>FriendlyResult(null)}>Jogar de novo</Btn>}
    head={<header className="duel-head"><h1>Amistoso</h1><div className="one-bar"><Btn disabled={busy} onClick={()=>{const [x,y]=shuffle(teams.filter(validTeam));Home(x.id);Away(y.id);FriendlyResult(null)}}><Shuffle size={16}/> Sortear</Btn><Btn disabled={busy} onClick={()=>{Home(awayId);Away(homeId);FriendlyResult(null)}}>Inverter mando</Btn><FavoritePairs key={mode} {...{teams,mode,homeId,awayId,busy}} choose={(x,y)=>{Home(x);Away(y);FriendlyResult(null)}}/><label><input type="checkbox" checked={friendlyPen} onChange={e=>FriendlyPen(e.target.checked)}/> Pênaltis em caso de empate</label></div></header>}/></div>
   :<Panel className="p-5"><Empty icon={Swords} title="Escolha dois clubes diferentes" action={<div className="one-bar"><Btn onClick={()=>Picking(0)}>Escolher mandante</Btn><Btn onClick={()=>Picking(1)}>Escolher visitante</Btn></div>}/></Panel>}
@@ -7447,7 +7466,7 @@ function SiteNav({nav,tab,busy,open,setOpen,go}){
  return <nav ref={root} className="site-nav" data-open={open} aria-label="Seções" onKeyDown={move}>
   <div className="nav-main">{main.map(item)}<button type="button" className="nav-menu" data-current={!!current} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<List size={20}/>}<span>{open?'Fechar':current||'Menu'}</span></button></div>
   <div className="nav-groups">{NAV_GROUPS.map(([name,ids])=>{const inside=ids.includes(tab)&&!main.includes(tab);return <div key={name} className="nav-group" data-open={group===name}>
-   <button type="button" className="nav-label" data-current={inside} aria-expanded={group===name} onClick={()=>Group(group===name?'':name)}><span>{inside?by.get(tab)[1]:name}</span><ChevronRight size={16}/></button>
+   <button type="button" className="nav-label" data-current={inside} aria-expanded={group===name} onClick={()=>Group(group===name?'':name)}><span>{name}</span><ChevronRight size={16}/></button>
    <div className="nav-pop"><small>{name}</small>{ids.map(item)}</div></div>})}
    {org&&<button type="button" className="nav-org" aria-current={tab==='org'?'page':undefined} onClick={()=>{Group('');go('org')}}>{org[1]}</button>}</div>
  </nav>
