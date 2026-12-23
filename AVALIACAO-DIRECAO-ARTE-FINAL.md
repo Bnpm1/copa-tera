@@ -23,6 +23,14 @@ Reavaliação depois da rodada de consertos, só de crítica: nenhum código mud
 - **O que não mudou:** consertar defeito não dá vida. Dinamismo continua o pilar mais fraco (6,0), e os redesenhos (Times, Organização, Criar campeonato, Fim de jogo, Mercado) seguem pendentes.
 - **19 telas subiram, 0 caíram, 42 ficaram iguais.** Média igual não garante que nada mudou dentro da tela.
 
+### Consertados depois desta avaliação
+
+Os defeitos 12, 13 e o nome cobrindo o OVR foram consertados depois de fechadas as notas; as notas e os textos por tela abaixo **não** foram refeitos.
+
+- **13:** conferido no navegador: o aviso aparece sem internet e some quando a conexão volta.
+- **12:** no campo de Times → Tática os nomes têm 12 px ou mais na tela, em 1366 e 1920. Nas miniaturas de comparação de formações ficam só as posições (os nomes já aparecem em texto abaixo).
+- **OVR:** na escalação do TeraClub o nome agora cresce para baixo e não cobre o OVR de nenhuma das 11 cartas.
+
 ### Defeitos: estado depois de conferir na tela
 
 | # | Defeito | Estado |
@@ -38,8 +46,8 @@ Reavaliação depois da rodada de consertos, só de crítica: nenhum código mud
 | 9 | Dois relógios e dois placares | ✅ Resolvido no jogo ao vivo |
 | 10 | "Criar campeonato" em duas linhas | ✅ Resolvido |
 | 11 | Cartas cortadas na entrada da TV | ✅ Resolvido |
-| 12 | Cartas vazando e nomes pequenos nos campos | 🟡 **Parcial:** em Times → Tática os nomes saem com cerca de 8 px na tela |
-| 13 | Aviso "Aguarde a sincronização" preso | ❌ **Não resolvido** |
+| 12 | Cartas vazando e nomes pequenos nos campos | ✅ Resolvido depois desta avaliação |
+| 13 | Aviso "Aguarde a sincronização" preso | ✅ Resolvido depois desta avaliação |
 | 14 | Proposta "Desatualizada" sem motivo | ✅ Resolvido ("Um dos elencos mudou depois do envio.") |
 
 Antes marquei o 13 como "consertado no código". **Estava errado.** Reproduzi: sem internet, "Resultado Rápido" mostra o aviso; a conexão volta, aparece "Firebase sincronizado" e o aviso continua. Ele ficou na tela até durante um amistoso inteiro, empurrando o campo para baixo. A causa é o efeito em `src/App.jsx`, que só limpa o aviso quando o valor `synchronized` muda, e sem internet esse valor não muda.
@@ -48,7 +56,7 @@ Antes marquei o 13 como "consertado no código". **Estava errado.** Reproduzi: s
 
 | Defeito | Gravidade | Conserto sugerido |
 |---|---|---|
-| Minha escalação (TeraClub): nome de duas linhas cobre o OVR e a posição da carta. **Foi causado pelo meu conserto do 12.** | 🟡 Moderado | Nome numa linha ou campo maior. |
+| Minha escalação (TeraClub): nome de duas linhas cobre o OVR e a posição da carta. **Foi causado pelo meu conserto do 12.** | 🟡 Moderado | ✅ Feito depois desta avaliação. |
 | Central de trocas: "Todas · 0" com uma troca aceita listada (o número conta só as pendentes). | 🟢 Menor | Rotular como pendentes ou contar tudo. |
 
 ### Hierarquia, leitura e acessibilidade
@@ -1096,7 +1104,7 @@ Uma rodada mais antiga, de 32 telas e com critério menos rigoroso, tinha dado 7
 
 ## O que fazer primeiro
 
-1. **Fechar o que ficou aberto:** aviso de sincronização preso (13), nome cobrindo o OVR na escalação e nomes de 8 px em Times → Tática (12). Ajuste de estilo, pequeno.
+1. **Contador da Central de trocas:** "Todas · 0" conta só as pendentes. Ajuste pequeno.
 2. **Kit de motion compartilhado:** hover de carta, número contando, linha que reordena, aceite de troca, avanço na chave. É o que mais sobe o pilar mais fraco.
 3. **Campeão em tela cheia** (Copa e TV): taça, elenco em cartas, confete. Precisa de arte nova.
 4. **Times (Elenco e Tática) e Organização:** redesenho. Estão entre as notas mais baixas.

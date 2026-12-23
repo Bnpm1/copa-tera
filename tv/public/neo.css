@@ -2151,4 +2151,4 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root .goal-axis.goal-line{height:96px}
 .goal-none{padding:6px 0;text-align:center;color:var(--soft)}
 /* Nomes legíveis nos campos do TeraClub. */
-:root:root .club .pitch .player-foil[data-club]>b{inset:auto 50% 4% auto;transform:translateX(50%);width:max-content;min-width:118%;max-width:138%;padding:2px 6px;font-size:max(12px,10.9cqw);line-height:1.05;white-space:normal;overflow-wrap:normal}
+:root:root .club .pitch .player-foil[data-club]>b{inset:calc(61% + 14.4cqw) 50% auto auto;min-height:19%;transform:translateX(50%);width:max-content;min-width:118%;max-width:138%;padding:2px 6px;font-size:max(12px,10.9cqw);line-height:1.05;white-space:normal;overflow-wrap:normal}
