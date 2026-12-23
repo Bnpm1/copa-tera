@@ -2070,6 +2070,64 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root body>main .match-stars>article:first-child>b{font-size:48px;color:var(--gold)}
 :root:root body>main .match-stars>article:first-child .player-foil{scale:1.12}
 
+/* ───────── Ao Vivo: uma tela só ───────── */
+.live-top{display:flex;align-items:center;gap:14px;margin-bottom:8px;font-size:14px;color:var(--soft)}
+.live-top>span:last-child{margin-left:auto}
+.live-flag{padding:3px 12px;border-radius:3px;background:var(--s2,#1b2342);color:var(--text);font:700 15px var(--display)}
+.live-flag[data-on=true]{background:var(--live);color:#fff}
+.live-board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;padding:6px 20px;margin-bottom:8px;border-radius:8px;background:linear-gradient(100deg,color-mix(in srgb,var(--home) 55%,#0b1020),#0b1020 40% 60%,color-mix(in srgb,var(--away) 55%,#0b1020))}
+.board-club{display:flex;align-items:center;gap:16px;min-width:0}
+.board-club[data-side='1']{flex-direction:row-reverse;text-align:right}
+.board-club>div{min-width:0}
+.board-club strong{display:block;font:700 clamp(20px,2.2vw,30px)/1.1 var(--display);color:#fff}
+.board-club p{display:flex;flex-wrap:wrap;gap:0 10px;min-height:18px;margin:4px 0 0;font-size:14px;color:#fff}
+.board-club[data-side='1'] p,.board-club[data-side='1'] small{justify-content:flex-end}
+.board-club small{display:flex;align-items:center;gap:8px;font-size:13px;color:#c8d6f0}
+.board-club i[data-card]{display:inline-grid;place-items:center;width:15px;height:20px;border-radius:2px;background:#ffd23f;color:#201600;font:700 12px/1 var(--display);font-style:normal}
+.board-club i[data-card=red]{background:#ff4b5c;color:#fff}
+.board-mid{display:grid;justify-items:center;gap:2px;min-width:190px}
+.board-mid>b{font:700 52px/.95 var(--display);color:#fff;white-space:nowrap}
+.board-mid>b i{margin:0 14px;font-size:30px;font-style:normal;color:var(--soft)}
+.board-mid>b[data-goal]{animation:board-goal .9s var(--spring)}
+@keyframes board-goal{0%{scale:1.45;color:var(--gold);text-shadow:0 0 30px var(--gold)}}
+.board-mid>em{font-style:normal;font-weight:700;color:var(--gold)}
+.board-clock{font:700 24px/1.1 var(--display);color:var(--cyan)}
+.board-mid>small{font-size:13px;color:var(--soft);text-align:center}
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.live-stage{min-width:0}
+.live-rail{display:flex;flex-direction:column;min-height:420px;min-width:0}
+.live-tabs{display:flex;gap:4px;margin-bottom:8px;border-bottom:1px solid var(--hair)}
+:root:root .tera-shell .live-tabs button{flex:1;padding:9px 14px;border:0;border-bottom:3px solid transparent;border-radius:0;clip-path:none;background:none;color:var(--soft);font-weight:700;box-shadow:none}
+:root:root .tera-shell .live-tabs button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--cyan)}
+.live-pane{min-width:0}
+.live-pane[hidden]{display:none}
+.live-rail>.live-pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.live-rail .tv-plans{display:grid;gap:6px;margin:10px 0}
+.live-rail .tv-plans span{text-align:left}
+.live-note{margin:6px 0;color:var(--soft)}
+.live-stage .live-buttons{align-items:center;justify-content:center;margin:8px 0 0!important}
+.live-stage .field-tools{margin:0}
+:root:root .tera-shell .live-stage .live-buttons{gap:6px}
+:root:root .tera-shell .live-stage .live-buttons :is(button,summary){min-height:34px;padding:4px 9px;font-size:13px}
+.live-stage .live-buttons .air-options{margin:0}
+.live-stage .live-buttons:not(:has(details[open])){flex-wrap:nowrap}
+.live-stage .live-buttons>*{flex:none;white-space:nowrap}
+:root:root .tera-shell[data-tab=live] .tera-main{padding-bottom:8px}
+.live-rail .venue-live{display:block}
+:root:root .tera-shell .live-rail .venue-live .home-ground{display:flex;align-items:flex-end;min-height:170px;margin:0}
+.live-done>.live-pane{animation:rise .3s var(--ease)}
+.finished-tv>.live-tabs{max-width:520px;margin:12px auto}
+@media(min-width:1100px){
+ .live-grid{grid-template-columns:minmax(0,1fr) minmax(320px,28%);height:max(440px,calc(100dvh - 264px))}
+ .live-rail{min-height:0}
+ .live-stage{display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+ :root:root:root .tera-shell .broadcast .live-stage .pitch-wrap{width:100%;max-width:calc((100dvh - 364px)*1.75)!important;min-width:min(100%,520px);margin:0 auto}
+ :root:root:root .tera-shell .broadcast.stadium-view .live-grid{height:calc(100dvh - 160px)}
+ :root:root:root .tera-shell .broadcast.stadium-view .live-stage .pitch-wrap{max-width:calc((100dvh - 270px)*1.75)!important}
+}
+@media(prefers-reduced-motion:reduce){:root:root .board-mid>b,:root:root .live-done>.live-pane{animation:none!important}}
+:root:root .tera-shell[data-quiet=true] :is(.board-mid>b,.live-done>.live-pane){animation:none!important}
+
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-main,[role=dialog],.nav-pop,button::after),:root.quiet-view:root button::after{animation:none!important}
