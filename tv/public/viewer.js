@@ -512,7 +512,7 @@ cancelReply.onclick=()=>setReply(null)
 function refreshChat(){
  const scroll=messages.scrollTop
  messages.replaceChildren()
- for(const line of historyLines)line.event?eventCard(line.event,true):chatLine(line,true)
+ for(const line of historyLines)chatLine(line,true)
  messages.scrollTop=scroll
  restoreSound.hidden=!muted.size
  restoreSound.textContent='Reativar silenciados ('+muted.size+')'
@@ -554,7 +554,7 @@ function updateReactions(line){
 }
 function keepHistory(item){
  historyLines.push(item)
- while(historyLines.filter(l=>!l.event).length>50||historyLines.length>70)historyLines.shift()
+ while(historyLines.length>50)historyLines.shift()
 }
 function addRow(row,history,own){
  const bottom=atEnd()
@@ -563,7 +563,7 @@ function addRow(row,history,own){
  while(messages.childElementCount>50)messages.firstElementChild.remove()
  if(lookup.value)filterLines()
  if(history||bottom||own)follow()
- else if(!row.hidden&&!row.classList.contains('event-card'))missedLine()
+ else if(!row.hidden)missedLine()
 }
 function chatLine(line,history=false){
  if(!history)keepHistory(line)
@@ -579,21 +579,6 @@ function chatLine(line,history=false){
  row.append(node('p',line.text),lineActions(line))
  addRow(row,history,!line.host&&line.nick===me)
  if(chatBox.hidden&&!history)chatLabel('Chat · '+(++unread))
-}
-// Goals and cards from the match appear between the messages. They are local to
-// this viewer and never count as messages.
-const cardKinds={goal:['⚽','GOL!'],red:['🟥','Cartão vermelho'],yellow:['🟨','Cartão amarelo']}
-function eventCard(event,history=false){
- if(!history)keepHistory({event,at:event.at})
- const [icon,title]=cardKinds[event.kind]
- const card=node('div','')
- card.className='event-card '+event.kind
- card.style.setProperty('--team',event.color||'#67f4cd')
- const body=node('div','')
- body.append(node('strong',title+(event.minute?' · '+event.minute:'')),node('span',[event.name,event.team,event.score].filter(Boolean).join(' · ')))
- card.append(node('i',icon),body)
- card.hidden=!!lookup.value
- addRow(card,history,false)
 }
 // Reactions float over the pitch. The server groups them, so a busy room
 // receives a few small packets per second.
@@ -647,8 +632,7 @@ function setChatPaused(paused){
 function syncChat(d){
  chatButton.hidden=false;chatLabel('Chat');unread=0
  // An emptied room also removes the match cards.
- const cards=d.lines.length?historyLines.filter(l=>l.event):[]
- historyLines.splice(0,historyLines.length,...[...d.lines,...cards].sort((a,b)=>a.at-b.at));setReply(null);refreshChat();follow()
+  historyLines.splice(0,historyLines.length,...[...d.lines].sort((a,b)=>a.at-b.at));setReply(null);refreshChat();follow()
  setChatPaused(d.paused)
  put('#chatStatus',chatPaused?'Chat pausado pela organização.':'')
 }
@@ -783,7 +767,6 @@ function matchEvents(d){
   const actor=specs.find(z=>z.i===line.side&&z.p.name===line.name),sector=actor&&auraSector(actor.p.pos)
   if(kind==='aura'&&actor)aura={id:actor.id,sector,until:performance.now()+3200}
   overlay.show(kind,{color:team?.color,sector,crest:kind==='goal'&&team?badge(team.id,team.name):null,detail:[line.name,team?.name].filter(Boolean).join(' · '),team:team?.name,score:line.score,scorer:line.scorer})
-  if(cardKinds[kind])eventCard({at:Date.now(),kind,minute:line.minute,name:line.name,team:team?.name,color:team?.color,score:kind==='goal'?d.score.join(' × '):''})
  }
 }
 function watchAttack(pose,ball,owner,now){
@@ -829,7 +812,7 @@ function updateShape(d){
  current?.remove()
  const bar=node('div',d.changes.join(' • '));bar.className='shape-news';bar.setAttribute('role','status')
  bar.prepend(...d.teams.map(t=>tacticalStrip(t.formation)))
- $('#match').append(bar);setTimeout(()=>bar.remove(),3400)
+ $('#screen .field').append(bar);setTimeout(()=>bar.remove(),3400)
 }
 function clearPlayback(){
  sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17;missing=0
@@ -884,7 +867,7 @@ function show(d){
  put('#shots',d.shots.join(' × ')+' chutes')
  if(!current||d.finished||d.intro){put('#clock',d.clock);put('#bug time',d.clock)}
  status(d.review?'REPLAY':d.finished?'ENCERRADA':d.intro?'ESCALAÇÕES':d.paused?'PAUSADA':'● AO VIVO')
- const list=$('ol'),known=new Map([...list.children].map(li=>[li.dataset.key,li]))
+ const list=$('#match aside ol'),known=new Map([...list.children].map(li=>[li.dataset.key,li]))
  const lines=d.lines.map(line=>{
   const key=d.match+'/'+line.minute+'/'+line.text,old=known.get(key)
   if(old){old.classList.remove('fresh');return old}

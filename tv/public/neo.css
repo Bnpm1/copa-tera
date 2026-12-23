@@ -2425,3 +2425,9 @@ body>main .grid aside ol>li:first-child{font-size:17px;line-height:1.35}
 .cup-start[data-first=true]>.scene-art{flex:none;width:260px;aspect-ratio:16/10;border-radius:10px;box-shadow:var(--lift)}
 .podium,body>main :is(#next,#waiting).ceremony{position:relative;isolation:isolate}
 :root:root :is(.podium,body>main :is(#next,#waiting).ceremony)>.scene-art.award-scene{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.3;margin:0;pointer-events:none}
+
+/* Ajuste de marcação: pequeno, sobre a torcida de baixo */
+:root:root #screen .field>.shape-news,:root:root .tera-shell .pitch-wrap>.shape-news{position:absolute;top:auto;bottom:1%;left:50%;z-index:5;width:max-content;max-width:72%;padding:3px 10px;gap:8px;border-width:0 0 2px;border-radius:4px;font-size:11px;line-height:1.25;background:#0a0f24d9}
+.field>.shape-news b,.pitch-wrap>.shape-news b{font-size:11px}
+.field>.shape-news svg,.pitch-wrap>.shape-news svg{max-width:26px;max-height:30px}
+.pitch-wrap{position:relative}
