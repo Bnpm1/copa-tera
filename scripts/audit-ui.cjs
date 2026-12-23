@@ -54,7 +54,7 @@ const {chromium}=require('playwright'),fs=require('node:fs');
   if(i===2)continue;
   await nav(i);const id=await host.locator('main').first().getAttribute('data-screen');
   await capture(host,'c-'+id);
-  if(id==='teams')for(const j of [1,2]){await host.locator('.quick-path button').nth(j).click();await capture(host,'c-teams'+j)}
+  if(id==='teams')for(const j of [1,2]){await host.locator('.club-tabs button').nth(j).click();await capture(host,'c-teams'+j)}
   if(id==='players'){await host.locator('.pick-card button').first().click();await capture(host,'c-card');await host.keyboard.press('Escape')}
   if(id==='roster')for(const j of [1,2]){await host.locator('.roster-menu button').nth(j).click();await capture(host,'c-roster'+j)}
  }
@@ -62,11 +62,11 @@ const {chromium}=require('playwright'),fs=require('node:fs');
  await click('Simular rodada (4 séries)');
  await host.getByRole('button',{name:'Simular rodada (4 séries)',exact:true}).waitFor();
  await host.waitForTimeout(1700);
- await host.locator('.quick-path button').first().click();
+ await host.locator('.view-tabs button').first().click();
  for(let i=0;i<tabs.length;i++){
   await nav(i);const id=await host.locator('main').first().getAttribute('data-screen');
   await capture(host,'l-'+id);
-  if(i===0)for(const j of [1,2,3]){await host.locator('.quick-path button').nth(j).click();await capture(host,'l-cup'+j)}
+  if(i===0)for(const j of [1,2]){await host.locator('.view-tabs button').nth(j).click();await capture(host,'l-cup'+j)}
  }
  }finally{await browser.close()}
 })()

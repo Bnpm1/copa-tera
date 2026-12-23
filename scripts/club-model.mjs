@@ -15,6 +15,7 @@ const model =
     part('const playerPrefix=', 'function captainSlot('),
     'export const portraitNames=' + JSON.stringify(Function(part('const RAW =', 'const POS=') + 'return Object.fromEntries(RAW.map(r=>[r[0],r[8].split("|").map(x=>x.split(":")[0])]))')()),
     'export const stadiumNames=' + JSON.stringify(Function(part('const GROUNDS=', 'function venue(') + 'return Object.fromEntries(Object.entries(GROUNDS).map(([id, g])=>[id,g[0]]))')()),
+    'export const stadiumLooks=' + JSON.stringify(Function(part('const GROUNDS=', 'function venue(') + 'return Object.fromEntries(Object.entries(GROUNDS).map(([id, g])=>[id,g.slice(1,4)]))')()),
     'export {squadNo}',
     part('const POS=', 'const uid='),
     part('const DETAIL_GROUPS=', 'function detailProfile('),

@@ -40,7 +40,8 @@ const session={
 // Perfis antigos, guardados no navegador, deixaram de valer.
 try{localStorage.removeItem('tera-profile');indexedDB.deleteDatabase('tera-tv-profile')}catch{}
 export function desk(send,badge){
- let cup,user,entry=null,selected='',report,stake=10,legs=[],pending,tab='',gameKey='',message='',ack
+ let cup,user,entry=null,selected='',report,stake=10,legs=[],pending,tab='',message='',ack
+ const more=new Set()
  // A Copa de um navegador sem login de organizador não paga bilhetes: o servidor recusa a aposta.
  const closed=()=>!open||cup?.settles===false
  let live=null,top=[],open=true,confirming=null,cashing=null,cashRows=[]
@@ -283,56 +284,59 @@ export function desk(send,badge){
  }
  function betting(){
   if(!user){title('Reconectando ao perfil…');return}
-  title('Apostas da Copa')
-  const balance=el('div','','balance')
-  balance.append(coin(),el('span',user.nick+'   ·   '+user.balance.toLocaleString('pt-BR')+' TeraCoins'))
+  const head=el('div','','bet-head'),balance=el('div','','balance')
+  balance.append(coin(),el('strong',user.balance.toLocaleString('pt-BR')),el('span','TeraCoins de '+user.nick))
   if(user.balance<200&&!user.tickets.some(t=>t.status==='pending')){
    const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format()
    const b=button(user.topup===day?'Recarga de hoje já usada':'Completar até 200 TC',()=>{b.disabled=true;send({type:'topup'})})
    b.disabled=user.topup===day;balance.append(b)
   }
   balance.append(button('Sair da conta',()=>{session.set(null);location.reload()}))
-  root.append(balance)
+  head.append(el('h2','Apostas da Copa'),balance);root.append(head)
   if(closed())root.append(el('p','Apostas fechadas nesta transmissão. Seu saldo e seus bilhetes continuam guardados.','rank-gap'))
-  root.append(el('small','Moedas virtuais, sem valor real. Resultado, dupla chance e gols valem 90 min com acréscimos. Só a classificação considera prorrogação e pênaltis. O prêmio cai sozinho quando o jogo termina.'))
-  podium()
   const grid=el('div','','boards');root.append(grid)
-  const board=el('section'),ticket=el('section');ticket.className='tera-ticket';ticket.setAttribute('aria-label','Bilhete atual');grid.append(board,ticket)
+  const board=el('section','','bet-games'),ticket=el('section');ticket.className='tera-ticket';ticket.setAttribute('aria-label','Bilhete atual');grid.append(board,ticket)
   const games=cup.games.filter(g=>g.markets?.length)
   legs=legs.filter(l=>games.some(g=>g.key===l.game))
-  if(!games.length)board.append(el('p','Aguardando confrontos abertos. As apostas fecham na apresentação.'))
-  else{
-   const input=el('select');input.setAttribute('aria-label','Jogo para apostar')
-   for(const g of games)input.append(new Option(g.num+' · '+g.names.join(' × '),g.key))
-   const g=games.find(g=>g.key===gameKey)||games[0]
-   gameKey=input.value=g.key;input.onchange=()=>{gameKey=input.value;render()}
-   board.append(input)
-   for(const m of g.markets){
-    const group=el('div','','choices');board.append(el('h3',m.title),group)
+  if(!games.length)board.append(empty('swords','Nenhum confronto aberto','Os jogos aparecem quando os dois clubes estão definidos. As apostas fecham na apresentação.'))
+  for(const g of games){
+   const row=el('article','','bet-game'),pair=el('div','','bet-pair'),[main,...others]=g.markets,wide=more.has(g.key)
+   pair.append(el('small',g.stage.replace(/ • /g,', ')))
+   g.names.forEach((name,i)=>{const line=el('span');line.append(badge(g.clubIds?.[i],name),el('strong',name));pair.append(line)})
+   const pick=(m,label)=>{
+    const group=el('div','','choices');group.setAttribute('role','group');group.setAttribute('aria-label',m.title)
     for(const c of m.choices){
      const active=legs.some(l=>l.game===g.key&&l.market===m.market&&l.pick===c.pick)
-     const b=button(c.label,()=>{
+     const b=button(label(c),()=>{
       legs=legs.filter(l=>l.game!==g.key)
       if(!active&&legs.length<MAX_LEGS)legs.push({game:g.key,market:m.market,pick:c.pick,odds:c.odds,label:g.names.join(' × ')+' · '+m.title+' · '+c.label})
       message='';render()
      })
-     b.disabled=!!pending;b.setAttribute('aria-pressed',active);b.append(el('strong',c.odds.toFixed(2)));group.append(b)
+     b.disabled=!!pending;b.title=c.label;b.setAttribute('aria-label',g.names.join(' × ')+', '+c.label+', '+c.odds.toFixed(2));b.setAttribute('aria-pressed',active);b.append(el('strong',c.odds.toFixed(2)));group.append(b)
     }
+    return group
    }
+   row.append(pair,pick(main,c=>c.label.split(' • ')[0]))
+   if(others.length){
+    const toggle=button(wide?'−':'+',()=>{wide?more.delete(g.key):more.add(g.key);render()})
+    toggle.className='bet-more';toggle.setAttribute('aria-expanded',wide);toggle.setAttribute('aria-label','Mais mercados de '+g.names.join(' × '));toggle.title='Mais mercados';row.append(toggle)
+    if(wide){const extra=el('div','','bet-extra');for(const m of others)extra.append(el('small',m.title),pick(m,c=>c.label));row.append(extra)}
+   }
+   board.append(row)
   }
-  ticket.append(el('h3',legs.length>1?'Múltipla · '+legs.length+' jogos':legs.length?'Aposta simples':'Seu bilhete'))
+  const slip=el('header','','slip-head');slip.append(el('h3',legs.length>1?'Múltipla de '+legs.length+' jogos':legs.length?'Aposta simples':'Seu bilhete'));ticket.append(slip)
   if(legs.length){
    const clear=button('Limpar seleções',()=>{legs=[];message='';render()})
-   clear.className='clear-slip';clear.disabled=!!pending;ticket.append(clear)
+   clear.className='clear-slip';clear.disabled=!!pending;slip.append(clear)
   }
   for(const l of legs){
    const row=el('div','','slip-leg'),[game,...rest]=l.label.split(' · ')
-   const text=el('span',rest.join(' · '));text.append(el('small',game))
+   const text=el('span',rest.at(-1).replace(/^[1X2] • /,''));text.append(el('small',rest[0].replace(' • ',', ')),el('small',game))
    const drop=button('×',()=>{legs=legs.filter(x=>x!==l);render()});drop.setAttribute('aria-label','Tirar '+l.label);drop.disabled=!!pending
    row.append(text,el('b',l.odds.toFixed(2)),drop);ticket.append(row)
   }
   if(legs.length>1){const row=el('div','Cotação da múltipla','slip-total');row.append(el('b',legs.reduce((v,l)=>v*l.odds,1).toFixed(2)));ticket.append(row)}
-  ticket.append(el('small',!legs.length?'Escolha um resultado. Para fazer uma múltipla, troque de jogo e escolha outro.':legs.length===1?'Troque de jogo e escolha outro resultado para virar múltipla. Vale até '+MAX_LEGS+' jogos.':'Todos os palpites precisam acertar.'))
+  ticket.append(el('small',!legs.length?'Clique em uma cotação. Escolhas em jogos diferentes viram uma múltipla.':legs.length===1?'Escolha outro jogo para virar múltipla. Vale até '+MAX_LEGS+' jogos.':'Todos os palpites precisam acertar.'))
   const input=el('input'),total=el('p'),submit=button('Confirmar aposta',()=>{
    pending=token();send({type:'bet',id:pending,stake,legs:legs.map(({game,market,pick,odds})=>({game,market,pick,odds}))});submit.disabled=true
   })
@@ -350,7 +354,7 @@ export function desk(send,badge){
   }
   input.oninput()
   ticket.append(el('label','Valor em TeraCoins'),input,total,submit,el('p',message,'feedback'))
-  const mine=el('section','','my-bets');grid.after(mine)
+  const mine=el('section','','my-bets');board.append(mine)
   const running=user.tickets.filter(t=>t.status==='pending')
   mine.append(el('h3','Meus bilhetes'))
   if(running.length)mine.append(el('p',running.length+' em aberto · '+tc(running.reduce((s,t)=>s+t.stake,0))+' em jogo','rank-gap'))
@@ -358,6 +362,8 @@ export function desk(send,badge){
   const list=el('div','','bet-list');mine.append(list)
   cashRows=[]
   for(const t of user.tickets)list.append(betCard(t))
+  podium()
+  root.append(el('small','Moedas virtuais, sem valor real. Resultado, dupla chance e gols valem 90 min com acréscimos. Só a classificação considera prorrogação e pênaltis. O prêmio cai sozinho quando o jogo termina.','bet-rules'))
   refreshCash()
  }
  function betCard(t){
@@ -386,6 +392,7 @@ export function desk(send,badge){
    const value=worth(t),sure=confirming===t.id
    b.disabled=!value||!!cashing
    b.dataset.sure=sure&&value>0
+   b.dataset.trend=value>0?value<t.stake?'down':'up':''
    b.textContent=cashing===t.id?'Encerrando…':value===null?'Encerramento suspenso':value<=0?'Sem valor para encerrar':(sure?'Confirmar: receber ':'Encerrar por ')+tc(value)
   }
  }

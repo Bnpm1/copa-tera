@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');
 
  assert.equal(await a.locator('#score').innerText(),await b.locator('#score').innerText());
  assert.equal(await a.locator('#stage').innerText(),'Amistoso');
- await click('Amistoso');await click('Revanche / novo jogo');await click('Iniciar amistoso');
+ await click('Amistoso');await click('Jogar de novo');await click('Rodar Jogo Ao Vivo');
  for(const viewer of [a,b])await viewer.getByText('Titulares em campo').waitFor();
  assert.deepEqual(errors,[]);
  console.log('Dois amistosos sem Copa, mesmo convite, dois espectadores.');

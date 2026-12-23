@@ -3,9 +3,9 @@ import { TACTICS, plans, mentality, tacticalLineup, lineupCoordinates, calculate
 import { options } from './editor'
 
 const axes = [
-  ['risk', 'Risco', 'Conservar', 'Arriscar'],
-  ['width', 'Amplitude', 'Centro', 'Pontas'],
-  ['press', 'Pressão', 'Recuar', 'Adiantar'],
+  ['risk', 'Risco', 'Conservar', 'Arriscar', '#ff8f7d'],
+  ['width', 'Amplitude', 'Centro', 'Pontas', '#35e4ff'],
+  ['press', 'Pressão', 'Recuar', 'Adiantar', '#ffcf4a'],
 ]
 const lines = [
   ['Ataque', ['PE', 'PD', 'CA', 'ATA']],
@@ -22,9 +22,10 @@ function sectors(team) {
 }
 const one = (n) => n.toFixed(1).replace('.', ',')
 
+// Sem valor, o jogo escolhe a estratégia. Mexer em um eixo passa para a personalizada.
 function Strategy({ value, change, legend }) {
   return (
-    <div className="axes" role="group" aria-label={legend}>
+    <div className="axes" role="group" aria-label={legend} data-auto={!value}>
       <label className="switch">
         <input
           type="checkbox"
@@ -33,72 +34,74 @@ function Strategy({ value, change, legend }) {
         />
         Personalizar estratégia
       </label>
-      {value &&
-        axes.map(([key, label, low, high]) => (
-          <label key={key} className="axis">
+      {axes.map(([key, label, low, high, tint]) => {
+        const at = Math.round((value?.[key] || 0) * 100)
+        return (
+          <label key={key} className="axis" style={{ '--tint': tint, '--from': Math.min(50, 50 + at / 2) + '%', '--to': Math.max(50, 50 + at / 2) + '%' }}>
             <span>
               <strong>{label}</strong>
-              <output>{value[key] > 0 ? '+' : ''}{Math.round(value[key] * 100)}</output>
+              <output>{value ? (at > 0 ? '+' : '') + at : 'Auto'}</output>
             </span>
             <input
               type="range"
               min="-100"
               max="100"
               step="5"
-              aria-label={label + ' · de ' + low + ' a ' + high}
-              value={Math.round(value[key] * 100)}
-              onChange={(e) => change({ ...value, [key]: Number(e.target.value) / 100 })}
+              aria-label={label + ', de ' + low + ' a ' + high}
+              value={at}
+              onChange={(e) => change({ risk: 0, width: 0, press: 0, ...value, [key]: Number(e.target.value) / 100 })}
             />
             <small><span>{low}</span><span>{high}</span></small>
           </label>
-        ))}
+        )
+      })}
     </div>
   )
 }
-function Board({ team }) {
+// Desenho da estratégia no campo: só ilustra, não muda a escalação.
+function lean([x, y], pos, plan) {
+  if (!plan || pos === 'GOL') return [x, y]
+  const back = ['ZAG', 'VOL'].includes(pos)
+  const up = back ? plan.press * 6 + plan.risk * 2 : plan.risk * 6 + plan.press * 3
+  return [Math.min(92, Math.max(8, 50 + (x - 50) * (1 + plan.width * 0.16))), Math.max(9, y - up)]
+}
+function Pitch({ team, plan, Face }) {
   const spots = lineupCoordinates(team)
   return (
     <div className="mini-pitch" aria-hidden="true">
-      {tacticalLineup(team).map(({ player, pos }, i) => (
-        <i key={player.id} data-away={pos !== player.pos} style={{ left: spots[i][0] + '%', top: spots[i][1] + '%' }}>
-          {pos}
-        </i>
-      ))}
+      {tacticalLineup(team).map(({ player, pos }, i) => {
+        const [x, y] = lean(spots[i], pos, plan)
+        return (
+          <i key={player.id} title={player.name} data-away={pos !== player.pos} style={{ left: x + '%', top: y + '%' }}>
+            <Face {...{ team, player }} size={42} />
+            <b>{pos}</b>
+          </i>
+        )
+      })}
     </div>
   )
 }
 function Plan({ team }) {
-  const lean = mentality(team)
+  const tone = mentality(team)
   const adapted = tacticalLineup(team).filter((z) => z.pos !== z.player.pos)
   return (
     <div className="plan-card">
       <p>
-        <strong>{lean > 0 ? 'Ofensiva' : lean < 0 ? 'Defensiva' : 'Equilibrada'}</strong> {plans[team.formation]?.[1]}
+        <strong>{tone > 0 ? 'Ofensiva' : tone < 0 ? 'Defensiva' : 'Equilibrada'}.</strong> {plans[team.formation]?.[1]}
       </p>
-      {['Pressão', 'Apoio', 'Cobertura'].map((label, i) => {
-        const level = 3 + (i === 2 ? -lean : lean)
-        return (
-          <div className="level" key={label}>
-            <span>{label}</span>
-            <b role="img" aria-label={level + ' de 5'}>
-              {[1, 2, 3, 4, 5].map((n) => <i key={n} data-on={n <= level} />)}
-            </b>
-          </div>
-        )
-      })}
       {adapted.length > 0 && (
         <details>
           <summary>{adapted.length} fora da posição natural</summary>
-          {adapted.map((z) => <p key={z.player.id}>{z.player.name} · {z.player.pos} → {z.pos}</p>)}
+          {adapted.map((z) => <p key={z.player.id}>{z.player.name}: {z.player.pos} → {z.pos}</p>)}
         </details>
       )}
     </div>
   )
 }
-export default function Tactics({ team, clubs, patch, locked }) {
+export default function Tactics({ team, clubs, patch, locked, Face }) {
   const shapes = Object.keys(TACTICS)
   const [other, compare] = useState(() => shapes.find((f) => f !== team.formation)),
-    [rival, face] = useState(() => ids.find((id) => id !== team.id))
+    [rival, face] = useState('')
   const reshape = (formation) => ({
     ...team,
     formation,
@@ -123,40 +126,46 @@ export default function Tactics({ team, clubs, patch, locked }) {
   }
   const name = (id) => clubs.find((c) => c.id === id)?.name || id
   const chosen = ids.filter((id) => id !== team.id && plan[id])
+  const value = rival ? plan[rival] : team.strategy
+  const shown = value || team.strategy
   return (
     <div className="tactics">
       <section>
-        <h2>Personalidade tática</h2>
-        <p>Define como o time joga em todas as partidas da Copa.</p>
-        <fieldset disabled={locked}>
-          <Strategy legend="Personalidade tática" value={team.strategy} change={(strategy) => patch({ strategy })} />
-        </fieldset>
-        {!team.strategy && <p>Automática: o jogo escolhe pelo técnico e pelo clube.</p>}
-      </section>
-      <section>
-        <h2>Plano por adversário</h2>
-        <p>Vale só contra o clube escolhido, no lugar da personalidade padrão.</p>
+        <h2>Estratégia</h2>
         <label>
-          Adversário
+          Vale para
           <select value={rival} onChange={(e) => face(e.target.value)}>
+            <option value="">Todas as partidas</option>
             {ids.filter((id) => id !== team.id).map((id) => (
-              <option key={id} value={id}>{name(id)}{plan[id] ? ' · com plano' : ''}</option>
+              <option key={id} value={id}>Só contra {name(id)}{plan[id] ? ' (com plano)' : ''}</option>
             ))}
           </select>
         </label>
         <fieldset disabled={locked}>
-          <Strategy legend={'Plano contra ' + name(rival)} value={plan[rival]} change={(v) => setPlan(rival, v)} />
+          <Strategy
+            legend={rival ? 'Plano contra ' + name(rival) : 'Personalidade tática'}
+            value={value}
+            change={(v) => (rival ? setPlan(rival, v) : patch({ strategy: v }))}
+          />
         </fieldset>
+        {!value && (
+          <p>
+            {rival
+              ? 'Sem plano próprio: vale a estratégia de todas as partidas.'
+              : 'Automática: o jogo escolhe pelo técnico e pelo clube.'}
+          </p>
+        )}
         {chosen.length > 0 && (
-          <div className="plan-list">
+          <div className="plan-list" role="group" aria-label="Planos definidos">
             {chosen.map((id) => (
-              <button key={id} type="button" aria-pressed={id === rival} onClick={() => face(id)}>{name(id)}</button>
+              <button key={id} type="button" aria-pressed={id === rival} onClick={() => face(id === rival ? '' : id)}>
+                Contra {name(id)}
+              </button>
             ))}
           </div>
         )}
       </section>
-      <section className="wide">
-        <h2>Formação tática</h2>
+      <section>
         <div className="shapes">
           <div>
             <label>
@@ -165,36 +174,37 @@ export default function Tactics({ team, clubs, patch, locked }) {
                 {options(shapes)}
               </select>
             </label>
-            <Board team={team} />
+            <Pitch team={team} plan={shown} Face={Face} />
             <Plan team={team} />
           </div>
           <div>
             <label>
               Comparar com
-              <select value={alt} onChange={(e) => compare(e.target.value)}>
-                {options(shapes.filter((f) => f !== team.formation))}
-              </select>
+              <span className="pick-shape">
+                <select value={alt} onChange={(e) => compare(e.target.value)}>
+                  {options(shapes.filter((f) => f !== team.formation))}
+                </select>
+                <button type="button" disabled={locked} onClick={() => pick(alt)}>Usar</button>
+              </span>
             </label>
-            <Board team={option} />
+            <Pitch team={option} plan={shown} Face={Face} />
             <Plan team={option} />
           </div>
-          <div className="versus-shapes">
-            <h3>Comparar formações</h3>
-            <p>Nota de cada setor com os titulares na vaga em que jogariam.</p>
-            <table>
-              <thead><tr><th>Setor</th><th>{team.formation}</th><th>{alt}</th></tr></thead>
-              <tbody>
-                {now.map(([label, value], i) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td data-best={value >= then[i][1]}>{one(value)}</td>
-                    <td data-best={then[i][1] >= value}>{one(then[i][1])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <button type="button" disabled={locked} onClick={() => pick(alt)}>Usar {alt}</button>
-          </div>
+        </div>
+        <div className="shape-notes" role="group" aria-label="Nota de cada setor nas duas formações">
+          <h3>Nota por setor</h3>
+          {now.map(([label, mine], i) => {
+            const theirs = then[i][1]
+            return (
+              <div className="mirror" key={label}>
+                <b data-best={mine >= theirs}>{one(mine)}</b>
+                <i><span style={{ width: mine + '%' }} /></i>
+                <small>{label}</small>
+                <i><span style={{ width: theirs + '%' }} /></i>
+                <b data-best={theirs >= mine}>{one(theirs)}</b>
+              </div>
+            )
+          })}
         </div>
       </section>
     </div>

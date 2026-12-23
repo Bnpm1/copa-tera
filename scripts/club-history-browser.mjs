@@ -18,7 +18,7 @@ try {
     const cup = gallery.locator('button').first()
     const title = await cup.locator('strong').textContent()
     await cup.click()
-    await p.getByRole('heading',{name:'Campanha · ' + title}).waitFor()
+    await p.getByLabel('Campanha da edição').locator('option:checked').filter({hasText:title}).waitFor({state:'attached'})
     assert.equal(await cup.getAttribute('aria-pressed'),'true')
     assert(await p.getByLabel('Campanha da edição').inputValue())
     if (process.env.SHOTS) await gallery.screenshot({path:process.env.SHOTS+'/galeria.png'})

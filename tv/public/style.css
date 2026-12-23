@@ -46,20 +46,12 @@ body:fullscreen{overflow:auto;background:#080b19}
 .cupHead button{white-space:nowrap;font-size:13px;padding:10px}
 h2{letter-spacing:-.04em;font-size:clamp(22px,3vw,34px);margin:4px 0}
 h3{color:var(--mint);font-size:15px;margin:16px 0 0}
-.lane{display:flex;overflow-x:auto;gap:22px;padding:0 0 14px;scroll-snap-type:x proximity;scrollbar-color:#314784 #0b0f20}
-.round{flex:1 0 232px;max-width:380px;display:flex;flex-direction:column;scroll-snap-align:start;gap:10px}
 h4{margin:12px 0 2px;font-size:13px;color:#bed2ee}
-.game{position:relative;border:1px solid var(--edge);background:#12172d;border-radius:2px;padding:10px 13px;margin-block:auto}
-.game small{font-size:13px;text-transform:uppercase}
-.game>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0 2px;overflow-wrap:anywhere}
 .game.live{border-color:#fe7a98;background:#2a2036}.game.live small{color:#ff8ba6}
 .game.next{border-color:#6f9fde}.game.next small{color:#89ceff}
 .winner{color:var(--mint);font-weight:750}
-#cup .round:not(:last-child) .game:after{content:'';position:absolute;display:none}
 @media(max-width:540px){.round{flex-basis:80%}.cupHead{align-items:flex-start}#edition{font-size:9px}}
 
-.lane{position:relative}
-.lane svg{position:absolute;top:0;left:0;pointer-events:none;fill:none;stroke-width:2}
 #champion{background:#221632;color:#ffe674;font-size:22px;font-weight:850;padding:16px;border-radius:2px}
 [hidden]{display:none!important}
 nav:not([hidden]){display:flex;justify-content:center;gap:6px;padding:12px 0}
@@ -71,13 +63,8 @@ nav button:disabled{opacity:.45}
 #away{flex-direction:row-reverse}
 #home img,#away img,.break-card img{width:clamp(45px,5vw,78px);height:clamp(45px,5vw,78px);object-fit:contain;filter:drop-shadow(0 3px 6px #03040c99)}
 .score{padding:10px 0 16px}
-.game>div{align-items:center;justify-content:start;gap:6px}
 .game img,.unknown{width:36px;height:36px;object-fit:contain;flex-shrink:0}
 .unknown{border-radius:50%;display:grid;place-items:center;background:#1e254a;color:#aac0d4;font-size:13px}
-.game span{flex:1}
-.game .winner{background:#141933;border-radius:2px;padding:4px;margin-inline:-4px}
-.round{flex-basis:250px}
-.game.done:has(.winner){border-color:#1e2549}
 #stats,.break-card,.ceremony,#intro{border:1px solid #222a54;padding:clamp(12px,2vw,24px);border-radius:2px;text-align:center;background:radial-gradient(ellipse at top,#182046,#0c0f23)}
 #stats{max-width:800px;margin:auto}
 #stats>div{display:grid;grid-template-columns:1fr 3fr 1fr;gap:7px;padding:10px;font-weight:650}
@@ -126,7 +113,6 @@ nav button:disabled{opacity:.45}
  #intro p{font-size:12px}
  .tools{padding:9px}
  .tools button{padding:7px;font-size:11px}
- .round{flex-basis:82%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
@@ -165,8 +151,6 @@ nav:not([hidden]){flex-wrap:wrap}
 .choices button{background:#1b2142;color:#eeffff;font:600 13px system-ui;flex:1;min-width:0;overflow-wrap:anywhere}
 .choices button[aria-pressed=true]{background:#232c58;box-shadow:0 0 0 1px var(--mint)}
 .choices strong{display:block;color:#ffeb92;font-size:16px}
-.game.path{border-color:#ffe056;box-shadow:inset 3px 0 #ffe056}
-.game .champ-row{color:#ffe678}
 #bug:not([hidden]){position:absolute;left:5%;top:5%;display:flex;align-items:center;background:#090d1feb;border-bottom:2px solid var(--mint);border-radius:2px;gap:7px;padding:4px 9px;font-size:clamp(10px,1vw,14px);pointer-events:none}
 #bug img{width:1.65em;height:1.65em;object-fit:contain}
 #bug time{color:var(--mint);font-variant-numeric:tabular-nums}
@@ -186,12 +170,6 @@ nav:not([hidden]){flex-wrap:wrap}
 .pre-rail{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;color:#acc3d8}
 .pre-rail b{color:var(--mint)}
 .pre-rail span:before{content:'›';margin-right:12px;color:#647ec4}
-.champion-route{margin:12px 0;padding:12px 16px;border:1px solid #9f8625;border-radius:2px;background:linear-gradient(130deg,#271b38,#0e1122)}
-.champion-route summary{cursor:pointer;color:#ffec9a;font-weight:800}
-.champion-route button{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,auto) 32px minmax(0,1fr);width:100%;align-items:center;gap:10px;margin-top:8px;text-align:left;background:#13182e;color:#edf5ff;white-space:normal;overflow-wrap:anywhere}
-.champion-route button:hover,.champion-route button:focus-visible{border-color:#ffe679}
-.champion-route img{width:30px;height:30px;object-fit:contain}
-.champion-route b{color:#ffe679;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.champion-route button{grid-template-columns:auto 26px minmax(0,1fr);font-size:13px}.champion-route small{grid-column:1/-1}.champion-route img{width:26px;height:26px}}
 @media(prefers-reduced-motion:reduce){#intro:not([hidden]) img,.ceremony *{animation:none!important}}
 
@@ -223,7 +201,6 @@ nav:not([hidden]){flex-wrap:wrap}
 .mixer input{width:86px;vertical-align:middle;accent-color:var(--mint)}
 #follow,.reportTabs button{background:#161c39;color:#eaffff;padding:9px 13px;border-radius:2px;border:1px solid #2a3568}
 .reportTabs [aria-pressed=true]{background:var(--mint);color:#070b1a}
-.tracked{outline:3px solid #ffe989;outline-offset:-3px}
 .periods{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;padding:9px;border-top:1px solid var(--edge);font-size:14px}
 .periods>:first-child{text-align:left}.periods b,.projection b{color:var(--mint)}
 .projection{display:flex;justify-content:space-between;padding:6px 0}
@@ -272,9 +249,6 @@ nav:not([hidden]){flex-wrap:wrap}
  #desk .table-scroll td:nth-child(6):before{content:"Defesas"}
  #desk .table-scroll td:nth-child(7):before{content:"Nota"}
 }
-#rounds .round-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-#rounds .round-nav button{padding:9px 12px;background:#1c2344;color:#99f3ff;font-size:13px}
-#rounds .round-nav button:focus{outline:2px solid var(--mint)}
 .final-duel small{display:block;letter-spacing:0}
 @media(max-width:680px){
  main{width:96%}
@@ -282,9 +256,6 @@ nav:not([hidden]){flex-wrap:wrap}
  #match .score img{height:36px;width:36px}
  #match #screen:not(:fullscreen){margin-inline:-2vw;border-inline:0;border-radius:0}
  #screen .mixer,#screen .bar,#screen .tools{padding:6px 8px;gap:5px}
- #rounds .round{flex-basis:min(81vw,310px)}
- #rounds .lane{scroll-snap-type:x mandatory}
- #rounds .game{padding:8px}
 }
 #intro .final-duel>div small{display:block!important;letter-spacing:0}
 #desk .table-scroll tr td:nth-child(2){font-variant-numeric:tabular-nums}
@@ -428,7 +399,6 @@ nav button[aria-pressed=true]{border-color:#86f1ff;box-shadow:0 2px 12px #29e6ff
 #desk .report-stat:nth-child(even){background:#131935}
 #desk select{max-width:100%;margin-right:8px}
 #desk .rank small{color:#cce0f2}
-#rounds .tracked{outline-offset:-3px}
 #compose{position:relative;padding-bottom:18px}
 #chat-count{position:absolute;bottom:0;right:4px;color:#b7cde2;font-size:13px;font-variant-numeric:tabular-nums}
 #chat-count.near-limit{color:#ffe675}
@@ -460,7 +430,6 @@ nav [data-view][aria-pressed=true]{box-shadow:inset 0 -3px #54ebff}
 #score,#bug,.points,.report-stat,#clock{font-variant-numeric:tabular-nums}
 #action,.score strong,.ceremony h2,#chatIdentity,.game span{overflow-wrap:anywhere;min-width:0}
 .report-stat:nth-child(even){background:#6bd4fa0a}
-.game.next{border-inline-start:3px solid #54ebff}
 .quiet-view :is(.ceremony,.ceremony *,#message){animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.ceremony,.ceremony *,#message{animation:none!important;transition:none!important}}
 @media(max-height:780px){#venue{margin-block:4px}#bug{font-variant-numeric:tabular-nums}#roomChat #messages{overscroll-behavior:contain}}
@@ -522,7 +491,6 @@ nav [data-view][aria-pressed=true]{color:#080b1d;background:#6beeff;box-shadow:n
 .tv-chances meter{width:100%}
 .tv-chances span{overflow-wrap:anywhere}
 .tv-chances strong{text-align:right}
-#journey button:focus-visible,.game.tracked:focus{outline:3px solid #64edff;outline-offset:-3px}
 
 #roomChat #compose{display:grid;grid-template-columns:1fr;flex:none;gap:8px;max-width:none;padding:0}
 #roomChat #chatText{display:block;width:100%;box-sizing:border-box;background:#090c1d;border:1px solid #4760a7;border-radius:2px;color:#f4faff;caret-color:#74efff;font:16px/1.45 system-ui;padding:12px;resize:vertical;min-height:74px;max-height:26vh}

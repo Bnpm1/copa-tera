@@ -6,7 +6,7 @@ import * as extra from '../src/extra-time.js';
 const s=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
 const line=p=>s.split('\n').find(l=>l.startsWith(p));
 const cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+1));
-const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURAS=","const clamp=","const uid=","const pick=","const shuffle=","const weighted="].map(line).join("\n")+"\n"+cut("const DETAIL_GROUPS=","function athlete(")+line("function athlete(")+"\n"+cut("const TACTICS=","const classic=")+line("function fieldPositions(")+"\n"+cut("function simulate(","\nfunction ");
+const source=cut("const GROUNDS=","const Stadium=")+["const SECTOR=","const AURAS=","const clamp=","const uid=","const pick=","const shuffle=","const weighted="].map(line).join("\n")+"\n"+cut("const DETAIL_GROUPS=","function athlete(")+line("function athlete(")+"\n"+cut("const TACTICS=","const classic=")+line("function fieldPositions(")+"\n"+line("const lerpRadar=")+"\n"+cut("function simulate(","\nfunction ");
 let seed=Number(process.env.SEED||1234);
 const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);

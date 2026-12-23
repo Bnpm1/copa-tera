@@ -42,7 +42,7 @@ try{
   await p.setViewportSize({width:1366,height:768})
   if(mode==='rápido'){
    await click('Montar Copa')
-   await p.getByRole('dialog').getByText('Sortear preliminar').waitFor()
+   await p.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).waitFor()
    await p.keyboard.press('Escape')
    await p.getByRole('dialog').waitFor({state:'detached'})
    await click('Amistoso')
@@ -52,8 +52,8 @@ try{
   await click('Abrir Liga Tera')
   await p.waitForSelector('[data-series=D]')
   await click('Copa tradicional')
+  await p.locator('#format').selectOption('league')
   await click('Criar campeonato')
-  await click('Sortear preliminar')
   await click('Criar campeonato')
   await button('Rodar Jogo Ao Vivo').waitFor()
   await click('Resultado Rápido')
@@ -63,7 +63,7 @@ try{
    await click('Resultado Rápido')
    await click('Voltar à Copa')
    assert.equal(await p.getByRole('dialog').count(),0)
-   await p.waitForSelector('.fixture-preview')
+   await p.waitForSelector('.arena-duel')
   }
   assert.deepEqual(errors,[])
   console.log(mode,'OK Liga, Copa, primeira partida')

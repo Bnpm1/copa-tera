@@ -476,14 +476,35 @@ Correção junto: em Jogadores, comparar dois atletas derrubava a tela. O erro e
 
 ---
 
+# Etapa 4: notas depois das telas principais
+
+Notas dadas por mim, com os mesmos seis pilares. O movimento e as cerimônias continuam para a Etapa 5.
+
+| Tela | Etapa 1 | Etapa 4 | O que mudou |
+|---|---|---|---|
+| 2. Campeonato | 6,5 | 8,3 | O próximo jogo no topo, com carta e cor dos dois clubes; a chave inteira logo abaixo, com o caminho aceso até a taça |
+| 3. Amistoso | 7,0 | 8,2 | O mesmo palco do Campeonato; escolha do clube por escudo; o resultado aparece no próprio palco |
+| 5. Times | 6,7 | 8,2 | Escudos em fila, notas por setor, campo grande com cartas legíveis e o estádio do clube |
+| 14. Liga Tera | 5,6 | 8,0 | Uma barra com séries e abas; próximo jogo e tabela inteira na mesma vista; o resto em gavetas |
+| 16. Meu clube | 7,0 | 8,2 | Capa com estádio e carta do craque; campo com o onze; troféus e campanha ao lado; formulário só em "Editar clube" |
+| 18. Tática | 6,8 | 8,1 | Os ajustes à vista, dois campos que reagem na hora e a nota por setor dos dois lados |
+| 24. Chaveamento da Tera TV | 6,2 | 8,2 | A mesma chave da Copa; dá para seguir um clube e ir ao próximo jogo |
+| 29. Apostas | 6,9 | 8,0 | Todos os jogos com 1, X e 2 à vista; bilhete ao lado; regras no fim |
+
+Correção junto: `scripts/balance.mjs` parava o `npm run build` por falta de uma função na lista do teste. O erro era anterior a esta etapa e o simulador não mudou.
+
+---
+
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. As Etapas 1, 2 e 3 desta crítica estão prontas. A Etapa 3 **aguarda aprovação**. A próxima é a Etapa 4.
+- **Estado:** as seis fases do projeto estão prontas neste branch. As Etapas 1 a 4 desta crítica estão prontas. A Etapa 4 **aguarda aprovação**. A próxima é a Etapa 5.
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
 - **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
 - **O que a Etapa 2 deixou pronto para usar:** em `neo.css`, `.one-bar` (barra única de 44 px), `.face` (rosto redondo com aro do clube), `.tag` e `.mirror` (barra dupla do centro); em `App.jsx`, `Face`, `athleteOf` e `headline`; em `tv/public/desk.js`, `face()` e `card()`; em `pitch.js`, `brighten()`. O placar da TV já recebe foto e OVR de cada atleta. Não use `--a` como cor: `broadcast.css` reserva esse nome para porcentagem.
 - **O que a Etapa 3 deixou pronto para usar:** em `App.jsx`, `Stand` (pódio com cartas), `RowFace`, `MatchBest` (craque), `duelTones` e `dec`; em `neo.css`, `.stand`, `.face-rows`, `.face-duel`, `.mvp-card`, `.plates` e `.who`; em `pitch.js`, `apart()` (separa duas cores parecidas); em `desk.js`, `round()` e `moments()`. `studioCup()` também monta o relatório salvo no Firebase: foto e OVR entram só na transmissão, em `publicRanking`.
+- **O que a Etapa 4 deixou pronto para usar:** `StadiumArt` (`src/Stadium.jsx`); em `App.jsx`, `Arena` (palco do jogo), `MoreMenu`, `GameReport`, `ClubSheet`, `CrestRow`, `Standings`, `Bracket` e `homeTones`; em `viewer.js`, `gameCard()`, `bracket()` e `wires()`; em `neo.css`, `.game-card`, `.cup-tree`, `.bet-game`, `.home-pitch` e `.axes`.
+- **Roteiros de navegador:** a Copa agora abre com login. `cards`, `titulares`, `identity`, `rates`, `table-pc` e o caminho rápido de `saidas-amistoso` passaram numa página local sem login. Os `club-*.mjs` foram ajustados às telas novas, mas não rodaram: precisam do emulador do Firebase.
 - **Falta e cartão:** no jogo, `side` e `name` são de quem sofreu. Quem levou o cartão é o outro lado.
 - **Testes de navegador antigos:** `scripts/check.cjs`, `visual-regression.cjs` e `tv.cjs` param antes das telas desta etapa, em passos de versões anteriores (criar campeonato, `.squad-pulse`, entrar na sala).
 - **Onde fica o visual:** `tv/public/neo.css` atende aos três sites. O prefixo `:root:root` vence os estilos antigos.

@@ -53,9 +53,9 @@ const assert=require('node:assert/strict');
  await host.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click();
  await a.locator('#g1').waitFor({state:'attached'});await a.getByText('Chaveamento',{exact:true}).click();await a.locator('#g1 img').first().waitFor();await a.getByText('Transmissão',{exact:true}).click();
  const gameCount=19; // Copa com 13 clubes e repescagem
- assert.equal(await a.locator('.game').count(),gameCount);
+ assert.equal(await a.locator('.game-card').count(),gameCount);
  for(const id of ['MBJ','XPP','CFC','IJU','GDF']){
-  const alpha=await a.locator(`.game img[data-id="${id}"]`).first().evaluate(async img=>{
+  const alpha=await a.locator(`.game-card img[data-id="${id}"]`).first().evaluate(async img=>{
    await img.decode();
    const canvas=document.createElement('canvas');
    const w=canvas.width=img.naturalWidth,h=canvas.height=img.naturalHeight;
@@ -222,13 +222,13 @@ const assert=require('node:assert/strict');
    await b.waitForTimeout(1050);await b.screenshot({path:'/tmp/duel.png'});
   }
   await click('Pular');await click('Pular p/ Fim');
-  await b.locator('#g'+n+'.done').waitFor({state:'attached'});
+  await b.locator('#g'+n+'[data-state=done]').waitFor({state:'attached'});
   assert.equal(a.url(),url);assert.equal(b.url(),url);
   console.log('Jogo',n,'encerrado');
  }
  if(total===gameCount){
   await a.locator('#champion').waitFor();
-  assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g'+gameCount+' .winner span').innerText()));
+  assert.ok((await a.locator('#champion').innerText()).includes(await a.locator('#g'+gameCount+' [data-won=true] em').innerText()));
   await b.locator('.ceremony h2').waitFor();await capture(b,'taca');await capture(host,'cerimonia');
   await b.locator('.ceremony .goal-log summary').click();assert.ok(await b.locator('.ceremony .goal-log p').count());
   await b.locator('.ceremony .goal-log button').first().click()
@@ -236,9 +236,8 @@ const assert=require('node:assert/strict');
   await host.locator('.podium .goal-log summary').click()
   await host.locator('.podium .play-goal').first().click()
   await host.locator('.podium canvas[aria-label="Trajetória do gol"]').waitFor()
-  await a.locator('.champion-route summary').click()
-  assert.equal(await a.locator('.champion-route button').count(),await a.locator('.game.path').count())
-  await a.locator('.champion-route button').last().click()
+  await a.locator('#follow').selectOption({label:(await a.locator('#g'+gameCount+' [data-won=true] em').innerText())})
+  assert.ok(await a.locator('.game-card[data-path=true]').count()>1)
   await a.locator('#cup').screenshot({path:'/tmp/finalbr.png'});
   await b.waitForTimeout(2100);await b.screenshot({path:'/tmp/festa.png'});
   await host.screenshot({path:'/tmp/hostfesta.png'});
@@ -259,10 +258,10 @@ const assert=require('node:assert/strict');
  await host.getByLabel('Nome do time',{exact:true}).fill('Clube Integrado');
  await host.getByLabel('Nome do estádio').first().fill('Estádio Integrado');
  await click('Salvar alterações');
- await a.locator('.game').filter({hasText:'Clube Integrado'}).first().waitFor({state:'attached'});
+ await a.locator('.game-card').filter({hasText:'Clube Integrado'}).first().waitFor({state:'attached'});
  await click('Artilharia & Elencos');
  await click('Clubes & Campinho Tático (11)');
- const badgeSelector='.game img[data-id="KMK"]';
+ const badgeSelector='.game-card img[data-id="KMK"]';
  const before=await a.locator(badgeSelector).first().getAttribute('src');
  const png=await host.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
  await host.locator('input[accept^="image/png"]').first().setInputFiles({name:'liga.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
@@ -282,7 +281,7 @@ const assert=require('node:assert/strict');
  await capture(host,'liga-live');checkLeague=false;
  assert.deepEqual(sent,[]);
  assert.equal(await a.locator('#match').isVisible(),false);
- assert.equal(await b.locator('.game.done').count(),total);
+ assert.equal(await b.locator('.game-card[data-state=done]').count(),total);
  console.log('Liga excluída');
  await click('Transmitir na TERA TV');await click('Encerrar canal');
  await b.getByText(/Transmissão encerrada pelo/).waitFor();

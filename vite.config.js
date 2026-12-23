@@ -56,9 +56,9 @@ function deferredScreens(){
  const groups={
   squads:'Comparison TacticalPitch BadgePreview SkillDelta TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
   archive:'DuelBalance SeasonGraph RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
-  reports:'UnitStats GoalMix ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks Campaign SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
-  competition:'Race Forecast FixtureForecast SplitForm Standings Bracket ClubRoute MatchCard Stages GameList NextStage FormStrip DerbyForm',
-  matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard FriendlyForm FavoritePairs',
+  reports:'UnitStats GoalMix ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
+  competition:'Race Forecast FixtureForecast SplitForm Standings Bracket MatchCard GameList FormStrip DerbyForm',
+  matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard FavoritePairs',
   replay:'ReplayPitch radarPlanner buildRadarTimeline planLiveMatch liveWindow',
   host:'Studio sendStudio publicStats studioReport studioInfo studioFrame',
   studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'

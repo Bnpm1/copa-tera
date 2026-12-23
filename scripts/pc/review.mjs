@@ -52,7 +52,7 @@ const measure=async (i,fn)=>{
  rows.push(result);console.log(i,result.overflow,result.text.replaceAll('\n',' '))
 }
 for(let i=0;i<40;i++){
- await measure(i,async i=>{run(i);await new Promise(r=>requestAnimationFrame(r));if(i===11||i===12)document.querySelectorAll('.quick-path button')[i-10]?.click();if(i===14||i===34)document.querySelector('.ft-feature')?.click();if(i===7)document.querySelector('#root button')?.click();if(i===21)document.querySelectorAll('.roster-menu button')[2].click();if(i===23)document.querySelector('.studio-trigger').click()})
+ await measure(i,async i=>{run(i);await new Promise(r=>requestAnimationFrame(r));if(i===11||i===12)document.querySelectorAll('.club-tabs button')[i-10]?.click();if(i===14||i===34)document.querySelector('.ft-feature')?.click();if(i===7)document.querySelector('#root button')?.click();if(i===21)document.querySelectorAll('.roster-menu button')[2].click();if(i===23)document.querySelector('.studio-trigger').click()})
  if(!process.env.PC_VIEW&&[5,10].includes(i)){
  if(i===5)await page.locator('.wave-rail button').last().click({timeout:3000})
  await page.waitForTimeout(850)

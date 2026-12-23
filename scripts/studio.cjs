@@ -71,7 +71,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict");
  for(const id of ['g','a','saves','rating'])await sort.selectOption(id);
  await openView('cup');
  await v.locator('#follow').selectOption({index:1});
- await v.locator('.tracked').first().waitFor();
+ await v.locator('.game-card[data-path=true]').first().waitFor();
  await openView('stats');
  await v.getByText('2º tempo',{exact:true}).first().waitFor();
  await openView('bets');

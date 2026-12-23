@@ -10,22 +10,22 @@ const assert=require('node:assert/strict')
   page.on('dialog',d=>d.accept())
   await page.goto(process.env.COPA_URL||'http://127.0.0.1:5173/')
   await page.locator('nav').getByRole('button',{name:'Times',exact:true}).first().click()
-  const club=page.getByLabel('Clube em edição'),cards=page.locator('.ft-ticket')
+  const cards=page.locator('.ft-ticket')
   const keys='IJU XPP CFC GDF TTS SLF MBJ KMK JRF PAR MLB REU'.split(' ')
   for(const width of [1366,1024,1920,768]){
    await page.setViewportSize({width,height:850})
    for(const [row,id] of keys.entries()){
-    await club.selectOption(id)
+    await page.locator('.crest-row [data-id="'+id+'"]').click()
     await page.locator('[data-club="'+id+'"] .ft-photo').first().waitFor()
     const data=await cards.evaluateAll(cs=>cs.map(c=>{
      const r=c.getBoundingClientRect(),img=c.querySelector('i')
-     return {name:c.querySelector('strong').textContent,photo:img?.dataset.portrait,
+     return {name:c.querySelector('.player-foil>b').textContent,photo:img?.dataset.portrait,
       bad:c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+1||r.left<0||r.right>innerWidth||cs.some(q=>{
        const b=q.getBoundingClientRect()
        return q!==c&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top
       })}
     }))
-    assert.deepEqual(data.map(x=>x.photo).sort(),Array.from({length:11},(_,i)=>row+'-'+i).sort(),id)
+    assert.deepEqual(data.map(x=>x.photo).sort(),Array.from({length:11},(_,i)=>(id==='XPP'?13:row)+'-'+i).sort(),id)
     assert.deepEqual(data.filter(x=>x.bad),[],width+' '+id)
     if(width===1366){
      if(process.env.SHOTS)await page.locator('.ft-field').screenshot({path:process.env.SHOTS+'/'+id+'.png'})

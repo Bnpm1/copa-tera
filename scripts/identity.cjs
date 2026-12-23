@@ -9,17 +9,15 @@ const assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(5000);
   await p.goto('http://127.0.0.1:5191/');
-  await p.getByRole('button',{name:'Amistoso',exact:true}).first().click();
-  const choices=p.locator('.friendly-choice select');
-  await choices.last().selectOption('REU');
+  await p.locator('nav').getByRole('button',{name:'Times',exact:true}).first().click();
   const roofs=new Set();
   for(const [id,name,stand] of [
    ['MBJ','Arena Chapa Quente','Bonde da Chapa'],
-   ['XPP','Estádio Olho do Dragão','Dragões Azuis'],
+   ['XPP','Arena Cartoon','Torcida Animada'],
    ['IJU','Fortaleza Rubra','Legião Rubra'],
    ['GDF','Caldeirão Esmeralda','Inferno Verde']
   ]){
-   await choices.first().selectOption(id);
+   await p.locator('.crest-row [data-id="'+id+'"]').click();
    const ground=p.locator('.home-ground').first();
    assert.equal(await ground.locator('h3').textContent(),name);
    assert.ok((await ground.innerText()).includes(stand));

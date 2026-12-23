@@ -29,19 +29,19 @@ const assert=require('node:assert/strict');
  console.log('Canal aberto');await a.goto(url);
  if(process.env.DIRECT)await a.locator('#direct').check();
  await capture(a,'convite');await a.getByLabel('Nick',{exact:true}).fill('Testea');
- await a.locator('#join button').click();
+ await a.getByLabel('Senha',{exact:true}).fill('segredo1');await a.locator('#join button[value=create]').click();
  await host.locator('#format').selectOption('league')
  await click('Criar campeonato')
  await host.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click()
  await a.locator('nav [data-view="cup"]').click()
  await a.locator('#standings summary').click()
  await a.locator('.board-row').first().waitFor()
- assert.equal(await a.locator('.board-row').count(),12)
+ assert.equal(await a.locator('.board-row').count(),13)
  assert.equal(await a.locator('.board-row').first().locator(':scope > *').count(),8)
  await capture(a,'tabelaTV')
  await a.locator('#follow').selectOption({index:1})
- await a.locator('.tracked').first().waitFor({state:'attached'})
+ await a.locator('.game-card[data-path=true]').first().waitFor({state:'attached'})
  assert.deepEqual(errors,[])
- console.log('Classificação, 12 clubes e caminho destacado OK')
+ console.log('Classificação, 13 clubes e caminho destacado OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

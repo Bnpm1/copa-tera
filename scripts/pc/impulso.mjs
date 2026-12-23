@@ -36,7 +36,7 @@ try{
   await page.setViewportSize({width,height:850})
   await screen(26)
   const before=await page.evaluate(()=>leagueScores())
-  await page.getByLabel('Acompanhar clube').selectOption({index:1})
+  await page.locator('.league-table tbody button').first().click()
   await page.locator('.imp-league summary').click()
   await page.locator('.imp-league select').first().selectOption('5')
   await page.locator('.imp-league output').waitFor()

@@ -32,6 +32,7 @@ try {
   console.log('LIM permaneceu conectado após fechar e reabrir o Chromium')
   const pass = randomBytes(20).toString('base64url')
   const submit = async (p,pass) => {
+    await p.getByRole('button',{name:'Editar clube'}).click()
     await p.getByText('Alterar senha',{exact:true}).click()
     await p.locator('input[name=pass]').fill(pass)
     await p.getByRole('button',{name:'Atualizar senha'}).click()

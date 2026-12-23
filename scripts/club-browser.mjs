@@ -69,6 +69,7 @@ try {
     await button(a, 'Confirmar escalação').waitFor()
     const suffix = String(Date.now()).slice(-5)
     for (const [i, p] of [a, b].entries()) {
+      await click(p, 'Editar clube')
       await p.getByLabel('Nome do clube').fill('Clube ' + i + ' ' + suffix)
       await click(p, 'Minha escalação')
       await p.getByLabel('Formação').selectOption('4-4-2')

@@ -994,28 +994,41 @@ new ResizeObserver(([entry])=>{
  // Resizing clears the picture, including a paused one.
  if(current&&info&&!info.finished)paint(performance.now())
 }).observe($('#screen canvas'))
-// Draw only real feeder relationships in each phase of the championship.
-const observe=new ResizeObserver(entries=>{
- for(const {target:lane} of entries){
-  lane.querySelector('svg')?.remove()
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg')
-  svg.setAttribute('width',lane.scrollWidth);svg.setAttribute('height',lane.clientHeight)
-  for(const game of lane.querySelectorAll('.game')){
-   for(const n of game.dataset.from.split(',')){
-    const prev=lane.querySelector('#g'+Number(n))
-    if(!prev)continue
-    const x=prev.offsetLeft+prev.offsetWidth,y=prev.offsetTop+prev.offsetHeight/2
-    const end=game.offsetLeft,ty=game.offsetTop+game.offsetHeight/2
-    if(end-x>50||x>end)continue
-    const path=document.createElementNS(ns,'path')
-    path.setAttribute('d','M'+x+' '+y+'H'+(x+end)/2+'V'+ty+'H'+end)
-    path.setAttribute('stroke',prev.classList.contains('done')?'#57c8b2':'#3c577b')
-    svg.append(path)
-   }
-  }
-  lane.append(svg)
- }
-})
+// Liga cada jogo ao seguinte. O caminho de quem venceu acende na cor do clube.
+const lower=g=>['l1','l2','ls','lf'].includes(g.col)
+const clubTone=id=>brighten(cup?.clubs?.find(c=>c[0]===id)?.[2])
+const observe=new ResizeObserver(entries=>{for(const {target} of entries)wires(target)})
+function wires(tree){
+ const ns='http://www.w3.org/2000/svg',svg=tree.querySelector('svg'),o=tree.getBoundingClientRect(),follow=$('#follow').value
+ const box=n=>tree.querySelector('#g'+n)?.getBoundingClientRect()
+ svg.replaceChildren()
+ for(const g of cup.games)g.from.forEach((n,i)=>{
+  const prev=n&&cup.games.find(x=>x.num===n)
+  // Quem perde desce para a repescagem ou para o bronze: sem linha, para não cruzar a chave.
+  if(!prev||g.col==='b'||lower(g)&&!lower(prev))return
+  const from=box(n),to=box(g.num)
+  if(!from||!to)return
+  const x=from.right-o.left,y=from.top+from.height/2-o.top,end=to.left-o.left,ty=to.top-o.top+to.height*(i?.7:.3)
+  const path=document.createElementNS(ns,'path'),id=prev.win>=0?prev.clubIds[prev.win]:''
+  path.setAttribute('d','M'+x+' '+y+'H'+(end-(i?20:14))+'V'+ty+'H'+end)
+  if(id){path.dataset.lit=true;if(!follow||follow===id)path.style.stroke=clubTone(id);else path.dataset.dim=true}
+  svg.append(path)
+ })
+}
+function gameCard(g,d){
+ const card=node('article','');card.className='game-card';card.id='g'+g.num;card.tabIndex=-1
+ card.dataset.state=g.state;card.dataset.next=g.state==='next'||g.state==='live';card.title=g.stage
+ card.setAttribute('aria-label',g.stage+': '+g.names.map((n,i)=>g.clubIds?.[i]?n:'a definir').join(' × ')+({done:', encerrado',live:', ao vivo',next:', próximo jogo'}[g.state]||''))
+ g.names.forEach((club,i)=>{
+  const row=node('span',''),id=g.clubIds?.[i]
+  row.dataset.won=g.win===i;row.dataset.lost=g.win>=0&&g.win!==i
+  if(id)row.style.setProperty('--club',clubTone(id))
+  row.append(badge(id,club),node('em',id?club:'A definir'))
+  if(g.score){const score=node('b',g.score[i]);if(g.pen)score.append(node('small','('+g.pen[i]+')'));row.append(score)}
+  card.append(row)
+ })
+ return card
+}
 let cupKey=''
 function bracket(d){
  cup=d
@@ -1024,101 +1037,55 @@ function bracket(d){
  const key=JSON.stringify(d)
  if(key===cupKey)return
  cupKey=key
- const root=$('#rounds'),oldScroll=[...root.querySelectorAll('.lane')].map(n=>n.scrollLeft)
- const focusedPath=document.activeElement?.dataset?.journey
+ const root=$('#rounds'),oldScroll=root.scrollLeft
  observe.disconnect();root.replaceChildren()
  select(view)
  if(!d.games.length)return
- const playedByChampion=(g,i)=>d.championId?g.clubIds?.[i]===d.championId:!!d.champion&&g.names[i]===d.champion
- if(d.champion){
-  const route=node('details','');route.className='champion-route'
-  const games=d.games.filter(g=>g.state==='done'&&g.names.some((_,i)=>playedByChampion(g,i)))
-  route.append(node('summary','Caminho do campeão · '+games.length+' jogos'))
-  for(const g of games){
-   const i=playedByChampion(g,0)?0:1
-   const item=node('button','')
-   const score=g.score[i]+' × '+g.score[1-i]+(g.pen?' · pên. '+g.pen[i]+' × '+g.pen[1-i]:'')
-   item.append(node('small',g.stage),node('b',score),badge(g.clubIds[1-i],g.names[1-i]),node('span',g.names[1-i]))
-   item.onclick=()=>{
-    const card=$('#g'+g.num)
-    card?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
-    if(!motionReduced())card?.animate?.([{outline:'3px solid #ffdb79'},{outline:'3px solid transparent'}],{duration:1600})
-   }
-   route.append(item)
-  }
-  root.append(route)
- }
  if(!info)intermission($('#waiting'))
  $('#lobby').hidden=true
  const phase=({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[d.clubPhase]
- put('#edition','COPA TERA  /  EDIÇÃO '+d.edition+'  ·  '+(d.format||'Sem chave')+(phase?'  ·  '+phase:''))
+ put('#edition','Edição #'+d.edition)
+ put('#cup-phase',d.games.filter(g=>g.state==='done').length+' de '+d.games.length+' jogos'+(phase?', '+phase.toLowerCase():''))
  const pending=d.games.find(g=>g.state==='live')||d.games.find(g=>g.state==='next')
- put('#find',pending?'Ir ao jogo '+pending.num:'Final')
- const lower=g=>['l1','l2','ls','lf'].includes(g.col)
- const lanes=d.games.some(lower)?[['Chave superior',d.games.filter(g=>!lower(g)&&g.col!=='gf')],['Repescagem',d.games.filter(lower)],['Decisão',d.games.filter(g=>g.col==='gf')]]:[['',d.games]]
- lanes.forEach(([name,games],index)=>{
-  if(name)root.append(node('h3',name))
-  const lane=node('div','');lane.className='lane';lane.tabIndex=0
-  root.append(lane)
-  const groups=new Map()
-  for(const g of games){
-   if(!groups.has(g.col)){
-    const column=node('section','');column.className='round'
-    column.append(node('h4',g.col==='pre'?'Preliminar':g.stage));groups.set(g.col,column);lane.append(column)
+ put('#find',pending?.state==='live'?'Ir ao jogo ao vivo':pending?'Ir ao próximo jogo':'Ir à final')
+ const final=d.games.find(g=>g.col==='gf'||g.col==='f'),bronze=d.games.find(g=>g.col==='b')
+ if(final){
+  const names={pre:'Preliminar',uq:'Quartas',us:'Semifinais',uf:'Final superior',l1:'Repescagem 1',l2:'Repescagem 2',ls:'Semi da repescagem',lf:'Final da repescagem',q:'Quartas',s:'Semifinais'}
+  const tree=node('div',''),lanes=node('div','');tree.className='cup-tree';lanes.className='tree-lanes'
+  tree.append(document.createElementNS('http://www.w3.org/2000/svg','svg'),lanes)
+  for(const cols of [['pre','uq','us','uf','q','s'],['l1','l2','ls','lf']]){
+   const lane=node('div','');lane.className='tree-lane'
+   for(const col of cols){
+    const games=d.games.filter(g=>g.col===col)
+    if(!games.length)continue
+    const column=node('div',''),stack=node('div','')
+    column.append(node('h4',names[col]),stack);stack.append(...games.map(g=>gameCard(g,d)));lane.append(column)
    }
-   const card=node('article','');card.className='game '+g.state;card.id='g'+g.num;card.dataset.from=g.from.join(',')
-   const label={done:'Encerrado',live:'● Ao vivo',next:'Próximo',waiting:'A disputar'}[g.state]
-   card.append(node('small','Jogo '+g.num+'  ·  '+label))
-   g.names.forEach((club,i)=>{
-    const row=node('div',''),score=node('strong',g.score?.[i]??'–');score.className='points'
-    if(g.win===i)row.className='winner'
-    if(playedByChampion(g,i)){card.classList.add('path');row.classList.add('champ-row');row.prepend(node('b','★'))}
-    row.append(badge(g.clubIds?.[i],club),node('span',club),score);card.append(row)
-    if(g.win===i){row.append(node('b','✓'));row.title=d.table.length?'Vencedor':'Classificado'}
-   })
-   if(g.pen)card.append(node('small','Pênaltis '+g.pen.join(' × ')))
-   groups.get(g.col).append(card)
+   if(lane.children.length)lanes.append(lane)
   }
-  if(groups.size>1){
-   const nav=node('nav','')
-   nav.className='round-nav';nav.setAttribute('aria-label',name)
-   for(const col of groups.values()){
-    const jump=node('button',col.querySelector('h4').textContent)
-    jump.onclick=()=>lane.scrollTo({left:col.offsetLeft-lane.firstElementChild.offsetLeft})
-    nav.append(jump)
-   }
-   root.insertBefore(nav,lane)
-  }
-  lane.scrollLeft=oldScroll[index]??((lane.querySelector('.next,.live')?.parentElement.offsetLeft||0)-lane.firstElementChild.offsetLeft);observe.observe(lane)
- })
+  const end=node('div','');end.className='tree-final';end.dataset.won=final.win>=0
+  end.append(iconNode('cup'),node('h4','Grande final'),gameCard(final,d))
+  if(bronze)end.append(node('h4','Disputa do bronze'),gameCard(bronze,d))
+  tree.append(end);root.append(tree);root.scrollLeft=oldScroll;observe.observe(tree)
+ }else for(const stage of new Set(d.games.map(g=>g.stage))){
+  const list=node('div','');list.className='round-games'
+  list.append(...d.games.filter(g=>g.stage===stage).map(g=>gameCard(g,d)));root.append(node('h3',stage),list)
+ }
  const follow=$('#follow'),old=follow.value
  follow.replaceChildren(new Option('Todos os clubes',''))
  for(const [id,name] of d.clubs||[])if(d.games.some(g=>g.clubIds?.includes(id)))follow.append(new Option(name,id))
  follow.value=[...follow.options].some(o=>o.value===old)?old:''
  follow.onchange=event=>{
-  const route=$('#journey');route.replaceChildren()
-  for(const g of d.games){
-   const hit=!!follow.value&&g.clubIds?.includes(follow.value),card=$('#g'+g.num)
-   card?.classList.toggle('tracked',!!hit)
-   if(!hit)continue
-   const jump=node('button',(lower(g)?'Repescagem · ':'')+g.stage+' · '+g.names.join(' × ')+(g.score?' · '+g.score.join(' × '):'')+(g.pen?' · pên. '+g.pen.join(' × '):''))
-   jump.dataset.journey=String(g.num)
-   jump.onclick=()=>{
-    if(!card)return
-    card.tabIndex=-1
-    card.focus({preventScroll:true})
-    card.scrollIntoView({block:'center',inline:'center',behavior:motionReduced()?'instant':'smooth'})
-   }
-   route.append(jump)
-   if(focusedPath===jump.dataset.journey)jump.focus({preventScroll:true})
-  }
+  const tree=root.querySelector('.cup-tree')
+  for(const g of d.games){const card=$('#g'+g.num);if(card)card.dataset.path=!!follow.value&&!!g.clubIds?.includes(follow.value)}
+  if(tree){tree.dataset.focus=!!follow.value;wires(tree)}
   if(event&&follow.value){
-   const target=root.querySelector('.tracked.live,.tracked.next')||[...root.querySelectorAll('.tracked')].at(-1)
-   target?.scrollIntoView({block:'center',inline:'center',behavior:motionReduced()?'instant':'smooth'})
+   const mine=d.games.filter(g=>g.clubIds?.includes(follow.value)),at=mine.find(g=>g.state==='live'||g.state==='next')||mine.at(-1)
+   $('#g'+at.num)?.scrollIntoView({block:'nearest',inline:'center',behavior:motionReduced()?'instant':'smooth'})
   }
  }
  follow.onchange()
- $('#find').onclick=()=>$('#g'+(pending||d.games.find(g=>g.col==='gf'||g.col==='f')||d.games.at(-1)).num)?.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})
+ $('#find').onclick=()=>{const card=$('#g'+(pending||final||d.games.at(-1)).num);card?.focus({preventScroll:true});card?.scrollIntoView({block:'center',inline:'center',behavior:motionReduced()?'instant':'smooth'})}
  $('#standings').hidden=!d.table.length
  const standings=$('.table')
  const build=(cells,cls)=>{

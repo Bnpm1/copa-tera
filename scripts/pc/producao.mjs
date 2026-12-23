@@ -29,7 +29,7 @@ try{
  await p.keyboard.press('Escape')
  await click('Criar campeonato')
  await p.getByRole('dialog').getByRole('button',{name:'Criar campeonato'}).click()
- await p.locator('.fixture-preview').first().click()
+ await click('Rodar Jogo Ao Vivo')
  await click('Pular')
  await p.waitForSelector('.pitch-wrap canvas')
  await click('Pular p/ Fim')

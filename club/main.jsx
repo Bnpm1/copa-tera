@@ -1,13 +1,15 @@
 import { useDraft } from './useDraft'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Check, ArrowRight } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Shield, Shuffle, Trophy, Scan, Lineup as Board, Exit, Target } from '../src/Icons'
 import Session, { phaseName } from './session'
 import {
   ids,
   stadiumNames,
+  stadiumLooks,
   tacticalLineup,
+  lineupCoordinates,
   POSTERS,
   SHIRTS,
   squadNo,
@@ -17,6 +19,7 @@ import {
 import crests from '../src/official-crests'
 import { PlayerFoil, PlayerPortrait } from '../src/PlayerFoil'
 import { artFinder } from '../src/card-art'
+import { StadiumArt } from '../src/Stadium'
 import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
 import { options, compress } from './editor'
@@ -67,6 +70,14 @@ function Face({ team, player, size = 40 }) {
     <PlayerPortrait p={player} team={team} art={findArt(player)} />
   </span>
 }
+// Texto escuro ou claro, o que ler melhor sobre a cor do clube.
+function inkOn(color) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(String(color).slice(i, i + 2), 16) / 255 || 0
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#0b0f1c' : '#ffffff'
+}
 function panel(load) {
   return React.lazy(() =>
     load().catch(() => ({
@@ -93,6 +104,7 @@ function Club({ session }) {
     [page, go] = useState(0),
     [request, openInbox] = useState(0),
     [focus, setFocus] = useState(null),
+    [editing, edit] = useState(false),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
   function tab(index) {
@@ -180,8 +192,11 @@ function Club({ session }) {
     })
   }
   const titles = state.titles.filter((x) => x.championId === id)
+  const star = team.players.reduce((best, p) => (p.ovr > best.ovr ? p : best)),
+    spots = lineupCoordinates(team),
+    [stands, stripe, roof] = stadiumLooks[id]
   return (
-    <div className="club" style={{ '--kit': team.color, '--trim': team.bg }}>
+    <div className="club" style={{ '--kit': team.color, '--trim': team.bg, '--on-kit': inkOn(team.color) }}>
       <header>
         <strong>
           <Shield size={30} /> <b>TERA<span>CLUB</span></b>
@@ -225,16 +240,17 @@ function Club({ session }) {
         <Inbox key={'inbox-' + id} {...{ session, offers, current, tab, pendingTrades }} />
         {storageError && <p role="alert">O armazenamento local falhou. Salve antes de sair.</p>}
         <div className={page === 0 ? 'hero' : 'hero slim'}>
+          {page === 0 && <StadiumArt color={stands} trim={stripe} style={roof} />}
           <span className="crest-stage" key={team.id}>
             <img src={badge(team)} alt={'Escudo de ' + team.name} />
           </span>
           <div>
             <small>
-              {offline ? 'RECONECTANDO…' : phaseName[state.phase]}　/　{team.id}
+              {offline ? 'Reconectando…' : phaseName[state.phase]}, {team.id}
             </small>
             <h1>{team.name}</h1>
-            <p>Presidência · {team.creator}</p>
             <p className="home-ground">{team.groundName || stadiumNames[id]}</p>
+            <p>Presidente {team.creator}, técnico {team.coach}</p>
           </div>
           <div className="metrics">
             {[
@@ -248,6 +264,7 @@ function Club({ session }) {
               </div>
             ))}
           </div>
+          {page === 0 && <Card team={team} player={star} />}
         </div>
         <nav aria-label="TeraClub">
           {tabOrder.map((i) => {
@@ -263,15 +280,16 @@ function Club({ session }) {
           })}
         </nav>
         <div className="bar" aria-live="polite">
-          <b>
+          <span className="tag" data-state={current.confirmed && !draft ? 'ok' : draft ? 'draft' : 'wait'}>
             {current.confirmed && !draft
-              ? '✓ Escalação confirmada'
+              ? 'Escalação confirmada'
               : draft
                 ? 'Rascunho local'
                 : 'Aguardando confirmação'}
-          </b>
+          </span>
           {pending > 0 && <button onClick={pendingTrades}>{pending} {pending === 1 ? 'proposta' : 'propostas'} para revisar</button>}
-          {recent && <small>Troca confirmada · {recent.names.join(' ⇄ ')}</small>}
+          {recent && <small>Troca confirmada: {recent.names.join(' ⇄ ')}</small>}
+          {page === 0 && <button aria-expanded={editing} onClick={() => edit(!editing)}>{editing ? 'Fechar edição' : 'Editar clube'}</button>}
         </div>
         <div role="status" className="notice">
           {busy ? 'Processando…' : message}
@@ -305,9 +323,8 @@ function Club({ session }) {
         {stale && (
           <p className="warn">O clube foi atualizado. Descarte o rascunho para usar os dados atuais.</p>
         )}
-        {page === 0 && (
-          <div className="two">
-            <section>
+        {page === 0 && editing && (
+            <section className="club-form">
               <h2>Dados do clube</h2>
               <fieldset disabled={locked}>
                 <div className="cols">
@@ -331,9 +348,10 @@ function Club({ session }) {
                     </label>
                   ))}
                 </div>
-                <label>
-                  Escudo personalizado
+                <label className="file-button">
+                  Enviar escudo
                   <input
+                    aria-label="Escudo personalizado"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={(e) =>
@@ -342,7 +360,7 @@ function Club({ session }) {
                   />
                 </label>
                 {team.crestData && (
-                  <button onClick={() => patch({ crestData: null })}>Restaurar escudo</button>
+                  <button onClick={() => patch({ crestData: null })}>Restaurar escudo original</button>
                 )}
               </fieldset>
               <details>
@@ -367,13 +385,18 @@ function Club({ session }) {
                 <p>Se sua sessão for antiga, saia e entre novamente.</p>
               </details>
             </section>
+        )}
+        {page === 0 && (
+          <div className="home">
             <section>
               <h2>Onze inicial</h2>
-              <div className="squad-deck">
+              <div className="squad-deck home-pitch">
+                <span className="pitch-lines" aria-hidden="true"><i /></span>
                 {tacticalLineup(team).map(({ player, pos }, index) => (
                   <button
                     key={player.id}
-                    title={player.name + ' · ' + pos}
+                    title={player.name + ', ' + pos}
+                    style={{ left: spots[index][0] + '%', top: spots[index][1] + '%' }}
                     onClick={() => {
                       setFocus(player.id)
                       tab(1)
@@ -383,27 +406,11 @@ function Club({ session }) {
                   </button>
                 ))}
               </div>
-              <button onClick={() => tab(1)}>
-                Ver os 11 titulares <ArrowRight size={17} />
-              </button>
-              {state.report && (
-                <p>
-                  Jogos concluídos ·{' '}
-                  {state.report.games.filter((g) => g.score && g.names.includes(team.name)).length} · Copa #{state.report.edition}
-                </p>
-              )}
-              <p>
-                {titles.length
-                  ? 'Títulos · ' + titles.map((x) => '#' + x.edition).join(', ')
-                  : 'Em busca do primeiro título'}
-              </p>
             </section>
+            <React.Suspense fallback={<p>Carregando campanha…</p>}>
+              <Museum key={id} {...{ team, state, titles, run, badge }} archive={session.archive} />
+            </React.Suspense>
           </div>
-        )}
-        {page === 0 && (
-          <React.Suspense fallback={<p>Carregando campanha…</p>}>
-            <Museum key={id} {...{ team, state, titles, run }} archive={session.archive} />
-          </React.Suspense>
         )}
         {page === 1 && (
           <React.Suspense fallback={<section role="status">Carregando escalação…</section>}>
@@ -420,7 +427,7 @@ function Club({ session }) {
         )}
         {page === 5 && (
           <React.Suspense fallback={<section role="status">Carregando tática…</section>}>
-            <Tactics key={id} clubs={state.clubs} {...{ team, patch, locked }} />
+            <Tactics key={id} clubs={state.clubs} {...{ team, patch, locked, Face }} />
           </React.Suspense>
         )}
         {page === 2 && (
