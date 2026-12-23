@@ -1,67 +1,61 @@
 # Avaliação rigorosa de direção de arte: Copa e Liga Tera, TeraClub e Tera TV
 
-Avaliação nova, só de crítica: nenhum código mudou. Capturas tiradas agora do branch `claude/brave-mayer-caxnrj`, com emuladores e dados de teste, em 1366 px (e 1920 px onde o layout muda), julgadas junto com o código. São 61 telas e janelas, contra 32 da rodada anterior. As notas foram fechadas antes de abrir este arquivo.
+Reavaliação depois da rodada de consertos, só de crítica: nenhum código mudou agora. Capturas novas do branch `claude/brave-mayer-caxnrj`, com emuladores e dados de teste, em 1366 px (e 1920 px onde o layout muda), julgadas junto com o código. São as mesmas 61 telas e janelas, com os mesmos 6 pilares.
 
-**Ressalvas:** quem avalia é o mesmo assistente que implementou rodadas anteriores. O movimento foi julgado por sequências de quadros e pelo código, sem vídeo.
+**Ressalvas:** quem avalia é o mesmo assistente que fez os consertos, e **desta vez as notas não foram às cegas**: eu já conhecia as anteriores. Só mudei uma nota quando havia diferença visível na captura. O movimento foi julgado por sequências de quadros e pelo código, sem vídeo.
 
 ## Resumo
 
 | Área | Telas | Identidade | Juice | Hierarquia | Tipografia | Profundidade | Grid | Média |
 |---|---|---|---|---|---|---|---|---|
-| Copa e Liga | 37 | 7,0 | 5,8 | 6,9 | 7,1 | 6,8 | 6,6 | **6,7** |
-| TeraClub | 10 | 7,3 | 5,6 | 6,9 | 6,8 | 6,8 | 7,1 | **6,8** |
-| Tera TV | 14 | 7,9 | 6,6 | 7,1 | 7,2 | 7,0 | 6,4 | **7,0** |
-| **Site** | 61 | 7,2 | 5,9 | 7,0 | 7,1 | 6,8 | 6,6 | **6,8** |
+| Copa e Liga | 37 | 7,1 | 5,8 | 7,2 | 7,2 | 6,9 | 6,8 | **6,8** |
+| TeraClub | 10 | 7,4 | 5,6 | 7,7 | 7,0 | 7,1 | 7,5 | **7,0** |
+| Tera TV | 14 | 8,0 | 6,6 | 7,4 | 7,4 | 7,0 | 6,7 | **7,2** |
+| **Site** | 61 | 7,4 | 6,0 | 7,3 | 7,2 | 7,0 | 6,9 | **6,9** |
 
-**Piores telas:** Janela "Ir para" (Ctrl K) (2,8); Aceite da troca e aviso de operação (4,2); Times: Elenco (tabela de edição) (4,3); Organização (4,8); Estúdio da TV (janela) (5,0); Fim de jogo: Estatísticas e Replay (5,2); Times: Tática (5,3); Liga: rodadas e notas (5,3).
+**Antes dos consertos:** Copa e Liga 6,7; TeraClub 6,8; Tera TV 7,1; site 6,8.
 
-**Só uma tela chegou a 9:** o momento do gol. É o padrão a repetir no resto do site: carta grande, palavra enorme, cor do clube, replay.
+**Piores telas:** Times: Elenco (tabela de edição) (4,3); Organização (4,8); Estúdio da TV (janela) (5,0); Fim de jogo: Estatísticas e Replay (5,3); Times: Tática (5,3); Configurações (janela) (5,3); Liga: rodadas e notas (5,5); Espera e "a seguir" (5,5).
 
-- **Funciona:** cartas de jogador em todo lugar, cores dos clubes, palco e chave do Campeonato, Hall da Fama, Imprensa, Jogadores, mesa de trocas.
-- **Falta vida:** o pilar mais fraco do site é Dinamismo (5,9). O site entra bem (cascata e barras) e depois fica parado: poucas respostas a clique, hover e resultado.
-- **Maior risco:** há defeitos visíveis que pesam mais que qualquer polimento.
+**Chegaram a 9:** Momento do gol, Gol na TV.
 
-### Defeitos encontrados (consertar antes de enfeitar)
+- **O que os consertos resolveram:** nenhuma janela abre cortada nem quebra o layout. "Ir para" e o aceite da troca deixaram de ser as duas piores telas, e o Ao Vivo tem um placar e um relógio.
+- **O que não mudou:** consertar defeito não dá vida. Dinamismo continua o pilar mais fraco (6,0), e os redesenhos (Times, Organização, Criar campeonato, Fim de jogo, Mercado) seguem pendentes.
+- **19 telas subiram, 0 caíram, 42 ficaram iguais.** Média igual não garante que nada mudou dentro da tela.
 
-| # | Defeito | Gravidade | Conserto |
-|---|---|---|---|
-| 1 | Janela "Ir para" (Ctrl K) abre cortada no topo (-260 px). Ela é desenhada dentro do cabeçalho, e o desfoque dele (`src/index.css:213`) a prende. | 🔴 Crítico | Desenhar a janela fora do cabeçalho. |
-| 2 | Na TV ao vivo, em 1366×768, o campo passa cerca de 25 px da tela. (Corrigido: a primeira versão dizia "só a metade", mas aquela captura foi tirada durante o zoom do gol.) | 🔴 Crítico | Placar compacto e campo limitado à altura da tela. |
-| 3 | Aviso de operação do TeraClub vira uma coluna alta que cobre o conteúdo (`club/style.css:196` somado a `tv/public/neo.css:1813`). | 🔴 Crítico | Anular o `top` fixo no aviso flutuante. |
-| 4 | Botão flutuante "Confirmar escalação" cobre troféus, seletor de posição, campo da Tática e formulário de editar clube. | 🟡 Moderado | Reservar espaço no rodapé ou mostrar só na escalação. |
-| 5 | Notas dos jogadores mostram códigos internos ("XPP", "GEN-D-17") no lugar do nome do clube. | 🟡 Moderado | Trocar pelo nome e escudo. |
-| 6 | Na TV, Jogadores: com o chat aberto, a nota cai em cima do nome nas cartas de destaque. | 🟡 Moderado | Cartas em coluna abaixo de certa largura. |
-| 7 | Linha do tempo de gols quebra quando um time não marcou (fim de jogo e Súmula). | 🟡 Moderado | Eixo de 0 a 90 com os dois lados sempre presentes. |
-| 8 | "Reduzir animações" não para a linha do cabeçalho: o seletor com `::after` dentro de `:is()` é inválido (`tv/public/neo.css:2024`). | 🟡 Moderado | Separar os dois seletores. |
-| 9 | Ao Vivo na Copa mostra dois relógios diferentes (6′ e 05:42) e o placar duas vezes; a TV também repete o placar. | 🟡 Moderado | Um relógio e um placar. |
-| 10 | "Criar campeonato" quebra em duas linhas a 1366. | 🟢 Menor | `white-space: nowrap`. |
-| 11 | Cartas flutuantes da entrada da TV aparecem cortadas ou tortas. | 🟢 Menor | Afastar das bordas e reduzir a rotação. |
-| 12 | No campo de Times, goleiro e atacante vazam; nomes de 6 a 11 px nos campos (7 a 9 px na escalação do TeraClub). | 🟡 Moderado | Margem interna no campo e nome com pelo menos 12 px. |
-| 13 | "Aguarde a sincronização da edição oficial." ficou na tela ao trocar de aba depois de simulações rápidas. Pode ser efeito do teste. | 🟢 A confirmar | Sumir sozinho ao sincronizar. |
-| 14 | Proposta antiga aparece "Desatualizada" sem dizer por quê; o campo do chat corta o texto "Nome ou mensagem". | 🟢 Menor | Dizer o motivo e encurtar o texto. |
+### Defeitos: estado depois de conferir na tela
 
-#### Estado dos defeitos (rodada de consertos)
-
-As notas deste relatório são de **antes** dos consertos; não reavaliei as telas.
-
-| # | Estado | Como foi conferido |
+| # | Defeito | Estado |
 |---|---|---|
-| 1, 2, 3, 4, 6, 7, 10, 11, 12 | Consertado | Captura ou medição na tela, em 1366 px |
-| 5, 8, 9 | Consertado | Captura, contagem de animações e busca pelos códigos na tela |
-| 13 | Consertado no código | Não reproduzi o aviso preso para confirmar |
-| 14 | Consertado no código | Não gerei uma proposta vencida para ver o motivo na tela |
+| 1 | "Ir para" cortada no topo | ✅ Resolvido |
+| 2 | Campo da TV passando da tela em 768 px | ✅ Resolvido |
+| 3 | Aviso do TeraClub em coluna alta | ✅ Resolvido |
+| 4 | "Confirmar escalação" cobrindo conteúdo | ✅ Resolvido |
+| 5 | Códigos internos no lugar do clube | ✅ Resolvido |
+| 6 | Nota sobre o nome em Jogadores na TV | ✅ Resolvido |
+| 7 | Linha do tempo de gols quebrada | ✅ Resolvido |
+| 8 | "Reduzir animações" e linha do cabeçalho | ✅ Resolvido (conferido na rodada de consertos) |
+| 9 | Dois relógios e dois placares | ✅ Resolvido no jogo ao vivo |
+| 10 | "Criar campeonato" em duas linhas | ✅ Resolvido |
+| 11 | Cartas cortadas na entrada da TV | ✅ Resolvido |
+| 12 | Cartas vazando e nomes pequenos nos campos | 🟡 **Parcial:** em Times → Tática os nomes saem com cerca de 8 px na tela |
+| 13 | Aviso "Aguarde a sincronização" preso | ❌ **Não resolvido** |
+| 14 | Proposta "Desatualizada" sem motivo | ✅ Resolvido ("Um dos elencos mudou depois do envio.") |
 
-Também nesta rodada:
+Antes marquei o 13 como "consertado no código". **Estava errado.** Reproduzi: sem internet, "Resultado Rápido" mostra o aviso; a conexão volta, aparece "Firebase sincronizado" e o aviso continua. Ele ficou na tela até durante um amistoso inteiro, empurrando o campo para baixo. A causa é o efeito em `src/App.jsx`, que só limpa o aviso quando o valor `synchronized` muda, e sem internet esse valor não muda.
 
-- **Cartas:** cada retrato virou um arquivo de 720×720 (`tv/public/cartas/`, 154 arquivos, 5,4 MB), ampliado por IA, sem os restos de texto dos pôsteres. As folhas antigas continuam no repositório.
-- **Fotos enviadas:** as novas são salvas em 720 px. As antigas continuam como estão até reenviar.
-- **Importar por IA:** os recortes do print são melhorados no próprio navegador antes de aplicar (modelo de 18 MB, baixado na primeira vez). Testado com leitura simulada; a leitura real do Gemini não roda aqui.
+**Defeitos encontrados agora (não consertei):**
+
+| Defeito | Gravidade | Conserto sugerido |
+|---|---|---|
+| Minha escalação (TeraClub): nome de duas linhas cobre o OVR e a posição da carta. **Foi causado pelo meu conserto do 12.** | 🟡 Moderado | Nome numa linha ou campo maior. |
+| Central de trocas: "Todas · 0" com uma troca aceita listada (o número conta só as pendentes). | 🟢 Menor | Rotular como pendentes ou contar tudo. |
 
 ### Hierarquia, leitura e acessibilidade
 
-- **O que o olho pega primeiro:** acerta no Campeonato, no gol e no Hall. Erra no Ao Vivo (dois placares), em Times (formulário antes do campo) e em Organização (tudo com o mesmo peso).
-- **Leitura:** nenhuma tela teve rolagem lateral em 1366 ou 1920. O problema é texto pequeno nos campos, cartas e tabelas do TeraClub e da TV.
-- **1920 px:** o conteúdo para em cerca de 1290 px, com margens largas, e a letra não cresce.
+- **O que o olho pega primeiro:** acerta no Campeonato, no gol, no Hall e agora no Ao Vivo. Erra em Times (formulário antes do campo) e em Organização (tudo com o mesmo peso).
+- **Leitura:** texto de 10 a 12 px continua comum em tabelas, cartas pequenas e janelas; nomes de cerca de 8 px no campo de Times → Tática.
+- **1920 px:** o conteúdo para em cerca de 1290 px e a letra não cresce.
 - **Não medido:** contraste por instrumento e tamanho dos alvos de clique.
 
 ## Como ler os planos de motion
@@ -104,22 +98,22 @@ Também nesta rodada:
 
 **Top 1:** Deixar o menu com cara de menu de jogo: ícone sempre visível e painel aberto com cartões grandes.
 
-### C3 · Janela "Ir para" (Ctrl K) — média 2,8
+### C3 · Janela "Ir para" (Ctrl K) — média 6,7
 
-**Falta:** conserto de estilo (defeito).
+**Falta:** ajuste de estilo.
 
 | Pilar | Nota | Motivo | Ajuste visual e motion |
 |---|---|---|---|
-| Identidade | 3 | Não dá para ver a janela: aparecem só "Times" e "Mercado" no topo. | Renderizar fora do cabeçalho (o desfoque dele, src/index.css:213, prende a janela). |
-| Juice | 2 | Nenhum retorno visível ao abrir. | Entrada: fundo escurece em 140 ms e painel sobe 12 px em 220 ms. |
-| Hierarquia | 2 | O campo de busca, que é a ação, fica fora da tela. | Busca no topo, resultado selecionado em faixa acesa. |
-| Tipografia | 5 | Só dois nomes legíveis. | Nome em 16 px e atalho à direita. |
-| Profundidade | 3 | Parece erro de renderização. | Painel central de 640 px com sombra e borda de luz. |
-| Grid | 2 | Topo cortado em -260 px. | Janela a 12% do topo, grade de 3 colunas. |
+| Identidade | 7 | Janela inteira, com os ícones do menu e a mesma família de botões. | Faixa de título com o emblema da Copa; o item sob o mouse acende na cor da competição (140 ms). |
+| Juice | 5 | Abre e filtra sem resposta própria (julgado pela captura parada). | Fundo escurece em 140 ms e painel sobe 12 px em 220 ms (E); resultados em cascata de 20 ms. |
+| Hierarquia | 7 | Busca no topo e 13 destinos visíveis, todos com o mesmo peso. | Seção atual marcada e primeiro resultado em faixa acesa. |
+| Tipografia | 7 | Nomes legíveis e pequenos. | Nome em 15 px e atalho à direita. |
+| Profundidade | 7 | Painel com sombra sobre o fundo escurecido. | Fio de luz na borda superior. |
+| Grid | 7 | Duas colunas regulares; a última linha fica com um só item. | Três colunas agrupadas como no menu. |
 
-**Top 1:** Consertar a posição: a janela abre presa ao cabeçalho e só a última linha aparece.
+**Top 1:** Agrupar os destinos como no menu e marcar onde a pessoa está.
 
-### C4 · Campeonato antes de criar a edição — média 6,5
+### C4 · Campeonato antes de criar a edição — média 6,7
 
 **Falta:** redesenho.
 
@@ -128,7 +122,7 @@ Também nesta rodada:
 | Identidade | 7 | Campeão e clubes com cor própria; falta a taça e a sensação de estreia. | Taça ao centro com o campeão anterior. Motion: brilho atravessa a taça a cada 5 s. |
 | Juice | 5 | Grade parada; só a cascata de entrada. | Escudos levantam 6 px com luz do clube no hover (140 ms); ao criar, escudos voam para a chave (600 ms, atraso 40 ms). |
 | Hierarquia | 7 | Título e botão claros, porém distantes; o botão é pequeno. | Botão de 56 px sob o título, formato ao lado. |
-| Tipografia | 7 | "Criar campeonato" quebra em duas linhas a 1366. | white-space:nowrap e 16 px; OVR em 14 px. |
+| Tipografia | 8 | Título forte e "Criar campeonato" numa linha; OVR dos clubes miúdo. | OVR em 14 px e botão em 16 px. |
 | Profundidade | 7 | Caixas azuis iguais. | Destaque com arte de estádio; clubes sem caixa dentro de caixa. |
 | Grid | 6 | O cartão do campeão é alto e vazio; a lista sobra com buraco na última linha. | Campeão em faixa horizontal; 13 clubes em 7+6 centralizados. |
 
@@ -254,7 +248,7 @@ Também nesta rodada:
 
 **Top 1:** Apresentação de transmissão em tela cheia: cartas grandes entrando setor por setor.
 
-### C13 · Ao Vivo durante o jogo — média 7,3
+### C13 · Ao Vivo durante o jogo — média 7,7
 
 **Falta:** ajuste de estilo.
 
@@ -262,12 +256,12 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 8 | Gramado, torcida, placar nas cores e selo Ao Vivo. | Moldura da tela na cor de quem tem a bola, transição de 600 ms. |
 | Juice | 8 | Replay, rótulos e lances animados. | Lance novo entra da direita (220 ms); número de chutes dá um salto. |
-| Hierarquia | 6 | Placar aparece duas vezes e há dois relógios diferentes (6′ em cima, 05:42 no radar). No gol a câmera chega a cortar jogadores. | Tirar o mini placar e o relógio do radar; um só tempo. |
+| Hierarquia | 8 | Um placar e um relógio; no gol o zoom ainda corta jogadores, e o painel direito compete um pouco. | Lance atual maior que o resto do painel. |
 | Tipografia | 7 | Placar ótimo; lance a lance e contadores miúdos. | Lance atual em 17 px. |
 | Profundidade | 8 | Campo com camadas; painel direito plano. | Lance de destaque com faixa do clube. |
 | Grid | 7 | A 1366 o campo ocupa 610 px de largura e o painel tem vãos; controles viram uma fileira de nove itens. | Campo 70%; velocidade num seletor; "Leitura de jogo" dentro de Números. |
 
-**Top 1:** Um placar e um relógio só, e o campo maior com esse espaço.
+**Top 1:** Campo maior: a 1366 ele ocupa menos da metade da largura e sobra vão dos dois lados.
 
 ### C14 · Momento do gol — média 9,0
 
@@ -284,7 +278,7 @@ Também nesta rodada:
 
 **Top 1:** Somar um segundo de impacto antes da carta: tremor, clarão na cor do clube e placar estourando.
 
-### C15 · Fim de jogo (placar e Lances) — média 7,7
+### C15 · Fim de jogo (placar e Lances) — média 7,8
 
 **Falta:** ajuste de estilo.
 
@@ -295,17 +289,17 @@ Também nesta rodada:
 | Hierarquia | 8 | Placar, craque e próximo jogo em ordem certa. | Próximo jogo mais leve que o craque. |
 | Tipografia | 8 | Excelente no topo; lances em 13 px. | Lances em 15 px. |
 | Profundidade | 8 | Bom no topo, plano abaixo. | Lances de gol com faixa do clube e rosto. |
-| Grid | 6 | Linha dos gols quebrada ("—" à esquerda, ponto no meio, gols à direita) e lista com rolagem dentro da página. | Duas colunas sob cada escudo, com rosto; sem rolagem interna. |
+| Grid | 7 | A linha dos gols está certa; o texto de quem não marcou fica solto na outra ponta e a lista rola dentro da página. | Uma coluna sob cada escudo, com rosto; sem rolagem interna. |
 
-**Top 1:** Consertar a aba Lances: a linha dos gols aparece como um traço e um ponto soltos.
+**Top 1:** Placar que conta, selo "Vitória" carimbando e gols sob cada escudo.
 
-### C16 · Fim de jogo: Estatísticas e Replay — média 5,2
+### C16 · Fim de jogo: Estatísticas e Replay — média 5,3
 
 **Falta:** redesenho.
 
 | Pilar | Nota | Motivo | Ajuste visual e motion |
 |---|---|---|---|
-| Identidade | 6 | Cores azul e rosa genéricas, não as dos clubes; a tabela mostra "XPP" no lugar do clube. Replay é um formulário. | Cores e escudos dos clubes; nome do clube na tabela. |
+| Identidade | 7 | A tabela mostra o nome do clube; as barras seguem em cores genéricas e o replay é um formulário. | Cores e escudos dos clubes nas barras, mapas e tabela. |
 | Juice | 4 | Barras e listas paradas. | Barras crescem do centro (480 ms); miniaturas levantam no hover e o replay abre com corte. |
 | Hierarquia | 5 | Craque repetido logo abaixo do craque; três seletores antes de ver um lance. | Tirar a repetição; lances como cartões clicáveis. |
 | Tipografia | 6 | Texto de 11 a 13 px em tabelas largas. | 15 px e números em 24 px. |
@@ -314,7 +308,7 @@ Também nesta rodada:
 
 **Top 1:** Refazer como resumo de transmissão: três números grandes, e o replay como fita de miniaturas do campo.
 
-### C17 · Janela Súmula — média 6,8
+### C17 · Janela Súmula — média 7,0
 
 **Falta:** ajuste de estilo.
 
@@ -322,14 +316,14 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 8 | Placar nas cores e craque com carta. | Arte de estádio atrás do placar; aparece em 260 ms. |
 | Juice | 6 | Abre seca. | Placar entra dos dois lados (260 ms); craque depois (120 ms de atraso). |
-| Hierarquia | 7 | Mesma linha de gols quebrada; mapa antes dos números. | Gols sob cada time; números antes do mapa. |
+| Hierarquia | 8 | Placar, linha dos gols e craque em ordem; o mapa ainda vem antes dos números. | Números antes do mapa. |
 | Tipografia | 7 | Mapa e gols em 11 px. | Mínimo 13 px. |
 | Profundidade | 7 | Caixa dentro da janela. | Sem moldura interna. |
 | Grid | 6 | Janela estreita (500 px) com tudo empilhado. | 900 px em duas colunas. |
 
 **Top 1:** Usar o mesmo cabeçalho grande do fim de jogo e tirar a rolagem interna.
 
-### C18 · Times: Identidade — média 6,7
+### C18 · Times: Identidade — média 7,0
 
 **Falta:** redesenho.
 
@@ -338,9 +332,9 @@ Também nesta rodada:
 | Identidade | 8 | Escudos em fila, notas por setor, uniforme e estádio. | Faixa lateral e número da camisa na cor do clube; a cor troca em 300 ms ao mudar de escudo. |
 | Juice | 6 | Só hover das cartas. | Troca de clube: campo sai e cartas entram em cascata (40 ms). |
 | Hierarquia | 7 | Clube e setores claros; o formulário disputa com o campo. | Formulário em "Editar". |
-| Tipografia | 6 | Nomes nas cartas apertados; "4-3-3 · OVR" em 11 px. | Carta 20% maior, rótulo 13 px. |
+| Tipografia | 7 | Nomes nas cartas legíveis; rótulos de 11 px no resto. | Carta 20% maior, rótulo 13 px. |
 | Profundidade | 7 | Estádio é um desenho plano e gigante; camisas parecem prévia. | Estádio como fundo do campo. |
-| Grid | 6 | Cartas do goleiro e do atacante saem do campo; três alturas diferentes embaixo. | Margem interna de 8% no campo; grade de duas colunas iguais. |
+| Grid | 7 | As cartas cabem no campo; o nome do goleiro encosta na borda de baixo e os blocos abaixo têm três alturas. | 2% a mais de margem embaixo; grade de duas colunas iguais. |
 
 **Top 1:** Dividir: campo na primeira dobra e cadastro (nome, estádio, uniforme) num painel "Editar".
 
@@ -353,7 +347,7 @@ Também nesta rodada:
 | Identidade | 5 | Painel de configurações; o campo usa bolinhas. | Rostos no campo, cor do clube. |
 | Juice | 5 | Trocar formação muda as bolinhas sem transição visível. | Jogadores deslizam até a nova posição (420 ms); setas de pressão pulsam. |
 | Hierarquia | 5 | Técnico, plano, personalidade, formação e laboratório antes do que importa. | Três controles visíveis; resto em gavetas. |
-| Tipografia | 5 | Muito texto de 10 a 12 px. | Mínimo 13 px, valores 22 px. |
+| Tipografia | 5 | Nomes do campo saem com cerca de 8 px na tela e há muito texto de 10 a 12 px. | Mínimo 13 px na tela, valores 22 px. |
 | Profundidade | 6 | Caixas e linhas finas. | Campo com gramado e luz. |
 | Grid | 6 | Coluna esquerda longa, direita curta. | Campo em 62%, controles em 38%. |
 
@@ -400,7 +394,7 @@ Também nesta rodada:
 | Hierarquia | 8 | Valores maiores destacados. | Veredito no topo ("vence em 4 de 7"). |
 | Tipografia | 8 | Boa. | Valores em 24 px; o vencedor em 28 px, com salto de 1,15 em 180 ms. |
 | Profundidade | 8 | Fundo nas duas cores. | Sombra sob as cartas. |
-| Grid | 7 | Abre no meio da página e o botão de fechar fica cortado em 768 px. | Janela central sem rolagem. |
+| Grid | 7 | Abre no meio da página e o botão de fechar fica no limite de 768 px. | Janela central sem rolagem. |
 
 **Top 1:** Dar tela própria à comparação, com as cartas grandes e o vencedor de cada atributo aceso.
 
@@ -554,20 +548,20 @@ Também nesta rodada:
 
 **Top 1:** Tabela com faixas de zona, líder em destaque e linhas que sobem e descem ao simular a rodada.
 
-### C33 · Liga: rodadas e notas — média 5,3
+### C33 · Liga: rodadas e notas — média 5,5
 
 **Falta:** ajuste de estilo.
 
 | Pilar | Nota | Motivo | Ajuste visual e motion |
 |---|---|---|---|
-| Identidade | 5 | Grade de botões; código interno no lugar do clube. | Escudo e nome. |
+| Identidade | 6 | Escudos e nomes dos clubes certos; os jogos seguem como grade de botões. | Cartão de jogo com as cores dos dois e o placar. |
 | Juice | 3 | Parado. | Trocar rodada desliza os jogos (220 ms). |
 | Hierarquia | 6 | O palco repete em todas as abas e empurra o conteúdo. | Sem palco em Notas. |
 | Tipografia | 6 | Nomes pequenos. | 15 px. |
 | Profundidade | 5 | Caixas chapadas. | Cartão de jogo com cores e placar. |
 | Grid | 7 | Grade regular, última linha incompleta. | 5 colunas para 10 jogos. |
 
-**Top 1:** Mostrar o nome do clube na tabela de notas (hoje aparece "GEN-D-17").
+**Top 1:** Cartões de jogo com placar no lugar da grade de botões, e Notas sem o palco em cima.
 
 ### C34 · Organização — média 4,8
 
@@ -647,7 +641,7 @@ Também nesta rodada:
 
 **Top 1:** Escolher o clube clicando no escudo, em vez de digitar a sigla.
 
-### K2 · Meu clube — média 7,5
+### K2 · Meu clube — média 7,7
 
 **Falta:** ajuste de estilo.
 
@@ -655,14 +649,14 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 9 | Capa com estádio, cor, carta do craque, onze e troféus. | — |
 | Juice | 7 | Cascata de entrada; troféus e campo parados. | Troféus acendem em sequência (80 ms); cartas entram do goleiro ao ataque. |
-| Hierarquia | 7 | Capa ótima; botão flutuante cobre conteúdo. | Barra fixa inferior com estado e botão. |
+| Hierarquia | 8 | Capa, onze e troféus em ordem; o botão de confirmar saiu de cima do conteúdo, mas fica longe do onze. | Barra fixa inferior com estado e botão. |
 | Tipografia | 7 | Dados da capa e nomes nas cartas em 11 a 12 px. | 13 px mínimo. |
 | Profundidade | 8 | Bom. | Sala de troféus com prateleira. |
 | Grid | 7 | Coluna direita curta e vazia embaixo. | Campanha e próximo jogo preenchendo a altura. |
 
-**Top 1:** Prender "Confirmar escalação" numa barra própria: o botão flutua sobre os troféus e a campanha.
+**Top 1:** Cartas e troféus com entrada própria: hoje a tela é bonita e parada.
 
-### K3 · Editar clube — média 6,0
+### K3 · Editar clube — média 6,2
 
 **Falta:** ajuste de estilo.
 
@@ -670,14 +664,14 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 6 | Formulário; seletor de cor do navegador. | Amostras de cor grandes e prévia do uniforme. |
 | Juice | 4 | Sem reação. | Capa muda de cor em 300 ms. |
-| Hierarquia | 6 | "Confirmar escalação" flutua no meio do formulário e parece o "Salvar". | Salvar próprio; confirmar na barra inferior. |
+| Hierarquia | 7 | Nada cobre o formulário; "Salvar" e "Confirmar escalação" não se distinguem pelo lugar. | Salvar dentro do formulário, confirmar na barra inferior. |
 | Tipografia | 7 | Ok. | Rótulos em 15 px e aviso do que cada cor afeta. |
 | Profundidade | 6 | Caixas lisas. | Painel lateral sobre a capa. |
 | Grid | 7 | Formulário abre e empurra o campo. | Gaveta lateral. |
 
 **Top 1:** Prévia ao vivo da capa enquanto troca cores e nome.
 
-### K4 · Minha escalação — média 6,5
+### K4 · Minha escalação — média 6,8
 
 **Falta:** ajuste de estilo.
 
@@ -685,12 +679,12 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 8 | Cartas e gramado. | Emblema d'água e cor do clube na moldura do campo; acende em 400 ms ao confirmar. |
 | Juice | 7 | Troca por toque ou arraste; impacto não visto. | Carta inclina ao arrastar, vaga alvo acende e encaixa com mola (260 ms). |
-| Hierarquia | 6 | Botão flutuante cobre "Posição em campo". | Barra inferior. |
-| Tipografia | 5 | A 1366 os nomes nas cartas ficam com 7 a 9 px. | Carta 30% maior. |
+| Hierarquia | 7 | O botão saiu de cima de "Posição em campo"; a ficha é mais alta que a tela. | Ficha com rolagem própria e campo fixo. |
+| Tipografia | 6 | Nomes com 12 px, mas os de duas linhas cobrem a faixa de OVR e posição (defeito novo, causado pelo conserto 12). | Campo maior e nome numa linha, com o sobrenome; nunca sobre o OVR. |
 | Profundidade | 7 | Painel direito cinza. | Cor do clube atrás da carta ativa. |
 | Grid | 6 | Campo estreito (280 px) com sobra em volta. | Campo de 520 px. |
 
-**Top 1:** Campo na altura da janela e ficha do atleta ao lado, sem o botão por cima.
+**Top 1:** Aumentar o campo para o nome não cobrir o OVR.
 
 ### K5 · Enquadrar foto — média 7,0
 
@@ -707,7 +701,7 @@ Também nesta rodada:
 
 **Top 1:** Mostrar a foto já dentro da moldura da carta.
 
-### K6 · Tática — média 6,7
+### K6 · Tática — média 6,8
 
 **Falta:** ajuste de estilo.
 
@@ -715,7 +709,7 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 7 | Dois campos com rostos; topo parece formulário. | Ícone e cor por eixo. |
 | Juice | 5 | Com "Auto" nada se mexe. | Rostos deslizam ao trocar formação (420 ms); linha de pressão sobe. |
-| Hierarquia | 7 | Comparação clara; botão flutuante cobre o campo da direita. | Barra inferior. |
+| Hierarquia | 8 | Estratégia, comparação e notas por setor em ordem, sem botão por cima. | Barra inferior com estado e botão. |
 | Tipografia | 6 | Posições e legendas em 10 a 11 px. | 13 px. |
 | Profundidade | 7 | Campos com moldura boa. | Gramado com luz e sombra sob os rostos; área de pressão pinta em 420 ms. |
 | Grid | 8 | Bem dividido. | Estratégia na mesma largura dos campos, sem a sobra à direita. |
@@ -752,22 +746,22 @@ Também nesta rodada:
 
 **Top 1:** Mesa de troca fixa no topo enquanto se rola os elencos.
 
-### K9 · Aceite da troca e aviso de operação — média 4,2
+### K9 · Aceite da troca e aviso de operação — média 6,2
 
-**Falta:** conserto de estilo (defeito) e motion.
+**Falta:** motion.
 
 | Pilar | Nota | Motivo | Ajuste visual e motion |
 |---|---|---|---|
-| Identidade | 5 | O aviso é um bloco azul cobrindo nomes e botões. | Aviso de 48 px no rodapé com os dois rostos (tirar top:5px de club/style.css:196). |
-| Juice | 4 | Nos quadros capturados a lista só troca de texto; aparece depois "Chegou por troca". | Ao aceitar: cartas cruzam na mesa (700 ms), impacto e escudo novo carimba. |
-| Hierarquia | 3 | O aviso cobre o que acabou de acontecer; proposta antiga vira "Desatualizada" sem dizer por quê. | Aviso fora do conteúdo; motivo escrito na linha. |
-| Tipografia | 7 | Texto do aviso legível. | Duas linhas: "Troca feita" em 18 px e os nomes em 14 px; entra de baixo em 220 ms. |
-| Profundidade | 3 | Parece erro. | Sombra curta, borda do clube. |
-| Grid | 3 | Quebra o layout. | Rodapé central, 560 px. |
+| Identidade | 6 | Aviso pequeno e neutro, sem as cores nem os rostos da troca. | Aviso com os dois rostos e a cor de cada clube. |
+| Juice | 4 | Nos quadros, "Processando…" vira "Operação registrada." e a lista troca de texto. Nada comemora. | Ao aceitar: cartas cruzam na mesa (700 ms, mola), impacto e escudo novo carimbando. |
+| Hierarquia | 6 | O aviso é curto, mas aparece sobre cartas ou histórico; o contador diz "Todas · 0" com uma troca aceita listada. | Aviso no rodapé; contador com rótulo "Pendentes". |
+| Tipografia | 8 | Legível, numa linha. | "Troca feita" em 18 px e os nomes em 14 px. |
+| Profundidade | 6 | Caixa com borda e sombra curta. | Borda na cor do clube que recebe. |
+| Grid | 7 | Não quebra mais o layout; a posição muda conforme a rolagem. | Rodapé central fixo, 560 px. |
 
-**Top 1:** Consertar o aviso, que vira uma coluna de 320 px de altura no meio da tela.
+**Top 1:** Encenar o aceite: cartas cruzando e o escudo novo carimbando.
 
-### K10 · Competições — média 7,0
+### K10 · Competições — média 7,2
 
 **Falta:** ajuste de estilo.
 
@@ -775,7 +769,7 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 8 | Galeria de taças com destaque dos seus títulos. | Taça grande no destaque da edição, com brilho a cada 5 s. |
 | Juice | 5 | Parada. | Seus títulos brilham em sequência. |
-| Hierarquia | 7 | Destaque "Copa #7" grande e vazio. | Contagem de confirmados e botão "ver escalação". |
+| Hierarquia | 8 | "Seu próximo jogo" em destaque (a captura anterior era de outro momento da Copa; o código não mudou). | Contagem de confirmados e botão "ver escalação". |
 | Tipografia | 7 | Legendas em 11 px. | 13 px. |
 | Profundidade | 8 | Cartões com cor. | Os títulos do seu clube em relevo dourado; sobem 6 px no hover. |
 | Grid | 7 | Sexta edição sozinha na segunda linha. | Linha do tempo horizontal. |
@@ -785,20 +779,20 @@ Também nesta rodada:
 
 ## Tera TV
 
-### V1 · Entrada da Tera TV — média 7,2
+### V1 · Entrada da Tera TV — média 7,3
 
 **Falta:** arte nova.
 
 | Pilar | Nota | Motivo | Ajuste visual e motion |
 |---|---|---|---|
-| Identidade | 7 | "Dia de jogo." e campo em linhas; as cartas cortadas parecem imagem quebrada. | Arte com três cartas inteiras ou o confronto do dia. |
+| Identidade | 8 | "Dia de jogo.", campo em linhas e duas cartas inteiras; a arte ainda é pequena para a tela. | Três cartas grandes ou o confronto do dia. |
 | Juice | 6 | Flutuação discreta. | Linhas do campo se desenham (900 ms); cartas em leque. |
 | Hierarquia | 8 | Título e formulário claros; o link preenchido ocupa lugar nobre. | Recolher o link quando veio no convite. |
 | Tipografia | 8 | Ótimo título; aviso técnico em 12 px. | Modo direto em "Opções". |
 | Profundidade | 7 | Bom cartão. | Refletores em duas camadas. |
 | Grid | 7 | A 1366 a página rola e a direita tem vão. | Cartão de 640 px de altura. |
 
-**Top 1:** Refazer a arte da direita: as duas cartas flutuantes aparecem recortadas e tortas.
+**Top 1:** Trocar as duas cartas pelo confronto do dia.
 
 ### V2 · Espera e "a seguir" — média 5,5
 
@@ -830,7 +824,7 @@ Também nesta rodada:
 
 **Top 1:** Uma cena só na altura da janela: campo ao lado e carta do atleta apresentado grande.
 
-### V4 · Durante o jogo na TV — média 7,3 (corrigida)
+### V4 · Durante o jogo na TV — média 7,7
 
 **Falta:** ajuste de estilo.
 
@@ -838,16 +832,16 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 9 | Placar de transmissão, faixa de posse, torcida. | — |
 | Juice | 8 | Lances entram, replay com selo. | Posse se move com 600 ms. |
-| Hierarquia | 6 | Nome do canal, abas, contexto, placar e posse consomem 345 px antes do campo. | Abas no cabeçalho; posse dentro do placar; campo com altura da janela. |
+| Hierarquia | 7 | Sem o mini placar; abas, contexto, placar e posse ainda gastam muita altura antes do campo. | Abas no cabeçalho; posse dentro do placar. |
 | Tipografia | 7 | Placar ótimo; lances em 13 px para quem assiste de longe. | 16 px no atual. |
 | Profundidade | 8 | Boa. | Painel de lances com faixa do clube no lance de gol, entrando em 220 ms. |
-| Grid | 6 | Campo cortado em cerca de 25 px e mini placar repetido dentro do campo. | Tirar o mini placar; modo cinema. |
+| Grid | 7 | Campo inteiro em 768 px; os controles ficam abaixo da dobra. | Modo cinema com controles sobre o campo. |
 
-**Top 1:** Campo inteiro na primeira dobra, com menos altura gasta acima dele.
+**Top 1:** Dar ao campo a altura que o topo gasta.
 
 *Correção: a nota anterior (7,0) partia de uma captura feita durante o zoom do gol. As médias da Tera TV e do site mudam menos de 0,1 e não foram recalculadas.*
 
-### V5 · Gol na TV — média 8,8
+### V5 · Gol na TV — média 9,0
 
 **Falta:** ajuste de estilo.
 
@@ -855,14 +849,14 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 10 | Mesma carta e frase da Copa. | — |
 | Juice | 9 | Corte, letras e replay. | — |
-| Hierarquia | 8 | Metade inferior pode sair da tela a 768 px. | Sobrepor a janela inteira por 2,5 s. |
+| Hierarquia | 9 | A carta toma o campo inteiro, visível em 768 px. | — |
 | Tipografia | 9 | Ótima. | — |
 | Profundidade | 9 | Camadas e luz. | — |
 | Grid | 8 | Preso ao quadro do campo. | Centralizar na janela. |
 
-**Top 1:** Gol em tela cheia da TV, não só dentro do campo cortado.
+**Top 1:** Gol ocupando a janela toda por 2,5 s, não só o quadro do campo.
 
-### V6 · Chat da torcida — média 6,8
+### V6 · Chat da torcida — média 7,3
 
 **Falta:** ajuste de estilo.
 
@@ -870,12 +864,12 @@ Também nesta rodada:
 |---|---|---|---|
 | Identidade | 8 | Cartões de gol no meio da conversa. | Escudo do time de cada pessoa ao lado do nick; entra com a mensagem. |
 | Juice | 7 | Gol entra como cartão. | Mensagem sobe 8 px (180 ms); reação sobe e some como balão (900 ms). |
-| Hierarquia | 7 | Campo "Nome ou mensagem" no topo parece onde se escreve. | Filtro atrás de um ícone. |
-| Tipografia | 7 | Texto do filtro cortado; rodapé em caixa alta espaçada. | Sem espaçamento, 13 px. |
+| Hierarquia | 8 | O campo do topo agora diz "Buscar no chat"; o de escrever fica claro embaixo. | Busca atrás de um ícone. |
+| Tipografia | 8 | Texto do filtro inteiro; rodapé em caixa alta espaçada. | Sem espaçamento, 13 px. |
 | Profundidade | 7 | Painel liso. | Fundo com cachecol ou faixa de torcida discreta; cartão de gol com sombra e salto (260 ms). |
-| Grid | 5 | Aberto, aperta os destaques de Jogadores até os textos se sobreporem. | Painel sobreposto ou grade que quebra. |
+| Grid | 6 | Os destaques de Jogadores não se sobrepõem mais; com o chat aberto o chaveamento fica cortado ("Grande fina") e com nomes de poucas letras. | Painel sobreposto ou chave que encolhe. |
 
-**Top 1:** Chat encaixado sem espremer as telas, com rosto e cor por pessoa.
+**Top 1:** Abrir o chat sem cortar o chaveamento.
 
 ### V7 · Fim de jogo na TV — média 6,5
 
@@ -898,14 +892,14 @@ Também nesta rodada:
 
 | Pilar | Nota | Motivo | Ajuste visual e motion |
 |---|---|---|---|
-| Identidade | 7 | Taça, escudo e cor; premiados em texto e sigla. | Cartas e nome do clube. |
+| Identidade | 7 | Taça, escudo e nome do clube; premiados só em texto. | Cartas dos premiados. |
 | Juice | 6 | Pouco visível. | Mesma sequência pedida na Copa, com confete. |
 | Hierarquia | 6 | Abaixo da festa continua o jogo inteiro. | Festa em tela cheia; jogo em "Ver a final". |
 | Tipografia | 7 | "CAMPEÃO" forte; premiados miúdos. | Nome 28 px. |
 | Profundidade | 6 | Painel roxo liso. | Raios e torcida. |
 | Grid | 5 | Página longa com dois placares. | Uma dobra. |
 
-**Top 1:** Cartas dos premiados no lugar do texto "TTS · 3" e tela só da festa.
+**Top 1:** Cartas dos premiados no lugar do texto e tela só da festa.
 
 ### V9 · Chaveamento — média 7,3
 
@@ -937,7 +931,7 @@ Também nesta rodada:
 
 **Top 1:** Cinco números na primeira dobra ao lado do mapa.
 
-### V11 · Jogadores da partida — média 7,7
+### V11 · Jogadores da partida — média 8,0
 
 **Falta:** ajuste de estilo.
 
@@ -946,11 +940,11 @@ Também nesta rodada:
 | Identidade | 9 | Cartas, cores e nota em cor. | — |
 | Juice | 7 | Destaques entram em ordem. | Nota conta (500 ms). |
 | Hierarquia | 8 | Craque maior; lados comparáveis. | Craque em altura maior que as tabelas; entra primeiro (320 ms) e os outros 120 ms depois. |
-| Tipografia | 7 | Nomes nas cartas em 11 px; no 2º e 3º o nome quebra e com chat a nota cobre o nome. | Nota abaixo do nome. |
+| Tipografia | 8 | Nomes e notas sem sobreposição, mesmo com o chat; nomes nas cartas pequenos. | Carta 20% maior. |
 | Profundidade | 8 | Boa. | Brilho metálico no craque, um reflexo a cada 6 s. |
-| Grid | 7 | Três destaques de larguras e estilos diferentes. | grid 1.4fr 1fr 1fr com altura fixa. |
+| Grid | 8 | Craque em faixa e dois destaques iguais. | Altura fixa nos destaques. |
 
-**Top 1:** Três destaques iguais em estrutura, sem texto sobreposto em qualquer largura.
+**Top 1:** Carta maior no craque, com entrada própria.
 
 ### V12 · Súmulas — média 7,5
 
@@ -1007,7 +1001,7 @@ Os três sites já parecem da mesma família: mesmo azul noturno, mesma letra, c
 | Campo | Cada tela tem um campo diferente (Times, Elencos, Tática, Ao Vivo, TV). | Um campo só, com a mesma perspectiva, marcador e tamanho de nome. |
 | Placar | Formatos diferentes na Copa, na TV, na Súmula e nas listas. | Um componente de placar em três tamanhos. |
 | Cor de competição | Copa e Liga quase iguais. | Cor própria para cada uma na marca, linha e troféu. |
-| Cerimônia | Gol é grande; campeão é uma janela de uns 540 px com "Continuar" abaixo do corte. | Campeão em tela cheia, mais forte que o gol. |
+| Cerimônia | Gol é grande; campeão é uma janela de uns 540 px com rolagem. | Campeão em tela cheia, mais forte que o gol. |
 | Janelas | Tamanhos, cabeçalhos e entradas variados. | Três tamanhos, mesma entrada (fundo 140 ms, painel 220 ms, E). |
 | Vazio e espera | Texto e ícone em caixa. | Uma ilustração própria por situação, com a próxima ação. |
 | Movimento | Entrada bem cuidada, resposta fraca. | Kit único: hover de carta, número que conta, linha que reordena, troca de aba, comemoração. |
@@ -1018,77 +1012,110 @@ Os três sites já parecem da mesma família: mesmo azul noturno, mesma letra, c
 
 | Área | Telas | Identidade | Juice | Hierarquia | Tipografia | Profundidade | Grid | Média |
 |---|---|---|---|---|---|---|---|---|
-| Copa e Liga | 37 | 7,0 | 5,8 | 6,9 | 7,1 | 6,8 | 6,6 | **6,7** |
-| TeraClub | 10 | 7,3 | 5,6 | 6,9 | 6,8 | 6,8 | 7,1 | **6,8** |
-| Tera TV | 14 | 7,9 | 6,6 | 7,1 | 7,2 | 7,0 | 6,4 | **7,0** |
-| **Site** | 61 | 7,2 | 5,9 | 7,0 | 7,1 | 6,8 | 6,6 | **6,8** |
+| Copa e Liga | 37 | 7,1 | 5,8 | 7,2 | 7,2 | 6,9 | 6,8 | **6,8** |
+| TeraClub | 10 | 7,4 | 5,6 | 7,7 | 7,0 | 7,1 | 7,5 | **7,0** |
+| Tera TV | 14 | 8,0 | 6,6 | 7,4 | 7,4 | 7,0 | 6,7 | **7,2** |
+| **Site** | 61 | 7,4 | 6,0 | 7,3 | 7,2 | 7,0 | 6,9 | **6,9** |
 
-## Comparação com a avaliação anterior
+## Antes e depois
 
-A anterior deu 7,4 ao site (Copa e Liga 7,5; TeraClub 7,1; Tera TV 7,3) em 32 telas. A queda não quer dizer que o site piorou: esta rodada é mais rigorosa, olha janelas e momentos que a outra não separava e encontrou defeitos que ela não viu. Onde uma linha junta várias telas novas, a nota é a média delas.
+"Antes" é a avaliação feita antes dos consertos; "agora", esta. O "antes" já inclui a correção de V4, por isso a Tera TV aparece com 7,1 (o publicado era 7,0).
+
+| Área | Antes | Agora |
+|---|---|---|
+| Copa e Liga | 6,7 | 6,8 |
+| TeraClub | 6,8 | 7,0 |
+| Tera TV | 7,1 | 7,2 |
+| **Site** | 6,8 | 6,9 |
 
 | Tela | Antes | Agora | Diferença |
 |---|---|---|---|
-| Cabeçalho e navegação (C2) | 7,5 | 7,5 | 0,0 |
-| Campeonato (C6) | 8,0 | 8,3 | +0,3 |
-| Amistoso (C9) | 7,7 | 7,7 | 0,0 |
-| Ao Vivo (C11, C12, C13, C14, C15, C16) | 7,0 | 6,9 | −0,1 |
-| Times (C18, C19, C20) | 7,7 | 5,4 | −2,3 |
-| Jogadores (C21) | 8,0 | 8,2 | +0,2 |
-| Mercado (C24) | 7,7 | 6,3 | −1,4 |
-| Artilharia e Elencos (C25, C26) | 7,3 | 7,1 | −0,2 |
-| Impacto e Dados (C27) | 7,8 | 7,5 | −0,3 |
-| Almanaque (C28) | 7,7 | 7,5 | −0,2 |
-| Imprensa (C29) | 7,8 | 7,7 | −0,1 |
-| Histórico (C30) | 7,7 | 6,8 | −0,9 |
-| Hall da Fama (C31) | 7,7 | 8,3 | +0,6 |
-| Liga Tera (C32, C33) | 7,5 | 5,9 | −1,6 |
-| Organização (C34) | 6,5 | 4,8 | −1,7 |
-| Súmula (C17) | 7,3 | 6,8 | −0,5 |
-| Criar campeonato (C5) | 6,7 | 6,2 | −0,5 |
-| Login (C1) | 7,7 | 8,0 | +0,3 |
-| Meu clube (K2) | 7,3 | 7,5 | +0,2 |
-| Minha escalação (K4) | 7,3 | 6,5 | −0,8 |
-| Tática (K6) | 6,5 | 6,7 | +0,2 |
-| Importar por IA (K7) | 6,3 | 7,0 | +0,7 |
-| Central de trocas (K8) | 7,5 | 7,7 | +0,2 |
-| Competições (K10) | 7,5 | 7,0 | −0,5 |
-| Entrada (V1) | 7,5 | 7,2 | −0,3 |
-| Transmissão encerrada (V7) | 7,3 | 6,5 | −0,8 |
-| Chaveamento (V9) | 7,3 | 7,3 | 0,0 |
-| Estatísticas (TV) (V10) | 6,7 | 7,2 | +0,5 |
-| Jogadores da partida (V11) | 7,5 | 7,7 | +0,2 |
-| Súmulas (V12) | 7,3 | 7,5 | +0,2 |
-| Artilharia (TV) (V13) | 7,8 | 7,3 | −0,5 |
-| Apostas (V14) | 6,8 | 7,2 | +0,4 |
+| C1 · Acesso da organização | 8,0 | 8,0 | 0,0 |
+| C2 · Cabeçalho e menus | 7,5 | 7,5 | 0,0 |
+| C3 · Janela "Ir para" (Ctrl K) | 2,8 | 6,7 | +3,9 |
+| C4 · Campeonato antes de criar a edição | 6,5 | 6,7 | +0,2 |
+| C5 · Criar campeonato (clubes e sorteio) | 6,2 | 6,2 | 0,0 |
+| C6 · Campeonato em andamento (palco e chave) | 8,3 | 8,3 | 0,0 |
+| C7 · Raio-X, titulares e retrospecto (abas do palco) | 7,3 | 7,3 | 0,0 |
+| C8 · Festa do campeão | 7,3 | 7,3 | 0,0 |
+| C9 · Amistoso | 7,7 | 7,7 | 0,0 |
+| C10 · Escolher clube (janela) | 7,7 | 7,7 | 0,0 |
+| C11 · Ao Vivo sem partida | 5,8 | 5,8 | 0,0 |
+| C12 · Ao Vivo antes do jogo (apresentação dos times) | 6,2 | 6,2 | 0,0 |
+| C13 · Ao Vivo durante o jogo | 7,3 | 7,7 | +0,4 |
+| C14 · Momento do gol | 9,0 | 9,0 | 0,0 |
+| C15 · Fim de jogo (placar e Lances) | 7,7 | 7,8 | +0,1 |
+| C16 · Fim de jogo: Estatísticas e Replay | 5,2 | 5,3 | +0,1 |
+| C17 · Janela Súmula | 6,8 | 7,0 | +0,2 |
+| C18 · Times: Identidade | 6,7 | 7,0 | +0,3 |
+| C19 · Times: Tática | 5,3 | 5,3 | 0,0 |
+| C20 · Times: Elenco (tabela de edição) | 4,3 | 4,3 | 0,0 |
+| C21 · Jogadores | 8,2 | 8,2 | 0,0 |
+| C22 · Comparação de atletas | 7,5 | 7,5 | 0,0 |
+| C23 · Carta oficial do atleta (janela) | 6,8 | 6,8 | 0,0 |
+| C24 · Mercado | 6,3 | 6,3 | 0,0 |
+| C25 · Artilharia | 7,7 | 7,7 | 0,0 |
+| C26 · Elencos: clubes e campinho | 6,5 | 6,5 | 0,0 |
+| C27 · Impacto & Dados | 7,5 | 7,5 | 0,0 |
+| C28 · Almanaque | 7,5 | 7,5 | 0,0 |
+| C29 · Imprensa | 7,7 | 7,7 | 0,0 |
+| C30 · Histórico | 6,8 | 6,8 | 0,0 |
+| C31 · Hall da Fama | 8,3 | 8,3 | 0,0 |
+| C32 · Liga: tabela | 6,5 | 6,5 | 0,0 |
+| C33 · Liga: rodadas e notas | 5,3 | 5,5 | +0,2 |
+| C34 · Organização | 4,8 | 4,8 | 0,0 |
+| C35 · Configurações (janela) | 5,3 | 5,3 | 0,0 |
+| C36 · Estúdio da TV (janela) | 5,0 | 5,0 | 0,0 |
+| C37 · Telas vazias (Histórico, Almanaque, Impacto, Imprensa, Artilharia) | 5,8 | 5,8 | 0,0 |
+| K1 · Acesso dos presidentes | 8,0 | 8,0 | 0,0 |
+| K2 · Meu clube | 7,5 | 7,7 | +0,2 |
+| K3 · Editar clube | 6,0 | 6,2 | +0,2 |
+| K4 · Minha escalação | 6,5 | 6,8 | +0,3 |
+| K5 · Enquadrar foto | 7,0 | 7,0 | 0,0 |
+| K6 · Tática | 6,7 | 6,8 | +0,1 |
+| K7 · Importar por IA | 7,0 | 7,0 | 0,0 |
+| K8 · Central de trocas | 7,7 | 7,7 | 0,0 |
+| K9 · Aceite da troca e aviso de operação | 4,2 | 6,2 | +2,0 |
+| K10 · Competições | 7,0 | 7,2 | +0,2 |
+| V1 · Entrada da Tera TV | 7,2 | 7,3 | +0,1 |
+| V2 · Espera e "a seguir" | 5,5 | 5,5 | 0,0 |
+| V3 · Antes do jogo (apresentação na TV) | 6,3 | 6,3 | 0,0 |
+| V4 · Durante o jogo na TV | 7,3 | 7,7 | +0,4 |
+| V5 · Gol na TV | 8,8 | 9,0 | +0,2 |
+| V6 · Chat da torcida | 6,8 | 7,3 | +0,5 |
+| V7 · Fim de jogo na TV | 6,5 | 6,5 | 0,0 |
+| V8 · Festa do campeão na TV | 6,2 | 6,2 | 0,0 |
+| V9 · Chaveamento | 7,3 | 7,3 | 0,0 |
+| V10 · Estatísticas | 7,2 | 7,2 | 0,0 |
+| V11 · Jogadores da partida | 7,7 | 8,0 | +0,3 |
+| V12 · Súmulas | 7,5 | 7,5 | 0,0 |
+| V13 · Artilharia | 7,3 | 7,3 | 0,0 |
+| V14 · Apostas | 7,2 | 7,2 | 0,0 |
 
-**Só nas 32 telas comparáveis:** Copa e Liga 7,1; TeraClub 7,1; Tera TV 7,2; site 7,1.
-
-A anterior concluiu que passar de 8,5 pede redesenho e arte própria. Concordo. Acrescento que, antes disso, há defeitos baratos de consertar que ficaram de fora.
+Uma rodada mais antiga, de 32 telas e com critério menos rigoroso, tinha dado 7,4 ao site. Ela está no histórico abaixo e não se compara direto com estas.
 
 ## O que fazer primeiro
 
-1. **Consertar os defeitos 1 a 9.** Ajuste de estilo, o maior ganho pelo menor esforço.
-2. **Ao Vivo, na Copa e na TV:** um placar, um relógio, campo inteiro na primeira tela e o resto em abas. Aproveitar para a apresentação antes do jogo e o fim com estatísticas visuais.
-3. **Kit de motion compartilhado:** hover de carta, número contando, tabela reordenando, aceite de troca, avanço na chave.
-4. **Campeão em tela cheia** (Copa e TV): taça, elenco em cartas, confete e "Continuar" sempre visível. Precisa de arte nova.
-5. **Times (Identidade, Tática, Elenco) e Organização:** redesenho. Tática, Elenco e Organização estão entre as notas mais baixas.
-6. **TeraClub:** Editar clube, Escalação e Tática com peças de jogo no lugar de campos de formulário.
-7. **Arte própria:** emblema da Copa e da Liga, estádio com torcida, taça e ilustrações de vazio e espera.
-8. **Leitura e telas largas:** nomes a partir de 12 px e layout que cresce em 1920.
+1. **Fechar o que ficou aberto:** aviso de sincronização preso (13), nome cobrindo o OVR na escalação e nomes de 8 px em Times → Tática (12). Ajuste de estilo, pequeno.
+2. **Kit de motion compartilhado:** hover de carta, número contando, linha que reordena, aceite de troca, avanço na chave. É o que mais sobe o pilar mais fraco.
+3. **Campeão em tela cheia** (Copa e TV): taça, elenco em cartas, confete. Precisa de arte nova.
+4. **Times (Elenco e Tática) e Organização:** redesenho. Estão entre as notas mais baixas.
+5. **Estúdio da TV, Configurações e Fim de jogo (Estatísticas e Replay):** redesenho ou estilo, conforme cada seção.
+6. **Arte própria:** emblema da Copa e da Liga, estádio, taça e ilustrações de vazio e espera.
+7. **Leitura e telas largas:** mínimo de 12 px na tela e layout que cresce em 1920.
 
 ## O que não consegui ver
 
-- Leitura real do Gemini (apareceu "Leitura indisponível" no teste), o passo de recorte e a leitura local.
+- Leitura real do Gemini (aparece "Leitura indisponível" no teste), a conferência dos jogadores lidos e a melhoria por IA dentro desse fluxo nesta rodada.
 - Áudio, narração e som de torcida.
-- Disputa de pênaltis ao vivo (só o resultado, 4×3), lance de cartão ou falta, lesão e expulsão.
-- Tela própria de intervalo: capturei o 45+1 e nenhuma apareceu.
+- Disputa de pênaltis ao vivo, expulsão e lesão. O cartão amarelo só vi no chat da TV; "Aura ativada" vi no campo.
+- Tela própria de intervalo: capturei o 44:58 e o 45+ e nenhuma apareceu.
+- A carta de gol foi capturada num amistoso, não no jogo da Copa desta leva.
 - Conexão direta entre redes (WebRTC) e fluidez em placa de vídeo real.
 - Hover, inclinação das cartas, deslize das abas e varredura de entrada: julgados só pelo código.
-- Telas de carregamento e a janela de reiniciar (só existe fora do modo oficial).
+- Telas de carregamento e a janela de reiniciar.
 - Fim de temporada da Liga, acesso e rebaixamento e tabelas das séries A a C.
-- Outros navegadores, outras larguras e a versão publicada no Render (usei o servidor de desenvolvimento).
-
+- Outros navegadores, outras larguras e a versão publicada no Render.
 
 ---
 
