@@ -358,6 +358,17 @@ function camera(canvas,m){
  replayCamera.set(canvas,view)
  return view
 }
+// Disputa de pênaltis: fecha no gol da cobrança, com batedor, goleiro e bola grandes.
+const shootCamera=new WeakMap()
+function penaltyView(canvas,m,quiet){
+ const zoom=2.1,t=performance.now(),prev=shootCamera.get(canvas)
+ const mix=quiet?1:prev?1-Math.exp(-clamp(t-prev.t,0,120)/260):0
+ const toX=clamp(sceneX(m.ball.x>500?900:100)*zoom-500,0,1000*(zoom-1)),toY=clamp(sceneY(275)*zoom-275,0,550*(zoom-1))
+ const from=prev||{x:0,y:0,zoom:1}
+ const view={x:from.x+(toX-from.x)*mix,y:from.y+(toY-from.y)*mix,zoom:from.zoom+(zoom-from.zoom)*mix,t}
+ shootCamera.set(canvas,view)
+ return view
+}
 function labelY(canvas,id,x,y,radius,offset,compact,positions,ids,m){
  const prev=labelPlacement.get(canvas),height=compact?17:12
  const bx=m.ball.x,by=m.ball.y+(m.flight?.curve||0)-(m.flight?.height||0)
@@ -538,7 +549,13 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const tempo=m.tv?.beat||0;
 
  ctx.save();
- if(m.tv?.replayZoom&&!party){
+ const shootout=!party&&!!(c.penalty||c.shootout)
+ if(!shootout)shootCamera.delete(canvas)
+ if(shootout){
+  replayCamera.delete(canvas)
+  const view=penaltyView(canvas,m,quiet)
+  ctx.translate(-view.x,-view.y);ctx.scale(view.zoom,view.zoom)
+ }else if(m.tv?.replayZoom&&!party){
   const view=camera(canvas,m)
   ctx.translate(-view.x,-view.y);ctx.scale(view.zoom,view.zoom)
  }else replayCamera.delete(canvas)
@@ -866,6 +883,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   drawSparks(ctx,canvas,saved||hit,saved?ball:hit&&positions[m.contact.victim],saved?'#4fd8ff':'#ff3b52')
  }
  ctx.restore();ctx.restore();
+ if(shootout){const shade=ctx.createRadialGradient(500,275,230,500,275,620);shade.addColorStop(0,'#02061700');shade.addColorStop(1,'#020617cc');ctx.fillStyle=shade;ctx.fillRect(0,0,1000,550)}
  // Onde há um placar fora do campo (c.boardClock), o mini placar do campo seria repetido.
  if(c.ground&&c.bug!==false&&!c.boardClock)drawScorebug(ctx,ground,c.kits,m.tv?.score||[0,0],m.tv?.away)
 }

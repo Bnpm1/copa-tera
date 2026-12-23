@@ -5057,14 +5057,16 @@ function LiveShape({event}){
  return host?createPortal(news,host):null
 }
 // Placar da transmissão: um só, com minuto, autores dos gols, chutes e cartões.
-function LiveBoard({home,away,score,pen,paused,visible,penalty,pp,extra,clockRef,period}){
+// Uma bolinha por cobrança: verde entrou, vermelha não.
+function ShootoutMarks({kicks,slots}){return <ol className="shoot-marks" aria-label={'Cobranças: '+kicks.filter(k=>k.success).length+' convertidas de '+kicks.length}>{Array.from({length:slots},(_,i)=><li key={i} data-kick={kicks[i]?(kicks[i].success?'goal':'miss'):undefined}>{kicks[i]?(kicks[i].success?'✓':'✕'):''}</li>)}</ol>}
+function LiveBoard({home,away,score,pen,kicks,paused,visible,penalty,pp,extra,clockRef,period}){
  const finishes=collectiveStats(visible)[0][1]
  const side=(team,i)=>{
   const mine=visible.filter(e=>e.side===i),theirs=visible.filter(e=>e.side!==i),goals=mine.filter(e=>e.type==='goal')
   const shots=finishes[i],yellow=theirs.filter(e=>e.type==='yellow'||e.card==='secondYellow').length,red=theirs.filter(e=>e.type==='red').length
   return <div className="board-club" data-side={i}><TeamCrest team={team} size={64}/><div><strong>{team.name}</strong>
    <p>{goals.map((e,j)=><span key={j}>{e.name||e.player} {minuteLabel(e)}</span>)}</p>
-   <small>{qtd(shots,'chute','chutes')}{yellow>0&&<i data-card="yellow" title="Cartões amarelos">{yellow}</i>}{red>0&&<i data-card="red" title="Cartões vermelhos">{red}</i>}</small></div></div>
+   <small>{qtd(shots,'chute','chutes')}{yellow>0&&<i data-card="yellow" title="Cartões amarelos">{yellow}</i>}{red>0&&<i data-card="red" title="Cartões vermelhos">{red}</i>}</small>{kicks&&<ShootoutMarks kicks={kicks.filter(k=>k.side===i)} slots={Math.max(5,penalty?.round||0,...[0,1].map(s=>kicks.filter(k=>k.side===s).length))}/>}</div></div>
  }
  return <section className="live-board" style={{'--home':home.color,'--away':away.color}} aria-label={'Placar: '+home.name+' '+score[0]+', '+away.name+' '+score[1]}>
   {side(home,0)}
@@ -5097,7 +5099,7 @@ function Live({data,navigate,session,onKickoff,teams,speed,setSpeed,paused,setPa
  return <div ref={root} className="broadcast"><Panel className={"tv-panel live-screen p-3 sm:p-4 "+(done?"finished-tv":"playing-tv")}>
  <div className="live-top"><span className="live-flag" data-on={!done}>{done?'Transmissão encerrada':'Ao vivo'}</span><span>{session.mode==='league'?(session.kind==='friendly'?'Liga':'Liga · Série '+session.div):'Copa'} · {r.stage}</span><span>{venue(home).name}</span></div>
  {done?<div className="score-live"><FullTime {...{r,home,away,score,pen}} label={r.extraTimePlayed?'Fim da prorrogação':'Fim de jogo'}>{session.kind!=='friendly'&&(nextButton||<p>Nenhum próximo jogo disponível nesta competição.</p>)}</FullTime></div>
- :<LiveBoard {...{home,away,score,pen,paused,visible,penalty,pp,extra}} clockRef={boardClock} period={inPen?'Disputa':PERIODS[periodOf({...event,minute:Math.max(1,minute)})]}/>}
+ :<LiveBoard {...{home,away,score,pen,paused,visible,penalty,pp,extra}} kicks={inPen||done&&r.penalties.length?revealed:null} clockRef={boardClock} period={inPen?'Disputa':PERIODS[periodOf({...event,minute:Math.max(1,minute)})]}/>}
  {done&&tabs}
  <div className={done?'live-done':'match-grid live-grid'}>
  {!done&&<div className="live-stage">{!done&&<LivePitch boardClock={boardClock} goalCount={visible.filter(e=>e.type==='goal'&&e.player===event?.player).length||1} onPick={Follow} highlight={follow} zoom={zoom} key={r.id} home={home} away={away} event={event} phase={phase} penalty={penalty} penPhase={pp} speed={speed} finished={done} paused={paused} phaseClock={phaseClock} liveStep={liveStep} endMinute={r.end} matchId={r.id} radarState={radarState} timeline={session.timeline} playbackBudget={session.playbackBudget} onAction={SetAction}/>}{!done&&<div className={'live-buttons my-3 flex flex-wrap gap-2 '+(floating&&!done?'ct-float':'')}><div className="ft-rates" role="group" aria-label="Ritmo da transmissão" onKeyDown={e=>{

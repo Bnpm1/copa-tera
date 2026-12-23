@@ -1054,7 +1054,7 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{bug:!!document.pictureInPictureElement||document.body.classList.contains('mini-field'),specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
+ drawRadar($('#screen canvas'),m,{bug:!!document.pictureInPictureElement||document.body.classList.contains('mini-field'),specs,byId,kits,timeline:true,shootout:!!pose.pen,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
