@@ -2463,11 +2463,3 @@ body>main .grid aside ol>li:first-child{font-size:17px;line-height:1.35}
 .film-strip .film-ball{stroke:#fff;stroke-width:2}
 .film-strip span,.film-strip small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .film-strip small{font-weight:500;color:inherit;font-size:11px}
-/* Pênaltis: cobranças sob o nome de cada time */
-.shoot-marks{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0;list-style:none}
-.board-club[data-side="1"] .shoot-marks{justify-content:flex-end}
-.shoot-marks li{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid #ffffff55;font-size:13px;font-weight:800;line-height:1}
-.shoot-marks li[data-kick=goal]{border-color:#22c55e;background:#22c55e;color:#04210f}
-.shoot-marks li[data-kick=miss]{border-color:#ef4444;background:#ef4444;color:#fff}
-.shoot-marks li[data-kick]{animation:rise .35s var(--ease) backwards}
-@media(prefers-reduced-motion:reduce){.shoot-marks li{animation:none!important}}

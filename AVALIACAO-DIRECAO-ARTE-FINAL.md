@@ -107,7 +107,7 @@ Ganho = 9 menos a nota. No empate, vem antes a tela mais usada em dia de jogo.
 #### Copa e Liga Tera
 
 1. **C23 Carta oficial do atleta** (6,8, ganho 2,2): A carta fica cortada no fim da janela e a metade esquerda vazia; ela precisa aparecer inteira ao abrir. **Corrigido depois desta avaliação: a carta abre inteira (nota ainda não revista).**
-2. **C38 Pênaltis (organizador)** (7,0, ganho 2,0): Aproximar a câmera no batedor e no goleiro, com placar de cobranças grande e uma pausa de suspense. **Primeira versão feita depois desta avaliação: câmera fechada no gol (nota ainda não revista).**
+2. **C38 Pênaltis (organizador)** (7,0, ganho 2,0): Aproximar a câmera no batedor e no goleiro, com placar de cobranças grande e uma pausa de suspense.
 3. **C20 Times: Elenco** (7,0, ganho 2,0): Deixar de ser planilha: linha com carta e atributos, edição só ao clicar. **Feito depois desta avaliação: virou uma lista com rosto, atributos e OVR, com edição só ao clicar (nota ainda não revista).**
 4. **C35 Ajustes** (7,0, ganho 2,0): Separar em abas e guardar o texto técnico, que ocupa metade da janela e obriga a rolar. **Feito depois desta avaliação: três abas, com o texto técnico recolhido (nota ainda não revista).**
 5. **C36 Estúdio da transmissão** (7,1, ganho 1,9): Deixar um botão principal e os indicadores, e mandar os textos para uma ajuda recolhida.
@@ -158,7 +158,7 @@ Ganho = 9 menos a nota. No empate, vem antes a tela mais usada em dia de jogo.
 
 #### Tera TV
 
-1. **V16 Pênaltis** (7,4, ganho 1,6): Encher a tela com o gol e as cobranças, em vez do campo pequeno com a jogada em um canto. **Primeira versão feita depois desta avaliação: câmera fechada no gol (nota ainda não revista).**
+1. **V16 Pênaltis** (7,4, ganho 1,6): Encher a tela com o gol e as cobranças, em vez do campo pequeno com a jogada em um canto.
 2. **V3 Apresentação** (7,6, ganho 1,4): Caber em 768 px: o campo e a carta do goleiro ficam cortados.
 3. **V7 Fim de jogo** (7,6, ganho 1,4): Subir o craque e o "a seguir" para a primeira tela, sem os controles no meio.
 4. **V10 Estatísticas** (7,6, ganho 1,4): Tirar a tabela "Por tempo" repetida e reduzir os mapas e seletores.
