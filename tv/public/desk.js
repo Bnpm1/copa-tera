@@ -279,6 +279,7 @@ export function desk(send,badge){
     }
     if(!rows){rows=el('ol','','face-rows');board.append(rows)}
     const row=el('li'),text=el('div');if(place<4)row.dataset.place=place
+    row.style.setProperty('--club',tone(p.team));row.style.setProperty('--w',100*p[k]/ranked[0][k]+'%')
     text.append(el('strong',p.name),el('small',club(p.team)))
     row.append(el('em',place),round(p,40),text,el('span',plural(p.j,'jogo','jogos')),el('b',p[k]));rows.append(row);list.push([row,label])
    })

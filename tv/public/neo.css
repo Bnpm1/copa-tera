@@ -1977,7 +1977,7 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root .tera-shell .tera-main .player-foil[data-rarity=gold]::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff66 48%,#7befff44 54%,transparent 66%) 0 0/300% 100%;mix-blend-mode:screen;animation:holo 3.6s ease-in-out infinite}
 @keyframes holo{0%,40%{background-position:120% 0}100%{background-position:-40% 0}}
 /* Times: campo dentro da janela */
-@media(min-width:941px){:root:root:root .tera-shell[data-tab=teams] .ft-field{aspect-ratio:auto!important;height:clamp(470px,calc(100dvh - 250px),760px)!important;min-height:0!important}}
+@media(min-width:941px){:root:root:root .tera-shell[data-tab=teams] .ft-field{aspect-ratio:auto!important;height:clamp(430px,calc(100dvh - 360px),720px)!important;min-height:0!important}}
 /* Mercado: vitrine */
 .showcase{margin-top:22px}.showcase h3{margin:0 0 14px;font:700 22px var(--display)}
 .showcase>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
@@ -2022,6 +2022,53 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 @media(prefers-reduced-motion:reduce){:root:root :is(.tera-header::after,.tera-header svg,.stadium-art,.duel-club,.duel-club>.player-foil,.player-foil::after,.showcase figure,.transfer-grid>article>svg,.ticker p,.report-part,.duel-radar polygon,.tera-shell[data-tab=live] article){animation:none!important}.tera-header::after{animation:none!important}}
 :root:root .tera-shell[data-quiet=true] :is(.tera-header,.stadium-art,.duel-club,.duel-club>.player-foil,.showcase figure,.transfer-grid>article>svg,.ticker p,.report-part,.duel-radar polygon){animation:none!important}
 :root:root .tera-shell[data-quiet=true] :is(.tera-header::after,.player-foil::after){animation:none!important}
+
+/* ───────── TeraClub e Tera TV rumo ao 9 ───────── */
+/* Competições: o próximo jogo do clube é o destaque. */
+:root:root .club .cup-next{padding:14px 22px;border:2px solid var(--gold);border-radius:8px;background:#0b1020cc;text-align:center;animation:next-game 2.6s ease-in-out infinite}
+:root:root .club .cup-next small{color:var(--gold);font-size:15px;font-weight:700}
+:root:root .club .cup-next p{justify-content:center;font-size:20px}
+@keyframes next-game{50%{box-shadow:0 0 30px -4px #ffcf4ab0}}
+:root:root:root .club .cup-gallery>:is(article,button):not(#_)::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#ffffff30 50%,transparent 60%) 120% 0/300% 100% no-repeat;transition:background-position .7s var(--ease)}
+:root:root:root .club .cup-gallery>:is(article,button):not(#_):hover::after{background-position:-40% 0}
+.cup-gallery .mini-crest{filter:drop-shadow(0 10px 0 #0006)}
+/* Trocas: a mesa cabe na primeira tela. */
+@media(min-width:900px){:root:root .club .swap-table .swap-card:not(#_){min-height:0;height:clamp(150px,calc(100dvh - 520px),250px)}
+:root:root .club .swap-table .swap-card .player-foil{height:100%;width:auto;aspect-ratio:.81}}
+/* Chaveamento: fase sem time fica recolhida. */
+:root:root body>main .game-card[data-empty=true]{opacity:.45;padding-block:2px}
+:root:root body>main .game-card[data-empty=true]>span{min-height:0;padding-block:1px;font-size:12px}
+:root:root body>main .game-card[data-empty=true]>span :is(img,.badge){width:16px;height:16px}
+:root:root body>main .game-card[data-next=true]{animation:next-game 2s ease-in-out infinite}
+/* Jogadores da partida: o craque é o maior da tela. */
+:root:root body>main .star-card{gap:28px;padding:26px 32px}
+:root:root body>main .star-card>:is(img,.badge,.crest){width:128px;height:128px}
+:root:root body>main .star-card h3{margin:4px 0;font-size:48px;line-height:1}
+:root:root body>main .star-card>b{margin-left:auto;font:700 56px/1 var(--display);color:var(--gold)}
+/* Súmulas: gols grandes na linha do tempo. */
+:root:root body>main .goal-line>span.goal{animation:goal-pop .5s var(--spring) backwards}
+:root:root body>main .goal-line>span.goal small{font-size:13px;font-weight:700}
+@keyframes goal-pop{from{opacity:0;translate:0 -14px}}
+/* Artilharia: barra na cor do clube. */
+:root:root:root body>main .face-rows li[style]{background:linear-gradient(90deg,color-mix(in srgb,var(--club) 42%,transparent),color-mix(in srgb,var(--club) 16%,transparent)) 0 100%/var(--w) 100% no-repeat,var(--panel);font-size:15px;animation:bar-grow .7s var(--ease) backwards}
+@keyframes bar-grow{from{background-size:0 100%,auto}}
+@media(prefers-reduced-motion:reduce){:root:root .cup-next,:root:root body>main :is(.game-card,.goal-line>span.goal){animation:none!important}:root:root:root body>main .face-rows li[style]{animation:none!important}}
+:root:root .quiet-view .cup-next,:root:root body>main.quiet-view :is(.game-card,.goal-line>span.goal){animation:none!important}
+:root:root:root body>main.quiet-view .face-rows li[style]{animation:none!important}
+
+/* Entrada: as cartas ganham retrato e brilho. */
+:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★ TERA';align-items:end;padding:0 0 40px;font-size:24px}
+:root:root body>main>#lobby::before{background:url('titulares.webp') -300px -150px/1650px 1800px no-repeat,linear-gradient(160deg,#ffe27a,#c9890f)}
+:root:root body>main>#lobby::after{background:url('titulares.webp') -900px -450px/1650px 1800px no-repeat,linear-gradient(160deg,#19c8e8,#ff3b6b)}
+/* Trocas: o aviso de chegada ocupa uma linha só. */
+:root:root .club .swap-table{margin-top:8px}
+
+/* Destaques: o primeiro é o craque e ganha o dobro do espaço. */
+@media(min-width:900px){:root:root body>main .match-stars{grid-template-columns:2fr 1fr 1fr!important}}
+:root:root body>main .match-stars>article:first-child{box-shadow:inset 0 0 0 2px var(--gold),0 0 30px -10px #ffcf4a99;padding-block:18px}
+:root:root body>main .match-stars>article:first-child strong{font-size:32px;line-height:1.05}
+:root:root body>main .match-stars>article:first-child>b{font-size:48px;color:var(--gold)}
+:root:root body>main .match-stars>article:first-child .player-foil{scale:1.12}
 
 /* ───────── Reduzir animações ───────── */
 :root:root .tera-shell[data-quiet=true] :is(*,*::before,*::after),:root.quiet-view:root :is(*,*::before,*::after){transition:none!important}

@@ -1038,7 +1038,7 @@ function wires(tree){
 }
 function gameCard(g,d){
  const card=node('article','');card.className='game-card';card.id='g'+g.num;card.tabIndex=-1
- card.dataset.state=g.state;card.dataset.next=g.state==='next'||g.state==='live';card.title=g.stage
+ card.dataset.state=g.state;card.dataset.empty=g.state!=='done'&&!g.clubIds?.some(Boolean);card.dataset.next=g.state==='next'||g.state==='live';card.title=g.stage
  card.setAttribute('aria-label',g.stage+': '+g.names.map((n,i)=>g.clubIds?.[i]?n:'a definir').join(' × ')+({done:', encerrado',live:', ao vivo',next:', próximo jogo'}[g.state]||''))
  g.names.forEach((club,i)=>{
   const row=node('span',''),id=g.clubIds?.[i]
