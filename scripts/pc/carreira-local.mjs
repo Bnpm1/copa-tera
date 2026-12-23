@@ -15,7 +15,7 @@ export async function abrirCarreira(page,url,{importar=false}={}){
  assert.ok(localId)
  const member=await fetch('http://127.0.0.1:8787/v1/projects/'+projectId+'/databases/(default)/documents/teraMembers/'+localId,{
   method:'PATCH',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},
-  body:JSON.stringify({fields:{role:{stringValue:'admin'},since:{integerValue:String(Math.floor(Date.now()/1000))}}})
+  body:JSON.stringify({fields:{role:{stringValue:'admin'},club:{nullValue:null},since:{integerValue:String(Math.floor(Date.now()/1000))}}})
  })
  assert.ok(member.ok,'Firestore local indisponível')
  await page.route('http://127.0.0.1:8899/club/config',route=>route.fulfill({json:config,headers:{'Access-Control-Allow-Origin':new URL(url).origin}}))
@@ -31,11 +31,14 @@ export async function abrirCarreira(page,url,{importar=false}={}){
   localStorage.setItem('copa-tera-v4',JSON.stringify(original))
  })
  page.once('dialog',async dialog=>{
-  if(dialog.type()==='confirm'&&dialog.message().startsWith('Criar a carreira no Firebase com ')&&dialog.message().includes('13 clubes?'))await dialog.accept()
+  if(dialog.type()==='confirm'&&dialog.message().startsWith('Publicar no Firebase o progresso')&&dialog.message().includes('13 clubes?'))await dialog.accept()
   else await dialog.dismiss()
  })
- await page.getByRole('button',{name:importar?/Importar.*navegador/: 'Iniciar nova carreira'}).click().catch(async error=>{console.error((await page.locator('body').innerText()).slice(0,240));throw error})
- await page.getByRole('button',{name:'Jogadores',exact:true}).last().waitFor()
+ // A carreira é uma só para todos os administradores: só a primeira conta precisa criá-la.
+ const criar=page.getByRole('button',{name:importar?/Importar.*navegador/:/Usar progresso publicado/})
+ await criar.or(page.locator('.tera-header')).first().waitFor()
+ if(importar||await criar.count())await criar.click().catch(async error=>{console.error((await page.locator('body').innerText()).slice(0,240));throw error})
+ await page.locator('.tera-header').waitFor()
 }
 
 export async function observarMotor(p,mode){

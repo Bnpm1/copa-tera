@@ -521,7 +521,7 @@ Correção junto: no Mercado, escolher dois jogadores apagava a tela inteira. A 
 
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. As cinco etapas desta crítica estão prontas. A Etapa 5 **aguarda aprovação** e é a última.
+- **Estado:** as seis fases do projeto estão prontas neste branch. As cinco etapas desta crítica estão prontas. A Etapa 5 foi aprovada e é a última. A `main` já foi juntada **dentro deste branch**; falta levar o branch para a `main`.
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
 - **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
@@ -530,11 +530,12 @@ Correção junto: no Mercado, escolher dois jogadores apagava a tela inteira. A 
 - **O que a Etapa 4 deixou pronto para usar:** `StadiumArt` (`src/Stadium.jsx`); em `App.jsx`, `Arena` (palco do jogo), `MoreMenu`, `GameReport`, `ClubSheet`, `CrestRow`, `Standings`, `Bracket` e `homeTones`; em `viewer.js`, `gameCard()`, `bracket()` e `wires()`; em `neo.css`, `.game-card`, `.cup-tree`, `.bet-game`, `.home-pitch` e `.axes`.
 - **O que a Etapa 5 deixou pronto para usar:** em `tv/public/motion.js`, `calm()`, `slideTab()` e `arrive()`; em `App.jsx`, `GrandCup` e `Confetti` (com `gold`); em `neo.css`, a seção "Etapa 5". Animação nova precisa entrar também no bloco "Reduzir animações", no fim do arquivo. Arquivo novo em `tv/public` precisa entrar na lista `assets` de `tv/server.js`.
 - **Ideias de movimento que ficaram de fora:** moedas ao ganhar, cotação piscando, setor do campo aceso ao arrastar.
-- **Roteiros de navegador:** a Copa agora abre com login. `cards`, `titulares`, `identity`, `rates`, `table-pc` e o caminho rápido de `saidas-amistoso` passaram numa página local sem login. Os `club-*.mjs` foram ajustados às telas novas, mas não rodaram: precisam do emulador do Firebase.
+- **Roteiros de navegador:** a Copa abre com login e lê a carreira do Firebase (`src/Private.jsx`). `App` não abre mais sem `career`: roteiro sem login precisa fornecer `career={store,initial,logout}`. Assim passaram `cards`, `titulares`, `identity`, `rates` e `table-pc`. `scripts/pc/carreira-local.mjs` entra pelo emulador. `scripts/pc/importacao-local.mjs` testa a importação do navegador, que não existe mais. Os `club-*.mjs` ainda não rodaram nas telas novas.
 - **Falta e cartão:** no jogo, `side` e `name` são de quem sofreu. Quem levou o cartão é o outro lado.
 - **Testes de navegador antigos:** `scripts/check.cjs`, `visual-regression.cjs` e `tv.cjs` param antes das telas desta etapa, em passos de versões anteriores (criar campeonato, `.squad-pulse`, entrar na sala).
 - **Onde fica o visual:** `tv/public/neo.css` atende aos três sites. O prefixo `:root:root` vence os estilos antigos.
 - **Capturas com dados:** na Copa, use "Resultado Rápido" para disputar jogos. O botão "Jogo" só rola a página.
 - **Firebase de teste:** passos em `TERACLUB.md`.
-- **Falha conhecida:** o teste "query oficial canonicalizes to the shared root app and storage" já falhava antes de tudo isto. `scripts/firestore-rules.test.mjs` só roda com o emulador do Firebase, e `tv/test.js` roda de dentro de `tv/`.
-- **Publicação:** juntar à `main` só com pedido. Há conflito em `src/App.jsx` e `src/main.jsx` com 5 commits que deixam a carreira salva só no Firebase.
+- **Testes:** o "query oficial" voltou a passar com a junção. `scripts/firestore-rules.test.mjs` só roda com o emulador do Firebase e deixa uma carreira falsa nele; apague antes de abrir a Copa. `tv/test.js` roda de dentro de `tv/`.
+- **Salvamento:** a carreira da Copa fica só no Firebase, igual para todos os administradores. Não há mais exportar, importar nem salvar no navegador.
+- **Publicação:** levar à `main` só com pedido. Os conflitos já estão resolvidos neste branch.

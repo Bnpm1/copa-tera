@@ -1,6 +1,6 @@
 // One server revision per browser session. No local cache fallback or clock ordering.
 const size = 700000
-const conflict = 'Outro PC alterou a carreira. Exporte sua cópia e reabra a Copa Tera antes de continuar.'
+const conflict = 'Outro PC ou administrador alterou a carreira. Reabra a Copa Tera antes de continuar.'
 export function validateCareer(data) {
   if (data?.version !== 4 || !Array.isArray(data.teams) || !data.teams.length ||
       !data.teams.every(t => t?.id && Array.isArray(t.players)) || !Array.isArray(data.history) ||
@@ -32,7 +32,7 @@ export function privateCareer(api, db) {
     const stream = new Blob([JSON.stringify(validateCareer(data))]).stream().pipeThrough(new CompressionStream('gzip'))
     const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
     const parts = Math.ceil(bytes.length / size)
-    if (parts > 6) throw Error('Carreira grande demais. Exporte uma cópia antes de sair.')
+    if (parts > 6) throw Error('Carreira grande demais para gravar no Firebase. Não feche a página.')
     const id = crypto.randomUUID()
     await api.runTransaction(db, async tx => {
       const previous = (await tx.get(root)).data()

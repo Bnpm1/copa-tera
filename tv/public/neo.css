@@ -166,6 +166,7 @@ small:not(:where(.player-foil *,.field *)){font-size:max(13px,.8em)}
 :root:root .tera-shell :is(.tera-gold,.play-goal),
 :root:root .club button.primary:not(#_),
 :root:root .tc-access form>button,
+:root:root .tc-access .start,
 :root:root body:has(>header) :is(#join button,#compose button,.tera-ticket>button){--face:linear-gradient(180deg,#5cebff,#1cc4ea);color:var(--on-cyan)!important;--icon-b:currentColor;box-shadow:none}
 :root:root .tera-shell .tera-btn.text-red-300{--face:#4a1730;color:#ffb3c9}
 @media(hover:hover){
@@ -302,6 +303,10 @@ small:not(:where(.player-foil *,.field *)){font-size:max(13px,.8em)}
 :root:root .tc-access h1{font-size:46px}
 :root:root .tc-access h1 span{color:var(--cyan)}
 :root:root .tc-access small{letter-spacing:0;font-size:13px}
+:root:root .career-gate h1{font-size:32px}
+:root:root .career-gate p{margin:0 0 24px;line-height:1.5}
+:root:root .career-gate section>div{display:flex;gap:10px;margin-top:10px}
+:root:root .career-gate section>div button{flex:1 0 auto;width:auto}
 
 /* ───────── Tera TV ───────── */
 :root:root body>main>:is(#lobby,#pre){border:1px solid var(--hair-2);border-radius:8px;background:radial-gradient(ellipse 50% 100% at 88% 30%,#1f9fd180,transparent),radial-gradient(ellipse 60% 100% at 70% 120%,#e01a6f59,transparent),#0c1224;box-shadow:var(--lift)}
