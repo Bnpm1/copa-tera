@@ -1222,3 +1222,11 @@ Quatro cenas originais em vetor (`tv/public/art.js`): gol vazio, banco vazio, ab
 
 O pódio ao fundo da festa na Copa não foi conferido em captura.
 
+## Fusão Times + Elencos (Copa Tera)
+
+A aba de clube saiu de "Artilharia & Elencos", que agora é só "Artilharia". Envio de escudo, desenho tático e inscrição foram para Times. Conferido: nome de jogador e escudo continuam salvos depois de recarregar. A inscrição de atleta não aparece no modo com login de administrador e não foi testada.
+
+| Tela | Antes | Depois |
+|---|---|---|
+| C26 Elencos: clubes e campinho | 7,3 | removida (função em Times) |
+

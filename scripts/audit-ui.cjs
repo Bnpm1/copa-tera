@@ -18,7 +18,7 @@ const {chromium}=require('playwright'),fs=require('node:fs');
   }
   await p.setViewportSize({width:1366,height:800});
  }
- const sections=['Campeonato','Amistoso','Ao Vivo','Jogadores','Times','Mercado','Histórico','Almanaque','Impacto & Dados','Imprensa','Hall da Fama','Artilharia & Elencos'];
+ const sections=['Campeonato','Amistoso','Ao Vivo','Jogadores','Times','Mercado','Histórico','Almanaque','Impacto & Dados','Imprensa','Hall da Fama','Artilharia'];
  const nav=async id=>{await host.locator('.site-nav :is(.nav-main,.nav-pop) button',{hasText:sections[id]}).first().evaluate(el=>el.click());await host.evaluate(()=>scrollTo(0,0));};
  await host.goto('http://127.0.0.1:5173');
  await host.locator('.site-nav').waitFor();
@@ -56,7 +56,6 @@ const {chromium}=require('playwright'),fs=require('node:fs');
   await capture(host,'c-'+id);
   if(id==='teams')for(const j of [1,2]){await host.locator('.club-tabs button').nth(j).click();await capture(host,'c-teams'+j)}
   if(id==='players'){await host.locator('.pick-card button').first().click();await capture(host,'c-card');await host.keyboard.press('Escape')}
-  if(id==='roster')for(const j of [1,2]){await host.locator('.roster-menu button').nth(j).click();await capture(host,'c-roster'+j)}
  }
  await host.locator('.modes button').nth(1).click();
  await click('Simular rodada (4 séries)');

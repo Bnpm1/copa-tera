@@ -77,6 +77,7 @@ Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegar
 - **Lote 8 (feito, após o fim do campeonato):** uma legenda de lance só, que entra deslizando; lances sem caixa; controles apagados até passar o mouse; apresentação sem blocos repetidos; na TV, sem controles nem placar 0:0 durante as escalações.
 - **Segunda passada (feita):** Súmula larga com rostos na linha do tempo, nomes dos clubes nos filtros, Ajustes em duas colunas, Estúdio com monitor, Mercado com vitrine no topo, Editar clube em gaveta com prévia, moldura no enquadrar foto e a carta do site na carta oficial. Faltam: replay em fita, arte própria (lote 10) e juntar Times com Elencos.
 - **Lote 10 (feito):** quatro cenas originais em `tv/public/art.js` (na lista `assets` de `tv/server.js`): telas vazias, abertura, Ao Vivo sem partida e festa do campeão.
+- **Fusão (feita):** escudo, desenho tático e inscrição agora ficam em Times; o menu virou só "Artilharia".
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.

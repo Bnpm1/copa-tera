@@ -13,7 +13,7 @@ try{
  await abrirCarreira(p,server.resolvedUrls.local[0])
  const cdp=await p.context().newCDPSession(p)
  const heap=async()=>{await cdp.send('HeapProfiler.collectGarbage');return Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize/1024)}
- const nav=['Jogadores','Times','Mercado','Histórico','Almanaque','Impacto & Dados','Imprensa','Hall da Fama','Artilharia & Elencos','Campeonato']
+ const nav=['Jogadores','Times','Mercado','Histórico','Almanaque','Impacto & Dados','Imprensa','Hall da Fama','Artilharia','Campeonato']
  const memory=[]
  for(let j=0;j<4;j++){
   for(const name of nav){
