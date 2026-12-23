@@ -2057,7 +2057,7 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 :root:root:root body>main.quiet-view .face-rows li[style]{animation:none!important}
 
 /* Entrada: as cartas ganham retrato e brilho. */
-:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★ TERA';align-items:end;padding:0 0 40px;font-size:24px}
+:root:root body>main>#lobby::before,:root:root body>main>#lobby::after{content:'★ TERA';align-items:end;padding:0 0 18px;font-size:22px;text-shadow:none}
 :root:root body>main>#lobby::before{background:url('titulares.webp') -300px -150px/1650px 1800px no-repeat,linear-gradient(160deg,#ffe27a,#c9890f)}
 :root:root body>main>#lobby::after{background:url('titulares.webp') -900px -450px/1650px 1800px no-repeat,linear-gradient(160deg,#19c8e8,#ff3b6b)}
 /* Trocas: o aviso de chegada ocupa uma linha só. */
