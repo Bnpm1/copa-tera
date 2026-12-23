@@ -6446,7 +6446,7 @@ function studioCup(t,teams,edition,session){
   const x=rank.get(p.id)||{playerId:p.id,name:p.name,team:p.team,g:0,a:0,j:0};
   x.j++;x.g+=p.g;x.a+=p.a;rank.set(p.id,x)
  }
- return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name,color})=>[id,name,color]),awards:champion?editionAwards(t):[],goals:champion?goalLog(t).slice(-120):[],goalClips:champion?goalLog(t,true).slice(-120).map((c,i,a)=>i>=a.length-60?c:null):[],highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};
+ return {type:'cup',ranking:[...rank.values()].filter(x=>x.g||x.a),edition,clubs:teams.map(({id,name,color})=>[id,name,color]),awards:champion?editionAwards(t).map(a=>{const p=teams.find(x=>x.id===a.team)?.players.find(x=>x.name===a.name);return p?{...a,card:{id:p.id,pos:p.pos,ovr:p.ovr,...publicFace({...p,team:a.team},teams)}}:a}):[],goals:champion?goalLog(t).slice(-120):[],goalClips:champion?goalLog(t,true).slice(-120).map((c,i,a)=>i>=a.length-60?c:null):[],highlights:champion?editionHighlights(t):[],format:FORMATS[t?.format],games:rows,table,champion,championId};
 }
 // Retrato do atleta para a Tera TV: posição na folha de cartas ou foto enviada.
 function publicFace(p,clubs){

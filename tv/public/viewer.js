@@ -164,7 +164,9 @@ function intermission(el){
    function show(i){
     index=(i+cup.awards.length)%cup.awards.length
     const p=cup.awards[index]
-    item.replaceChildren(node('small',p.label+' · '+(index+1)+'/'+cup.awards.length),node('b',p.name),node('span',(cup.clubs?.find(c=>c[0]===p.team)?.[1]||p.team)+' · '+p.value))
+    const info=node('div','')
+    info.append(node('small',p.label+' · '+(index+1)+'/'+cup.awards.length),node('b',p.name),node('span',(cup.clubs?.find(c=>c[0]===p.team)?.[1]||p.team)))
+    item.replaceChildren(...(p.card?[starCard({...p.card,name:p.name},p.team,clubTone(p.team))]:[]),info,node('strong',p.value))
    }
    prev.setAttribute('aria-label','Premiado anterior');next.setAttribute('aria-label','Próximo premiado')
    prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1)
@@ -839,8 +841,9 @@ function show(d){
  $('#next').hidden=!d.finished
  if(d.finished){
   intermission($('#next'))
+  // Placar, craque e só então o próximo jogo; na festa do campeão o craque fica no fim.
   $('#next>.star-card')?.remove()
-  if(d.mvp)$('#next').append(playerOfMatch(d))
+  if(d.mvp)$('#next')[cup?.champion?'append':'prepend'](playerOfMatch(d))
  }
  club($('#home'),d.teams[0]);club($('#away'),d.teams[1]);put('#stage',d.stage)
  put('#score',d.score.join(' : '))

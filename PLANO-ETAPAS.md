@@ -12,7 +12,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
 | 5 | Avaliação de direção de arte (sem mudar código) | Feita nesta branch: site 7,6 |
-| 6+ | Um lote aprovado da avaliação por vez | Lote 1 feito na branch; em andamento até 9 |
+| 6+ | Um lote aprovado da avaliação por vez | Lotes 1 e 2 feitos na branch; em andamento até 9 |
 
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
@@ -67,6 +67,7 @@ Está em `AVALIACAO-DIRECAO-ARTE-FINAL.md`. Nenhum código mudou.
 ## Lotes · meta 9 nos três sites
 Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegarem a 9, só na branch.
 - **Lote 1 (feito):** craque da partida na TV com carta e nome sem quebrar; chutes do placar ao vivo iguais aos das Estatísticas; "Todas · N" conta o que a lista mostra; Importar indisponível sem área de envio. Conferido na tela; build e `tv/test.js` passam. `scripts/tv.cjs` ajustado ao novo texto da nota (não rodado).
+- **Lote 2 (feito):** no fim do jogo na TV o craque vem antes do próximo jogo; festa do campeão em tela cheia na Copa e na TV, com raios e carta dos premiados. Conferido na tela em 1366 px; build e `tv/test.js` passam.
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.

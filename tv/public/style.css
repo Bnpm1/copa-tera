@@ -75,8 +75,8 @@ nav button:disabled{opacity:.45}
 .ceremony{overflow:hidden}
 .ceremony div{width:100%;position:relative}
 .ceremony svg{animation:raise 2s both}
-.ceremony i{position:absolute;top:-40px;width:6px;height:12px;background:#ffe057;animation:paper 2.7s linear both}
-.ceremony i:nth-child(odd){background:#51ebff;animation-duration:3.3s}
+.ceremony>div>i{position:absolute;top:-40px;width:6px;height:12px;background:#ffe057;animation:paper 2.7s linear both}
+.ceremony>div>i:nth-child(odd){background:#51ebff;animation-duration:3.3s}
 @keyframes paper{to{transform:translate(20px,580px) rotate(620deg)}}
 .ceremony strong{font-size:clamp(25px,4vw,46px);font-weight:950;font-style:italic}
 .ceremony img,#intro img{width:92px;height:92px;object-fit:contain}
