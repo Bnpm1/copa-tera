@@ -12,7 +12,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
 | 5 | Avaliação de direção de arte (sem mudar código) | Feita nesta branch: site 7,6 |
-| 6+ | Um lote aprovado da avaliação por vez | Aguardando escolha do lote |
+| 6+ | Um lote aprovado da avaliação por vez | Lote 1 feito na branch; em andamento até 9 |
 
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
@@ -63,6 +63,10 @@ Está em `AVALIACAO-DIRECAO-ARTE-FINAL.md`. Nenhum código mudou.
 - **Defeito mais visível:** na TV, o nome do "Craque da partida" quebra no meio ("Ken Desarm / u"), no fim do jogo e na festa do campeão.
 - **Outros:** o placar ao vivo da Copa conta menos chutes que a TV; "Todas · 0" na Central de trocas; aviso do Importar junto da área ativa; aceite da troca com caixas do navegador.
 - **Lotes, em ordem:** 1 defeitos à vista · 2 fim de jogo e campeão · 3 TeraClub (fechar negócio e confirmar) · 4 fim de jogo e súmula da Copa · 5 Times · 6 telas de sistema · 7 sorteio e abertura · 8 Ao Vivo limpo (só entre edições) · 9 Liga e esperas · 10 arte própria.
+
+## Lotes · meta 9 nos três sites
+Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegarem a 9, só na branch.
+- **Lote 1 (feito):** craque da partida na TV com carta e nome sem quebrar; chutes do placar ao vivo iguais aos das Estatísticas; "Todas · N" conta o que a lista mostra; Importar indisponível sem área de envio. Conferido na tela; build e `tv/test.js` passam. `scripts/tv.cjs` ajustado ao novo texto da nota (não rodado).
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.
