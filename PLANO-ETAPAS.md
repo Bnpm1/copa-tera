@@ -12,7 +12,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
 | 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
 | 5 | Avaliação de direção de arte (sem mudar código) | Feita nesta branch: site 7,6 |
-| 6+ | Um lote aprovado da avaliação por vez | Lotes 1 a 9 feitos na branch; em andamento até 9 |
+| 6+ | Um lote aprovado da avaliação por vez | Lotes 1 a 10 feitos na branch; em andamento até 9 |
 
 ## Etapa 1 · Pênaltis (feita)
 Causa: nos pênaltis a transmissão passava `null` para `breakAfter` (`src/extra-time.js`), que quebrava no primeiro quadro da 2ª cobrança. A animação parava e o resultado seguia. Conferido em um amistoso forçado a ir aos pênaltis: antes o campo parava, depois mexeu até o fim, na Copa e na Tera TV, sem erro. Depois do deploy, recarregar a página do organizador entre um jogo e outro.
@@ -76,6 +76,7 @@ Pedido do dono: seguir lote por lote até Copa e Liga, TeraClub e Tera TV chegar
 - **Lote 9 (feito):** palco compacto na Liga, rodadas como placares com as cores dos clubes, forma em bolinhas, nota por faixa, estádio no Ao Vivo sem partida, refletor nas esperas da TV e link escondido quando o convite já vem preenchido.
 - **Lote 8 (feito, após o fim do campeonato):** uma legenda de lance só, que entra deslizando; lances sem caixa; controles apagados até passar o mouse; apresentação sem blocos repetidos; na TV, sem controles nem placar 0:0 durante as escalações.
 - **Segunda passada (feita):** Súmula larga com rostos na linha do tempo, nomes dos clubes nos filtros, Ajustes em duas colunas, Estúdio com monitor, Mercado com vitrine no topo, Editar clube em gaveta com prévia, moldura no enquadrar foto e a carta do site na carta oficial. Faltam: replay em fita, arte própria (lote 10) e juntar Times com Elencos.
+- **Lote 10 (feito):** quatro cenas originais em `tv/public/art.js` (na lista `assets` de `tv/server.js`): telas vazias, abertura, Ao Vivo sem partida e festa do campeão.
 
 ## Ambiente de teste
 Só dados de teste, nunca os de produção. Tudo a partir da raiz do repositório.

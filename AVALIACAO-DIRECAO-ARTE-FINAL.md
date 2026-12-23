@@ -1209,3 +1209,16 @@ A subida e descida das linhas da tabela já existia; o lote não mudou isso.
 | K3 Editar clube | 6,8 | 7,9 | Salvar dentro da gaveta; arrastar o escudo |
 | K5 Enquadrar foto | 7,0 | 7,8 | Prévia da carta ao lado |
 
+## Lote 10 (arte própria)
+
+Quatro cenas originais em vetor (`tv/public/art.js`): gol vazio, banco vazio, abertura com taça e pódio.
+
+| Tela | Antes | Depois | O que ainda falta |
+|---|---|---|---|
+| C37 Telas vazias | 7,3 | 8,3 | Cena própria para imprensa e números; movimento |
+| C4 Antes de criar a edição | 8,0 | 8,4 | Arte ocupando o fundo inteiro |
+| C11 Ao Vivo sem partida | 8,1 | 8,4 | Próximos jogos embaixo |
+| V8 Festa na TV | 8,0 | 8,2 | Craque da final fora da primeira tela |
+
+O pódio ao fundo da festa na Copa não foi conferido em captura.
+

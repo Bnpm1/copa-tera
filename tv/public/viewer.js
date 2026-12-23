@@ -8,6 +8,7 @@ import {desk} from './desk.js'
 import {slideTab,enter as enterView,liveCards} from './motion.js'
 liveCards()
 import {directLink} from './direct.js'
+import {podiumNight} from './art.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
@@ -162,6 +163,7 @@ function intermission(el){
  if(cup?.champion){
   const team=cup.championId?{id:cup.championId,name:cup.champion}:teamByName(cup.champion)
   el.className='ceremony'
+  el.insertAdjacentHTML('beforeend','<svg class="scene-art award-scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 640 360" aria-hidden="true">'+podiumNight('tvpod')+'</svg>')
   el.append(node('small','COPA TERA   /   EDIÇÃO '+cup.edition),trophy(),node('strong','CAMPEÃO'),badge(team.id,team.name),node('h2',team.name),node('b',(cup.highlights||[]).slice(0,cup.awards?.length?2:undefined).join('   ·   ')))
   if(cup.goals?.length){
    const log=node('details','');log.className='goal-log'
