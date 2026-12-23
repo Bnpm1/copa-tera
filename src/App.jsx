@@ -6431,9 +6431,10 @@ function studioCup(t,teams,edition,session){
   });
   const pair=clubs.map(id=>teamOf(teams,id));
   const markets=!r&&session?.matchId!==g.id&&pair.every(x=>x&&validTeam(x))?betMarkets(...pair,!g.draw):[];
-  return {key:[edition,g.id,...clubs].join(':'),markets,num:ids.get(g.id),clubIds:clubs,stage:g.stage,col:g.col||String(g.round),names,from:g.slots.map(slot=>ids.get(slot?.match)||0),
+  const state=r?'done':g.id===session?.matchId?'live':g.id===next?.id?'next':'waiting'
+  return {duel:state==='next'||state==='live'?publicDuel(pair,teams):undefined,key:[edition,g.id,...clubs].join(':'),markets,num:ids.get(g.id),clubIds:clubs,stage:g.stage,col:g.col||String(g.round),names,from:g.slots.map(slot=>ids.get(slot?.match)||0),
    score:r?.score,regular:r?.regular||undefined,pen:r?.pen,win:r?clubs.indexOf(winner(r)):-1,
-   state:r?'done':g.id===session?.matchId?'live':g.id===next?.id?'next':'waiting'};
+   state};
  });
  const ranked=t?.format==='league'?standings(t):[],table=ranked.map(row=>[name(row.id),row.P,row.J,row.V,row.E,row.D,row.SG,row.id]);
  const final=games.find(g=>g.id==='GF'||g.id==='F');
@@ -6450,6 +6451,13 @@ function studioCup(t,teams,edition,session){
 function publicFace(p,clubs){
  const art=findArt(p),own=clubs?.find(t=>t?.id===p.team)?.players.find(x=>x.id===p.id)
  return {photo:art?[art.column,art.row]:null,pic:own?.photo||p.photo||null}
+}
+// O palco do pré-jogo na Tera TV: estádio do mandante, cores e craque de cada lado.
+function publicDuel(pair,teams){
+ if(!pair.every(t=>t&&validTeam(t)))return undefined
+ const {name,color,trim,style}=venue(pair[0])
+ return {ground:{name,color,trim,style},tones:homeTones(...pair),derby:!!classic(pair[0].id,pair[1].id),
+  sides:pair.map(t=>{const p=starOf(t);return {ovr:dec(strength(t).ovr,1),star:p&&{id:p.id,name:p.name,pos:p.pos,ovr:p.ovr,...publicFace({...p,team:t.id},teams)}}})}
 }
 // Só a transmissão leva posição, OVR e retrato. O arquivo salvo da edição não muda.
 function publicRanking(rows,clubs){

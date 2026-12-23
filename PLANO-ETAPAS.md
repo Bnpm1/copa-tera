@@ -10,7 +10,7 @@ Dê `/clear` e mande o prompt da próxima etapa (no fim do arquivo). Uma etapa p
 | 1 | Trava nos pênaltis | Feita e publicada na `main` (`e6649f7`) |
 | 2 | Transmissão em segundo plano e carta do gol na Tera TV | Feita nesta branch, ainda fora da `main` |
 | 3 | Defesa bem mais solta | Feita nesta branch, ainda fora da `main` |
-| 4 | Entrada e pré-jogo da Tera TV | A fazer |
+| 4 | Entrada e pré-jogo da Tera TV | Feita nesta branch, ainda fora da `main` |
 | 5 | Avaliação de direção de arte (sem mudar código) | A fazer |
 | 6+ | Um lote aprovado da avaliação por vez | Depois da 5 |
 
@@ -47,10 +47,14 @@ Medido com o campo em 1.400 partidas de cada lado (mesma semente; o "depois" div
 - O `radar-regression.mjs` não rodava (faltavam funções importadas pelo jogo). Foi consertado.
 - Conferido um amistoso no Chromium, sem erro de página. Não testados: jogo de campeonato, grande final e a Tera TV.
 
-## Etapa 4 · Entrada e pré-jogo da Tera TV
-- Tirar as duas cartas da entrada (`#lobby::before` e `::after`, `tv/public/neo.css`, perto da linha 2062).
-- Deixar o pré-jogo, antes de a transmissão começar, parecido com o palco da aba Campeonato (`Arena` em `src/App.jsx`): escudos grandes, cores dos clubes, craque de cada lado. Telas: `intermission` em `tv/public/viewer.js` e `#pre` em `tv/public/index.html`. Se o craque não chegar ao espectador, o organizador passa a enviar esse dado.
-- Capturas de antes e depois.
+## Etapa 4 · Entrada e pré-jogo da Tera TV (feita)
+- **Entrada:** saíram as duas cartas. O resto da tela não mudou.
+- **A seguir** (antes e depois de cada jogo): o mesmo palco da aba Campeonato, com o estádio do mandante, as cores, os escudos, o OVR e o craque de cada lado.
+- **Antes de existir a chave** (`#pre`): não há confronto nem craque; mostra o estádio e os escudos de todos os clubes.
+- O organizador agora envia o craque e as cores do próximo jogo (`publicDuel` em `src/App.jsx`). Com a página antiga do organizador aberta, a TV mostra o palco só com escudos e nomes: **depois do deploy, recarregar a página do organizador** entre um jogo e outro.
+- O desenho do estádio passou para `tv/public/stadium.js`, usado pela Copa, pelo TeraClub e pela TV. Conferido que os 15 estilos saem iguais aos de antes.
+- Conferido em teste local, no Chromium, em 1366 e 1920 px (e 1000 px depois do jogo), sem erro de página, incluindo a tela de campeão; `tv/test.js` passa. Não testados: Liga, amistoso, Firefox e Safari.
+- Visto e não mexido: no quadro "Craque da partida" um nome longo pode quebrar no meio da palavra ("Cachorr / o Orelha"). Entra na Etapa 5.
 
 ## Etapa 5 · Avaliação de direção de arte
 Pedido original. **Só avaliar e sugerir, sem mudar código.** Meta: nota 9.

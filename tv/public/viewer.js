@@ -1,6 +1,8 @@
 import {iconNode,views} from './icons.js'
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {photoURL} from './photos.js'
+import {genericFace} from './portrait.js'
+import {stadiumArt} from './stadium.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
 import {slideTab,enter as enterView,liveCards} from './motion.js'
@@ -79,8 +81,56 @@ function trophy(){
  }
  return wrap
 }
+// Palco do pré-jogo: o mesmo desenho da aba Campeonato.
+function stage(el,ground,tones){
+ const box=node('div','')
+ box.className='arena-duel tv-stage'
+ const art=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ art.setAttribute('class','stadium-art');art.setAttribute('viewBox','0 0 760 160')
+ art.setAttribute('preserveAspectRatio','xMidYMax slice');art.setAttribute('aria-hidden','true')
+ art.innerHTML=stadiumArt('st-'+el.id,ground?.color,ground?.trim,ground?.style)
+ box.style.setProperty('--home',tones[0]);box.style.setProperty('--away',tones[1])
+ box.append(art);el.append(box)
+ return box
+}
+function starCard(star,clubId,color){
+ const card=node('span',''),src=photoURL(star.pic)
+ card.className='player-foil';card.dataset.club=clubId;card.dataset.long=star.name.length>16
+ if(star.ovr>=60)card.dataset.rarity='gold'
+ let face
+ if(src||star.photo){
+  face=node('i','');face.className='ft-face ft-photo'
+  Object.assign(face.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...star.photo))
+ }else{
+  face=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  face.setAttribute('class','ft-face');face.setAttribute('viewBox','0 0 84 82')
+  face.innerHTML=genericFace(star.id,star.pos,color)
+ }
+ face.setAttribute('aria-hidden','true')
+ card.append(face,node('small',star.ovr+' · '+star.pos),node('b',star.name))
+ return card
+}
+// Sem confronto definido: os escudos e as cores de todos os clubes.
+function clubWall(el,...head){
+ const box=stage(el,null,['#8fb0ff','#8fb0ff']),wall=node('div','')
+ wall.className='club-wall'
+ for(const [id,name] of cup?.clubs||[]){
+  const item=node('figure','')
+  item.style.setProperty('--club',clubTone(id))
+  item.append(badge(id,name),node('figcaption',name));wall.append(item)
+ }
+ box.append(...head,wall)
+ return box
+}
+const viewBracket=()=>{const b=node('button','Ver chaveamento');b.onclick=()=>select('cup');return b}
 function intermission(el){
- el.replaceChildren();el.hidden=false
+ el.hidden=false
+ const game=cup?.champion?null:cup?.games.find(g=>g.state==='next'||g.state==='live')
+ // Refazer o palco a cada mensagem repetiria a entrada dos clubes.
+ const key=cupKey+(game?.clubIds.map(id=>!!logos[id])||'')
+ if(el.firstChild&&el.dataset.key===key)return
+ el.dataset.key=key
+ el.replaceChildren()
  if(cup?.champion){
   const team=cup.championId?{id:cup.championId,name:cup.champion}:teamByName(cup.champion)
   el.className='ceremony'
@@ -120,22 +170,32 @@ function intermission(el){
    prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1)
    show(0);box.append(prev,item,next);el.append(box)
   }
- }else{
-  const game=cup?.games.find(g=>g.state==='next'||g.state==='live')
+  el.append(viewBracket())
+ }else if(game){
   el.className='break-card'
-  el.append(node('small',game?'A SEGUIR   /   '+game.stage:'AGUARDANDO O ORGANIZADOR'))
-  if(game){
-   const pair=node('div','')
-   for(const [i,name] of game.names.entries()){
-    const team=node('div','');club(team,{id:game.clubIds?.[i],name});pair.append(team)
-    if(!i)pair.append(node('b','×'))
-   }
-   el.append(pair)
-   el.append(node('p','Edição '+cup.edition+' · A transmissão começa automaticamente quando o organizador iniciar a partida.'))
-  }
-  if(!game)el.append(node('span','A transmissão começa automaticamente.'))
+  const colors=game.clubIds.map(id=>cup.clubs?.find(c=>c[0]===id)?.[2])
+  const tones=game.duel?.tones||game.clubIds.map(clubTone)
+  const box=stage(el,game.duel?.ground,tones),body=node('div',''),middle=node('div','')
+  body.className='duel-body';middle.className='duel-start'
+  const sides=game.names.map((name,i)=>{
+   const id=game.clubIds[i],side=game.duel?.sides[i],col=node('div',''),info=node('div',''),head=node('span','')
+   col.className='duel-club';col.dataset.side=i
+   if(side?.star)col.append(starCard(side.star,id,colors[i]))
+   head.append(badge(id,name))
+   if(side){const ovr=node('b',side.ovr);ovr.append(node('small','OVR'));head.append(ovr)}
+   info.append(head,node('strong',name));col.append(info)
+   return col
+  })
+  const label=node('p',game.stage.replace(/ • /g,', '))
+  if(game.duel?.derby){const tag=node('span','Clássico');tag.className='tag';label.append(tag)}
+  middle.append(node('h2',game.state==='live'?'Em campo':'A seguir'),label,node('i','×'))
+  if(game.duel?.ground?.name)middle.append(node('b',game.duel.ground.name))
+  middle.append(node('small','A transmissão começa automaticamente quando o organizador iniciar a partida.'),viewBracket())
+  body.append(sides[0],middle,sides[1]);box.append(body)
+ }else{
+  el.className='break-card'
+  clubWall(el,node('h2','Aguardando o organizador'),node('p','A transmissão começa automaticamente.')).append(viewBracket())
  }
- const b=node('button','Ver chaveamento');b.onclick=()=>select('cup');el.append(b)
 }
 function playerOfMatch(d){
  const card=node('section','')
@@ -777,6 +837,7 @@ function show(d){
  $('#next').hidden=!d.finished
  if(d.finished){
   intermission($('#next'))
+  $('#next>.star-card')?.remove()
   if(d.mvp)$('#next').append(playerOfMatch(d))
  }
  club($('#home'),d.teams[0]);club($('#away'),d.teams[1]);put('#stage',d.stage)
@@ -1061,7 +1122,12 @@ function bracket(d){
  const root=$('#rounds'),oldScroll=root.scrollLeft
  observe.disconnect();root.replaceChildren()
  select(view)
- if(!d.games.length)return
+ if(!d.games.length){
+  $('#pre').replaceChildren()
+  clubWall($('#pre'),node('h1','Na espera do apito'),node('p','A próxima partida da Copa ou o amistoso vai aparecer aqui automaticamente.'))
+   .append(node('small','Seu perfil e saldo estão disponíveis na aba Apostas.'))
+  return
+ }
  if(!info)intermission($('#waiting'))
  $('#lobby').hidden=true
  const phase=({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[d.clubPhase]

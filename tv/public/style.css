@@ -59,20 +59,18 @@ nav button{padding:10px 14px;background:#141932;color:#b7d1e6;font-size:14px}
 nav button[aria-pressed=true]{background:var(--mint);color:#080b19}
 nav button:disabled{opacity:.45}
 #venue{text-align:center;color:#97b5ce;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
-#home,#away,.break-card>div>div{display:flex;align-items:center;justify-content:center;gap:14px}
+#home,#away{display:flex;align-items:center;justify-content:center;gap:14px}
 #away{flex-direction:row-reverse}
-#home img,#away img,.break-card img{width:clamp(45px,5vw,78px);height:clamp(45px,5vw,78px);object-fit:contain;filter:drop-shadow(0 3px 6px #03040c99)}
+#home img,#away img{width:clamp(45px,5vw,78px);height:clamp(45px,5vw,78px);object-fit:contain;filter:drop-shadow(0 3px 6px #03040c99)}
 .score{padding:10px 0 16px}
 .game img,.unknown{width:36px;height:36px;object-fit:contain;flex-shrink:0}
 .unknown{border-radius:50%;display:grid;place-items:center;background:#1e254a;color:#aac0d4;font-size:13px}
-#stats,.break-card,.ceremony,#intro{border:1px solid #222a54;padding:clamp(12px,2vw,24px);border-radius:2px;text-align:center;background:radial-gradient(ellipse at top,#182046,#0c0f23)}
+#stats,.ceremony,#intro{border:1px solid #222a54;padding:clamp(12px,2vw,24px);border-radius:2px;text-align:center;background:radial-gradient(ellipse at top,#182046,#0c0f23)}
 #stats{max-width:800px;margin:auto}
 #stats>div{display:grid;grid-template-columns:1fr 3fr 1fr;gap:7px;padding:10px;font-weight:650}
 #stats i{grid-column:1/-1;height:6px;border-radius:2px;background:linear-gradient(90deg,#63caff var(--a),#ff8aa9 var(--a))}
 .stats-only>:not(.score,#stats,#venue){display:none!important}
-.break-card,.ceremony{margin:14px auto;display:grid;justify-items:center;gap:12px}
-.break-card>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;font-size:clamp(16px,2vw,28px);font-weight:850}
-.break-card>span{font-size:14px;color:#b1cde4}
+.ceremony{margin:14px auto;display:grid;justify-items:center;gap:12px}
 .ceremony{background:radial-gradient(ellipse at top,#462570,#151a33 55%,#0e1122);color:#ffe882}
 .ceremony{overflow:hidden}
 .ceremony div{width:100%;position:relative}
@@ -103,7 +101,7 @@ nav button:disabled{opacity:.45}
 .grass svg{width:13cqw;height:10.4cqw}
 .grass span{overflow-wrap:anywhere;font-size:clamp(9px,2.7cqw,12px);line-height:1.08;padding:2px;background:#051328e8;border-radius:4px;font-weight:750}
 @media(max-width:710px){
- #home,#away,.break-card>div>div{flex-direction:column;gap:5px;font-size:14px}
+ #home,#away{flex-direction:column;gap:5px;font-size:14px}
  .score{grid-template-columns:1fr 26% 1fr}
  .score strong{overflow-wrap:anywhere}
  nav button{font-size:clamp(11px,3vw,14px);padding:10px 6px}
@@ -124,8 +122,7 @@ nav button:disabled{opacity:.45}
 }
 nav:not([hidden]){flex-wrap:wrap}
 #profile{background:#161c39;color:var(--mint);padding:8px 13px;font-size:13px;max-width:45%;overflow-wrap:anywhere}
-#pre,#desk{margin:16px auto;padding:clamp(12px,3vw,32px);border:1px solid var(--edge);border-radius:2px;background:linear-gradient(130deg,#161c3a,#0a0e1e)}
-#pre{background:radial-gradient(ellipse at bottom right,#1b2453,transparent 60%),linear-gradient(130deg,#161c3a,#0a0e1e);padding:9vw 5vw}
+#desk{margin:16px auto;padding:clamp(12px,3vw,32px);border:1px solid var(--edge);border-radius:2px;background:linear-gradient(130deg,#161c3a,#0a0e1e)}
 #desk h2{font-size:26px}
 #desk select,#desk input{max-width:100%;width:100%;border-radius:2px;padding:11px;border:1px solid #2a3467;background:#0c0f21;color:white;font:inherit}
 #desk form{margin-top:18px;max-width:550px}
@@ -167,9 +164,6 @@ nav:not([hidden]){flex-wrap:wrap}
  #bug:not([hidden]){padding:2px 5px;gap:4px;top:4%}
 }
 
-.pre-rail{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;color:#acc3d8}
-.pre-rail b{color:var(--mint)}
-.pre-rail span:before{content:'›';margin-right:12px;color:#647ec4}
 @media(max-width:560px){.champion-route button{grid-template-columns:auto 26px minmax(0,1fr);font-size:13px}.champion-route small{grid-column:1/-1}.champion-route img{width:26px;height:26px}}
 @media(prefers-reduced-motion:reduce){#intro:not([hidden]) img,.ceremony *{animation:none!important}}
 
@@ -340,7 +334,7 @@ nav:not([hidden]){flex-wrap:wrap;align-items:stretch;gap:6px}
 nav button[data-view]{border-radius:2px;border:1px solid #2a3568;font-weight:700;min-height:40px}
 nav button[aria-pressed=true]{border-color:#86f1ff;box-shadow:0 2px 12px #29e6ff27}
 #desk :is(button,select,input,summary):focus-visible,nav button:focus-visible{outline:3px solid #ffe884;outline-offset:2px}
-#desk h2,#waiting h2{border-left:4px solid var(--mint);padding-left:12px;line-height:1.2;text-wrap:balance}
+#desk h2{border-left:4px solid var(--mint);padding-left:12px;line-height:1.2;text-wrap:balance}
 #desk details{border-radius:2px;border:1px solid #273160;background:#0c1022}
 #desk summary{padding:6px;font-weight:700;cursor:pointer;color:#e2f5ff}
 #desk details[open]>summary{color:var(--mint);margin-bottom:10px}
@@ -369,7 +363,7 @@ nav button[aria-pressed=true]{border-color:#86f1ff;box-shadow:0 2px 12px #29e6ff
 .reportTabs{display:flex;flex-wrap:wrap;gap:8px}
 .reportTabs button,#find,#compose button{min-height:38px}
 #roomChat #messages{overflow-wrap:anywhere;overscroll-behavior:contain}
-#stats,#journey,#next,#pre{overflow-wrap:anywhere}
+#stats,#journey,#next{overflow-wrap:anywhere}
 #stats tbody tr:nth-child(even),#standings tbody tr:nth-child(even){background:#171c38}
 .score,#stats table,#standings table{font-variant-numeric:tabular-nums}
 #champion{background:linear-gradient(115deg,#2b1c3f,#12162c);border:1px solid #c5a937;border-radius:2px;padding:16px;color:#ffefa9}
@@ -403,8 +397,6 @@ nav button[aria-pressed=true]{border-color:#86f1ff;box-shadow:0 2px 12px #29e6ff
 #chat-count{position:absolute;bottom:0;right:4px;color:#b7cde2;font-size:13px;font-variant-numeric:tabular-nums}
 #chat-count.near-limit{color:#ffe675}
 #roomChat #chatText:focus{outline:2px solid #52ebff}
-#waiting.break-card>p{max-width:52ch;margin:16px auto 0;color:#b7d3e9;font-size:15px;line-height:1.5}
-#waiting.break-card>div{background:linear-gradient(120deg,#161c3a,#151a33);border:1px solid #3c879d;border-radius:2px;padding:16px}
 .report-clip{width:min(100%,660px);margin:8px auto 16px;border-radius:2px}
 .report-event button{grid-column:2;justify-self:start;color:#ffeb92}
 .ceremony .laureate>div{background:linear-gradient(120deg,#251934,#12162b);border:1px solid #ffe15a88;border-radius:2px;padding:12px;min-width:0;overflow-wrap:anywhere}
@@ -440,7 +432,7 @@ body>header{background:#0a0d1df5;border-bottom:1px solid #232c57;box-shadow:0 6p
 body>header .logo{letter-spacing:-.045em;color:#65edff}
 #lobby{background:radial-gradient(circle at 84% 40%,#19235966,transparent 46%),linear-gradient(130deg,#131830,#090d1d);border:1px solid #293364;border-radius:2px}
 #lobby h1{letter-spacing:-.065em}
-#lobby em,#pre em{color:#6ceeff}
+#lobby em{color:#6ceeff}
 #join input:not([type=checkbox]){border-color:#3c528d;background:#080c1c;color:#f7faff}
 #join button,#compose button{background:#74efff;color:#080b1b;font-weight:850}
 nav [data-view]{border-radius:2px;font-weight:750}
@@ -448,7 +440,7 @@ nav [data-view][aria-pressed=true]{color:#080b1d;background:#6beeff;box-shadow:n
 #match .score{background:linear-gradient(110deg,#192041,#0e1226 50%,#191f3c);border-block:1px solid #ffffff25;border-radius:2px;margin-bottom:9px}
 .score #score{color:white;font-size:clamp(26px,3.1vw,46px);font-weight:950;letter-spacing:-.04em}
 #clock{color:#6beeff}
-#screen,#match aside,#desk,#roomChat,#waiting,#stats,#cup{border-color:#242d58;border-radius:2px;background-color:#0f1326}
+#screen,#match aside,#desk,#roomChat,#stats,#cup{border-color:#242d58;border-radius:2px;background-color:#0f1326}
 #screen .bar,#match aside .bar,.chat-title{background:linear-gradient(115deg,#1c2346,#0e1227);color:#e6f9ff;border-bottom:1px solid #ffffff18}
 #screen .field{border-block:1px solid #449ab4}
 #screen #message.replay{background:#0b0e1fdf;border-left:4px solid #69edff;color:#fff}
@@ -524,14 +516,14 @@ nav [data-view][aria-pressed=true]{color:#080b1d;background:#6beeff;box-shadow:n
 #desk .rank[hidden]{display:none}
 
 /* Transmissão */
-body #lobby,body #pre{border-top:4px solid #3de8ff;background:radial-gradient(ellipse at 90% 0,#27305f,transparent 62%),linear-gradient(130deg,#0b0f26,#0d122d)}
+body #lobby{border-top:4px solid #3de8ff;background:radial-gradient(ellipse at 90% 0,#27305f,transparent 62%),linear-gradient(130deg,#0b0f26,#0d122d)}
 body #match .score{background:linear-gradient(115deg,#161d40 0 33%,#0a0d1d 33% 67%,#212952 67%);border-bottom:2px solid #56ebff}
 body #score{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:white}
 body #clock{color:#8df2ff;font-variant-numeric:tabular-nums}
 body nav [aria-selected=true],body nav button.active{box-shadow:inset 0 -3px #63edff}
 body :is(input,button,select,summary,a):focus-visible{outline:3px solid #91f2ff;outline-offset:2px}
 #roomChat{border-inline-start:2px solid #31e7ff}
-@media(prefers-reduced-motion:reduce){#lobby .art,#pre h1,.score{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#lobby .art,.score{animation:none!important;transition:none!important}}
 #recover-signal:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#291b3c;color:#fff3bd;border-bottom:2px solid #ffe15c;padding:12px}
 #recover-signal button{background:#ffe77d;color:#181022;min-height:44px;padding:8px 16px;border-radius:2px}
 
@@ -542,8 +534,6 @@ body :is(input,button,select,summary,a):focus-visible{outline:3px solid #91f2ff;
 #roomChat #chatText{font:inherit;line-height:1.45;min-width:0;resize:vertical}
 #lobby input,#compose textarea{caret-color:#73efff}
 #lobby:focus-within{border-color:#5fecff}
-#pre em{color:#81f0ff}
-#waiting:not([hidden]),#next:not([hidden]){border-inline-start:4px solid #53ebff;padding-inline-start:clamp(10px,2vw,22px)}
 #stats table,#desk table,#cup table{font-variant-numeric:tabular-nums}
 #stats th,#desk thead th,#cup thead th{background:#151a33;color:#b4f6ff}
 #desk tbody tr:focus-within,#cup tbody tr:focus-within{background:#1c2345}
