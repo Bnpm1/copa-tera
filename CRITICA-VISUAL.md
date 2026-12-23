@@ -400,14 +400,52 @@ Depois disso, junto o branch à `main`, resolvendo o conflito com os 5 commits d
 
 ---
 
+# Etapa 1: notas depois da base
+
+Notas dadas por mim, com os mesmos seis pilares. Copa Tera **6,0 → 6,3** · TeraClub **5,9 → 6,3** · Tera TV **5,9 → 6,4** · Conjunto **5,9 → 6,3**.
+
+| Tela | Antes | Depois |
+|---|---|---|
+| 1. Navegação e cabeçalho | 7,3 | 7,5 |
+| 2. Campeonato | 6,2 | 6,5 |
+| 3. Amistoso | 6,8 | 7,0 |
+| 4. Ao Vivo e apresentação dos times | 7,2 | 7,4 |
+| 5. Times | 6,3 | 6,7 |
+| 6. Jogadores | 7,3 | 7,5 |
+| 7. Mercado | 4,7 | 5,2 |
+| 8. Artilharia e Elencos | 5,2 | 5,6 |
+| 9. Impacto e Dados | 5,8 | 6,0 |
+| 10. Almanaque | 5,5 | 5,8 |
+| 11. Imprensa | 4,7 | 5,0 |
+| 12. Histórico | 4,7 | 5,0 |
+| 13. Hall da Fama | 7,8 | 7,9 |
+| 14. Liga Tera | 5,3 | 5,6 |
+| 15. Configurações e painel da Tera TV | 5,0 | 6,0 |
+| 16. Meu clube | 6,7 | 7,0 |
+| 17. Minha escalação | 7,7 | 7,8 |
+| 18. Tática | 6,5 | 6,8 |
+| 19. Importar por IA | 4,0 | 4,4 |
+| 20. Central de trocas | 6,0 | 6,8 |
+| 21. Competições | 4,7 | 5,1 |
+| 22. Entrada | 7,5 | 7,6 |
+| 23. Transmissão e chat | 7,5 | 7,6 |
+| 24. Chaveamento | 6,0 | 6,2 |
+| 25. Estatísticas | 4,5 | 4,8 |
+| 26. Jogadores da partida | 4,7 | 5,6 |
+| 27. Súmulas | 5,7 | 6,3 |
+| 28. Artilharia da Tera TV | 5,0 | 5,9 |
+| 29. Apostas | 6,3 | 6,9 |
+
+---
+
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. Nenhuma etapa visual desta crítica começou.
+- **Estado:** as seis fases do projeto estão prontas neste branch. A Etapa 1 desta crítica está pronta e **aguarda aprovação**. A próxima é a Etapa 2 (as sete piores telas).
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
-- **Defeitos já vistos, para a Etapa 1:** texto do painel da Tera TV dizendo que os saldos ficam no navegador, "fila 0 KB" colado em "Apostas abertas", escudo do Cartoon esticado na Artilharia da TV, "1 gols" e "1 chutes", marca "Fut Tera" no Amistoso, barra ciana sobre "Editar elenco", faixa em "Limpar seleções" e "Confirmar aposta" aceso com apostas fechadas.
+- **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
 - **Onde fica o visual:** `tv/public/neo.css` atende aos três sites. O prefixo `:root:root` vence os estilos antigos.
 - **Capturas com dados:** na Copa, use "Resultado Rápido" para disputar jogos. O botão "Jogo" só rola a página.
 - **Firebase de teste:** passos em `TERACLUB.md`.
-- **Falha conhecida:** o teste "query oficial canonicalizes to the shared root app and storage" já falhava antes de tudo isto.
+- **Falha conhecida:** o teste "query oficial canonicalizes to the shared root app and storage" já falhava antes de tudo isto. `scripts/firestore-rules.test.mjs` só roda com o emulador do Firebase, e `tv/test.js` roda de dentro de `tv/`.
 - **Publicação:** juntar à `main` só com pedido. Há conflito em `src/App.jsx` e `src/main.jsx` com 5 commits que deixam a carreira salva só no Firebase.

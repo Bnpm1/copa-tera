@@ -33,10 +33,13 @@
 .neo-icon .b{fill:var(--icon-b,var(--cyan))}
 
 /* ───────── Tipografia ───────── */
+/* Nada abaixo de 13 px, menos nas cartas e no campo. */
+small:not(:where(.player-foil *,.field *)){font-size:max(13px,.8em)}
 :root:root :is(.club,.tc-access,.tera-shell,body>main) :is(h1,h2,h3){font-family:var(--display)!important;font-style:normal;font-weight:700;letter-spacing:-.01em!important;color:var(--text);text-shadow:none}
 :root:root :is(.club .metrics b,.tera-shell output,.tera-shell .clubs small,body>main .balance,body>main .choices strong){font-family:var(--display);font-style:normal;font-variant-numeric:tabular-nums}
 :root:root .tera-shell .tera-main :is(.text-amber-400,.text-amber-300){color:var(--text)}
 :root:root .tera-shell .tera-main .text-xs{color:var(--soft)}
+:root:root .tera-shell .tera-main .text-zinc-600{color:#8794b8}
 
 /* ───────── Topo ───────── */
 :root:root .tera-shell .tera-header,:root:root .club>header,:root:root body>header{background:#0a0e1cf2!important;border-bottom:1px solid var(--hair);box-shadow:0 12px 30px -18px #000}
@@ -58,7 +61,7 @@
 :root:root .tera-shell .modes button[aria-pressed=true]{background:var(--s3)!important;color:var(--text)!important}
 :root:root .tera-shell .studio-trigger{border:1px solid var(--hair-2)!important;border-radius:var(--r)!important;background:none!important;color:var(--text)!important;--icon-b:var(--live);min-height:40px;padding:0 14px}
 :root:root body>header #status{border:0;border-radius:3px;background:var(--s2);color:var(--soft);padding:6px 10px}
-:root:root body>header #status.live{background:var(--live);color:#fff}
+:root:root body>header #status.live{background:var(--live);color:#1d000e}
 
 /* ───────── Navegação da Copa ───────── */
 :root:root .tera-header .site-nav{display:flex;align-items:center;gap:6px;width:100%;max-width:var(--width,1500px);margin:auto;padding:0 calc(clamp(14px,3vw,38px) - 16px)}
@@ -104,19 +107,35 @@
 :root:root body:has(>header) :is(#screen,#match aside){border:1px solid var(--hair)!important;border-radius:6px!important;background:var(--panel)!important;box-shadow:var(--lift)}
 :root:root .tera-shell .tera-main .tera-panel:is(.p-4,.p-5){padding:20px}
 :root:root body>main>:is(#cup,#desk){margin:0 0 20px;padding:clamp(16px,2.4vw,30px)}
-/* Bloco dentro de painel: tom, não moldura */
+/* Cartão de verdade dentro de painel: clube, bilhete, jogo */
+:root:root .tera-shell .tera-main :is(.shelf>div,.tera-choice,.exchange>section,.clubs>div,.tera-round),
+:root:root body>main :is(.tera-ticket,.game){border:1px solid transparent!important;border-radius:var(--r)!important;background:var(--s2)!important;box-shadow:inset 0 1px 0 #ffffff0d;clip-path:none}
+/* O resto dentro de painel não ganha caixa: só respiro e uma linha fina */
 :root:root .tera-shell .tera-main .tera-panel .tera-panel,
-:root:root .tera-shell .tera-main :is(.cv-depth>article,.data-leaders>article,.record-preview>span,.shelf>div,.imp-row,.plan-box,.trade-review>div,.tera-choice,.exchange>section,.clubs>div,.tera-round),
+:root:root .tera-shell .tera-panel .ct-box,
+:root:root .tera-shell .tera-main :is(.cv-depth>article,.data-leaders>article,.imp-row,.plan-box,.trade-review>div,.rank-line,.squad-pulse button,.squad-pulse>div,.history-numbers>span,.history-numbers>b),
+:root:root .tera-shell .tera-main .trade-review,
 :root:root .club :is(.comparison,.reading-balance,.field-list,.arena,.player-record,.evolution,.trade-deltas,.cup-records,.readable-player),
-:root:root body>main :is(.boards>section,.report-event,.report-stat,.rank,.balance,.game){border:1px solid transparent!important;border-radius:var(--r)!important;background:var(--s2)!important;box-shadow:inset 0 1px 0 #ffffff0d;clip-path:none}
+:root:root body>main :is(.boards>section:not(.tera-ticket),.report-event,.report-stat,.rank,.boards .rank.leader,.conversion){border:0 solid var(--hair)!important;border-top-width:1px!important;border-radius:0!important;background-color:transparent!important;box-shadow:none;clip-path:none;outline:0}
+:root:root .tera-shell .tera-main :is(.tera-panel .tera-panel,.cv-depth>article,.data-leaders>article,.imp-row,.plan-box,.trade-review>div,.squad-pulse button,.squad-pulse>div,.history-numbers>span,.history-numbers>b),
+:root:root .tera-shell .tera-panel .ct-box,
+:root:root .club :is(.comparison,.reading-balance,.field-list,.arena,.player-record,.evolution,.trade-deltas,.cup-records,.readable-player),
+:root:root body>main :is(.boards>section:not(.tera-ticket),.conversion){background-image:none!important}
+:root:root body>main .boards>section:not(.tera-ticket){border-top-width:0!important;padding-inline:0}
+:root:root .tera-shell :is(.ft-roster-check,.strategy-panel,.ft-plan,.studio-chat,.imp-archive,.cv-inspect,.df-reader,.ft-save-map,.tera-settings header,.tera-settings>details,.tera-settings article),
+:root:root:root .tera-shell .tera-main .tera-panel :is(.ft-workbench,.ft-plan),
+:root:root:root .tera-shell .tera-main .imp-box.imp-archive,
+:root:root .tera-shell .tera-main :is(.ft-roster-check>div>*,.squad-pulse>button),
+:root:root .tera-shell .news-layout .ct-box .ct-box,
+:root:root .tera-shell .tera-main .tera-panel :is(.match-stats,.conversion,.read-game,.match-pulse),
+:root:root body>main .viewer-heat{border:0 solid var(--hair)!important;border-top-width:1px!important;border-radius:0!important;background:none!important;box-shadow:none}
 /* Bloco solto na página */
 :root:root .tera-shell .tera-main :is(.imp-box,.title-card,.ft-honors,.ft-feature,.ft-duel,.ft-shortlist,.ft-workbench,.ft-plan,.strategy-panel,.catalog-search,.df-archive,.trophy-room.gallery,.filter-drawer,.news-layout>div,.quick-path,.league-status),
 :root:root .tera-shell .ct-box,
 :root:root body>main details{border:1px solid var(--hair)!important;border-radius:6px!important;background:var(--s1)!important;box-shadow:inset 0 1px 0 #ffffff0d}
-:root:root .tera-shell .tera-panel .ct-box{background:var(--s2)!important;border-color:transparent!important}
 :root:root .tera-shell .tera-main .catalog-search{padding:14px;gap:14px;align-items:center;position:static}
 :root:root .tera-shell .tera-main .catalog-search .ct-box{border:0!important;background:none!important;box-shadow:none;padding:0}
-:root:root .tera-shell :is(.record-empty,.plot-empty){border:0;background:none!important}
+:root:root .tera-shell .plot-empty{border:0;background:none!important}
 
 /* Títulos dentro dos painéis */
 :root:root .club section>:is(h2,h3),:root:root body>main :is(#desk,#cup) :is(h2,h3),:root:root .tera-shell .tera-panel h3{font-size:20px;line-height:1.2;color:var(--text)}
@@ -131,6 +150,7 @@
 :root:root .tera-shell .ct-box>summary::after{color:var(--cyan);font:400 24px/1 var(--display)}
 :root:root .tera-shell .ct-box[open]{padding-bottom:16px}
 :root:root .tera-shell .ct-box[open]>summary::after{content:'−'}
+:root:root .tera-shell .ct-box[open]>summary{box-shadow:none}
 :root:root :is(.club,.tera-shell,body>main) summary{color:var(--text)}
 :root:root :is(.club,.tera-shell,body>main) summary::marker{color:var(--cyan)}
 
@@ -165,6 +185,43 @@
 :root:root .tera-shell .quick-path button:hover{color:var(--text)!important}
 :root:root .tera-shell .quick-path button[aria-pressed=true]{background:var(--s3)!important;color:var(--text)!important;box-shadow:inset 0 -2px 0 var(--cyan)!important}
 :root:root :is(.tera-shell,.club,.tc-access,body>header,body>main,#roomChat) :is(button,input,select,textarea,summary,a):focus-visible{outline:2px solid #fff!important;outline-offset:-3px!important}
+
+/* ───────── Linha de lista ─────────
+   Item para escolher não é botão de ação: sem chanfro nem brilho. */
+:root:root:root .club :is(.list,.field-list)>button:not(#_),
+:root:root:root body:has(>header) #desk td button,
+:root:root:root .tera-shell .tera-results button{
+ --face:none;width:100%;min-height:44px;padding:0 12px;border:0!important;border-bottom:1px solid var(--hair)!important;border-radius:0!important;clip-path:none;
+ background:none!important;box-shadow:none;color:var(--text);font-weight:600;text-align:left;filter:none;transform:none!important;transition:background-color .16s}
+:root:root:root .club :is(.list,.field-list)>button:not(#_){display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px}
+:root:root:root .club .list{gap:0}
+:root:root:root .club :is(.list,.field-list)>button :is(small,strong:first-child){color:var(--soft);font-size:13px;font-weight:600}
+:root:root:root .club .list>button strong,:root:root:root .club .field-list>button b{color:var(--text)!important;font-weight:700;font-variant-numeric:tabular-nums}
+:root:root:root .club :is(.list,.field-list)>button:not(#_):hover:not(:disabled),
+:root:root:root .tera-shell .tera-results button:hover{background:#35e4ff12!important;filter:none}
+:root:root:root .club :is(.list,.field-list)>button[aria-pressed=true]:not(#_){background:#35e4ff1f!important;box-shadow:inset 3px 0 0 var(--cyan)}
+/* Na tabela, a linha inteira responde ao clique no nome */
+:root:root body>main #desk tr{position:relative}
+:root:root:root body:has(>header) #desk td button{border-bottom:0!important;padding:0 8px}
+/* filter no botão encolheria a área de clique para o tamanho do nome */
+:root:root:root body:has(>header) #desk td button:is(:hover,:active):not(#_){filter:none!important;transform:none!important}
+:root:root:root body:has(>header) #desk td button::after{content:'';position:absolute;inset:0;cursor:pointer}
+:root:root body>main #desk .table-scroll tr.pinned td{background:#35e4ff1f;color:var(--text)}
+:root:root body>main #desk .table-scroll tr.pinned td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
+:root:root .tera-shell .report-link{color:var(--text);font-weight:600;text-decoration:none}
+:root:root .tera-shell .report-link:hover{color:var(--cyan)}
+:root:root .tera-shell .history-game{border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;transition:background-color .16s}
+:root:root .tera-shell .history-game:hover{background:#35e4ff12}
+:root:root .tera-shell .history-game::before{opacity:0}
+:root:root .tera-shell .history-game:hover::before{opacity:1}
+
+/* ───────── Tela vazia ───────── */
+.empty-state{display:grid;justify-items:center;gap:8px;padding:clamp(40px,7vw,88px) 20px;text-align:center;background:radial-gradient(ellipse 34% 60% at 50% 30%,#35e4ff14,transparent)}
+.empty-state>svg{width:64px;height:64px;margin-bottom:10px;color:#dfe8ff}
+:root:root:root :is(.tera-shell,.club,.tc-access,body>main) .empty-state h3{margin:0;font-size:26px}
+:root:root:root :is(.tera-shell,.club,.tc-access,body>main) .empty-state p{max-width:46ch;margin:0;font-size:15px;line-height:1.5;color:var(--soft)}
+.empty-state>button{margin-top:14px}
+:root:root:root .tera-shell .tera-main .on-hold.tera-panel{padding-block:clamp(48px,7vw,88px)}
 
 /* ───────── Campos ───────── */
 :root:root .tera-shell :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea),
@@ -202,6 +259,18 @@
 :root:root :is(.tera-shell,body>main) tbody tr:nth-child(even){background:transparent}
 :root:root :is(.tera-shell,.club .standings,body>main) tbody tr:hover{background:#35e4ff12}
 :root:root :is(.tera-shell,.club,body>main) :is(progress,meter){accent-color:var(--cyan)}
+
+/* Coluna do nome sem fundo próprio */
+:root:root body>main #desk .table-scroll td:first-child{position:static;background:none}
+/* O escudo pode ser imagem ou recorte: nunca estica */
+:root:root body>main .rank>:nth-child(2){flex:none;width:32px!important;height:32px!important;object-fit:contain}
+
+/* ───────── Leitura: corpo em 15, destaque a partir de 28 ───────── */
+:root:root body>main :is(#desk,#cup,#stats) :is(p,label,td,.rank span),:root:root .club main :is(p,label,td){font-size:15px}
+:root:root body>main :is(.rank b,.report-stat strong){font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}
+:root:root .tera-shell .cv-podium b{font:700 28px/1 var(--display)}
+:root:root .tera-shell .rank-line>b{font:700 24px/1 var(--display)}
+:root:root .tera-shell .club-bar>button b{font-size:28px}
 
 /* ───────── Destaques ───────── */
 :root:root .tera-shell .tera-main .match-banner{padding:clamp(22px,3vw,40px)!important;border:1px solid var(--hair-2)!important;border-radius:6px!important;background:radial-gradient(ellipse 46% 120% at 84% 30%,#1f9fd18c,transparent),radial-gradient(ellipse 50% 120% at 62% 120%,#5b35c480,transparent),#0c1224!important;box-shadow:var(--lift)}
@@ -598,7 +667,8 @@ body:has(.goal-cut) .shape-news{visibility:hidden}
 :root:root .slip-leg small{display:block;margin-top:2px;color:var(--soft);font-weight:500;letter-spacing:0}
 .slip-leg b,.slip-total b{font:700 18px var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
 :root:root body:has(>header) #desk .slip-leg button{min-height:32px;width:32px;padding:0}
-:root:root body:has(>header) #desk .clear-slip{--face:none;justify-self:start;min-height:30px;padding:0;background:none;box-shadow:none;clip-path:none;color:var(--soft)!important;font-weight:600;text-decoration:underline}
+:root:root body:has(>header) #desk .clear-slip{--face:none;justify-self:start;min-height:30px;padding:0;background:none!important;box-shadow:none;clip-path:none;color:var(--soft)!important;font-weight:600;text-decoration:underline}
+:root:root:root body:has(>header) #desk .tera-ticket>button:disabled:not(.clear-slip){--face:#151c33;color:#7f8cb0!important;box-shadow:inset 0 0 0 1px #8fb0ff1a}
 .slip-total{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .my-bets{margin-top:28px}
 .bet-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}

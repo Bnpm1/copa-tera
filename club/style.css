@@ -146,7 +146,7 @@ body {
 }
 .club small {
   letter-spacing: 0.08em;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 750;
   text-transform: uppercase;
 }
@@ -172,7 +172,7 @@ body {
   color: #ffec95;
 }
 .metrics small {
-  font-size: 10px;
+  font-size: 13px;
 }
 .club nav {
   margin: 20px 0 12px;

@@ -6,7 +6,7 @@ header,.logo,.bar,.tools,form{display:flex;align-items:center;gap:12px}
 header{height:76px;border-bottom:1px solid var(--edge)}
 .logo{font-weight:1000;font-size:25px;font-style:italic;gap:5px;margin-right:auto}
 em,.logo svg,#clock,.bar b,#lobby small{color:var(--mint)}
-#status,small,footer{font-weight:750;font-size:11px;letter-spacing:.1em;color:#a8bdd6}
+#status,small,footer{font-weight:750;font-size:13px;letter-spacing:.1em;color:#a8bdd6}
 #status{border:1px solid #374b83;padding:6px 10px;border-radius:2px}
 #status.live{border-color:#ff648a;color:#ff92ab}
 #lobby{position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,7vw,102px);margin:9vh auto;border-radius:2px;border:1px solid #293264;background:linear-gradient(118deg,#10152b 42%,#161e44)}
@@ -28,7 +28,7 @@ button:hover{filter:brightness(1.15)}
 .field{position:relative;background:#101738}
 canvas{display:block;width:100%;aspect-ratio:1000/550}
 #message:not([hidden]){position:absolute;inset:0;background:#080b1d99;display:grid;place-items:center;white-space:pre-line;text-align:center;color:white;font-size:clamp(18px,3.6vw,56px);font-weight:1000;font-style:italic;text-shadow:0 3px 12px #0a0e25}
-.tools button{padding:9px;color:#d3e4ff;background:#1a203f;font-size:12px;white-space:nowrap}
+.tools button{padding:9px;color:#d3e4ff;background:#1a203f;font-size:13px;white-space:nowrap}
 .tools button[aria-pressed=true]{color:#070b1a;background:var(--mint)}
 .tools span{flex:1;overflow-wrap:anywhere}
 aside{display:flex;flex-direction:column}
@@ -50,7 +50,7 @@ h3{color:var(--mint);font-size:15px;margin:16px 0 0}
 .round{flex:1 0 232px;max-width:380px;display:flex;flex-direction:column;scroll-snap-align:start;gap:10px}
 h4{margin:12px 0 2px;font-size:13px;color:#bed2ee}
 .game{position:relative;border:1px solid var(--edge);background:#12172d;border-radius:2px;padding:10px 13px;margin-block:auto}
-.game small{font-size:10px;text-transform:uppercase}
+.game small{font-size:13px;text-transform:uppercase}
 .game>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0 2px;overflow-wrap:anywhere}
 .game.live{border-color:#fe7a98;background:#2a2036}.game.live small{color:#ff8ba6}
 .game.next{border-color:#6f9fde}.game.next small{color:#89ceff}
@@ -66,14 +66,14 @@ nav:not([hidden]){display:flex;justify-content:center;gap:6px;padding:12px 0}
 nav button{padding:10px 14px;background:#141932;color:#b7d1e6;font-size:14px}
 nav button[aria-pressed=true]{background:var(--mint);color:#080b19}
 nav button:disabled{opacity:.45}
-#venue{text-align:center;color:#97b5ce;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#venue{text-align:center;color:#97b5ce;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
 #home,#away,.break-card>div>div{display:flex;align-items:center;justify-content:center;gap:14px}
 #away{flex-direction:row-reverse}
 #home img,#away img,.break-card img{width:clamp(45px,5vw,78px);height:clamp(45px,5vw,78px);object-fit:contain;filter:drop-shadow(0 3px 6px #03040c99)}
 .score{padding:10px 0 16px}
 .game>div{align-items:center;justify-content:start;gap:6px}
 .game img,.unknown{width:36px;height:36px;object-fit:contain;flex-shrink:0}
-.unknown{border-radius:50%;display:grid;place-items:center;background:#1e254a;color:#aac0d4;font-size:12px}
+.unknown{border-radius:50%;display:grid;place-items:center;background:#1e254a;color:#aac0d4;font-size:13px}
 .game span{flex:1}
 .game .winner{background:#141933;border-radius:2px;padding:4px;margin-inline:-4px}
 .round{flex-basis:250px}
@@ -219,7 +219,7 @@ nav:not([hidden]){flex-wrap:wrap}
 #match.final-night:not(.stats-only):has(#intro:not([hidden])) .score{display:none}
 
 .mixer,.reportTabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 0}
-.mixer{padding-inline:14px;background:#0b0e20;justify-content:space-between;font-size:12px;color:#bcdeee}
+.mixer{padding-inline:14px;background:#0b0e20;justify-content:space-between;font-size:13px;color:#bcdeee}
 .mixer input{width:86px;vertical-align:middle;accent-color:var(--mint)}
 #follow,.reportTabs button{background:#161c39;color:#eaffff;padding:9px 13px;border-radius:2px;border:1px solid #2a3568}
 .reportTabs [aria-pressed=true]{background:var(--mint);color:#070b1a}
@@ -252,7 +252,7 @@ nav:not([hidden]){flex-wrap:wrap}
 .laureate b,.laureate small{display:block!important;color:#ffe985;overflow-wrap:anywhere}
 .laureate b{font-size:19px}
 @media(prefers-reduced-motion:no-preference){.laureate b{animation:reveal-name .28s ease-out}@keyframes reveal-name{from{opacity:.25;transform:translateY(6px)}}}
-.conversion{font-size:12px;text-align:left}
+.conversion{font-size:13px;text-align:left}
 .conversion label{display:grid;grid-template-columns:74px 1fr 42px;align-items:center;gap:6px;margin-top:6px;font-variant-numeric:tabular-nums}
 .conversion meter{width:100%;min-width:0;height:16px}
 .conversion label:first-of-type meter::-webkit-meter-optimum-value{background:#79cfff}
@@ -273,7 +273,7 @@ nav:not([hidden]){flex-wrap:wrap}
  #desk .table-scroll td:nth-child(7):before{content:"Nota"}
 }
 #rounds .round-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-#rounds .round-nav button{padding:9px 12px;background:#1c2344;color:#99f3ff;font-size:12px}
+#rounds .round-nav button{padding:9px 12px;background:#1c2344;color:#99f3ff;font-size:13px}
 #rounds .round-nav button:focus{outline:2px solid var(--mint)}
 .final-duel small{display:block;letter-spacing:0}
 @media(max-width:680px){
@@ -289,7 +289,7 @@ nav:not([hidden]){flex-wrap:wrap}
 #intro .final-duel>div small{display:block!important;letter-spacing:0}
 #desk .table-scroll tr td:nth-child(2){font-variant-numeric:tabular-nums}
 
-.direct-choice{display:block;max-width:54ch;font-size:.82rem;line-height:1.5;color:#bad5ed;margin-top:16px}
+.direct-choice{display:block;max-width:54ch;font-size:13px;line-height:1.5;color:#bad5ed;margin-top:16px}
 .direct-choice input{accent-color:#45e9ff;width:auto}
 #fold{margin:6px 10px;color:#0b0f26;background:#70eeff;font-weight:750}
 #screen.compact .mixer label,#screen.compact .tools button{display:none}
@@ -313,12 +313,12 @@ nav:not([hidden]){flex-wrap:wrap}
 #roomChat:not([hidden]){position:fixed;inset:12px 12px 12px auto;z-index:12;width:clamp(304px,23vw,390px);display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #262f5d;border-radius:2px;background:linear-gradient(150deg,#171d3b,#0b0e1f 34%);box-shadow:0 12px 40px #05081455}
 .chat-title{display:flex;align-items:center;justify-content:space-between;font-size:20px}
 #closeChat{font-size:22px;line-height:1}
-#roomChat small{font-size:12px;line-height:1.5;color:#a8bdd5;overflow-wrap:anywhere}
+#roomChat small{font-size:13px;line-height:1.5;color:#a8bdd5;overflow-wrap:anywhere}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 #messages:empty:before{content:"Abra o placar da conversa. Quem ganha hoje?";display:block;color:#a8bdd5;font-size:15px;padding:24px 4px}
 #messages article{padding:12px 4px;border-top:1px solid #1e254a;overflow-wrap:anywhere}
 #messages b{font-size:14px;color:#63edff}
-#messages time{font-size:11px;margin-left:10px;color:#99afca}
+#messages time{font-size:13px;margin-left:10px;color:#99afca}
 #messages .host-line b{color:#ffe988}
 #messages p{color:#f1f6ff;font-size:15px;margin:4px 0 0;white-space:pre-wrap}
 #compose{margin:0;gap:6px}
@@ -341,7 +341,7 @@ nav:not([hidden]){flex-wrap:wrap}
 .goal-log button{margin-left:10px;padding:5px 10px;font-size:13px}
 #messages article>small{display:block;border-left:2px solid #36e8ff;padding-left:8px;margin:5px 0}
 #messages article>div{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-#messages button,#roomChat>button{padding:5px 6px;font-size:12px;border-radius:2px}
+#messages button,#roomChat>button{padding:5px 6px;font-size:13px;border-radius:2px}
 #messages button:hover{background:#171c38;color:#89f1ff}
 #stats .zone-pair{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 #stats .zone-pair .individual-zones{grid-column:auto;min-width:0}
@@ -430,7 +430,7 @@ nav button[aria-pressed=true]{border-color:#86f1ff;box-shadow:0 2px 12px #29e6ff
 #desk .rank small{color:#cce0f2}
 #rounds .tracked{outline-offset:-3px}
 #compose{position:relative;padding-bottom:18px}
-#chat-count{position:absolute;bottom:0;right:4px;color:#b7cde2;font-size:12px;font-variant-numeric:tabular-nums}
+#chat-count{position:absolute;bottom:0;right:4px;color:#b7cde2;font-size:13px;font-variant-numeric:tabular-nums}
 #chat-count.near-limit{color:#ffe675}
 #roomChat #chatText:focus{outline:2px solid #52ebff}
 #waiting.break-card>p{max-width:52ch;margin:16px auto 0;color:#b7d3e9;font-size:15px;line-height:1.5}
@@ -503,7 +503,7 @@ nav [data-view][aria-pressed=true]{color:#080b1d;background:#6beeff;box-shadow:n
 #desk .player-tools output{font-size:14px;color:#71eeff}
 #desk tr[hidden],#messages.only-official article:not(.host-line){display:none}
 #desk .rank-gap{border-inline-start:3px solid #5becff;background:#181e3b;padding:10px 14px;color:#cef9ff;font-weight:700;border-radius:4px}
-#roomChat #chatIdentity+button{font-size:12px;min-height:32px;justify-self:start;margin:3px 10px}
+#roomChat #chatIdentity+button{font-size:13px;min-height:32px;justify-self:start;margin:3px 10px}
 #roomChat #chatIdentity+button[aria-pressed=true]{background:#9ff4ff;color:#0d122d}
 #stats .shot-share{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;grid-column:1/-1;padding:10px 0 14px;margin-bottom:12px;background:linear-gradient(to right,#57ebff var(--home),#ffb980 var(--home)) bottom/100% 6px no-repeat}
 
@@ -514,9 +514,9 @@ nav [data-view][aria-pressed=true]{color:#080b1d;background:#6beeff;box-shadow:n
 #screen #action{overflow-wrap:anywhere}
 @media(max-width:540px){#screen.on-replay #message.replay{font-size:10px;letter-spacing:.03em;padding:4px 8px}}
 .tv-chances{margin:.55rem 0;background:#10152b;border:1px solid #222a54;border-radius:2px;padding:.65rem .85rem}
-.tv-chances summary{cursor:pointer;color:#87f1ff;font-size:.85rem;font-weight:750;font-variant-numeric:tabular-nums}
+.tv-chances summary{cursor:pointer;color:#87f1ff;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}
 .tv-chances>div{max-height:14rem;overflow:auto}
-.tv-chances>div>div{display:grid;grid-template-columns:3rem minmax(0,1fr) minmax(3rem,25%) 4rem;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid #ffffff16;font-size:.83rem}
+.tv-chances>div>div{display:grid;grid-template-columns:3rem minmax(0,1fr) minmax(3rem,25%) 4rem;align-items:center;gap:.35rem;padding:.5rem 0;border-bottom:1px solid #ffffff16;font-size:13px}
 .tv-chances [data-side="1"] b{color:#ffac83}
 .tv-chances [data-side="0"] b{color:#76dcff}
 .tv-chances meter{width:100%}
@@ -545,7 +545,7 @@ nav [data-view][aria-pressed=true]{color:#080b1d;background:#6beeff;box-shadow:n
 
 #roomChat .chat-lookup{display:flex;min-width:0;gap:6px;align-items:center}
 .chat-lookup input{min-width:0;flex:1;padding:9px;background:#0a0d1d;color:white;border:1px solid #3c518c;border-radius:2px;font-size:14px}
-.chat-lookup button{padding:8px;font-size:12px;color:#73efff}
+.chat-lookup button{padding:8px;font-size:13px;color:#73efff}
 #roomChat #messages article[hidden]{display:none}
 #roomChat .chat-lookup :focus-visible{outline:2px solid #73efff}
 #screen #bug{box-shadow:0 6px 24px #080b1d66;border-left:4px solid #37e8ff}

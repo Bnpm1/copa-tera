@@ -1,6 +1,6 @@
 // One server revision per browser session. No local cache fallback or clock ordering.
 const size = 700000
-const conflict = 'Outro PC alterou a carreira. Exporte sua cópia e reabra o FutTera antes de continuar.'
+const conflict = 'Outro PC alterou a carreira. Exporte sua cópia e reabra a Copa Tera antes de continuar.'
 export function validateCareer(data) {
   if (data?.version !== 4 || !Array.isArray(data.teams) || !data.teams.length ||
       !data.teams.every(t => t?.id && Array.isArray(t.players)) || !Array.isArray(data.history) ||

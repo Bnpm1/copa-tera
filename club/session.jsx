@@ -190,7 +190,7 @@ export default function Session({ children, admin = false, career = false }) {
         <Shield size={64} />
         <small>COPA TERA　/　{admin ? 'ORGANIZAÇÃO' : 'PRESIDENTES'}</small>
         <h1>
-          {career ? <>Fut<span>Tera</span></> : <>Tera<span>Club</span></>}
+          {career ? <>Copa<span>Tera</span></> : <>Tera<span>Club</span></>}
         </h1>
         {loading ? (
           <p role="status" className="connecting">Conectando…</p>

@@ -219,7 +219,7 @@ function shotTimeline(d){
  if(chances.hidden)return
  const totals=[0,0]
  for(const [i,,value] of shots)totals[i]+=value
- title.textContent='Gols esperados　'+totals.map(v=>v.toFixed(2).replace('.',',')).join(' × ')+'　·　'+shots.length+' chutes'
+ title.textContent='Gols esperados　'+totals.map(v=>v.toFixed(2).replace('.',',')).join(' × ')+'　·　'+shots.length+(shots.length===1?' chute':' chutes')
  attempts.replaceChildren(...shots.map(([side,minute,value,goal])=>{
   const item=node('div','')
   item.dataset.side=side
@@ -384,7 +384,7 @@ function filterLines(){
   row.hidden=!!q&&!row.dataset.search?.includes(q)
   if(!row.hidden&&(!messages.classList.contains('only-official')||row.classList.contains('host-line')))count++
  }
- matchCount.textContent=q?(count?count+' mensagens encontradas':'Sem mensagens para esta busca'):''
+ matchCount.textContent=q?(count?count+(count===1?' mensagem encontrada':' mensagens encontradas'):'Sem mensagens para esta busca'):''
  matchCount.hidden=!q
 }
 lookup.oninput=filterLines
@@ -1239,7 +1239,7 @@ function connect(){
     summary.id='channel-summary'
     const title=document.createElement('h2'),detail=document.createElement('p')
     title.textContent='Fim da transmissão'
-    detail.textContent=games.length?games.length+' jogos concluídos · '+goals+' gols na Copa':'Canal encerrado'
+    detail.textContent=games.length?games.length+(games.length===1?' jogo concluído · ':' jogos concluídos · ')+goals+(goals===1?' gol na Copa':' gols na Copa'):'Canal encerrado'
     summary.append(title,detail)
     if(!$('#champion').hidden&&$('#champion').textContent){
      const winner=document.createElement('strong')

@@ -265,7 +265,7 @@ function Club({ session }) {
                 ? 'Rascunho local'
                 : 'Aguardando confirmação'}
           </b>
-          {pending > 0 && <button onClick={pendingTrades}>{pending} proposta(s) para revisar</button>}
+          {pending > 0 && <button onClick={pendingTrades}>{pending} {pending === 1 ? 'proposta' : 'propostas'} para revisar</button>}
           {recent && <small>Troca confirmada · {recent.names.join(' ⇄ ')}</small>}
         </div>
         <div role="status" className="notice">
@@ -383,8 +383,8 @@ function Club({ session }) {
               </button>
               {state.report && (
                 <p>
-                  {state.report.games.filter((g) => g.score && g.names.includes(team.name)).length} jogos
-                  concluídos · Copa #{state.report.edition}
+                  Jogos concluídos ·{' '}
+                  {state.report.games.filter((g) => g.score && g.names.includes(team.name)).length} · Copa #{state.report.edition}
                 </p>
               )}
               <p>

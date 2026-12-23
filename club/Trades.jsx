@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { fields, options } from './editor'
+import { Shuffle } from '../src/Icons'
 import { differences, filterHistory } from './exchange'
 import { POS } from '../tv/club/model'
 const status = {
@@ -204,7 +205,11 @@ export default function Trades({ Card, badge, state, team, locked, act, admin, t
           ))}
         </div>
         <button aria-pressed={pendingOnly} onClick={() => setPendingOnly(!pendingOnly)}>Somente pendentes</button>
-        {!visible.length && <p role="status">Nenhuma proposta neste filtro.</p>}
+        {!visible.length && <div className="empty-state" role="status">
+          <Shuffle size={56} />
+          <h3>Nenhuma proposta aqui</h3>
+          <p>Escolha um titular de cada clube acima e envie a primeira.</p>
+        </div>}
         {visible.map((o) => (
             <article key={o.id} className={o.status === 'pending' ? 'pending-trade' : ''}>
               {o.status === 'pending' && o.to === team.id && <small>Aguardando sua resposta</small>}

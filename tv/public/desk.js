@@ -1,5 +1,6 @@
 import {goalPath} from './pitch.js'
 import {cashValue} from './cash.js'
+import {iconNode} from './icons.js'
 const $=s=>document.querySelector(s)
 function el(tag,text='',cls=''){
  const n=document.createElement(tag);n.textContent=text;n.className=cls;return n
@@ -7,6 +8,8 @@ function el(tag,text='',cls=''){
 const coin=()=>{const i=el('i','','tera-coin');i.setAttribute('aria-hidden','true');return i}
 function button(label,fn){const b=el('button',label);b.onclick=fn;return b}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')}
+// Aba sem conteúdo: um ícone e uma frase.
+function empty(icon,title,text){const n=el('div','','empty-state');n.append(iconNode(icon),el('h3',title),el('p',text));return n}
 const names={won:'Ganho',lost:'Perdido',pending:'Em aberto',void:'Devolvido',cashed:'Encerrado'}
 const tc=n=>n.toLocaleString('pt-BR')+' TC'
 const MAX_LEGS=8
@@ -19,6 +22,8 @@ const session={
 try{localStorage.removeItem('tera-profile');indexedDB.deleteDatabase('tera-tv-profile')}catch{}
 export function desk(send,badge){
  let cup,user,entry=null,selected='',report,stake=10,legs=[],pending,tab='',gameKey='',message='',ack
+ // A Copa de um navegador sem login de organizador não paga bilhetes: o servidor recusa a aposta.
+ const closed=()=>!open||cup?.settles===false
  let live=null,top=[],open=true,confirming=null,cashing=null,cashRows=[]
  const remember=(k,v)=>{try{localStorage.setItem('tera-tv-'+k,v)}catch{}}
  const read=k=>{try{return localStorage.getItem('tera-tv-'+k)}catch{return null}}
@@ -86,7 +91,7 @@ export function desk(send,badge){
  function archive(){
   title('Resultados e súmulas')
   const games=cup.games.filter(g=>g.state==='done').reverse()
-  if(!games.length){root.append(el('p','Os resultados aparecem após o apito final.'));return}
+  if(!games.length){root.append(empty('report','Nenhuma súmula ainda','Os resultados aparecem depois do apito final.'));return}
   const input=el('select');input.setAttribute('aria-label','Escolha uma partida')
   for(const g of games)input.append(new Option(g.num+' · '+g.names.join(' × '),g.key))
   if(!games.some(g=>g.key===selected)){selected=games[0].key;report=null}
@@ -153,6 +158,7 @@ export function desk(send,badge){
  }
  function ranking(){
   title('Artilharia e assistências')
+  if(!cup.ranking?.some(p=>p.g||p.a)){root.append(empty('boot','Ninguém marcou ainda','Os artilheiros aparecem depois dos primeiros resultados.'));return}
   const query=el('input'),list=[]
   query.type='search';query.placeholder='Localizar jogador ou clube'
   query.setAttribute('aria-label',query.placeholder)
@@ -191,7 +197,7 @@ export function desk(send,badge){
   }
   balance.append(button('Sair da conta',()=>{session.set(null);location.reload()}))
   root.append(balance)
-  if(!open)root.append(el('p','Apostas fechadas nesta transmissão. Seu saldo e seus bilhetes continuam guardados.','rank-gap'))
+  if(closed())root.append(el('p','Apostas fechadas nesta transmissão. Seu saldo e seus bilhetes continuam guardados.','rank-gap'))
   root.append(el('small','Moedas virtuais, sem valor real. Resultado, dupla chance e gols valem 90 min com acréscimos. Só a classificação considera prorrogação e pênaltis. O prêmio cai sozinho quando o jogo termina.'))
   podium()
   const grid=el('div','','boards');root.append(grid)
@@ -237,10 +243,11 @@ export function desk(send,badge){
   input.type='number';input.min=1;input.max=user.balance;input.value=stake;input.setAttribute('aria-label','Valor em TeraCoins')
   input.oninput=()=>{
    stake=input.valueAsNumber
-   submit.disabled=!!pending||!legs.length||!Number.isInteger(stake)||stake<1||stake>user.balance
+   submit.disabled=closed()||!!pending||!legs.length||!Number.isInteger(stake)||stake<1||stake>user.balance
    const payout=Math.round(stake*legs.reduce((x,l)=>x*l.odds,1))
    total.replaceChildren()
-   if(submit.disabled)total.textContent='Escolha ao menos um resultado e um valor dentro do saldo.'
+   if(closed())total.textContent='As apostas estão fechadas agora.'
+   else if(submit.disabled)total.textContent='Escolha ao menos um resultado e um valor dentro do saldo.'
    else for(const [label,n] of [['Retorno possível',payout],['Lucro líquido',payout-stake],['Saldo se ganhar',user.balance-stake+payout],['Saldo se perder',user.balance-stake]]){
     const row=el('span',label,'projection');row.append(el('b',n.toLocaleString('pt-BR')+' TC'));total.append(row)
    }
@@ -276,7 +283,7 @@ export function desk(send,badge){
   }
   return card
  }
- const worth=t=>open?cashValue(t,new Map(cup.games.map(g=>[g.key,g])),live):null
+ const worth=t=>!closed()?cashValue(t,new Map(cup.games.map(g=>[g.key,g])),live):null
  // Só o texto dos botões muda durante o jogo. Quem está digitando não perde o foco.
  function refreshCash(){
   for(const [t,b] of cashRows){
@@ -313,7 +320,7 @@ export function desk(send,badge){
   if(tab==='players'){
    title('Jogadores da partida')
    if(ack?.mvp)root.append(el('h3','★ Craque · '+ack.mvp))
-   if(!ack?.individual?.length)root.append(el('p','Aguardando a próxima partida.'))
+   if(!ack?.individual?.length)root.append(empty('players','Nenhum jogo no ar','As notas e os números aparecem durante a partida.'))
    else players(ack.individual)
   }
   if(cursor){
