@@ -539,4 +539,5 @@ Correção junto: no Mercado, escolher dois jogadores apagava a tela inteira. A 
 - **Testes:** o "query oficial" voltou a passar com a junção. `scripts/firestore-rules.test.mjs` só roda com o emulador do Firebase e deixa uma carreira falsa nele; apague antes de abrir a Copa. `tv/test.js` roda de dentro de `tv/`.
 - **Salvamento:** a carreira da Copa fica só no Firebase, igual para todos os administradores. Não há mais exportar, importar nem salvar no navegador.
 - **Abertura e fim da edição:** com o Firebase vazio, `src/Private.jsx` cria a carreira sozinha; se a leitura falhar, não grava nada. Fechar a cerimônia do campeão espera o servidor confirmar o título, reabre a preparação e limpa a página para a próxima edição (`closing`, em `App.jsx`).
+- **Aba Organização:** contas da Tera TV, clubes, backups, escalações confirmadas e Sair ficam em `tab==='org'`. No Campeonato sobra só `alerts`, a faixa que aparece quando algo trava a edição.
 - **Publicação:** feita em 23/12/2026. A versão anterior da `main` é `3e74043`. Mudança nova vai para a `main` só com pedido.

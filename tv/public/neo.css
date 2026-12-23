@@ -70,7 +70,7 @@ small:not(:where(.player-foil *,.field *)){font-size:max(13px,.8em)}
 :root:root .tera-header .site-nav button{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 16px;font-weight:650;font-size:15px;color:var(--soft);--icon-b:currentColor;white-space:nowrap;transition:color .16s}
 :root:root .tera-header .site-nav button:hover,:root:root .tera-header .site-nav [data-open=true]>.nav-label{color:var(--text)}
 :root:root .tera-header .site-nav button[aria-current],:root:root .tera-header .site-nav .nav-label[data-current=true]{color:var(--text);--icon-b:var(--cyan)}
-:root:root .tera-header .nav-main>button[aria-current]::after,:root:root .tera-header .nav-label[data-current=true]::after{content:'';position:absolute;inset:auto 12px 0;height:3px;background:var(--cyan);box-shadow:0 -4px 18px 2px #35e4ff73;transform-origin:0 50%}
+:root:root .tera-header :is(.nav-main>button,.nav-org)[aria-current]::after,:root:root .tera-header .nav-label[data-current=true]::after{content:'';position:absolute;inset:auto 12px 0;height:3px;background:var(--cyan);box-shadow:0 -4px 18px 2px #35e4ff73;transform-origin:0 50%}
 :root:root .tera-header .nav-menu,:root:root .tera-header .nav-pop small{display:none!important}
 :root:root .tera-header .nav-label svg{rotate:90deg;opacity:.7;transition:rotate .2s var(--ease)}
 :root:root .tera-header .nav-group{position:relative}
@@ -563,8 +563,12 @@ body:has(.goal-cut) .shape-news{visibility:hidden}
 @media(max-width:1000px){.tactics,.shapes{grid-template-columns:minmax(0,1fr)}}
 
 /* ───────── Organização (Copa Tera) ───────── */
-:root:root .org-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
-.org-box>summary{font-weight:700;cursor:pointer}
+:root:root .org-page>header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+:root:root .org-page>header h1{margin:0;font-size:32px}
+:root:root .org-page>header button{margin-left:auto}
+.org-page>details{margin-top:22px;padding-top:16px;border-top:1px solid var(--hair)}
+.org-page>details>summary{font-weight:700;cursor:pointer}
+.cup-alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:14px;padding:10px 10px 10px 18px;border-left:3px solid var(--gold);border-radius:var(--r);background:#ffcf4a14}
 .org{display:grid;gap:16px;margin-top:18px}
 .org>button{justify-self:start}
 .org-tabs,.org-actions{display:flex;flex-wrap:wrap;gap:10px}

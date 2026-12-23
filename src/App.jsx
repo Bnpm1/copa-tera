@@ -6768,7 +6768,6 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current= t?.games.find(g=>g.id===selected)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.at(-1);const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
  useEffect(()=>{if(!batch)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[!!batch]);
  const shared=official?.state
- const [orgOpen,OrgOpen]=useState(false)
  const [publishing,publish]=useState(false),[retrySync,retryReport]=useState(0)
  const rosterKey=shared?.clubs.map(c=>c.version).join('/')
  const synchronized=shared&&data.clubRoster===rosterKey&&(shared.editionAlignment!==EDITION_ALIGNMENT||data.editionAlignment===EDITION_ALIGNMENT)
@@ -6842,21 +6841,24 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run,frozenTeams:d.teams}:{} )}))
   Selected('');SetupOpen(false)
  }
- const control=official&&<Panel className="p-4 mb-4">
-  <div className="flex flex-wrap gap-3 items-center"><strong>TeraClub · {official.offline?'Reconectando…':({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[shared?.phase]||'Configuração'}</strong>
-  <a className="text-amber-300" href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
-  <a href="/club/" target="_blank" rel="noopener">Histórico compartilhado ↗</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn>
-  {!shared&&<Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn>}
-  {shared?.phase==='closed'&&<Btn disabled={publishing||official.offline} onClick={async()=>{
+ const cupDone=!!data.tournament&&finishedCount===data.tournament.games.length
+ // No Campeonato só entra o que trava a edição. O resto fica na aba Organização.
+ const warning=!official?null:official.offline?<span>Sem conexão com o TeraClub. Reconectando…</span>
+  :!shared?<><span>Publique os clubes para começar.</span><Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn></>
+  :shared.phase==='closed'&&!cupDone?<><span>A última edição foi encerrada.</span><Btn disabled={publishing||official.offline} onClick={async()=>{
    if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))
-  }}>Reabrir preparação</Btn>}
-  {pendingResult&&<Btn onClick={()=>retryReport(x=>x+1)}>Reenviar resultado pendente</Btn>}
-  </div>
-  {shared&&Organization&&<details className="org-box" onToggle={e=>OrgOpen(e.currentTarget.open)}><summary>Organização · contas, clubes e backups</summary>{orgOpen&&<React.Suspense fallback={<p role="status">Abrindo organização…</p>}><Organization session={official}/></React.Suspense>}</details>}
+  }}>Reabrir preparação</Btn></>
+  :pendingResult?<><span>Enviando o último resultado…</span><Btn onClick={()=>retryReport(x=>x+1)}>Reenviar resultado pendente</Btn></>
+  :shared.phase==='running'&&data.clubRun!==shared.run?<><span>Esta carreira não corresponde à edição em andamento. Reabra a Copa ou restaure o backup da organização.</span><Btn disabled={publishing||official.offline} onClick={()=>{if(window.confirm('Encerrar a edição sem campeão e arquivar somente os resultados já publicados?'))command({action:'finish',run:shared.run,report:shared.report})}}>Arquivar edição interrompida</Btn></>
+  :null
+ const alerts=warning&&<div className="cup-alert" role="status">{warning}</div>
+ const organization=official&&<Panel className="p-5 org-page">
+  <header><h1>Organização</h1><strong>TeraClub · {official.offline?'Reconectando…':({preparation:'Preparação',running:'Em andamento',closed:'Encerrado'})[shared?.phase]||'Configuração'}</strong>
+  <a href="/club/" target="_blank" rel="noopener">Clubes e trocas ↗</a>
+  <a href="/club/" target="_blank" rel="noopener">Histórico compartilhado ↗</a><Btn disabled={busy} onClick={official.logout}>Sair</Btn></header>
+  {shared&&Organization&&<React.Suspense fallback={<p role="status">Abrindo organização…</p>}><Organization session={official}/></React.Suspense>}
   {shared&&<details className="mt-2"><summary>Escalações confirmadas · {shared.clubs.filter(t=>t.confirmed).length} / {shared.clubs.length}</summary>
   {shared.clubs.map(t=><p key={t.id}>{t.confirmed?'✓':'—'} {t.name} · {t.creator}</p>)}</details>}
-  {shared?.phase==='running'&&data.clubRun!==shared.run&&<div>Esta carreira não corresponde à edição em andamento. Reabra a Copa ou restaure o backup da organização.
-  <Btn disabled={publishing||official.offline} onClick={()=>{if(window.confirm('Encerrar a edição sem campeão e arquivar somente os resultados já publicados?'))command({action:'finish',run:shared.run,report:shared.report})}}>Arquivar edição interrompida</Btn></div>}
  </Panel>
  function switchMode(m){if(busy)return;if(m!==mode){session?.stream?.dispose();Session(null);Step(0);Paused(false)}if(m==='league'&&!league)setData(d=>({...d,league:newLeague(d.teams)}));Mode(m);Selected('');Tab('cup');FriendlyResult(null);}
  function finish(s){if(!s||s.done||completeRef.current===s.result.id)return;
@@ -7018,7 +7020,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   window.addEventListener('keydown',key)
   return ()=>window.removeEventListener('keydown',key)
  },[ready,busy])
- const nav=[TABS[0],...pins.map(k=>TABS.find(t=>t[0]===k)),...TABS.slice(1).filter(t=>!pins.includes(t[0]))];
+ const nav=[TABS[0],...pins.map(k=>TABS.find(t=>t[0]===k)),...TABS.slice(1).filter(t=>!pins.includes(t[0])),...(official?[ORG_TAB]:[])];
  React.useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});More(false)},[tab,mode]);
  const [more,More]=useState(false);const [resetOpen,ResetOpen]=useState(()=>location.hash==='#reiniciar'),[resetError,ResetError]=useState('');
  function closeReset(){ResetOpen(false);if(location.hash==='#reiniciar')window.history.replaceState(null,'',location.pathname+location.search);}
@@ -7052,7 +7054,8 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  <div className="modes"><button aria-pressed={!isLeague} disabled={busy} onClick={()=>switchMode('cup')}><Trophy size={15}/>Copa tradicional</button><button aria-pressed={isLeague} disabled={busy} onClick={()=>switchMode('league')}><ChartNoAxesCombined size={16}/>Liga Tera</button></div>
  <div className="flex items-center justify-end gap-3"><span className="save-state" role="status">{status}</span><StudioEntry cupMode={!isLeague} onNext={playNext} canStart={!!next&&!busy&&!isLeague} session={isLeague?null:session} {...{step,paused,speed,radarState,tab}} teams={cupTeams} t={data.tournament} edition={data.edition} clubPhase={shared?.phase} past={data.cupArchive} settles={!!shared&&(shared.phase!=='running'||data.clubRun===shared.run)} identify={official?.identify}/><Btn onClick={()=>SettingsOpen(true)} aria-label="Configurações"><Settings size={17}/></Btn></div></div>
  <SiteNav {...{nav,tab,busy}} open={more} setOpen={More} go={v=>{Tab(v);More(false);window.scrollTo(0,0)}}/></header><main ref={content} tabIndex={-1} key={tab==='live'&&session?.kind==='demo'?'teams':tab} data-screen={tab} className="tera-main mx-auto max-w-[1500px] p-4 sm:p-6">{notice&&<div className="mb-4 flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm"><span>{notice}</span><Btn onClick={()=>Notice('')}><X size={14}/></Btn></div>}
- {tab==='cup'&&<>{control}{isLeague&&league&&t?<>
+ {tab==='org'&&<>{alerts}{organization}</>}
+ {tab==='cup'&&<>{!isLeague&&alerts}{isLeague&&league&&t?<>
   <div className="league-bar"><h2>Temporada {league.season}<small>Rodada {Math.min(38,next?.round||38)} de 38</small></h2>
    <div className="quick-path series-tabs" role="group" aria-label="Série">{DIVS.map(d=><button key={d} type="button" aria-pressed={div===d} onClick={()=>{Div(d);Selected('')}}>Série {d}</button>)}</div>
    <div className="quick-path view-tabs" role="group" aria-label="Ver">{[['table','Tabela'],['rounds','Rodadas'],['ratings','Notas']].map(([id,label])=><button key={id} type="button" aria-pressed={leagueView===id} onClick={()=>{showLeague(id);if(id==='rounds'&&next?.round)Round(next.round)}}>{label}</button>)}</div>
@@ -7346,11 +7349,12 @@ function TitleTimeline({history,league,teams}){
 
 const NAV_GROUPS=[['Elencos',['players','market','roster']],['Estatísticas',['impact','records','press']],['Arquivo',['history','hall']]];
 // Quatro destinos fixos à vista. O resto fica em três grupos, ou no Menu do celular.
+const ORG_TAB=['org','Organização',List]
 function SiteNav({nav,tab,busy,open,setOpen,go}){
  const [group,Group]=useState(''),root=useRef(null)
  const by=new Map(nav.map(x=>[x[0],x]))
  const main=[...new Set([...nav.slice(0,3).map(x=>x[0]),'cup','friendly','live','teams'])].slice(0,4)
- const current=main.includes(tab)?'':by.get(tab)?.[1]
+ const current=main.includes(tab)?'':by.get(tab)?.[1],org=by.get('org')
  useEffect(()=>{
   if(!group)return
   const away=e=>{if(!root.current?.contains(e.target))Group('')}
@@ -7358,7 +7362,7 @@ function SiteNav({nav,tab,busy,open,setOpen,go}){
   document.addEventListener('pointerdown',away);document.addEventListener('keydown',key)
   return()=>{document.removeEventListener('pointerdown',away);document.removeEventListener('keydown',key)}
  },[group])
- React.useLayoutEffect(()=>slideTab(root.current,root.current.querySelector('.nav-main>button[aria-current],.nav-label[data-current=true]')),[tab,current])
+ React.useLayoutEffect(()=>slideTab(root.current,root.current.querySelector('.nav-main>button[aria-current],.nav-label[data-current=true],.nav-org[aria-current]')),[tab,current])
  const item=v=>{const [id,label,Icon]=by.get(v);return <button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>{Group('');go(id)}}><Icon size={20}/><span>{label}</span>{id==='live'&&busy&&<i className="on-air"/>}</button>}
  const move=e=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return
@@ -7371,7 +7375,8 @@ function SiteNav({nav,tab,busy,open,setOpen,go}){
   <div className="nav-main">{main.map(item)}<button type="button" className="nav-menu" data-current={!!current} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<List size={20}/>}<span>{open?'Fechar':current||'Menu'}</span></button></div>
   <div className="nav-groups">{NAV_GROUPS.map(([name,ids])=>{const inside=ids.includes(tab)&&!main.includes(tab);return <div key={name} className="nav-group" data-open={group===name}>
    <button type="button" className="nav-label" data-current={inside} aria-expanded={group===name} onClick={()=>Group(group===name?'':name)}><span>{inside?by.get(tab)[1]:name}</span><ChevronRight size={16}/></button>
-   <div className="nav-pop"><small>{name}</small>{ids.map(item)}</div></div>})}</div>
+   <div className="nav-pop"><small>{name}</small>{ids.map(item)}</div></div>})}
+   {org&&<button type="button" className="nav-org" aria-current={tab==='org'?'page':undefined} onClick={()=>{Group('');go('org')}}>{org[1]}</button>}</div>
  </nav>
 }
 function useDesktop(){

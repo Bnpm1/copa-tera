@@ -33,13 +33,14 @@ const login = async (n) => {
   await p.locator('[name=login]').fill(users[n].login)
   await p.locator('[name=password]').fill(users[n].password)
   await p.locator('[name=password]').press('Enter')
-  await button(p, 'Sair').waitFor()
+  await (n ? button(p, 'Sair') : p.locator('.tera-header')).waitFor()
   return p
 }
 try {
   const host = await login(0)
   if (await button(host, 'Publicar 13 clubes').count()) await click(host, 'Publicar 13 clubes')
   if (await button(host, 'Reabrir preparação').count()) await click(host, 'Reabrir preparação')
+  await click(host, 'Organização')
   await host.getByText(/Escalações confirmadas/).waitFor()
   if (process.argv.includes('--seed')) {
     console.log('13 clubes publicados')
@@ -253,7 +254,11 @@ try {
     await a.getByText(/^Arquivo #/).waitFor()
     await host.keyboard.press('Escape')
     await click(host, 'Campeonato')
-    await click(host, 'Reabrir preparação')
+    await click(host, 'Coroar campeão e encerrar')
+    await host.getByRole('dialog').waitFor()
+    await host.keyboard.press('Escape')
+    await host.getByText(/^Edição #\d+ encerrada/).waitFor()
+    await click(host, 'Organização')
     await host.getByText(/TeraClub · Preparação/).waitFor()
     assert.deepEqual(errors, [])
     console.log('Placar, arquivo e reabertura OK')
