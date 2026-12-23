@@ -495,15 +495,41 @@ Correção junto: `scripts/balance.mjs` parava o `npm run build` por falta de um
 
 ---
 
+# Etapa 5: notas depois do movimento e das cerimônias
+
+Notas dadas por mim, com os mesmos seis pilares.
+
+| Tela | Antes | Etapa 5 | O que mudou |
+|---|---|---|---|
+| 1. Navegação e abas dos três sites | 7,5 | 8,0 | A linha ciana desliza da aba antiga para a nova |
+| 6. Jogadores | 8,2 | 8,4 | O pódio entra na ordem 3º, 2º, 1º |
+| 7. Mercado | 8,0 | 8,8 | As cartas se cruzam, batem no meio e param no clube novo, com "Troca feita" |
+| 8. Artilharia e Elencos | 8,0 | 8,2 | O mesmo pódio |
+| 10. Almanaque | 7,9 | 8,4 | A Bola de Ouro revela as cartas uma a uma, com confete no fim |
+| 13. Hall da Fama | 7,9 | 8,8 | Taça grande com brilho lento e confete dourado ao abrir |
+| 19. Importar por IA | 7,9 | 8,6 | Luz de leitura com rastro e cartas surgindo uma a uma |
+| 20. Central de trocas | 8,1 | 8,5 | Os rostos trocam de lado ao aceitar; propostas aceitas mostram o clube novo de cada um |
+| 24. Chaveamento da Tera TV | 8,2 | 8,4 | A taça acende quando há campeão |
+| 26. Jogadores da partida | 8,0 | 8,2 | Os destaques entram em ordem, só ao abrir a aba |
+| 28. Artilharia da Tera TV | 8,0 | 8,2 | Os líderes entram por último |
+
+A festa do campeão, que não tinha nota própria, agora segue uma ordem: taça, luz, clube e premiados com a carta. Na Tera TV ela segue a mesma ordem, com os premiados ainda em texto.
+
+Correção junto: no Mercado, escolher dois jogadores apagava a tela inteira. A função `ComparePlayers` tinha sido removida por engano na Etapa 3 e voltou.
+
+---
+
 # Para retomar em outra conversa
 
-- **Estado:** as seis fases do projeto estão prontas neste branch. As Etapas 1 a 4 desta crítica estão prontas. A Etapa 4 **aguarda aprovação**. A próxima é a Etapa 5.
+- **Estado:** as seis fases do projeto estão prontas neste branch. As cinco etapas desta crítica estão prontas. A Etapa 5 **aguarda aprovação** e é a última.
 - **Uma etapa por vez**, com capturas de antes e depois, e parar para aprovação.
 - **Preferências:** só computador, visual limpo e ousado sem poluição, respostas em português simples.
 - **O que a Etapa 1 deixou pronto para usar:** em `neo.css`, as seções "Linha de lista" e `.empty-state`; em `App.jsx`, `Empty` e `qtd(n,um,varios)`; em `tv/public/desk.js`, `empty()`. Mínimo de 13 px, menos nas cartas e no campo.
 - **O que a Etapa 2 deixou pronto para usar:** em `neo.css`, `.one-bar` (barra única de 44 px), `.face` (rosto redondo com aro do clube), `.tag` e `.mirror` (barra dupla do centro); em `App.jsx`, `Face`, `athleteOf` e `headline`; em `tv/public/desk.js`, `face()` e `card()`; em `pitch.js`, `brighten()`. O placar da TV já recebe foto e OVR de cada atleta. Não use `--a` como cor: `broadcast.css` reserva esse nome para porcentagem.
 - **O que a Etapa 3 deixou pronto para usar:** em `App.jsx`, `Stand` (pódio com cartas), `RowFace`, `MatchBest` (craque), `duelTones` e `dec`; em `neo.css`, `.stand`, `.face-rows`, `.face-duel`, `.mvp-card`, `.plates` e `.who`; em `pitch.js`, `apart()` (separa duas cores parecidas); em `desk.js`, `round()` e `moments()`. `studioCup()` também monta o relatório salvo no Firebase: foto e OVR entram só na transmissão, em `publicRanking`.
 - **O que a Etapa 4 deixou pronto para usar:** `StadiumArt` (`src/Stadium.jsx`); em `App.jsx`, `Arena` (palco do jogo), `MoreMenu`, `GameReport`, `ClubSheet`, `CrestRow`, `Standings`, `Bracket` e `homeTones`; em `viewer.js`, `gameCard()`, `bracket()` e `wires()`; em `neo.css`, `.game-card`, `.cup-tree`, `.bet-game`, `.home-pitch` e `.axes`.
+- **O que a Etapa 5 deixou pronto para usar:** em `tv/public/motion.js`, `calm()`, `slideTab()` e `arrive()`; em `App.jsx`, `GrandCup` e `Confetti` (com `gold`); em `neo.css`, a seção "Etapa 5". Animação nova precisa entrar também no bloco "Reduzir animações", no fim do arquivo. Arquivo novo em `tv/public` precisa entrar na lista `assets` de `tv/server.js`.
+- **Ideias de movimento que ficaram de fora:** moedas ao ganhar, cotação piscando, setor do campo aceso ao arrastar.
 - **Roteiros de navegador:** a Copa agora abre com login. `cards`, `titulares`, `identity`, `rates`, `table-pc` e o caminho rápido de `saidas-amistoso` passaram numa página local sem login. Os `club-*.mjs` foram ajustados às telas novas, mas não rodaram: precisam do emulador do Firebase.
 - **Falta e cartão:** no jogo, `side` e `name` são de quem sofreu. Quem levou o cartão é o outro lado.
 - **Testes de navegador antigos:** `scripts/check.cjs`, `visual-regression.cjs` e `tv.cjs` param antes das telas desta etapa, em passos de versões anteriores (criar campeonato, `.squad-pulse`, entrar na sala).

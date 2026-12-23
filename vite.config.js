@@ -61,7 +61,7 @@ function deferredScreens(){
   matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard FavoritePairs',
   replay:'ReplayPitch radarPlanner buildRadarTimeline planLiveMatch liveWindow',
   host:'Studio sendStudio publicStats studioReport studioInfo studioFrame',
-  studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium AwardReveal Confetti'
+  studio:'Setup StudioDialog StudioChat SignalHistory SavePanel Podium'
  }
  const modules=new Map()
  return {

@@ -277,7 +277,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
               issue = problem(p),
               fixed = slot && locked(p, slot)
             return (
-            <div key={i} data-issue={!!issue}>
+            <div key={i} data-issue={!!issue} style={{ '--i': i }}>
               <Card
                 team={team}
                 index={team.players.indexOf(slot)}

@@ -27,6 +27,11 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
   const [query,search]=useState('')
   const [decision,setDecision]=useState('')
   const [own,mine]=useState(false)
+  // Proposta aceita agora: os rostos trocam de lado quando o servidor confirma.
+  const [accepted,accept]=useState('')
+  const dealt=state.offers.some(o=>o.id===accepted && o.status==='accept')
+  const dealtRow=React.useRef(null)
+  React.useEffect(()=>{ if(dealt) dealtRow.current?.scrollIntoView({block:'nearest'}) },[dealt])
   const matches=filterHistory(history || [],state.clubs,team.id,query,decision,own)
   const proposals=React.useRef(null)
   React.useEffect(()=>{
@@ -74,17 +79,21 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
     </section>
   }
   // O jogador pode já ter mudado de clube quando a proposta aparece no histórico.
-  const person = (id, name, club) => {
+  const person = (id, name, club, moved) => {
     const home = state.clubs.find(t => t.id === club)
     const player = state.clubs.flatMap(t => t.players).find(p => p.id === id)
     return <div className="deal-side" key={club}>
       {home && <Face team={home} player={player || { id, name, pos: '' }} size={48} />}
-      <div><b>{name}</b><small>{home?.name || club}</small></div>
+      <div><b>{name}</b><small>{moved && 'agora no '}{home?.name || club}</small></div>
     </div>
   }
-  const deal = (o) => <div className="deal-pair">
-    {person(o.out, o.names[0], o.from)}<Shuffle size={26} />{person(o.want, o.names[1], o.to)}
-  </div>
+  const deal = (o) => o.status === 'accept'
+    ? <div className="deal-pair" data-dealt={dealt && o.id === accepted}>
+      {person(o.want, o.names[1], o.from, true)}<Shuffle size={26} />{person(o.out, o.names[0], o.to, true)}
+    </div>
+    : <div className="deal-pair">
+      {person(o.out, o.names[0], o.from)}<Shuffle size={26} />{person(o.want, o.names[1], o.to)}
+    </div>
   return (
     <>
       <section>
@@ -107,7 +116,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
                 : <div className="swap-card" data-empty="true"><span>Escolha um titular abaixo</span></div>}
             </div>
           ))}
-          <div className="swap-mid">
+          <div className="swap-mid" data-ready={!!(left && right)}>
             <Shuffle size={56} />
             {gap !== null && <p className="swap-gap"><strong data-sign={Math.sign(gap)}>{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</strong>de OVR para o seu time</p>}
             <button
@@ -205,7 +214,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
           <p>Escolha um titular de cada clube acima e envie a primeira.</p>
         </div>}
         {visible.map((o) => (
-            <article key={o.id} className={'deal-row' + (o.status === 'pending' ? ' pending-trade' : '')}>
+            <article key={o.id} ref={o.id === accepted ? dealtRow : undefined} className={'deal-row' + (o.status === 'pending' ? ' pending-trade' : '')}>
               {deal(o)}
               <div className="deal-state">
                 {o.status === 'pending' && o.to === team.id ? <span className="tag">Aguardando sua resposta</span>
@@ -232,7 +241,7 @@ export default function Trades({ Card, Face, badge, state, team, locked, act, ad
                         confirm(o.from + ' · ' + o.names[0] + ' ⇄ ' + o.to + ' · ' + o.names[1] + '?') &&
                         confirm('Concluir agora? As duas escalações precisarão de nova confirmação.')
                       )
-                        act({ action: 'accept', id: o.id })
+                        act({ action: 'accept', id: o.id }, () => accept(o.id))
                     }}
                   >
                     Aceitar

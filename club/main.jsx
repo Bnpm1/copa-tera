@@ -20,6 +20,7 @@ import crests from '../src/official-crests'
 import { PlayerFoil, PlayerPortrait } from '../src/PlayerFoil'
 import { artFinder } from '../src/card-art'
 import { StadiumArt } from '../src/Stadium'
+import { slideTab } from '../tv/public/motion'
 import { limBadge } from '../tv/public/limoeiro'
 import '../tv/public/lineup.css'
 import { options, compress } from './editor'
@@ -107,6 +108,8 @@ function Club({ session }) {
     [editing, edit] = useState(false),
     [busy, wait] = useState(false),
     [message, notify] = useState('')
+  const nav = React.useRef(null)
+  React.useLayoutEffect(() => slideTab(nav.current, nav.current?.querySelector('[aria-current]')), [page])
   function tab(index) {
     openInbox(0)
     go(index)
@@ -266,7 +269,7 @@ function Club({ session }) {
           </div>
           {page === 0 && <Card team={team} player={star} />}
         </div>
-        <nav aria-label="TeraClub">
+        <nav ref={nav} aria-label="TeraClub">
           {tabOrder.map((i) => {
             const t = tabs[i],
               Icon = icons[i]

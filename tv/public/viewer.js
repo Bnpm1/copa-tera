@@ -3,6 +3,7 @@ import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {photoURL} from './photos.js'
 import {createOverlay,dangerWatch,noticeFor} from './events-overlay.js'
 import {desk} from './desk.js'
+import {slideTab,arrive} from './motion.js'
 import {directLink} from './direct.js'
 import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
@@ -34,6 +35,7 @@ function club(el,team){
  el.replaceChildren(badge(team.id,team.name),node('span',team.name))
 }
 function select(tab){
+ const opened=view!==tab
  view=tab
  const available=!!cup?.games.length
  const extra=panel.select(tab)
@@ -51,6 +53,9 @@ function select(tab){
  if(view==='stats'&&$('#stats').hidden){$('#stats').classList.add('opening');setTimeout(()=>$('#stats').classList.remove('opening'),900)}
  $('#stats').hidden=view!=='stats'
  $('#match').classList.toggle('stats-only',view==='stats')
+ slideTab($('nav'),$('nav [aria-pressed=true]'))
+ // A transmissão entra direto, para não pesar no campo.
+ if(opened&&view!=='live')arrive(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
  if(view==='live'&&current)paint(performance.now())
 }
 document.querySelector('nav').addEventListener('keydown',e=>{

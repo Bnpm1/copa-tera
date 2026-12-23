@@ -132,6 +132,8 @@ export function desk(send,badge){
   filter()
  }
  let stripAt=0
+ // A tela é refeita a cada dado novo. O tempo desde a abertura faz a entrada seguir, sem recomeçar.
+ let openedAt=0
  // Cada lance com o minuto do texto e com o atleta citado primeiro (no gol, quem marcou).
  // Em falta e cartão, o lado que chega do jogo é o de quem sofreu.
  function moments(){
@@ -414,6 +416,8 @@ export function desk(send,badge){
  function render(){
   root.hidden=!active()
   if(root.hidden)return
+  const since=performance.now()-openedAt
+  root.classList.toggle('opening',since<1200);root.style.setProperty('--since',Math.round(since)+'ms')
   const field=root.querySelector('.player-tools input')
   const cursor=field&&field===document.activeElement?[field.selectionStart,field.selectionEnd]:null
   root.replaceChildren()
@@ -435,7 +439,7 @@ export function desk(send,badge){
   identify(nick,password,create){entry={nick,password,create};session.set(null)},
   watch(id){return entry?{type:'watch',id,...entry}:{type:'watch',id,session:session.get()}},
   signOut(){entry=null;session.set(null)},
-  select(t){if(t!==tab){tab=t;render()}return active()},
+  select(t){if(t!==tab){tab=t;openedAt=performance.now();render()}return active()},
   receive(d){
    if(d.type==='account'){entry=null;session.set(d.session);message='';return}
    if(d.type==='wallet'){
