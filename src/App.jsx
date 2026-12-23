@@ -6779,7 +6779,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
    if(!active)return;
    setData(d=>{
     const aligned=alignOfficialSave(d,shared),history=sharedHistory(aligned,shared);
-    const edition=!aligned.tournament&&shared.phase==='preparation'?shared.nextEdition:aligned.edition;
+    const edition=!aligned.tournament&&shared.phase!=='running'?shared.nextEdition||aligned.edition:aligned.edition;
     if(aligned===d&&edition===d.edition&&JSON.stringify(history)===JSON.stringify(d.history))return d;
     return {...aligned,edition,history};
    });
@@ -6932,6 +6932,21 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   if(!title)setData(next)
   Award({edition:entry.edition,label:'Copa Tera • Edição #'+entry.edition,team:teamOf(next.teams,entry.championId),awards:editionAwards(t),goals:goalLog(t),clips:goalLog(t,true),highlights:editionHighlights(t)})
  }
+ // Fechar a cerimônia encerra a edição. Só depois de o servidor confirmar o campeão a página é limpa.
+ const [closing,Closing]=useState(false)
+ useEffect(()=>{
+  if(!closing)return
+  if(!completed||!title||isLeague){Closing(false);return}
+  if(official&&(!shared||publishing||official.offline||shared.phase==='running'&&data.clubRun===shared.run))return
+  Closing(false)
+  const leave=async()=>{
+   if(official&&shared.phase==='closed'&&Number(shared.report?.edition)===Number(data.edition)&&!await command({action:'reopen'}))return
+   setData(d=>({...closeEdition(d),clubRun:null,frozenTeams:null}));Selected('')
+   if(session?.kind==='cup'&&session.done){Session(null);Step(0)}
+   Notice('Edição #'+title.edition+' encerrada. '+title.champion+' está no Hall da Fama.')
+  }
+  leave()
+ },[closing,shared?.version,publishing,official?.offline,completed])
  async function endCurrentCup(){if(batch||isLeague||!data.tournament||completed||(busy&&(session?.kind!=='cup'||session.mode!=='cup')))return;if(!window.confirm('Encerrar a edição #'+data.edition+' sem campeão e iniciar uma nova? A chave atual será descartada. Os palpites pendentes serão reembolsados, e o progresso dos atletas e o Hall da Fama serão preservados.'))return;if(official&&(!shared||data.clubRun!==shared.run||!await command({action:'finish',run:shared.run,report:publicReport(data.tournament,data.edition)})))return;
  if(session?.mode==='cup'&&session.kind==='cup'){completeRef.current=session.result.id;session.stream?.dispose();Session(null);Paused(false);Step(0);}setData(cancelCup);Selected('');Tab('cup');SetupOpen(false);Notice('Campeonato encerrado sem campeão. Escolha o formato e clique em Criar campeonato para iniciar a próxima edição.');}
  function add(item){if(busy)return;setData(d=>saveClubs(d,false,item.kind==='club'?[...d.teams,item.team]:d.teams.map(t=>t.id===item.club?{...t,players:[...t.players,item.p]}:t)));Notice('Inscrição concluída.');}
@@ -7047,7 +7062,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   {leagueView==='rounds'?<Panel className="p-5"><RoundDesk key={div} {...{teams,t,round,Round,current,choose,div}}/></Panel>:leagueView==='ratings'?<LeagueRatings key={div+league.season+selected} t={t} current={current} teams={teams}/>:<><Panel className="p-5"><Standings key={div} t={t} teams={teams} div={div}/></Panel>
   <div className="league-drawers"><TableTrend key={div} {...{div,t,teams}}/><Forecast key={div+league.season+":"+t.games.filter(g=>g.result).length} {...{t,teams,div}}/><LeagueChanges league={league}/>{t.games.some(g=>g.result)&&<details className="ct-box"><summary>Destaques da campanha</summary><SeasonDigest {...{t,teams}}/></details>}<LeagueMoves {...{league,div,teams}}/></div></>}</>
  :<>{t?<><Arena data={data} home={teamOf(teams,ids[0])} away={teamOf(teams,ids[1])} match={current} onStart={(q,m)=>{Selected(current.id);launch(teamOf(teams,ids[0]),teamOf(teams,ids[1]),current,q,m)}} onNext={next&&(()=>choose(next.id))} {...{speed,setSpeed:SpeedSet,drama,setDrama:Drama,busy}}
-   action={completed&&<Btn gold disabled={busy} onClick={crown}><Trophy size={18}/>{title?'Rever cerimônia':'Finalizar e coroar campeão'}</Btn>}
+   action={completed&&<Btn gold disabled={busy||closing} onClick={crown}><Trophy size={18}/>{closing?'Encerrando a edição…':'Coroar campeão e encerrar'}</Btn>}
    head={<header className="duel-head"><h1>Edição #{data.edition}</h1><progress max={t.games.length||1} value={finishedCount} aria-label="Jogos concluídos"/><span>{finishedCount} de {t.games.length} jogos</span>
     <MoreMenu label="Mais ações da edição"><p><b>{FORMATS[t.format].replace(' • ',', ')}</b></p><p>Copa equilibrada: o desempenho individual conta e a força média dos titulares fica próxima entre os clubes.</p>{!completed&&<Btn className="text-red-300" disabled={!!batch||busy&&(session?.kind!=='cup'||session.mode!=='cup')} onClick={endCurrentCup}>Cancelar edição sem campeão</Btn>}</MoreMenu></header>}/>
   {completed&&title&&<section className="cup-start"><div><h2>Próxima edição</h2><p>{title.champion} já está no Hall da Fama.</p></div>{cupSetup}</section>}
@@ -7055,7 +7070,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   <Bracket t={t} teams={teams} selected={current?.id} onSelect={choose} view={view} setView={View}/>
   {finishedCount>0&&<details className="ct-box"><summary>Destaques da campanha</summary><SeasonDigest {...{t,teams}}/></details>}</>
  :<><section className="cup-start" data-first="true"><div><h1>Edição #{data.edition}</h1><p>{teams.length} clubes inscritos. Escolha o formato e monte a chave.</p></div>{cupSetup}</section><div className="overview">
- {data.history[0]&&<section className="champion"><div><small><Medal size={18}/>Campeão da edição #{data.history[0].edition}</small><h2>{data.history[0].champion}</h2><p>{data.history[0].creator}</p><button onClick={()=>Tab('hall')}>Hall da Fama</button></div><TeamCrest team={teamOf(teams,data.history[0].championId)} size={118}/></section>}
+ {data.history[0]&&<section className="champion"><div><small><Medal size={18}/>Campeão da edição #{data.history[0].edition}</small><h2>{data.history[0].champion}</h2><p>{data.history[0].creator||teamOf(teams,data.history[0].championId)?.creator}</p><button onClick={()=>Tab('hall')}>Hall da Fama</button></div><TeamCrest team={teamOf(teams,data.history[0].championId)} size={118}/></section>}
  <Panel className="p-5"><div className="flex items-center justify-between gap-2"><h3 className="font-bold">Clubes inscritos</h3><button className="text-sm text-amber-300" onClick={()=>Tab('teams')}>Ver elencos</button></div><div className="clubs">{teams.map(team=><div key={team.id} style={{'--club':team.color}} title={team.name}><TeamCrest team={team} size={52}/><span>{team.name}</span><small>OVR {strength(team).ovr.toFixed(1)}</small></div>)}</div></Panel></div></>}
  {data.cancelledCups?.length>0&&<details className="ct-box"><summary>Edições encerradas sem campeão</summary>{data.cancelledCups.map(c=><p key={c.edition}>Edição #{c.edition}, {FORMATS[c.format].replace(' • ',', ')}, {c.played} de {c.total} partidas disputadas</p>)}</details>}</>}
  {opened&&<GameReport r={opened} teams={teams} onClose={()=>OpenReport(null)}/>}</>}
@@ -7075,10 +7090,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  {missingTitles(data).map(x=><Btn key={x.edition} disabled={busy} gold onClick={()=>{if(window.confirm('Registrar '+x.champion+' no Hall da Fama sem reaplicar evolução?'))setData(d=>restoreTitle(d,x.edition))}}>Recuperar título da edição #{x.edition} · {x.champion}</Btn>)}
  <Hall history={data.history} league={league} teams={data.teams}/></>} {tab==='roster'&&<Roster go={()=>Tab('cup')} key={mode} fixtures={isLeague?league?.fixtures:null} teams={teams} t={analytics} onPlayer={onPlayer} onAdd={add} canAdd={!official&&!isLeague&&!busy} onCrest={updateCrest} busy={busy||!!official&&shared?.phase!=='preparation'}/>}
  </main>{setup&&<Setup teams={teams} previous={data.history.slice().sort((a,b)=>b.edition-a.edition)[0]} previousGames={data.cupArchive} format={format} onClose={()=>SetupOpen(false)} onCreate={createCup}/>}{card&&<Modal title="Carta oficial do atleta" onClose={()=>Card(null)}><PlayerCard {...card}/></Modal>} {award&&<Podium award={award} teams={isLeague?league.clubs:data.teams} close={()=>{
- if(!official&&award.edition!=null&&Number(award.edition)===Number(data.edition)){
-  setData(closeEdition);Selected('')
-  if(session?.kind==='cup'&&session.done){Session(null);Step(0)}
- }
+ if(award.edition!=null&&Number(award.edition)===Number(data.edition))Closing(true)
  Award(null)
 }}/>}{resetOpen&&<Modal title="Reiniciar competições" onClose={closeReset}>
  <div className="space-y-4 text-sm text-zinc-300">

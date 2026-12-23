@@ -30,14 +30,8 @@ export async function abrirCarreira(page,url,{importar=false}={}){
   original.teams[0].name='Clube Teste Legado'
   localStorage.setItem('copa-tera-v4',JSON.stringify(original))
  })
- page.once('dialog',async dialog=>{
-  if(dialog.type()==='confirm'&&dialog.message().startsWith('Publicar no Firebase o progresso')&&dialog.message().includes('13 clubes?'))await dialog.accept()
-  else await dialog.dismiss()
- })
- // A carreira é uma só para todos os administradores: só a primeira conta precisa criá-la.
- const criar=page.getByRole('button',{name:importar?/Importar.*navegador/:/Usar progresso publicado/})
- await criar.or(page.locator('.tera-header')).first().waitFor()
- if(importar||await criar.count())await criar.click().catch(async error=>{console.error((await page.locator('body').innerText()).slice(0,240));throw error})
+ // Sem carreira no Firebase, a própria página cria a primeira.
+ if(importar)await page.getByRole('button',{name:/Importar.*navegador/}).click()
  await page.locator('.tera-header').waitFor()
 }
 

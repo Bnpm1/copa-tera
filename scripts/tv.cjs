@@ -246,7 +246,7 @@ const assert=require('node:assert/strict');
   await host.getByLabel('Próximo premiado').click();
   await host.keyboard.press('Escape');
   await click('Campeonato');
-  await click('Finalizar e coroar campeão');
+  await click('Coroar campeão e encerrar');
   await host.getByLabel('Premiado anterior').click();
   await host.keyboard.press('Escape');
   await host.getByText(/No Hall da Fama/).first().waitFor();

@@ -166,7 +166,6 @@ small:not(:where(.player-foil *,.field *)){font-size:max(13px,.8em)}
 :root:root .tera-shell :is(.tera-gold,.play-goal),
 :root:root .club button.primary:not(#_),
 :root:root .tc-access form>button,
-:root:root .tc-access .start,
 :root:root body:has(>header) :is(#join button,#compose button,.tera-ticket>button){--face:linear-gradient(180deg,#5cebff,#1cc4ea);color:var(--on-cyan)!important;--icon-b:currentColor;box-shadow:none}
 :root:root .tera-shell .tera-btn.text-red-300{--face:#4a1730;color:#ffb3c9}
 @media(hover:hover){
