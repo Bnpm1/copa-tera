@@ -8,6 +8,7 @@ import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
 import {artFinder} from './card-art.js';
 import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
+import {apiBase as TV_ORIGIN} from './api-base.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {directLink} from '../tv/public/direct.js';
 import {slideTab,enter,calm} from '../tv/public/motion.js';
@@ -6512,7 +6513,6 @@ export function prepareCareer(value){
  return syncedCup(restoreCachorroOrelha(migrateRatings({...value,pool:value.pool||emptyPool(),friendlyDraft:value.friendlyDraft||uid()})))
 }
 // Only the current broadcast crosses the socket. Never serialize a session, save or future event.
-const TV_ORIGIN=import.meta.env.DEV||['127.0.0.1','localhost'].includes(globalThis.location?.hostname)?'http://127.0.0.1:8899':'https://tera-tv.onrender.com';
 function sendStudio(socket,packet){
  if(socket.readyState===WebSocket.OPEN&&socket.bufferedAmount<64000)socket.send(JSON.stringify(packet))
 }
