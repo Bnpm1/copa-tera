@@ -2820,6 +2820,26 @@ function radarPlanner(home,away,interval=true,compile=null){
     }
    }
   }
+  // Cada regra acima escolhe gente por conta própria. Aqui vale um limite só por time:
+  // quem passa dele sai da bola, mantendo o lado em que já fecha ou abre a jogada.
+  if(!restart&&!duelPreview&&focus){
+   const T=LIVE.crowd
+   for(const i of [0,1]){
+    const attacking=i===side,room=attacking?T.open:T.guard
+    const first=attacking?[support[0]]:[press[0],shield]
+    const rankOf=z=>overrides[z.id]?-2:first.includes(z)?-1:radarDistance(ps[z.id],b)
+    const near=team(i).filter(z=>z.p.pos!=='GOL'&&z.id!==focus&&radarDistance(ps[z.id],b)<room)
+     .sort((u,v)=>rankOf(u)-rankOf(v))
+    for(const z of near.slice(attacking?T.support:hunt?T.hunt:T.defend)){
+     if(overrides[z.id])continue
+     const to=ps[z.id],from=state.players[z.id],gap=radarDistance(to,b)
+     const ux=gap>1?(to.x-b.x)/gap:-d,uy=gap>1?(to.y-b.y)/gap:0
+     const aim=bound(b.x+ux*room,b.y+uy*room),dist=radarDistance(from,aim)
+     const t=Math.min(1,T.step/Math.max(1,dist))
+     ps[z.id]={x:lerpRadar(from.x,aim.x,t),y:lerpRadar(from.y,aim.y,t)}
+    }
+   }
+  }
   return spreadRadar(ps,active().map(z=>z.id),sides,Object.keys(overrides),49,8);
  }
  // Ninguém vira estátua com a bola rolando: quem não recebeu destino novo ataca

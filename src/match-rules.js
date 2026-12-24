@@ -87,6 +87,12 @@ export const LIVE = {
   },
   freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .37}, // cobrança direta
   pack: {relief: 0, screen: 1, trapper: 0, effort: .92}, // defensores em volta da bola
+  crowd: {       // quantos podem ficar em volta da bola; os outros abrem espaço
+    defend: 2, hunt: 3, // defensores na bola, e logo depois de perdê-la
+    support: 1,  // companheiros em apoio curto
+    guard: 110, open: 130, // distância mínima dos demais, sem e com a posse
+    step: 60,    // o quanto cada um se afasta por lance
+  },
   space: {reach: 26, react: .16, sharp: 5.2}, // mapa de espaço
 };
 
