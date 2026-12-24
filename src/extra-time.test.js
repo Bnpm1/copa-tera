@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceMatchEnd, breakAfter, clockLabel, EXTRA_TIME_MINUTES, extraTimePlaybackMs, minuteLabel, periodOf, shouldPlayExtraTime} from './extra-time.js';
+import {advanceMatchEnd, breakAfter, clockLabel, EXTRA_TIME_MINUTES, extraTimePlaybackMs, minuteLabel, periodOf, shouldPlayExtraTime, stoppageLabel, stoppageOf} from './extra-time.js';
 
 test('prorrogação vale para todo mata-mata da Copa, inclusive a preliminar', () => {
   assert.equal(shouldPlayExtraTime({kind:'cup',draw:false,stage:'Quartas de final'}), true);
@@ -40,4 +40,24 @@ test('há pausa no intervalo, antes da prorrogação e na troca de lado', () => 
   assert.equal(breakAfter({...marks, minute:60}), null);
   assert.equal(breakAfter(undefined), null);
   assert.equal(breakAfter(null), null);
+});
+
+test('o acréscimo anunciado é o do tempo em curso', () => {
+  // Primeiro tempo +1 e segundo +1: antes a placa somava os dois e mostrava +2.
+  const marks = {firstEnd:46, end:92};
+  assert.equal(stoppageOf({...marks, minute:46}), 1);
+  assert.equal(stoppageOf({...marks, minute:92}), 1);
+  assert.equal(stoppageLabel({...marks, minute:44}), '');
+  assert.equal(stoppageLabel({...marks, minute:45}), '+1 de acréscimo');
+  assert.equal(stoppageLabel({...marks, minute:60}), '');
+  assert.equal(stoppageLabel({...marks, minute:90}), '');
+  assert.equal(stoppageLabel({...marks, minute:91}), '+1 de acréscimo');
+  assert.equal(stoppageLabel({minute:0, firstEnd:45, end:90}), '');
+});
+test('a prorrogação tem o próprio aviso', () => {
+  const marks = {firstEnd:47, secondEnd:94, extraHalf:110, end:125};
+  assert.equal(stoppageLabel({...marks, minute:94}), '+2 de acréscimo');
+  assert.equal(stoppageLabel({...marks, minute:100}), 'Prorrogação');
+  assert.equal(stoppageLabel({...marks, minute:110}), 'Prorrogação · +1 de acréscimo');
+  assert.equal(stoppageLabel({...marks, minute:125}), 'Prorrogação');
 });

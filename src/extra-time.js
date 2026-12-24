@@ -26,6 +26,20 @@ export function minuteLabel(marks) {
   const limit = PERIOD_LIMITS[periodOf(marks)], minute = (marks?.minute ?? 0) - (marks?.minute ? periodOffset(marks) : 0);
   return minute > limit ? `${limit}+${minute - limit}'` : `${minute}'`;
 }
+// Acréscimo do tempo em curso. Sai dos próprios marcos, então vale também para partidas já salvas.
+export function stoppageOf({minute, firstEnd, secondEnd, extraHalf, end} = {}) {
+  const period = periodOf({minute, firstEnd, secondEnd, extraHalf});
+  const start = [0, 0, firstEnd ?? 45, secondEnd, extraHalf][period];
+  const stop = [0, firstEnd ?? 45, secondEnd ?? end, extraHalf ?? end, end][period];
+  return Math.max(0, (stop ?? 0) - (start ?? 0) - [0, 45, 45, 15, 15][period]) || 0;
+}
+// Aviso da placa: só aparece quando o tempo regulamentar daquele período acabou.
+export function stoppageLabel(marks) {
+  const added = stoppageOf(marks), period = periodOf(marks);
+  const extra = period > 2 ? 'Prorrogação' : '';
+  if (!added || !marks.minute || marks.minute - periodOffset(marks) < PERIOD_LIMITS[period]) return extra;
+  return (extra ? extra + ' · ' : '') + '+' + added + ' de acréscimo';
+}
 export function clockLabel(seconds, period = 1) {
   const time = Math.max(0, Math.floor(seconds + 1e-6)), limit = PERIOD_LIMITS[period] * 60, rest = time > limit ? time - limit : time;
   return (time > limit ? limit / 60 + '+' : '') + String(Math.floor(rest / 60)).padStart(2, '0') + ':' + String(rest % 60).padStart(2, '0');

@@ -1,5 +1,211 @@
 # Avaliação de direção de arte: Copa e Liga Tera, TeraClub e Tera TV
 
+## Nova avaliação completa (dezembro de 2026)
+
+Todas as telas foram abertas de novo no ambiente de teste (emuladores, contas e campeonatos de teste), em 1366 × 768, com algumas em 1920 px. Movimento (gol, pênaltis, sorteio, replay, festa, troca) visto em sequências de quadros. Usei os roteiros de `design:design-critique` e `design:accessibility-review`, mais o axe e um teste de teclado. **Só análise: nenhum código mudou.**
+
+**Aviso:** eu já tinha lido as notas antigas e ajudei a fazer boa parte das telas, então há viés. "Antes" é a última nota registrada de cada tela neste documento, vinda de rodadas diferentes. Uma diferença pequena (até 0,3) é variação de quem julga, não melhora nem piora. "—" quer dizer que a tela não tinha nota própria.
+
+### Resumo
+
+| Site | Telas | Antes | Agora | Em 9 ou mais |
+|---|---|---|---|---|
+| Copa e Liga Tera | 37 | 8,0 | 8,0 | 1 |
+| TeraClub | 10 | 8,1 | 8,2 | 0 |
+| Tera TV | 17 | 8,2 | 8,1 | 1 |
+| **Tudo** | 64 | **8,1** | **8,1** | 2 |
+
+As médias de "antes" e "agora" comparam só as telas que já tinham nota.
+
+**Os maiores ganhos agora:** carta oficial do atleta (cortada na janela), Times: Elenco (planilha), Ajustes, Pênaltis, Estúdio e Ir para. Três coisas se repetem em várias telas: conteúdo cortado abaixo da dobra em 768 px (C5, C23, C37, V3, V7, K7), pênaltis e finais de jogo/campeonato com pouca encenação, e telas de administração cheias de texto.
+
+### Antes e depois
+
+#### Copa e Liga Tera
+
+| Tela | Antes | Agora | Diferença |
+|---|---|---|---|
+| C1 Acesso da organização | 8,5 | **8,3** | -0,2 |
+| C2 Cabeçalho e menus | 7,8 | **8,0** | +0,2 |
+| C3 Ir para | 7,3 | **7,2** | -0,1 |
+| C4 Antes de criar a edição | 8,4 | **8,3** | -0,1 |
+| C5 Criar campeonato e sorteio | 7,3 | **7,4** | +0,1 |
+| C6 Campeonato: palco, chave e lista | 8,3 | **7,9** | -0,4 |
+| C7 Raio-X, titulares e retrospecto | 7,2 | **7,2** | 0 |
+| C8 Festa do campeão | 8,3 | **7,9** | -0,4 |
+| C9 Amistoso | 8,2 | **8,5** | +0,3 |
+| C10 Escolher clube | 8,2 | **8,6** | +0,4 |
+| C11 Ao Vivo sem partida | 8,4 | **8,5** | +0,1 |
+| C12 Apresentação da partida | 7,8 | **7,7** | -0,1 |
+| C13 Ao Vivo: jogo | 8,6 | **8,2** | -0,4 |
+| C14 Momento do gol | 9,0 | **9,0** | 0 |
+| C15 Fim de jogo | 8,9 | **8,7** | -0,2 |
+| C16 Fim de jogo: estatísticas, lances e replay | 7,3 | **7,3** | 0 |
+| C17 Súmula | 8,3 | **8,2** | -0,1 |
+| C18 Times: Identidade | 8,2 | **8,6** | +0,4 |
+| C19 Times: Tática | 7,4 | **7,6** | +0,2 |
+| C20 Times: Elenco | 7,3 | **7,0** | -0,3 |
+| C21 Jogadores | 8,5 | **8,7** | +0,2 |
+| C22 Comparação de atletas | 8,3 | **8,5** | +0,2 |
+| C23 Carta oficial do atleta | 8,2 | **6,8** | -1,4 |
+| C24 Mercado | 7,8 | **8,0** | +0,2 |
+| C25 Artilharia | 8,5 | **8,7** | +0,2 |
+| C27 Impacto e Dados | 7,3 | **8,2** | +0,9 |
+| C28 Almanaque | 8,0 | **8,3** | +0,3 |
+| C29 Imprensa | 8,2 | **8,7** | +0,5 |
+| C30 Histórico | 8,0 | **8,6** | +0,6 |
+| C31 Hall da Fama | 8,5 | **8,8** | +0,3 |
+| C32 Liga: tabela | 8,3 | **8,4** | +0,1 |
+| C33 Liga: rodadas e notas | 7,8 | **7,9** | +0,1 |
+| C34 Organização | 7,2 | **7,5** | +0,3 |
+| C35 Ajustes | 7,8 | **7,0** | -0,8 |
+| C36 Estúdio da transmissão | 7,8 | **7,1** | -0,7 |
+| C37 Telas vazias | 8,3 | **8,2** | -0,1 |
+| C38 Pênaltis (organizador) | — | **7,0** | — |
+
+#### TeraClub
+
+| Tela | Antes | Agora | Diferença |
+|---|---|---|---|
+| K1 Acesso dos presidentes | 8,7 | **8,6** | -0,1 |
+| K2 Meu clube | 8,3 | **8,5** | +0,2 |
+| K3 Editar clube | 7,9 | **8,3** | +0,4 |
+| K4 Minha escalação | 7,7 | **7,8** | +0,1 |
+| K5 Enquadrar foto | 7,8 | **8,4** | +0,6 |
+| K6 Tática | 8,2 | **8,1** | -0,1 |
+| K7 Importar por IA | 8,3 | **8,1** | -0,2 |
+| K8 Central de trocas | 8,3 | **8,1** | -0,2 |
+| K9 Aceite e fechamento da troca | 8,0 | **8,2** | +0,2 |
+| K10 Competições | 7,5 | **8,3** | +0,8 |
+
+#### Tera TV
+
+| Tela | Antes | Agora | Diferença |
+|---|---|---|---|
+| V1 Entrada | 8,0 | **8,4** | +0,4 |
+| V2 Espera e "a seguir" | 8,4 | **8,6** | +0,2 |
+| V3 Apresentação | 8,3 | **7,6** | -0,7 |
+| V4 Jogo ao vivo | 8,5 | **8,4** | -0,1 |
+| V5 Gol | 9,0 | **9,0** | 0 |
+| V6 Chat | 7,8 | **8,0** | +0,2 |
+| V7 Fim de jogo | 7,7 | **7,6** | -0,1 |
+| V8 Festa do campeão | 8,2 | **7,9** | -0,3 |
+| V9 Chaveamento | 7,7 | **8,0** | +0,3 |
+| V10 Estatísticas | 7,8 | **7,6** | -0,2 |
+| V11 Jogadores | 8,3 | **7,8** | -0,5 |
+| V12 Súmulas | 8,5 | **8,5** | 0 |
+| V13 Artilharia | 8,0 | **8,1** | +0,1 |
+| V14 Apostas | 8,0 | **8,2** | +0,2 |
+| V15 Sorteio | — | **8,0** | — |
+| V16 Pênaltis | — | **7,4** | — |
+| V17 Replay em câmera lenta | — | **8,3** | — |
+
+### O que falta para chegar a 9, do maior ganho para o menor
+
+Ganho = 9 menos a nota. No empate, vem antes a tela mais usada em dia de jogo.
+
+#### Copa e Liga Tera
+
+1. **C23 Carta oficial do atleta** (6,8, ganho 2,2): A carta fica cortada no fim da janela e a metade esquerda vazia; ela precisa aparecer inteira ao abrir. **Corrigido depois desta avaliação: a carta abre inteira (nota ainda não revista).**
+2. **C38 Pênaltis (organizador)** (7,0, ganho 2,0): Aproximar a câmera no batedor e no goleiro, com placar de cobranças grande e uma pausa de suspense.
+3. **C20 Times: Elenco** (7,0, ganho 2,0): Deixar de ser planilha: linha com carta e atributos, edição só ao clicar. **Feito depois desta avaliação: virou uma lista com rosto, atributos e OVR, com edição só ao clicar (nota ainda não revista).**
+4. **C35 Ajustes** (7,0, ganho 2,0): Separar em abas e guardar o texto técnico, que ocupa metade da janela e obriga a rolar. **Feito depois desta avaliação: três abas, com o texto técnico recolhido (nota ainda não revista).**
+5. **C36 Estúdio da transmissão** (7,1, ganho 1,9): Deixar um botão principal e os indicadores, e mandar os textos para uma ajuda recolhida.
+6. **C3 Ir para** (7,2, ganho 1,8): Juntar os 13 itens em grupos com título e já marcar o primeiro, para escolher com Enter.
+7. **C7 Raio-X, titulares e retrospecto** (7,2, ganho 1,8): Refazer "Apresentar titulares" sem caixas repetidas e sem texto menor que 12 px.
+8. **C16 Fim de jogo: estatísticas, lances e replay** (7,3, ganho 1,7): Escrever o nome dos clubes no lugar de "Mandante/Visitante" e cortar os seletores repetidos.
+9. **C5 Criar campeonato e sorteio** (7,4, ganho 1,6): Só liberar "Criar campeonato" e o aviso "10/10 definidos" depois da última revelação, e fazer o passo 2 caber em 768 px.
+10. **C34 Organização** (7,5, ganho 1,5): Dar um painel de "o que falta para começar" no lugar de listas de botões iguais.
+11. **C19 Times: Tática** (7,6, ganho 1,4): Trocar os blocos de explicação e acordeões por um painel visual e aumentar os alvos menores que 24 px.
+12. **C12 Apresentação da partida** (7,7, ganho 1,3): Esconder a coluna de controles durante a apresentação, para o campo ser o único foco.
+13. **C6 Campeonato: palco, chave e lista** (7,9, ganho 1,1): Redesenhar o modo Lista, que passa de 3.000 px com cartões em um quarto da largura, e aumentar o texto da chave.
+14. **C8 Festa do campeão** (7,9, ganho 1,1): Tirar o pódio gigante de trás do texto e encenar a entrada em passos (taça, elenco, prêmios), sem depender de setas.
+15. **C33 Liga: rodadas e notas** (7,9, ganho 1,1): Não repetir o palco grande acima de cada aba, que empurra o conteúdo.
+16. **C2 Cabeçalho e menus** (8,0, ganho 1,0): Dar aos submenus ícones e uma linha de apoio, em vez de caixas simples.
+17. **C24 Mercado** (8,0, ganho 1,0): Juntar vitrine, histórico e chamada da central em uma cena, sem a metade de baixo solta.
+18. **C13 Ao Vivo: jogo** (8,2, ganho 0,8): Mostrar cada lance em um lugar só, hoje ele se repete em três caixas e a lista fica lá embaixo.
+19. **C17 Súmula** (8,2, ganho 0,8): Alargar a janela, dar cara de aba a Resumo/Notas/Lances e colocar os craques no resumo.
+20. **C27 Impacto e Dados** (8,2, ganho 0,8): Aumentar os nomes do radar, que ficam pequenos e sobrepostos.
+21. **C37 Telas vazias** (8,2, ganho 0,8): Fazer o botão aparecer sem rolar em 768 px e variar a ilustração por tela.
+22. **C1 Acesso da organização** (8,3, ganho 0,7): Trocar o título "TeraClub" pelo nome da Copa, porque hoje parece que se entrou no site errado.
+23. **C4 Antes de criar a edição** (8,3, ganho 0,7): Encher o painel do campeão com taça e elenco e fazer os clubes inscritos aparecerem sem rolar.
+24. **C28 Almanaque** (8,3, ganho 0,7): Dar arte aos painéis de baixo (campanhas, sequências), que ainda são barras e tabela.
+25. **C32 Liga: tabela** (8,4, ganho 0,6): Encolher o palco do próximo jogo para a tabela aparecer inteira mais cedo.
+26. **C9 Amistoso** (8,5, ganho 0,5): Trocar os três zeros do primeiro confronto por uma chamada única de "primeiro encontro".
+27. **C11 Ao Vivo sem partida** (8,5, ganho 0,5): Mostrar no palco os escudos e cartas do próximo jogo, com o estádio em movimento leve.
+28. **C22 Comparação de atletas** (8,5, ganho 0,5): Fazer a comparação caber inteira em 768 px, com o botão de fechar visível.
+29. **C10 Escolher clube** (8,6, ganho 0,4): Marcar quem já é o adversário e mostrar força por setor além do OVR.
+30. **C18 Times: Identidade** (8,6, ganho 0,4): Abrir "Editar clube" em janela própria, em vez de esticar a página para mais de 2.000 px.
+31. **C30 Histórico** (8,6, ganho 0,4): Recolher os quatro filtros em uma barra menor, para os jogos subirem.
+32. **C15 Fim de jogo** (8,7, ganho 0,3): Tirar os seletores e botões de quadro que disputam atenção com a fita de replay.
+33. **C21 Jogadores** (8,7, ganho 0,3): Deixar a grade aparecer antes, com um pódio mais baixo.
+34. **C25 Artilharia** (8,7, ganho 0,3): Dar mais peso ao número de gols nas linhas de 4º em diante e animar a subida de posições.
+35. **C29 Imprensa** (8,7, ganho 0,3): Variar a arte das manchetes por tipo de notícia e ilustrar os bastidores.
+36. **C31 Hall da Fama** (8,8, ganho 0,2): Animar a entrada do campeão e mostrar os elencos campeões.
+
+#### TeraClub
+
+1. **K4 Minha escalação** (7,8, ganho 1,2): Alargar o campo, aumentar os 20 textos menores que 12 px e não cobrir o goleiro com a barra.
+2. **K6 Tática** (8,1, ganho 0,9): Trazer o campo para junto dos controles, mostrando o efeito de cada um sem rolar.
+3. **K7 Importar por IA** (8,1, ganho 0,9): Fazer a área de soltar o print caber inteira em 768 px, com um exemplo de print bom.
+4. **K8 Central de trocas** (8,1, ganho 0,9): Encurtar a página (mais de 2.000 px) e aumentar os nomes das cartas pequenas.
+5. **K9 Aceite e fechamento da troca** (8,2, ganho 0,8): Dar uma comemoração clara depois de "Fechar negócio": nos quadros só vi o aviso e a linha "Aceita".
+6. **K3 Editar clube** (8,3, ganho 0,7): Fechar com Esc e mostrar o uniforme e o estádio mudando ao vivo.
+7. **K10 Competições** (8,3, ganho 0,7): Mostrar a chave e os próximos jogos do clube com destaque, também na preparação.
+8. **K5 Enquadrar foto** (8,4, ganho 0,6): Mostrar ao lado a carta pronta com a foto recortada.
+9. **K2 Meu clube** (8,5, ganho 0,5): Impedir que a barra "Confirmar escalação" cubra o campo.
+10. **K1 Acesso dos presidentes** (8,6, ganho 0,4): Mostrar os escudos dos clubes na entrada.
+
+#### Tera TV
+
+1. **V16 Pênaltis** (7,4, ganho 1,6): Encher a tela com o gol e as cobranças, em vez do campo pequeno com a jogada em um canto.
+2. **V3 Apresentação** (7,6, ganho 1,4): Caber em 768 px: o campo e a carta do goleiro ficam cortados.
+3. **V7 Fim de jogo** (7,6, ganho 1,4): Subir o craque e o "a seguir" para a primeira tela, sem os controles no meio.
+4. **V10 Estatísticas** (7,6, ganho 1,4): Tirar a tabela "Por tempo" repetida e reduzir os mapas e seletores.
+5. **V11 Jogadores** (7,8, ganho 1,2): Explicar por que o craque 7,6 aparece na frente de notas 8,0 e esconder colunas de zeros.
+6. **V8 Festa do campeão** (7,9, ganho 1,1): Fazer a cerimônia caber em uma tela só, sem repetir o fim de jogo embaixo.
+7. **V6 Chat** (8,0, ganho 1,0): Trocar os botões quadrados de emoji por reações que sobem na tela.
+8. **V9 Chaveamento** (8,0, ganho 1,0): Mostrar a repescagem sem rolar e não cortar nome de clube.
+9. **V15 Sorteio** (8,0, ganho 1,0): Diminuir o vazio e aumentar o botão "Fechar".
+10. **V13 Artilharia** (8,1, ganho 0,9): Ocupar a tela quando há poucos dados, com cartas maiores.
+11. **V14 Apostas** (8,2, ganho 0,8): Animar o bilhete quando a aposta entra e quando ganha.
+12. **V17 Replay em câmera lenta** (8,3, ganho 0,7): Aproximar a câmera do lance e tirar o selo de cima do campo.
+13. **V4 Jogo ao vivo** (8,4, ganho 0,6): Recolher atraso, RTT e controles técnicos para um menu.
+14. **V1 Entrada** (8,4, ganho 0,6): Usar a metade direita, hoje só linhas de campo, com o que está passando agora.
+15. **V12 Súmulas** (8,5, ganho 0,5): Preencher a faixa do craque, larga e quase vazia.
+16. **V2 Espera e "a seguir"** (8,6, ganho 0,4): Dar movimento leve à espera e ao "a seguir", que ficam parados.
+
+### Acessibilidade (WCAG 2.1 AA)
+
+| Achado | Onde | Critério | Gravidade |
+|---|---|---|---|
+| Esc não fecha a gaveta "Dados do clube" | TeraClub, Editar clube | 2.1.1 (boa prática) | 🟡 |
+| Depois de Esc no submenu Elencos, o foco vai para o começo da página | Copa, cabeçalho | 2.4.3 | 🟡 |
+| Botão "×" do aviso sem nome para leitor de tela | Copa, faixa de aviso (várias telas) | 4.1.2 | 🟡 |
+| Um seletor sem nome | Times: Tática | 4.1.2 | 🟡 |
+| Nome falado diferente do texto visível | chave, rodadas da Liga, trocas, escalação, apostas | 2.5.3 | 🟢 |
+| Textos menores que 12 px | cartas da escalação (20) e das trocas (26), titulares (23), apresentação | legibilidade | 🟡 |
+| 18 alvos menores que 24 px | Times: Tática | 2.5.8 (WCAG 2.2) | 🟢 |
+| Falta título principal (h1) e há saltos de nível | várias telas da Copa e da TV | 1.3.1 | 🟢 |
+| Área que rola sem acesso por teclado | lista de lances (Ao Vivo e TV), Súmula | 2.1.1 | 🟢 |
+
+O que passou: o axe não apontou contraste reprovado (texto sobre imagem ele não mede, e não medi à mão); a ordem do Tab segue a tela na Copa e no TeraClub, com foco visível; a janela "Escolher clube" recebe o foco, prende o Tab, fecha com Esc e devolve o foco; Ajustes fecha com Esc. Em 1920 px o conteúdo fica centralizado e sem quebras nas telas conferidas.
+
+### O que não consegui ver
+
+- Som e narração.
+- A leitura real por IA (sem chave no teste): vi só o passo 1 do Importar, sem o recorte e a conferência.
+- Fim de temporada da Liga, acesso e rebaixamento.
+- Expulsão, lesão e intervalo (não apareceram nas capturas).
+- Picture-in-picture, conexão direta e TV em outra rede.
+- A fluidez real das animações: julguei por quadros em sequência, não por vídeo.
+- Firefox, Safari, celular (o pedido foi tamanho de computador), leitor de tela e a versão publicada.
+- Teclado na Tera TV.
+
+---
+
+## Avaliação da Etapa 5 e reavaliações anteriores
+
 Etapa 5 do [plano](PLANO-ETAPAS.md): **só avaliar e sugerir, nenhum código mudou.** Capturas novas do branch `claude/brave-mayer-caxnrj`, com emuladores e dados de teste, em 1366 px (e 1920 px onde o layout muda), julgadas junto com o código. São 61 telas e janelas, 6 pilares, meta 9.
 
 **Como ler as notas:** foram dadas antes de abrir a avaliação anterior. Quem avalia é o mesmo assistente que desenhou boa parte das telas, então há viés. O movimento foi julgado pelo código e por quadros parados, sem vídeo.
