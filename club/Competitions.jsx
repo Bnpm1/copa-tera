@@ -2,6 +2,7 @@ import { fixtureIds, sameFixture } from '../tv/club/fixtures'
 import { athlete, rankingById, highlights } from './retrospect'
 import React, { useState } from 'react'
 import { tacticalLineup } from '../tv/club/model'
+import { apiBase as tv } from '../src/api-base'
 
 const totals = ({g,a,j}) =>
   [g + (g === 1 ? ' gol' : ' gols'), a + (a === 1 ? ' assistência' : ' assistências'),
@@ -43,9 +44,6 @@ export default function Competitions({ state, team, badge, archive, run, admin, 
   const [view, show] = useState('edition')
   const [other, compare] = useState(null)
   const clubs = past?.clubs || state.clubs
-  const tv = ['127.0.0.1', 'localhost'].includes(location.hostname)
-    ? 'http://127.0.0.1:8899'
-    : 'https://tera-tv.onrender.com'
   const stages = new Map()
   report?.games.forEach((g, i) => {
     if (!stages.has(g.stage)) stages.set(g.stage, [])
