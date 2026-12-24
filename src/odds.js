@@ -1,7 +1,7 @@
 // Cotações antes do jogo e chances durante ele, com a mesma conta. Os números vêm de
 // partidas simuladas com times equilibrados e desiguais (scripts/ajustar-motor.mjs partidas gera, scripts/odds.mjs confere).
 const limit=(x,a,b)=>Math.min(b,Math.max(a,x))
-export const FIT={base:-0.067,gap:0.0408,level:0.0088,home:0.113}
+export const FIT={base:-0.053,gap:0.0417,level:0.0129,home:0.113}
 // Gols esperados de cada time em 90 minutos, a partir do OVR dos titulares.
 export function goalRates(home,away){
  const level=(home+away)/2-60

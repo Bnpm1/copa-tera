@@ -1674,9 +1674,13 @@ function* playMinutes(home,away,opts={}){
    const saveRead=(set?clamp((radius-Math.abs(movement))/90,0,.085):0)+
     (footBlock?.14*clamp((read-25)/60,.25,1)*clamp(available/.25,.6,1):0)
    const setForSecond=followUp&&last?.type==='save'&&available>.085&&plantGap<radius&&!uncovered
+   // Chute da entrada da área: conta o atributo de longe. Muito além disso, a vantagem some.
+   const outside=delivery||directFreeKick?0:clamp((range-LIVE.long.from)/30,0,1)*clamp((LIVE.long.to-range)/50,0,1)
+   const strikeSkill=(detailValue(p.detail,'lng')+detailValue(p.detail,'pow'))/2
+   play.outside=outside
    // Roll accuracy only. The draft is committed after the sweep.
    const accuracy=clamp(.45+(finish-65)*.0028+(170-range)*.00085-unstable*.16+
-    (clean?.028:0)-(finishStyle==='forte'?.026:0)+LIVE.shot.aim+(play.stance==='sai'?-LIVE.keeper.narrow:play.stance==='hesita'?LIVE.keeper.doubt:0)-Math.max(0,range-LIVE.shot.far)*LIVE.shot.fade,.08,.69)
+    (clean?.028:0)-(finishStyle==='forte'?.026:0)+LIVE.shot.aim+(play.stance==='sai'?-LIVE.keeper.narrow:play.stance==='hesita'?LIVE.keeper.doubt:0)-Math.max(0,range-LIVE.shot.far)*LIVE.shot.fade+outside*(LIVE.long.aim+(strikeSkill-60)*LIVE.long.skill),.08,.69)
    // A redirected header loses accuracy with distance and an unstable take-off.
    const inFrame=delivery?clamp(.52+quality*.15+(finish-60)*.002-
     (delivery.control==='cabeça'?.10+.12*unstable+clamp((range-78)*.0012,0,.19):0),.24,.74):
@@ -1689,7 +1693,7 @@ function* playMinutes(home,away,opts={}){
     const execution=clamp(1-u/inFrame+(finish-45)*.004+clamp((163-range)/620,-.12,.12)-unstable*.12,0,1)
     const sideAim=play.aimY??275
     const centre=275+clamp((point.y-275)*.07,-8,8)
-    const accuracyWeight=directFreeKick?.41+.59*execution:delivery?.24+.76*execution:execution*execution*LIVE.shot.place
+    const accuracyWeight=directFreeKick?.41+.59*execution:delivery?.24+.76*execution:execution*execution*LIVE.shot.place+outside*(1-execution*execution*LIVE.shot.place)*LIVE.long.place
     play.aimY=lerpRadar(centre,sideAim,accuracyWeight)
     play.openFlight=true
    }
@@ -1873,7 +1877,7 @@ function* playMinutes(home,away,opts={}){
    const [attempts,goals,expected]=priorTotals[kind]||[0,0,0]
    const offset=Math.log((goals+20)*(attempts-expected+20)/((expected+20)*(attempts-goals+20)))
    // Recalibrado com 420 partidas do motor atual (scripts/ajustar-motor.mjs partidas): [deslocamento, inclinação] por tipo.
-   const [shiftKind,slope]={rasteira:[.803,1.819],forte:[.95,1.619],colocada:[.309,1.046],cavadinha:[-.082,.796],free:[0,1.135],pen:[.583,.82],'cabeça':[-2.062,1.031],peito:[-.395,1.008],coxa:[-.657,.999]}[kind]||[0,1]
+   const [shiftKind,slope]={rasteira:[0.48,1.271],forte:[0.693,1.243],colocada:[0.065,0.979],cavadinha:[-0.216,0.739],free:[-0.314,1.144],pen:[0.541,0.761],'cabeça':[-2.68,1.128],peito:[-0.316,0.985],coxa:[-0.029,0.901]}[kind]||[0,1]
    const settled=logOdds+offset
    action.xG=+clamp(1/(1+Math.exp(-shiftKind-slope*settled)),.001,.999).toFixed(4)
    // Keep the kick and the match report on the same calibrated probability.
@@ -3553,7 +3557,7 @@ function radarPlanner(home,away,interval=true,compile=null){
    if((shot||cross)&&depth<470&&actor.id!==passer.id&&!e.assist&&!e.setupPass){const option=team(side).filter(z=>z.id!==state.owner&&z.id!==actor.id&&z.p.pos!=='GOL').map(z=>({z,v:state.players[z.id]})).filter(({v})=>attackDepth(v.x,side)>depth+40&&radarDistance(v,old)<290).sort((a,b)=>Math.abs(attackDepth(a.v.x,side)-Math.min(depth+130,550))-Math.abs(attackDepth(b.v.x,side)-Math.min(depth+130,550)))[0];if(option)receiveFrom(b,side,option.z.id,k+.8);}
    if((e.assist||e.setupPass)&&actor.id!==passer.id){receiveFrom(b,side,passer.id,k+.9);const receiverDepth=attackDepth(state.players[actor.id].x,side);if(receiverDepth<590&&attackDepth(state.ball.x,side)<590)forward(b,side,passer.id,Math.min(600,receiverDepth+95),y,k+1);}
    if(!e.throughBall||!through(b,side,actor.id,k+1.2))receiveFrom(b,side,actor.id,k+1.2,!!(e.assist||e.setupPass));
-   if(shot||cross)forward(b,side,actor.id,shot?e.strike?0:Math.max(Math.min(lerpRadar(LIVE.carry.min,LIVE.carry.max,Math.random()),attackDepth(state.ball.x,side)+LIVE.carry.step),Math.min(LIVE.carry.max,attackDepth(state.ball.x,side)+20)):Math.max(690,Math.min(845,attackDepth(state.ball.x,side)+45)),y,k+1.4);
+   if(shot||cross)forward(b,side,actor.id,shot?e.strike?0:Math.max(Math.min(lerpRadar(LIVE.carry.min,LIVE.carry.max,Math.random()**LIVE.carry.early),attackDepth(state.ball.x,side)+LIVE.carry.step),Math.min(LIVE.carry.max,attackDepth(state.ball.x,side)+20)):Math.max(690,Math.min(845,attackDepth(state.ball.x,side)+45)),y,k+1.4);
    else{const p=state.ball;carry(b,side,actor.id,bound(p.x+d*38,p.y+clamp(y-p.y,-45,45)),'Condução • '+actor.p.name+' • '+club,k+1.4,450);}
   }if(!b.length)add(b,clone(state.players),state.ball,state.owner,'Prepara o chute • '+actor.p.name,'hold',390,true);if(checkBuild(b,1))return
   const c=[];
@@ -3737,10 +3741,12 @@ function radarPlanner(home,away,interval=true,compile=null){
     const striking=ability(keeper.p,'keeper')+(e.glow||0)
     const base=e.stance==='sai'?LIVE.keeper.spread:e.stance==='hesita'?10:13
     const reach=clamp(base+(e.readTime||0)*(64+striking*.71)*LIVE.keeper.dive,base,62)
-    const dy=clamp(cross-from.y,-reach,reach)
+    // De longe a bola vem com mais força e curva: o goleiro chega um pouco mais tarde.
+    const late=1-(e.outside||0)*LIVE.long.late
+    const dy=clamp(cross-from.y,-reach*late,reach*late)
     seg.end.players[keeper.id].y=clamp(from.y+dy,215,335)
-    if(!e.penaltyPlan)seg.wide=LIVE.keeper.wide*(e.directFreeKick||delivery?LIVE.keeper.setPiece:1)*(e.stance==='sai'?1.4:e.stance==='hesita'?.7:1)*(.6+striking/160)
-    if(!e.penaltyPlan)seg.burst=LIVE.keeper.burst*(e.directFreeKick||delivery?.7:1)*(e.stance==='hesita'?.6:1)*(.75+striking/240)
+    if(!e.penaltyPlan)seg.wide=LIVE.keeper.wide*(e.directFreeKick||delivery?LIVE.keeper.setPiece:1)*(e.stance==='sai'?1.4:e.stance==='hesita'?.7:1)*(.6+striking/160)*late
+    if(!e.penaltyPlan)seg.burst=LIVE.keeper.burst*(e.directFreeKick||delivery?.7:1)*(e.stance==='hesita'?.6:1)*(.75+striking/240)*late
    }
   }
   }else if(e.type==='tackle'&&byId[e.other]&&!removed.has(e.other))acquire(c,1-side,e.other,k+2);

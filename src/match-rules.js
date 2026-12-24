@@ -41,10 +41,14 @@ export const LIVE = {
     fade: .0003, // queda da pontaria por unidade além de `far`
     chip: .2,    // cavadinha quando o goleiro sai
     place: .8,   // o quanto a bola vai no canto
-    aim: 0,      // pontaria geral
+    aim: -.1,    // pontaria geral
     carrier: .6, // chance de o portador perto do gol ser o finalizador da jogada
   },
-  carry: {min: 765, max: 905, step: 270}, // avanço antes do chute, em profundidade do campo
+  long: {        // chute de fora da área
+    from: 125, to: 285, // faixa de distância em que a vantagem vale
+    aim: .19, skill: .003, place: .5, late: .5, // pontaria, atributo de longe, canto e atraso do goleiro
+  },
+  carry: {min: 765, max: 905, step: 270, early: 1.7}, // avanço antes do chute, em profundidade do campo
   through: {     // bola enfiada
     value: .13,  // nota mínima (chance de gol × chegar primeiro)
     try: .33,     // frequência com que um passador médio arrisca
@@ -61,7 +65,7 @@ export const LIVE = {
   keeper: {
     dive: 1.27,   // alcance no tempo que ele tem para ler o chute
     track: .85,   // o quanto acompanha a bola antes do chute
-    wide: 1.8,    // corpo aberto na defesa
+    wide: 2.2,    // corpo aberto na defesa
     setPiece: .2, // quanto disso vale em falta direta e bola aérea
     burst: 2.4,   // arranque do salto em relação a quem corre livre
     hold: 1.4, steer: .3, flex: .16, // encaixe e quanto ele escolhe para onde vai o rebote
@@ -81,7 +85,7 @@ export const LIVE = {
     box: 1.15,   // dentro da própria área: acima de 1, arrisca mais o bote
     card: .16, danger: .2, lastMan: .2,
   },
-  freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .42}, // cobrança direta
+  freeKick: {from: 63, wide: 29, shoot: .72, goal: .074, aim: .37}, // cobrança direta
   pack: {relief: 0, screen: 1, trapper: 0, effort: .92}, // defensores em volta da bola
   space: {reach: 26, react: .16, sharp: 5.2}, // mapa de espaço
 };

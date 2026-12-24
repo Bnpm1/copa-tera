@@ -639,9 +639,10 @@ function* bakeRadarPaths(frames){
  previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,ready.receiver,ready.marker,...fixed],seg.kind==='carry'&&!seg.allowRetreat?carrier:null,null,ready.kind==='shootout'?20:ready.kind==='wall'?28:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}if(extra.length){const n=extra.length/(ids.length*2),buf=new Float32Array(seg.samples.length+extra.length);buf.set(seg.samples);buf.set(extra,seg.samples.length);seg.samples=buf;seg.samplesCount+=n;seg.duration+=n*dt;frame.duration+=n*dt;}seg.positionConfirmed=isReady();}
   // When a receiver is blocked, extend only this phase until a real contact is possible.
   const arrivalId=duel?.opponent||contactId||(seg.kind==='reset'?seg.end.owner:null),arrivalBall=duelCenter||contactBall||(seg.kind==='reset'?seg.end.ball:null),arrivalRadius=duel?27:21,nearRadius=duel?24:18,needsArrival=()=>arrivalId&&previous[arrivalId]&&(radarDistance(previous[arrivalId],arrivalBall)>arrivalRadius||!!duel&&radarDistance(previous[arrivalId],arrivalBall)<20);if(needsArrival()){const extra=[],maxExtra=600,approachStart=previous;
+ // Falta e reposição também tentam de novo, com os companheiros podendo ficar mais juntos.
  // Keep every successful original trajectory intact. If all 600 attempts
  // fail, discard only this unpublished extension and replan from its start.
- for(let attempt=0;attempt<(contactId?2:1)&&needsArrival();attempt++){
+ for(let attempt=0;attempt<(contactId?2:3)&&needsArrival();attempt++){
   previous=approachStart
   extra.length=0
   for(let k=0;k<maxExtra&&needsArrival();k++){
@@ -713,7 +714,7 @@ function* bakeRadarPaths(frames){
   const walls=ids.filter(id=>id!==arrivalId&&seg.sides[id]===seg.sides[arrivalId]).map(id=>previous[id])
   wanted[arrivalId]=radarRoute(a,target,walls,34.2)
  }
- previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,arrivalId,seg.start.owner],null,duel,ready?.kind==='shootout'?20:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}
+ previous=reserveRadarSpace(previous,wanted,ids,seg.sides,dt,[stationary,arrivalId,seg.start.owner],null,duel,ready?.kind==='shootout'?20:!contactId&&attempt?attempt>1?24:30:34);for(const id of ids)extra.push(previous[id].x,previous[id].y);if(k%8===0)yield -1;}
  }
  if(extra.length){const n=extra.length/(ids.length*2),old=seg.samples,buf=new Float32Array(old.length+extra.length);buf.set(old);buf.set(extra,old.length);seg.samples=buf;seg.samplesCount+=n;seg.duration+=n*dt;frame.duration+=n*dt;}}
   if(duel){const d=radarDistance(previous[duel.victim],previous[duel.opponent]);seg.challengeDistance=d;seg.challengeConfirmed=d>=19.9&&d<=27.01;const before=seg.duration,holdSteps=Math.max(4,Math.ceil(300/dt)),extra=new Float32Array(holdSteps*ids.length*2),last=seg.samples.slice(-ids.length*2);for(let k=0;k<holdSteps;k++){
