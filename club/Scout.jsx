@@ -1,6 +1,6 @@
 import { evolution } from './retrospect'
 import React, { useState } from 'react'
-import { DETAIL_GROUPS, tacticalLineup } from '../tv/club/model'
+import { DETAIL_GROUPS, tacticalLineup, squadNo } from '../tv/club/model'
 
 function grades(p) {
   let i = 0
@@ -166,6 +166,8 @@ export function Review({ current, team }) {
   tacticalLineup(team).forEach(({ player: p, pos }, i) => {
     const old = before.find((x) => x.player.id === p.id)
     if (!old) return
+    const previous = squadNo(current, old.player, i), number = squadNo(team, p, i)
+    if (number !== previous) changes.push(p.name + ' · camisa ' + previous + ' → ' + number)
     if (before[i].player.id !== p.id || old.pos !== pos)
       changes.push(p.name + ' · ' + old.pos + ' → ' + pos + ' (vaga ' + (i + 1) + ')')
     if ((old.player.photo || null) !== (p.photo || null))

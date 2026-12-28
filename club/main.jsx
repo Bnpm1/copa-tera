@@ -13,6 +13,7 @@ import {
   POSTERS,
   SHIRTS,
   squadNo,
+  originalShirt,
   portraitNames,
   playerPrefix,
 } from '../tv/club/model'
@@ -65,7 +66,7 @@ const findArt = artFinder(
 function Card({ team, player: p, pos = p.pos, index }) {
   const art = findArt(p)
   const number = squadNo(team, p, index ?? team.players.indexOf(p))
-  return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === number} />
+  return <PlayerFoil {...{ team, p, pos, art, number }} captain={POSTERS[team.id][2] === originalShirt(team,p,index)} />
 }
 function Face({ team, player, size = 40 }) {
   return <span className="face" style={{ '--size': size + 'px', '--club': team.color }}>

@@ -90,7 +90,7 @@ function returnLeg(t){
  return {...t,games:[...t.games,...t.games.map(g=>game('R'+(g.round+19)+'-'+g.id.split('-').at(-1),'Rodada '+(g.round+19),g.slots[1],g.slots[0],{round:g.round+19,draw:true}))]};
 }
 const isOfficial=id=>RAW.some(row=>row[0]===id);
-const clubFields=['manualXI','name','coach','strategy','gamePlans','rivalId','occupancy','creator','formation','motto','color','bg','groundName','crestData'];
+const clubFields=['manualXI','shirtNumbers','name','coach','strategy','gamePlans','rivalId','occupancy','creator','formation','motto','color','bg','groundName','crestData'];
 // Match by athlete ID, including across transfers. The destination owns all training data.
 function mirrorClubs(source,target){
  const incoming=new Map(source.filter(t=>isOfficial(t.id)&&target.some(z=>z.id===t.id)).map(t=>[t.id,t]));
@@ -296,17 +296,26 @@ const SHIRTS={
  REU:[1,2,4,5,3,6,7,8,9,10,11],TTS:[1,2,3,9,5,10,8,4,11,6,7]
 };
 function squadNo(t,p,i){
+ return t.shirtNumbers?.[p.id]??originalShirt(t,p,i)
+}
+function transferShirt(team,outgoing,incoming){
+ if(!team.shirtNumbers)return {}
+ const {[outgoing]:number,...rest}=team.shirtNumbers
+ return {shirtNumbers:{...rest,[incoming]:number}}
+}
+// Captaincy and poster art belong to the original slot, independently of the visible jersey.
+function originalShirt(t,p,i){
  const numbers=SHIRTS[t.id];
  if(!numbers)return i+1;
  const original=n=>playerPrefix(t.id)+n;
  const index=numbers.findIndex((_,j)=>original(j)===p.id);
  if(index>=0)return numbers[index];
  const missing=numbers.filter((_,j)=>!t.players.some(q=>q.id===original(j)));
- return missing[t.players.filter(q=>!q.id.startsWith(playerPrefix(t.id))).indexOf(p)]??i+1;
+ return missing[t.players.filter(q=>!q.id.startsWith(playerPrefix(t.id))).findIndex(q=>q.id===p.id)]??i+1;
 }
 function captainSlot(team,slots){
  const number=POSTERS[team.id]?.[2];
- return (number&&slots.find(z=>z.player&&squadNo(team,z.player,0)===number))||slots.find(z=>z.pos==='ZAG')||slots[0];
+ return (number&&slots.find(z=>z.player&&originalShirt(team,z.player,0)===number))||slots.find(z=>z.pos==='ZAG')||slots[0];
 }
 function admitNew(l,teams){
  if(!l||DIVS.some(d=>l.fixtures[d].games.some(g=>g.result)))return l;
@@ -5951,7 +5960,7 @@ function FormationCards({team,onPlayer,onShape,busy}){
  {links.map(({a,b,games},i)=><line key={i} x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy} stroke={games?'#8effd5':'#ffffff6b'} strokeDasharray={games?undefined:'5 6'} strokeWidth={games?3:2} vectorEffect="non-scaling-stroke"/>)}
  </svg>
  {eleven.map(({player:p,pos,cx,cy},i)=><button type="button" className="ft-ticket" data-slot={pos} key={p.id} style={{left:cx+'%',top:cy+'%','--ink':team.color}} onClick={()=>onPlayer(p,team)} title={p.name+' · '+pos+' · Origem '+p.pos}>
- <PlayerFoil team={team} p={p} pos={pos} number={squadNo(team,p,i)} captain={POSTERS[team.id]?.[2]===squadNo(team,p,i)}/>
+ <PlayerFoil team={team} p={p} pos={pos} number={squadNo(team,p,i)} captain={POSTERS[team.id]?.[2]===originalShirt(team,p,i)}/>
 </button>)}
  </div><small><span>Tracejado · sem histórico compartilhado　 Verde · minutos juntos　 </span>↺ posição de origem</small>
  </section>
@@ -6012,7 +6021,7 @@ function TeamsEditor({teams,groups,busy,isLeague,onSave,test,showCard,showAward,
 function swapPlayers(clubs,a,b,x,y){
  const left=teamOf(clubs,a),right=teamOf(clubs,b),p=left?.players.find(z=>z.id===x),q=right?.players.find(z=>z.id===y);
  if(!p||!q||a===b||x===y)return null;
- const next=clubs.map(t=>t===left||t===right?{...t,players:t.players.map(z=>z===p?q:z===q?p:z)}:t);
+ const next=clubs.map(t=>t===left||t===right?{...t,...transferShirt(t,t===left?x:y,t===left?y:x),players:t.players.map(z=>z===p?q:z===q?p:z)}:t);
  if(![a,b].every(id=>validTeam(teamOf(next,id))))return null;
  return next;
 }
@@ -6275,7 +6284,9 @@ function LineupBoard({team}){
  })}</div><small>Movimento projetado • ataque para a direita</small></div>
 }
 function PlayerFoil(props){
- return <Foil {...props} art={findArt(props.p)}/>
+ const {team,p}=props
+ const index=team?.players?.findIndex(z=>z.id===p.id)??-1
+ return <Foil {...props} number={props.number??(index>=0?squadNo(team,p,index):undefined)} art={findArt(p)}/>
 }
 function KitDeck({team}){
  return <ol className="foil-deck">{openingSlots(team).filter(z=>z.player).map(z=>

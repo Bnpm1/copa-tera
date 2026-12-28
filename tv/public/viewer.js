@@ -293,6 +293,11 @@ function opening(d){
   const foil=node('span','')
   foil.className='player-foil';foil.dataset.club=team.id;foil.dataset.long=p.name.length>16
   foil.append(src||p.photo?face:shirt,node('small',(p.ovr??p.number)+' · '+p.pos+(p.captain?' ★':'')),node('b',p.name))
+  if(p.number!=null){
+   const tag=node('em','#'+p.number)
+   tag.className='foil-number'
+   foil.append(tag)
+  }
   slot.append(foil);slot.onclick=()=>inspectCard(slot)
   slot.title=p.name;field.append(slot)
  })

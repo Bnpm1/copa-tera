@@ -3,7 +3,7 @@ import { fixtureIds } from './fixtures.js'
 import { EDITION_ALIGNMENT, FIRST_TITLES } from './editions.js'
 import { randomUUID } from 'node:crypto'
 import { nameKey as key, cameFromPrint } from './names.js'
-import { ids, POS, TACTICS, DETAIL_KEYS, calculateOverall, tacticalLineup } from './model.js'
+import { ids, POS, TACTICS, DETAIL_KEYS, calculateOverall, tacticalLineup, transferShirt } from './model.js'
 
 export class ClubError extends Error {
   constructor(message, status = 400) {
@@ -139,6 +139,16 @@ function roster(raw, old, full, read = []) {
     version: (old?.version || 0) + 1,
     confirmed: false,
   }
+  // Older clients omit numbering. Preserve the club's last saved assignment.
+  const shirts = raw.shirtNumbers === undefined ? old?.shirtNumbers : raw.shirtNumbers
+  if (shirts !== undefined) {
+    check(shirts && typeof shirts === 'object' && !Array.isArray(shirts) &&
+      Object.keys(shirts).length === players.length, 'Informe a numeração dos 11 titulares.')
+    const numbers = players.map(p => shirts[p.id])
+    check(numbers.every(n => Number.isInteger(n) && n >= 1 && n <= 99), 'Escolha números de camisa de 1 a 99.')
+    check(new Set(numbers).size === players.length, 'Número de camisa repetido no clube.')
+    club.shirtNumbers = Object.fromEntries(players.map(p => [p.id, shirts[p.id]]))
+  }
   const order = raw.manualXI?.ids ?? tacticalLineup(club).map((z) => z.player?.id)
   check(
     Array.isArray(order) &&
@@ -195,6 +205,7 @@ function initial(cmd) {
 }
 const club = (s, id) => s.clubs.find((t) => t.id === id)
 function swap(team, give, take) {
+  Object.assign(team, transferShirt(team, give.id, take.id))
   team.players = team.players.map((p) => (p.id === give.id ? take : p))
   team.manualXI.ids = team.manualXI.ids.map((id) => (id === give.id ? take.id : id))
   // Keep incoming players tied to their traded identity even if registration is reopened.

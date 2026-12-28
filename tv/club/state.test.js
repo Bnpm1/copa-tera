@@ -145,3 +145,50 @@ test('conversão de posição mantém OVR sem aceitar atributos do cliente', () 
     t.players[2].detail[3]++
   }))
 })
+
+import { squadNo, originalShirt } from './model.js'
+import { assignShirt } from './shirts.js'
+
+test('numeração individual, troca sem duplicar e compatibilidade com edições antigas',()=>{
+  const state=fresh()
+  for(const team of state.clubs)
+    assert.equal(new Set(team.players.map((p,i)=>squadNo(team,p,i))).size,11)
+  const before=state.clubs[0], [a,b]=before.players
+  const first=edit(state,president,t=>{t.shirtNumbers=assignShirt(t,a.id,99)})
+  const second=edit(first.state,president,t=>{t.shirtNumbers=assignShirt(t,b.id,99)})
+  assert.equal(squadNo(second.team,b),99)
+  assert.equal(squadNo(second.team,a),squadNo(before,b))
+  assert.equal(originalShirt(before,b),originalShirt(second.team,b))
+  assert.deepEqual(second.team.players,before.players)
+  assert.deepEqual(second.team.manualXI,before.manualXI)
+  const legacy=edit(second.state,president,t=>{delete t.shirtNumbers})
+  assert.deepEqual(legacy.team.shirtNumbers,second.team.shirtNumbers)
+  refused(()=>edit(state,{role:'president',club:'TTS'},t=>{t.shirtNumbers=assignShirt(t,a.id,90)}))
+})
+
+test('rejeita duplicatas, camisas fora da faixa, IDs desconhecidos e listas parciais',()=>{
+  const s=fresh()
+  for(const n of [0,-1,100,1.5,'7',null,99,undefined])refused(()=>edit(s,president,t=>{
+    const [a,b]=t.players
+    t.shirtNumbers=assignShirt(t,a.id,99)
+    t.shirtNumbers[b.id]=n
+  }),400)
+  refused(()=>edit(s,president,t=>{t.shirtNumbers={outro:12}}),400)
+})
+
+test('na troca entre clubes cada atleta assume a camisa liberada no destino',()=>{
+  let state=fresh()
+  for(const t of state.clubs.slice(0,2)){
+    const team={...t,shirtNumbers:assignShirt(t,t.players[4].id,t.id==='KMK'?74:76)}
+    state=change(state,{action:'edit',team},admin).state
+  }
+  const [a,b]=state.clubs, out=a.players[4], want=b.players[4]
+  state=change(state,{action:'offer',from:a.id,to:b.id,a:a.version,b:b.version,out:out.id,want:want.id},president).state
+  state=change(state,{action:'accept',id:state.offers[0].id},admin).state
+  assert.equal(squadNo(state.clubs[0],want),74)
+  assert.equal(squadNo(state.clubs[1],out),76)
+  assert.equal(state.clubs[0].shirtNumbers[out.id],undefined)
+  const edited=edit(state,president,t=>{t.shirtNumbers=assignShirt(t,want.id,90)})
+  assert.equal(squadNo(edited.team,want),90)
+  assert.deepEqual(edited.team.players[4],want)
+})

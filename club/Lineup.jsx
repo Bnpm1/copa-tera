@@ -1,7 +1,8 @@
+import { assignShirt } from '../tv/club/shirts.js'
 import { changePosition } from '../tv/club/position.js'
 import React, { useState, useEffect, useRef } from 'react'
 import { fields, options } from './editor'
-import { TACTICS, POS, calculateOverall, tacticalLineup, lineupCoordinates } from '../tv/club/model'
+import { TACTICS, POS, squadNo, calculateOverall, tacticalLineup, lineupCoordinates } from '../tv/club/model'
 import { Scout } from './Scout'
 import Photo from './Photo'
 function Pitch({ crest, Card, team, selected, select, swap, locked, move: picking }) {
@@ -96,6 +97,7 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
   const player = team.players.find((p) => p.id === selected) || team.players[0]
   const slots = tacticalLineup(team)
   const fieldPos = slots.find((z) => z.player.id === player.id).pos
+  const numbers = new Map(team.players.map((p,i) => [squadNo(team,p,i), p]))
   const protectedPlayer = !admin && team.traded?.includes(player.id)
   function edit(delta) {
     const p = { ...changePosition(player, delta.pos || player.pos), ...delta }
@@ -161,7 +163,7 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
           <p>{locked ? 'Selecione para consultar a ficha.' : 'Toque em dois jogadores de linha para trocar. Toque de novo no primeiro para cancelar.'}</p>
           {slots.map(({player:p,pos})=><button type="button" key={p.id}
             aria-pressed={p.id===selected} onClick={()=>choose(p.id)}>
-            <strong>{pos}</strong><span>{p.name}</span><b>{p.ovr} OVR</b>
+            <strong>{pos}</strong><span>#{squadNo(team,p,team.players.indexOf(p))} · {p.name}</span><b>{p.ovr} OVR</b>
           </button>)}
         </details>
       </div>
@@ -196,6 +198,19 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
             </p>
           </div>
         </div>
+        <label>
+          Número da camisa
+          <select disabled={locked} value={squadNo(team,player,team.players.indexOf(player))}
+            onChange={e => {
+              setMove(false)
+              patch({ shirtNumbers: assignShirt(team, player.id, Number(e.target.value)) })
+            }}>
+            {Array.from({length:99}, (_,i) => {
+              const n = i+1, owner = numbers.get(n)
+              return <option key={n} value={n}>{owner && owner.id !== player.id ? n+' · Trocar com '+owner.name : n}</option>
+            })}
+          </select>
+        </label>
         <label>
           Posição em campo
           <select
