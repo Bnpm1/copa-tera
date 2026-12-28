@@ -1,3 +1,4 @@
+import { changePosition } from './position.js'
 import { fixtureIds } from './fixtures.js'
 import { EDITION_ALIGNMENT, FIRST_TITLES } from './editions.js'
 import { randomUUID } from 'node:crypto'
@@ -72,6 +73,10 @@ function roster(raw, old, full, read = []) {
       'Os 31 atributos devem estar entre 10 e 99.',
     )
     const player = { id, name, pos, detail, ovr: calculateOverall(pos, detail) }
+    // Never trust a rating or base profile supplied by a client.
+    const expected = prior && changePosition(prior, pos)
+    const matches = expected && JSON.stringify(expected.detail) === JSON.stringify(detail)
+    if (matches && expected.positionBase) player.positionBase = expected.positionBase
     for (const [k, min, max] of [
       ['heightCm', 140, 220],
       ['weightKg', 40, 160],
@@ -89,10 +94,10 @@ function roster(raw, old, full, read = []) {
       check(photoKey(photo), 'Foto inválida. Envie a imagem novamente.')
       player.photo = photo
     }
-    // Atributos e porte físico só mudam pela organização, mesmo com o cadastro liberado.
+    // Apenas a conversão calculada pelo servidor pode alterar atributos sem o admin.
     if (old && full !== 'admin')
       deny(prior.heightCm === player.heightCm && prior.weightKg === player.weightKg &&
-        JSON.stringify(prior.detail) === JSON.stringify(detail))
+        matches)
     // Personagem novo vindo do print ocupa a vaga, inclusive a de quem chegou por troca.
     const imported = !!old && key(prior.name) !== key(name) && cameFromPrint(name, read)
     if (imported) replaced.add(id)

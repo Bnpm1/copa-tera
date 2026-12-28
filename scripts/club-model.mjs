@@ -25,7 +25,7 @@ const model =
     part('const four=TACTICS', 'function tacticalLineup('),
     part('function tacticalLineup(', 'function lineup('),
     part('function lineupCoordinates(', 'function openingSlots('),
-    'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,calculateOverall,derivedAttrs,TACTICS,plans,mentality,tacticalLineup,lineupCoordinates}',
+    'export {POSTERS,SHIRTS,playerPrefix,POS,DETAIL_GROUPS,DETAIL_KEYS,OVR_WEIGHTS,calculateOverall,derivedAttrs,TACTICS,plans,mentality,tacticalLineup,lineupCoordinates}',
   ].join('\n') + '\n'
 const target = 'tv/club/model.js'
 if (process.argv.includes('--check')) {

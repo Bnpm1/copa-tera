@@ -1,3 +1,4 @@
+import { changePosition } from '../tv/club/position.js'
 import React, { useState, useEffect, useRef } from 'react'
 import { fields, options } from './editor'
 import { TACTICS, POS, calculateOverall, tacticalLineup, lineupCoordinates } from '../tv/club/model'
@@ -97,7 +98,8 @@ export default function Lineup({ crest, Card, team, patch, full, locked, initial
   const fieldPos = slots.find((z) => z.player.id === player.id).pos
   const protectedPlayer = !admin && team.traded?.includes(player.id)
   function edit(delta) {
-    const p = { ...player, ...delta }
+    const p = { ...changePosition(player, delta.pos || player.pos), ...delta }
+    if (delta.detail) delete p.positionBase
     p.ovr = calculateOverall(p.pos, p.detail)
     patch({ players: team.players.map((row) => (row.id === p.id ? p : row)) })
   }

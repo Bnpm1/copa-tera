@@ -1,3 +1,5 @@
+import { changePosition } from '../tv/club/position.js'
+import { tacticalLineup } from '../tv/club/model.js'
 import { cleanName } from '../src/card-art.js'
 import { SECTORS } from './sectors.js'
 
@@ -46,4 +48,16 @@ export function linkRows(rows, players) {
   fill((x, row) => SECTORS[x.pos] === SECTORS[row.pos])
   fill(() => true)
   return links
+}
+
+// A print shows tactical slots. Only a replacement takes on a new natural role.
+export function importPlayer(player, row) {
+  if (cleanName(player.name) === cleanName(row.name)) return player
+  return { ...changePosition(player, row.pos), name: row.name.trim() }
+}
+
+export function printOrder(team, rows, formation) {
+  const role = new Map(rows.map(row => [row.id, row.pos]))
+  const players = team.players.map(p => ({ ...p, pos: role.get(p.id) || p.pos }))
+  return tacticalLineup({ ...team, players, manualXI: null, formation }).map(z => z.player?.id)
 }

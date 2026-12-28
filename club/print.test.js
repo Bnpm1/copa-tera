@@ -19,3 +19,23 @@ test('nomes conhecidos ficam na vaga e os novos ocupam as restantes', () => {
   assert.deepEqual(linkRows(rows, team), ['a', 'm', 'g', 'z'])
   assert.deepEqual(linkRows([{ name: 'X', pos: '' }], team), [''])
 })
+
+import { importPlayer, printOrder } from './print.js'
+import { calculateOverall, DETAIL_KEYS, TACTICS } from '../tv/club/model.js'
+test('a escalação do print não muda a posição natural, perfil ou nota',()=>{
+  const team={id:'TTS',official:true,players:TACTICS['4-4-2'].map(([pos],i)=>({pos,id:'p'+i,name:'Atleta '+i}))}
+  const rows=team.players.map(p=>({...p}))
+  const p=team.players.find(p=>p.pos==='ME')
+  Object.assign(p,{pos:'PE',detail:DETAIL_KEYS.map(()=>67),ovr:67})
+  const index=rows.findIndex(row=>row.id===p.id)
+  assert.equal(importPlayer(p,rows[index]),p)
+  assert.equal(printOrder(team,rows,'4-4-2')[index],p.id)
+})
+test('contratação herda o OVR da vaga mesmo com nova posição e OVR lido incorreto',()=>{
+  const detail=DETAIL_KEYS.map((_,i)=>30+i*2)
+  const prior={id:'TTS-2',name:'Anterior',detail,pos:'ZAG',ovr:calculateOverall('ZAG',detail)}
+  const player=importPlayer(prior,{name:'Cachorro Caputtino',pos:'CA',ovr:99})
+  assert.equal(player.id,prior.id)
+  assert.equal(player.pos,'CA')
+  assert.equal(calculateOverall('CA',player.detail),prior.ovr)
+})

@@ -1,11 +1,11 @@
 import { queuedReading } from './reading-queue'
 import React, { useState, useEffect, useRef } from 'react'
-import { TACTICS, POS, calculateOverall, tacticalLineup } from '../tv/club/model'
+import { TACTICS, POS, calculateOverall } from '../tv/club/model'
 import { fields, options, compress } from './editor'
 import { cleanName } from '../src/card-art'
 import { Framer, encode, openImage, squareView, wholeView, viewCrop, fitView } from './Photo'
 import { createUpscaler } from './upscale'
-import { layout, linkRows, squareOnPrint } from './print'
+import { layout, linkRows, squareOnPrint, importPlayer, printOrder } from './print'
 import { cameFromPrint } from '../tv/club/names'
 
 export default function Import({ team, clubs, patch, send, run, tab, blocked, admin, Card, artOf }) {
@@ -145,12 +145,11 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
   const locked = (row, p) => !admin && team.traded?.includes(p.id) && same(p.name, row.name)
   function fill(p, row, photo) {
     if (locked(row, p)) return p
-    const detail = p.detail.map((value, i) =>
+    const profile = importPlayer(p, row)
+    const detail = profile.detail.map((value, i) =>
       admin && row.apply?.[fields[i][0]] ? Number(row.attributes[fields[i][0]]) : value,
     )
-    // A mesma pessoa lida em maiúsculas ou sem acento mantém o nome cadastrado.
-    const name = same(row.name, p.name) ? p.name : row.name.trim()
-    return { ...p, name, pos: row.pos, detail, ovr: calculateOverall(row.pos, detail), photo }
+    return { ...profile, detail, ovr: calculateOverall(profile.pos, detail), photo }
   }
   const rivals = new Map(
     clubs.filter((c) => c.id !== team.id).flatMap((c) => c.players.map((p) => [cleanName(p.name), c.name])),
@@ -322,6 +321,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
               <Card
                 team={team}
                 index={team.players.indexOf(slot)}
+                pos={p.pos || slot?.pos}
                 player={{ ...fill(slot || { ...team.players[0], id: 'print-' + i }, { ...p, pos: p.pos || 'MC' }, photo.photo || null), preview: fixed ? undefined : photo.preview }}
               />
               <div className="print-fields">
@@ -413,6 +413,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
           {draft.version !== team.version && (
             <p className="warn">Elenco alterado. Leia a imagem novamente.</p>
           )}
+          <p>A posição lida define a escalação. Quem já está no time mantém sua posição natural. Um novo personagem herda o OVR da vaga.</p>
           <p>Quem não está no print continua no elenco. Nada muda até você salvar o clube.</p>
           {enhancing && (
             <p role="status">
@@ -452,7 +453,7 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
                 return found ? fill(p, found.row, found.photo.photo || null) : p
               })
               const formation = draft.formation || team.formation
-              const order = tacticalLineup({ ...team, manualXI: null, formation, players }).map((z) => z.player?.id)
+              const order = printOrder(team, draft.players, formation)
               patch({ players, formation, manualXI: { formation, ids: order.every(Boolean) ? order : team.manualXI.ids } })
               tab(1)
             })}
