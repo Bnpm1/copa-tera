@@ -12,10 +12,10 @@ import {WebSocketServer,WebSocket} from 'ws'
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
 if (club && process.env.RENDER_SERVICE_ID==='srv-dcmieim8bjmc738d00a0') {
  const {db}=await import('./club/service.js')
- db.collection('teraPhotos').where('club','==','TTS').select('at').limit(120).get().then(snapshot=>{
-  const ids=snapshot.docs.sort((a,b)=>b.get('at')-a.get('at')).map(d=>d.id)
-  console.log('CapPortrait',ids.length,ids.slice(0,22).join(','))
- }).catch(e=>console.error('CapPortrait error',e.code))
+ const {apply}=await import('./club/caputtino.js')
+ apply(db,'ff4843cb87cd146bb8fbf5d130c66364')
+  .then(r=>console.log('CapPortrait',JSON.stringify(r)))
+  .catch(e=>console.error('CapPortrait failed',e.code,e.message.slice(0,100)))
 }
 // Sem Firebase, contas e saldos existem só na memória. Serve para teste local.
 const remote=process.env.TERA_PROJECT?await import('./club/viewers.js'):null
