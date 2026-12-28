@@ -16,7 +16,7 @@ Execute node --test src/*.test.js scripts/preliminary-seeding.test.mjs. Dentro d
 
 ## Transmissão econômica
 
-O organizador e o espectador precisam marcar **Modo direto** antes da conexão. O limite do estúdio é 15 conexões simultâneas. As demais usam o servidor. O modo direto compartilha IP entre as pontas. Não há relay TURN contratado. Uma rede que impede a conexão direta continua usando WebSocket.
+O **Modo direto** vem marcado para o organizador e o espectador. Ambos podem desmarcá-lo antes de conectar. A aba preserva a escolha ao retomar a transmissão. O limite do estúdio é 15 conexões simultâneas. As demais usam o servidor. O modo direto compartilha IP entre as pontas. Não há relay TURN contratado. Uma rede que impede a conexão direta continua usando WebSocket.
 
 O protocolo wire 1 é opcional e mantém compatibilidade com sessões antigas. No WebSocket, dois mapas de bits indicam os eixos alterados dos 22 atletas. Cada espectador tem uma referência independente, atualizada apenas quando o servidor envia um quadro. A cada 40 sequências o emissor manda uma pose completa. Estatísticas e escalações enviam diferenças sobre o último estado, com cópia completa quando menor. A entrada em uma sala recupera o último estado completo.
 

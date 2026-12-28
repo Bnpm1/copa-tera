@@ -6796,7 +6796,11 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
  const official=session?.mode==='cup'&&session.kind==='friendly'&&session.timeline?session:session?.mode==='cup'&&session.kind==='cup'&&t?.games.some(g=>g.id===session.matchId&&(!session.done||g.result?.id===session.result.id))?session:null;
 
  const [open,Open]=useState(initiallyOpen),[secret,Key]=useState(()=>{try{return sessionStorage.getItem('tera-studio')||''}catch{return ''}}),[link,Link]=useState(''),[status,Status]=useState(''),[count,Count]=useState(0),[copied,Copied]=useState(false);
- const current=useRef(null),connection=useRef(null),allowDirect=useRef(false);
+ const current=useRef(null),connection=useRef(null),allowDirect=useRef(null);
+ if(allowDirect.current===null){
+  allowDirect.current=true
+  if(secret)try{allowDirect.current=sessionStorage.getItem('tera-studio-direct')!=='off'}catch{}
+ }
  const [audience,Audience]=useState(null),[betting,Betting]=useState(null)
  const rttLog=useRef(new Map())
  const [chat,Chat]=useState(null)
@@ -6942,7 +6946,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
  function start(){
   const bytes=crypto.getRandomValues(new Uint8Array(32));
   const key=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-  try{sessionStorage.setItem('tera-studio',key)}catch{}
+  try{sessionStorage.setItem('tera-studio-direct',allowDirect.current?'on':'off');sessionStorage.setItem('tera-studio',key)}catch{}
   Key(key);
  }
  function stop(){

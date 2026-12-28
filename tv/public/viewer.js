@@ -702,6 +702,12 @@ async function enter(id){
   connect()
  }catch{put('#notice','Não foi possível abrir a transmissão. Recarregue a página.');join.disabled=false}
 }
+// Preserve an explicit opt-out before automatically resuming this tab.
+const directChoice=$('#direct')
+try{directChoice.checked=sessionStorage.getItem('tera-viewer-direct')!=='off'}catch{}
+directChoice.onchange=()=>{
+ try{sessionStorage.setItem('tera-viewer-direct',directChoice.checked?'on':'off')}catch{}
+}
 // Atualizar a página mantém a sessão desta aba.
 if(panel.saved()&&valid(channel))enter(channel)
 let creating=false
