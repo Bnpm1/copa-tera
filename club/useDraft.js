@@ -1,3 +1,4 @@
+import { recoverPrintDraft } from './print.js'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { tacticalLineup } from '../tv/club/model'
 
@@ -17,7 +18,7 @@ function parse(raw, current) {
       value.players?.length === 11 &&
       tacticalLineup(value).every((x) => x.player)
     )
-      return value
+      return recoverPrintDraft(value, current)
   } catch {}
   return null
 }

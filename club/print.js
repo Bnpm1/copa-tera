@@ -61,3 +61,18 @@ export function printOrder(team, rows, formation) {
   const players = team.players.map(p => ({ ...p, pos: role.get(p.id) || p.pos }))
   return tacticalLineup({ ...team, players, manualXI: null, formation }).map(z => z.player?.id)
 }
+
+// Old drafts copied the print role into pos without changing the attributes.
+// Recover only that signature, never overwrite explicit attribute edits.
+export function recoverPrintDraft(draft, current) {
+  if (draft.version !== current.version || draft.id !== current.id) return draft
+  const players = draft.players.map(row => {
+    const prior = current.players.find(p => p.id === row.id)
+    if (!prior || prior.pos === row.pos || prior.ovr === row.ovr ||
+        !Object.hasOwn(SECTORS,row.pos) || (prior.pos==='GOL') !== (row.pos==='GOL') ||
+        JSON.stringify(prior.detail) !== JSON.stringify(row.detail)) return row
+    const profile = importPlayer(prior,row)
+    return { ...row, pos:profile.pos, ovr:profile.ovr, detail:profile.detail, positionBase:profile.positionBase }
+  })
+  return { ...draft, players }
+}

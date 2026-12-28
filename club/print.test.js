@@ -20,7 +20,7 @@ test('nomes conhecidos ficam na vaga e os novos ocupam as restantes', () => {
   assert.deepEqual(linkRows([{ name: 'X', pos: '' }], team), [''])
 })
 
-import { importPlayer, printOrder } from './print.js'
+import { importPlayer, printOrder, recoverPrintDraft } from './print.js'
 import { calculateOverall, DETAIL_KEYS, TACTICS } from '../tv/club/model.js'
 test('a escalação do print não muda a posição natural, perfil ou nota',()=>{
   const team={id:'TTS',official:true,players:TACTICS['4-4-2'].map(([pos],i)=>({pos,id:'p'+i,name:'Atleta '+i}))}
@@ -38,4 +38,24 @@ test('contratação herda o OVR da vaga mesmo com nova posição e OVR lido inco
   assert.equal(player.id,prior.id)
   assert.equal(player.pos,'CA')
   assert.equal(calculateOverall('CA',player.detail),prior.ovr)
+})
+
+test('rascunho antigo preserva a foto e a escalação sem modificar o clube oficial',()=>{
+  const detail=DETAIL_KEYS.map(()=>65)
+  const old={id:'TTS-2',name:'Pablo Escobar',detail,pos:'ZAG',ovr:65}
+  const wing={id:'TTS-8',name:'Elgato Sahur',detail:DETAIL_KEYS.map(()=>67),pos:'PE',ovr:67}
+  const current={id:'TTS',version:8,players:[old,wing]}
+  const draft={...current,manualXI:{ids:[wing.id,old.id]},players:[
+    {...old,name:'Cachorro Caputtino',photo:'recorte',pos:'CA',ovr:52},
+    {...wing,pos:'ME',ovr:64},
+  ]}
+  const fixed=recoverPrintDraft(draft,current)
+  assert.deepEqual(fixed.players.map(p=>[p.name,p.pos,p.ovr]),[['Cachorro Caputtino','CA',65],['Elgato Sahur','PE',67]])
+  assert.equal(fixed.players[0].photo,'recorte')
+  assert.deepEqual(fixed.manualXI,draft.manualXI)
+  assert.equal(current.players[0].name,'Pablo Escobar')
+  assert.deepEqual(recoverPrintDraft(fixed,current),fixed)
+  assert.equal(recoverPrintDraft(draft,{...current,version:9}),draft)
+  draft.players[0].detail=DETAIL_KEYS.map(()=>72)
+  assert.equal(recoverPrintDraft(draft,current).players[0],draft.players[0])
 })

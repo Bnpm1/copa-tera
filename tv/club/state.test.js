@@ -131,7 +131,6 @@ test('a importação substitui quem chegou por troca, a edição manual não', (
 })
 
 import { changePosition } from './position.js'
-import { repair, restoreTTS } from './restore-tts.js'
 
 test('conversão de posição mantém OVR sem aceitar atributos do cliente', () => {
   const s = edit(fresh(),admin,t=>{t.players[2].detail=DETAIL_KEYS.map((_,i)=>30+i*2)}).state
@@ -145,37 +144,4 @@ test('conversão de posição mantém OVR sem aceitar atributos do cliente', () 
     t.players[2]=changePosition(t.players[2],'CA')
     t.players[2].detail[3]++
   }))
-})
-
-function fixture12(){
-  const state=fresh()
-  state.nextEdition=12
-  const t=state.clubs.find(c=>c.id==='TTS')
-  for(const [i,name,pos,ovr] of [[2,'Cachorro Caputtino','CA',52],[10,'Tralalero Tralala','MD',64],[8,'Elgato Sahur','ME',64],[6,'Pantera Cor-de-Rosa','VOL',55],[7,'Spike Spiegel','ZAG',61]])
-    Object.assign(t.players[i],{name,pos,ovr,detail:DETAIL_KEYS.map(()=>ovr)})
-  return state
-}
-test('restauração TTS exige correspondência completa e preserva os demais jogadores',()=>{
-  const state=fixture12(),t=state.clubs.find(c=>c.id==='TTS')
-  const old=structuredClone(t)
-  t.players[7].ovr++
-  const mismatch=structuredClone(state)
-  assert.equal(repair(state).status,'mismatch')
-  assert.deepEqual(state,mismatch)
-  t.players[7].ovr--
-  assert.deepEqual(repair(state).after,[67,67,67,64,66])
-  for(const i of [0,1,3,4,5,9])assert.deepEqual(t.players[i],old.players[i])
-  assert.deepEqual(t.manualXI,old.manualXI)
-  assert.equal(repair(state).status,'mismatch')
-})
-test('backup, verificação e execução única',async()=>{
-  const data=JSON.stringify(fixture12())
-  const docs=new Map([['teraClub/current',{data}]])
-  const db={doc:path=>({path,get:async()=>({data:()=>docs.get(path)})}),runTransaction:fn=>fn({
-    get:async ref=>({exists:docs.has(ref.path),data:()=>docs.get(ref.path)}),
-    create:(ref,value)=>docs.set(ref.path,value),update:(ref,value)=>docs.set(ref.path,value)
-  })}
-  assert.equal((await restoreTTS(db)).verified,true)
-  assert.equal(docs.get('teraAudit/restore-tts-copa12-v1').data,data)
-  assert.equal((await restoreTTS(db)).status,'already applied')
 })

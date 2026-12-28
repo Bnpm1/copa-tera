@@ -10,13 +10,6 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
-// One-time repair for the confirmed TTS roster after Copa 12.
-if (club && process.env.RENDER_SERVICE_ID === 'srv-dcmieim8bjmc738d00a0') {
- const { db } = await import('./club/service.js')
- const { restoreTTS } = await import('./club/restore-tts.js')
- restoreTTS(db).then(result=>console.log('TTS12',JSON.stringify(result)))
-   .catch(error=>console.error('TTS12 failed',error.code||error.name))
-}
 // Sem Firebase, contas e saldos existem só na memória. Serve para teste local.
 const remote=process.env.TERA_PROJECT?await import('./club/viewers.js'):null
 const store=remote?.store||memoryStore(),accounts=remote?.accounts||createAccounts(store)
