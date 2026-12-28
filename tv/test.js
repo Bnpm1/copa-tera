@@ -5,7 +5,7 @@ import {once} from 'node:events'
 import WebSocket from 'ws'
 const port=8993,origin='http://127.0.0.1:'+port
 const server=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:port,LOCAL_TEST:1}})
-const open=async()=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/live',{origin});await once(s,'open');return s}
+const open=async()=>{const s=new WebSocket('ws://127.0.0.1:'+port+'/live',{origin:process.env.TV_TEST_ORIGIN||origin});await once(s,'open');return s}
 const send=(s,d)=>s.send(JSON.stringify(d))
 function get(s,type){return new Promise((resolve,reject)=>{
  const timeout=setTimeout(()=>reject(Error(type)),3000)

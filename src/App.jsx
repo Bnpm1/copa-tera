@@ -6728,7 +6728,7 @@ function studioFrame(s,step,m){
  for(const team of [s.home,s.away]){
   for(const slot of tacticalLineup(team)){
    ids.push(slot.player?.id);const p=m.players[slot.player?.id];
-   if(p)xy.push(x(p.x),coord(p.y));else xy.push(-1,-1);
+   if(p)xy.push(Math.round(x(p.x)),Math.round(p.y));else xy.push(-1,-1);
   }
  }
  const index=step-s.result.events.length*4;
@@ -6869,8 +6869,8 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     try{for(const key of Object.keys(localStorage))if(key.startsWith('tera-wallet-'))localStorage.removeItem(key)}catch{}
     if(schedule.current)ws.send(JSON.stringify({type:'countdown',ms:Math.max(0,schedule.current.end-Date.now())}))
     const badges=new Map(),reports=new Set();let probe=-Infinity;
-    attempt=0;Link(TV_ORIGIN+'/#'+d.id);Status('Canal conectado');
-    let lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
+    attempt=0;Link((location.hostname.endsWith('.pages.dev')?location.origin+'/tv':TV_ORIGIN)+'/#'+d.id);Status('Canal conectado');
+    let nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
     function update(){
      const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab,clubPhase,past,settles,draw}=current.current;
      const offAir=tab!=='live'&&!s?.done;
@@ -6909,6 +6909,9 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
       ws.send(JSON.stringify(info));last=stamp;lastFrame='';
      }
      if(offAir||!s||s.opening||(!review&&(!s.timeline||s.done)))return;
+     // Cap outgoing poses at ~20 Hz before serialization. Never throttle scores or transitions.
+     const now=performance.now(), poseStep=review?review.tv?.step:i;
+     if(lastFrame&&lastStep===poseStep&&now<nextPose)return;
      const frame=review?studioFrame(s,review.tv?.step,{...review,matchId:s.result.id}):studioFrame(s,i,radarState.current);
      if(review&&frame)Object.assign(frame,{replay:true,banner:'REPLAY',action:'Melhores lances'});
      if(!frame)return;
@@ -6917,7 +6920,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
      if(packet!==lastFrame){
       const payload=packet.slice(0,-1)+',"seq":'+(++seq)+'}'
       for(const peer of peers.values())peer.send(payload)
-      ws.send(payload);lastFrame=packet
+      ws.send(payload);lastFrame=packet;lastStep=poseStep;nextPose=now+49
      }
     }
     update();ticker=setInterval(update,17);stopHidden=hiddenTick(update)

@@ -8,3 +8,5 @@ dist/
 *acessos*.json
 *acessos*.jsonl*
 *firebase-adminsdk*.json
+
+.wrangler/

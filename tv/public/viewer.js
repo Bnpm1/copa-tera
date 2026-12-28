@@ -1,3 +1,6 @@
+import {setPhotoBase as configurePhotos} from './photos.js'
+const tvBase=document.querySelector('meta[name="tera-api"]')?.content||location.origin
+configurePhotos(tvBase)
 import {iconNode,views} from './icons.js'
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
 import {photoURL} from './photos.js'
@@ -983,7 +986,7 @@ function frame(d,fast=false){
   cadence=.84*cadence+.16*interval
  }
  // Each viewer buffers its own arrival variation. Drain slowly after a burst.
- const target=Math.min(88,Math.max(8,.43*cadence+1.12*jitter+Math.min(38,cadence*missing*2.4)))
+ const target=Math.min(88,Math.max(8,(cadence>28?1.05:.43)*cadence+1.12*jitter+Math.min(38,cadence*missing*2.4)))
  delay+=Math.max(-2,Math.min(9,target-delay))
  received=now;current=d
  // Reconstruct spacing inside a burst, never move a displayed sample.
@@ -1225,7 +1228,7 @@ function connect(){
   reconnectNow.disabled=true
  }
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
- socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/live')
+ socket=new WebSocket(tvBase.replace(/^http/,'ws')+'/live')
  const channelSocket=socket
  const timeout=setTimeout(()=>{if(socket===channelSocket&&channelSocket.readyState===WebSocket.CONNECTING)channelSocket.close()},8000)
  lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
