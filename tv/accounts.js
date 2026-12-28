@@ -1,10 +1,9 @@
-import {createHash,randomBytes,scrypt,timingSafeEqual} from 'node:crypto'
-import {promisify} from 'node:util'
+import {createHash,randomBytes,timingSafeEqual} from 'node:crypto'
+import {derive} from '#derive'
 import {newWallet,WalletError} from './wallet.js'
 // Contas da Tera TV. O banco guarda só o resumo da senha e das sessões.
 export const MAX_ACCOUNTS=15
 const SESSION_MS=24*3600e3,WAIT_MS=5*60e3
-const derive=promisify(scrypt)
 const need=(ok,message)=>{if(!ok)throw new WalletError(message)}
 const digest=token=>createHash('sha256').update(token).digest('hex')
 export const cleanNick=nick=>String(nick??'').normalize('NFKC').trim().replace(/\s+/g,' ')

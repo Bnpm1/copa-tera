@@ -1,6 +1,6 @@
 import {decoder} from './wire.js'
 import {setPhotoBase as configurePhotos} from './photos.js'
-const tvBase=document.querySelector('meta[name="tera-api"]')?.content||location.origin
+const tvBase=new URL(document.querySelector('meta[name="tera-api"]')?.content||location.origin,location.origin).href.replace(/\/$/,'')
 configurePhotos(tvBase)
 import {iconNode,views} from './icons.js'
 import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
