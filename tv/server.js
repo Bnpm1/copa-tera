@@ -10,6 +10,11 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
+if (club && process.env.RENDER_SERVICE_ID==="srv-dcmieim8bjmc738d00a0") {
+ const {db}=await import("./club/service.js")
+ const {updateBadge}=await import("./club/tts-badge.js")
+ updateBadge(db).then(r=>console.log("CapBadge",JSON.stringify(r))).catch(e=>console.error("CapBadge failed",e.code,e.message.slice(0,85)))
+}
 // Sem Firebase, contas e saldos existem só na memória. Serve para teste local.
 const remote=process.env.TERA_PROJECT?await import('./club/viewers.js'):null
 const store=remote?.store||memoryStore(),accounts=remote?.accounts||createAccounts(store)
