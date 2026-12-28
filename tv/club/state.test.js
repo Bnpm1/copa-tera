@@ -149,7 +149,7 @@ test('conversão de posição mantém OVR sem aceitar atributos do cliente', () 
 
 function fixture12(){
   const state=fresh()
-  state.nextEdition=13
+  state.nextEdition=12
   const t=state.clubs.find(c=>c.id==='TTS')
   for(const [i,name,pos,ovr] of [[2,'Cachorro Caputtino','CA',52],[10,'Tralalero Tralala','MD',64],[8,'Elgato Sahur','ME',64],[6,'Pantera Cor-de-Rosa','VOL',55],[7,'Spike Spiegel','ZAG',61]])
     Object.assign(t.players[i],{name,pos,ovr,detail:DETAIL_KEYS.map(()=>ovr)})

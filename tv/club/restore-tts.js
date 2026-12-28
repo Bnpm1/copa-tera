@@ -12,15 +12,19 @@ const cases = [
 
 export function repair(state) {
   const team = state.clubs.find(t => t.id === 'TTS')
-  if (!team || !['closed','preparation'].includes(state.phase) || state.nextEdition !== 13)
+  if (!team || state.phase !== 'preparation' || state.nextEdition !== 12)
     return { status: 'edition', phase: state.phase, next: state.nextEdition }
   const updates = []
+  const status = () => cases.map(([i,name])=>{
+    const p=team.players.find(z=>z.id==='TTS-'+i)
+    return [i,p?.name,p?.pos,p?.ovr,p&&calculateOverall(p.pos,p.detail)]
+  })
   for (const [i,name,role,before,natural,target] of cases) {
     const player = team.players.find(p => p.id === 'TTS-'+i)
     if (!player || nameKey(player.name)!==nameKey(name) || player.ovr!==before ||
         player.pos!==role || player.detail.length!==DETAIL_KEYS.length ||
         calculateOverall(role,player.detail)!==before)
-      return { status:'mismatch', i, nameMatch:nameKey(player?.name)===nameKey(name), pos:player?.pos, ovr:player?.ovr }
+      return { status:'mismatch', players:status() }
     const original = calculateOverall(natural,player.detail)
     // Existing players regain the original role when that alone restores their rating.
     // The new striker keeps his new role. Preserve his source profile for future edits.
