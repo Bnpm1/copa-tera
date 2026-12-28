@@ -10,6 +10,13 @@ import {WebSocketServer,WebSocket} from 'ws'
 
 // The optional authenticated API never receives private saves or match frames.
 const club=process.env.TERA_PROJECT?(await import('./club/http.js')).clubHTTP:null
+if (club && process.env.RENDER_SERVICE_ID==='srv-dcmieim8bjmc738d00a0') {
+ const {db}=await import('./club/service.js')
+ db.collection('teraPhotos').where('club','==','TTS').select('at').limit(120).get().then(snapshot=>{
+  const ids=snapshot.docs.sort((a,b)=>b.get('at')-a.get('at')).map(d=>d.id)
+  console.log('CapPortrait',ids.length,ids.slice(0,22).join(','))
+ }).catch(e=>console.error('CapPortrait error',e.code))
+}
 // Sem Firebase, contas e saldos existem só na memória. Serve para teste local.
 const remote=process.env.TERA_PROJECT?await import('./club/viewers.js'):null
 const store=remote?.store||memoryStore(),accounts=remote?.accounts||createAccounts(store)
