@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bestSpace, defensiveAI, foulAreaBoost, isPenaltyArea, penaltyFlight, shotOdds, spaceControl} from './match-rules.js';
+import {goalCrossing, bestSpace, defensiveAI, foulAreaBoost, isPenaltyArea, penaltyFlight, shotOdds, spaceControl} from './match-rules.js';
 
 test('a área de pênalti respeita a orientação dos dois ataques', () => {
   assert.equal(isPenaltyArea({x:900,y:275},0), true);
@@ -57,4 +57,17 @@ test('o mapa de espaço favorece quem chega primeiro', () => {
   assert.ok(Math.abs(spaceControl({x:600, y:275}, [a], [b]) - .5) < .01);
   assert.equal(spaceControl({x:600, y:275}, [a], []), 1);
   assert.equal(bestSpace([{x:520,y:275},{x:690,y:275}], [a], [b], () => 1).x, 520);
+});
+
+test('gol exige cruzar a linha entre as traves e abaixo do travessão', () => {
+  for (const side of [0, 1]) {
+    const path = (y, z, end = 988, endY = y) =>
+      [960, y, z, end, endY, z].map((v,i) => side && i%3===0 ? 1000-v : v);
+    assert.equal(goalCrossing(path(275, 15), side), 'goal');
+    assert.equal(goalCrossing(path(275, 15, 975), side), 'wide');
+    for (const y of [25,230,320,525]) assert.equal(goalCrossing(path(y, 5), side), 'wide');
+    assert.equal(goalCrossing(path(275, 25), side), 'over');
+    assert.equal(goalCrossing(path(170, 6, 988, 275), side), 'wide');
+    assert.equal(goalCrossing(path(275, 6, 988, 330), side), 'goal');
+  }
 });

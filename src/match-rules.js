@@ -25,7 +25,7 @@ export function penaltyFlight(chance, random = Math.random, live = false) {
     : roll < missWide + missHigh ? 'over'
     : !live && matched && roll < saveWindow ? 'save' : 'goal';
   const aimY = 275 + sign * (outcome === 'wide' ? 90 + random() * 8 : sign === 0 ? 0 : 22 + random() * 20);
-  const aimHeight = outcome === 'over' ? 64 + random() * 10 : sign === 0 ? 3 + random() * 3 : 20 + random() * 20;
+  const aimHeight = outcome === 'over' ? 64 + random() * 10 : sign === 0 ? 3 + random() * 3 : 12 + random() * 10;
   const diveY = 275 + dive * (dive === 0 ? 0 : live ? 20 + 14 * roll : outcome === 'save' ? Math.abs(aimY - 275) : 32);
   return {outcome, aimY, aimHeight, diveY, lane: sign, diveLane: dive, matched, probability: chance, success: outcome === 'goal'};
 }
@@ -132,4 +132,21 @@ export function bestSpace(points, mine, theirs, value, delay = () => 0, tune = L
     if (!best || score > best.score) best = {...point, control, score};
   }
   return best;
+}
+
+
+// Sample the first outward crossing, not the endpoint behind the net.
+// Coordinates are in decimetres. Both shootout teams attack the right goal.
+export function goalCrossing(xyz, side) {
+  const line = side ? 25 : 975, sign = side ? -1 : 1;
+  for (let i = 3; i < (xyz?.length ?? 0); i += 3) {
+    const a = xyz[i - 3], b = xyz[i];
+    if ((a - line) * sign > 0 || (b - line) * sign <= 0) continue;
+    const t = (line - a) / (b - a);
+    const y = xyz[i - 2] + t * (xyz[i + 1] - xyz[i - 2]);
+    const height = xyz[i - 1] + t * (xyz[i + 2] - xyz[i - 1]);
+    if (!(y > 230 && y < 320)) return 'wide';
+    return height >= 0 && height < 24.4 ? 'goal' : 'over';
+  }
+  return 'wide';
 }
