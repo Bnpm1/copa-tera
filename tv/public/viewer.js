@@ -873,10 +873,16 @@ function show(d){
   if(cup?.games.length){$('#lobby').hidden=true;intermission($('#waiting'))}
   select(view==='stats'?'live':view);status('EM ESPERA');return
  }
- if(!info||info.match!==d.match||!!info.review!==!!d.review){
+ // The lineup can change between the intro and kickoff or on reconnect.
+ // Refresh shirt data without resetting tracking, the heat map or frame order.
+ const newScene=!info||info.match!==d.match||!!info.review!==!!d.review
+ const shirtsChanged=!newScene&&specs.some(z=>z.p.number!==d.teams[z.i].players[z.j]?.number)
+ if(newScene||shirtsChanged){
+  specs=d.teams.flatMap((t,i)=>t.players.map((p,j)=>({p,i,j,id:i*11+j+1})))
+ }
+ if(newScene){
   latest='';previous=current=null;texture=null;clockFloor=0
   kits=matchKits(d.teams)
-  specs=d.teams.flatMap((t,i)=>t.players.map((p,j)=>({p,i,j,id:i*11+j+1})))
   resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)
@@ -888,6 +894,7 @@ function show(d){
  }
  if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
  info=d;$('#lobby').hidden=true;select(view)
+ if(shirtsChanged&&current&&document.pictureInPictureElement&&view!=='live')paint(performance.now())
  opening(d);stats(d);shotTimeline(d)
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished

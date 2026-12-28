@@ -11,7 +11,7 @@ try{
  await once(relay.stdout,'data')
  vite=await createServer({configFile:false,server:{host:'127.0.0.1',port:5179},plugins:[{
   name:'highlights-test',enforce:'pre',
-  transform(code,id){if(id.endsWith('/src/App.jsx'))return code+'\nexport {Highlights,studioInfo}'},
+  transform(code,id){if(id.endsWith('/src/App.jsx'))return code+'\nexport {Highlights,studioInfo,cupShirts}'},
   configureServer(server){server.middlewares.use('/fixture',(_,res)=>{
    res.setHeader('Content-Type','text/html')
    res.end(`<div id="root"></div><script type="module" src="/harness.js"></script>`)
@@ -20,11 +20,18 @@ try{
   load(id){if(id==='/harness.js')return `
    import React from 'react'
    import {createRoot} from 'react-dom/client'
-   import {Highlights,initialCareer,planLiveMatch,studioInfo} from '/src/App.jsx'
-   const [home,away]=initialCareer().teams
+   import {Highlights,initialCareer,planLiveMatch,studioInfo,cupShirts} from '/src/App.jsx'
+   import {assignShirt} from '/tv/club/shirts.js'
+   const teams=initialCareer().teams
+   const frozen=teams.find(t=>t.id==='TTS'),away=teams.find(t=>t.id!=='TTS')
+   const official={...frozen,shirtNumbers:assignShirt(frozen,'TTS-2',99)}
+   const [home]=cupShirts([frozen],[official])
+   if(home.players!==frozen.players||home.shirtNumbers['TTS-2']!==99)throw Error('Frozen roster')
+   if(cupShirts([frozen],[{...official,shirtNumbers:{other:44}}])[0]!==frozen)throw Error('Wrong roster')
    const {result:r,timeline}=planLiveMatch(home,away,{id:'match',draw:true,drama:false})
    const session={result:r,timeline,home,away,mode:'cup',kind:'cup'}
-   window.live=studioInfo(session,0,false,1)
+   window.live=studioInfo({...session,home:frozen},0,false,1)
+   window.updated=studioInfo(session,0,false,1)
    window.end=studioInfo({...session,done:true},0,false,1)
    window.radarState={}
    createRoot(document.querySelector('#root')).render(React.createElement(Highlights,{r,home,away,timeline,radarState:window.radarState}))
@@ -35,6 +42,14 @@ try{
  const host=await browser.newPage(),page=await browser.newPage({viewport:{width:390,height:844}})
  const errors=[]
  for(const p of [page,host]){
+  await p.addInitScript(()=>{
+   window.digits=[]
+   const fill=CanvasRenderingContext2D.prototype.fillText
+   CanvasRenderingContext2D.prototype.fillText=function(value,...args){
+    if(this.canvas.width===96&&this.canvas.height===96)window.digits.push(String(value))
+    return fill.call(this,value,...args)
+   }
+  })
   p.setDefaultTimeout(10000)
   p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
   p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
@@ -84,6 +99,10 @@ try{
   frame(1)
  })
  await page.getByText('1º tempo',{exact:true}).first().waitFor()
+ await page.waitForFunction(()=>window.digits.includes('3'))
+ assert.equal(await page.evaluate(()=>window.digits.includes('99')),false)
+ await host.evaluate(()=>send(updated))
+ await page.locator('.squads p').filter({hasText:/^99 ·/}).waitFor({state:'attached'})
  await page.waitForFunction(()=>!!window.receiveDirect)
  const match=await host.evaluate(()=>live.match)
  await page.evaluate(match=>{
@@ -97,6 +116,8 @@ try{
  await page.evaluate(()=>clearInterval(window.duplicates))
  await host.evaluate(()=>frame(4))
  await page.waitForFunction(()=>document.querySelector('#action').textContent==='Teste')
+ await page.waitForFunction(()=>window.digits.includes('99'),null,{timeout:2000})
+ console.log('Viewer shirt 3 → 99 OK')
  console.log('Simulated direct loss to WebSocket OK')
  await page.click('#expand-field')
  await page.waitForSelector('#screen.expanded')
@@ -130,6 +151,7 @@ try{
  await host.waitForFunction(()=>window.radarState.review?.current?.tv)
  await host.evaluate(()=>{send({...end,finished:false,review:true});frame(5,true)})
  await page.waitForSelector('#screen.on-replay')
+ await host.waitForFunction(()=>window.digits.includes('99'))
  await host.waitForFunction(()=>!window.radarState.review)
  await host.evaluate(()=>send(end))
  await page.waitForSelector('#message.full-time')

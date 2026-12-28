@@ -125,6 +125,21 @@ function mirrorClubs(source,target){
   return next;
  });
 }
+// A saved Cup can predate editable shirts. Only overlay numbers when
+// every frozen player still belongs to the same official roster.
+function cupShirts(teams,clubs){
+ if(!clubs)return teams
+ const byClub=new Map(clubs.map(t=>[t.id,t.shirtNumbers]))
+ let changed=false
+ const result=teams.map(t=>{
+  const shirts=byClub.get(t.id)
+  if(!shirts||!t.players.every(p=>Object.hasOwn(shirts,p.id)))return t
+  if(t.players.every(p=>shirts[p.id]===t.shirtNumbers?.[p.id]))return t
+  changed=true
+  return {...t,shirtNumbers:shirts}
+ })
+ return changed?result:teams
+}
 function saveClubs(d,inLeague,clubs){
  const previous=inLeague?d.league.clubs:d.teams;
  const changed=clubs.some((t,i)=>t!==previous[i]&&isOfficial(t.id));
@@ -7194,7 +7209,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   return()=>{active=false;clearTimeout(timer);window.removeEventListener('beforeunload',warn)}
  },[data,retrySave])
  const league=data.league;const isLeague=mode==='league';const frozen=official?.state?.phase==='running'&&official.state.run===data.clubRun&&data.frozenTeams
- const cupTeams=frozen||data.teams
+ const cupTeams=useMemo(()=>cupShirts(frozen||data.teams,official?.state?.clubs),[frozen,data.teams,official?.state?.clubs])
  const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current=t?.games.find(g=>g.id===selected&&!g.result)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.find(g=>g.id===selected)||t?.games.at(-1);const played=t?.games.find(g=>g.id===selected&&g.result)||t?.games.filter(g=>g.result).at(-1);const lastResult=played&&played.id!==current?.id&&<LastResult g={played} ids={sides(played,t)} teams={teams} open={()=>OpenReport(played.result)}/>;const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
  useEffect(()=>{if(!batch)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[!!batch]);
  const shared=official?.state
@@ -7268,13 +7283,13 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
    if(!result)return
    run=result.run
   }
-  setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run,frozenTeams:d.teams}:{} )}))
+  setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run,frozenTeams:cupShirts(d.teams,shared.clubs)}:{} )}))
   Selected('');SetupOpen(false)
  }
  const cupDone=!!data.tournament&&finishedCount===data.tournament.games.length
  // No Campeonato só entra o que trava a edição. O resto fica na aba Organização.
  const warning=!official?null:official.offline?<span>Sem conexão com o TeraClub. Reconectando…</span>
-  :!shared?<><span>Publique os clubes para começar.</span><Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn></>
+  :!shared?<><span>Publique os clubes para começar.</span><Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,shirtNumbers,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,shirtNumbers,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn></>
   :shared.phase==='closed'&&!cupDone?<><span>A última edição foi encerrada.</span><Btn disabled={publishing||official.offline} onClick={async()=>{
    if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))
   }}>Reabrir preparação</Btn></>
