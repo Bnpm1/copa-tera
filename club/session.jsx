@@ -37,7 +37,10 @@ async function call(path, options) {
 }
 let services
 async function connect() {
-  const config = await call('config')
+  // Pages can bootstrap Firebase even if this browser cannot reach Render.
+  // Only Firebase Web client identifiers are supplied by the Pages build.
+  const webConfig = import.meta.env.VITE_FIREBASE_WEB_CONFIG
+  const config = webConfig && !localPreview ? JSON.parse(webConfig) : await call('config')
   const app = initializeApp(config, 'teraclub')
   const auth = getAuth(app),
     db = getFirestore(app)
