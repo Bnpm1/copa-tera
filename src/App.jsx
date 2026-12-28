@@ -10,6 +10,7 @@ import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {apiBase as TV_ORIGIN} from './api-base.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
+import {axes} from '../tv/public/wire.js';
 import {directLink} from '../tv/public/direct.js';
 import {slideTab,enter,calm} from '../tv/public/motion.js';
 import {emptyGoal,emptyBench,seasonStage,podiumNight} from '../tv/public/art.js';
@@ -6840,7 +6841,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     if(d.type==='chatLine'){Chat(c=>c&&{...c,error:'',lines:[...c.lines,d.line].slice(-50)});return}
     if(d.type==='chatError'){Chat(c=>c&&{...c,error:d.message});return}
     if(d.type==='leave'){peers.get(d.peer)?.close();peers.delete(d.peer);return}
-    if(d.type==='peer'&&allowDirect.current&&peers.size<8&&window.RTCPeerConnection){
+    if(d.type==='peer'&&allowDirect.current&&peers.size<15&&window.RTCPeerConnection){
      try{
       const link=directLink(signal=>sendStudio(ws,{type:'rtc',peer:d.peer,signal}))
       peers.set(d.peer,link)
@@ -6870,7 +6871,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     if(schedule.current)ws.send(JSON.stringify({type:'countdown',ms:Math.max(0,schedule.current.end-Date.now())}))
     const badges=new Map(),reports=new Set();let probe=-Infinity;
     attempt=0;Link((location.hostname.endsWith('.pages.dev')?location.origin+'/tv':TV_ORIGIN)+'/#'+d.id);Status('Canal conectado');
-    let nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
+    let basePose,nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
     function update(){
      const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab,clubPhase,past,settles,draw}=current.current;
      const offAir=tab!=='live'&&!s?.done;
@@ -6920,7 +6921,11 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
      if(packet!==lastFrame){
       const payload=packet.slice(0,-1)+',"seq":'+(++seq)+'}'
       for(const peer of peers.values())peer.send(payload)
-      ws.send(payload);lastFrame=packet;lastStep=poseStep;nextPose=now+49
+      // Unordered RTC packets stay independently decodable after loss.
+      if(d.wire===1&&basePose&&basePose.match===frame.match&&seq%40!==0&&frame.xy.length===44&&basePose.xy.length===44){
+       ws.send(JSON.stringify({...frame,seq,xy:undefined,base:seq-1,axes:axes(basePose.xy,frame.xy)}))
+      }else ws.send(payload)
+      basePose=frame;lastFrame=packet;lastStep=poseStep;nextPose=now+49
      }
     }
     update();ticker=setInterval(update,17);stopHidden=hiddenTick(update)
@@ -6967,7 +6972,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
  <p>Os saldos em TeraCoins ficam guardados na conta de cada espectador.</p></>}
  {link&&<><label>Link do espectador<input className={cls.input} readOnly value={link} onFocus={e=>e.target.select()}/></label>
  <Btn gold onClick={async()=>{try{await navigator.clipboard.writeText(link);Copied(true)}catch{document.querySelector('.studio-card input[readonly]')?.select()}}}>{copied?'Link copiado':'Copiar link'}</Btn></>}
- {!secret&&<label className="direct-toggle"><input type="checkbox" defaultChecked={allowDirect.current} onChange={e=>allowDirect.current=e.target.checked}/> Modo direto (WebRTC) · até 8 espectadores. Compartilha seu IP com participantes diretos e usa STUN do Google.</label>}
+ {!secret&&<label className="direct-toggle"><input type="checkbox" defaultChecked={allowDirect.current} onChange={e=>allowDirect.current=e.target.checked}/> Modo direto (WebRTC) · até 15 espectadores. Compartilha seu IP com participantes diretos e usa STUN do Google.</label>}
  {secret?<Btn onClick={stop}>Encerrar canal</Btn>:<Btn gold onClick={start}>Criar transmissão</Btn>}
  </section>
  <p className="mt-4 text-sm text-zinc-300">Compartilhe o convite só com a turma. Quem tiver o link poderá ver os nomes dos jogadores, a partida e a chave da Copa. Pode fechar este painel. Pode trocar de aba. Deixe a página aberta em Ao Vivo. Se o navegador suspender a página ou o computador dormir, a transmissão vai parar. O mesmo link acompanha os próximos jogos até encerrar o canal ou fechar esta aba.</p>

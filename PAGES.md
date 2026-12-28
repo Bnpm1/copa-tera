@@ -5,7 +5,7 @@ Produção em https://copa-tera.pages.dev/ com /club/ e /tv/. O projeto usa uplo
 ## Caminho dos dados
 
 - Vite/React compila index.html e club/index.html. O organizador executa a simulação, o radar e o relógio no navegador. src/App.jsx monta cup, info, live, frame e relatórios públicos. O segredo do host fica separado do ID de convite. A TV estática vem de tv/public e scripts/pages.mjs adapta caminhos, fotos, CSP e endpoint.
-- tv/server.js usa HTTP Node e ws em /live. O WebSocket mantém a sala, placar, chat, sinalização, apostas e último estado para reconexão. Sem polling ou SSE para movimento. WebRTC envia poses diretamente quando disponível. O servidor espaça o backup para pelo menos 160 ms nesse caso e descarta poses se a fila atingir 4096 bytes. Salas em memória expiram 90 s após saída do host e não sobrevivem ao reinício.
+- tv/server.js usa HTTP Node e ws em /live. O WebSocket mantém a sala, placar, chat, sinalização, apostas e último estado para reconexão. Sem polling ou SSE para movimento. WebRTC envia poses diretamente quando disponível. O servidor espaça o backup para pelo menos 600 ms nesse caso (160 ms em clientes antigos) e descarta poses se a fila atingir 4096 bytes. Salas em memória expiram 90 s após saída do host e não sobrevivem ao reinício.
 - TeraClub usa HTTP /club/config, /club/action e fotos, autenticação Firebase e assinaturas Firestore. tv/club e tv/accounts.js cuidam de acesso e persistência, tv/book.js e wallet.js das moedas. A origem exata do Pages foi adicionada à lista HTTP e WebSocket. Previews não recebem esse acesso.
 - A verificação do estúdio continua a cada 17 ms. Agora há no mínimo 49 ms entre poses do mesmo passo estável, antes da serialização. Transições e atualizações de placar passam imediatamente. O array xy mantém o protocolo e troca três casas decimais por inteiros (erro máximo de meia unidade sobre o valor anterior). A bola conserva precisão. O espectador descarta duplicatas por seq e interpola jogadores e bola com requestAnimationFrame, com buffer de cerca de um intervalo para cadência lenta.
 - Exemplo teórico em movimento contínuo a 60 Hz, sem transições, passa de cerca de 59 para 20 poses/s. O ganho real depende de poses repetidas, WebRTC, fotos e espectadores. Não há medição de banda de partida real. Cada espectador sem WebRTC ainda consome saída do Render. Manter uma instância evita dividir as salas.
@@ -13,3 +13,15 @@ Produção em https://copa-tera.pages.dev/ com /club/ e /tv/. O projeto usa uplo
 ## Verificação
 
 Execute node --test src/*.test.js scripts/preliminary-seeding.test.mjs. Dentro de tv, execute TV_TEST_ORIGIN=https://copa-tera.pages.dev npm test e node --test timeline.test.js wallet.test.js public/goal-phrases.test.js. O teste de timeline usa emissor sintético acelerado, não mede fluidez visual. Para validar em partida real, abra o organizador pelo Pages e compartilhe o novo convite com dois espectadores. Verifique relógio, gol, pausa, replay e reconexão. Dados locais e sessões dos endereços antigos não são transferidos automaticamente.
+
+## Transmissão econômica
+
+O organizador e o espectador precisam marcar **Modo direto** antes da conexão. O limite do estúdio é 15 conexões simultâneas. As demais usam o servidor. O modo direto compartilha IP entre as pontas. Não há relay TURN contratado. Uma rede que impede a conexão direta continua usando WebSocket.
+
+O protocolo wire 1 é opcional e mantém compatibilidade com sessões antigas. No WebSocket, dois mapas de bits indicam os eixos alterados dos 22 atletas. Cada espectador tem uma referência independente, atualizada apenas quando o servidor envia um quadro. A cada 40 sequências o emissor manda uma pose completa. Estatísticas e escalações enviam diferenças sobre o último estado, com cópia completa quando menor. A entrada em uma sala recupera o último estado completo.
+
+No WebRTC os quadros são independentes para tolerar perda e reordenação. Após 160 ms sem poses diretas durante o jogo, a TV pede a última pose ao servidor e volta ao fluxo normal. Se o sinal não voltar, pede nova negociação após 5,5 segundos. Uma falha no próprio WebSocket mantém as tentativas automáticas com espera crescente.
+
+## Medição reproduzível
+
+Na raiz, node tv/banda.mjs executa o jogo com dez clientes WebSocket. Requer o histórico com b04d9cb. O relógio avança só após cada pose processada pelo servidor. A simulação compara os protocolos antigo e atual e sinaliza WebRTC ativo sem transportar mídia durante a partida. Verifica o placar final, todas as atualizações de info e as coordenadas de cada pose recebida. Execute node --test tv/fallback.test.js para verificar falha e reconexão. Para testar 15 canais reais localmente, instale @roamhq/wrtc@0.10.0 em uma pasta de testes e execute node tv/peers.mjs com NODE_PATH apontando para o node_modules dessa instalação. A biblioteca de teste não é dependência de produção.

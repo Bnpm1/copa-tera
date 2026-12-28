@@ -1,3 +1,4 @@
+import {encoder,expand} from './public/wire.js'
 import {gzipSync} from 'node:zlib'
 import {createBank} from './book.js'
 import {createAccounts,memoryStore} from './accounts.js'
@@ -17,7 +18,7 @@ const photos=process.env.TERA_PROJECT?(await import('./club/photos.js')).sendPho
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
 const pages='https://copa-tera.pages.dev'
 const studioOrigin=origin=>origin===admin||origin===pages
-const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','photos.js','cash.js','pitch.js','crests.js','atmosphere.js','desk.js','motion.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','stadium.js','art.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt',...readdirSync(new URL('./public/cartas/',import.meta.url)).map(n=>'cartas/'+n)].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
+const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','wire.js','photos.js','cash.js','pitch.js','crests.js','atmosphere.js','desk.js','motion.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','stadium.js','art.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt',...readdirSync(new URL('./public/cartas/',import.meta.url)).map(n=>'cartas/'+n)].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
@@ -179,7 +180,7 @@ io.on('connection',(ws,req)=>{
       if(room.cup)room.book.update(JSON.parse(room.cup))
       send(ws,{type:'betting',open:ok});publish(room,{type:'betting',open:ok})
      })
-     send(ws,{type:'ready',id,rtc:true});send(ws,chatState(room))
+     send(ws,{type:'ready',id,rtc:true,wire:1});send(ws,chatState(room))
      for(const v of room.viewers)if(v.peer)send(ws,{type:'peer',peer:v.peer})
     }else{
      if(!room.owner||!room.cup){send(ws,{type:'offline'});return ws.close(4004)}
@@ -198,6 +199,7 @@ io.on('connection',(ws,req)=>{
      if(rooms.get(id)!==target)return ws.close(4004)
      room=target
      ws.account=person.id;ws.nick=person.nick
+     if(data.wire===1)ws.encode=encoder()
      room.viewers.add(ws);entering=false
      bank.join(ws,person.session);send(ws,{type:'betting',open:room.official})
      send(ws,chatState(room))
@@ -225,7 +227,19 @@ io.on('connection',(ws,req)=>{
     }
     return
    }
+   if(!owner&&ws.peer&&data.type==='retryPeer'&&Date.now()>=(ws.nextRetry||0)){
+    ws.nextRetry=Date.now()+5000
+    ws.directUntil=0
+    send(room.owner,{type:'leave',peer:ws.peer})
+    ws.peer=++serial
+    send(room.owner,{type:'peer',peer:ws.peer})
+    return
+   }
    if(!owner&&ws.peer&&data.type==='direct'){
+    if(!data.active&&ws.directUntil>Date.now()&&room.frame){
+     ws.encode=ws.encode?encoder():null
+     send(ws,room.frame)
+    }
     ws.directUntil=data.active?Date.now()+2000:0
     return
    }
@@ -272,19 +286,30 @@ io.on('connection',(ws,req)=>{
     return ws.close(1000)
    }
    if(!['cup','info','frame'].includes(data.type))return ws.close(1008)
+   if(data.type==='frame'){
+    if(data.axes){
+     if(ws.baseMatch!==data.match||ws.baseSeq!==data.base)return ws.close(1008)
+     data.xy=expand(ws.baseXY,data.axes)
+     delete data.axes
+     delete data.base
+    }
+    ws.baseXY=data.xy;ws.baseSeq=data.seq;ws.baseMatch=data.match
+   }
    const msg=JSON.stringify(data)
    if(data.type==='info'&&room.match!==data.match){room.countdown=null;room.frame=null;room.match=data.match}
    if(data.type==='frame'&&room.match!==data.match)return
    if(data.type==='info')room.paused=data.paused
    room[data.type]=msg
-   if(data.type==='frame'&&!room.paused){
-    for(const client of room.viewers)if(client.bufferedAmount<4096){
+   // Only advance a viewer's delta baseline for frames actually sent.
+   for(const client of room.viewers){
+    if(data.type==='frame'&&!room.paused){
+     if(client.bufferedAmount>=4096)continue
      const now=Date.now()
-     if(client.directUntil>now&&now-client.backup<160)continue
+     if(client.directUntil>now&&now-client.backup<(client.encode?600:160))continue
      client.backup=now
-     send(client,msg)
     }
-   }else publish(room,msg)
+    send(client,client.encode?client.encode(data,msg):msg)
+   }
   }catch{ws.close(1008)}
  })
  ws.on('close',()=>{

@@ -1,3 +1,4 @@
+import {decoder} from './wire.js'
 import {setPhotoBase as configurePhotos} from './photos.js'
 const tvBase=document.querySelector('meta[name="tera-api"]')?.content||location.origin
 configurePhotos(tvBase)
@@ -1229,7 +1230,27 @@ function connect(){
  }
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
  socket=new WebSocket(tvBase.replace(/^http/,'ws')+'/live')
- const channelSocket=socket
+ const channelSocket=socket,decode=decoder()
+ let retryPeer,watchdog
+ function fallback(){
+  if(channelSocket!==socket||socket.readyState!==1||!direct)return
+  peerRtt=null;lastDirect=lastAck=-Infinity
+  socket.send(JSON.stringify({type:'direct',active:false}))
+  if(!retryPeer)retryPeer=setTimeout(()=>{
+   retryPeer=null
+   if(channelSocket!==socket||socket.readyState!==1||!direct)return
+   direct.close();direct=null
+   socket.send(JSON.stringify({type:'retryPeer'}))
+  },5500)
+ }
+ function directPose(f){
+  if(channelSocket!==socket||socket.readyState!==1)return
+  clearTimeout(watchdog);clearTimeout(retryPeer);retryPeer=null
+  watchdog=setTimeout(()=>{
+   if(info&&!info.paused&&!info.intro&&!info.finished)fallback()
+  },160)
+  frame(f,true)
+ }
  const timeout=setTimeout(()=>{if(socket===channelSocket&&channelSocket.readyState===WebSocket.CONNECTING)channelSocket.close()},8000)
  lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
  const optIn=$('#direct').checked&&!!window.RTCPeerConnection
@@ -1239,12 +1260,13 @@ function connect(){
   if(socket!==channelSocket)return channelSocket.close()
   connectionNote.hidden=true
   clearPlayback()
-  socket.send(JSON.stringify({...panel.watch(channel),direct:optIn}))
+  socket.send(JSON.stringify({...panel.watch(channel),direct:optIn,wire:1}))
  }
  socket.onmessage=e=>{
   if(socket!==channelSocket)return
   try{
-   const d=JSON.parse(e.data)
+   let d
+   try{d=decode(JSON.parse(e.data))}catch{channelSocket.close();return}
    if(d.type!=='pong')lastPacket=Date.now()
    if(d.type==='frame'||d.type==='info')attempt=0
    if(d.type==='chatState'){syncChat(d);return}
@@ -1259,7 +1281,7 @@ function connect(){
    if(d.type==='rtc'&&optIn){
     if(!direct){
      direct?.close()
-     direct=directLink(signal=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'rtc',signal}))},f=>{if(channelSocket===socket&&socket.readyState===1)frame(f,true)},ms=>peerRtt=ms)
+     direct=directLink(signal=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'rtc',signal}))},directPose,ms=>peerRtt=ms,fallback)
     }
     direct.accept(d.signal)
     return
@@ -1328,6 +1350,7 @@ function connect(){
    stateText.textContent=navigator.onLine?'Sinal interrompido. Reconexão automática em andamento.':'Sem rede. A transmissão volta quando houver conexão.'
    reconnectNow.disabled=false
   }
+  clearTimeout(watchdog);clearTimeout(retryPeer)
   direct?.close();direct=null
   setChatPaused(true)
   if(!stopped)put('#chatStatus','Reconectando…')
