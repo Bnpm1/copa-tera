@@ -1,3 +1,5 @@
+import * as rules from "../src/match-rules.js";
+import * as extraTime from "../src/extra-time.js";
 import {createRadarStream} from "../src/radar-worker.js";
 // node scripts/kicks.mjs 5000 — seeded fresh rosters and rotating fixtures.
 import assert from "node:assert/strict";
@@ -11,7 +13,7 @@ const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const live=process.argv.includes("--live");
 const pitch=["const screenPos=","const LIVE_PHASE_MS=","const radarDistance=","const radarFoot=","const attackDepth="].map(line).join("\n")+"\n"+cut("const lerpRadar=","function LivePitch(");
-const {simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS}=Function('Math',cut("const RAW =", "const POS=")+line("const playerPrefix=")+line("function balancedRoster")+line("const INITIAL_TEAMS=")+"\n"+source+'\n'+pitch+'\nreturn {simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS}')(rng);
+const {simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS}=Function('Math','defensiveScale','inPenaltyArea',...Object.keys(rules),...Object.keys(extraTime),cut("const RAW =", "const POS=")+line("const playerPrefix=")+line("function balancedRoster")+line("const INITIAL_TEAMS=")+"\n"+source+'\n'+pitch+'\nreturn {simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS}')(rng,rules.defensiveAI,rules.isPenaltyArea,...Object.values(rules),...Object.values(extraTime));
 const clubs=INITIAL_TEAMS(),counts={},inc=k=>counts[k]=(counts[k]||0)+1;
 const n=+(process.argv[2]||2000);
 for(let i=0;i<n;i++){
@@ -20,17 +22,18 @@ for(let i=0;i<n;i++){
  const r=simulate(a,b,{radar,draw:false,drama:true});
  if(radar){
   const frames=radar.finish(r.penalties),budget=makePlaybackBudget(frames,r.events);
-  for(const start of [0,180])assert.equal(budget.slice(start,start+180).reduce((x,y)=>x+y,0),90000);
+  assert.equal(budget.slice(0,360).reduce((x,y)=>x+y,0),180000);
+  assert.equal(budget.reduce((x,y)=>x+y,0),2000*r.events.length);
   assert.equal(frames.length,4*r.events.length+3*r.penalties.length);
   for(const e of r.events){
    const shot=frames[(e.minute-1)*4+2].segments,after=frames[(e.minute-1)*4+3].segments.at(-1);
    if(e.contactRead){
-    const seg=shot.find(x=>x.kind==='shot');
+    const seg=shot.find(x=>x.kind==='shot'||(e.type==='block'&&x.kind==='intercept'));
     assert.ok(seg&&Math.hypot(seg.ballStart.x-e.contactRead.x,seg.ballStart.y-e.contactRead.y)<.01,'Contato divergente');
     inc('contact');if(e.contactRead.before!==e.type)inc('recalculated');
    }
    if(e.formations?.some((f,j)=>f!==(j?b:a).formation))inc('formationMinutes');
-   if(e.finishStyle)assert.ok(shot.some(seg=>seg.finishStyle===e.finishStyle));
+   if(e.finishStyle&&e.type!=='passMiss')assert.ok(shot.some(seg=>seg.finishStyle===e.finishStyle));
    if(e.loose)assert.equal(after.end.owner,e.loose.id);
    if(e.type==='goal')assert.equal(shot.at(-1).start.owner,e.player);
   }

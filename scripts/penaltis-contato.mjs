@@ -1,3 +1,5 @@
+import * as extraTime from '../src/extra-time.js'
+import * as rules from '../src/match-rules.js'
 // Reuse the seeded official squads and planner from the existing kick test.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -7,7 +9,7 @@ const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
 const setup=fixture.slice(fixture.indexOf('const line='),fixture.indexOf('const n=+'))
  .replaceAll('simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS','simulate,radarPlanner,makePlaybackBudget,INITIAL_TEAMS,penaltyFlight,lineup')
 function trial(source){
- const {clubs,penaltyFlight,radarPlanner,lineup}=Function('s',setup+'\nreturn {clubs,penaltyFlight,radarPlanner,lineup}')(source)
+ const {clubs,penaltyFlight,radarPlanner,lineup}=Function('s','rules','extraTime',setup+'\nreturn {clubs,penaltyFlight,radarPlanner,lineup}')(source,rules,extraTime)
  let seed=619493
  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  const results=[]

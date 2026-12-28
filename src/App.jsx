@@ -3115,7 +3115,38 @@ function radarPlanner(home,away,interval=true,compile=null){
   out.forEach(z=>{const v=state.players[z.id],depth=Math.min(line,attackDepth(v.x,side));positions[z.id]=orient(depth,v.y);targets[z.id]=positions[z.id];});
   const ps=shape(p,side,passer,k,positions);add(list,ps,p,passer,'Atacante se movimenta nas costas da defesa','hold',700);list.at(-1).positionReady={targets,kind:'offside',side,receiver,passer,runnerDepth:runner,lineDepth:line};
  }
- function restart(list,side,k){const b={x:500,y:275},id=pick(side,null,b).id,ps=shape(b,side,id,k,{[id]:contact(b,id)},true);add(list,ps,b,id,'Reposição no centro • '+(side===0?home.name:away.name),'reset',1100);}
+ // Keep the existing approach paths, but give every active player a legal,
+ // distinct destination before releasing a restart. Units are decimetres.
+ function prepareRestart(seg,side,penalty){
+  const spot=seg.end.ball,taker=seg.end.owner,ps=seg.end.players
+  const keeper=penalty&&team(1-side).find(z=>z.p.pos==='GOL')
+  const targets={[taker]:contact(spot,taker)}
+  if(keeper)targets[keeper.id]={x:side===0?954:46,y:275}
+  for(const z of active()){
+   if(targets[z.id])continue
+   const near=ps[z.id],attack=penalty?side:z.i
+   // Leave room for the final approach tolerance and the painted player marker.
+   const limit=penalty?750:z.i===side?455:375
+   const depth=Math.min(limit,attackDepth(near.x,attack))
+   const free=p=>Object.values(targets).every(q=>radarDistance(p,q)>=50)
+   let dest=bound(attack?1000-depth:depth,near.y)
+   if(!free(dest)){
+    let best=Infinity
+    for(let x=limit;x>=32;x-=50)for(let y=35;y<=515;y+=40){
+     const candidate={x:attack?1000-x:x,y},distance=radarDistance(candidate,near)
+     if(distance<best&&free(candidate)){best=distance;dest=candidate}
+    }
+   }
+   targets[z.id]=dest
+  }
+  Object.assign(ps,targets)
+  seg.positionReady={kind:'wall',side,targets,restart:penalty?'penalty':'kickoff'}
+ }
+ function restart(list,side,k){
+  const b={x:500,y:275},id=pick(side,null,b).id,ps=shape(b,side,id,k,{[id]:contact(b,id)},true)
+  add(list,ps,b,id,'Reposição no centro • '+(side===0?home.name:away.name),'reset',1100)
+  if(currentPlay.type==='goal')prepareRestart(list.at(-1),side,false)
+ }
  let shapeIds=[home.formation,away.formation];
  // Time to the loose ball is evaluated on the actual last sample of each path.
  // Bake a sub-action immediately, preserving the four public replay phases.
@@ -3538,9 +3569,7 @@ function radarPlanner(home,away,interval=true,compile=null){
   else if(e.restartInfo?.kind==='indirect'){const p=state.ball;carry(b,side,passer.id,p,'Preparação do tiro livre • '+club,k+1,450);}
   else if(offside){const p=state.ball,runner=e.offsidePlan?attackDepth(e.offsidePlan.receiver.x*10,side):920,limit=Math.min(770,runner-65);if(attackDepth(p.x,side)>limit){const dest=bound(side===0?limit-20:1020-limit,p.y),ps=shape(dest,side,passer.id,k+1,{[passer.id]:contact(dest,passer.id)});add(b,ps,foot(passer.id,ps),passer.id,'Meia recua para procurar uma linha de passe','carry',650);b.at(-1).allowRetreat=true;}offsideSetup(b,side,passer.id,actor.id,k+1.5,e.offsidePlan);}
   else if(e.penaltyKick){deadBall(b,side,actor.id,{x:side===0?875:125,y:275},'Pênalti para '+club,k+1.5)
-   // A cobrança só sai com o goleiro em cima da linha, no centro do gol.
-   const guard=stream&&team(1-side).find(z=>z.p.pos==='GOL')
-   if(guard)b.at(-1).positionReady={kind:'wall',side,targets:{[guard.id]:{x:side===0?954:46,y:275}}}
+   prepareRestart(b.at(-1),side,true)
   }
   else if(physical&&duelOpponent){const p=state.ball;carry(b,side,actor.id,bound(p.x+d*18,p.y+clamp(y-p.y,-12,12)),'Disputa pela bola • '+actor.p.name+' • '+club,k+1,650);}
   else if(e.type==='pass'||e.type==='passMiss'){
@@ -4138,10 +4167,16 @@ function radarPlanner(home,away,interval=true,compile=null){
   compiledKicks.add(p)
   const side=p.side,id=pick(side,p.player,state.ball).id,spot={x:875,y:275},keeper=team(1-side).find(z=>z.p.pos==='GOL'),ownKeeper=team(side).find(z=>z.p.pos==='GOL'),a=[],b=[],c=[],ps=clone(state.players),targets={};
   const waiting=active().filter(z=>z.id!==id&&z.id!==keeper?.id&&z.id!==ownKeeper?.id);
-  for(const i of [0,1]){const group=team(i).filter(z=>z.p.pos!=='GOL').sort((a,b)=>a.id.localeCompare(b.id));group.filter(z=>z.id!==id).forEach((z,j,row)=>{targets[z.id]={x:500+(i===0?-24:24),y:275+(j-(row.length-1)/2)*40};});}
+  for(const i of [0,1]){
+   const group=waiting.filter(z=>z.i===i).sort((a,b)=>a.id.localeCompare(b.id))
+   group.forEach((z,j)=>{
+    const column=Math.floor(j/5),count=Math.min(5,group.length-5*column)
+    targets[z.id]={x:500-dir(i)*(14+26*column),y:275+26*(j%5-(count-1)/2)}
+   })
+  }
   targets[id]={x:859,y:271};if(keeper)targets[keeper.id]={x:954,y:275};if(ownKeeper&&ownKeeper.id!==id)targets[ownKeeper.id]={x:955,y:95};Object.assign(ps,clone(targets));
   const shootout={side,goalEnd:0,taker:id,keeper:keeper?.id,otherKeeper:ownKeeper?.id===id?null:ownKeeper?.id,waiting:waiting.map(z=>z.id),aimHeight:p.aimHeight??3};
-  add(a,ps,spot,id,'Preparação da cobrança • demais atletas em fila no meio-campo','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
+  add(a,ps,spot,id,'Preparação da cobrança • demais atletas no círculo central','reset',1500,true);a.at(-1).positionReady={kind:'shootout',targets,side,receiver:id,...shootout};phase(a,2250);
   let saved=!resolve&&p.outcome==='save'&&keeper
   const aim={x:p.outcome==='over'?OVER_X:988,y:p.aimY??275+(p.round%2?1:-1)*(p.success?30:66)},next=clone(state.players);
   if(keeper)next[keeper.id]={x:950,y:p.diveY??275};
@@ -4330,7 +4365,18 @@ function makePlaybackBudget(timeline,events,debt=0){
  const budgets=[...spread(0,reg,regTime),...spread(reg,weights.length,extraTime)]
  // Nominal milestones stay at 180 s + added time. The display can use
  // spare time on either side of minute 90, without compressing a contact.
- const floor=motion.map((run,i)=>Math.max(timeline[i].segments.some(seg=>seg.positionReady?.kind==='wall')?950:holds[i]?300:42,Math.ceil(run*1000/(60*2.79))+holds[i]))
+ const floor=motion.map((run,i)=>{
+  const ready=timeline[i].segments.find(seg=>seg.positionReady?.kind==='wall')?.positionReady
+  const travel=Math.ceil(run*1000/(60*2.79))+holds[i]
+  // Reserve only normal play in the shared clock. A long dead-ball return
+  // has its own presentation time and cannot speed up the next attack.
+  if(ready?.restart){
+   timeline[i].restartMs=Math.max(travel,ready.restart==='kickoff'?3500:2700)
+   weights[i]=Math.min(weights[i],500)
+   return 440
+  }
+  return Math.max(ready?950:holds[i]?300:42,travel)
+ })
  // Keep unused first-half slack across progressive windows. A busy block
  // may use it only when the physical floor demands it.
  const available=regTime+extraTime-debt
@@ -4352,7 +4398,11 @@ function linkPaces(timeline,display){
   delete timeline[i].playbackMap
  }
 }
-function presentationMs(frame,nominal){return frame?.displayMs??nominal}
+const RESTART_SETTLE_MS=550
+function presentationMs(frame,nominal){
+ const motion=frame?.displayMs??nominal
+ return frame?.restartMs?Math.max(motion,frame.restartMs)+RESTART_SETTLE_MS:motion
+}
 
 // Contact confirmation receives at least 180 ms at 1x without changing the phase deadline.
 // O ritmo de exibição muda devagar. Sem isso, o campo inteiro acelera e freia
@@ -4451,7 +4501,9 @@ function radarPlaybackMap(frame,budget){
 function sampleRadarPlayback(frame,elapsed,budget){
  return frame?sampleRadar(frame,sampleRadarTime(frame,elapsed,budget)):null
 }
-function sampleRadarTime(frame,elapsed,budget){const time=clamp(elapsed,0,budget),map=radarPlaybackMap(frame,budget);if(!map.parts)return frame.duration*clamp(time/budget,0,1);let t=time;for(let i=0;i<map.parts.length;i++){const p=map.parts[i];if(t<=p.play||i===map.parts.length-1){return p.from+p.duration*clamp(t/Math.max(.0001,p.play),0,1);}t-=p.play;}return frame.duration;}
+function sampleRadarTime(frame,elapsed,budget){
+ if(frame.restartMs&&budget===presentationMs(frame,frame.duration))budget-=RESTART_SETTLE_MS
+ const time=clamp(elapsed,0,budget),map=radarPlaybackMap(frame,budget);if(!map.parts)return frame.duration*clamp(time/budget,0,1);let t=time;for(let i=0;i<map.parts.length;i++){const p=map.parts[i];if(t<=p.play||i===map.parts.length-1){return p.from+p.duration*clamp(t/Math.max(.0001,p.play),0,1);}t-=p.play;}return frame.duration;}
 function matchStepBudget(session,step){if(session.playbackBudget?.[step]!=null)return presentationMs(session.timeline?.[step],session.playbackBudget[step]);return session.timeline?.[step]?.duration??(step>=session.result.events.length*4?([2250,1200,1300][(step-session.result.events.length*4)%3]):LIVE_PHASE_MS[step%4]);}
 // Carry a bounded scheduling delay across phases. Never borrow from a paused clock.
 function phaseDuration(clock,key,ms,now){
@@ -4493,6 +4545,12 @@ function updatePitchText(node,value){
  }else node.textContent=value
 }
 
+// A card belongs to the opponent who committed the foul, not its victim.
+function noticePlayer(e,clubs){
+ if(e.type!=='red'&&e.type!=='yellow')return {side:e.side,name:e.name}
+ const side=1-e.side
+ return {side,name:clubs[side].players.find(p=>p.id===e.other)?.name||''}
+}
 function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPhase=0,speed=1,finished=false,paused=false,phaseClock,liveStep=0,endMinute=90,matchId,radarState,timeline,playbackBudget,onAction,goalCount=1,boardClock}){
  const positions=useMemo(()=>[fieldPositions(home),fieldPositions(away)],[home,away]);
  const overlay=useRef(null),canvasNode=useRef(null),clockNode=useRef(null),actionNode=useRef(null),footerAction=useRef(null),localMotion=useRef(null),settings=useRef(null);const motion=radarState||localMotion;if(!motion.current||motion.current.matchId!==matchId)motion.current={matchId,players:{},ball:{x:500,y:275,vx:0,vy:0},last:0,elapsed:0,identity:null,motionTime:0,rotation:0,formationBall:{x:500,y:275},trailStart:{x:500,y:275},owner:null,flight:null,lastShot:null,visualAction:'Aguardando domínio'};
@@ -4504,10 +4562,10 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   const key=event.minute+'/'+event.type
   if(noticeKey.current===key)return
   noticeKey.current=key
-  const kind=noticeFor(event),team=event.side?away:home
+  const kind=noticeFor(event),subject=noticePlayer(event,[home,away]),team=subject.side?away:home
   const actor=event.player&&Object.values(positions[event.side?1:0]).find(z=>z.player.id===event.player)?.player,sector=actor&&auraSector(actor.pos)
   if(kind==='aura'&&actor)aura.current={id:actor.id,sector,until:performance.now()+3200}
-  if(kind)notices.current?.show(kind,{color:team.color,sector,crest:kind==='goal'?crests.current?.children[event.side?1:0]?.firstElementChild?.cloneNode(true):null,detail:[event.name,team.name].filter(Boolean).join(' · '),...(kind==='goal'&&{team:team.name,score:event.score?.join(' × '),scorer:scorerInfo(team,event.player,goalCount)})})
+  if(kind)notices.current?.show(kind,{color:team.color,sector,crest:kind==='goal'?crests.current?.children[event.side?1:0]?.firstElementChild?.cloneNode(true):null,detail:[subject.name,team.name].filter(Boolean).join(' · '),...(kind==='goal'&&{team:team.name,score:event.score?.join(' × '),scorer:scorerInfo(team,event.player,goalCount)})})
  },[phase,event,penalty,finished,home,away,positions])
  const side=penalty?.side??event?.side??0,dir=side===0?1:-1,flip=p=>side===1?{x:100-p.x,y:p.y}:p;
  const from=penalty?flip({x:83,y:50}):event?.from||{x:50,y:50},to=penalty?from:event?.to||from,target=penalty?flip({x:penalty.outcome==='save'?94:99,y:((penalty.aimY??275)-25)/5}):event?.target||to;
@@ -4516,7 +4574,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
  const kits=useMemo(()=>matchKits([home,away]),[home,away])
  const ground=useMemo(()=>matchGround(home,matchId),[home,matchId])
  const actor=penalty?penalty.player:phase===0?event?.passer:event?.player;
- const removed=new Set((penalty||finished)?event?.dismissed||[]:(event?.dismissed||[]).filter(id=>!(event?.type==='red'&&id===event.other)));const specs=positions.flatMap((group,i)=>Object.values(group).map((base,j)=>{const p=base.player;const own=i===0?1:-1;let point={x:i===0?base.x*.78:100-base.x*.78,y:base.y};
+ const removed=new Set((penalty||finished)?event?.dismissed||[]:(event?.dismissed||[]).filter(id=>!(phase<3&&event?.type==='red'&&id===event.other)));const specs=positions.flatMap((group,i)=>Object.values(group).map((base,j)=>{const p=base.player;const own=i===0?1:-1;let point={x:i===0?base.x*.78:100-base.x*.78,y:base.y};
   if(p.pos==='GOL'){point.x=i===0?5:95;point.y=clamp(50+(ballTarget.y-50)*.16,39,61);}
   else {point.x=clamp(point.x+(ballTarget.x-50)*.39+own*(i===side?5:-2),7,93);point.y=clamp(point.y+(ballTarget.y-50)*.25,6,94);}
   if(event&&!penalty){if(p.id===event.passer){point={x:clamp(approach.x-dir*1.2,4,96),y:approach.y};}if(p.id===event.player){const receive=phase>=2&&!isShot?target:to;point={x:clamp(receive.x-dir*(phase===0?4:1.1),4,96),y:receive.y};}if(p.id===event.other){point=p.pos==='GOL'?{x:side===0?95:5,y:phase>=2&&event.type==='save'?target.y:clamp(to.y,42,58)}:{x:clamp(to.x+dir*3.4,5,95),y:clamp(to.y+3,5,95)};}}
@@ -4591,6 +4649,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   c.displayWidth=displayWidth
   c.light=light
   c.aura=aura.current&&now<aura.current.until?aura.current:null
+  if(c.phase===3&&c.eventType==='red')delete m.players[c.event.other]
   drawBroadcast(canvasNode.current,m,c);
   if(c.paused||c.finished||replay||celebrating||interval||c.penalty)m.danger=null
   else{
@@ -6680,7 +6739,7 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
  const {home,away,result:r,opening,done}=session,clubs=[home,away];
  const visible=done?r.events:r.events.slice(0,opening?0:Math.floor((step+1)/4));
  const lines=visible.slice(-18).reverse().map(e=>({
-  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,side:e.side,card:e.card,name:e.name,
+  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,...noticePlayer(e,clubs),card:e.card,
   ...(e.type==='goal'&&{score:e.score?.join(' × '),scorer:scorerInfo(clubs[e.side],e.player,visible.filter(x=>x.type==='goal'&&x.player===e.player&&x.minute<=e.minute).length)})
  }));
  const stats=collectiveStats(visible);
@@ -6725,11 +6784,13 @@ function studioPast(archive=[]){
 function studioFrame(s,step,m){
  if(!m?.tv||m.matchId!==s.result.id||m.tv.step!==step||!m.players)return null;
  const {half,period,clock,banner,replay,action,party,beat}=m.tv,xy=[],ids=[];
+ const shown=s.result.events[Math.floor((step+1)/4)-1]
+ const sentOff=new Set(shown?.dismissed)
  const coord=v=>Math.round(v*1000)/1000,x=v=>coord(half===2?1000-v:v);
  for(const team of [s.home,s.away]){
   for(const slot of tacticalLineup(team)){
    ids.push(slot.player?.id);const p=m.players[slot.player?.id];
-   if(p)xy.push(Math.round(x(p.x)),Math.round(p.y));else xy.push(-1,-1);
+   if(p&&!sentOff.has(slot.player?.id))xy.push(Math.round(x(p.x)),Math.round(p.y));else xy.push(-1,-1);
   }
  }
  const index=step-s.result.events.length*4;
