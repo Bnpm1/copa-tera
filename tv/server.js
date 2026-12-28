@@ -15,6 +15,8 @@ const store=remote?.store||memoryStore(),accounts=remote?.accounts||createAccoun
 const isAdmin=remote?.isAdmin||(async()=>true)
 const photos=process.env.TERA_PROJECT?(await import('./club/photos.js')).sendPhoto:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
+const pages='https://copa-tera.pages.dev'
+const studioOrigin=origin=>origin===admin||origin===pages
 const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','photos.js','cash.js','pitch.js','crests.js','atmosphere.js','desk.js','motion.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','stadium.js','art.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt',...readdirSync(new URL('./public/cartas/',import.meta.url)).map(n=>'cartas/'+n)].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
@@ -30,7 +32,7 @@ const server=createServer((req,res)=>{
  }
  if(path.startsWith('/club/')){
   const origin=req.headers.origin
-  if(origin!==admin&&!(process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))){
+  if(!studioOrigin(origin)&&!(process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))){
    res.writeHead(403);return res.end()
   }
   res.setHeader('Access-Control-Allow-Origin',origin)
@@ -143,8 +145,8 @@ io.on('connection',(ws,req)=>{
  req.socket.setNoDelay(true)
  const origin=req.headers.origin
  const local=process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
- const viewerOrigin=(local||origin==='https://'+req.headers.host)
- if(io.clients.size>500||(!viewerOrigin&&origin!==admin))return ws.close(1008)
+ const viewerOrigin=(local||origin===pages||origin==='https://'+req.headers.host)
+ if(io.clients.size>500||(!viewerOrigin&&!studioOrigin(origin)))return ws.close(1008)
  let room,id,owner=false,entering=false,windowStart=Date.now(),messages=0
  ws.alive=true
  ws.on('pong',()=>{ws.alive=true})
@@ -158,7 +160,7 @@ io.on('connection',(ws,req)=>{
    const data=JSON.parse(bytes.toString())
    if(!room){
     clearTimeout(timer)
-    owner=data.type==='host'&&(origin===admin||local)&&valid(data.secret)
+    owner=data.type==='host'&&(studioOrigin(origin)||local)&&valid(data.secret)
     if(!owner&&!(viewerOrigin&&data.type==='watch'&&valid(data.id)))return ws.close(1008)
     // Public room identifiers cannot be used to publish. No keys in requests or logs.
     id=owner?createHash('sha256').update(data.secret).digest('hex'):data.id
