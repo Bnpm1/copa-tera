@@ -2,7 +2,7 @@ import { fixtureIds, sameFixture } from '../tv/club/fixtures'
 import { athlete, rankingById, highlights } from './retrospect'
 import React, { useState } from 'react'
 import { tacticalLineup } from '../tv/club/model'
-import { apiBase as tv } from '../src/api-base'
+import { viewerBase as tv } from '../src/api-base'
 
 const totals = ({g,a,j}) =>
   [g + (g === 1 ? ' gol' : ' gols'), a + (a === 1 ? ' assistência' : ' assistências'),

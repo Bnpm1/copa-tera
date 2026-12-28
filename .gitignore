@@ -10,3 +10,4 @@ dist/
 *firebase-adminsdk*.json
 
 .wrangler/
+.dev.vars*

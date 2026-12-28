@@ -1,0 +1,13 @@
+name = "copa-tera"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-06-01"
+
+[[durable_objects.bindings]]
+name = "STUDIO"
+class_name = "Studio"
+script_name = "copa-tera-live"
+
+[[env.preview.durable_objects.bindings]]
+name = "STUDIO"
+class_name = "Studio"
+script_name = "copa-tera-live-preview"

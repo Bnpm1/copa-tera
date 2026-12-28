@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#firebase": {"workerd": "./cloud/firebase.js", "default": "./club/firebase.js"},
+    "#derive": {"workerd": "./cloud/derive.js", "default": "./derive.js"}
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node test.js"

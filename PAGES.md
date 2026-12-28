@@ -25,3 +25,5 @@ No WebRTC os quadros são independentes para tolerar perda e reordenação. Apó
 ## Medição reproduzível
 
 Na raiz, node tv/banda.mjs executa o jogo com dez clientes WebSocket. Requer o histórico com b04d9cb. O relógio avança só após cada pose processada pelo servidor. A simulação compara os protocolos antigo e atual e sinaliza WebRTC ativo sem transportar mídia durante a partida. Verifica o placar final, todas as atualizações de info e as coordenadas de cada pose recebida. Execute node --test tv/fallback.test.js para verificar falha e reconexão. Para testar 15 canais reais localmente, instale @roamhq/wrtc@0.10.0 em uma pasta de testes e execute node tv/peers.mjs com NODE_PATH apontando para o node_modules dessa instalação. A biblioteca de teste não é dependência de produção.
+
+Para a migração opcional da API e da TV, siga [CLOUDFLARE.md](CLOUDFLARE.md). O build padrão acima continua apontando para o Render.
