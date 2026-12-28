@@ -6903,11 +6903,19 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
    if(closed)return;
    let seq=0;
    Chat(null);hostRtt=null;rttLog.current.clear();Audience(null);Status('Conectando ao canal…');
-   ws=new WebSocket(TV_ORIGIN.replace(/^http/,'ws')+'/live');
+   const viaPages=location.hostname==='copa-tera.pages.dev'&&attempt%2===1
+   const endpoint=viaPages?location.origin:TV_ORIGIN
+   if(viaPages)Status('Reconectando via Cloudflare…')
+   Health('Medindo conexão…')
+   const channel=new WebSocket(endpoint.replace(/^http/,'ws')+'/live')
+   ws=channel
+   const timeout=setTimeout(()=>{if(channel.readyState===WebSocket.CONNECTING)channel.close()},6000)
    connection.current=ws;
    // O servidor só abre apostas e paga prêmios para uma transmissão de administrador.
    ws.onopen=async()=>{
+    clearTimeout(timeout)
     const token=await current.current.identify?.().catch(()=>null)
+    if(closed||ws!==channel)return
     if(ws.readyState===WebSocket.OPEN)sendStudio(ws,{type:'host',secret,token})
    };
    ws.onmessage=e=>{
@@ -6946,7 +6954,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     try{for(const key of Object.keys(localStorage))if(key.startsWith('tera-wallet-'))localStorage.removeItem(key)}catch{}
     if(schedule.current)ws.send(JSON.stringify({type:'countdown',ms:Math.max(0,schedule.current.end-Date.now())}))
     const badges=new Map(),reports=new Set();let probe=-Infinity;
-    attempt=0;Link((location.hostname.endsWith('.pages.dev')?location.origin+'/tv':TV_ORIGIN)+'/#'+d.id);Status('Canal conectado');
+    attempt=0;Link((location.hostname.endsWith('.pages.dev')?location.origin+'/tv':TV_ORIGIN)+'/#'+d.id);Status(viaPages?'Canal conectado via Cloudflare':'Canal conectado');
     let basePose,nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
     function update(){
      const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab,clubPhase,past,settles,draw}=current.current;
@@ -7007,7 +7015,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     update();ticker=setInterval(update,17);stopHidden=hiddenTick(update)
    };
    ws.onclose=event=>{
-    disconnectPeers();clearInterval(ticker);stopHidden?.();
+    clearTimeout(timeout);disconnectPeers();clearInterval(ticker);stopHidden?.();
     if(event.code===4001){Key('');Link('');Status('Canal em outra aba');return}
     if(!closed){Audience(null);Status('Reconectando…');retry=setTimeout(connect,Math.min(8000,500*2**attempt++))}
    };
@@ -7030,7 +7038,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
  if(!cupMode&&!secret)return null;
  return <><button type="button" className="studio-trigger" aria-label="Transmitir na TERA TV" aria-pressed={!!secret} onClick={()=>Open(true)}><Radio size={16}/>{secret?count:'TV'}</button>
  {open&&<StudioDialog onClose={()=>Open(false)}>
- <section className="studio-card" data-air={!!secret}>{secret&&<div className="studio-monitor" aria-hidden="true"><i/><i/></div>}{secret&&<span className="on-air">No ar</span>}<b>{secret?status:'Canal do espectador'}</b>
+ <section className="studio-card" data-air={!!secret&&status.startsWith('Canal conectado')}>{secret&&<div className="studio-monitor"  aria-hidden="true"><i/><i/></div>}{secret&&status.startsWith('Canal conectado')&&<span className="on-air">No ar</span>}<b>{secret?status:'Canal do espectador'}</b>
  <p>{secret?<><strong className="studio-audience">{count}</strong>{' assistindo · '}</>:null}{secret?(official?.done?'Partida encerrada':tab==='live'&&official?(official.kind==='friendly'?'Transmitindo amistoso':'Transmitindo a Copa'):'Aguardando Copa ou amistoso ao vivo'):'O mesmo link transmite a Copa e os amistosos ao vivo. Para um amistoso, abra Amistoso, escolha os clubes e clique em Iniciar amistoso. Não é preciso criar uma Copa.'}</p>
  {secret&&<><small className="block" role="status">{health}</small>{betting!==null&&<small className="block" role="status">{betting&&settles===false?'Apostas fechadas. Esta Copa não está ligada ao TeraClub.':betting?'Apostas abertas · pagamento automático no fim de cada jogo':'Apostas fechadas. Saia e entre de novo como administrador para abrir.'}</small>}
  {chat&&<StudioChat chat={chat} send={post}/>}

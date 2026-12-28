@@ -1240,7 +1240,10 @@ function connect(){
   reconnectNow.disabled=true
  }
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
- socket=new WebSocket(tvBase.replace(/^http/,'ws')+'/live')
+ const viaPages=location.hostname==='copa-tera.pages.dev'&&attempt%2===1
+ const endpoint=viaPages?location.origin:tvBase
+ if(viaPages)stateText.textContent='Reconectando via Cloudflare…'
+ socket=new WebSocket(endpoint.replace(/^http/,'ws')+'/live')
  const channelSocket=socket,decode=decoder()
  let retryPeer,watchdog
  function fallback(){
