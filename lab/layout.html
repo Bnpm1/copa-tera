@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copa Tera · Comparação dos motores</title>
+<style>
+*{box-sizing:border-box}body{background:#08131c;color:#ecf6fb;font:16px system-ui;margin:auto;padding:4vw;max-width:1320px;line-height:1.55}header,nav,article div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,article div{justify-content:space-between}header{border-bottom:1px solid #294152;padding-bottom:1em;font-weight:800;letter-spacing:2px;font-size:13px}h1{font-size:clamp(30px,5vw,60px);line-height:1.1;margin:35px 0 12px;letter-spacing:-.04em}h2{margin:36px 0 6px}p,small{color:#aec7d4}p{max-width:88ch;margin:8px 0 22px}section{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:#102332;border:1px solid #294152;border-radius:12px;padding:15px;min-width:0}canvas{width:100%;display:block;border-radius:6px;margin:10px 0}article div{font-weight:750}strong{font-size:24px;font-variant-numeric:tabular-nums;color:#fff}b{color:#49e4ce}em{color:#ffbb60;font-style:normal}button,select{font:inherit;color:inherit;background:#183749;padding:9px 14px;border:1px solid #356179;border-radius:7px;cursor:pointer}button{background:#49e4ce;color:#051b24;font-weight:800;min-width:98px}nav{margin:14px 0}input{accent-color:#49e4ce;flex:1;min-width:120px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:12px 6px;border-bottom:1px solid #27414f}th:first-child,td:first-child{text-align:left}th{color:#a9c9d9}td:last-child{color:#49e4ce}small{display:block;margin-top:12px}output{font-variant-numeric:tabular-nums} @media(max-width:740px){section{grid-template-columns:1fr}body{font-size:14px}article{padding:10px}td,th{padding:9px 4px}#seek{order:5;flex-basis:100%}}
+</style>
+<header><b>COPA TERA &nbsp;/&nbsp; LAB</b> 2.000 PARTIDAS</header>
+<h1>Quanto pesa o OVR?</h1>
+<p>Dois motores, os mesmos confrontos. Compare o primeiro par de partidas em 4-3-3. O centroavante 11 do <b>time A</b> é o único que evolui. O <em>time B</em> permanece igual.</p>
+<nav><button id="toggle">Assistir</button><select id="level" aria-label="Nível do atacante"><option>CA · 62 OVR</option><option selected>CA · 77 OVR</option></select><input type="range" id="seek" min="0" max="10000" value="0" aria-label="Progresso"><output id="progress">0%</output><select id="rate" aria-label="Velocidade"><option value="1">1×</option><option selected value="3">3×</option><option value="8">8×</option><option value="16">16×</option></select></nav>
+<section></section>
+<small>Replays locais sincronizados pelo percentual de partida. O atual inclui acréscimos. O experimental simula 90 minutos em 540 segundos de ação e mostra a intenção do camisa 11. O halo dourado identifica o atleta nos dois campos.</small>
+<h2>Resultados por posição</h2>
+<p>100 pares por linha de teste. Cada coluna mostra a mudança de 62 → 77 OVR. As ações são por jogo. Compare a evolução dentro de cada motor, pois o experimental registra mais decisões.</p>
+<table><thead><tr><th>Indicador</th><th>Atual</th><th>Experimental</th></tr></thead><tbody></tbody></table>
+<h2>Como interpretar</h2>
+<p id="totals"></p>
+<p>A melhoria controlada adiciona 15 pontos aos atributos detalhados, respeitando o teto de 99. O teste alterna mando, usa quatro formações e mantém a mesma sequência aleatória inicial em cada par. O OVR é recalculado. A evolução da Copa costuma ser gradual e desigual entre atributos.</p>
+<p>O modelo experimental cobre jogo corrido, chutes, passes, pressão, disputas e rebotes. Ainda não reproduz todas as regras do campeonato, como cartões, VAR e pênaltis. A comparação não prevê resultados de clubes reais.</p>
+<script>
+const {games,summary}=/*DATA*/
+const $=id=>document.getElementById(id)
+const cards=['Atual','Experimental'].map((name,i)=>{
+ const el=document.createElement('article')
+ el.innerHTML='<div>'+name+'<strong></strong></div><canvas width="1050" height="680"></canvas><div><span></span><time></time></div>'
+ document.querySelector('section').append(el)
+ return el
+})
+for(const g of games)g.frames=g.frames.map(s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)))
+let t=0,running=false,last=0
+function paint(){
+ const g=games[$('level').selectedIndex]
+ cards.forEach((card,i)=>{
+  const a=g.frames[i],n=a.length/49,x=t*(n-1),j=Math.floor(x),k=j*49
+  const c=card.querySelector('canvas').getContext('2d')
+  c.setTransform(1,0,0,1,0,0)
+  for(let m=0;m<10;m++){c.fillStyle=m%2?'#115c49':'#105641';c.fillRect(105*m,0,105,680)}
+  c.translate(20,14);c.scale(.96,.96);c.lineWidth=3;c.strokeStyle='#b7eac99c'
+  c.strokeRect(0,0,1050,680);c.strokeRect(0,0,525,680)
+  function circle(x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2)}
+  circle(525,340,91);c.stroke()
+  for(const d of [0,1]){c.strokeRect(d*1050,138,d?-165:165,404);c.strokeRect(d*1050,248,d?-55:55,184);c.strokeRect(d*1050,303,d?16:-16,74)}
+  function coord(offset){const b=a[k+offset],v=a[k+offset+49]??b;return b+(Math.abs(v-b)<24?(x-j)*(v-b):0)}
+  for(let m=0;m<23;m++){
+   const u=coord(m*2)*5,v=coord(m*2+1)*10/3
+   if(m===10){circle(u,v,24);c.strokeStyle='#ffe274';c.stroke()}
+   circle(u,v,m===22?9:17);c.fillStyle=m===22?'white':m<11?'#4af6da':'#ffb452';c.fill();c.strokeStyle='#0a1823';c.stroke()
+   if(m<22){c.fillStyle='#081721';c.textAlign='center';c.font='bold 20px system-ui';c.fillText(m%11+1,u,v+7)}
+  }
+  card.querySelector('strong').textContent=a[k+46]+' × '+a[k+47]
+  card.querySelector('span').textContent=g.labels[a[k+48]]
+  card.querySelector('time').textContent=Math.floor(j/60+1)+'′'
+ })
+ $('seek').value=t*10000;$('progress').textContent=Math.round(t*100)+'%'
+}
+function frame(now){if(running){t=Math.min(1,t+Math.min(now-last,100)*+$('rate').value/540000);paint();if(t===1)toggle()}last=now;requestAnimationFrame(frame)}
+function toggle(){running=!running;if(running&&t===1)t=0;$('toggle').textContent=running?'Pausar':'Assistir'}
+$('toggle').onclick=toggle;$('seek').oninput=e=>{t=e.target.value/10000;paint()};$('level').onchange=paint
+paint();requestAnimationFrame(frame)
+const fmt=(x,p)=>x.toFixed(p?1:2).replace('.',',')+(p?'%':'')
+for(const [label,role,key,p] of [['CA · finalizações','CA','shots'],['CA · gols','CA','goals'],['MC · passes certos','MC','passes'],['MC · acerto','MC','accuracy',1],['ZAG · desarmes','ZAG','tackles'],['GOL · defesas / (defesas + gols sofridos)','GOL','saved',1],['GOL · gols sofridos','GOL','ga'],['XI · vitórias','XI','wins',1]]){
+ const row=document.querySelector('tbody').insertRow()
+ row.insertCell().textContent=label
+ for(const {stats} of summary)row.insertCell().textContent=stats[role].map(s=>fmt(s[key]/(p?1:100),p)).join(' → ')
+}
+$('totals').textContent='Gols por partida na amostra completa, incluindo desequilíbrios de elenco. Atual '+fmt(summary[0].goals/1000)+' · Experimental '+fmt(summary[1].goals/1000)+'.'
+</script>
+</html>
