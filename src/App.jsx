@@ -6940,7 +6940,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
    if(closed)return;
    let seq=0;
    Chat(null);hostRtt=null;rttLog.current.clear();Audience(null);Status('Conectando ao canal…');
-   const viaPages=location.hostname==='copa-tera.pages.dev'&&attempt%2===1
+   const viaPages=TV_ORIGIN==='https://tera-tv-tfy4.onrender.com'&&location.hostname==='copa-tera.pages.dev'&&attempt%2===1
    const endpoint=viaPages?location.origin:TV_ORIGIN
    if(viaPages)Status('Reconectando via Cloudflare…')
    Health('Medindo conexão…')
