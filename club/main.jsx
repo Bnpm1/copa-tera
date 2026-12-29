@@ -300,7 +300,7 @@ function Club({ session }) {
             {current.confirmed && !draft
               ? 'Escalação confirmada'
               : draft
-                ? 'Rascunho local'
+                ? 'Rascunho neste dispositivo · falta confirmar'
                 : 'Aguardando confirmação'}
           </span>
           {pending > 0 && <button onClick={pendingTrades}>{pending} {pending === 1 ? 'proposta' : 'propostas'} para revisar</button>}

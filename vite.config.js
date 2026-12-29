@@ -54,10 +54,6 @@ export default {
 // local bindings and function bodies stay intact.
 function deferredScreens(){
  const groups={
-  squads:'Comparison TacticalPitch BadgePreview SkillDelta TeamsEditor Market SigningPreview PlayerCatalog Roster MatchPlan FormationCards StrategyEditor SkillField PlanInfo ComparePlans ComparePlayers GrowthPlot OvrPlot PlayerCard',
-  archive:'DuelBalance SeasonGraph RoundEdition Hall TrophyRoom ClubHonors TitleTimeline HonourBoard SeasonRecords MatchHistory ArchiveReplay Records LazyMeetings HeadToHead GoldenBall EditionDuel ClubSeasons SavedClip',
-  reports:'UnitStats GoalMix ZonePanel Matchup MatchReading LeagueChanges Press PressDesk Editorial Impact ImpactGraph ChampionshipEvaluation LeagueRatings RoundDesk TableTrend Streaks SeasonDigest PlayerRatings Discipline ShotReview MatchDigest MatchStats PlayerZones ResultDetails AthleteMatches',
-  competition:'Race Forecast FixtureForecast SplitForm Standings Bracket MatchCard GameList FormStrip DerbyForm',
   matchday:'Highlights GoalStamp FieldTools ChanceStrip Live LivePitch LiveShape LiveCommentary MatchPreview MatchPulse PreviewStats LineupBoard FavoritePairs',
   replay:'ReplayPitch radarPlanner buildRadarTimeline planLiveMatch liveWindow',
   host:'Studio sendStudio publicStats studioReport studioInfo studioFrame',
@@ -85,7 +81,10 @@ function deferredScreens(){
      bindings.add(node.id.name)
      if(node===statement||planner.has(node.id.name))functions.set(node.id.name,{node,start:statement.start})
     }
-    if(node.type==='VariableDeclaration')for(const d of node.declarations)if(d.id.name)bindings.add(d.id.name)
+    if(node.type==='VariableDeclaration')for(const d of node.declarations){
+     if(d.id.name)bindings.add(d.id.name)
+     if(d.id.type==='ObjectPattern')for(const prop of d.id.properties)bindings.add(prop.value.name)
+    }
     if(node.type==='ImportDeclaration')for(const s of node.specifiers)bindings.add(s.local.name)
    }
    const already=new Set(body.filter(n=>n.type==='ExportNamedDeclaration').map(n=>n.declaration?.id?.name))
@@ -104,22 +103,7 @@ function deferredScreens(){
     modules.set(url,'import {'+shared.join(',')+'} from '+JSON.stringify(id)+';\n'+source)
    }
    for(const {start,end,replacement} of changes.sort((a,b)=>b.start-a.start))code=code.slice(0,start)+replacement+code.slice(end)
-   return code+'\n'+deferScreen.toString()+'\nexport {'+[...exposed].map(n=>n+' as '+n).join(',')+'};'
+   return code+'\nexport {'+[...exposed].map(n=>n+' as '+n).join(',')+'};'
   }
- }
-}
-function deferScreen(load,name){
- // A tab may outlive a deployment. A missing secondary chunk must never
- // unmount the session, the save controls or the competition menu.
- const Screen=React.lazy(()=>load().then(m=>({default:m[name]}),error=>{
-  console.error('FutTera · painel indisponível',name,error)
-  return {default:function Unavailable(){
-   return React.createElement('section',{role:'alert','data-unavailable':name,className:'tera-panel p-4'},
-    React.createElement('strong',null,'Este painel não carregou.'),
-    React.createElement('p',null,'O menu continua disponível. Confira a conexão. Se o jogo foi atualizado, salve o progresso e recarregue a página ao terminar a partida.'))
-  }}
- }))
- return function Deferred(props){
-  return React.createElement(React.Suspense,{fallback:React.createElement('div',{className:'skeleton-screen',role:'status'},React.createElement('span',null,'Carregando…'),React.createElement('i'),React.createElement('i'),React.createElement('i'))},React.createElement(Screen,props))
  }
 }

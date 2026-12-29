@@ -1,5 +1,5 @@
 import { changePosition } from './position.js'
-import { fixtureIds, forfeitScore } from './fixtures.js'
+import { fixtureIds, forfeitScore, standings, reportTable } from './fixtures.js'
 import { EDITION_ALIGNMENT, FIRST_TITLES } from './editions.js'
 import { randomUUID } from 'node:crypto'
 import { nameKey as key, cameFromPrint } from './names.js'
@@ -252,21 +252,12 @@ function checkChampion(s) {
   check(games.length && games.every(g => g.score && g.clubIds?.every(Boolean)), 'Ainda há partidas pendentes.')
   check(championId && club(s, championId)?.name === champion, 'Campeão inválido.')
   if (format === 'Pontos Corridos') {
-    const rows = new Map()
-    for (const {clubIds, score} of games) {
-      clubIds.forEach((id,i) => {
-        const row = rows.get(id) || [club(s,id).name,0,0,0,0,0,0,id,0]
-        const delta = score[i] - score[1-i]
-        row[1] += delta > 0 ? 3 : delta === 0 ? 1 : 0
-        row[2]++
-        row[delta > 0 ? 3 : delta === 0 ? 4 : 5]++
-        row[6] += delta
-        row[8] += score[i]
-        rows.set(id,row)
-      })
-    }
-    const expected = [...rows.values()].sort((a,b) => b[1]-a[1] || b[6]-a[6] || b[8]-a[8] || b[3]-a[3] || a[7].localeCompare(b[7]))
-    check(expected[0][7] === championId && JSON.stringify(expected.map(r=>r.slice(0,8))) === JSON.stringify(table), 'Classificação divergente.')
+    const ranked = standings({
+      ids: [...new Set(games.flatMap(g => g.clubIds))],
+      games: games.map(g => ({result:{teams:g.clubIds, score:g.score}}))
+    })
+    const expected = reportTable(ranked, id => club(s,id).name)
+    check(ranked[0].id === championId && JSON.stringify(expected) === JSON.stringify(table), 'Classificação divergente.')
   } else {
     const final = games.find(g => ['GF','F'].includes(g.matchId)) || games.at(-1)
     const scores = final.pen || final.score

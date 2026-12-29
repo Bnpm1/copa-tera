@@ -2463,3 +2463,48 @@ body>main .grid aside ol>li:first-child{font-size:17px;line-height:1.35}
 .film-strip .film-ball{stroke:#fff;stroke-width:2}
 .film-strip span,.film-strip small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .film-strip small{font-weight:500;color:inherit;font-size:11px}
+
+/* Estado de gravação e navegação */
+.tera-header .sync-indicator {
+ display:block;
+ margin:0 auto;
+ max-width:1500px;
+ padding:3px 16px;
+ color:var(--soft);
+ font-size:12px;
+ line-height:1.35;
+ text-align:right;
+}
+.sync-indicator::before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-right:7px}
+.sync-indicator[data-state=saving]::before {background:var(--gold)}
+.sync-indicator[data-state=error]::before {background:#ff718e}
+:root:root .club .bar .tag[data-state=draft] {
+ color:#ffe299;background:#382a10;border:1px solid #a97a26;
+ white-space:normal;line-height:1.4;padding:6px 10px;max-width:100%;
+}
+:root:root :is(.site-nav,.club nav,body>main>nav) button:focus-visible {
+ outline:3px solid var(--cyan);outline-offset:-4px;
+}
+:root:root :is(.club nav,body>main>nav) {
+ scroll-padding-inline:12px;scrollbar-width:thin;scrollbar-color:var(--hair-2) transparent;
+}
+:root:root :is(.club .metrics b,.tera-shell .full-score,#score,#clock) {font-variant-numeric:tabular-nums}
+:root:root body>header #status:not(.live)::before {animation:none;background:currentColor}
+:root:root body>header #status.live::before {display:none}
+:root:root body>header #status:not(.live) {color:var(--text)}
+:root:root #screen #message.review-check:not([hidden]),
+:root:root .pitch-wrap .review-check {
+ position:absolute;inset:8% auto auto 50%;transform:translateX(-50%);
+ z-index:5;width:max-content;max-width:94%;height:auto;padding:.6em 1em;
+ border:1px solid var(--gold);border-radius:var(--r);background:#101626f5;
+ box-shadow:0 4px 16px #0006;color:var(--gold);text-align:center;
+ font:700 clamp(14px,2vw,20px)/1.35 var(--display);letter-spacing:.05em;
+ pointer-events:none;animation:none;
+}
+
+@media (max-width:640px) {
+ .cup-start[data-first=true],.cup-start {padding:16px;gap:14px}
+ .cup-start[data-first=true]>.scene-art {max-width:100%;margin:auto}
+ .cup-start>.one-bar {display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+ :root:root .tera-shell .cup-start .one-bar>select {width:100%;font-size:14px}
+}

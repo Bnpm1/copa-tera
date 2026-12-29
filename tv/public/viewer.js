@@ -1060,7 +1060,7 @@ function frame(d,fast=false){
  if(d.replay!==previous?.replay||$('#screen').classList.contains('on-replay')!==!!d.replay)
   $('#screen').classList.toggle('on-replay',!!d.replay)
  put('#phase',d.pen?'Pênaltis':d.replay?'Replay':['','1º tempo','2º tempo','Prorrogação 1º T','Prorrogação 2º T'][d.period||d.half])
- put('#action',d.action);$('#message').hidden=!d.banner&&!d.replay&&!d.party;$('#message').className=d.replay?'replay':d.party?'celebrating':''
+ put('#action',d.action);$('#message').hidden=!d.banner&&!d.replay&&!d.party;$('#message').className=d.banner?.startsWith('VAR')?'review-check':d.replay?'replay':d.party?'celebrating':''
  put('#message',d.party?d.party.level+'!  ·  '+d.party.scorer:d.banner)
  if(d.pen)put('#bug b',d.pen.join(' × ')+' P')
  if(d.replay)put('#message','REPLAY  •  CÂMERA LENTA')

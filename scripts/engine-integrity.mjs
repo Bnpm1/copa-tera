@@ -16,7 +16,7 @@ prev=side;`).replace(' if(type===\'tackle\'||type===\'dribble\'){\n  if(carrier)
   if(carrier)p=carrier;`).replace(' if(type===\'red\'&&active[1-side].length<7){',`
  if(opts.force&&type==='red'&&active[1-side].length<7)score.splice(0,2,...opts.played)
  if(type==='red'&&active[1-side].length<7){`)+
-  '\nexport {develop,penaltySkill,effortScale,DETAIL_KEYS,simulate}'
+  '\nexport {develop,extraBroadcast,fixtureOptions,simulate}'
  }
 }]})
 let browser
@@ -39,8 +39,9 @@ try{
   if(!equal(quick,full))throw Error('Divergence at '+Object.keys(quick).filter(k=>!equal(quick[k],full[k])).join(','))
   if(!equal(m.develop([a,b],quick),m.develop([a,b],full)))throw Error('Evolution divergence')
   if(original!==JSON.stringify([a,b]))throw Error('Mutated roster')
-  const player=a.players[1],detail=(key,value)=>({...player,detail:player.detail.map((n,i)=>m.DETAIL_KEYS[i]===key?value:n)})
-  if(m.effortScale(detail('sta',95))>=m.effortScale(detail('sta',35))||m.penaltySkill(detail('pen',95))<=m.penaltySkill(detail('pen',35)))throw Error('Inert attribute')
+  const fresh=m.fixtureOptions(opts)
+  if('seed' in fresh||m.liveWindow(a,b,{...fresh,earlyOpening:true})(false).complete!==false)throw Error('Precomputed fixture')
+  if(m.extraBroadcast(2,{type:'var'})!==2400||m.extraBroadcast(2,{type:'goal'})!==0)throw Error('VAR timing')
   const rows=[]
   for(const [force,side,played] of [['red',0,[0,1]],['red',1,[1,5]],['yellow',0,[4,1]]]){
    const r=m.planLiveMatch(a,b,{...opts,force,side,played}).result
@@ -52,5 +53,5 @@ try{
   return rows
  })
  assert.deepEqual(result,[[3,0],[1,5],[4,1]])
- console.log('Seed, progressive replay, training, penalties, stamina, second yellow and five dismissals OK')
+ console.log('Seed, progressive replay, training, unseeded fixture, VAR, second yellow and five dismissals OK')
 }finally{await browser?.close();await server.close()}

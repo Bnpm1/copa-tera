@@ -38,7 +38,7 @@ Antes de publicar, execute node scripts/check-pages.mjs, node scripts/test-pages
 
 ## Integridade das partidas e testes
 
-O organizador grava a semente, a versão do motor e as opções do confronto oficial na carreira privada antes do início. Uma nova tentativa da mesma partida usa essas opções e o elenco congelado daquela edição. A reprodução pressupõe a mesma versão do motor e os mesmos dados de entrada. Partidas antigas sem semente não podem ser reconstruídas por esse método. Ao mudar as regras, confira os jogos pendentes antes de alterar engineVersion.
+A reserva oficial grava identificador, versão, horário e opções sem semente. Reabrir uma partida pendente inicia novos sorteios e mantém o identificador. Uma partida concluída usa o resultado salvo. Sementes explícitas continuam disponíveis nos testes de regressão.
 
 Na quinta expulsão, a partida acaba por W.O. O placar passa a 3 × 0 para o adversário, salvo se a vantagem dele já for de três gols ou mais. O campo forfeit.playedScore conserva o placar de campo. Gols administrativos não são atribuídos a jogadores.
 

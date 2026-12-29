@@ -1,7 +1,7 @@
 // Each match owns its stream. Scope it to synchronous simulation steps only.
 // Browser, UI, WebRTC and unrelated workers keep the native random source.
 export const engineMath = Object.create(Math)
-export const engineVersion = 'tera-4.1'
+export const engineVersion = 'tera-4.2'
 export function randomStream(seed) {
   let state = 2166136261
   for (const ch of String(seed)) state = Math.imul(state ^ ch.charCodeAt(0), 16777619)
@@ -18,6 +18,6 @@ export function withStream(random, step) {
   try { return step() }
   finally { engineMath.random = previous }
 }
-export function fixtureOptions(options) {
-  return {...options,seed:crypto.randomUUID(),engineVersion,startedAt:new Date().toISOString()}
+export function fixtureOptions({seed, ...options}) {
+  return {...options,engineVersion,startedAt:new Date().toISOString()}
 }
