@@ -16,7 +16,7 @@ try{
   const result=await page.locator('strong').allInnerTexts()
   console.log(result)
   assert.deepEqual(result,['v1','continuous'].map(name=>{
-    const m=JSON.parse(readFileSync('lab/results/'+name+'.jsonl','utf8').split('\n')[[0,1,169][i]])
+    const m=JSON.parse(readFileSync('lab/results/'+name+'.jsonl','utf8').split('\n')[[0,1,49][i]])
     return m.gf+' × '+m.ga
   }))
  }

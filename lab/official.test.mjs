@@ -5,7 +5,7 @@ import {fixture} from './fixtures.mjs'
 import {fixtureOptions} from '../src/engine-random.js'
 import {breakAfter} from '../src/extra-time.js'
 
-test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
+test('Copa e Liga usam a V3 com relógio, súmula e replay por lance',async t=>{
  const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false},plugins:[{
   name:'official-test',
   transform(code,id){
@@ -44,11 +44,21 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
    assert.notEqual(saved.friendlyDraft,data.friendlyDraft)
   })
  }
+ await t.test('Replay distingue o autor do gol contra e seu próprio goleiro',()=>{
+  const [home,away]=fixture(1788).teams
+  const {result,timeline}=app.planLiveMatch(home,away,{...fixtureOptions({draw:true}),seed:'copa-compare-v3-156'})
+  app.rememberField({result,timeline,home,away})
+  const e=app.compactResult(result).events.find(x=>x.ownGoal)
+  assert.ok(e?.ownGoal)
+  const clip=result.clips[e.clipKey]
+  assert.equal(result.stats[clip.player].id,e.ownGoal)
+  assert.equal(result.stats[clip.keeper].team,result.stats[clip.player].team)
+ })
  const found=new Set()
  for(let i=0;i<50;i++){
   const opts={...fixtureOptions({id:'copa',draw:false,extraTime:true}),seed:'official-'+i}
   const league=app.simulateLeague(...teams,opts)
-  assert.equal(league.engineVersion,'tera-v2')
+  assert.equal(league.engineVersion,'tera-v3')
   if(i>1&&!league.pen)continue
   const advance=app.liveWindow(...teams,{...opts,interactiveHalf:true})
   const half=advance(true)
@@ -71,7 +81,7 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
    if(e.type==='save')found.add('save')
   }
   assert.equal(seconds,r.end*60)
-  assert.deepEqual(r.score,teams.map(t=>r.stats.filter(p=>p.team===t.id).reduce((n,p)=>n+p.g,0)))
+  assert.deepEqual(r.score,teams.map(t=>r.stats.filter(p=>p.team===t.id).reduce((n,p)=>n+p.g,0)+r.events.filter(e=>e.ownGoal&&r.teams[e.side]===t.id).length))
   for(const f of timeline){
    const pose=app.sampleRadar(f,f.duration/2)
    assert.ok(Number.isFinite(pose.ball.x+pose.ball.y))

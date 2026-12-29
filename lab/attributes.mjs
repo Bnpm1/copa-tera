@@ -16,7 +16,7 @@ export function inspire(p,tick,until=tick+60*LIVE.aura.minutes){
  const role=p.gk?'GOL':p.back?'ZAG':p.front?'ATA':'MEI'
  for(const key of groups[role]){
   p.aura[key]=p.s[key]
-  p.s[key]*=1.2
+  p.s[key]*=1.25
  }
  p.until=until
 }

@@ -11,21 +11,21 @@
 <p>Compare o 4-3-3 nas duas versões do experimental. Nos dois primeiros replays, só varia o centroavante do <b>time A</b>. No terceiro, o <em>time B</em> de 62 enfrenta um time inteiro de 77.</p>
 <nav><button id="toggle">Assistir</button><select id="level" aria-label="Cenário"><option>CA · 62 OVR</option><option selected>CA · 77 OVR</option><option>Zebra · 77 × 62</option></select><input type="range" id="seek" min="0" max="10000" value="0" aria-label="Progresso"><output id="progress">0%</output><select id="rate" aria-label="Velocidade"><option value="1">1×</option><option selected value="3">3×</option><option value="8">8×</option><option value="16">16×</option></select></nav>
 <section></section>
-<small>Amarelo marca a dupla de zaga. Branco destaca os meias. Abaixo do campo, acompanhe as decisões dos zagueiros e do meia central do time A. O terceiro replay foi escolhido por mostrar uma zebra na V2.</small>
+<small>Amarelo marca a dupla de zaga. Branco destaca os meias. Abaixo do campo, acompanhe as decisões dos zagueiros e do meia central do time A. O terceiro replay foi escolhido por mostrar uma zebra na V3.</small>
 <h2>Movimento e resultados</h2>
-<table><thead><tr><th>Indicador</th><th>V1</th><th>V2</th></tr></thead><tbody id="movement"></tbody></table>
+<table><thead><tr><th>Indicador</th><th>V1</th><th>V3</th></tr></thead><tbody id="movement"></tbody></table>
 <small>Posse dos meias entre os quadros com bola dominada. Distância e pressão da dupla entre os quadros com posse adversária e dois zagueiros ativos. Resultados pelo lado do favorito em 100 jogos de 77 contra 62.</small>
 <h2>Resultados por posição</h2>
 <p>100 pares por linha de teste. Cada coluna mostra a mudança de 62 → 77 OVR. As ações são por jogo. Apenas o jogador da posição indicada recebe o aumento. Na linha XI, os onze recebem o aumento.</p>
-<table><thead><tr><th>Indicador</th><th>V1</th><th>V2</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th>Indicador</th><th>V1</th><th>V3</th></tr></thead><tbody></tbody></table>
 <h2>Como interpretar</h2>
 <p id="totals"></p>
 <p>A melhoria controlada adiciona 15 pontos aos atributos detalhados, respeitando o teto de 99. O teste alterna mando, usa quatro formações e mantém a mesma sequência aleatória inicial em cada par. O OVR é recalculado. A evolução da Copa costuma ser gradual e desigual entre atributos.</p>
-<p>A V2 inclui arbitragem simplificada, aura e bolas paradas. Várias regras mudaram juntas. A comparação não prevê resultados de clubes reais.</p>
+<p>A V3 inclui arbitragem simplificada, aura e bolas paradas. Várias regras mudaram juntas. A comparação não prevê resultados de clubes reais.</p>
 <script>
 const {games,summary}=/*DATA*/
 const $=id=>document.getElementById(id)
-const cards=['V1 · Anterior','V2 · Ajustado'].map((name,i)=>{
+const cards=['V1 · Anterior','V3 · Ajustado'].map((name,i)=>{
  const el=document.createElement('article')
  el.innerHTML='<div>'+name+'<strong></strong></div><canvas width="1050" height="680"></canvas><div><span></span><time></time></div>'
  document.querySelector('section').append(el)
@@ -70,7 +70,7 @@ for(const [label,role,key,p] of [['CA · finalizações','CA','shots'],['CA · g
  row.insertCell().textContent=label
  for(const {stats} of summary)row.insertCell().textContent=stats[role].map(s=>fmt(s[key]/(p?1:100),p)).join(' → ')
 }
-$('totals').textContent='Gols por partida na amostra completa, incluindo desequilíbrios de elenco. V1 '+fmt(summary[0].goals/1000)+' · V2 '+fmt(summary[1].goals/1000)+'.'
+$('totals').textContent='Gols por partida na amostra completa, incluindo desequilíbrios de elenco. V1 '+fmt(summary[0].goals/1000)+' · V3 '+fmt(summary[1].goals/1000)+'.'
 const movement=['Posse dos meias','Zagueiros a menos de 5 m','Dupla pressionando ou cobrindo a bola','Vitórias do favorito','Empates','Vitórias do azarão']
 movement.forEach((label,i)=>{
  const row=$('movement').insertRow()

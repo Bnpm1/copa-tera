@@ -1,9 +1,10 @@
 import {periods} from '../lab/continuous.mjs'
 import {tacticalLineup} from '../tv/club/model.js'
 
-const labels={offside:'Impedimento',goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
+const extra={advantage:'Lei da vantagem',keeperUp:'Goleiro na área adversária',hold:'Protege na bandeirinha',decision:'Decisão do VAR',voleio:'Voleio',bicicleta:'Bicicleta',deflect:'Desvio'}
+const labels={...extra,offside:'Impedimento',goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
 const shots=new Set(['goal','shot','post','save','block','penaltyMiss','var'])
-const highlights=new Set([...shots,'offside','red','yellow','foul','corner','claim','cross','freeKick','header','review','penalty'])
+const highlights=new Set([...shots,...Object.keys(extra),'offside','red','yellow','foul','corner','claim','cross','freeKick','header','review','penalty'])
 const point=e=>({x:e.x*100/105,y:e.y*100/68})
 const sx=x=>25+x*950/105,sy=y=>25+y*500/68
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
@@ -59,7 +60,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    stats.push(row);byId.set(p.id,row)
   }
  })
- const result={id:opts.id||crypto.randomUUID(),engineVersion:'tera-v2',stage:opts.stage||'Amistoso',edition:opts.edition,
+ const result={id:opts.id||crypto.randomUUID(),engineVersion:'tera-v3',stage:opts.stage||'Amistoso',edition:opts.edition,
   final:!!opts.final&&!/Superior|Repescagem/i.test(opts.stage||''),teams:clubs.map(t=>t.id),
   teamSnapshot:clubs.map(({id,name,formation,creator,color,bg})=>({id,name,formation,creator,color,bg})),
   score:[0,0],pen:null,penalties:[],events:[],firstEnd:45,added:0,end:90,stats,drama:!!opts.drama,
@@ -97,7 +98,10 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    if(e.type==='red'){p.red++;p.minutes=e.minute;dismissed.push(p.id);if(e.secondYellow)p.yellow++}
    if(shots.has(e.type)){
     p.shots++
-    if(e.type==='goal'){
+    if(e.type==='goal'&&e.ownGoal){
+     const defender=byId.get(e.ownGoal)
+     defender.ownGoals=(defender.ownGoals||0)+1
+    }else if(e.type==='goal'){
      p.g++
      if(lastPass?.player===p.id&&lastPass.passer!==p.id&&tick-lastPass.tick<75){
       e.assist=lastPass.passer;byId.get(e.assist).a++
@@ -120,18 +124,21 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     const at=e.tick%60,last=k===marks.length-1
     const card=['yellow','red','foul'].includes(e.type)
     const side=card?1-e.side:e.side,player=card?e.other:e.player,other=card?e.player:e.other
-    const name=byId.get(player)?.name||clubs[side].name
+    const name=e.ownGoal?byId.get(e.ownGoal).name+' (contra)':byId.get(player)?.name||clubs[side].name
     const subject=(card||e.type==='save')?byId.get(other)?.name:name
     const pos=point(e)
     const ev={minute:e.minute,side,player,other,name,type:e.type,score:e.score.slice(),dismissed:dismissed.filter(id=>byId.get(id).minutes<e.minute||marks.slice(0,k+1).some(z=>z.type==='red'&&z.player===id)),
      firstEnd:result.firstEnd,secondEnd:result.secondEnd,extraHalf:result.extraHalf,formations:formations.slice(),changes,
      from:result.events.at(-1)?.target||pos,to:pos,target:pos,passer:e.passer,assist:e.assist,assistName:byId.get(e.assist)?.name,
      startSecond:clock-60+from,endSecond:last?clock:clock-60+at+1,periodFinal:last,
-     text:labels[e.type]+' · '+subject+' ('+clubs[card||e.type==='save'?1-side:side].name+')'}
+     text:[labels[e.type],e.saveStyle||e.style,subject].filter(Boolean).join(' · ')+' ('+clubs[card||e.type==='save'?1-side:side].name+')'}
     if(['goal','save','post'].includes(e.type))ev.clipKey='v2-'+result.events.length
     if(e.type==='red'||e.type==='yellow')ev.card=e.secondYellow?'secondYellow':e.type
     if(e.penaltyKick)ev.penaltyKick=true
-    if(e.type==='freeKick')ev.directFreeKick=true
+    if(e.direct||e.shotKind==='direct')ev.directFreeKick=true
+    if(e.style)ev.style=e.style
+    if(e.shotKind)ev.shotKind=e.shotKind
+    if(e.ownGoal){ev.ownGoal=e.ownGoal;ev.player=null}
     if(render){
      const slice=poses.slice(from,at+1)
      if(!slice.length)slice.push(poses[Math.min(59,at)])
@@ -163,7 +170,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
   for(const p of stats){
    const i=sides[p.id],won=r.score[i]>r.score[1-i]||r.pen?.[i]>r.pen?.[1-i]
    const clean=!r.score[1-i]&&['LE','LD','ZAG','GOL'].includes(p.pos)
-   const impact=p.g*1.12+p.a*.72+p.saves*.11+p.key*.08+Math.min(3,p.aura)*.08-p.yellow*.18-p.red*1.1
+   const impact=p.g*1.12-(p.ownGoals||0)*.6+p.a*.72+p.saves*.11+p.key*.08+Math.min(3,p.aura)*.08-p.yellow*.18-p.red*1.1
    p.rating=+clamp(6.25+impact+(won?.4:0)+(clean?.45:0),3,10).toFixed(1)
    p.influence=Math.round(p.rating+p.g*8+p.a*5+p.saves+p.key+(won?3:0))
   }

@@ -1,0 +1,70 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {arrangeWall,closingPlan,setPiece,profile} from './choices.mjs'
+import {fixture} from './fixtures.mjs'
+import {v2Window} from '../src/v2-match.js'
+import {periodClock} from './referee.mjs'
+import {play} from './continuous.mjs'
+
+test('Batedor, plano e barreira são automáticos dos dois lados',()=>{
+ for(const goal of [0,105]){
+  const spot={x:goal?85:20,y:31}
+  const side=Array.from({length:11},(_,i)=>({height:170+i,load:0,s:{curve:50+i,longShot:60,finish:65}}))
+  const wall=arrangeWall(side,spot,goal)
+  assert.equal(wall.length,4)
+  assert.ok(wall.every(p=>Math.hypot(p.x-spot.x,p.y-spot.y)>=9.149))
+  assert.ok(Math.abs(side[0].x-goal)<2)
+  for(const [v,style] of [[.05,'ensaiada'],[.2,'rasteira'],[.5,'curva'],[.95,'colocada']]){
+   const kick=setPiece(side,spot,20,()=>v)
+   assert.equal(kick.taker,side[10])
+   assert.equal(kick.style,style)
+  }
+ }
+})
+test('Só sobe perdendo por um e protege a vantagem mínima no fim',()=>{
+ assert.ok(closingPlan(2,80,-1).keeper)
+ assert.ok(closingPlan(4,-30,1).hold)
+ assert.ok(!closingPlan(1,60,-1).keeper)
+ assert.ok(!closingPlan(2,500,-1).keeper)
+ assert.ok(!closingPlan(2,60,0).hold)
+ const added=closing=>{
+  const c=periodClock(0,45,closing)
+  for(let t=1;t<=2700;t++)c.count(t,t<=85?'Falta':null,false)
+  assert.equal(c.lost,85)
+  return c.end-2700
+ }
+ assert.equal(added(false),60)
+ assert.equal(added(true),120)
+})
+test('Perfis respondem aos fundamentos e à altura',()=>{
+ const base={height:170,s:{physical:65,jump:65,pass:65,vision:65,dribble:65,pace:65,anticipation:65,finish:65,cross:65}}
+ const better=profile({height:190,s:{...base.s,vision:90,pace:90,cross:90,finish:90,dribble:90}})
+ for(const key in better)assert.ok(better[key]>profile(base)[key])
+})
+test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
+ const {teams}=fixture(1788)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-156'},null,false)(true).result
+ const own=r.events.filter(e=>e.ownGoal)
+ assert.ok(own.length)
+ for(const e of own){
+  assert.equal(e.player,null)
+  assert.ok(!e.assist)
+  assert.ok(r.stats.find(p=>p.id===e.ownGoal&&p.team===r.teams[1-e.side]).ownGoals)
+ }
+ assert.equal(r.stats.reduce((n,p)=>n+p.g,0)+own.length,r.score[0]+r.score[1])
+})
+test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
+ const kinds=new Set()
+ for(const i of [2,10,12,13,20,44,62,86]){
+  const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
+  const {events}=play(...teams,'copa-compare-v3-'+i)
+  const gone=new Set()
+  for(const e of events){
+   assert.ok(!gone.has(e.player))
+   if(e.type==='red')gone.add(e.player)
+   if(e.secondYellow)kinds.add('segundo')
+   kinds.add(e.type);kinds.add(e.style)
+  }
+ }
+ for(const k of ['segundo','em movimento','advantage','keeperUp','hold','ensaiada','bicicleta','voleio','cobertura','review','decision'])assert.ok(kinds.has(k),k)
+})

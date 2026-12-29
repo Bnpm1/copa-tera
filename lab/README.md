@@ -28,9 +28,9 @@ gf e ga são gols do time e do adversário. As demais contagens são do atleta a
 
 verify testa separadamente o número da carta, a evolução por jogo e o bônus de encerramento da Copa com desempenhos sintéticos. O ganho de 15 pontos do lote não representa uma temporada normal.
 
-## V2
+## V3
 
-O passe valoriza opções no meio na construção. Os meias oferecem apoio próximo e os zagueiros guardam os corredores internos quando outro jogador sai na pressão. A força efetiva usa uma curva contínua por fundamento. O ganho de ritmo e reação é menor que o de defesa e técnica de goleiro. Não existe sorteio de resultado ou correção de placar. A aura temporária dura seis minutos simulados e multiplica por 1,20 os fundamentos efetivos da posição escalada. Reativar renova o prazo sem acumular multiplicadores. A restauração usa os valores anteriores à aura, sem arredondar ou alterar o cadastro.
+O passe valoriza opções no meio na construção. Os meias oferecem apoio próximo e os zagueiros guardam os corredores internos quando outro jogador sai na pressão. A força efetiva usa uma curva contínua por fundamento. O ganho de ritmo e reação é menor que o de defesa e técnica de goleiro. Não existe sorteio de resultado ou correção de placar. A aura temporária dura seis minutos simulados e multiplica por 1,25 os fundamentos efetivos da posição escalada. Reativar renova o prazo sem acumular multiplicadores. A restauração usa os valores anteriores à aura, sem arredondar ou alterar o cadastro.
 
 - Ataque recebe ritmo, finalização, potência, pênalti e chute de longe.
 - Meio recebe passe, visão, cruzamento e drible.
@@ -45,10 +45,25 @@ O script holdout compara 200 novos confrontos de onze jogadores de 77 contra onz
 
 ## Validação das zebras
 
-O comando upsets com prefixo independent usa mil sementes próprias, 11 titulares de 77 contra 11 de 62, mando alternado e quatro formações. Cada lado absorve 30% da diferença entre as médias por fundamento. Isso preserva as diferenças individuais dentro da equipe, salvo nos limites dos atributos. O ajuste ocorre antes do pontapé inicial e independe do placar. Na validação, o time de 62 venceu 134 jogos, empatou 189 e perdeu 677. A taxa é uma medição desta amostra e varia por confronto.
+O comando upsets com prefixo independent usa mil sementes próprias, 11 titulares de 77 contra 11 de 62, mando alternado e quatro formações. Cada lado absorve 30% da diferença entre as médias por fundamento. Isso preserva as diferenças individuais dentro da equipe, salvo nos limites dos atributos. O ajuste ocorre antes do pontapé inicial e independe do placar. Na validação histórica da V2, o time de 62 venceu 134 jogos, empatou 189 e perdeu 677. A taxa é uma medição desta amostra e varia por confronto.
 
 ## Limites de integração
 
-A função broadcast em live.mjs recebe o transporte do organizador e um destino para pacotes. O teste passa pela máquina de estados do TeraClub e pelo codec da TV em memória. A rotina aguarda o organizador entre os tempos e usa os planos aceitos pelo servidor. O botão Testar motor V2 em Amistoso roda uma partida local, com pausa manual no intervalo. Essa partida de teste não inicia transmissão nem persiste resultados. Copa, Liga e amistosos regulares usam a V2 por meio de src/v2-match.js. A transmissão agrupa quatro fases por lance e permite vários lances no mesmo minuto. A Liga em lote dispensa a renderização. A recuperação de falhas de transporte ainda cabe ao chamador.
+A função broadcast em live.mjs recebe o transporte do organizador e um destino para pacotes. O teste passa pela máquina de estados do TeraClub e pelo codec da TV em memória. A rotina aguarda o organizador entre os tempos e usa os planos aceitos pelo servidor. O botão Testar motor V3 em Amistoso roda uma partida local, com pausa manual no intervalo. Essa partida de teste não inicia transmissão nem persiste resultados. Copa, Liga e amistosos regulares usam a V3 por meio de src/v2-match.js. A transmissão agrupa quatro fases por lance e permite vários lances no mesmo minuto. A Liga em lote dispensa a renderização. A recuperação de falhas de transporte ainda cabe ao chamador.
 
 A arbitragem é simplificada. VAR revisa gols logo após recepções no limite de impedimento. Bolas paradas usam pausas curtas e reposicionamento simplificado. Cada período soma segundos de paralisação por motivo, incluindo VAR, comemorações, cartões e reposições. A placa arredonda a soma para o minuto mais próximo. Se uma nova pausa aumentar o total, o tempo pode crescer. Uma revisão, cobrança ou finalização pendente no instante do apito recebe mais um minuto. O intervalo manual e as pausas do organizador não entram no cálculo. O resultado guarda os totais por período em stoppages. Com knockout e extraTime, o empate aos 90 minutos leva a dois tempos de 15 minutos. Se o empate persistir, a disputa de pênaltis decide o jogo. Sem extraTime, knockout desempata diretamente por pênaltis. Os lotes usam empate permitido.
+
+## Comparação V2 e V3
+
+Para executar os mesmos 200 confrontos, extraia a referência da V2 e rode o observador da V3 sobre as duas versões.
+
+```sh
+base=$(mktemp -d)
+git archive 97b596e lab src tv/club package.json | tar -x -C "$base"
+node lab/compare-v3.mjs "$base" 200 > /tmp/v2.jsonl
+node lab/compare-v3.mjs . 200 > /tmp/v3.jsonl
+```
+
+A amostra alterna 100 confrontos de 62 contra 62 e 100 de 77 contra 62. Cada par de versões recebe os mesmos elencos, formações e semente de laboratório. O lado de maior OVR alterna nos jogos desiguais. Os campos fav e dog nos jogos iguais indicam apenas o lado observado e o oponente. A V2 recebe marcações em memória para registrar a origem do gol. Dentro e fora da área contam finalizações com os pés em jogo corrido, incluindo coberturas. Cobrança direta, pênalti, cabeçada, bicicleta, voleio e gol contra formam categorias próprias. O relatório HTML tradicional continua comparando V1 e o motor atual.
+
+A V3 decide as bolas paradas, a subida do goleiro, os cruzamentos em movimento e as finalizações sem intervenção do usuário. Os estilos são decisões e trajetórias no campo tático. O VAR verifica também o ponto de contato em lances na linha da área e expulsões diretas. O árbitro compensa até 22 segundos adicionais, proporcionais ao tempo perdido no segundo tempo e no último período da prorrogação, antes de arredondar a placa. O registro de segundos perdidos continua exato.

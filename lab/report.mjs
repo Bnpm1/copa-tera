@@ -51,5 +51,5 @@ const data=['v1','continuous'].map(engine=>{
 })
 const header=Object.keys(data[1].rows[0])
 writeFileSync('partidas.csv',['engine,'+header,...data.flatMap(d=>d.rows.map(row=>[d.engine,...header.map(k=>row[k])].join(',')))].join('\n'))
-const bundle={summary:data.map(({rows,...s})=>s),games:[replay(0),replay(1),replay(169)]}
+const bundle={summary:data.map(({rows,...s})=>s),games:[replay(0),replay(1),replay(49)]}
 writeFileSync('comparacao.html',readFileSync(new URL('./layout.html',import.meta.url),'utf8').replace('/*DATA*/',()=>JSON.stringify(bundle)))

@@ -29,7 +29,7 @@ for(let n=+offset;n<+count;n+=+stride){
   if(involved(e.player)){
    if(['goal','shot','save','post','block'].includes(e.type))row.shots++
    if(['goal','save'].includes(e.type))row.on++
-   if(e.type==='goal')row.goals++
+   if(e.type==='goal'&&!e.ownGoal)row.goals++
    if(e.type==='dribble')row.dribbles++
    if(e.type==='tackle')row.lost++
   }

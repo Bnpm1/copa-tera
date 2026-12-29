@@ -12,7 +12,7 @@ export async function broadcast(clubs,seed,{matchId,windowId,index,run,version,s
  let plans={},seen=0,seq=0,latest
  const shots=[0,0],held=[0,0],lines=[]
  const names=new Map(clubs.flatMap(t=>t.players.map(p=>[p.id,p.name])))
- const labels={header:'Cabeçada',claim:'Saída do goleiro',clear:'Corte',goal:'Gol',review:'VAR em análise',var:'Gol anulado',penalty:'Pênalti',save:'Defesa',red:'Expulsão',yellow:'Cartão amarelo',corner:'Escanteio',post:'Trave',penaltyMiss:'Pênalti perdido'}
+ const labels={freeKick:'Falta',advantage:'Vantagem',decision:'Decisão do VAR',deflect:'Desvio',hold:'Protege na bandeira',keeperUp:'Goleiro na área',bicicleta:'Bicicleta',voleio:'Voleio',header:'Cabeçada',claim:'Saída do goleiro',clear:'Corte',goal:'Gol',review:'VAR em análise',var:'Gol anulado',penalty:'Pênalti',save:'Defesa',red:'Expulsão',yellow:'Cartão amarelo',corner:'Escanteio',post:'Trave',penaltyMiss:'Pênalti perdido'}
  function info(halftime=false,result=null){
   const {players,score,tick}=latest
   const teams=clubs.map((t,i)=>({
@@ -36,7 +36,7 @@ export async function broadcast(clubs,seed,{matchId,windowId,index,run,version,s
    const e=events[seen++]
    if(['shot','block','save','goal','post','var','penaltyMiss'].includes(e.type))shots[e.side]++
    if(labels[e.type]){
-    lines.unshift({type:e.type,minute:minuteLabel({...f.marks,minute:e.minute}),text:labels[e.type]+' · '+names.get(e.type==='save'?e.other:e.player),goal:e.type==='goal'})
+    lines.unshift({type:e.type,minute:minuteLabel({...f.marks,minute:e.minute}),text:[labels[e.type],e.style,names.get(e.ownGoal||(e.type==='save'?e.other:e.player))].filter(Boolean).join(' · '),goal:e.type==='goal'})
     lines.length=Math.min(lines.length,12)
     update=true
    }

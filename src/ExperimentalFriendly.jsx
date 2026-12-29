@@ -2,7 +2,7 @@ import {clockLabel,minuteLabel,periodOffset} from './extra-time.js'
 import React,{useEffect,useRef,useState} from 'react'
 import {periods} from '../lab/continuous.mjs'
 
-const labels={offside:'Impedimento',save:'Defesa',goal:'Gol',header:'Cabeçada',cross:'Cruzamento',clear:'Corte',claim:'Saiu do gol',post:'Na trave',review:'VAR',var:'Gol anulado',red:'Expulsão',yellow:'Amarelo',penalty:'Pênalti',corner:'Escanteio',penaltyMiss:'Pênalti perdido'}
+const labels={freeKick:'Falta',advantage:'Vantagem',decision:'Decisão do VAR',deflect:'Desvio',hold:'Protege na bandeira',keeperUp:'Goleiro na área',bicicleta:'Bicicleta',voleio:'Voleio',offside:'Impedimento',save:'Defesa',goal:'Gol',header:'Cabeçada',cross:'Cruzamento',clear:'Corte',claim:'Saiu do gol',post:'Na trave',review:'VAR',var:'Gol anulado',red:'Expulsão',yellow:'Amarelo',penalty:'Pênalti',corner:'Escanteio',penaltyMiss:'Pênalti perdido'}
 function paint(canvas,{players,ball,owner},numbers){
  const c=canvas.getContext('2d')
  c.setTransform(10,0,0,10,0,0)
@@ -47,6 +47,7 @@ export default function ExperimentalFriendly({home,away,numbers,Btn}){
   function run(now){
    try{
     if(!control.current.paused){
+     if(text==='Intervalo')text='Segundo tempo'
      buffer+=Math.min(100,now-(last||now))*control.current.speed
      while(buffer>=100){
       buffer-=100
@@ -57,14 +58,14 @@ export default function ExperimentalFriendly({home,away,numbers,Btn}){
       }
       while(index<current.events.length){
        const e=current.events[index++]
-       if(labels[e.type])text=minuteLabel({...current.marks,minute:e.minute})+' · '+labels[e.type]+' · '+names.get(e.type==='save'?e.other:e.player)
+       if(labels[e.type])text=minuteLabel({...current.marks,minute:e.minute})+' · '+[labels[e.type],e.style,names.get(e.ownGoal||(e.type==='save'?e.other:e.player))].filter(Boolean).join(' · ')
       }
      }
      if(current){
       paint(canvas.current,current,numbers)
       const t=current.tick+1-60*periodOffset({...current.marks,minute:Math.floor(current.tick/60)+1})
       set({time:summary?'Fim':clockLabel(t,current.period),
-       score:current.score.slice(),text:current.action||text||'Bola rolando',done:!!summary})
+       score:current.score.slice(),text:text==='Intervalo'&&control.current.paused?text:current.action||text||'Bola rolando',done:!!summary})
      }
     }
     last=now
@@ -86,6 +87,6 @@ export default function ExperimentalFriendly({home,away,numbers,Btn}){
    <Btn disabled={view.done} onClick={()=>{control.current.paused=!paused;pause(!paused)}}>{paused?'Continuar':'Pausar'}</Btn>
    {[1,2,4,8].map(n=><Btn key={n} gold={speed===n} onClick={()=>{control.current.speed=n;rate(n)}}>{n}×</Btn>)}
   </div>
-  <p className="mt-3 text-sm">O anel dourado indica aura ativa (+20%). Este teste local não altera o histórico, os atributos salvos ou a transmissão.</p>
+  <p className="mt-3 text-sm">O anel dourado indica aura ativa (+25%). Este teste local não altera o histórico, os atributos salvos ou a transmissão.</p>
  </div>
 }
