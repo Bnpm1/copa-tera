@@ -3,18 +3,19 @@ import {tacticalLineup} from '../tv/club/model.js'
 
 const labels={goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
 const shots=new Set(['goal','shot','post','save','block','penaltyMiss','var'])
-const highlights=new Set([...shots,'red','yellow','foul','corner','claim','cross','freeKick'])
+const highlights=new Set([...shots,'red','yellow','foul','corner','claim','cross','freeKick','header','review','penalty'])
 const point=e=>({x:e.x*100/105,y:e.y*100/68})
 const sx=x=>25+x*950/105,sy=y=>25+y*500/68
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
 
 // Four presentation phases per commentary item. All positions come from the
 // actual simulation. Discontinuous restarts are cuts, never long interpolations.
-function phases(poses,event,ids,sides){
+function phases(poses,event,ids,sides,tail){
  const count=poses.length
  const frames=[]
  const end=count-1
- const split=[0,Math.floor(end*.32),Math.floor(end*.62),end,end]
+ const split=[0,Math.floor(end*.32),Math.floor(end*.62),end,end+tail.length]
+ poses.push(...tail)
  for(let part=0;part<4;part++){
   const lo=split[part],hi=split[part+1],steps=Math.max(1,hi-lo)
   const samples=new Float32Array((steps+1)*ids.length*2)
@@ -24,7 +25,7 @@ function phases(poses,event,ids,sides){
    samples.set(q.xy,j*ids.length*2);xyz.set(q.ball,3*j)
    owners.push(q.owner);auras.push(q.aura);actions.push(q.action)
   }
-  const duration=part===3?Math.min(240,Math.max(65,count*6)):Math.max(55,(hi-lo)*70)
+  const duration=part===3&&!tail.length?Math.min(240,Math.max(65,count*6)):Math.max(55,(hi-lo)*70)
   const seg={duration,ids,sides,samples,xyz,samplesCount:steps,owners,auras,actions,
    start:{owner:owners[0]},end:{owner:owners.at(-1)},kind:'continuous',label:part===3?labels[event.type]:'Bola em jogo'}
   frames.push({duration,displayMs:duration,segments:[seg],continuous:true})
@@ -69,6 +70,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
  function onFrame(f){
   const {tick,ball,players,owner,events}=f
   clock=tick+1
+  if(tick===5400||tick===6300){prior=null;lastPass=null}
   if(f.limitTick===7200&&result.end!==120)Object.assign(result,{secondEnd:90,extraHalf:105,regular:f.score.slice(),end:120,extraTimePlayed:true})
   let aura=null
   for(const p of players)if(!p.out&&p.aura){
@@ -84,8 +86,8 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
   }
   for(;seen<events.length;seen++){
    const e=events[seen],p=byId.get(e.player),other=byId.get(e.other)
-   if(e.type==='pass')lastPass=e
-   if(['passMiss','tackle','foul','recovery','corner','throw'].includes(e.type))lastPass=null
+   if(e.type==='pass'||e.type==='header')lastPass=e
+   if(['passMiss','tackle','foul','recovery','corner','throw','claim','clear'].includes(e.type))lastPass=null
    if(e.type==='penalty')penalty=true
    if(e.type==='tackle')other.key++
    if(e.type==='save')other.saves++
@@ -110,9 +112,11 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
   if(clock%60===0){
    const actor=owner||f.flight?.p||players[0]
    if(!marks.length)marks.push(fallback||{side:actor.side,type:'build',player:actor.id,x:ball.x,y:ball.y,score:f.score.slice(),minute:clock/60,tick})
+   // Eventos simultâneos (defesa e escanteio) compartilham o instante.
+   // O último trecho conserva também o movimento até o fim do minuto.
    let from=0
    for(const [k,e] of marks.entries()){
-    const at=Math.max(from,e.tick%60),last=k===marks.length-1
+    const at=e.tick%60,last=k===marks.length-1
     const card=['yellow','red','foul'].includes(e.type)
     const side=card?1-e.side:e.side,player=card?e.other:e.player,other=card?e.player:e.other
     const name=byId.get(player)?.name||clubs[side].name
@@ -121,8 +125,9 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     const ev={minute:e.minute,side,player,other,name,type:e.type,score:e.score.slice(),dismissed:dismissed.filter(id=>byId.get(id).minutes<e.minute||marks.slice(0,k+1).some(z=>z.type==='red'&&z.player===id)),
      firstEnd:45,secondEnd:result.secondEnd,extraHalf:result.extraHalf,formations:formations.slice(),changes,
      from:result.events.at(-1)?.target||pos,to:pos,target:pos,passer:e.passer,assist:e.assist,assistName:byId.get(e.assist)?.name,
-     startSecond:clock-60+from,endSecond:last?clock:clock-60+Math.min(60,at+1),periodFinal:last,
+     startSecond:clock-60+from,endSecond:last?clock:clock-60+at+1,periodFinal:last,
      text:labels[e.type]+' · '+subject+' ('+clubs[card||e.type==='save'?1-side:side].name+')'}
+    if(['goal','save','post'].includes(e.type))ev.clipKey='v2-'+result.events.length
     if(e.type==='red'||e.type==='yellow')ev.card=e.secondYellow?'secondYellow':e.type
     if(e.penaltyKick)ev.penaltyKick=true
     if(e.type==='freeKick')ev.directFreeKick=true
@@ -133,14 +138,15 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
      if(shots.has(e.type)){
       const lastPose=slice.at(-1)
       slice[slice.length-1]={...lastPose,xy:slice.at(-2)?.xy||lastPose.xy,owner:null,
-       ball:[e.type==='goal'?(side?17:983):sx(e.x),sy(e.y),0]}
+       ball:[e.type==='goal'?(side?17:983):sx(e.x),sy(e.y),(e.z||0)*8]}
      }
-     timeline.push(...phases(slice,ev,ids,sides))
-     prior=poses[Math.min(59,at)]
+     const tail=last?poses.slice(at+1):[]
+     timeline.push(...phases(slice,ev,ids,sides,tail))
+     prior=tail.at(-1)||slice.at(-1)
     }
     changes=undefined
     result.events.push(ev)
-    from=Math.min(59,at+1)
+    from=at+1
    }
    result.score=f.score.slice()
    for(const row of stats)if(!row.red)row.minutes=clock/60
@@ -182,7 +188,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    if(step.done){finish(step.value);break}
    if(clock===2700&&typeof step.value==='number'){
     game.next()
-    prior=null
+    prior=null;lastPass=null
     if(opts.interactiveHalf){waiting=true;break}
    }
    if(!drain&&clock%60===0&&clock<result.end*60)break

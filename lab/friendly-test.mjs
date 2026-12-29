@@ -1,7 +1,7 @@
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const server=await createServer({configFile:false,server:{host:'127.0.0.1',port:5187,strictPort:true},plugins:[{
+const server=await createServer({configFile:false,server:{hmr:false,host:'127.0.0.1',port:5187,strictPort:true},plugins:[{
  name:'friendly-test',
  configureServer(v){v.middlewares.use('/demo',(_,res)=>{
   res.setHeader('content-type','text/html')
@@ -14,7 +14,7 @@ const server=await createServer({configFile:false,server:{host:'127.0.0.1',port:
  import Site,{initialCareer} from '/src/App.jsx'
  import '/src/index.css'
  const career={initial:initialCareer(),store:{write:async()=>{}}}
- createRoot(document.getElementById('root')).render(<Site career={career}/>)`}
+ createRoot(document.getElementById('root')).render(<Site career={career} createEngine={()=>new Worker("/src/live-engine.js",{type:"module"})}/>)`}
 }]})
 await server.listen()
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
@@ -27,6 +27,16 @@ try{
  await page.goto('http://127.0.0.1:5187/demo')
 
  await page.getByText(/Amistoso[s]?$/).first().click()
+ if(process.argv.includes('--live')){
+ await page.getByText('Rodar Jogo Ao Vivo').first().click()
+ await page.getByText('Pular',{exact:true}).first().click()
+ await page.getByText('Pausar',{exact:true}).first().click()
+ await page.getByText('Continuar',{exact:true}).first().click()
+ await page.locator('.live-screen').getByText(/^(?!00:00)\d\d:\d\d$/).first().waitFor()
+ await page.getByText('Pular p/ Fim').first().click()
+ await page.locator('.full-time').waitFor({timeout:20000})
+ console.log(await page.locator('.full-time').innerText())
+ }else{
  await page.getByText('Testar motor V2').click()
  const dialog=page.getByRole('dialog')
  await dialog.getByText('8×').click()
@@ -39,5 +49,6 @@ try{
  console.log(await dialog.innerText())
  await page.keyboard.press('Escape')
  await dialog.waitFor({state:'hidden'})
+ }
  assert.deepEqual(errors,[])
 }finally{await browser.close();await server.close()}

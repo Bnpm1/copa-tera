@@ -86,7 +86,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
  const ball={x:52.5,y:34,z:0},score=[0,0],events=[]
  let limitTick=2*half,regular=null
  let owner,flight,tick=0,held=0,duelAt=0
- const emit=(type,player,other,passer)=>events.push({tick,minute:Math.floor(tick/60)+1,type,side:player.side,player:player.id,other:other?.id,passer:passer?.id,x:ball.x,y:ball.y,score:score.slice()})
+ const emit=(type,player,other,passer)=>events.push({tick,minute:Math.floor(tick/60)+1,type,side:player.side,player:player.id,other:other?.id,passer:passer?.id,x:ball.x,y:ball.y,z:ball.z,score:score.slice()})
  let pause=null,margin=null
  function waitFor(action,duration,restart){
   pause={action,end:tick+duration,restart}
