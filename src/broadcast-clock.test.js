@@ -26,3 +26,9 @@ test('a previsão respeita o intervalo, VAR e lances simultâneos',()=>{
  const corner={...play(1,'corner'),startSecond:60}
  assert.deepEqual(clockSamples([play(1,'save'),corner],budgets,3,800,4,57,none,none),Array(8).fill(300))
 })
+
+test('o segundo tempo desconta os acréscimos anteriores e usa a duração exibida',()=>{
+ const event={...play(49),firstEnd:48}
+ const actual=clockSamples([event],budgets,0,0,4,2700,none,none,()=>1500)
+ assert.deepEqual(actual,[200,400,600,800,1000,1200,1400,1600])
+})

@@ -1138,7 +1138,8 @@ function updateClock(now){
     // Ao perder o sinal, pare na última amostra disponível.
     const at=Math.min(elapsed/50,ahead.length),i=Math.floor(at)
     const from=i?ahead[i-1]:0,to=ahead[i]??from
-    estimate=sync.seconds+(from+(to-from)*(at-i))/100
+    // Se o organizador travar, não avance mais de cinco segundos sem confirmação.
+    estimate=sync.seconds+Math.min(5,(from+(to-from)*(at-i))/100)
    }
    // Avoid oscillation when a delayed packet follows an extrapolated clock.
    const period=current.period||current.half

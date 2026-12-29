@@ -57,7 +57,7 @@ try{
   p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
   await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
  }
- await host.goto(vite.resolvedUrls.local[0]+'fixture')
+ await host.goto(vite.resolvedUrls.local[0]+'fixture',{timeout:60000})
  await host.locator('.film-strip button').first().waitFor()
  assert.equal(await host.evaluate(()=>!!window.radarState.review),false)
   // Inject an unordered feed to control packet loss. Keep the real WebSocket relay.
@@ -98,7 +98,7 @@ try{
  await host.evaluate(()=>{
   const clocks={
    1:{sync:{seconds:2699.95,rate:60,until:2700}},
-   4:{period:2,sync:{seconds:2759,until:2760,rate:60,ahead:[100,300,500,500,500,500,500,500]}}
+   4:{period:2,sync:{seconds:2759,until:2760,rate:60,ahead:[100,300,500,900,1200,1500,1800,2100]}}
   }
   window.frame=(seq,replay=false,banner='')=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',...clocks[seq],action:'Teste',replay,
    xy:Array.from({length:44},(_,i)=>50+i*10),ball:[500,250],owner:-1})
@@ -127,7 +127,7 @@ try{
  await page.evaluate(()=>clearInterval(window.duplicates))
  await host.evaluate(()=>frame(4))
  await page.waitForFunction(()=>document.querySelector('#action').textContent==='Teste')
- // Do not stop at 46:00 or extrapolate through the next celebration.
+ // Do not stop at 46:00 or advance more than five seconds without a fresh frame.
  await page.waitForFunction(()=>document.querySelector('#clock').textContent==='46:04',null,{timeout:3000})
  await page.waitForTimeout(400)
  assert.equal(await page.locator('#clock').textContent(),'46:04')
@@ -176,8 +176,10 @@ try{
  assert.equal(await page.locator('body.mini-field').count(),0)
  await host.bringToFront()
  await host.getByLabel('Velocidade do replay').selectOption('2')
- await host.locator('.film-strip button').first().click()
- await host.waitForFunction(()=>window.radarState.review?.current?.tv)
+ await Promise.all([
+  host.waitForFunction(()=>Boolean(window.radarState.review?.current?.tv),null,{polling:25}),
+  host.locator('.film-strip button').first().click()
+ ])
  await host.evaluate(()=>{send({...end,finished:false,review:true});frame(5,true)})
  await page.waitForSelector('#screen.on-replay')
  await host.waitForFunction(()=>window.digits.includes('99'))

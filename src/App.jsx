@@ -6110,7 +6110,7 @@ function studioFrame(s,step,m){
  let sync=m.sync
  if(m.clockTiming&&sync&&s.playbackBudget){
   const {at,elapsedAll,rate}=m.clockTiming
-  const ahead=clockSamples(s.result.events,s.playbackBudget,step,elapsedAll,rate,sync.seconds,extraBroadcast,goalHold)
+  const ahead=clockSamples(s.result.events,s.playbackBudget,step,elapsedAll,rate,sync.seconds,extraBroadcast,goalHold,i=>matchStepBudget(s,i))
   sync={...sync,ahead,age:Math.max(0,Math.round(performance.now()-at))}
  }
  return {type:'frame',step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
