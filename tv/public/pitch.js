@@ -294,7 +294,7 @@ function drawNets(ctx,canvas,ball,t,still,height=0){
  let hits=netHits.get(canvas)
  if(!hits)netHits.set(canvas,hits=[{at:-1e9,inside:false},{at:-1e9,inside:false}])
  ;[4,975].forEach((x,side)=>{
-  const state=hits[side],inside=ball.y>226&&ball.y<324&&height<44&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
+  const state=hits[side],inside=ball.y>230&&ball.y<320&&height<24.4&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
   if(inside&&!state.inside){state.at=t;state.y=ball.y}
   state.inside=inside
   const age=t-state.at,power=still||age>1100?0:Math.exp(-age/340)*9
@@ -698,7 +698,14 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   if(at)possessionRing(ctx,at.x,at.y,c.kits[holder.i].tint,smallPitch?17:13.5,clockNow,calm)
   if(auraId)drawAura(ctx,positions[auraId].x,positions[auraId].y,c.aura.sector,smallPitch?17:13.5,clockNow,calm)
  }
- if(!calm&&!party)drawTrail(ctx,canvas,m.ball.x,m.ball.y+(m.flight?.curve||0)-(m.flight?.height||0),m.flight)
+ // Project the ball and its trail identically on the studio and spectator canvas.
+ const ball=m.ball
+ let lift=m.flight?.height||0
+ if(m.flight?.kind==='shot'&&lift<24.4&&ball.y>230&&ball.y<320){
+  const near=clamp((140-Math.abs((ball.x>500?975:25)-ball.x))/110,0,1)
+  lift-=near*Math.max(0,lift-Math.max(0,ball.y-236))
+ }
+ if(!calm&&!party)drawTrail(ctx,canvas,ball.x,ball.y+(m.flight?.curve||0)-lift,m.flight)
  else ballTrails.delete(canvas)
  if(!calm&&!party){const x=m.ball.x,y=m.ball.y,glow=ctx.createRadialGradient(x,y,10,x,y,150);glow.addColorStop(0,'#eafff52e');glow.addColorStop(1,'#eafff500');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,150,0,Math.PI*2);ctx.fill()}
  let gait=strides.get(canvas)
@@ -855,9 +862,6 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const nameY=labelY(canvas,active.z.id,nameX,active.v.y,radius,aerial?(compact?66:54):(compact?36:28),compact,positions,ids,m)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.fillStyle='#03182deb';ctx.fillRect(nameX-radius,nameY-(compact?16:12),radius*2,compact?32:24)
  ctx.fillStyle=c.kits[active.z.i].trim;ctx.fillRect(nameX-radius,nameY-(compact?16:12),3,compact?32:24);ctx.fillStyle='#fff';ctx.fillText(name,nameX,nameY,440);}
- const ball=m.ball;let lift=m.flight?.height||0
- // Nos pênaltis, uma bola que entra no alto não pode aparecer acima da trave.
- if(c.penalty&&lift<44&&ball.y>226&&ball.y<324){const near=Math.max(0,Math.min(1,(140-Math.abs((ball.x>500?975:25)-ball.x))/110));lift-=near*Math.max(0,lift-Math.max(0,ball.y-236))}
  ctx.save();ctx.translate(ball.x,ball.y+(m.flight?.curve||0));ctx.beginPath();ctx.ellipse(0,7,8,3.5,0,0,Math.PI*2);ctx.fillStyle='#00000050';ctx.fill();ctx.translate(0,-lift);ctx.scale(1+lift/85,1+lift/85);ctx.rotate(m.rotation*Math.PI/180);if(['Chuva','Garoa'].includes(c.ground?.weather)){circle(0,0,11,'#07162a','#ffef6a',2)}circle(0,0,8,'#f8fafc','#17221c',.9);ctx.fillStyle='#20252b';ctx.beginPath();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;const x=Math.cos(t)*3.2,y=Math.sin(t)*3.2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();for(let i=0;i<5;i++){const t=-Math.PI/2+i*Math.PI*2/5;ctx.save();ctx.rotate(t);ctx.beginPath();ctx.moveTo(5.2,-1.8);ctx.lineTo(7.7,-1.3);ctx.lineTo(7.7,1.3);ctx.lineTo(5.2,1.8);ctx.lineTo(4.4,0);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();
  if(!calm&&!party){
   const hit=m.contact?'c'+m.contact.victim+'/'+m.contact.opponent:null

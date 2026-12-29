@@ -202,7 +202,19 @@ export function runRadarRegression(appSource,workerSource,{start=0,end=32,seed=7
   prior=null;lastDisplay=null
  }
  const frame=frames[i],event=r.events[Math.floor(i/4)],isMain=i<r.events.length*4,budget=presentationMs(frame,budgets[i]??frame.duration),first=sampleRadarPlayback(frame,0,budget),last=sampleRadarPlayback(frame,budget,budget);if(!close(first.ball,sampleRadar(frame,0).ball)||!close(last.ball,sampleRadar(frame,frame.duration).ball))error('playbackEndpoint',n,i,{});if(lastDisplay&&!frame.sceneCut&&!close(lastDisplay.ball,first.ball))error('playbackBoundary',n,i,radarDistance(lastDisplay.ball,first.ball));lastDisplay=last;
+ if(!isMain){
+  const kick=r.penalties[Math.floor((i-4*r.events.length)/3)]
+  const tv=studioFrame({home:h,away:v,result:r},i,{matchId:r.id,players:last.players,ball:last.ball,rotation:0,tv:{step:i,beat:0}})
+  const roster=[...lineup(h),...lineup(v)]
+  roster.forEach((p,j)=>{
+   const visible=p.id===kick.player||p.pos==='GOL'
+   if(visible!==(tv.xy[2*j]>=0))error('shootoutTV',n,i,{id:p.id})
+  })
+  const shot=frame.segments.find(s=>s.kind==='shot')
+  if(shot&&kick.success&&goalCrossing(shot.xyz,0)!=='goal')error('invalidShootoutGoal',n,i,{})
+ }
  if(isMain){
+  if(i%4===2&&event.type==='goal'&&goalCrossing(frame.segments.findLast(s=>s.kind==='shot')?.xyz,event.side)!=='goal')error('invalidGoal',n,i,{})
   for(const sentOff of r.events[(i>>2)-1]?.dismissed||[]){
    if(frame.segments.some(seg=>seg.ids.includes(sentOff))||event.player===sentOff||event.other===sentOff)error('dismissedStillPlaying',n,i,{sentOff})
   }
