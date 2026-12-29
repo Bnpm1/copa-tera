@@ -32,15 +32,17 @@ function packet(raw){
  assert.ok(d.xy.every(Number.isFinite))
  last=d
 }
+let intervalFrame
 const result=await broadcast(clubs.slice(0,2),'lab-test',{...options,send,packet,pace:async tick=>assert.equal(tick,frames-1),waitForOrganizer:async()=>{
  assert.ok(info.halftime)
- assert.equal(last.seq,2700)
+ intervalFrame=last.seq;assert.ok(intervalFrame>=2700)
  assert.throws(()=>send(plan,{role:'president',club:ids[2]}))
  for(const club of ids.slice(0,2))send(plan,{role:'president',club})
  await new Promise(resolve=>setTimeout(resolve,20))
- assert.equal(last.seq,2700)
+ assert.equal(last.seq,intervalFrame)
 }})
-assert.equal(frames,5400)
+assert.equal(frames,result.end*60)
+assert.equal(intervalFrame,result.firstEnd*60)
 assert.ok(info.finished)
 assert.deepEqual(info.score,result.score)
 assert.throws(()=>send(plan,{role:'president',club:ids[0]}))
@@ -51,7 +53,7 @@ for(let n=0;n<100;n++){
  assert.notEqual(...pen)
  assert.deepEqual(pen,penalties.at(-1).score)
 }
-console.log('Intervalo, permissões, 5.400 frames e 100 desempates OK')
+console.log('Intervalo, permissões, frames e 100 desempates OK')
 
 const {play}=await import('./continuous.mjs')
 const {readFileSync}=await import('node:fs')

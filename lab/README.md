@@ -1,18 +1,19 @@
 # Laboratório de decisões individuais
 
-Controle em bec3987. O adaptador executa o simulador e o planejador ao vivo extraídos de src/App.jsx. Se as funções mudarem de lugar, revisar os recortes em current.mjs. O motor em continuous.mjs alimenta as partidas oficiais e usa as posições e os atributos do TeraClub. Cada jogador reavalia sua intenção em um relógio próprio. Um passo físico equivale a 100 ms, com 5.400 passos por partida. O tempo de jogo é comprimido. A comparação usa v1.mjs, versão congelada de 60c7918, e continuous.mjs, versão ajustada. Os resultados do motor oficial em current.jsonl são históricos e ficam fora deste relatório.
+Controle em bec3987. O adaptador executa o simulador e o planejador ao vivo extraídos de src/App.jsx. Se as funções mudarem de lugar, revisar os recortes em current.mjs. O motor em continuous.mjs alimenta as partidas oficiais e usa as posições e os atributos do TeraClub. Cada jogador reavalia sua intenção em um relógio próprio. Um passo físico equivale a 100 ms, com 5.400 passos nos 90 minutos regulamentares, mais as paralisações compensadas. O tempo de jogo é comprimido. A comparação usa v1.mjs, versão congelada de 60c7918, e continuous.mjs, versão ajustada. Os resultados do motor oficial em current.jsonl são históricos e ficam fora deste relatório.
 
 ## Reproduzir na raiz do projeto com dependências instaladas
 
 ```sh
 node lab/verify.mjs
-node --test lab/attributes.test.mjs lab/official.test.mjs
+node --test lab/*.test.mjs src/*.test.js
 node lab/friendly-test.mjs --live
 node lab/friendly-test.mjs
 node lab/run.mjs v1 > lab/results/v1.jsonl
 node lab/run.mjs continuous > lab/results/continuous.jsonl
 node lab/live-test.mjs
 node lab/holdout.mjs
+node lab/upsets.mjs independent 1000
 node lab/report.mjs
 node lab/replay-test.mjs
 ```
@@ -42,8 +43,12 @@ O relatório usa os dois times. mid / controlled mede a fração de quadros com 
 
 O script holdout compara 200 novos confrontos de onze jogadores de 77 contra onze de 62 em uma sequência independente. A saída contém derrotas, empates e vitórias do favorito. Os 1.000 cenários principais também serviram para calibração. Os resultados não estimam diretamente probabilidades de jogos oficiais.
 
+## Validação das zebras
+
+O comando upsets com prefixo independent usa mil sementes próprias, 11 titulares de 77 contra 11 de 62, mando alternado e quatro formações. Cada lado absorve 30% da diferença entre as médias por fundamento. Isso preserva as diferenças individuais dentro da equipe, salvo nos limites dos atributos. O ajuste ocorre antes do pontapé inicial e independe do placar. Na validação, o time de 62 venceu 134 jogos, empatou 189 e perdeu 677. A taxa é uma medição desta amostra e varia por confronto.
+
 ## Limites de integração
 
 A função broadcast em live.mjs recebe o transporte do organizador e um destino para pacotes. O teste passa pela máquina de estados do TeraClub e pelo codec da TV em memória. A rotina aguarda o organizador entre os tempos e usa os planos aceitos pelo servidor. O botão Testar motor V2 em Amistoso roda uma partida local, com pausa manual no intervalo. Essa partida de teste não inicia transmissão nem persiste resultados. Copa, Liga e amistosos regulares usam a V2 por meio de src/v2-match.js. A transmissão agrupa quatro fases por lance e permite vários lances no mesmo minuto. A Liga em lote dispensa a renderização. A recuperação de falhas de transporte ainda cabe ao chamador.
 
-A arbitragem é simplificada. VAR revisa gols logo após recepções no limite de impedimento. Bolas paradas usam pausas curtas e reposicionamento simplificado. As pausas consomem tempo de jogo e terminam no máximo na virada do período. Não há acréscimos. Com knockout e extraTime, o empate aos 90 minutos leva a dois tempos de 15 minutos. Se o empate persistir, a disputa de pênaltis decide o jogo. Sem extraTime, knockout desempata diretamente por pênaltis. Os lotes usam empate permitido.
+A arbitragem é simplificada. VAR revisa gols logo após recepções no limite de impedimento. Bolas paradas usam pausas curtas e reposicionamento simplificado. Cada período soma segundos de paralisação por motivo, incluindo VAR, comemorações, cartões e reposições. A placa arredonda a soma para o minuto mais próximo. Se uma nova pausa aumentar o total, o tempo pode crescer. Uma revisão, cobrança ou finalização pendente no instante do apito recebe mais um minuto. O intervalo manual e as pausas do organizador não entram no cálculo. O resultado guarda os totais por período em stoppages. Com knockout e extraTime, o empate aos 90 minutos leva a dois tempos de 15 minutos. Se o empate persistir, a disputa de pênaltis decide o jogo. Sem extraTime, knockout desempata diretamente por pênaltis. Os lotes usam empate permitido.

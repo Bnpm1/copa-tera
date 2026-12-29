@@ -4,7 +4,7 @@
 import { tacticalLineup, DETAIL_KEYS, mentality, TACTICS } from '../tv/club/model.js'
 import { randomStream } from '../src/engine-random.js'
 
-import {book,penalty,shootout} from './referee.mjs'
+import {book,penalty,shootout,challenge,periodClock} from './referee.mjs'
 import {aerial,inspire,updateAura,saveReach} from './attributes.mjs'
 const middle=p=>!p.back&&!p.front&&!p.gk
 // Compress differences in each ability without reading the score or picking a winner.
@@ -84,7 +84,16 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
  const strategy=[a,b].map((t,i)=>t.gamePlans?.[[b,a][i].id]||t.strategy||{risk:mentality(t)*.55,width:0,press:0})
  const roster=all.slice()
  const ball={x:52.5,y:34,z:0},score=[0,0],events=[]
- let limitTick=2*half,regular=null
+ // Reduce only the shared advantage across eleven players. Each player
+ // retains the full contrast to their teammates within each skill.
+ for(const key of Object.keys(all[0].s)){
+  const means=teams.map(t=>t.reduce((v,p)=>v+p.s[key],0)/t.length)
+  const shift=(means[0]-means[1])*.30
+  for(const p of all)p.s[key]=clamp(p.s[key]+(p.side?shift:-shift),10,99)
+ }
+ const stoppages=[]
+ let period=1,clock=periodClock(0,45),finished=false,regular=null
+ const marks={firstEnd:45,end:90}
  let owner,flight,tick=0,held=0,duelAt=0
  const emit=(type,player,other,passer)=>events.push({tick,minute:Math.floor(tick/60)+1,type,side:player.side,player:player.id,other:other?.id,passer:passer?.id,x:ball.x,y:ball.y,z:ball.z,score:score.slice()})
  let pause=null,margin=null
@@ -96,13 +105,13 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   score[p.side]++
   emit('goal',p)
   inspire(p,tick)
-  kickoff(1-p.side)
+  waitFor('Comemoração',20,()=>kickoff(1-p.side))
  }
- function foul(p,q){
-  const box=depth(q.side,p.x)<16.5&&Math.abs(p.y-34)<20.16
+ function foul(p,q,{box,red:direct,yellow}){
+  q.fouls=(q.fouls||0)+1
   emit('foul',q,p)
-  if(r()<.29){
-   const direct=r()<.035;emit(book(q,direct),q,p)
+  if(yellow){
+   emit(book(q,direct),q,p)
    if(q.out&&!direct)events.at(-1).secondYellow=true
    if(q.out){
     teams[q.side]=teams[q.side].filter(z=>z!==q)
@@ -111,7 +120,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   }
   margin=null
   if(!box){
-   waitFor('Falta',8,()=>{
+   waitFor('Falta',yellow?20:8,()=>{
     take(p)
     emit('freeKick',p)
     const x=depth(p.side,p.x)
@@ -129,7 +138,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    z.y=z.lane
   }
   emit('penalty',p,gk)
-  waitFor('Pênalti',24,()=>{
+  waitFor('Pênalti',yellow?36:24,()=>{
    const kick=penalty(p,gk,r)
    if(kick.success)award(p)
    else{if(kick.outcome==='save')inspire(gk,tick);emit(kick.outcome==='save'?'save':'penaltyMiss',p,gk);take(gk)}
@@ -370,6 +379,12 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    ball.z=flight.startZ+(flight.endZ-flight.startZ)*progress
   }
   if(hit){
+   if(hit===receiver&&flight.margin>.25){
+    emit('offside',hit)
+    const taker=nearest(teams[1-hit.side],hit)
+    waitFor('Impedimento',7,()=>take(taker))
+    return
+   }
    if(loose)emit('recovery',hit)
    else if(shot){
     emit(hit.gk?'save':'block',p,hit)
@@ -419,15 +434,15 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
     ball.y=clamp(ball.y,.3,W-.3);ball.x=clamp(ball.x,.5,L-.5)
     const thrower=nearest(teams[1-p.side].slice(1),ball)
     thrower.x=ball.x;thrower.y=ball.y
-    emit('throw',thrower);take(thrower)
+    emit('throw',thrower);waitFor('Lateral',5,()=>take(thrower))
    }else if(tick-start>32)take(nearest(all,ball))
-   else take(teams[1-p.side][0])
+   else waitFor('Tiro de meta',6,()=>take(teams[1-p.side][0]))
   }
  }
  kickoff(0)
- for(;tick<limitTick;tick++){
-  if(tick===5400||tick===6300){pause=null;kickoff(tick===5400?0:1)}
-  if(tick===half){
+ for(;!finished;tick++){
+  if(tick===clock.start&&period>=3){pause=null;kickoff(period-3)}
+  if(tick===clock.start&&period===2){
    const plans=yield {score:score.slice(),events:events.slice()}
    pause=null
    for(const [i,team] of [a,b].entries()){
@@ -449,7 +464,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   }
   for(const p of all)if(p.aura)updateAura(p,tick)
   if(pause){
-   if(tick>=pause.end||tick===half-1||tick===5399||tick===6299||tick===limitTick-1){
+   if(tick>=pause.end){
     const restart=pause.restart;pause=null;restart()
    }
    frame()
@@ -485,25 +500,37 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    const q=nearest(teams[1-owner.side],owner)
    if(!owner.gk&&tick>=duelAt&&dist(q,owner)<1.35+(q.s.defend-64)*.012){
     const win=clamp(.52+((q.gk?q.s.keeper:q.s.defend)-owner.s.dribble)*.0065+(q.s.physical-owner.s.physical)*.002+(owner.load-q.load)*.1,.12,.9)
-    if(!q.gk&&r()<.085)foul(owner,q)
+    const call=challenge(owner,q,teams[q.side])
+    if(!q.gk&&r()<call.foul)foul(owner,q,call)
     else if(r()<win){emit('tackle',owner,q);if(q.back)inspire(q,tick);take(q)}
     else{emit('dribble',owner,q);duelAt=tick+8;aim(q,q.x-q.vx*.45,q.y,'superado');q.next=duelAt}
    }
   }else travel()
-  if(pause&&(tick===half-1||tick===5399||tick===6299||tick===limitTick-1)){
-   const restart=pause.restart;pause=null;restart()
-  }
   frame()
   if(stepwise)yield tick
  }
  function frame(){
-  if(tick===5399&&extraTime&&knockout&&score[0]===score[1]){
-   regular=score.slice()
-   limitTick=7200
+  const second=tick+1
+  const pending=pause&&pause.action!=='Comemoração'||flight?.shot||flight?.high
+  const over=clock.count(second,pause?.action,pending)
+  const end=clock.end/60
+  if(period===1){marks.firstEnd=end;marks.end=end+45}
+  if(period===2)marks.end=end
+  if(period===3){marks.extraHalf=end;marks.end=end+15}
+  if(period===4)marks.end=end
+  if(over){
+   stoppages.push({period,lost:clock.lost,byReason:clock.losses,minutes:(clock.end-clock.normalEnd)/60})
+   if(period===2&&extraTime&&knockout&&score[0]===score[1]){
+    regular=score.slice()
+    Object.assign(marks,{secondEnd:end,extraHalf:end+15,end:end+30,regular,extraTimePlayed:true})
+   }else if(period===2||period===4)finished=true
   }
-  if(onFrame)onFrame({tick,ball,owner,players:roster,score,events,action:pause?.action,limitTick,flight})
-
+  if(onFrame)onFrame({tick,ball,owner,players:roster,score,events,action:pause?.action,flight,period,marks,periodStart:clock.start})
+  if(over&&!finished){
+   period++
+   clock=periodClock(second,period===2?45:15)
+  }
  }
  const kicks=knockout&&score[0]===score[1]?shootout(teams,r):{pen:null,penalties:[]}
- return {score,end:limitTick/60,regular,events,decisions:roster.map(p=>p.decisions),...kicks}
+ return {score,...marks,stoppages,regular,events,decisions:roster.map(p=>p.decisions),...kicks}
 }
