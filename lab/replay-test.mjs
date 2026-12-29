@@ -6,17 +6,17 @@ try{
  const page=await browser.newPage(),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.setContent(readFileSync('comparacao.html','utf8'))
- console.log(await page.locator('tbody').innerText())
+ console.log(await page.locator('tbody').first().innerText())
  await page.click('#toggle')
  await page.waitForFunction(()=>+document.querySelector('#seek').value>0)
  await page.click('#toggle')
- for(const i of [0,1]){
+ for(const i of [0,1,2]){
   await page.selectOption('#level',{index:i})
   await page.locator('#seek').press('End')
   const result=await page.locator('strong').allInnerTexts()
   console.log(result)
-  assert.deepEqual(result,['current','continuous'].map(name=>{
-    const m=JSON.parse(readFileSync('lab/results/'+name+'.jsonl','utf8').split('\n')[i])
+  assert.deepEqual(result,['v1','continuous'].map(name=>{
+    const m=JSON.parse(readFileSync('lab/results/'+name+'.jsonl','utf8').split('\n')[[0,1,209][i]])
     return m.gf+' × '+m.ga
   }))
  }
