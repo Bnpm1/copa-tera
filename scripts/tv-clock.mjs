@@ -3,13 +3,29 @@ import {chromium} from 'playwright'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
+import {writeFile} from 'node:fs/promises'
+// Run the same friendly on two revisions with: node scripts/tv-clock.mjs clock-1
+// Set CLOCK_LOG to a file to retain both raw clock traces.
+const seed=process.argv[2]||'clock-1'
 const relay=spawn(process.execPath,['tv/server.js'],{env:{...process.env,PORT:9334,LOCAL_TEST:'1',TERA_PROJECT:''}})
 const harness=`
  import React from 'react'
  import ReactDOM from 'react-dom/client'
  import App,{initialCareer} from '/src/App.jsx'
+ import {withStream,randomStream} from '/src/engine-random.js'
  import '/src/index.css'
- ReactDOM.createRoot(document.querySelector('#root')).render(React.createElement(App,{createEngine:()=>new Worker('/src/live-engine.js',{type:'module'}),career:{initial:initialCareer(),store:{write:async data=>{window.result=data.friendlies[0]?.score}}}}))
+ // Seed only the disposable match, leaving the production RNG untouched.
+ function createEngine(){
+  const worker=new Worker('/src/live-engine.js',{type:'module'})
+  const send=worker.postMessage.bind(worker)
+  worker.postMessage=message=>{
+   if(message.options)message={...message,options:{...message.options,seed:${JSON.stringify(seed)}}}
+   send(message)
+  }
+  return worker
+ }
+ const career={initial:withStream(randomStream('clock-roster'),initialCareer),store:{write:async data=>{window.result=data.friendlies[0]?.score}}}
+ ReactDOM.createRoot(document.querySelector('#root')).render(React.createElement(App,{createEngine,career}))
 `
 let browser,vite
 try{
@@ -25,9 +41,10 @@ try{
  await vite.listen()
  browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
  const host=await browser.newPage(),tv=await browser.newPage()
+ const errors=[]
  for(const p of [host,tv]){
  p.setDefaultTimeout(45000)
- p.on('pageerror',e=>console.error(e.message))
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,140))})
  await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
  }
@@ -53,7 +70,7 @@ try{
    window.samples=[]
    function sample(){
     const value=document.querySelector(selector)?.textContent
-    if(value!==samples.at(-1)?.[1])samples.push([Date.now(),value])
+    if(value!==samples.at(-1)?.[1])samples.push([Date.now(),value,document.querySelector('#phase')?.textContent])
     requestAnimationFrame(sample)
    }
    sample()
@@ -66,8 +83,9 @@ try{
  await host.waitForFunction(()=>window.result)
  clearInterval(progress)
  const score=await host.evaluate(()=>window.result.join(' : '))
- assert.equal(await tv.locator('#score').textContent(),score)
+ const viewerScore=await tv.locator('#score').textContent()
  const [a,b]=await Promise.all([host,tv].map(p=>p.evaluate(()=>window.samples)))
+ if(process.env.CLOCK_LOG)await writeFile(process.env.CLOCK_LOG,JSON.stringify({seed,score,a,b}))
  const seconds=s=>s.split(/[+:]/).map(Number).reduce((a,b,i,arr)=>a+b*(i===arr.length-1?1:60),0)
  const diffs=[]
  let x=0,y=0
@@ -75,9 +93,16 @@ try{
   while(a[x+1]?.[0]<=t)x++
   while(b[y+1]?.[0]<=t)y++
   const left=a[x][1],right=b[y][1]
-  if(left?.includes(':')&&right?.includes(':'))diffs.push({delta:Math.abs(seconds(left)-seconds(right)),left,right})
+  if(!left?.includes(':')||!right?.includes(':'))continue
+  const offset=seconds(right)-seconds(left)
+  diffs.push({delta:Math.abs(offset),left,right,offset,hostAge:t-a[x][0],tvAge:t-b[y][0]})
  }
  diffs.sort((a,b)=>a.delta-b.delta)
- console.log({score,samples:diffs.length,p95:diffs[Math.floor(diffs.length*.95)].delta,max:diffs.at(-1)})
+ const percentile=q=>diffs[Math.floor(diffs.length*q)]?.delta
+ const offsets=diffs.map(d=>d.offset)
+ console.log({seed,score,viewerScore,samples:diffs.length,p50:percentile(.5),p95:percentile(.95),
+  late:Math.min(...offsets),early:Math.max(...offsets),max:diffs.at(-1)})
+ assert.deepEqual(errors,[])
+ assert.equal(viewerScore,score)
  assert.ok(diffs.length>100 && diffs.some(d=>seconds(d.left)>=89*60))
 } finally {await browser?.close();await vite?.close();relay.kill()}

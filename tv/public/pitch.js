@@ -240,7 +240,7 @@ function paintLamp(scale,night){
 const LAMPS=[[24,15],[976,15],[24,535],[976,535]]
 
 const arenas=new WeakMap()
-function arenaFor(canvas,ground,away){
+export function arenaFor(canvas,ground,away){
  const width=clamp(canvas.width||1000,760,1500)
  const fonts=!document.fonts||document.fonts.check(`700 10px 'Tera Display'`)
  const key=[width,fonts,away,ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|')

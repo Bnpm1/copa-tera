@@ -13,7 +13,7 @@ import {slideTab,enter as enterView,liveCards} from './motion.js'
 liveCards()
 import {directLink} from './direct.js'
 import {podiumNight} from './art.js'
-import {tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
+import {arenaFor,tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
 let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
 const logos={}
@@ -883,6 +883,10 @@ function show(d){
  if(newScene){
   latest='';previous=current=null;texture=null;clockFloor=0
   kits=matchKits(d.teams)
+  // Populate the same canvas cache used by drawRadar while lineups are visible.
+  if(d.intro&&d.ground)requestAnimationFrame(()=>{
+   if(info?.match===d.match&&info.intro)arenaFor($('#screen canvas'),d.ground,kits[1].tint)
+  })
   resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)

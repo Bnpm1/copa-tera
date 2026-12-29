@@ -4762,7 +4762,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
     m.prior=c.playbackBudget?c.playbackBudget.slice(start,c.liveStep).reduce((a,b,i)=>a+presentationMs(c.timeline?.[start+i],b),0):LIVE_PHASE_MS.slice(0,c.phase).reduce((a,b)=>a+b,0);
     m.minuteBudget=c.playbackBudget?c.playbackBudget.slice(start,start+4).reduce((a,b,i)=>a+presentationMs(c.timeline?.[start+i],b),0):LIVE_MINUTE_MS;
    }
-   const elapsed=phaseElapsed??m.elapsed,prior=m.prior,minuteBudget=m.minuteBudget,span=c.event?.endSecond!=null?c.event.endSecond-c.event.startSecond:60,rawSecs=c.finished||c.penalty?c.endMinute*60:(c.event?.startSecond??(c.minute-1)*60)+span*clamp((prior+elapsed)/Math.max(1,minuteBudget),0,1),secs=rawSecs-(c.event?periodOffset(c.event)*60:0),label=c.penalty&&!c.finished?'PÊNALTIS':clockLabel(secs,c.period);m.sync={seconds:secs,until:c.event?.endSecond,rate:!c.paused&&!c.finished&&!c.penalty&&!replay&&!interval&&!celebrating&&phaseElapsed<budget?span*1000*(clock?.rate||1)/Math.max(1,minuteBudget):0};
+   const elapsed=phaseElapsed??m.elapsed,prior=m.prior,minuteBudget=m.minuteBudget,span=c.event?.endSecond!=null?c.event.endSecond-c.event.startSecond:60,rawSecs=c.finished||c.penalty?c.endMinute*60:(c.event?.startSecond??(c.minute-1)*60)+span*clamp((prior+elapsed)/Math.max(1,minuteBudget),0,1),secs=rawSecs-(c.event?periodOffset(c.event)*60:0),label=c.penalty&&!c.finished?'PÊNALTIS':clockLabel(secs,c.period);m.sync={seconds:secs,until:c.event?.endSecond,rate:clock?.running&&!c.paused&&!c.finished&&!c.penalty&&!replay&&!interval&&!celebrating&&phaseElapsed<budget?span*1000*(clock?.rate||1)/Math.max(1,minuteBudget):0};
    updatePitchText(clockNode.current,label);updatePitchText(c.boardClock?.current,label);}
   const delta=(c.score?.[c.side]||0)-(c.score?.[1-c.side]||0);
   const level=delta===0&&c.minute>=85?'EMPATE NO FIM':delta===0?'EMPATE':delta===1&&c.minute>=80?'GOL DECISIVO':delta===1?'NA FRENTE':'GOL';
@@ -4777,6 +4777,11 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   c.light=light
   c.aura=m.activeAura||(aura.current&&now<aura.current.until?aura.current:null)
   if(c.phase===3&&c.eventType==='red')delete m.players[c.event.other]
+  // Let the studio see the fresh clock before the expensive canvas draw.
+  // A transport failure must never interrupt the animation loop.
+  if(m.clockTiming&&radarState?.onPose){
+   radarState.onPose()
+  }
   drawBroadcast(canvasNode.current,m,c);
   if(c.paused||c.finished||replay||celebrating||interval||c.penalty)m.danger=null
   else{
@@ -6201,6 +6206,10 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
   return ()=>clearTimeout(job)
  },[timer,canStart,secret,t,onNext]);
  current.current={session:official,step,paused,speed,radarState,teams,t,edition,tab,clubPhase,past,settles,identify,draw};
+ // Switch the viewer out of the lineup before the first field draw.
+ React.useLayoutEffect(()=>{
+  if(official&&!official.opening&&!official.done&&tab==='live')radarState.onPose?.()
+ },[official?.opening,official?.result.id,tab,radarState])
  useEffect(()=>{
   if(!secret)return;
   let closed=false,retry,ticker,stopHidden,ws,attempt=0,hostRtt=null;
@@ -6262,7 +6271,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     if(schedule.current)ws.send(JSON.stringify({type:'countdown',ms:Math.max(0,schedule.current.end-Date.now())}))
     const badges=new Map(),reports=new Set();let probe=-Infinity;
     attempt=0;Link((location.hostname.endsWith('.pages.dev')?location.origin+'/tv':TV_ORIGIN)+'/#'+d.id);Status(viaPages?'Canal conectado via Cloudflare':'Canal conectado');
-    let basePose,nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
+    let basePose,lastTiming,nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
     function update(){
      const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab,clubPhase,past,settles,draw}=current.current;
      const offAir=tab!=='live'&&!s?.done;
@@ -6303,7 +6312,10 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
      if(offAir||!s||s.opening||(!review&&(!s.timeline||s.done)))return;
      // Cap outgoing poses at ~20 Hz before serialization. Never throttle scores or transitions.
      const now=performance.now(), poseStep=review?review.tv?.step:i;
-     if(lastFrame&&lastStep===poseStep&&now<nextPose)return;
+     // A second serialization of the same drawing only changes sync.age.
+     // Do not spend the next 49 ms slot on a stale clock.
+     const timing=!review&&!p&&radarState.current?.clockTiming
+     if(lastFrame&&lastStep===poseStep&&(now<nextPose||(timing&&timing===lastTiming)))return;
      const frame=review?studioFrame(s,review.tv?.step,{...review,matchId:s.result.id}):studioFrame(s,i,radarState.current);
      if(review&&frame)Object.assign(frame,{replay:true,banner:'REPLAY',action:'Melhores lances'});
      if(!frame)return;
@@ -6316,10 +6328,18 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
       if(d.wire===1&&basePose&&basePose.match===frame.match&&seq%40!==0&&frame.xy.length===44&&basePose.xy.length===44){
        ws.send(JSON.stringify({...frame,seq,xy:undefined,base:seq-1,axes:axes(basePose.xy,frame.xy)}))
       }else ws.send(payload)
-      basePose=frame;lastFrame=packet;lastStep=poseStep;nextPose=now+49
+      basePose=frame;lastTiming=timing;lastFrame=packet;lastStep=poseStep;nextPose=now+49
      }
     }
-    update();ticker=setInterval(update,17);stopHidden=hiddenTick(update)
+    // Keep the timer for transitions, pauses and background tabs. Live
+    // frames share the same rate limit regardless of which path runs first.
+    radarState.onPose=()=>{
+     if(performance.now()<nextPose)return
+     try{update()}catch(error){console.error(error)}
+    }
+    update();ticker=setInterval(update,17)
+    const stopPulse=hiddenTick(update)
+    stopHidden=()=>{stopPulse();delete radarState.onPose}
    };
    ws.onclose=event=>{
     clearTimeout(timeout);disconnectPeers();clearInterval(ticker);stopHidden?.();
@@ -6509,7 +6529,7 @@ export default function CopaTera({createEngine,official,career,Organization}){
  const [reading,Reading]=useStoredFilter('reading-tools',{contrast:false,large:false,quiet:false})
  const [catalog,Catalog]=useStoredFilter('athlete-comparison',{});
 const [cupDraw,ShowDraw]=useState(null);
-const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('thirteenDouble'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[status,Status]=useState('Firebase sincronizado'),[notice,Notice]=useState('');const dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useRef(null);dataRef.current=data;
+const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[mode,Mode]=useState('cup'),[tab,Tab]=useState(()=>({'#taticas':'teams','#mercado':'market','#almanaque':'records','#historico':'history'})[location.hash]||'cup'),[format,Format]=useState('thirteenDouble'),[setup,SetupOpen]=useState(false),[view,View]=useState('bracket'),[selected,Selected]=useState(''),[div,Div]=useState('D'),[round,Round]=useState(1),[speed,SpeedSet]=useState(1),[drama,Drama]=useState(true),[paused,Paused]=useState(false),[session,Session]=useState(null),[step,Step]=useState(0),[card,Card]=useState(null),[homeId,Home]=useState('KMK'),[awayId,Away]=useState('MBJ'),[friendlyPen,FriendlyPen]=useState(true),[friendlyResult,FriendlyResult]=useState(null),[settings,SettingsOpen]=useState(false),[status,Status]=useState('Firebase sincronizado'),[notice,Notice]=useState('');const dataRef=useRef(data),completeRef=useRef(null),phaseClock=useRef({key:null,remaining:0}),radarState=useMemo(()=>({current:null}),[]);dataRef.current=data;
  // Warm the module only. No match or RNG is started on this screen.
  useEffect(()=>{
   if(!createEngine||!ready||!['friendly','cup'].includes(tab)||preparing.current||standby.current)return
@@ -6688,7 +6708,13 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
    return
   }
   if(!paused&&session.stream&&step>=session.timeline.length-2)session.stream.pump(session.timeline.length)
-  const main=session.result.events.length*4,total=main+session.result.penalties.length*3,key=session.result.id+':'+step;const clock=phaseClock.current;if(clock.key!==key){clock.remaining=phaseDuration(clock,key,matchStepBudget(session,step)+extraBroadcast(step,session.result.events[Math.floor(step/4)]),performance.now());clock.key=key;clock.frozen=false;clock.drawKey=null;}clock.running=false;if(paused)return;const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(session.stream?.halftime)return halftime(session);if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
+  const main=session.result.events.length*4,total=main+session.result.penalties.length*3,key=session.result.id+':'+step;const clock=phaseClock.current;if(clock.key!==key){clock.remaining=phaseDuration(clock,key,matchStepBudget(session,step)+extraBroadcast(step,session.result.events[Math.floor(step/4)]),performance.now());clock.key=key;clock.frozen=false;clock.drawKey=null;}clock.running=false;if(paused)return;
+  // Present the stationary first frame on both screens while Chromium
+  // builds the field. This time never enters the phase budget or its debt.
+  if(session.tvKickoff&&step===0){
+   return gameDelay(()=>Session(prev=>prev===session?{...prev,tvKickoff:false}:prev),500)
+  }
+  const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(session.stream?.halftime)return halftime(session);if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
  const cupBlocked=!!official&&!isLeague&&(!synchronized||shared.phase!=='running'||data.clubRun!==shared.run||pendingResult||conflictResult||!saved||official.offline)
  useEffect(()=>{if(!cupBlocked)Notice(n=>n.startsWith('Aguarde a sincronização')?'':n)},[cupBlocked])
  async function launch(a,b,g,quick,max,kind='cup'){if(cupBlocked&&kind==='cup')return Notice('Aguarde a sincronização da edição oficial.');
@@ -6929,7 +6955,10 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   {session.interval==='open'&&[session.home,session.away].map(team=><span key={team.id}>{team.name} · {shared.halftime?.id===session.stream.windowId&&shared.halftime.plans[team.id]?'Enviado':'Sem alterações'}</span>)}
   {session.halfError&&<span role="alert">{session.halfError}</span>}
   {['open','retry'].includes(session.interval)&&<Btn onClick={()=>halftime(session,session.interval==='open')}>{session.interval==='retry'?'Tentar novamente':'Iniciar 2º tempo'}</Btn>}
- </div>} navigate={Tab} session={session} onKickoff={()=>Session(prev=>prev===session?{...prev,opening:false}:prev)} teams={teams} speed={speed} setSpeed={SpeedSet} paused={paused} setPaused={Paused} onSkip={()=>finish(session)} liveStep={step} phaseClock={phaseClock} nextGame={session?.kind==='demo'||session?.kind==='friendly'?null:nextGame} onNext={playNext} radarState={radarState}/>}{tab==='live'&&session?.kind==='demo'&&<Btn onClick={()=>{if(!session.done)finish(session);Tab('teams');}}>Voltar às táticas</Btn>}{(tab==='teams'||session?.kind==='demo'&&tab==='live')&&<div hidden={tab!=='teams'}><TeamsEditor key={mode+(rosterKey||'')} teams={teams} groups={isLeague?league?.groups:null} busy={busy||!!official&&(isLeague||shared?.phase!=='preparation')} isLeague={isLeague} onSave={saveRoster} onCrest={updateCrest} crestBusy={busy||!!official&&shared?.phase!=='preparation'} onAdd={add} canAdd={!official&&!isLeague&&!busy} showCard={onPlayer} showAward={Award} test={(a,b)=>launch(a,b,{stage:'Teste tático',draw:true},false,false,'demo')}/></div>} {tab==='history'&&<MatchHistory go={()=>Tab('cup')} key={mode} data={data} initial={isLeague?'league':'cup'}/>}
+ </div>} navigate={Tab} session={session} onKickoff={()=>{
+  const tvKickoff=session.kind==='friendly'&&session.mode==='cup'&&speed===4&&!!radarState.onPose
+  Session(prev=>prev===session?{...prev,opening:false,tvKickoff}:prev)
+ }} teams={teams} speed={speed} setSpeed={SpeedSet} paused={paused} setPaused={Paused} onSkip={()=>finish(session)} liveStep={step} phaseClock={phaseClock} nextGame={session?.kind==='demo'||session?.kind==='friendly'?null:nextGame} onNext={playNext} radarState={radarState}/>}{tab==='live'&&session?.kind==='demo'&&<Btn onClick={()=>{if(!session.done)finish(session);Tab('teams');}}>Voltar às táticas</Btn>}{(tab==='teams'||session?.kind==='demo'&&tab==='live')&&<div hidden={tab!=='teams'}><TeamsEditor key={mode+(rosterKey||'')} teams={teams} groups={isLeague?league?.groups:null} busy={busy||!!official&&(isLeague||shared?.phase!=='preparation')} isLeague={isLeague} onSave={saveRoster} onCrest={updateCrest} crestBusy={busy||!!official&&shared?.phase!=='preparation'} onAdd={add} canAdd={!official&&!isLeague&&!busy} showCard={onPlayer} showAward={Award} test={(a,b)=>launch(a,b,{stage:'Teste tático',draw:true},false,false,'demo')}/></div>} {tab==='history'&&<MatchHistory go={()=>Tab('cup')} key={mode} data={data} initial={isLeague?'league':'cup'}/>}
  {tab==='records'&&<Records go={()=>Tab('cup')} data={data} leagueMode={isLeague} clubs={teams}/>}
  {tab==='market'&&official&&<TransferWall session={official}/>}{tab==='market'&&!official&&<Market key={mode} mode={isLeague?'Liga • T'+league.season:'Copa #'+data.edition} clubs={teams} busy={busy} log={(isLeague?league:data).transfers||[]} trade={(clubs,entry)=>setData(d=>{const transfers=[entry,...((isLeague?d.league:d).transfers||[])];const next=saveClubs(d,isLeague,clubs);return isLeague?{...next,league:{...next.league,transfers}}:{...next,transfers};})}/>} {tab==='players'&&<PlayerCatalog teams={teams} onPlayer={onPlayer} selection={catalog[mode]||{}} update={patch=>Catalog(c=>({...c,[mode]:{...c[mode],...patch}}))}/>} {tab==='impact'&&<Impact go={()=>Tab('cup')} t={analytics} teams={teams}/>} {tab==='press'&&<Press go={()=>Tab('cup')} division={isLeague?div:null} onDivision={k=>{Div(k);Selected('');}} scope={isLeague?'Temporada '+league.season+' • Série '+div:'Copa #'+data.edition} t={t} teams={teams} news={(isLeague?league?.news:data.news)||[]}/>} {tab==='hall'&&<>
  {missingTitles(data).map(x=><Btn key={x.edition} disabled={busy} gold onClick={()=>{if(window.confirm('Registrar '+x.champion+' no Hall da Fama sem reaplicar evolução?'))setData(d=>restoreTitle(d,x.edition))}}>Recuperar título da edição #{x.edition} · {x.champion}</Btn>)}
