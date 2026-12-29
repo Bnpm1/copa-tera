@@ -139,10 +139,10 @@ export function desk(send,badge){
  function moments(){
   const ids=selected.split(':').slice(-2)
   return (report.lines||[]).map((line,i)=>{
-   const [minute,type,at,name]=report.marks?.[i]||[parseInt(line,10)],cut=line.indexOf(' '),text=line.slice(cut+1)
+   const [minute,type,at,name,clipKey]=report.marks?.[i]||[parseInt(line,10)],cut=line.indexOf(' '),text=line.slice(cut+1)
    const cited=(report.players||[]).map(p=>[text.indexOf(p.name),p]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]||b[1].name.length-a[1].name.length)[0]?.[1]
    const who=type==='goal'?report.players?.find(p=>p.name===name&&p.team===ids[at]):cited
-   return {minute,type,label:line.slice(0,cut),text,name,who,side:who?ids.indexOf(who.team):at}
+   return {minute,type,clipKey,label:line.slice(0,cut),text,name,who,side:who?ids.indexOf(who.team):at}
   })
  }
  // Gols e cartões no tempo: mandante em cima, visitante embaixo.
@@ -223,7 +223,7 @@ export function desk(send,badge){
     toggle.setAttribute('aria-pressed',String(goalsOnly));root.append(toggle)
    }
    let last=0
-   moments().forEach(({minute,type,label,text,who,side:at})=>{
+   moments().forEach(({minute,type,clipKey,label,text,who,side:at})=>{
     if(goalsOnly&&report.marks&&type!=='goal')return
     const half=minute<=(report.firstEnd??45)?1:!report.secondEnd||minute<=report.secondEnd?2:minute<=report.extraHalf?3:4
     if(half!==last)root.append(el('h3',['','1º tempo','2º tempo','Prorrogação, 1º tempo','Prorrogação, 2º tempo'][half],'half-heading'))
@@ -233,7 +233,7 @@ export function desk(send,badge){
     if(at===0||at===1)row.style.setProperty('--club',tones[at])
     row.append(el('b',label),who?round(who,34):el('i'),el('span',text))
     root.append(row)
-    const clip=report.clips?.[minute]
+    const clip=report.clips?.[clipKey??minute]
     if(type==='goal'&&clip){
      const canvas=el('canvas','','report-clip')
      canvas.width=1000;canvas.height=550;canvas.hidden=true
