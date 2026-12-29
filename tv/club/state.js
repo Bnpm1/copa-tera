@@ -246,6 +246,33 @@ function proposal(s, cmd, actor, parent) {
     parent: parent?.id || null,
   })
 }
+const validScore = a => Array.isArray(a) && a.length === 2 && a.every(n => Number.isSafeInteger(n) && n >= 0)
+function checkChampion(s) {
+  const {games, championId, champion, table, format} = s.report
+  check(games.length && games.every(g => g.score && g.clubIds?.every(Boolean)), 'Ainda há partidas pendentes.')
+  check(championId && club(s, championId)?.name === champion, 'Campeão inválido.')
+  if (format === 'Pontos Corridos') {
+    const rows = new Map()
+    for (const {clubIds, score} of games) {
+      clubIds.forEach((id,i) => {
+        const row = rows.get(id) || [club(s,id).name,0,0,0,0,0,0,id,0]
+        const delta = score[i] - score[1-i]
+        row[1] += delta > 0 ? 3 : delta === 0 ? 1 : 0
+        row[2]++
+        row[delta > 0 ? 3 : delta === 0 ? 4 : 5]++
+        row[6] += delta
+        row[8] += score[i]
+        rows.set(id,row)
+      })
+    }
+    const expected = [...rows.values()].sort((a,b) => b[1]-a[1] || b[6]-a[6] || b[8]-a[8] || b[3]-a[3] || a[7].localeCompare(b[7]))
+    check(expected[0][7] === championId && JSON.stringify(expected.map(r=>r.slice(0,8))) === JSON.stringify(table), 'Classificação divergente.')
+  } else {
+    const final = games.find(g => ['GF','F'].includes(g.matchId)) || games.at(-1)
+    const scores = final.pen || final.score
+    check(scores[0] !== scores[1] && final.clubIds[scores[0]>scores[1]?0:1] === championId, 'Campeão diverge da final.')
+  }
+}
 function report(s, r) {
   check(
     Number.isSafeInteger(r?.edition) &&
@@ -254,8 +281,17 @@ function report(s, r) {
       Array.isArray(r.table) &&
       Array.isArray(r.ranking),
   )
+  const keys = r.games.map(g=>g?.matchId)
+  if (keys.some(id=>id!==undefined))
+    check(keys.every(id=>typeof id==='string' && id.length && id.length<=64) && new Set(keys).size===keys.length)
   const normalize = game => {
+    check(Array.isArray(game?.names) && game.names.length === 2)
+    check(game.score == null || validScore(game.score), 'Placar inválido.')
+    const tied = game.score && game.score[0] === game.score[1]
+    check(game.pen == null || (tied && validScore(game.pen) && game.pen[0] !== game.pen[1] && r.format !== 'Pontos Corridos'), 'Pênaltis inválidos.')
+    if (tied && r.format && r.format !== 'Pontos Corridos') check(game.pen, 'Falta a decisão por pênaltis.')
     const clubIds = fixtureIds(game, s.clubs)
+    if (game.score) check(clubIds.every(Boolean) && clubIds[0] !== clubIds[1])
     if (game.clubIds !== undefined) {
       check(Array.isArray(game.clubIds) && game.clubIds.length === 2 &&
         clubIds.every((id,i) => id ? s.clubs.find(c => c.id === id).name === game.names[i]
@@ -269,9 +305,14 @@ function report(s, r) {
   r = {...r, games:r.games.map(normalize)}
   check(Buffer.byteLength(JSON.stringify(r)) <= 140000)
   if (s.report) {
-    stale(r.edition === s.report.edition && r.games.length === s.report.games.length)
-    for (const [i, g] of s.report.games.entries())
+    stale(r.format === s.report.format && r.edition === s.report.edition && r.games.length === s.report.games.length)
+    for (const [i, g] of s.report.games.entries()) {
+      const next = r.games[i]
+      stale(g.matchId === next.matchId && g.stage === next.stage && JSON.stringify(g.from) === JSON.stringify(next.from))
+      const pair = fixtureIds(next, s.clubs)
+      stale(fixtureIds(g,s.clubs).every((id,j) => !id || id === pair[j]))
       if (g.score) stale(JSON.stringify(r.games[i]) === JSON.stringify(normalize(g)))
+    }
   }
   s.report = r
 }
@@ -304,7 +345,7 @@ export function change(state, cmd, actor, read = []) {
       else blocked.add(cmd.id)
       s.blocked=[...blocked]
     }
-  } else if (['aiPolicy', 'policy', 'start', 'finish', 'reopen', 'report'].includes(action)) {
+  } else if (['aiPolicy', 'policy', 'start', 'finish', 'abandon', 'reopen', 'report'].includes(action)) {
     deny(admin)
     stale(cmd.version === s.version)
     if (action === 'aiPolicy') {
@@ -331,10 +372,16 @@ export function change(state, cmd, actor, read = []) {
         'Inicie antes da primeira partida.',
       )
     }
-    if (action === 'report' || action === 'finish') {
+    if (['report','finish','abandon'].includes(action)) {
       stale(s.phase === 'running' && cmd.run === s.run)
-      report(s, cmd.report)
-      if (action === 'finish') {
+      if (action === 'abandon') {
+        check(!cmd.evolution && !cmd.report && s.report.games.some(g=>!g.score), 'Só é possível interromper uma edição incompleta.')
+        s.report = {...s.report, champion:null, championId:null, abandoned:true}
+      } else {
+        report(s, cmd.report)
+        if (action === 'finish') checkChampion(s)
+      }
+      if (action !== 'report') {
         delete s.channel
         archive = { clubs: structuredClone(s.clubs), report: s.report, run: s.run }
         const { edition, champion, championId } = s.report

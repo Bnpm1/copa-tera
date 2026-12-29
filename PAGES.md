@@ -27,3 +27,11 @@ No WebRTC os quadros são independentes para tolerar perda e reordenação. Apó
 Na raiz, node tv/banda.mjs executa o jogo com dez clientes WebSocket. Requer o histórico com b04d9cb. O relógio avança só após cada pose processada pelo servidor. A simulação compara os protocolos antigo e atual e sinaliza WebRTC ativo sem transportar mídia durante a partida. Verifica o placar final, todas as atualizações de info e as coordenadas de cada pose recebida. Execute node --test tv/fallback.test.js para verificar falha e reconexão. Para testar 15 canais reais localmente, instale @roamhq/wrtc@0.10.0 em uma pasta de testes e execute node tv/peers.mjs com NODE_PATH apontando para o node_modules dessa instalação. A biblioteca de teste não é dependência de produção.
 
 Para a migração opcional da API e da TV, siga [CLOUDFLARE.md](CLOUDFLARE.md). O build padrão acima continua apontando para o Render.
+
+## Publicação com o Render e recuperação do canal
+
+Sem VITE_EDGE, npm run build:pages busca a configuração pública de login em /club/config antes de compilar. Para compilar sem acesso ao Render, forneça VITE_FIREBASE_WEB_CONFIG com os três campos públicos projectId, apiKey e appId do Firebase Web de produção. O script valida o projeto e seleciona apenas esses campos. Nunca use a chave de uma conta de serviço.
+
+Execute o deploy na raiz do repositório para incluir functions/live.js. Nesse modo, dist/_routes.json inclui apenas /live. O estúdio e o espectador alternam entre o Render e a função do Pages após falha de WebSocket no domínio de produção. A função valida a origem e encaminha o canal ao mesmo Render. Ela não armazena partidas nem substitui o servidor quando ele está indisponível. O modo opcional VITE_EDGE=1 usa outra rota e não é necessário para esse deploy.
+
+Antes de publicar, execute node scripts/check-pages.mjs, node scripts/test-pages-login.mjs e node scripts/test-tv-route.mjs em sequência. Execute também node scripts/tv-playback.mjs e node scripts/cup-sync.mjs para validar a reprodução e o contrato de todos os formatos de Copa. Esses dois testes criam ambientes locais temporários.

@@ -263,6 +263,8 @@ try {
   report.games[0].score = [2, 0]
   const update = await admin.send({ ...start, action: 'report', report })
   await deny(admin.send({ ...update, action: 'report', report: { ...report, games: [] } }), 409)
+  report.championId = pair[0]
+  report.champion = clubs[0].name
   const end = await admin.send({ ...update, action: 'finish', report })
   assert.equal((await read()).channel, undefined)
   console.log('Convite de sala ativa, remoção no encerramento e backup privado OK')

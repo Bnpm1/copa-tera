@@ -192,3 +192,56 @@ test('na troca entre clubes cada atleta assume a camisa liberada no destino',()=
   assert.equal(squadNo(edited.team,want),90)
   assert.deepEqual(edited.team.players[4],want)
 })
+
+function openCup(format='Mata-mata') {
+  const s = fresh()
+  const names = s.clubs.slice(0,2).map(c => c.name)
+  const report = { edition:99, format, ranking:[], table:[], games:[{matchId:'F', names}] }
+  return change(s,{action:'start',version:s.version,report},admin).state
+}
+const sendCup = (s,action,fields={},actor=admin) =>
+  change(s,{action,version:s.version,run:s.run,...fields},actor)
+
+test('edição interrompida só arquiva o que já foi publicado, sem título',()=>{
+  const s = openCup()
+  refused(()=>sendCup(s,'finish',{report:s.report}),400)
+  refused(()=>sendCup(s,'abandon',{},president))
+  refused(()=>sendCup(s,'abandon',{evolution:[]}),400)
+  const {state,archive} = sendCup(s,'abandon')
+  assert.equal(state.phase,'closed')
+  assert.deepEqual(state.titles,s.titles)
+  assert.equal(archive.report.abandoned,true)
+  assert.equal(archive.report.champion,null)
+})
+test('final valida placar, identidade, pênaltis, campeão e repetição',()=>{
+  const s = openCup(), report = structuredClone(s.report)
+  const [a,b] = s.clubs
+  const game = report.games[0]
+  for(const score of [[-1,0],[1.2,0],[1],['2',0],[1,1]]) {
+    game.score = score
+    refused(()=>sendCup(s,'report',{report}),400)
+  }
+  game.score=[1,1]
+  game.pen=[4,5]
+  game.matchId='B'
+  refused(()=>sendCup(s,'report',{report}),409)
+  game.matchId='F'
+  report.championId=a.id
+  report.champion=a.name
+  refused(()=>sendCup(s,'finish',{report}),400)
+  report.championId=b.id
+  report.champion=b.name
+  const {state} = sendCup(s,'finish',{report})
+  assert.equal(state.titles.at(-1).championId,b.id)
+  refused(()=>sendCup(state,'finish',{report}),409)
+})
+test('pontos corridos confere a classificação e aceita empate',()=>{
+  const s=openCup('Pontos Corridos'), report=structuredClone(s.report)
+  report.games[0].score=[0,0]
+  const pair=s.clubs.slice(0,2).sort((a,b)=>a.id.localeCompare(b.id))
+  report.championId=pair[0].id
+  report.champion=pair[0].name
+  refused(()=>sendCup(s,'finish',{report}),400)
+  report.table=pair.map(c=>[c.name,1,1,0,1,0,0,c.id])
+  assert.equal(sendCup(s,'finish',{report}).state.phase,'closed')
+})

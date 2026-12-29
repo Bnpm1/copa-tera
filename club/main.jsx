@@ -493,7 +493,7 @@ function Club({ session }) {
         {(draft || ((page < 2 || page === 5) && !current.confirmed)) && (
           <footer data-dirty={!!draft} data-stick>
             {draft && <Review {...{ current, team }} />}
-            {draft && !conflict && <button onClick={clear}>Descartar rascunho</button>}
+            {draft && !conflict && <button disabled={busy} onClick={clear}>Descartar rascunho</button>}
             {draft && <button disabled={locked} onClick={() => act({ action: 'edit', team }, clear)}>
               Salvar alterações
             </button>}
