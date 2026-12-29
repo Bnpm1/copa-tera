@@ -1,3 +1,4 @@
+import {clockSamples} from './broadcast-clock.js'
 import {v2Window,continuousSample} from './v2-match.js'
 import {standings, reportTable} from '../tv/club/fixtures.js'
 import {screenGroup, deferScreen} from './screens/defer.js'
@@ -4767,6 +4768,8 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   const level=delta===0&&c.minute>=85?'EMPATE NO FIM':delta===0?'EMPATE':delta===1&&c.minute>=80?'GOL DECISIVO':delta===1?'NA FRENTE':'GOL';
   const score=[...(c.score||[0,0])];
   if(c.eventType==='goal'&&c.phase<3&&!c.penalty)score[c.side]--;
+  m.clockTiming=synced&&clock.running&&!clock.manual&&!c.finished&&!c.paused&&!c.penalty&&Number.isFinite(c.event?.endSecond)
+   ?{at:now,elapsedAll,rate:clock.rate}:null
   m.tv={step:c.liveStep,away:c.away,score,replayZoom:replay||String(matchId).startsWith('replay-'),beat:elapsedAll*.006+c.liveStep*4,
    party:celebrating?{level,side:c.byId[c.actor]?.i,number:c.byId[c.actor]?.j,progress:elapsedAll/party,scorer:c.byId[c.actor]?.p.name}:null,clock:clockNode.current?.textContent,half:c.period%2?1:2,period:c.period,replay,action:labelAction,
    banner:review?'VAR • EM ANÁLISE':interval?pauseAfter.banner:celebrating?'GOL!':c.paused?'PAUSADO':replay?'REPLAY':''};
@@ -6104,7 +6107,13 @@ function studioFrame(s,step,m){
   }
  }
  const pen=index<0?null:s.result.penalties[Math.floor((index+1)/3)-1]?.score||[0,0];
- return {type:'frame',step,sync:m.sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
+ let sync=m.sync
+ if(m.clockTiming&&sync&&s.playbackBudget){
+  const {at,elapsedAll,rate}=m.clockTiming
+  const ahead=clockSamples(s.result.events,s.playbackBudget,step,elapsedAll,rate,sync.seconds,extraBroadcast,goalHold)
+  sync={...sync,ahead,age:Math.max(0,Math.round(performance.now()-at))}
+ }
+ return {type:'frame',step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
   beat:+beat.toFixed(2),rotation:Math.round(m.rotation),owner:ids.indexOf(m.owner),
   stride:m.stride&&{...m.stride,id:ids.indexOf(m.stride.id)},save:m.flight?.save,
   contact:m.contact?[ids.indexOf(m.contact.victim),ids.indexOf(m.contact.opponent)]:null,

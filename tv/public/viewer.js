@@ -1118,14 +1118,28 @@ function paint(now){
 function updateClock(now){
   const sync=current.sync
   let text=current.clock
-  if(Number.isFinite(sync?.seconds)&&!current.pen&&!current.replay&&!info.finished){
+  const ahead=sync?.ahead
+  const planned=Array.isArray(ahead)&&ahead.length<=8&&ahead.every(Number.isFinite)
+  if(Number.isFinite(sync?.seconds)&&!current.pen&&(!current.replay||planned)&&!info.finished){
    // O relé percorre dois trechos. No modo direto há só um.
    const v2=Number.isFinite(sync.until)
    const network=peerRtt!=null&&now-lastDirect<1000?peerRtt/2:lag+(info.hostRtt||0)/2
-   const elapsed=info.paused?0:Math.max(0,Math.min(250,now-received+(v2?network:lag)))
+   // Um quadro atrasado pode indicar que o organizador travou. Compense
+   // até um quadro de desenho e reduza a projeção até chegar nova leitura.
+   const age=planned&&Number.isFinite(sync.age)?Math.max(0,sync.age):0
+   const travel=(v2?network:lag)+Math.min(16,age)
+   const horizon=planned?Math.max(100,350-age*2):250
+   const elapsed=info.paused?0:Math.max(0,Math.min(horizon,now-received+travel))
    const predicted=sync.seconds+(sync.rate||0)*elapsed/1000
    // Não antecipar o próximo lance ou inventar acréscimos durante o intervalo.
-   const estimate=v2?Math.min(predicted,sync.until):predicted
+   let estimate=v2?Math.min(predicted,sync.until):predicted
+   if(planned){
+    // A previsão do organizador inclui pausas e mudanças de ritmo entre lances.
+    // Ao perder o sinal, pare na última amostra disponível.
+    const at=Math.min(elapsed/50,ahead.length),i=Math.floor(at)
+    const from=i?ahead[i-1]:0,to=ahead[i]??from
+    estimate=sync.seconds+(from+(to-from)*(at-i))/100
+   }
    // Avoid oscillation when a delayed packet follows an extrapolated clock.
    const period=current.period||current.half
    if(clockHalf!==period){clockHalf=period;clockFloor=sync.seconds}
@@ -1375,6 +1389,8 @@ function connect(){
     return
    }
    if(d.type==='account'){
+    // Meça o primeiro trecho já na entrada, antes do próximo ping periódico.
+    if(lastRtt==null&&socket.readyState===1)socket.send(JSON.stringify({type:'ping',at:performance.now()}))
     password.value='';me=d.nick;nick.value=d.nick;refreshChat()
     put('#chatIdentity','Você entrou como '+d.nick)
    }

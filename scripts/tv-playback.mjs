@@ -96,7 +96,11 @@ try{
  await page.click('#join button[value=create]')
  await page.locator('#screen').waitFor()
  await host.evaluate(()=>{
-  window.frame=(seq,replay=false,banner='')=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',...(seq===1?{sync:{seconds:2699.95,rate:60,until:2700}}:{}),action:'Teste',replay,
+  const clocks={
+   1:{sync:{seconds:2699.95,rate:60,until:2700}},
+   4:{period:2,sync:{seconds:2759,until:2760,rate:60,ahead:[100,300,500,500,500,500,500,500]}}
+  }
+  window.frame=(seq,replay=false,banner='')=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',...clocks[seq],action:'Teste',replay,
    xy:Array.from({length:44},(_,i)=>50+i*10),ball:[500,250],owner:-1})
   frame(1,false,'VAR • EM ANÁLISE')
  })
@@ -123,6 +127,10 @@ try{
  await page.evaluate(()=>clearInterval(window.duplicates))
  await host.evaluate(()=>frame(4))
  await page.waitForFunction(()=>document.querySelector('#action').textContent==='Teste')
+ // Do not stop at 46:00 or extrapolate through the next celebration.
+ await page.waitForFunction(()=>document.querySelector('#clock').textContent==='46:04',null,{timeout:3000})
+ await page.waitForTimeout(400)
+ assert.equal(await page.locator('#clock').textContent(),'46:04')
  await page.waitForFunction(()=>window.digits.includes('99'),null,{timeout:2000})
  console.log('Viewer shirt 3 → 99 OK')
  console.log('Simulated direct loss to WebSocket OK')
@@ -166,6 +174,7 @@ try{
  await host.evaluate(()=>send(end))
  await page.waitForSelector('#message.full-time')
  assert.equal(await page.locator('body.mini-field').count(),0)
+ await host.bringToFront()
  await host.getByLabel('Velocidade do replay').selectOption('2')
  await host.locator('.film-strip button').first().click()
  await host.waitForFunction(()=>window.radarState.review?.current?.tv)
@@ -173,6 +182,7 @@ try{
  await page.waitForSelector('#screen.on-replay')
  await host.waitForFunction(()=>window.digits.includes('99'))
  await host.waitForFunction(()=>!window.radarState.review)
+ await page.bringToFront()
  await host.evaluate(()=>send(end))
  await page.waitForSelector('#message.full-time')
  assert.equal(await page.locator('#screen.on-replay').count(),0)
