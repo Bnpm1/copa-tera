@@ -6,16 +6,14 @@ const server=await createServer({configFile:false,server:{host:'127.0.0.1',port:
   if(!id.endsWith('/src/App.jsx'))return
   return code.replace('}prev=side;',`}
 // Replace just the event selection for the disciplinary scenarios.
-if(opts.force && m>=6&&!restartInfo&&!offsidePlan&&last?.type!=='goal'){
+if(opts.force && dismissed[1-opts.side]<5 && m>=6&&!restartInfo&&!offsidePlan&&last?.type!=='goal'){
  side=opts.side
  type=opts.force==='yellow'?'yellow':'red'
 }
 prev=side;`).replace(' if(type===\'tackle\'||type===\'dribble\'){\n  if(carrier)p=carrier;',`
  if(opts.force==='yellow'&&type==='yellow')other=defenders[0]
  if(type==='tackle'||type==='dribble'){
-  if(carrier)p=carrier;`).replace(' if(type===\'red\'&&active[1-side].length<7){',`
- if(opts.force&&type==='red'&&active[1-side].length<7)score.splice(0,2,...opts.played)
- if(type==='red'&&active[1-side].length<7){`)+
+  if(carrier)p=carrier;`)+
   '\nexport {develop,extraBroadcast,fixtureOptions,simulate}'
  }
 }]})
@@ -43,15 +41,16 @@ try{
   if('seed' in fresh||m.liveWindow(a,b,{...fresh,earlyOpening:true})(false).complete!==false)throw Error('Precomputed fixture')
   if(m.extraBroadcast(2,{type:'var'})!==2400||m.extraBroadcast(2,{type:'goal'})!==0)throw Error('VAR timing')
   const rows=[]
-  for(const [force,side,played] of [['red',0,[0,1]],['red',1,[1,5]],['yellow',0,[4,1]]]){
-   const r=m.planLiveMatch(a,b,{...opts,force,side,played}).result
+  for(const [force,side] of [['red',0],['red',1],['yellow',0]]){
+   const r=m.planLiveMatch(a,b,{...opts,force,side}).result
    const expelled=r.stats.filter(p=>p.team===[b,a][side].id&&p.red)
-   if(!r.forfeit||r.end!==r.events.length||r.pen||expelled.length!==5||r.events.at(-1).type!=='red')throw Error('Invalid forfeit '+JSON.stringify([r.end,expelled.length]))
+   if(r.forfeit||r.end!==r.events.length||r.end<90||expelled.length<5)throw Error('Stopped after red '+JSON.stringify([r.end,expelled.length]))
+   for(const p of expelled)if(r.events.slice(p.minutes).some(e=>e.player===p.id||e.other===p.id))throw Error('Dismissed participant '+p.id)
    if(force==='yellow'&&!r.events.some(e=>e.card==='secondYellow'))throw Error('Missing second yellow')
    rows.push(r.score)
   }
   return rows
  })
- assert.deepEqual(result,[[3,0],[1,5],[4,1]])
+ assert.equal(result.length,3)
  console.log('Seed, progressive replay, training, unseeded fixture, VAR, second yellow and five dismissals OK')
 }finally{await browser?.close();await server.close()}

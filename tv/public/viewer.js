@@ -1111,7 +1111,7 @@ function paint(now){
   m.angles={[id]:{head,torso:head,run:head}}
  }
  drawRadar($('#screen canvas'),m,{bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
- if(document.pictureInPictureElement||document.body.classList.contains('mini-field')||pipVideo.srcObject)drawMiniScore()
+ if(pipVideo.srcObject)drawMiniScore()
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
@@ -1436,29 +1436,56 @@ motionControl.onclick=()=>{
 }
 
 // Native video PiP works across tabs. Keep an in-page player on other browsers.
-const pipButton=$('#pip'),pipCanvas=$('#screen canvas')
+const pipButton=$('#pip'),fieldCanvas=$('#screen canvas'),pipCanvas=document.createElement('canvas')
 const pipVideo=document.createElement('video')
 pipVideo.muted=true
 pipVideo.playsInline=true
 // The button is an icon over the pitch; its label stays readable to assistive tech.
 function pipLabel(text){pipButton.querySelector('span').textContent=text;pipButton.title=text}
 // DOM overlays are not included in canvas.captureStream().
+const cartoonBadge=new Image()
+cartoonBadge.src=new URL('./cartoon.webp',import.meta.url).href
 function drawMiniScore(){
+ // Copy the actual broadcast bug, including its live shields and shootout text.
+ if(pipCanvas.width!==fieldCanvas.width||pipCanvas.height!==fieldCanvas.height){
+  pipCanvas.width=fieldCanvas.width
+  pipCanvas.height=fieldCanvas.height
+ }
  const ctx=pipCanvas.getContext('2d'),scale=pipCanvas.width/1000
- const [home,away]=info.teams
- const label=info.paused?'PAUSA':current.replay?'REPLAY':$('#clock').textContent
- const score=current.pen||info.score
+ ctx.drawImage(fieldCanvas,0,0)
+ const bug=$('#bug')
+ if(bug.hidden)return
+ const [home,score,away,clock]=bug.children
+ const time=info.halftime?'INTERVALO':info.paused?'PAUSA':current.replay?'REPLAY':clock.textContent
  ctx.save()
- ctx.setTransform(scale,0,0,scale,0,0)
- ctx.fillStyle='#050c1cef'
- ctx.fillRect(260,0,480,44)
- ctx.fillStyle='#fff'
- ctx.font='bold 31px sans-serif'
+ ctx.setTransform(scale,0,0,scale,current.replay?580*scale:20*scale,18*scale)
+ const bg=ctx.createLinearGradient(0,0,400,64)
+ bg.addColorStop(0,'#0d1124ef')
+ bg.addColorStop(1,'#171e3ff2')
+ ctx.fillStyle=bg
+ ctx.fillRect(0,0,400,64)
+ ctx.strokeStyle='#445da0'
+ ctx.strokeRect(0,0,400,64)
+ ctx.fillStyle='#37e8ff'
+ ctx.fillRect(0,0,6,64)
  ctx.textAlign='center'
  ctx.textBaseline='middle'
- ctx.fillText(home.id+'  '+score.join(' × ')+'  '+away.id,407,23,276)
+ const font=getComputedStyle(score).fontFamily
+ ctx.font='800 34px '+font
+ ctx.fillStyle='#fff'
+ ctx.fillText(score.textContent,127,33,111)
+ for(const [i,el] of [home,away].entries()){
+  const x=i?190:15
+  if(el.tagName==='IMG'&&el.naturalWidth){
+   const factor=52/Math.max(el.naturalWidth,el.naturalHeight)
+   const w=el.naturalWidth*factor,h=el.naturalHeight*factor
+   ctx.drawImage(el,x+(52-w)/2,32-h/2,w,h)
+  }else if(el.dataset.id==='XPP'&&cartoonBadge.naturalWidth)ctx.drawImage(cartoonBadge,17,13,266,266,x,6,52,52)
+  else ctx.fillText(info.teams[i].id,x+26,33,51)
+ }
+ ctx.font='800 30px '+font
  ctx.fillStyle='#76f4ff'
- ctx.fillText(label,642,23,174)
+ ctx.fillText(time,322,33,138)
  ctx.restore()
 }
 let miniSession=0
@@ -1483,6 +1510,7 @@ pipButton.onclick=async()=>{
  pipButton.disabled=true
  try{
   if(!document.pictureInPictureEnabled||!pipCanvas.captureStream)throw Error()
+  drawMiniScore()
   pipVideo.srcObject=pipCanvas.captureStream(30)
   paint(performance.now())
   await pipVideo.play()

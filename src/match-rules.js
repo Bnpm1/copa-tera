@@ -41,7 +41,7 @@ export const LIVE = {
     fade: .0003, // queda da pontaria por unidade além de `far`
     chip: .2,    // cavadinha quando o goleiro sai
     place: .8,   // o quanto a bola vai no canto
-    aim: -.1,    // pontaria geral
+    aim: -.1, clearAim: .24, // bônus gradual com espaço e ângulo curto
     carrier: .6, // chance de o portador perto do gol ser o finalizador da jogada
   },
   long: {        // chute de fora da área
@@ -78,7 +78,7 @@ export const LIVE = {
     wide: .28, wideBack: .14,                 // amplitude: time aberto, meio mais vazio
   },
   drama: {from: 75, risk: .75, press: .45, chances: 1.45, slip: 9}, // Drama Máximo: vale igual para os dois lados
-  aura: {minutes: 6, GOL: 14, ZAG: 14, MEI: .5, ATA: 14},          // bônus curto por setor
+  aura: {minutes: 6, GOL: 16, ZAG: 16, MEI: .57, ATA: 16},          // bônus curto por setor
   penalty: {burst: 2.2, read: .3, corner: 55}, // salto na cobrança (`read` quando acerta o canto) e mira do batedor
   foul: {        // bote atrasado
     beaten: .19, tackle: .08, gap: .003, // driblado, na dividida e pela diferença entre os dois

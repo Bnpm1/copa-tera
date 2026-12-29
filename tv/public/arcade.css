@@ -225,3 +225,5 @@ body.mini-field #screen .field{
  width:min(86vw,480px,120dvh);bottom:max(12px,env(safe-area-inset-bottom));left:12px;
  border-radius:12px;overflow:hidden;z-index:80
 }
+
+body.mini-field #screen:not(:fullscreen) .field #bug{opacity:1;left:2%;top:2%;font-size:clamp(11px,2.2vmin,21px)}

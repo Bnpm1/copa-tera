@@ -24,10 +24,12 @@ try{
    import {assignShirt} from '/tv/club/shirts.js'
    const teams=initialCareer().teams
    const frozen=teams.find(t=>t.id==='TTS'),away=teams.find(t=>t.id!=='TTS')
-   const official={...frozen,shirtNumbers:assignShirt(frozen,'TTS-2',99)}
+   const official={...frozen,crestData:'new-crest',formation:'3-4-3',shirtNumbers:assignShirt(frozen,'TTS-2',99)}
    const [home]=cupShirts([frozen],[official])
+   if(home.crestData!=='new-crest'||home.formation!==frozen.formation||home.players!==frozen.players)throw Error('Frozen roster identity')
+   if(cupShirts([home],[{id:frozen.id,crestData:null}])[0].crestData!==null)throw Error('Crest reset')
    if(home.players!==frozen.players||home.shirtNumbers['TTS-2']!==99)throw Error('Frozen roster')
-   if(cupShirts([frozen],[{...official,shirtNumbers:{other:44}}])[0]!==frozen)throw Error('Wrong roster')
+   if(cupShirts([frozen],[{...frozen,shirtNumbers:{other:44}}])[0]!==frozen)throw Error('Wrong roster')
    const {result:r,timeline}=planLiveMatch(home,away,{id:'match',draw:true,drama:false})
    const session={result:r,timeline,home,away,mode:'cup',kind:'cup'}
    window.live=studioInfo({...session,home:frozen},0,false,1)
@@ -133,8 +135,20 @@ try{
  }
  await page.click('#expand-field')
  await page.waitForSelector('#screen.expanded',{state:'detached'})
+ await page.evaluate(()=>{
+  const capture=HTMLCanvasElement.prototype.captureStream
+  HTMLCanvasElement.prototype.captureStream=function(...args){window.miniCanvas=this;return capture.apply(this,args)}
+ })
  await page.click("#pip")
  await page.waitForSelector("#pip[aria-pressed=true]")
+ if(await page.evaluate(()=>!!document.pictureInPictureElement)){
+  assert.ok(await page.evaluate(()=>{
+   const mini=window.miniCanvas
+   if(!mini||mini===document.querySelector('#screen canvas'))return false
+   const pixel=mini.getContext('2d').getImageData(23*mini.width/1000,42*mini.width/1000,1,1).data
+   return pixel[1]>210&&pixel[2]>230
+  }))
+ }
  console.log("Native PiP",await page.evaluate(()=>!!document.pictureInPictureElement))
  await page.click("#pip")
  await page.waitForSelector("#pip[aria-pressed=false]")
@@ -146,6 +160,7 @@ try{
  await page.evaluate(()=>Object.defineProperty(document,'pictureInPictureEnabled',{value:false,configurable:true}))
  await page.click('#pip')
  await page.waitForSelector('body.mini-field')
+ assert.equal(await page.locator('#bug').evaluate(el=>getComputedStyle(el).opacity),'1')
  await host.evaluate(()=>send(end))
  await page.waitForSelector('#message.full-time')
  assert.equal(await page.locator('body.mini-field').count(),0)
