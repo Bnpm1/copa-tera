@@ -8,9 +8,9 @@ for(const speed of [.5,1,2,4]){
  const output=[]
  const api=Function('drawRadar',`
  let now=0,sequence=0,received=0,delay=9,current,previous,view='live',pendingPaint=false,
-  frames=0,playhead=0,cadence=17,jitter=0,lastDirect=-Infinity,texture
+  frames=0,missing=0,playhead=0,cadence=17,jitter=0,lastDirect=-Infinity,texture
  const specs=[{id:1},{id:2}],poses=[],info={match:'M',teams:[{},{}]},kits=[],performance={now:()=>now}
- const $=()=>({}),put=()=>{},sampleHeat=()=>{},updateClock=()=>{},cue=()=>{},requestAnimationFrame=()=>{}
+ const $=()=>({classList:{contains:()=>false,toggle(){}}}),document={hidden:false,body:$()},trackPlayer={value:0},pipVideo={},aura=null,watchAttack=()=>{},put=()=>{},sampleHeat=()=>{},updateClock=()=>{},cue=()=>{},requestAnimationFrame=()=>{}
  `+view+`
  return {receive(d,t){now=t;frame(d)},tick,info}
  `)((_,m)=>output.push(m))
@@ -34,5 +34,22 @@ for(const speed of [.5,1,2,4]){
  api.receive({...packet(10),half:2,flight:null,jump:null},181);api.tick(182)
  assert.equal(output.at(-1).ball.x,10*speed)
  assert.equal(output.at(-1).flight,null)
- console.log(speed,'OK')
+ // Establish 20 Hz, drop one packet and inject a delayed duplicate.
+ api.info.paused=false
+ let lastX,lastChange=0,longest=0
+ for(let j=0;j<=180;j++){
+  const t=300+j*1000/60
+  if(j%3===0&&j!==123)api.receive(packet(11+j/3),t)
+  if(j===124)api.receive(packet(51),t)
+  api.tick(t)
+  const x=output.at(-1).ball.x
+  if(j>90)assert.ok(x>=lastX,'Playback moved backwards')
+  if(x!==lastX){
+   if(j>90)longest=Math.max(longest,t-lastChange)
+   lastChange=t
+   lastX=x
+  }
+ }
+ assert.ok(longest<25,'Single missed frame caused a stall')
+ console.log(speed,'OK',longest.toFixed(1),'ms')
 }

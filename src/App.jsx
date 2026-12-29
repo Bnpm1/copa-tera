@@ -125,6 +125,21 @@ function mirrorClubs(source,target){
   return next;
  });
 }
+// A saved Cup can predate editable shirts. Only overlay numbers when
+// every frozen player still belongs to the same official roster.
+function cupShirts(teams,clubs){
+ if(!clubs)return teams
+ const byClub=new Map(clubs.map(t=>[t.id,t.shirtNumbers]))
+ let changed=false
+ const result=teams.map(t=>{
+  const shirts=byClub.get(t.id)
+  if(!shirts||!t.players.every(p=>Object.hasOwn(shirts,p.id)))return t
+  if(t.players.every(p=>shirts[p.id]===t.shirtNumbers?.[p.id]))return t
+  changed=true
+  return {...t,shirtNumbers:shirts}
+ })
+ return changed?result:teams
+}
 function saveClubs(d,inLeague,clubs){
  const previous=inLeague?d.league.clubs:d.teams;
  const changed=clubs.some((t,i)=>t!==previous[i]&&isOfficial(t.id));
@@ -7202,7 +7217,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   return()=>{active=false;clearTimeout(timer);window.removeEventListener('beforeunload',warn)}
  },[data,retrySave])
  const league=data.league;const isLeague=mode==='league';const frozen=official?.state?.phase==='running'&&official.state.run===data.clubRun&&data.frozenTeams
- const cupTeams=frozen||data.teams
+ const cupTeams=useMemo(()=>cupShirts(frozen||data.teams,official?.state?.clubs),[frozen,data.teams,official?.state?.clubs])
  const teams=isLeague?(league?.clubs||[]):cupTeams;const t=isLeague?league?.fixtures[div]:data.tournament;const allLeague=useMemo(()=>league?{games:DIVS.flatMap(d=>league.fixtures[d].games)}:null,[league]);const analytics=isLeague?allLeague:t;const current=t?.games.find(g=>g.id===selected&&!g.result)||t?.games.find(g=>!g.result&&sides(g,t).every(Boolean))||t?.games.find(g=>g.id===selected)||t?.games.at(-1);const played=t?.games.find(g=>g.id===selected&&g.result)||t?.games.filter(g=>g.result).at(-1);const lastResult=played&&played.id!==current?.id&&<LastResult g={played} ids={sides(played,t)} teams={teams} open={()=>OpenReport(played.result)}/>;const ids=sides(current,t);const [batch,Batch]=useState('');const busy=!!batch||!!session&&!session.done;
  useEffect(()=>{if(!batch)return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[!!batch]);
  const shared=official?.state
@@ -7276,13 +7291,13 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
    if(!result)return
    run=result.run
   }
-  setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run,frozenTeams:d.teams}:{} )}))
+  setData(d=>({...d,edition,cupArchive:saveCupArchive(d),tournament:tt,...(official?{clubRun:run,frozenTeams:cupShirts(d.teams,shared.clubs)}:{} )}))
   Selected('');SetupOpen(false)
  }
  const cupDone=!!data.tournament&&finishedCount===data.tournament.games.length
  // No Campeonato só entra o que trava a edição. O resto fica na aba Organização.
  const warning=!official?null:official.offline?<span>Sem conexão com o TeraClub. Reconectando…</span>
-  :!shared?<><span>Publique os clubes para começar.</span><Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn></>
+  :!shared?<><span>Publique os clubes para começar.</span><Btn gold disabled={publishing||official.offline} onClick={()=>command({action:'seed',clubs:data.teams.filter(t=>isOfficial(t.id)).map(({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,shirtNumbers,strategy,gamePlans,players})=>({id,name,creator,coach,groundName,formation,color,bg,crestData,manualXI,shirtNumbers,strategy,gamePlans,players:players.map(({id,name,pos,detail,foot,heightCm,weightKg,photo})=>({id,name,pos,detail,foot,heightCm,weightKg,photo}))})),titles:data.history.map(({edition,champion,championId})=>({edition,champion,championId}))})}>Publicar 13 clubes</Btn></>
   :shared.phase==='closed'&&!cupDone?<><span>A última edição foi encerrada.</span><Btn disabled={publishing||official.offline} onClick={async()=>{
    if(await command({action:'reopen'}))setData(d=>({...d,edition:Math.max(d.edition,shared.report.edition+1),cupArchive:saveCupArchive(d),tournament:null,clubRun:null,frozenTeams:null}))
   }}>Reabrir preparação</Btn></>
@@ -7609,7 +7624,7 @@ function TableTrend({div,t,teams}){
 }
 
 function Highlights({r,home,away,radarState,timeline}){
- const [selected,Pick]=useState(()=>{const i=['goal','post','save'].map(t=>r.events.findIndex(e=>e.type===t)).find(i=>i>=0);return i??null}),[run,Run]=useState(0),[filter,Filter]=useStoredFilter('replay-event','all'),[rate,Rate]=useState(1);
+ const [selected,Pick]=useState(null),[run,Run]=useState(0),[filter,Filter]=useStoredFilter('replay-event','all'),[rate,Rate]=useState(1);
  const all=r.events.map((e,i)=>({...e,i})).filter(e=>['goal','post','save','penaltyMiss','var','yellow','red'].includes(e.type)||e.card);
  const clips=all.filter(e=>filter==='all'||(filter==='card'?e.card||['yellow','red'].includes(e.type):e.type===filter))
  const strip=useRef(null),index=clips.findIndex(e=>e.i===selected)
@@ -7619,7 +7634,8 @@ function Highlights({r,home,away,radarState,timeline}){
  <div className="replay-tools"><label>Tipo de lance<select value={filter} onChange={e=>{Filter(e.target.value);Pick(null)}}>{Object.entries({all:'Todos',goal:'Gols',post:'Traves',save:'Defesas',card:'Cartões',var:'VAR',penaltyMiss:'Pênaltis perdidos'}).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
  <label>Velocidade do replay<select value={rate} onChange={e=>Rate(Number(e.target.value))}>{[.5,.75,1,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}</select></label></div>
  {!clips.length&&<p>Nenhum lance deste tipo.</p>}
- <div className="clip-nav"><Btn disabled={index<=0} onClick={()=>Pick(clips[index-1].i)}>‹ Anterior</Btn><b>{index+1} / {clips.length}</b><Btn disabled={index===clips.length-1} onClick={()=>Pick(clips[index+1].i)}>Próximo ›</Btn></div>
+ {selected==null&&clips.length>0&&<p>Escolha um lance para transmitir o replay. Ao terminar, a TV volta ao placar final.</p>}
+ <div className="clip-nav"><Btn disabled={index<=0} onClick={()=>Pick(clips[index-1].i)}>‹ Anterior</Btn><b>{index<0?"—":index+1} / {clips.length}</b><Btn disabled={index===clips.length-1} onClick={()=>Pick(clips[index+1].i)}>Próximo ›</Btn></div>
  <div ref={strip} className="moment-strip film-strip" aria-label="Linha do tempo dos lances">{clips.map(e=><button key={e.i} type="button" aria-pressed={selected===e.i} onClick={()=>Pick(e.i)} title={e.text}><svg viewBox="0 0 100 58" aria-hidden="true"><path d="M1 1h98v56H1zM50 1v56M1 14h15v30H1M99 14H84v30h15"/><circle cx="50" cy="29" r="9"/>{(e.target||e.to)&&<circle className="film-ball" cx={clamp((e.target||e.to).x,4,96)} cy={clamp((e.target||e.to).y,6,94)*.58} r="5" style={{fill:(e.side?away:home).color}}/>}</svg><span>{minuteLabel(e)} · {e.type==='red'?'🟥 Vermelho':e.type==='yellow'?'🟨 Amarelo':({goal:'⚽ Gol',save:'Defesa',post:'Trave',var:'VAR',penaltyMiss:'Pênalti perdido'})[e.type]||'Cartão'}{e.card&&!['yellow','red'].includes(e.type)?' · Cartão':''}</span><small>{e.name}</small></button>)}</div>
  <select className="sr-only" tabIndex={-1} aria-label="Rever lance" value={selected??''} onChange={e=>Pick(e.target.value===''?null:+e.target.value)}>
  <option value="">Escolha um lance</option>{clips.map(e=><option value={e.i} key={e.i}>{minuteLabel(e)} · {({goal:'Gol',post:'Trave',save:'Defesa',penaltyMiss:'Pênalti perdido',var:'VAR',yellow:'Amarelo',red:'Vermelho'})[e.type]||'Cartão'} · {e.name}</option>)}</select>
@@ -7627,14 +7643,16 @@ function Highlights({r,home,away,radarState,timeline}){
 }
 function ReplayPitch({rate=1,r,home,away,selected,radarState,timeline}){
  const review=useRef(null);
+ const [manual,Seek]=useState(null),[ended,End]=useState(false)
+ // A análise quadro a quadro fica só no painel do organizador.
  useEffect(()=>{
-  if(!radarState)return;
+  if(!radarState||manual!=null||ended)return;
   radarState.review=review;
   return ()=>{if(radarState.review===review)delete radarState.review}
- },[radarState]);
+ },[radarState,manual,ended]);
  const frames=useMemo(()=>timeline||buildRadarTimeline({...r,interval:true},home,away),[timeline,r,home,away]);
  const [phase,Phase]=useState(0),clock=useRef({}),id='replay-'+r.id
- const [manual,Seek]=useState(null),[focus,Focus]=useState('')
+ const [focus,Focus]=useState('')
  const base=selected*4
  const lengths=useMemo(()=>frames.slice(base,base+4).map(f=>f.segments.reduce((n,s)=>n+s.samplesCount,0)),[frames,base])
  const size=lengths.reduce((a,b)=>a+b,0)
@@ -7670,11 +7688,13 @@ function ReplayPitch({rate=1,r,home,away,selected,radarState,timeline}){
   clock.current={key:id+':'+step,remaining:ms+extraBroadcast(step,r.events[selected]),running:true,startedAt:performance.now(),rate:1};
   if(phase<3){const timer=setTimeout(()=>Phase(phase+1),ms);return()=>clearTimeout(timer)}
   clock.current.running=false;clock.current.remaining=extraBroadcast(step,r.events[selected]);
+  const finish=setTimeout(()=>End(true),ms)
+  return ()=>clearTimeout(finish)
  },[phase,step,id,budgets,r,selected,manual,index,base,frames,lengths])
  return <><div className="frame-tools">
  <button aria-label="Quadro anterior" onClick={()=>seek(-1)} disabled={manual===0}>‹ Quadro anterior</button>
  <button aria-label="Próximo quadro" onClick={()=>seek(1)} disabled={manual===size}>Próximo quadro ›</button>
- <span>{manual==null?'Reproduzindo':manual+' / '+size}</span>
+ <span>{manual==null?(ended?'Replay encerrado':'Reproduzindo'):manual+' / '+size}</span>
  <select aria-label="Identificar jogador" value={focus} onChange={e=>Focus(e.target.value)}><option value="">Destacar jogador</option>{roster.filter(p=>frames[step].segments[0].ids.includes(p.id)).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select>
  <input aria-label="Quadro do replay" type="range" min="0" max={size} value={manual??lengths.slice(0,phase).reduce((a,b)=>a+b,0)} onChange={e=>Seek(+e.target.value)}/>
  </div><LivePitch onPick={Focus} highlight={focus} radarState={review} home={home} away={away} event={r.events[selected]} phase={index} speed={1} paused={manual!=null||phase===3} phaseClock={clock} liveStep={step} matchId={id} timeline={frames} playbackBudget={budgets}/></>

@@ -63,6 +63,8 @@ function select(tab){
  $('#match').classList.toggle('stats-only',view==='stats')
  slideTab($('nav'),$('nav [aria-pressed=true]'))
  // A transmissão entra direto, para não pesar no campo.
+ if(opened&&view!=='live')exitField()
+ if(opened&&view!=='live'&&document.body.classList.contains('mini-field'))stopMini()
  if(opened&&view!=='live')enterView(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
  if(view==='live'&&current)paint(performance.now())
 }
@@ -731,11 +733,36 @@ $('#join').onsubmit=async e=>{
  enter(id)
 }
 window.onhashchange=()=>location.reload()
-$('#zoom').onclick=async()=>{
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.body.requestFullscreen()}
- catch{put('#zoom','Indisponível')}
+const fieldScreen=$('#screen'),expandField=node('button','⛶')
+expandField.id='expand-field'
+expandField.type='button'
+$('#screen .field').append(expandField)
+function syncField(){
+ const active=document.fullscreenElement===fieldScreen||document.body.classList.contains('field-only')
+ fieldScreen.classList.toggle('expanded',active)
+ expandField.title=active?'Sair da tela cheia':'Tela cheia'
+ expandField.setAttribute('aria-label',expandField.title)
+ expandField.textContent=active?'×':'⛶'
+ put('#zoom',expandField.title)
 }
-document.onfullscreenchange=()=>put('#zoom',document.fullscreenElement?'Sair da tela cheia':'Tela cheia')
+function exitField(){
+ document.body.classList.remove('field-only')
+ if(document.fullscreenElement===fieldScreen)document.exitFullscreen().catch(()=>{})
+ syncField()
+}
+expandField.onclick=$('#zoom').onclick=async()=>{
+ if(fieldScreen.classList.contains('expanded'))return exitField()
+ if(view!=='live'||!info||info.intro)return
+ closeMini()
+ try{await fieldScreen.requestFullscreen()}
+ catch{document.body.classList.add('field-only')}
+ syncField()
+}
+document.addEventListener('fullscreenchange',syncField)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.body.classList.contains('field-only'))exitField()
+})
+syncField()
 $('#sound').onclick=()=>{
  if(!window.speechSynthesis){put('#sound','Voz indisponível');return}
  voice=!voice;$('#sound').setAttribute('aria-pressed',voice)
@@ -839,16 +866,23 @@ function show(d){
  updateShape(d)
  if(d.match)matchEvents(d)
  if(!d.match){
+  closeMini();exitField()
   info=previous=current=null
   $('#channel-summary')?.remove();notice('Canal conectado. A próxima partida vai abrir automaticamente.')
   $('#lobby').hidden=!$('#cup').hidden
   if(cup?.games.length){$('#lobby').hidden=true;intermission($('#waiting'))}
   select(view==='stats'?'live':view);status('EM ESPERA');return
  }
- if(!info||info.match!==d.match||!!info.review!==!!d.review){
+ // The lineup can change between the intro and kickoff or on reconnect.
+ // Refresh shirt data without resetting tracking, the heat map or frame order.
+ const newScene=!info||info.match!==d.match||!!info.review!==!!d.review
+ const shirtsChanged=!newScene&&specs.some(z=>z.p.number!==d.teams[z.i].players[z.j]?.number)
+ if(newScene||shirtsChanged){
+  specs=d.teams.flatMap((t,i)=>t.players.map((p,j)=>({p,i,j,id:i*11+j+1})))
+ }
+ if(newScene){
   latest='';previous=current=null;texture=null;clockFloor=0
   kits=matchKits(d.teams)
-  specs=d.teams.flatMap((t,i)=>t.players.map((p,j)=>({p,i,j,id:i*11+j+1})))
   resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
   $('#match').classList.toggle('derby',!!d.classic)
@@ -860,6 +894,7 @@ function show(d){
  }
  if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
  info=d;$('#lobby').hidden=true;select(view)
+ if(shirtsChanged&&current&&document.pictureInPictureElement&&view!=='live')paint(performance.now())
  opening(d);stats(d);shotTimeline(d)
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
@@ -903,7 +938,11 @@ function show(d){
  const active=$('.game.live')
  if(active&&d.score)active.querySelectorAll('.points').forEach((el,i)=>el.textContent=d.score[i])
  if(d.paused&&voice)speechSynthesis.cancel()
- if(d.finished)closeMini()
+ if(d.finished||d.intro){
+  closeMini()
+  $('#screen').classList.remove('on-replay')
+  if(d.intro)exitField()
+ }
  if(d.intro||d.finished){
   if(d.finished&&!current){
    const canvas=$('#screen canvas')
@@ -998,8 +1037,9 @@ function frame(d,fast=false){
   cadence=.84*cadence+.16*interval
  }
  // Each viewer buffers its own arrival variation. Drain slowly after a burst.
- const target=Math.min(88,Math.max(8,(cadence>28?1.05:.43)*cadence+1.12*jitter+Math.min(38,cadence*missing*2.4)))
- delay+=Math.max(-2,Math.min(9,target-delay))
+ // At 20 Hz reserve another fraction of a frame for isolated losses.
+ const target=Math.min(145,Math.max(8,(cadence>28?1.55:.43)*cadence+1.6*jitter+Math.min(60,cadence*missing*4)))
+ delay+=Math.max(-2,Math.min(12,target-delay))
  received=now;current=d
  // Reconstruct spacing inside a burst, never move a displayed sample.
  // Keep the newest pose tied to arrival so latency cannot accumulate.
@@ -1013,7 +1053,7 @@ function frame(d,fast=false){
   }
  }
  poses.push({at:now,d})
- while(poses.length>10||poses.length>2&&now-poses[1].at>170)poses.shift()
+ while(poses.length>10||poses.length>2&&now-poses[1].at>265)poses.shift()
  frames++
  updateClock(now)
  if(d.replay!==previous?.replay||$('#screen').classList.contains('on-replay')!==!!d.replay)
@@ -1035,7 +1075,7 @@ function motionReduced(){
  return document.documentElement.classList.contains('quiet-view')||matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 function paint(now){
- if(!info||!current||view!=='live')return
+ if(!info||!current||(view!=='live'&&!document.pictureInPictureElement))return
  const at=playhead=Math.max(playhead,info.paused?now:now-delay)
  while(poses.length>2&&poses[1].at<=at)poses.shift()
  const a=poses[0],b=poses[1]||a
@@ -1069,7 +1109,8 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{bug:!!document.pictureInPictureElement||document.body.classList.contains('mini-field'),specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
+ drawRadar($('#screen canvas'),m,{bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
+ if(document.pictureInPictureElement||document.body.classList.contains('mini-field')||pipVideo.srcObject)drawMiniScore()
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
@@ -1259,10 +1300,12 @@ function connect(){
  }
  function directPose(f){
   if(channelSocket!==socket||socket.readyState!==1)return
+  // Late unordered packets must not postpone the recovery timer.
+  if(f.seq!=null&&f.seq<=sequence)return
   clearTimeout(watchdog);clearTimeout(retryPeer);retryPeer=null
   watchdog=setTimeout(()=>{
    if(info&&!info.paused&&!info.intro&&!info.finished)fallback()
-  },160)
+  },Math.max(105,Math.min(140,2*cadence+jitter)))
   frame(f,true)
  }
  const timeout=setTimeout(()=>{if(socket===channelSocket&&channelSocket.readyState===WebSocket.CONNECTING)channelSocket.close()},8000)
@@ -1337,7 +1380,7 @@ function connect(){
    if(d.type==='frame')frame(d)
    if(d.type==='offline'){clearPlayback();direct?.close();direct=null;if(voice)speechSynthesis.cancel();status('SEM SINAL');put('#notice','O organizador está desconectado. Tentando novamente…')}
    if(d.type==='end'){
-    closeMini()
+    closeMini();exitField()
     const games=cup?.games?.filter(g=>g.state==='done')||[]
     const goals=games.reduce((n,g)=>n+(g.score?.[0]||0)+(g.score?.[1]||0),0)
     const summary=document.createElement('section')
@@ -1399,35 +1442,62 @@ pipVideo.muted=true
 pipVideo.playsInline=true
 // The button is an icon over the pitch; its label stays readable to assistive tech.
 function pipLabel(text){pipButton.querySelector('span').textContent=text;pipButton.title=text}
+// DOM overlays are not included in canvas.captureStream().
+function drawMiniScore(){
+ const ctx=pipCanvas.getContext('2d'),scale=pipCanvas.width/1000
+ const [home,away]=info.teams
+ const label=info.paused?'PAUSA':current.replay?'REPLAY':$('#clock').textContent
+ const score=current.pen||info.score
+ ctx.save()
+ ctx.setTransform(scale,0,0,scale,0,0)
+ ctx.fillStyle='#050c1cef'
+ ctx.fillRect(260,0,480,44)
+ ctx.fillStyle='#fff'
+ ctx.font='bold 31px sans-serif'
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ ctx.fillText(home.id+'  '+score.join(' × ')+'  '+away.id,407,23,276)
+ ctx.fillStyle='#76f4ff'
+ ctx.fillText(label,642,23,174)
+ ctx.restore()
+}
+let miniSession=0
 function stopMini(){
+ miniSession++
  pipVideo.srcObject?.getTracks().forEach(track=>track.stop())
  pipVideo.srcObject=null
  document.body.classList.remove('mini-field')
  pipButton.setAttribute('aria-pressed','false')
  pipLabel('Miniatura · PiP')
+ if(current&&info&&!info.finished)paint(performance.now())
 }
 pipVideo.addEventListener('leavepictureinpicture',stopMini)
-// Acabou a partida (ou a transmissão): a miniatura fecha e o campo volta para a página.
 function closeMini(){
  if(document.pictureInPictureElement===pipVideo)document.exitPictureInPicture().catch(()=>{})
- if(pipVideo.srcObject||document.body.classList.contains('mini-field'))stopMini()
+ if(pipButton.disabled||pipVideo.srcObject||document.body.classList.contains('mini-field'))stopMini()
 }
 pipButton.onclick=async()=>{
- if(document.pictureInPictureElement===pipVideo)return document.exitPictureInPicture()
- if(document.body.classList.contains('mini-field'))return stopMini()
+ if(document.pictureInPictureElement===pipVideo||document.body.classList.contains('mini-field'))return closeMini()
+ if(!current||!info||info.finished||info.intro)return
+ const session=++miniSession
  pipButton.disabled=true
  try{
   if(!document.pictureInPictureEnabled||!pipCanvas.captureStream)throw Error()
   pipVideo.srcObject=pipCanvas.captureStream(30)
+  paint(performance.now())
   await pipVideo.play()
+  if(session!==miniSession)return
   await pipVideo.requestPictureInPicture()
+  if(session!==miniSession)return closeMini()
   pipLabel('Fechar PiP')
  }catch{
+  if(session!==miniSession)return
   stopMini()
   document.body.classList.add('mini-field')
   pipLabel('Fechar miniatura local')
+  paint(performance.now())
  }finally{
   pipButton.disabled=false
-  pipButton.setAttribute('aria-pressed','true')
+  pipButton.setAttribute('aria-pressed',String(!!pipVideo.srcObject||document.body.classList.contains('mini-field')))
  }
 }

@@ -199,3 +199,29 @@ body #screen:not(:fullscreen) #bug{opacity:0}
  body #match .score #stage{font-size:10px;letter-spacing:.04em}
  body #match .score :is(#home,#away){font-size:15px}
 }
+
+/* A tela cheia mantém o campo inteiro, inclusive em janelas baixas. */
+body #screen .field #expand-field{
+ position:absolute;right:58px;bottom:8px;z-index:6;width:44px;height:44px;
+ display:grid;place-items:center;padding:0;border:1px solid #78eafa85;border-radius:10px;
+ color:white;background:#061125df;font:26px/1 sans-serif;cursor:pointer
+}
+body #screen .field #expand-field:is(:hover,:focus-visible){background:#19e3ff;color:#04121f}
+body.field-only{overflow:hidden}
+body #match #screen.expanded{
+ position:fixed;inset:0;z-index:1000;margin:0;width:100%;height:100%;height:100dvh;
+ max-width:none;padding:0;border:0;border-radius:0;background:#040810;display:grid;place-items:center
+}
+body #screen.expanded>:not(.field),body #screen.expanded .field #pip,
+body .opening #screen .field #expand-field,body.mini-field #screen .field #expand-field,
+body #screen .field:has(.full-time) #pip{display:none}
+body #screen.expanded .field{width:min(calc(100vw - 4px),calc(181.818dvh - 8px));aspect-ratio:20/11}
+body #screen.expanded .field canvas,body.mini-field #screen .field canvas{
+ width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:20/11
+}
+body #screen.expanded .field #expand-field{right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+body #screen.expanded .field #bug{opacity:1;left:2%;top:2%;font-size:clamp(11px,2.2vmin,21px)}
+body.mini-field #screen .field{
+ width:min(86vw,480px,120dvh);bottom:max(12px,env(safe-area-inset-bottom));left:12px;
+ border-radius:12px;overflow:hidden;z-index:80
+}
