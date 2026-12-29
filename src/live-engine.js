@@ -14,8 +14,8 @@ self.onmessage=({data})=>{
   }
   // Prepare the next window on this thread while the current minute is on air.
   // Never send the new result until the viewer asks for the next minute.
-  let match=prepared||(advance?advance(drain):planLiveMatch(a,b,options))
-  if(prepared&&drain&&!prepared.complete){
+  let match=prepared||(advance?advance(drain,data.choices):planLiveMatch(a,b,options))
+  if(prepared&&drain&&!prepared.halftime&&!prepared.complete){
    const rest=advance(true)
    match={...rest,timeline:prepared.timeline.concat(rest.timeline),
     playbackBudget:prepared.playbackBudget.concat(rest.playbackBudget)}
@@ -32,6 +32,6 @@ self.onmessage=({data})=>{
    match={...match,eventOffset:offset,result:{...match.result,events:match.result.events.slice(offset)}}
   }
   self.postMessage(match,[...new Set(buffers)])
-  if(match.complete===false)prepared=advance(false)
+  if(match.complete===false&&!match.halftime)prepared=advance(false)
  }catch(err){self.postMessage({error:String(err)})}
 }

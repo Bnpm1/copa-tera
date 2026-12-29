@@ -41,6 +41,6 @@ export async function transact(token, cmd) {
       offer,
       run: state.run || null,
     })
-    return { version: state.version, run: state.run }
+    return { version: state.version, run: state.run, ...(cmd.action === 'closeHalf' ? { plans: state.halftime.plans } : {}) }
   })
 }

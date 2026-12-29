@@ -213,3 +213,29 @@ export default function Tactics({ team, clubs, patch, locked, Face }) {
     </div>
   )
 }
+
+export function HalfTime({ team, half, rival, run, act, busy }) {
+  const panel = React.useRef(null)
+  React.useEffect(() => { panel.current?.scrollIntoView({ block: 'start' }) }, [])
+  const saved = half.plans[team.id]
+  const [formation, setFormation] = useState(saved?.formation || team.formation)
+  const [strategy, setStrategy] = useState(saved ? saved.strategy : team.gamePlans?.[rival.id] || team.strategy || null)
+  const sent = saved?.formation === formation && ['risk','press','width'].every(k => saved.strategy?.[k] === strategy?.[k])
+  return (
+    <section ref={panel} className="tactics" aria-label="Intervalo">
+      <h2>Intervalo contra {rival.name}</h2>
+      <p>Os mesmos jogadores seguem em campo. O último plano enviado vale só para esta partida. Sem envio, o plano atual continua.</p>
+      <fieldset disabled={busy}>
+        <label>Formação do segundo tempo
+          <select value={formation} onChange={e => setFormation(e.target.value)}>{options(Object.keys(TACTICS))}</select>
+        </label>
+        <p>{plans[formation][1]}</p>
+        <Strategy value={strategy} change={setStrategy} legend="Estratégia para o segundo tempo" />
+        <button type="button" disabled={sent} onClick={() => act({action:'halfPlan', run, windowId:half.id, formation, strategy})}>
+          {sent ? 'Plano enviado' : 'Enviar plano para o 2º tempo'}
+        </button>
+        <p role="status">{sent ? 'Confirmado. Aguardando o organizador.' : saved ? 'Alterações pendentes. Reenvie antes da retomada.' : 'Envie antes de o organizador retomar o jogo.'}</p>
+      </fieldset>
+    </section>
+  )
+}

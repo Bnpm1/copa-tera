@@ -91,6 +91,7 @@ function panel(load) {
 }
 const Lineup = panel(() => import('./Lineup'))
 const Tactics = panel(() => import('./Tactics'))
+const HalfTime = panel(() => import('./Tactics').then(m => ({default:m.HalfTime})))
 const Trades = panel(() => import('./Trades'))
 const Museum = panel(() => import('./Museum'))
 const Competitions = panel(() => import('./Competitions'))
@@ -249,6 +250,14 @@ function Club({ session }) {
         </div>
       </header>
       <main ref={screen}>
+        {!admin && state.phase === 'running' && !state.blocked?.includes(id) &&
+          state.halftime?.clubs.includes(id) && !state.halftime.closed && (
+          <React.Suspense fallback={<p role="status">Abrindo intervalo…</p>}>
+            <HalfTime key={state.halftime.id} team={current} half={state.halftime} run={state.run}
+              rival={state.clubs.find(c => c.id !== id && state.halftime.clubs.includes(c.id))}
+              act={act} busy={busy || offline} />
+          </React.Suspense>
+        )}
         {state.frozen && <p className="warn">Preparação congelada pela organização.</p>}
         {!admin && state.blocked?.includes(id) && (
           <p className="warn">Edições e propostas suspensas pela organização.</p>

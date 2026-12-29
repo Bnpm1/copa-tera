@@ -44,7 +44,35 @@ try {
     for(const [i,report] of reports.entries()){
       const action=i===0?'start':i===reports.length-1?'finish':'report'
       s=change(s,{action,version:s.version,run:s.run,report},admin).state
+      if(i===0){
+        const index=report.games.findIndex(g=>g.clubIds?.every(Boolean))
+        const game=report.games[index]
+        const windowId='window-123'
+        const before=s.clubs
+        const command=(action,extra={},actor=admin)=>change(s,{action,run:s.run,version:s.version,windowId,index,matchId:game.matchId,...extra},actor).state
+        const [a,b]=game.clubIds.map(club=>({role:'president',club}))
+        const outsider={role:'president',club:clubs.find(c=>!game.clubIds.includes(c.id)).id}
+        const plan={formation:'4-4-2 defensivo',strategy:{press:1,risk:0,width:-1}}
+        assert.throws(()=>command('openHalf',{},a))
+        s=command('openHalf')
+        assert.throws(()=>command('halfPlan',plan,outsider))
+        assert.throws(()=>command('halfPlan',plan))
+        assert.throws(()=>command('halfPlan',{...plan,formation:'invalid'},b))
+        assert.throws(()=>command('halfPlan',{...plan,strategy:{...plan.strategy,risk:2}},b))
+        assert.throws(()=>command('halfPlan',{...plan,windowId:'previous'},a))
+        assert.throws(()=>command('closeHalf',{},a))
+        const version=s.version
+        s=command('halfPlan',{...plan,club:b.club,players:[]},a)
+        assert.deepEqual(s.halftime.plans,{[a.club]:plan})
+        s=command('halfPlan',{...plan,version},b)
+        s=command('closeHalf')
+        assert.deepEqual(s.halftime.plans,{[a.club]:plan,[b.club]:plan})
+        assert.deepEqual(s.clubs,before)
+        assert.throws(()=>command('halfPlan',plan,a))
+        assert.deepEqual(command('closeHalf').halftime,s.halftime)
+      }
     }
+    assert.ok(!s.halftime)
     assert.equal(s.phase,'closed')
     assert.equal(s.titles.at(-1).championId,reports.at(-1).championId)
     console.log(format,reports.length-1,'OK')

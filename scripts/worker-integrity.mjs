@@ -39,6 +39,20 @@ try{
   }
   live.terminate()
   if(JSON.stringify(instant.result)!==JSON.stringify(update.result))throw Error('Worker divergence')
+  for(const change of [false,true]){
+   const match=worker()
+   let half=await message(match,{a,b,options:{...options,interactiveHalf:true},progressive:true})
+   while(!half.halftime&&!half.complete)half=await message(match,{})
+   if(!half.halftime||half.eventOffset+1!==half.result.firstEnd)throw Error('No pause at injury time')
+   const choices=change?{A:{formation:'5-4-1 defensivo',strategy:{press:-1,width:0,risk:-1}},B:{formation:'3-4-3 ofensivo',strategy:{risk:1,width:1,press:1}}}:{}
+   const after=await message(match,{choices,drain:true})
+   const events=after.result.events,start=half.result.firstEnd
+   if(!after.complete||JSON.stringify(events.slice(0,start))!==JSON.stringify(instant.result.events.slice(0,start)))throw Error('First half changed')
+   if(!change&&JSON.stringify(after.result)!==JSON.stringify(instant.result))throw Error('Empty choices changed match')
+   if(change&&events.slice(start).some(e=>e.formations[0]!==choices.A.formation||e.formations[1]!==choices.B.formation))throw Error('Plans ignored')
+   if(after.result.stats.map(p=>p.id).join()!==instant.result.stats.map(p=>p.id).join())throw Error('Players changed')
+   match.terminate()
+  }
   return {count,events:update.result.events.length,score:update.result.score}
  },{file,a:club('A'),b:club('B')})
  assert.equal(report.count,8)

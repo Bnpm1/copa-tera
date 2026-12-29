@@ -325,7 +325,33 @@ export function change(state, cmd, actor, read = []) {
   check(state, 'A organização ainda não publicou os clubes.')
   const s = structuredClone(state)
   let archive = null
-  if(action==='broadcast'){
+  if (['openHalf', 'halfPlan', 'closeHalf'].includes(action)) {
+    stale(s.phase === 'running' && cmd.run === s.run)
+    const half = s.halftime
+    if (action === 'openHalf') {
+      deny(admin)
+      const game = s.report.games[cmd.index]
+      stale(Number.isInteger(cmd.index) && game && !game.score && (!game.matchId || game.matchId === cmd.matchId))
+      const clubs = fixtureIds(game, s.clubs)
+      check(clubs.every(Boolean) && clubs[0] !== clubs[1], 'Confronto ainda indefinido.')
+      check(typeof cmd.windowId === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(cmd.windowId))
+      if (half?.id !== cmd.windowId) {
+        stale(s.version === cmd.version)
+        s.halftime = { id: cmd.windowId, index: cmd.index, clubs, plans: {}, closed: false }
+      } else stale(half.index === cmd.index && !half.closed)
+    } else {
+      stale(half && half.id === cmd.windowId)
+      if (action === 'closeHalf') {
+        deny(admin)
+        half.closed = true
+      } else {
+        deny(!admin && half.clubs.includes(actor.club) && !s.blocked?.includes(actor.club))
+        stale(!half.closed)
+        check(typeof cmd.formation === 'string' && Object.hasOwn(TACTICS, cmd.formation), 'Formação inválida.')
+        half.plans[actor.club] = { formation: cmd.formation, strategy: strategy(cmd.strategy) }
+      }
+    }
+  } else if(action==='broadcast'){
     deny(admin)
     stale(s.phase==='running'&&s.version===cmd.version)
     check(cmd.channel===null||typeof cmd.channel==='string'&&/^[a-f0-9]{64}$/.test(cmd.channel))
@@ -359,6 +385,7 @@ export function change(state, cmd, actor, read = []) {
       stale(s.phase === 'preparation')
       check(!s.nextEdition || cmd.report?.edition >= s.nextEdition, 'O número da edição já foi utilizado.')
       s.frozen = false
+      delete s.halftime
       s.phase = 'running'
       s.full = false
       s.allowAI = false
@@ -378,6 +405,7 @@ export function change(state, cmd, actor, read = []) {
         report(s, cmd.report)
         if (action === 'finish') checkChampion(s)
       }
+      if (action !== 'report' || s.halftime && s.report.games[s.halftime.index]?.score) delete s.halftime
       if (action !== 'report') {
         delete s.channel
         archive = { clubs: structuredClone(s.clubs), report: s.report, run: s.run }

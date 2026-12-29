@@ -916,7 +916,7 @@ function show(d){
  put('#speed',d.finished?'Fim de jogo':d.speed+'×')
  put('#shots',d.shots.join(' × ')+' chutes')
  if(!current||d.finished||d.intro){put('#clock',d.clock);put('#bug time',d.clock)}
- status(d.review?'REPLAY':d.finished?'ENCERRADA':d.intro?'ESCALAÇÕES':d.paused?'PAUSADA':'● AO VIVO')
+ status(d.review?'REPLAY':d.finished?'ENCERRADA':d.intro?'ESCALAÇÕES':d.halftime?'INTERVALO':d.paused?'PAUSADA':'● AO VIVO')
  const list=$('#match aside ol'),known=new Map([...list.children].map(li=>[li.dataset.key,li]))
  const lines=d.lines.map(line=>{
   const key=d.match+'/'+line.minute+'/'+line.text,old=known.get(key)
