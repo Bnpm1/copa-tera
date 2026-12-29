@@ -1,9 +1,9 @@
 import {periods} from '../lab/continuous.mjs'
 import {tacticalLineup} from '../tv/club/model.js'
 
-const labels={goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
+const labels={offside:'Impedimento',goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
 const shots=new Set(['goal','shot','post','save','block','penaltyMiss','var'])
-const highlights=new Set([...shots,'red','yellow','foul','corner','claim','cross','freeKick','header','review','penalty'])
+const highlights=new Set([...shots,'offside','red','yellow','foul','corner','claim','cross','freeKick','header','review','penalty'])
 const point=e=>({x:e.x*100/105,y:e.y*100/68})
 const sx=x=>25+x*950/105,sy=y=>25+y*500/68
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
@@ -70,8 +70,9 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
  function onFrame(f){
   const {tick,ball,players,owner,events}=f
   clock=tick+1
-  if(tick===5400||tick===6300){prior=null;lastPass=null}
-  if(f.limitTick===7200&&result.end!==120)Object.assign(result,{secondEnd:90,extraHalf:105,regular:f.score.slice(),end:120,extraTimePlayed:true})
+  if(tick===f.periodStart){prior=null;lastPass=null}
+  Object.assign(result,f.marks)
+  result.added=result.end-(result.extraTimePlayed?120:90)
   let aura=null
   for(const p of players)if(!p.out&&p.aura){
    if(auras.get(p.id)!==p.until){byId.get(p.id).aura++;auras.set(p.id,p.until)}
@@ -123,7 +124,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     const subject=(card||e.type==='save')?byId.get(other)?.name:name
     const pos=point(e)
     const ev={minute:e.minute,side,player,other,name,type:e.type,score:e.score.slice(),dismissed:dismissed.filter(id=>byId.get(id).minutes<e.minute||marks.slice(0,k+1).some(z=>z.type==='red'&&z.player===id)),
-     firstEnd:45,secondEnd:result.secondEnd,extraHalf:result.extraHalf,formations:formations.slice(),changes,
+     firstEnd:result.firstEnd,secondEnd:result.secondEnd,extraHalf:result.extraHalf,formations:formations.slice(),changes,
      from:result.events.at(-1)?.target||pos,to:pos,target:pos,passer:e.passer,assist:e.assist,assistName:byId.get(e.assist)?.name,
      startSecond:clock-60+from,endSecond:last?clock:clock-60+at+1,periodFinal:last,
      text:labels[e.type]+' · '+subject+' ('+clubs[card||e.type==='save'?1-side:side].name+')'}
@@ -156,7 +157,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
  const game=periods(home,away,seed,{onFrame,extraTime:opts.extraTime,knockout:!opts.draw,dramaMax:opts.dramaMax},true)
  function finish(r){
   done=true
-  result.score=r.score;result.pen=r.pen
+  result.stoppages=r.stoppages;result.score=r.score;result.pen=r.pen
   result.penalties=r.penalties.map(k=>({...k,name:byId.get(k.player).name,keeper:byId.get(k.keeper).name}))
   if(render&&result.penalties.length)timeline.push(...penaltyFrames(result.penalties,dismissed))
   for(const p of stats){
@@ -186,7 +187,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    const step=game.next(choices)
    choices=undefined
    if(step.done){finish(step.value);break}
-   if(clock===2700&&typeof step.value==='number'){
+   if(clock===result.firstEnd*60&&typeof step.value==='number'){
     game.next()
     prior=null;lastPass=null
     if(opts.interactiveHalf){waiting=true;break}

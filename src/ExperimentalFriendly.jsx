@@ -1,7 +1,8 @@
+import {clockLabel,minuteLabel,periodOffset} from './extra-time.js'
 import React,{useEffect,useRef,useState} from 'react'
 import {periods} from '../lab/continuous.mjs'
 
-const labels={save:'Defesa',goal:'Gol',header:'Cabeçada',cross:'Cruzamento',clear:'Corte',claim:'Saiu do gol',post:'Na trave',review:'VAR',var:'Gol anulado',red:'Expulsão',yellow:'Amarelo',penalty:'Pênalti',corner:'Escanteio',penaltyMiss:'Pênalti perdido'}
+const labels={offside:'Impedimento',save:'Defesa',goal:'Gol',header:'Cabeçada',cross:'Cruzamento',clear:'Corte',claim:'Saiu do gol',post:'Na trave',review:'VAR',var:'Gol anulado',red:'Expulsão',yellow:'Amarelo',penalty:'Pênalti',corner:'Escanteio',penaltyMiss:'Pênalti perdido'}
 function paint(canvas,{players,ball,owner},numbers){
  const c=canvas.getContext('2d')
  c.setTransform(10,0,0,10,0,0)
@@ -56,13 +57,13 @@ export default function ExperimentalFriendly({home,away,numbers,Btn}){
       }
       while(index<current.events.length){
        const e=current.events[index++]
-       if(labels[e.type])text=e.minute+'′ · '+labels[e.type]+' · '+names.get(e.type==='save'?e.other:e.player)
+       if(labels[e.type])text=minuteLabel({...current.marks,minute:e.minute})+' · '+labels[e.type]+' · '+names.get(e.type==='save'?e.other:e.player)
       }
      }
      if(current){
       paint(canvas.current,current,numbers)
-      const t=current.tick+1
-      set({time:summary?'Fim':String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),
+      const t=current.tick+1-60*periodOffset({...current.marks,minute:Math.floor(current.tick/60)+1})
+      set({time:summary?'Fim':clockLabel(t,current.period),
        score:current.score.slice(),text:current.action||text||'Bola rolando',done:!!summary})
      }
     }

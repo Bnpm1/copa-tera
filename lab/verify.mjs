@@ -19,9 +19,9 @@ let frames=0
 const ids=teams.flatMap(t=>t.players.map(p=>p.id)).sort()
 const switched=play(...teams,seed,{
  onHalf:()=>({A:{formation:'3-5-2',strategy:{risk:.6,press:.5,width:-.1}}}),
- onFrame:({players,ball,tick,owner})=>{
+ onFrame:({players,ball,tick,owner,period,periodStart})=>{
   frames++
-  if(tick===2700){
+  if(period===2&&tick===periodStart){
    assert.deepEqual(players.map(p=>p.id).sort(),ids)
    assert.ok(players.every(p=>p.load>0))
    assert.equal(players.filter(p=>!p.side&&p.back).length,3)
@@ -31,7 +31,7 @@ const switched=play(...teams,seed,{
   if(owner)assert.equal(ball.x,owner.x)
  }
 })
-assert.equal(frames,5400)
+assert.equal(frames,switched.end*60)
 assert.ok(switched.decisions.every(count=>count>500))
 assert.equal(JSON.stringify(teams),snapshot)
 assert.throws(()=>play({...teams[0],players:teams[0].players.slice(1)},teams[1],seed))

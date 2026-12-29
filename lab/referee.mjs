@@ -25,3 +25,42 @@ export function shootout(teams,r){
   if(round>=5&&pen[0]!==pen[1])return {pen,penalties}
  }
 }
+
+// Um tick equivale a um segundo no relógio da partida. A placa é um mínimo.
+// Mantemos os segundos exatos para não somar minutos arredondados por ocorrência.
+export function periodClock(start,minutes){
+ const normalEnd=start+minutes*60
+ const losses={}
+ let lost=0,end=normalEnd
+ return {
+  start,normalEnd,losses,
+  get end(){return end},
+  get lost(){return lost},
+  count(second,reason,pending){
+   if(reason){
+    losses[reason]=(losses[reason]||0)+1
+    lost++
+   }
+   if(second>=normalEnd){
+    end=Math.max(end,normalEnd+60*Math.round(lost/60))
+    if(second===end&&pending)end+=60
+   }
+   return second===end
+  }
+ }
+}
+
+export function challenge(p,q,defenders){
+ const d=p.side?-1:1
+ const speed=Math.hypot(p.vx-q.vx,p.vy-q.vy)
+ const behind=(p.x-q.x)*d>.45&&p.vx*d>1
+ const distance=p.side?p.x:105-p.x
+ const box=distance<=16.5&&Math.abs(p.y-34)<=20.16
+ const clear=distance<25&&Math.abs(p.y-34)<12&&p.vx*d>2&&
+  !defenders.some(z=>z!==q&&!z.gk&&(z.x-p.x)*d>0&&Math.abs(z.y-p.y)<7)
+ const risk= Math.max(0,speed-5)/9+(behind ? .35 : 0)+q.load*.18
+ const foul=Math.max(.035,Math.min(.20,.059+risk*.052+(65-q.s.defend)*.00065))
+ const red=clear&&!box||risk>1.45
+ const yellow=red||clear||risk>.96||(q.fouls||0)>=2
+ return {box,foul,red,yellow}
+}

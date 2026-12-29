@@ -18,14 +18,16 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
  const {teams}=fixture(0)
  const original=structuredClone(teams)
  const tactical=app.liveWindow(...teams,{...fixtureOptions({draw:true}),seed:'plan',interactiveHalf:true})
- for(let minute=1;minute<=45;minute++){
+ let firstEnd=45
+ for(let minute=1;minute<=firstEnd;minute++){
   const chunk=tactical()
-  assert.equal(chunk.halftime,minute===45)
+  firstEnd=chunk.result.firstEnd
+  assert.equal(chunk.halftime,minute===firstEnd)
   assert.equal(chunk.result.events.at(-1).endSecond,minute*60)
  }
  const changed=tactical(false,{A:{formation:'3-5-2',strategy:{risk:.6,press:.4,width:0}}})
  assert.equal(changed.result.events.at(-1).formations[0],'3-5-2')
- assert.equal(changed.result.events.at(-1).minute,46)
+ assert.equal(changed.result.events.at(-1).minute,firstEnd+1)
  assert.deepEqual(teams,original)
  for(const mode of ['cup','league']){
   await t.test('Amistoso preserva os elencos e as competições em '+mode,()=>{
@@ -51,7 +53,7 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
   const advance=app.liveWindow(...teams,{...opts,interactiveHalf:true})
   const half=advance(true)
   assert.equal(half.halftime,true)
-  assert.equal(half.result.events.at(-1).endSecond,2700)
+  assert.equal(half.result.events.at(-1).endSecond,half.result.firstEnd*60)
   assert.throws(()=>advance(false),/intervalo/)
   const rest=advance(true,{})
   assert.ok(rest.complete)
@@ -60,7 +62,7 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
   assert.deepEqual(r.pen,league.pen)
   assert.deepEqual(app.compactResult(r).events,league.events)
   assert.equal(timeline.length,4*r.events.length+3*r.penalties.length)
-  assert.equal(r.events.filter(breakAfter).length,r.end===120?3:1)
+  assert.equal(r.events.filter(breakAfter).length,r.extraTimePlayed?3:1)
   let seconds=0
   for(const e of r.events){
    assert.equal(e.startSecond,seconds)
@@ -78,7 +80,7 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
   const report=app.studioReport(r,'copa',teams)
   assert.equal(Object.keys(r.clips).length,r.events.filter(e=>e.clipKey).length)
   for(const [,type,,,key] of report.marks)if(['goal','save','post'].includes(type))assert.ok(report.clips[key])
-  if(r.pen){found.add('pen');assert.equal(r.end,120)}
+  if(r.pen){found.add('pen');assert.equal(r.end-r.added,120)}
   if(i>=1&&found.size===2)break
  }
  assert.equal(found.size,2)

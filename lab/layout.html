@@ -56,7 +56,7 @@ function paint(){
   }
   card.querySelector('strong').textContent=a[k+46]+' × '+a[k+47]
   card.querySelector('span').textContent=g.labels[a[k+48]]
-  card.querySelector('time').textContent=Math.floor(j/60+1)+'′'
+  const m=Math.floor(j/60+1),half=i?g.firstEnd:45,local=m>half?m-half+45:m,limit=m>half?90:45;card.querySelector('time').textContent=(local>limit?limit+'+'+(local-limit):local)+'′'
  })
  $('seek').value=t*10000;$('progress').textContent=Math.round(t*100)+'%'
 }
