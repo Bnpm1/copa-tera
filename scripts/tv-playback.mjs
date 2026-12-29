@@ -96,13 +96,15 @@ try{
  await page.click('#join button[value=create]')
  await page.locator('#screen').waitFor()
  await host.evaluate(()=>{
-  window.frame=(seq,replay=false,banner='')=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',action:'Teste',replay,
+  window.frame=(seq,replay=false,banner='')=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',...(seq===1?{sync:{seconds:2699.95,rate:60,until:2700}}:{}),action:'Teste',replay,
    xy:Array.from({length:44},(_,i)=>50+i*10),ball:[500,250],owner:-1})
   frame(1,false,'VAR • EM ANÁLISE')
  })
  await page.getByText('1º tempo',{exact:true}).first().waitFor()
  await page.locator('#message.review-check').waitFor({timeout:5000})
  assert.equal(await page.locator('#message').textContent(),'VAR • EM ANÁLISE')
+ await page.waitForTimeout(300)
+ assert.equal(await page.locator('#clock').textContent(),'45:00')
  if(process.env.CAPTURE)await page.screenshot({path:'/tmp/tv390.png'})
  await page.waitForFunction(()=>window.digits.includes('3'))
  assert.equal(await page.evaluate(()=>window.digits.includes('99')),false)

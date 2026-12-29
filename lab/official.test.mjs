@@ -10,7 +10,7 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
   name:'official-test',
   transform(code,id){
    if(id.endsWith('/src/api-base.js'))return 'export const apiBase=""'
-   if(id.endsWith('/src/App.jsx'))return code+'\nexport {rememberField,studioReport,sampleRadar,compactResult}'
+   if(id.endsWith('/src/App.jsx'))return code+'\nexport {rememberField,studioReport,sampleRadar,compactResult,recordFriendly}'
   }
  }]})
  t.after(()=>server.close())
@@ -27,6 +27,21 @@ test('Copa e Liga usam a V2 com relógio, súmula e replay por lance',async t=>{
  assert.equal(changed.result.events.at(-1).formations[0],'3-5-2')
  assert.equal(changed.result.events.at(-1).minute,46)
  assert.deepEqual(teams,original)
+ for(const mode of ['cup','league']){
+  await t.test('Amistoso preserva os elencos e as competições em '+mode,()=>{
+   const data={teams,league:{clubs:structuredClone(teams),fixtures:{}},tournament:{games:[]},friendlyDraft:'draft',friendlies:[]}
+   const before=structuredClone(data)
+   const result=app.planLiveMatch(...teams,{...fixtureOptions({id:'amistoso',draw:true}),seed:'friendly'}).result
+   const saved=app.recordFriendly(data,{result,mode})
+   assert.deepEqual(data,before)
+   assert.equal(saved.teams,data.teams)
+   assert.equal(saved.league,data.league)
+   assert.equal(saved.tournament,data.tournament)
+   assert.equal(saved.friendlies[0].mode,mode)
+   assert.deepEqual(saved.friendlies[0].score,result.score)
+   assert.notEqual(saved.friendlyDraft,data.friendlyDraft)
+  })
+ }
  const found=new Set()
  for(let i=0;i<50;i++){
   const opts={...fixtureOptions({id:'copa',draw:false,extraTime:true}),seed:'official-'+i}

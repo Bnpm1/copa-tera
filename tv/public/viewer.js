@@ -1119,8 +1119,13 @@ function updateClock(now){
   const sync=current.sync
   let text=current.clock
   if(Number.isFinite(sync?.seconds)&&!current.pen&&!current.replay&&!info.finished){
-   const elapsed=info.paused?0:Math.max(0,Math.min(250,now-received+lag))
-   const estimate=sync.seconds+(sync.rate||0)*elapsed/1000
+   // O relé percorre dois trechos. No modo direto há só um.
+   const v2=Number.isFinite(sync.until)
+   const network=peerRtt!=null&&now-lastDirect<1000?peerRtt/2:lag+(info.hostRtt||0)/2
+   const elapsed=info.paused?0:Math.max(0,Math.min(250,now-received+(v2?network:lag)))
+   const predicted=sync.seconds+(sync.rate||0)*elapsed/1000
+   // Não antecipar o próximo lance ou inventar acréscimos durante o intervalo.
+   const estimate=v2?Math.min(predicted,sync.until):predicted
    // Avoid oscillation when a delayed packet follows an extrapolated clock.
    const period=current.period||current.half
    if(clockHalf!==period){clockHalf=period;clockFloor=sync.seconds}

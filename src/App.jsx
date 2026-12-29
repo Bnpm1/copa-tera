@@ -4761,7 +4761,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
     m.prior=c.playbackBudget?c.playbackBudget.slice(start,c.liveStep).reduce((a,b,i)=>a+presentationMs(c.timeline?.[start+i],b),0):LIVE_PHASE_MS.slice(0,c.phase).reduce((a,b)=>a+b,0);
     m.minuteBudget=c.playbackBudget?c.playbackBudget.slice(start,start+4).reduce((a,b,i)=>a+presentationMs(c.timeline?.[start+i],b),0):LIVE_MINUTE_MS;
    }
-   const elapsed=phaseElapsed??m.elapsed,prior=m.prior,minuteBudget=m.minuteBudget,span=c.event?.endSecond!=null?c.event.endSecond-c.event.startSecond:60,rawSecs=c.finished||c.penalty?c.endMinute*60:(c.event?.startSecond??(c.minute-1)*60)+span*clamp((prior+elapsed)/Math.max(1,minuteBudget),0,1),secs=rawSecs-(c.event?periodOffset(c.event)*60:0),label=c.penalty&&!c.finished?'PÊNALTIS':clockLabel(secs,c.period);m.sync={seconds:secs,rate:!c.paused&&!c.finished&&!c.penalty&&!replay&&!interval&&!celebrating&&phaseElapsed<budget?span*1000*(clock?.rate||1)/Math.max(1,minuteBudget):0};
+   const elapsed=phaseElapsed??m.elapsed,prior=m.prior,minuteBudget=m.minuteBudget,span=c.event?.endSecond!=null?c.event.endSecond-c.event.startSecond:60,rawSecs=c.finished||c.penalty?c.endMinute*60:(c.event?.startSecond??(c.minute-1)*60)+span*clamp((prior+elapsed)/Math.max(1,minuteBudget),0,1),secs=rawSecs-(c.event?periodOffset(c.event)*60:0),label=c.penalty&&!c.finished?'PÊNALTIS':clockLabel(secs,c.period);m.sync={seconds:secs,until:c.event?.endSecond,rate:!c.paused&&!c.finished&&!c.penalty&&!replay&&!interval&&!celebrating&&phaseElapsed<budget?span*1000*(clock?.rate||1)/Math.max(1,minuteBudget):0};
    updatePitchText(clockNode.current,label);updatePitchText(c.boardClock?.current,label);}
   const delta=(c.score?.[c.side]||0)-(c.score?.[1-c.side]||0);
   const level=delta===0&&c.minute>=85?'EMPATE NO FIM':delta===0?'EMPATE':delta===1&&c.minute>=80?'GOL DECISIVO':delta===1?'NA FRENTE':'GOL';
@@ -4933,6 +4933,14 @@ function historyMatches(d){if(matchIndex.has(d))return matchIndex.get(d);const e
 function nextReady(t,teams){return (t?.games||[]).find(g=>!g.result&&sides(g,t).length===2&&sides(g,t).every(id=>id&&validTeam(teamOf(teams,id))));}
 function editRoster(clubs,clubId,rows,formation,coach){if(formation&&!TACTICS[formation])throw Error('Formação inválida.');const club=teamOf(clubs,clubId);if(!club)return clubs;const existing=new Map(club.players.map(p=>[p.id,p]));const players=rows.map(row=>{const old=existing.get(row.id),name=row.name.trim(),pos=row.pos;if(!name||!POS.includes(pos))throw Error('Preencha nome e posição.');const detail=old?withDetails(old).detail:detailProfile(pos,Number(row.ovr)||55,row.id);const value=calculateOverall(pos,detail);const base=old||athlete(row.id,name,pos,value);return {...base,name,pos,heightCm:row.heightCm,weightKg:row.weightKg,foot:['E','D'].includes(row.foot)?row.foot:undefined,detail:[...detail],ovr:value,attrs:derivedAttrs(detail),skill:overallExact(pos,detail),aura:AURAS[SECTOR(pos)]};});if(new Set(players.map(p=>p.id)).size!==players.length)throw Error('Não é possível salvar atletas duplicados.');return clubs.map(t=>t.id===clubId?{...t,players,formation:formation||t.formation,coach:typeof coach==='string'?coach.trim().slice(0,100):t.coach}:t);}
 function cancelCup(data){const t=data.tournament;if(!t||t.games.every(g=>g.result))return data;const pool=resolveBetTickets(data.pool||emptyPool(),k=>k.startsWith('cup:'+data.edition+':'));return {...data,cupArchive:saveCupArchive(data),tournament:null,edition:data.edition+1,pool,cancelledCups:[{edition:data.edition,format:t.format,date:new Date().toISOString(),played:t.games.filter(g=>g.result).length,total:t.games.length},...(data.cancelledCups||[])]};}
+// Amistosos entram no histórico sem treinar ou desgastar os elencos.
+function recordFriendly(data,{result,mode,poolKey}){
+ return {...data,
+  pool:closeFriendlyPool(data.pool,poolKey,data.friendlyDraft,result),
+  friendlyDraft:uid(),
+  friendlies:[{...compactResult(result),mode},...data.friendlies]
+ }
+}
 function closeFriendlyPool(pool,key,draft,result){return resolveBetTickets(settlePool(pool,key,result),k=>k.startsWith('friendly:'+draft+':'));}
 function betMarkets(home,away,knockout){
  const p=chances({rates:goalRates(strength(home).ovr,strength(away).ovr)})
@@ -6656,7 +6664,11 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   s.stream.skipping=true;Paused(true);Batch('Calculando lances restantes…');s.stream.pump(Infinity);return
  }
  if(s.stream?.skipping)Batch('')
- completeRef.current=s.result.id;s.stream?.dispose();const r=s.result;rememberField(s);Session({...s,done:true});Paused(false);if(s.kind==='demo')return;if(s.kind==='friendly'){FriendlyResult(r);setData(d=>{const lg=s.mode==='league'&&d.league;const e=develop(lg?d.league.clubs:d.teams,r,lg?d.league.news:d.news,'Amistoso');return {...d,...(lg?{league:{...d.league,clubs:e.clubs,news:e.news}}:{teams:e.clubs,news:e.news}),pool:closeFriendlyPool(d.pool,s.poolKey,d.friendlyDraft,r),friendlyDraft:uid(),friendlies:[{...compactResult(r),mode:s.mode},...d.friendlies]};});}else if(s.mode==='league'){setData(d=>{const e=develop(d.league.clubs,r,d.league.news,`Temporada ${d.league.season} • Série ${s.div} • ${r.stage.replace(/^Série . • /,'')}`);return {...d,pool:settlePool(d.pool,s.poolKey,r),league:{...d.league,clubs:e.clubs,news:e.news,fixtures:{...d.league.fixtures,[s.div]:applyResult(d.league.fixtures[s.div],s.matchId,compactResult(r))}}};});}else{setData(d=>{if(!d.tournament?.games.some(g=>g.id===s.matchId&&!g.result))return d;const e=develop(d.teams,r,d.news,`Copa #${d.edition} • ${r.stage}`);return finishEdition({...d,teams:e.clubs,news:e.news,pool:settlePool(d.pool,s.poolKey,r),tournament:applyResult(d.tournament,s.matchId,r)});});}}
+ completeRef.current=s.result.id;s.stream?.dispose();const r=s.result;rememberField(s);Session({...s,done:true});Paused(false);if(s.kind==='demo')return;
+ if(s.kind==='friendly'){
+  FriendlyResult(r)
+  setData(d=>recordFriendly(d,s))
+ }else if(s.mode==='league'){setData(d=>{const e=develop(d.league.clubs,r,d.league.news,`Temporada ${d.league.season} • Série ${s.div} • ${r.stage.replace(/^Série . • /,'')}`);return {...d,pool:settlePool(d.pool,s.poolKey,r),league:{...d.league,clubs:e.clubs,news:e.news,fixtures:{...d.league.fixtures,[s.div]:applyResult(d.league.fixtures[s.div],s.matchId,compactResult(r))}}};});}else{setData(d=>{if(!d.tournament?.games.some(g=>g.id===s.matchId&&!g.result))return d;const e=develop(d.teams,r,d.news,`Copa #${d.edition} • ${r.stage}`);return finishEdition({...d,teams:e.clubs,news:e.news,pool:settlePool(d.pool,s.poolKey,r),tournament:applyResult(d.tournament,s.matchId,r)});});}}
  React.useLayoutEffect(()=>{
   if(!session||session.done||session.opening||session.interval)return
   // A skip may race an already requested minute. Recheck on every committed
