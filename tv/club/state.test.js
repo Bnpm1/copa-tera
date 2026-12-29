@@ -245,3 +245,19 @@ test('pontos corridos confere a classificação e aceita empate',()=>{
   report.table=pair.map(c=>[c.name,1,1,0,1,0,0,c.id])
   assert.equal(sendCup(s,'finish',{report}).state.phase,'closed')
 })
+
+test('W.O. não pode alterar uma vantagem de três ou mais, nem premiar o infrator',()=>{
+  const s=openCup(), report=structuredClone(s.report)
+  const [a,b]=s.clubs
+  const game=report.games[0]
+  game.forfeit={playedScore:[1,5],minute:77,team:a.id}
+  game.score=[0,3]
+  refused(()=>sendCup(s,'report',{report}),400)
+  game.score=[1,5]
+  report.championId=b.id
+  report.champion=b.name
+  const {archive}=sendCup(s,'finish',{report})
+  assert.deepEqual(archive.report.games[0].forfeit,game.forfeit)
+  game.forfeit.team=b.id
+  refused(()=>sendCup(s,'report',{report}),400)
+})

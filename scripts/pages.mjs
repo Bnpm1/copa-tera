@@ -1,7 +1,7 @@
 import {cpSync, readFileSync, writeFileSync} from 'node:fs'
 const edge=process.env.VITE_EDGE==='1'
 const api=edge?'/api':'https://tera-tv-tfy4.onrender.com'
-if(!edge)writeFileSync("dist/_routes.json",JSON.stringify({version:1,include:["/live"],exclude:[]}))
+if(!edge)writeFileSync("dist/_routes.json",JSON.stringify({version:1,include:["/live","/club/action"],exclude:[]}))
 cpSync('tv/public','dist/tv',{recursive:true,filter:path=>!path.endsWith('.test.js')})
 const html=readFileSync('tv/public/index.html','utf8')
 writeFileSync('dist/tv/index.html',html.replace('<head>',`<head><meta name="tera-api" content="${api}">`).replaceAll('href="/','href="/tv/').replaceAll('src="/','src="/tv/'))

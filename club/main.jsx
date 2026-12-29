@@ -1,3 +1,4 @@
+import { recoverTactics } from './recover-tactics.js'
 import { useDraft } from './useDraft'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -128,6 +129,7 @@ function Club({ session }) {
     { draft, setDraft, conflict, storageError, load, verify } = useDraft(session.uid, current, admin),
     team = draft || { ...current, groundName: current.groundName || stadiumNames[id] },
     stale = draft && draft.version !== current.version
+  const tacticsDraft = stale && recoverTactics(draft,current)
   const locked =
       state.frozen ||
       (!admin && state.blocked?.includes(id)) ||
@@ -335,7 +337,16 @@ function Club({ session }) {
           </section>
         )}
         {stale && (
-          <p className="warn">O clube foi atualizado. Descarte o rascunho para usar os dados atuais.</p>
+          <section className="warn" role="alert">
+            <p>O clube foi atualizado. O rascunho antigo está bloqueado para proteger o elenco e as notas atuais.</p>
+            {tacticsDraft && !conflict && <button disabled={busy} onClick={()=>{
+              if(!verify()||!confirm('Recuperar apenas formação, escalação e planos táticos? As outras alterações do rascunho serão descartadas. Confira antes de salvar.'))return
+              remember([])
+              forward([])
+              setDraft(tacticsDraft)
+              notify('Tática recuperada no rascunho. Confira e salve para publicar.')
+            }}>Recuperar tática com o elenco atual</button>}
+          </section>
         )}
         {page === 0 && editing && (
             <section className="club-form">
@@ -493,7 +504,7 @@ function Club({ session }) {
         {(draft || ((page < 2 || page === 5) && !current.confirmed)) && (
           <footer data-dirty={!!draft} data-stick>
             {draft && <Review {...{ current, team }} />}
-            {draft && !conflict && <button disabled={busy} onClick={clear}>Descartar rascunho</button>}
+            {draft && !conflict && <button disabled={busy} onClick={()=>{if(confirm("Descartar as alterações não salvas deste clube?"))clear()}}>Descartar rascunho</button>}
             {draft && <button disabled={locked} onClick={() => act({ action: 'edit', team }, clear)}>
               Salvar alterações
             </button>}

@@ -199,7 +199,7 @@ export default function Competitions({ state, team, badge, archive, run, admin, 
                       <small>Jogo {g.n}</small>
                       <span className="score-row">
                         <span>{g.names[0]}{crest(byName(g.names[0]))}</span>
-                        <b>{g.score?.join(' × ') || '×'}</b>
+                        <b>{g.score?.join(' × ') || '×'}{g.forfeit?' (W.O.)':''}</b>
                         <span>{crest(byName(g.names[1]))}{g.names[1]}</span>
                       </span>
                       {g.pen && <strong>Pênaltis {g.pen.join(' × ')}</strong>}

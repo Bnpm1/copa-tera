@@ -1,9 +1,14 @@
-import {liveWindow,planLiveMatch} from './App.jsx'
-let advance,prepared
+import {liveWindow,planLiveMatch,simulateLeague} from './App.jsx'
+let advance,prepared,sent=0
 self.onmessage=({data})=>{
  try{
   const {a,b,options,progressive,drain}=data
+  if(data.batch){
+   self.postMessage({result:simulateLeague(a,b,options)})
+   return
+  }
   if(progressive){
+   sent=0
    prepared=null
    advance=liveWindow(a,b,options)
   }
@@ -19,6 +24,13 @@ self.onmessage=({data})=>{
   // Only release buffers when the generator no longer needs the previous pose.
   const buffers=match.complete===false?[]:match.timeline.flatMap(f=>f.segments.flatMap(s=>
    s.xyz?[s.samples.buffer,s.xyz.buffer]:[s.samples.buffer]))
+  // Send each event once while streaming. Always return the authoritative
+  // full list at the final whistle, including amendments to earlier events.
+  if(match.complete===false){
+   const offset=sent
+   sent=match.result.events.length
+   match={...match,eventOffset:offset,result:{...match.result,events:match.result.events.slice(offset)}}
+  }
   self.postMessage(match,[...new Set(buffers)])
   if(match.complete===false)prepared=advance(false)
  }catch(err){self.postMessage({error:String(err)})}

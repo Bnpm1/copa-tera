@@ -14,8 +14,8 @@ function parse(raw, current) {
     const value = JSON.parse(raw)
     if (
       value?.id === current.id &&
-      value.version === current.version &&
-      value.players?.length === 11 &&
+      Number.isSafeInteger(value.version) && value.version <= current.version &&
+      Array.isArray(value.players) && value.players.length === 11 && value.players.every(p=>p?.id && Array.isArray(p.detail)) &&
       tacticalLineup(value).every((x) => x.player)
     )
       return recoverPrintDraft(value, current)

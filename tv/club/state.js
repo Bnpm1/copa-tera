@@ -1,5 +1,5 @@
 import { changePosition } from './position.js'
-import { fixtureIds } from './fixtures.js'
+import { fixtureIds, forfeitScore } from './fixtures.js'
 import { EDITION_ALIGNMENT, FIRST_TITLES } from './editions.js'
 import { randomUUID } from 'node:crypto'
 import { nameKey as key, cameFromPrint } from './names.js'
@@ -292,6 +292,12 @@ function report(s, r) {
     if (tied && r.format && r.format !== 'Pontos Corridos') check(game.pen, 'Falta a decisão por pênaltis.')
     const clubIds = fixtureIds(game, s.clubs)
     if (game.score) check(clubIds.every(Boolean) && clubIds[0] !== clubIds[1])
+    if (game.forfeit != null) {
+      const {playedScore,team,minute}=game.forfeit
+      const loser=clubIds.indexOf(team)
+      check(game.score && loser>=0 && validScore(playedScore) && Number.isSafeInteger(minute) && minute>0 &&
+        JSON.stringify(forfeitScore(playedScore,loser))===JSON.stringify(game.score),'W.O. inválido.')
+    }
     if (game.clubIds !== undefined) {
       check(Array.isArray(game.clubIds) && game.clubIds.length === 2 &&
         clubIds.every((id,i) => id ? s.clubs.find(c => c.id === id).name === game.names[i]

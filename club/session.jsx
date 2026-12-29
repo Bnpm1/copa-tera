@@ -30,8 +30,17 @@ import './access.css'
 
 const api = apiBase + '/club/'
 async function call(path, options) {
-  const res = await fetch(api + path, { ...options, signal: AbortSignal.timeout(45000) })
-  const data = await res.json()
+  const relay = path === 'action' && location.origin === 'https://copa-tera.pages.dev' &&
+    apiBase === 'https://tera-tv-tfy4.onrender.com'
+  let res, data
+  try {
+    res = await fetch(relay ? '/club/action' : api + path, { ...options, signal: AbortSignal.timeout(45000) })
+    data = await res.json()
+  } catch {
+    throw Error(path === 'action'
+      ? 'Sem confirmação do servidor. Confira os dados antes de repetir a ação.'
+      : 'Não foi possível abrir o TeraClub. Confira a conexão e tente novamente.')
+  }
   if (!res.ok) throw Error(data.error || 'Serviço indisponível.')
   return data
 }

@@ -40,7 +40,7 @@ details{margin-top:14px}summary{font-weight:700}
 .squads p{margin:4px;font-size:14px}.table div{padding:9px 16px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:9px}
 footer{padding:30px 0}
 body:fullscreen{overflow:auto;background:#080b19}
-@media(max-width:800px){.grid{grid-template-columns:1fr}ol{flex:auto;max-height:290px}.tools{flex-wrap:wrap;gap:6px}.tools span{flex-basis:100%}.art{opacity:.09}header{height:58px;gap:5px}.logo{font-size:19px}.logo svg{width:25px}#status,#audience{font-size:9px}.score{padding:14px 0;gap:4px}#stage{font-size:9px}.squads{font-size:13px;padding:7px}form{flex-direction:column;align-items:stretch}}
+@media(max-width:800px){.grid{grid-template-columns:1fr}ol{flex:auto;max-height:290px}.tools{flex-wrap:wrap;gap:6px}.tools span{flex-basis:100%}.art{opacity:.09}header{height:58px;gap:5px}.logo{font-size:19px}.logo svg{width:25px}#status,#audience{font-size:12px}.score{padding:14px 0;gap:4px}#stage{font-size:12px}.squads{font-size:13px;padding:7px}form{flex-direction:column;align-items:stretch}}
 #cup{margin:28px 0;border-top:1px solid var(--edge);padding-top:26px}
 .cupHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cupHead button{white-space:nowrap;font-size:13px;padding:10px}

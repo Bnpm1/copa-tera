@@ -20,7 +20,7 @@ export function reconcileCup(tournament, edition, report, clubs, sides) {
     if (published.some((id,j) => id && pair[j] !== id)) return 'conflict'
     if (g.result && !same(g.result.teams,pair)) return 'conflict'
     if (row.score) {
-      if (!same(pair,published) || !same(row.score,g.result?.score) || !same(row.pen,g.result?.pen))
+      if (!same(pair,published) || !same(row.score,g.result?.score) || !same(row.pen,g.result?.pen) || !same(row.forfeit,g.result?.forfeit))
         return 'conflict'
     } else {
       complete = false

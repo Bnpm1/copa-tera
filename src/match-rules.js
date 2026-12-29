@@ -150,3 +150,5 @@ export function goalCrossing(xyz, side) {
   }
   return 'wide';
 }
+
+export {forfeitScore} from '../tv/club/fixtures.js'

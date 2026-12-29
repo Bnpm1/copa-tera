@@ -256,7 +256,8 @@ export default function Import({ team, clubs, patch, send, run, tab, blocked, ad
           <p>Até 3 prints juntos contam como uma leitura. Renovação às 21h de Brasília.</p>
         </div>
         {usage && (!reset || seconds > 0 ? <div>
-          <p>{usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 no grupo</p>
+          <p>{usage.enabled ? 'Leituras de hoje' : 'IA desligada'} · {usage.used}/3 pessoais · {usage.total}/18 solicitações no grupo</p>
+          {usage.enabled && <p>Se a IA falhar, a vaga pessoal volta. O pedido ainda conta no limite diário do grupo.</p>}
           {reset && <>
             <p>{admin ? 'Administração usa apenas extras' : usage.reserved ? 'Sua reserva está disponível' : 'Reserva utilizada'} · {usage.extras}/5 extras restantes</p>
             {usage.pendingExtras > 0 && <p>Extras em fila · {usage.pendingExtras}</p>}

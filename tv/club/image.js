@@ -1,4 +1,5 @@
-import { daily, schedule } from './quota.js'
+import { randomUUID } from 'node:crypto'
+import { daily, reserveReading, settleReading } from './quota.js'
 import { POS, TACTICS, DETAIL_GROUPS, DETAIL_KEYS } from './model.js'
 import { check, ClubError } from './state.js'
 import { db, member } from './service.js'
@@ -43,6 +44,8 @@ export async function readImage(token, cmd, request = fetch) {
     typeof cmd.image === 'string' && cmd.image.length <= 700000 && /^\/9j\/[A-Za-z0-9+/]+=*$/.test(cmd.image),
     'Envie uma imagem JPEG menor.',
   )
+  const keyId = randomUUID()
+  const ref = db.doc('teraUsage/images')
   let club = null
   const pending = await db.runTransaction(async (tx) => {
     const user = await member(tx, token)
@@ -56,15 +59,26 @@ export async function readImage(token, cmd, request = fetch) {
       403,
     )
     club = user.club
-    const ref = db.doc('teraUsage/images')
     const usage = (await tx.get(ref)).data()
     const now = Date.now()
     const counter = daily(usage, now)
-    const result = schedule(counter, user.club || 'admin', token.uid, cmd, now)
+    const result = reserveReading(counter, user.club || 'admin', token.uid, cmd, now, keyId)
     tx.set(ref, counter)
     return result
   })
   if (pending) return pending
+  async function settle(names) {
+    await db.runTransaction(async tx => {
+      const counter = daily((await tx.get(ref)).data(),Date.now())
+      const applied = settleReading(counter,club || 'admin',keyId,!!names)
+      if (!applied) {
+        check(!names,'A reserva expirou. Tente novamente.',409)
+        return
+      }
+      if (names && club) tx.set(db.doc('teraImports/' + club), {names,at:Date.now()})
+      tx.set(ref,counter)
+    })
+  }
   try {
     const response = await request(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',
@@ -118,9 +132,13 @@ export async function readImage(token, cmd, request = fetch) {
     if (!Array.isArray(parsed?.players) || !parsed.players.length) throw new SyntaxError()
     const result = preview(parsed)
     // O presidente só pode aplicar nomes que saíram desta leitura.
-    if (club) await db.doc('teraImports/' + club).set({ names: result.players.map((p) => p.name).filter(Boolean), at: Date.now() })
+    const names = result.players.map(p=>p.name).filter(Boolean)
+    if (!names.length) throw new SyntaxError()
+    await settle(names)
     return result
   } catch (error) {
+    try { await settle(null) }
+    catch { throw new ClubError('Não foi possível confirmar a leitura. A reserva temporária vence em até um minuto.',503) }
     if (error instanceof ClubError) throw error
     if (error instanceof SyntaxError)
       throw new ClubError('O Gemini não retornou um elenco válido. Confira a imagem.', 422)

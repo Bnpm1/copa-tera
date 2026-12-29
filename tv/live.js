@@ -121,6 +121,7 @@ io.on('connection',(ws,req)=>{
      room={lines:[],lineNumber:0,quiet:false,lastPost:new Map(),viewers:new Set(),reports:new Map(),badges:new Map()};room.book=bank.createBook(room);rooms.set(id,room)
     }
     if(owner){
+     clearTimeout(room.expiry);room.expiry=null
      const prior=room.owner;room.owner=ws;prior?.close(4001)
      room.official=false
      isAdmin(data.token).then(ok=>{
@@ -267,12 +268,14 @@ io.on('connection',(ws,req)=>{
   if(!owner){bank.leave(ws);if(ws.peer)send(room.owner,{type:"leave",peer:ws.peer});room.viewers.delete(ws);count(room);return}
   if(room.owner!==ws)return
   room.owner=null;publish(room,{type:'offline'})
-  setTimeout(()=>{
+  clearTimeout(room.expiry)
+  room.expiry=setTimeout(()=>{
    if(rooms.get(id)===room&&!room.owner){
     room.book.close();rooms.delete(id);publish(room,{type:'end'})
     for(const client of room.viewers)client.close(1000)
    }
-  },90000).unref?.()
+  },180000)
+  room.expiry.unref?.()
  })
 })
 return {rooms,kick}

@@ -9,8 +9,11 @@ export function daily(previous, now) {
   const day = new Date(now).toISOString().slice(0, 10)
   const current = previous?.day === day ? previous :
     { day, total: 0, users: {}, last: previous?.last || 0 }
-  return { ...current, users: { ...current.users },
+  const counter = { ...current, users: { ...current.users }, holds: {...current.holds},
     queue: (current.queue || []).filter(entry => entry.until > now) }
+  for (const [id,hold] of Object.entries(counter.holds))
+    if (hold.until <= now) settleReading(counter,id,hold.key,false)
+  return counter
 }
 
 export function balance(counter, id, now) {
@@ -39,6 +42,7 @@ export function schedule(counter, id, uid, cmd, now) {
     if (own) queue.splice(index, 1)
     return { cancelled: true }
   }
+  check(!counter.holds?.[id], 'Aguarde a conclusão da leitura em andamento.', 409)
   const status = balance(counter, id, now)
   check(status.used < 3 && (status.reserved || status.extras > 0),
     'Limite de IA atingido. Use Ler neste aparelho ou aguarde até 21h de Brasília.', 429)
@@ -59,4 +63,18 @@ export function schedule(counter, id, uid, cmd, now) {
   counter.users[id] = status.used + 1
   counter.last = now
   return null
+}
+
+// The provider can charge an attempted request even on failure. Never refund
+// its daily cap. Reserve a personal slot while the provider is working.
+export function reserveReading(counter,id,uid,cmd,now,key) {
+  const pending = schedule(counter,id,uid,cmd,now)
+  if (!pending) counter.holds[id] = {key,until:now+60000}
+  return pending
+}
+export function settleReading(counter,id,key,success) {
+  if (!key || counter.holds?.[id]?.key !== key) return false
+  delete counter.holds[id]
+  if (!success) counter.users[id] = Math.max(0,counter.users[id]-1)
+  return true
 }

@@ -711,9 +711,9 @@ async function enter(id){
 }
 // Preserve an explicit opt-out before automatically resuming this tab.
 const directChoice=$('#direct')
-try{directChoice.checked=sessionStorage.getItem('tera-viewer-direct')!=='off'}catch{}
+try{directChoice.checked=sessionStorage.getItem('tera-viewer-direct')!=='off'}catch{directChoice.checked=true}
 directChoice.onchange=()=>{
- try{sessionStorage.setItem('tera-viewer-direct',directChoice.checked?'on':'off')}catch{}
+ try{sessionStorage.setItem('tera-viewer-direct',directChoice.checked?'on':'off')}catch{put('#notice','A preferência de conexão vale só até recarregar esta página.')}
 }
 // Atualizar a página mantém a sessão desta aba.
 if(panel.saved()&&valid(channel))enter(channel)
@@ -782,7 +782,7 @@ function fullTime(d,score,winner){
  box.dataset.end=key
  const side=i=>{const el=node('span','');el.append(badge(d.teams[i].id,d.teams[i].name),node('b',d.teams[i].name));el.dataset.won=winner===d.teams[i];return el}
  const board=node('div','');board.append(side(0),node('strong',d.score.join(' × ')),side(1))
- box.replaceChildren(node('small','FIM DE JOGO'),board)
+ box.replaceChildren(node('small',d.forfeit?'W.O. • MENOS DE SETE JOGADORES':'FIM DE JOGO'),board)
  if(d.pen)box.append(node('em','Pênaltis '+d.pen.join(' × ')))
  if(winner)box.append(node('i','Vitória · '+winner.name))
 }
@@ -1006,6 +1006,7 @@ function sampleHeat(d,now){
 function frame(d,fast=false){
  if(d.seq!=null&&d.seq<=sequence)return
  if(!info||d.match!==info.match||info.finished||info.intro)return
+ lastPacket=Date.now();attempt=0
  const now=performance.now()
  sampleHeat(d,now)
  if(d.seq!=null)sequence=d.seq
@@ -1301,7 +1302,7 @@ function connect(){
  function directPose(f){
   if(channelSocket!==socket||socket.readyState!==1)return
   // Late unordered packets must not postpone the recovery timer.
-  if(f.seq!=null&&f.seq<=sequence)return
+  if(!info||f.match!==info.match||info.finished||info.intro||(f.seq!=null&&f.seq<=sequence))return
   clearTimeout(watchdog);clearTimeout(retryPeer);retryPeer=null
   watchdog=setTimeout(()=>{
    if(info&&!info.paused&&!info.intro&&!info.finished)fallback()
@@ -1324,8 +1325,7 @@ function connect(){
   try{
    let d
    try{d=decode(JSON.parse(e.data))}catch{channelSocket.close();return}
-   if(d.type!=='pong')lastPacket=Date.now()
-   if(d.type==='frame'||d.type==='info')attempt=0
+   if(d.type==='info'){lastPacket=Date.now();attempt=0}
    if(d.type==='chatState'){syncChat(d);return}
    if(d.type==='reaction'){
     const line=historyLines.find(l=>l.id===d.id)
@@ -1401,13 +1401,13 @@ function connect(){
  }
  socket.onclose=()=>{
   clearTimeout(timeout)
+  clearTimeout(watchdog);clearTimeout(retryPeer)
   if(socket!==channelSocket)return
   if(!stopped){
    connectionNote.hidden=false
    stateText.textContent=navigator.onLine?'Sinal interrompido. Reconexão automática em andamento.':'Sem rede. A transmissão volta quando houver conexão.'
    reconnectNow.disabled=false
   }
-  clearTimeout(watchdog);clearTimeout(retryPeer)
   direct?.close();direct=null
   setChatPaused(true)
   if(!stopped)put('#chatStatus','Reconectando…')
