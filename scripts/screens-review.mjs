@@ -15,7 +15,7 @@ const server=await createServer({configFile:false,server:{hmr:false,host:'127.0.
   if(id.endsWith('/src/App.jsx'))return code.replace(' async function launch(a,b,g,quick,max,kind=',`
  if(location.search==='?host'){
   window.startGame=()=>launch(teams[0],teams[1],t.games[0],false,false)
-  window.game=()=>({step,sync,notice,cupBlocked,saved,synchronized,interval:session?.interval,firstEnd:session?.result?.firstEnd,paused,formation:session?.result?.events[Math.floor(step/4)]?.formations})
+  window.game=()=>({step,sync,notice,cupBlocked,saved,synchronized,interval:session?.interval,firstEnd:session?.result?.events.filter(e=>e.minute<=session.result.firstEnd).length,paused,formation:session?.result?.events[Math.floor(step/4)]?.formations})
  }
  async function launch(a,b,g,quick,max,kind=`).replace('opening:!quick&&kind', "opening:location.search!=='?host'&&!quick&&kind")
  .replace('Math.max(10,clock.remaining/clock.rate)',"location.search==='?host'?5:Math.max(10,clock.remaining/clock.rate)")

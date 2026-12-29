@@ -5,11 +5,11 @@ import { tacticalLineup, DETAIL_KEYS, mentality, TACTICS } from '../tv/club/mode
 import { randomStream } from '../src/engine-random.js'
 
 import {book,penalty,shootout} from './referee.mjs'
-import {LIVE} from '../src/match-rules.js'
+import {aerial,inspire,updateAura,saveReach} from './attributes.mjs'
 const middle=p=>!p.back&&!p.front&&!p.gk
 // Compress differences in each ability without reading the score or picking a winner.
 const fieldSkill=(v,k)=>{
- const slope={keeper:1,defend:.94,finish:.76,pass:.73,pace:.34,reaction:.38}[k]??.46
+ const slope={keeper:1,reflex:1,handling:1,dive:1,position:1,jump:1,physical:.9,defend:.94,finish:.76,pass:.73,pace:.34,reaction:.38}[k]??.46
  return 64+32*Math.tanh((v-64)*slope/32)
 }
 const dt=.1, half=2700, L=105, W=68, center=34, post=3.66
@@ -18,7 +18,10 @@ const dist=(a,b)=>Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2)
 const depth=(side,x)=>side?L-x:x
 const dir=side=>side?-1:1
 const normal=r=>r()+r()+r()-1.5
-const fields={pace:['acc','spd'],pass:['short','long','vis','cross','curve'],finish:['fin','att','pow','calm'],dribble:['dri','control','agi','bal','react'],defend:['mark','inter','tackle','slide','str'],keeper:['div','hand','ref','gpos'],reaction:['react','agi'],vision:['vis','short'],anticipation:['att','react']}
+const fields={
+ physical:['str','agg'],jump:['jump'],stamina:['sta'],cross:['cross','curve'],power:['pow'],
+ penalty:['pen','calm'],longShot:['lng'],reflex:['ref'],handling:['hand'],dive:['div'],position:['gpos'],
+ pace:['acc','spd'],pass:['short','long','vis','cross','curve'],finish:['fin','att','pow','calm'],dribble:['dri','control','agi','bal','react'],defend:['mark','inter','tackle','slide','str'],keeper:['div','hand','ref','gpos'],reaction:['react','agi'],vision:['vis','short'],anticipation:['att','react']}
 export function skills(p){
  const out={}
  for(const [key,attrs] of Object.entries(fields)){
@@ -36,7 +39,7 @@ function squad(t,side){
   const skill=skills(player)
   for(const k in skill)skill[k]=fieldSkill(skill[k],k)
   return {id:player.id,name:player.name,side,i,pos,back,front,gk:i===0,
-   base:x*.98,lane:y*.68,s:skill,load:0,decisions:0,action:'posição',next:0}
+   height:clamp(Number(player.heightCm)||179,140,220),base:x*.98,lane:y*.68,s:skill,load:0,decisions:0,action:'posição',next:0}
  })
 }
 function aim(p,x,y,action){
@@ -75,21 +78,16 @@ export function play(a,b,seed,options={}){
  const first=match.next()
  return match.next(options.onHalf?.(first.value.score)||{}).value
 }
-export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
+export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaMax=false}={},stepwise=false){
  const r=randomStream(seed),teams=[squad(a,0),squad(b,1)],all=teams.flat()
  if(new Set(all.map(p=>p.id)).size!==22)throw Error('IDs duplicados')
  const strategy=[a,b].map((t,i)=>t.gamePlans?.[[b,a][i].id]||t.strategy||{risk:mentality(t)*.55,width:0,press:0})
  const roster=all.slice()
- const ball={x:52.5,y:34},score=[0,0],events=[]
+ const ball={x:52.5,y:34,z:0},score=[0,0],events=[]
+ let limitTick=2*half,regular=null
  let owner,flight,tick=0,held=0,duelAt=0
  const emit=(type,player,other,passer)=>events.push({tick,minute:Math.floor(tick/60)+1,type,side:player.side,player:player.id,other:other?.id,passer:passer?.id,x:ball.x,y:ball.y,score:score.slice()})
  let pause=null,margin=null
- function inspire(p){
-  const key=p.gk?'keeper':p.back?'defend':p.front?'finish':'pass'
-  if(!p.aura)p.aura={key,base:p.s[key]}
-  p.s[key]=Math.min(99,p.aura.base+8)
-  p.until=tick+LIVE.aura.minutes*60
- }
  function waitFor(action,duration,restart){
   pause={action,end:tick+duration,restart}
   owner=null;flight=null
@@ -97,14 +95,15 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
  function award(p){
   score[p.side]++
   emit('goal',p)
-  inspire(p)
+  inspire(p,tick)
   kickoff(1-p.side)
  }
  function foul(p,q){
   const box=depth(q.side,p.x)<16.5&&Math.abs(p.y-34)<20.16
   emit('foul',q,p)
   if(r()<.29){
-   emit(book(q,r()<.035),q,p)
+   const direct=r()<.035;emit(book(q,direct),q,p)
+   if(q.out&&!direct)events.at(-1).secondYellow=true
    if(q.out){
     teams[q.side]=teams[q.side].filter(z=>z!==q)
     all.splice(all.indexOf(q),1)
@@ -114,8 +113,10 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   if(!box){
    waitFor('Falta',8,()=>{
     take(p)
-    if(depth(p.side,p.x)>79&&Math.abs(p.y-34)<16)send(p,{x:depth(p.side,L),y:34})
-    else emit('freeKick',p)
+    emit('freeKick',p)
+    const x=depth(p.side,p.x)
+    if(x>79&&Math.abs(p.y-34)<12)send(p,{x:depth(p.side,L),y:34})
+    else if(x>61)cross(p)
    })
    return
   }
@@ -131,12 +132,12 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   waitFor('Pênalti',24,()=>{
    const kick=penalty(p,gk,r)
    if(kick.success)award(p)
-   else{emit(kick.outcome==='save'?'save':'penaltyMiss',p,gk);take(gk)}
+   else{if(kick.outcome==='save')inspire(gk,tick);emit(kick.outcome==='save'?'save':'penaltyMiss',p,gk);take(gk)}
   })
  }
  function take(p){
   if(margin&&margin.player!==p)margin=null
-  owner=p;flight=null;held=tick;duelAt=tick+4;p.next=tick+2;p.decision=tick+3
+  ball.z=0;owner=p;flight=null;held=tick;duelAt=tick+4;p.next=tick+2;p.decision=tick+3
   ball.x=p.x;ball.y=p.y
   aim(p,p.x+dir(p.side)*2,p.y,'domínio')
  }
@@ -149,14 +150,22 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   const p=teams[side].at(-1)
   p.x=52.5;p.y=center;take(p)
  }
- function send(p,target,receiver){
-  const shot=!receiver,s=shot?p.s.finish:p.s.pass
-  const speed=shot?18+s*.095:13+s*.065
+ function send(p,target,receiver,header=false){
+  const shot=!receiver
+  const s=shot?(dist(p,target)>18?p.s.finish*.65+p.s.longShot*.35:p.s.finish):p.s.pass
+  const speed=shot?(header?12+p.s.physical*.07:18+p.s.power*.095):13+s*.065
   const angle=Math.atan2(target.y-p.y,target.x-p.x)
   const pressure=clamp((3-dist(nearest(teams[1-p.side],p),p))/3,0,1)
   const error=(shot ? .065 : .023)+(100-s)*(shot ? .0029 : .00083)+pressure*.055+p.load*.032
-  const theta=angle+normal(r)*error
+  const theta=angle+normal(r)*Math.max(.015,error)
   flight={p,receiver,shot,start:tick,vx:speed*Math.cos(theta),vy:speed*Math.sin(theta),target}
+  if(shot){
+   const endZ=clamp(1.1+normal(r)*(2.2-.014*s+pressure*.6),.08,4)
+   flight.endZ=endZ
+   flight.startZ=header?ball.z:.12
+   const time=(depth(p.side,L)-p.x)/flight.vx
+   flight.onTarget=time>0&&Math.abs(p.y+flight.vy*time-center)<post&&endZ<=2.44
+  }
   owner=null
   aim(p,p.x+dir(p.side)*2,p.y,shot?'finaliza':'passa')
   if(receiver){aim(receiver,target.x,target.y,'recebe');receiver.next=tick+1}
@@ -166,7 +175,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   const closest=nearest(men,p),space=dist(closest,p),x=depth(side,p.x)
   const goal={x:depth(side,L),y:34},range=dist(p,goal)
   const opening=gap(p,goal,men.slice(1))
-  const risk=strategy[side].risk
+  const risk=strategy[side].risk+(dramaMax ? .5 : 0)
   const shoot=!p.gk&&range<24+2*risk&&Math.abs(p.y-34)<15&&
    (range<10||opening>1.1&&range<16+p.s.finish*.053||tick-held>13&&range<21)
   if(shoot){
@@ -210,12 +219,17 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   const d=dir(p.side),x=depth(p.side,ball.x),mine=side===p.side
   const {risk,press,width}=strategy[p.side]
   if(p.gk){
+   if(flight?.high&&!mine&&depth(p.side,flight.target.x)<6+p.s.position*.03&&Math.abs(flight.target.y-center)<7){
+    aim(p,flight.target.x,flight.target.y,'sai do gol')
+    return
+   }
    const intercept=flight?.shot&&!mine&&flight.vx*d<0&&tick-flight.start>=Math.round(4-p.s.keeper*.03)
    const lineY=intercept?ball.y+flight.vy*(p.x-ball.x)/flight.vx:34+(ball.y-34)*.19
    const exit=!mine&&x<16&&Math.abs(ball.y-34)<14&&!intercept
    aim(p,depth(p.side,exit?Math.max(2,x*.55):clamp(x*.08,1.7,10)),clamp(lineY,30.4,37.6),exit?'fecha ângulo':intercept?'defende':'protege')
    return
   }
+  if(flight?.high&&(p===flight.marker||p===flight.receiver)){aim(p,flight.target.x,flight.target.y,'disputa aérea');return}
   if(flight?.receiver===p){aim(p,flight.target.x,flight.target.y,'recebe');return}
   if(!mine&&p.pos==='ZAG'&&p!==chaser){
    // Protect the inside channel while the nearest defender steps out.
@@ -271,9 +285,62 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   const gain=Math.min(1,(.68+p.s.dribble*.004)/(Math.hypot(ax,ay)||1))
   p.vx+=ax*gain;p.vy+=ay*gain
   p.x=clamp(p.x+p.vx*dt,.25,104.75);p.y=clamp(p.y+p.vy*dt,.25,67.75)
-  p.load=Math.min(1,p.load+Math.hypot(p.vx,p.vy)*dt/2400)
+  p.load=Math.min(1,p.load+Math.hypot(p.vx,p.vy)*dt/(1500+p.s.stamina*14))
+ }
+ function cross(p){
+  const attackers=teams[p.side].filter(q=>q!==p&&!q.gk)
+  if(!attackers.length){take(p);return}
+  const goal={x:depth(p.side,95),y:34}
+  const priority=q=>aerial(q,0,0)-dist(q,goal)*.013
+  attackers.sort((a,b)=>priority(b)-priority(a))
+  const target=attackers[0]
+  const zone={x:depth(p.side,94+normal(r)*5),y:34+normal(r)*8}
+  const marker=nearest(teams[1-p.side].slice(1),zone)
+  // A dead ball allows a forward and a marker to take up positions before delivery.
+  for(const q of [target,marker])if(q){
+   q.x=zone.x+(q===target?-1.6:1.6)*dir(p.side)
+   q.y=zone.y+(q===target?-1:1)
+   q.vx=q.vy=0
+   aim(q,zone.x,zone.y,'disputa aérea')
+  }
+  take(p)
+  const error=(110-p.s.cross)*.048
+  const end={x:zone.x+normal(r)*error,y:zone.y+normal(r)*error}
+  const duration=Math.max(9,Math.ceil(dist(p,end)/1.85))
+  flight={p,start:tick,high:true,duration,target:zone,receiver:target,marker,
+   vx:(end.x-p.x)/duration/dt,vy:(end.y-p.y)/duration/dt}
+  owner=null
+  emit('cross',p,target)
+ }
+ function highBall(){
+  const {p,duration,start,vx,vy,receiver}=flight
+  const u=(tick-start)/duration
+  ball.x+=vx*dt;ball.y+=vy*dt;ball.z=2*u+14*u*(1-u)
+  if(u<1)return
+  let winner,top=-Infinity
+  for(const q of all){
+   const range=dist(q,ball)
+   if(q===p||range>2.6)continue
+   const value=aerial(q,range,normal(r))+(q.gk ? .35 : 0)
+   if(value>top){winner=q;top=value}
+  }
+  if(!winner){
+   emit('passMiss',receiver,null,p)
+   flight={p,loose:true,vx:vx*.35,vy:vy*.35,start:tick}
+   ball.z=0
+  }else if(winner.side!==p.side){
+   emit('passMiss',receiver,winner,p)
+   emit(winner.gk?'claim':'clear',winner,p)
+   take(winner)
+  }else{
+   emit('pass',winner,winner,p)
+   emit('header',winner,null,p)
+   if(middle(p))inspire(p,tick)
+   send(winner,{x:depth(p.side,L),y:34+normal(r)*4},null,true)
+  }
  }
  function travel(){
+  if(flight.high)return highBall()
   const {p,receiver,shot,vx,vy,start,loose}=flight
   const dx=vx*dt,dy=vy*dt
   let hit=null,first=2
@@ -284,32 +351,43 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
    if(u>=first||dx*dir(p.side)>0&&fraction>=0&&fraction<u)continue
    const range=Math.hypot(q.x-ball.x-u*dx,q.y-ball.y-u*dy)
    const inBox=depth(q.side,q.x)<16.5&&Math.abs(q.y-34)<20
-   const reach=q.gk&&inBox ? .82+q.s.keeper*.0115+(q.s.keeper-64)*.006:q.side===p.side?1.35:.47+q.s.defend*.007
+   let reach=q.gk&&inBox ? .82+q.s.keeper*.0115:q.side===p.side?1.35:.47+q.s.defend*.007
+   if(shot){
+    const progress=clamp((tick-start-1+u)/(tick-start-1+fraction||1),0,1)
+    const z=flight.startZ+(flight.endZ-flight.startZ)*progress
+    if(q.gk&&inBox){
+     if(!flight.onTarget||flight.attempted)continue
+     if(u===1&&range>.55)continue
+     flight.attempted=true
+     reach=saveReach(q,(tick-start-1+u)*dt,z)
+    }else if(z>q.height/100+.08)continue
+   }
    if(range<reach){hit=q;first=u}
   }
   ball.x+=dx*Math.min(1,first);ball.y+=dy*Math.min(1,first)
+  if(shot){
+   const progress=clamp((tick-start-1+Math.min(first,1))/(tick-start-1+fraction||1),0,1)
+   ball.z=flight.startZ+(flight.endZ-flight.startZ)*progress
+  }
   if(hit){
    if(loose)emit('recovery',hit)
    else if(shot){
     emit(hit.gk?'save':'block',p,hit)
-    if(hit.gk)inspire(hit)
-    if(depth(p.side,ball.x)>88&&r()<.16){
+    if(hit.gk)inspire(hit,tick)
+    if(depth(p.side,ball.x)>88&&r()<(hit.gk?clamp(.42-hit.s.handling*.004,.04,.35):.16)){
      const corner={x:depth(p.side,104.7),y:ball.y<34?.3:67.7}
      const taker=nearest(teams[p.side].slice(1),corner)
      if(taker){
-      Object.assign(ball,corner);Object.assign(taker,corner)
+      ball.z=0;Object.assign(ball,corner);Object.assign(taker,corner)
       emit('corner',taker)
-      waitFor('Escanteio',10,()=>{
-       const target=nearest(teams[p.side],{x:depth(p.side,94),y:34},taker)
-       take(taker);send(taker,{x:target.x,y:target.y},target)
-      })
+      waitFor('Escanteio',10,()=>cross(taker))
       return
      }
     }
    }
    else emit(hit.side===p.side?'pass':'passMiss',hit.side===p.side?hit:receiver,hit,p)
    if(hit===receiver&&flight.margin!=null)margin={player:hit,delta:flight.margin}
-   if(!loose&&!shot&&hit.side===p.side&&middle(p)&&dist(hit,p)>18)inspire(p)
+   if(!loose&&!shot&&hit.side===p.side&&middle(p)&&dist(hit,p)>18)inspire(p,tick)
    take(hit);return
   }
   if(loose){
@@ -318,11 +396,11 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   }
   if(ball.x<=0||ball.x>=L||ball.y<0||ball.y>W||tick-start>32){
    const goalLine=depth(p.side,ball.x)>=L
-   const crossed=goalLine&&Math.abs(ball.y-dy*(1-fraction)-34)<post
-   if(shot&&goalLine&&Math.abs(Math.abs(ball.y-dy*(1-fraction)-34)-post)<.13){
+   const crossed=goalLine&&flight.endZ<=2.44&&Math.abs(ball.y-dy*(1-fraction)-34)<post
+   if(shot&&goalLine&&flight.endZ<=2.44&&Math.abs(Math.abs(ball.y-dy*(1-fraction)-34)-post)<.13){
     emit('post',p)
     ball.x=depth(p.side,L-.1)
-    flight={p,loose:true,start:tick,vx:-vx*.43,vy:vy*.6}
+    ball.z=0;flight={p,loose:true,start:tick,vx:-vx*.43,vy:vy*.6}
     return
    }
    if(shot&&crossed){
@@ -347,7 +425,8 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
   }
  }
  kickoff(0)
- for(;tick<2*half;tick++){
+ for(;tick<limitTick;tick++){
+  if(tick===5400||tick===6300){pause=null;kickoff(tick===5400?0:1)}
   if(tick===half){
    const plans=yield {score:score.slice(),events:events.slice()}
    pause=null
@@ -360,6 +439,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
     for(const p of teams[i]){
      const {pos,back,front,lane,base}=next.find(q=>q.id===p.id)
      Object.assign(p,{pos,back,front,lane,base})
+     if(p.aura)inspire(p,tick,p.until)
     }
     const plan=choice.strategy??{risk:mentality(choice)*.55,width:0,press:0}
     if(['risk','width','press'].some(k=>!Number.isFinite(plan[k])||Math.abs(plan[k])>1))throw Error('Estratégia inválida')
@@ -367,9 +447,9 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
    }
    kickoff(1)
   }
-  for(const p of all)if(p.aura&&tick>=p.until){p.s[p.aura.key]=p.aura.base;p.aura=null}
+  for(const p of all)if(p.aura)updateAura(p,tick)
   if(pause){
-   if(tick>=pause.end||tick===half-1||tick===2*half-1){
+   if(tick>=pause.end||tick===half-1||tick===5399||tick===6299||tick===limitTick-1){
     const restart=pause.restart;pause=null;restart()
    }
    frame()
@@ -404,21 +484,26 @@ export function* periods(a,b,seed,{onFrame,knockout=false}={},stepwise=false){
    ball.x=owner.x;ball.y=owner.y
    const q=nearest(teams[1-owner.side],owner)
    if(!owner.gk&&tick>=duelAt&&dist(q,owner)<1.35+(q.s.defend-64)*.012){
-    const win=clamp(.52+((q.gk?q.s.keeper:q.s.defend)-owner.s.dribble)*.0065+(owner.load-q.load)*.1,.12,.9)
+    const win=clamp(.52+((q.gk?q.s.keeper:q.s.defend)-owner.s.dribble)*.0065+(q.s.physical-owner.s.physical)*.002+(owner.load-q.load)*.1,.12,.9)
     if(!q.gk&&r()<.085)foul(owner,q)
-    else if(r()<win){emit('tackle',owner,q);if(q.back)inspire(q);take(q)}
+    else if(r()<win){emit('tackle',owner,q);if(q.back)inspire(q,tick);take(q)}
     else{emit('dribble',owner,q);duelAt=tick+8;aim(q,q.x-q.vx*.45,q.y,'superado');q.next=duelAt}
    }
   }else travel()
-  if(pause&&(tick===half-1||tick===2*half-1)){
+  if(pause&&(tick===half-1||tick===5399||tick===6299||tick===limitTick-1)){
    const restart=pause.restart;pause=null;restart()
   }
   frame()
   if(stepwise)yield tick
  }
  function frame(){
-  if(onFrame)onFrame({tick,ball,owner,players:roster,score,events,action:pause?.action})
+  if(tick===5399&&extraTime&&knockout&&score[0]===score[1]){
+   regular=score.slice()
+   limitTick=7200
+  }
+  if(onFrame)onFrame({tick,ball,owner,players:roster,score,events,action:pause?.action,limitTick,flight})
+
  }
  const kicks=knockout&&score[0]===score[1]?shootout(teams,r):{pen:null,penalties:[]}
- return {score,end:90,events,decisions:roster.map(p=>p.decisions),...kicks}
+ return {score,end:limitTick/60,regular,events,decisions:roster.map(p=>p.decisions),...kicks}
 }

@@ -1,7 +1,7 @@
 // Offline studio bridge. Pass the authenticated organizer's send function and
 // a local packet sink. No connection or publication is opened by this module.
 import {periods} from './continuous.mjs'
-import {tacticalLineup} from '../tv/club/model.js'
+import {tacticalLineup,squadNo} from '../tv/club/model.js'
 import {encoder} from '../tv/public/wire.js'
 
 export async function broadcast(clubs,seed,{matchId,windowId,index,run,version,send,waitForOrganizer,packet,knockout=false,pace=()=>new Promise(resolve=>setTimeout(resolve,100))}){
@@ -11,14 +11,14 @@ export async function broadcast(clubs,seed,{matchId,windowId,index,run,version,s
  let plans={},seen=0,seq=0,latest
  const shots=[0,0],held=[0,0],lines=[]
  const names=new Map(clubs.flatMap(t=>t.players.map(p=>[p.id,p.name])))
- const labels={goal:'Gol',review:'VAR em análise',var:'Gol anulado',penalty:'Pênalti',save:'Defesa',red:'Expulsão',yellow:'Cartão amarelo',corner:'Escanteio',post:'Trave',penaltyMiss:'Pênalti perdido'}
+ const labels={header:'Cabeçada',claim:'Saída do goleiro',clear:'Corte',goal:'Gol',review:'VAR em análise',var:'Gol anulado',penalty:'Pênalti',save:'Defesa',red:'Expulsão',yellow:'Cartão amarelo',corner:'Escanteio',post:'Trave',penaltyMiss:'Pênalti perdido'}
  function info(halftime=false,result=null){
   const {players,score,tick}=latest
   const teams=clubs.map((t,i)=>({
    id:t.id,name:t.name,color:t.color||['#1986ca','#ce7222'][i],bg:t.bg,
    formation:plans[t.id]?.formation||t.formation,
    players:tacticalLineup(t).map(({player},j)=>({
-    name:player.name,number:t.shirtNumbers?.[player.id]??player.number??j+1,pos:players[i*11+j].pos
+    name:player.name,number:squadNo(t,player,j),pos:players[i*11+j].pos
    }))
   }))
   push({type:'info',match:matchId,stage:'Laboratório',speed:1,score:score.slice(),teams,

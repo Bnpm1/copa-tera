@@ -1,0 +1,192 @@
+import {periods} from '../lab/continuous.mjs'
+import {tacticalLineup} from '../tv/club/model.js'
+
+const labels={goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
+const shots=new Set(['goal','shot','post','save','block','penaltyMiss','var'])
+const highlights=new Set([...shots,'red','yellow','foul','corner','claim','cross','freeKick'])
+const point=e=>({x:e.x*100/105,y:e.y*100/68})
+const sx=x=>25+x*950/105,sy=y=>25+y*500/68
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
+
+// Four presentation phases per commentary item. All positions come from the
+// actual simulation. Discontinuous restarts are cuts, never long interpolations.
+function phases(poses,event,ids,sides){
+ const count=poses.length
+ const frames=[]
+ const end=count-1
+ const split=[0,Math.floor(end*.32),Math.floor(end*.62),end,end]
+ for(let part=0;part<4;part++){
+  const lo=split[part],hi=split[part+1],steps=Math.max(1,hi-lo)
+  const samples=new Float32Array((steps+1)*ids.length*2)
+  const xyz=new Float32Array((steps+1)*3),owners=[],auras=[],actions=[]
+  for(let j=0;j<=steps;j++){
+   const q=poses[Math.min(hi,lo+j)]
+   samples.set(q.xy,j*ids.length*2);xyz.set(q.ball,3*j)
+   owners.push(q.owner);auras.push(q.aura);actions.push(q.action)
+  }
+  const duration=part===3?Math.min(240,Math.max(65,count*6)):Math.max(55,(hi-lo)*70)
+  const seg={duration,ids,sides,samples,xyz,samplesCount:steps,owners,auras,actions,
+   start:{owner:owners[0]},end:{owner:owners.at(-1)},kind:'continuous',label:part===3?labels[event.type]:'Bola em jogo'}
+  frames.push({duration,displayMs:duration,segments:[seg],continuous:true})
+ }
+ return frames
+}
+
+export function continuousSample(frame,ms){
+ const s=frame.segments[0],n=s.ids.length
+ const pos=clamp(ms/frame.duration,0,1)*s.samplesCount
+ const i=Math.min(s.samplesCount-1,Math.floor(pos)),mix=pos-i,j=Math.round(pos)
+ const read=(a,k,stride)=>Math.abs(a[k+stride]-a[k])>60?a[k+(mix>=.5?stride:0)]:a[k]+mix*(a[k+stride]-a[k])
+ const players={}
+ for(let m=0;m<n;m++){
+  const k=(i*n+m)*2
+  if(s.samples[(j*n+m)*2]>=0)players[s.ids[m]]={x:read(s.samples,k,2*n),y:read(s.samples,k+1,2*n)}
+ }
+ const ball={x:read(s.xyz,i*3,3),y:read(s.xyz,i*3+1,3),z:read(s.xyz,i*3+2,3)}
+ const owner=s.owners[j]
+ return {players,ball,owner,activeAura:s.auras[j],visualAction:s.actions[j]||s.label,
+  flight:owner?null:{height:ball.z,from:{x:s.xyz[i*3],y:s.xyz[i*3+1]},progress:mix,kind:ball.z>22?'cross':'shot'}}
+}
+
+export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
+ const clubs=[home,away],seed=opts.seed??crypto.randomUUID()
+ const ids=[],sides={},stats=[],byId=new Map(),formations=clubs.map(t=>t.formation)
+ clubs.forEach((t,side)=>{
+  for(const {player:p,pos} of tacticalLineup(t)){
+   ids.push(p.id);sides[p.id]=side
+   const row={id:p.id,name:p.name,pos,team:t.id,ovr:p.ovr,g:0,a:0,aura:0,shots:0,saves:0,key:0,yellow:0,red:0,fouls:0,knocks:0,minutes:0,rating:6,influence:0}
+   stats.push(row);byId.set(p.id,row)
+  }
+ })
+ const result={id:opts.id||crypto.randomUUID(),engineVersion:'tera-v2',stage:opts.stage||'Amistoso',edition:opts.edition,
+  final:!!opts.final&&!/Superior|Repescagem/i.test(opts.stage||''),teams:clubs.map(t=>t.id),
+  teamSnapshot:clubs.map(({id,name,formation,creator,color,bg})=>({id,name,formation,creator,color,bg})),
+  score:[0,0],pen:null,penalties:[],events:[],firstEnd:45,added:0,end:90,stats,drama:!!opts.drama,
+  dramaMax:!!opts.dramaMax,date:opts.startedAt||new Date().toISOString()}
+ let seen=0,clock=0,waiting=false,done=false,lastPass,penalty=false,changes,prior=null
+ const dismissed=[],auras=new Map()
+ let poses=[],timeline=[],marks=[],fallback
+ function onFrame(f){
+  const {tick,ball,players,owner,events}=f
+  clock=tick+1
+  if(f.limitTick===7200&&result.end!==120)Object.assign(result,{secondEnd:90,extraHalf:105,regular:f.score.slice(),end:120,extraTimePlayed:true})
+  let aura=null
+  for(const p of players)if(!p.out&&p.aura){
+   if(auras.get(p.id)!==p.until){byId.get(p.id).aura++;auras.set(p.id,p.until)}
+   if(!aura||p===owner)aura={id:p.id,sector:p.gk?'GOL':p.back?'ZAG':p.front?'ATA':'MEI'}
+  }
+  if(render){
+   const xy=new Float32Array(ids.length*2)
+   for(const [i,p] of players.entries()){
+    xy[i*2]=p.out?-1:sx(p.x);xy[i*2+1]=p.out?-1:sy(p.y)
+   }
+   poses.push({xy,ball:[sx(ball.x),sy(ball.y),ball.z*8],owner:owner?.id||null,aura,action:f.action})
+  }
+  for(;seen<events.length;seen++){
+   const e=events[seen],p=byId.get(e.player),other=byId.get(e.other)
+   if(e.type==='pass')lastPass=e
+   if(['passMiss','tackle','foul','recovery','corner','throw'].includes(e.type))lastPass=null
+   if(e.type==='penalty')penalty=true
+   if(e.type==='tackle')other.key++
+   if(e.type==='save')other.saves++
+   if(e.type==='foul')p.fouls++
+   if(e.type==='yellow')p.yellow++
+   if(e.type==='red'){p.red++;p.minutes=e.minute;dismissed.push(p.id);if(e.secondYellow)p.yellow++}
+   if(shots.has(e.type)){
+    p.shots++
+    if(e.type==='goal'){
+     p.g++
+     if(lastPass?.player===p.id&&lastPass.passer!==p.id&&tick-lastPass.tick<75){
+      e.assist=lastPass.passer;byId.get(e.assist).a++
+     }
+    }
+    e.penaltyKick=penalty;penalty=false;lastPass=null
+   }
+   if(highlights.has(e.type)){
+    if(['yellow','red'].includes(e.type)&&marks.at(-1)?.type==='foul')marks.pop()
+    marks.push(e)
+   }else if(labels[e.type])fallback=e
+  }
+  if(clock%60===0){
+   const actor=owner||f.flight?.p||players[0]
+   if(!marks.length)marks.push(fallback||{side:actor.side,type:'build',player:actor.id,x:ball.x,y:ball.y,score:f.score.slice(),minute:clock/60,tick})
+   let from=0
+   for(const [k,e] of marks.entries()){
+    const at=Math.max(from,e.tick%60),last=k===marks.length-1
+    const card=['yellow','red','foul'].includes(e.type)
+    const side=card?1-e.side:e.side,player=card?e.other:e.player,other=card?e.player:e.other
+    const name=byId.get(player)?.name||clubs[side].name
+    const subject=(card||e.type==='save')?byId.get(other)?.name:name
+    const pos=point(e)
+    const ev={minute:e.minute,side,player,other,name,type:e.type,score:e.score.slice(),dismissed:dismissed.filter(id=>byId.get(id).minutes<e.minute||marks.slice(0,k+1).some(z=>z.type==='red'&&z.player===id)),
+     firstEnd:45,secondEnd:result.secondEnd,extraHalf:result.extraHalf,formations:formations.slice(),changes,
+     from:result.events.at(-1)?.target||pos,to:pos,target:pos,passer:e.passer,assist:e.assist,assistName:byId.get(e.assist)?.name,
+     startSecond:clock-60+from,endSecond:last?clock:clock-60+Math.min(60,at+1),periodFinal:last,
+     text:labels[e.type]+' · '+subject+' ('+clubs[card||e.type==='save'?1-side:side].name+')'}
+    if(e.type==='red'||e.type==='yellow')ev.card=e.secondYellow?'secondYellow':e.type
+    if(e.penaltyKick)ev.penaltyKick=true
+    if(e.type==='freeKick')ev.directFreeKick=true
+    if(render){
+     const slice=poses.slice(from,at+1)
+     if(!slice.length)slice.push(poses[Math.min(59,at)])
+     if(prior)slice.unshift(prior)
+     if(shots.has(e.type)){
+      const lastPose=slice.at(-1)
+      slice[slice.length-1]={...lastPose,xy:slice.at(-2)?.xy||lastPose.xy,owner:null,
+       ball:[e.type==='goal'?(side?17:983):sx(e.x),sy(e.y),0]}
+     }
+     timeline.push(...phases(slice,ev,ids,sides))
+     prior=poses[Math.min(59,at)]
+    }
+    changes=undefined
+    result.events.push(ev)
+    from=Math.min(59,at+1)
+   }
+   result.score=f.score.slice()
+   for(const row of stats)if(!row.red)row.minutes=clock/60
+   marks=[];fallback=null;poses=[]
+  }
+ }
+ const game=periods(home,away,seed,{onFrame,extraTime:opts.extraTime,knockout:!opts.draw,dramaMax:opts.dramaMax},true)
+ function finish(r){
+  done=true
+  result.score=r.score;result.pen=r.pen
+  result.penalties=r.penalties.map(k=>({...k,name:byId.get(k.player).name,keeper:byId.get(k.keeper).name}))
+  if(render&&result.penalties.length)timeline.push(...penaltyFrames(result.penalties,dismissed))
+  for(const p of stats){
+   const i=sides[p.id],won=r.score[i]>r.score[1-i]||r.pen?.[i]>r.pen?.[1-i]
+   const clean=!r.score[1-i]&&['LE','LD','ZAG','GOL'].includes(p.pos)
+   const impact=p.g*1.12+p.a*.72+p.saves*.11+p.key*.08+Math.min(3,p.aura)*.08-p.yellow*.18-p.red*1.1
+   p.rating=+clamp(6.25+impact+(won?.4:0)+(clean?.45:0),3,10).toFixed(1)
+   p.influence=Math.round(p.rating+p.g*8+p.a*5+p.saves+p.key+(won?3:0))
+  }
+  result.mvp=stats.slice().sort((a,b)=>b.influence-a.influence||b.rating-a.rating)[0]
+ }
+ return function advance(drain=false,choices){
+  if(done)throw Error('Partida encerrada')
+  if(waiting&&!choices)throw Error('Aguardando decisões do intervalo')
+  timeline=[]
+  if(waiting){
+   changes=[]
+   clubs.forEach((t,i)=>{
+    if(choices[t.id]){
+     formations[i]=choices[t.id].formation
+     changes.push(t.name+' · '+formations[i])
+    }
+   })
+   waiting=false
+  }
+  do{
+   const step=game.next(choices)
+   choices=undefined
+   if(step.done){finish(step.value);break}
+   if(clock===2700&&typeof step.value==='number'){
+    game.next()
+    prior=null
+    if(opts.interactiveHalf){waiting=true;break}
+   }
+   if(!drain&&clock%60===0&&clock<result.end*60)break
+  }while(true)
+  return {result:done?result:{...result,events:result.events.slice(),stats:stats.map(p=>({...p}))},complete:done,halftime:waiting,timeline,playbackBudget:timeline.map(f=>f.displayMs||f.duration)}
+ }
+}

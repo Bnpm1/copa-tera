@@ -7,7 +7,7 @@ export function book(p,direct=false){
 }
 
 export function penalty(p,gk,r){
- const chance=Math.max(.55,Math.min(.91,.76+(p.s.finish-gk.s.keeper)*.004))
+ const chance=Math.max(.55,Math.min(.91,.76+((p.s.penalty??p.s.finish)*.65+p.s.finish*.35-gk.s.keeper)*.004))
  return penaltyFlight(chance,r)
 }
 export function shootout(teams,r){

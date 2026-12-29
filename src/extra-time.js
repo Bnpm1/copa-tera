@@ -46,6 +46,7 @@ export function clockLabel(seconds, period = 1) {
 }
 // Pausa mostrada depois do último lance de cada tempo.
 export function breakAfter(event) {
+  if (event?.periodFinal === false) return null
   // Nos pênaltis não há lance: a transmissão passa null.
   const {minute, firstEnd, secondEnd, extraHalf} = event || {};
   if (!minute) return null;

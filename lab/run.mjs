@@ -41,7 +41,7 @@ for(let n=+offset;n<+count;n+=+stride){
  }
  if(engine!=='current')Object.assign(row,metrics)
  if(engine==='continuous'){
-  for(const type of ['foul','yellow','red','penalty','corner','review','var'])row[type]=r.events.filter(e=>e.type===type).length
+  for(const type of ['foul','yellow','red','penalty','corner','review','var','save','header','cross','clear','claim'])row[type]=r.events.filter(e=>e.type===type).length
   const out=new Set()
   for(const e of r.events){
    assert.ok(!out.has(e.player)&&!out.has(e.other)&&!out.has(e.passer))
