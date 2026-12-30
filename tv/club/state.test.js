@@ -261,3 +261,22 @@ test('W.O. não pode alterar uma vantagem de três ou mais, nem premiar o infrat
   game.forfeit.team=b.id
   refused(()=>sendCup(s,'report',{report}),400)
 })
+
+test('descarta apenas sorteio vazio e mantém a mesma edição',async()=>{
+  const {reopenDraw}=await import('./restart-draw.js')
+  const s=openCup()
+  const next=reopenDraw(s,99)
+  assert.equal(next.phase,'preparation')
+  assert.equal(next.nextEdition,99)
+  assert.equal(next.report,null)
+  assert.deepEqual(next.clubs,s.clubs)
+  assert.deepEqual(next.archives,s.archives)
+  assert.deepEqual(next.titles,s.titles)
+  assert.notEqual(sendCup(next,'start',{report:s.report}).state.run,s.run)
+  assert.equal(reopenDraw(s,14),null)
+  assert.equal(reopenDraw({...s,halftime:{}},99),null)
+  assert.equal(reopenDraw({...s,channel:'live'},99),null)
+  assert.equal(reopenDraw(next,99),null)
+  s.report.games[0].score=[0,0]
+  assert.equal(reopenDraw(s,99),null)
+})
