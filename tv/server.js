@@ -70,10 +70,3 @@ setInterval(()=>{for(const ws of io.clients){
  ws.alive=false;ws.ping()
 }},20000).unref()
 server.listen(Number(process.env.PORT)||8899,'0.0.0.0',()=>console.log('TERA TV pronta'))
-
-// One-time repair restricted to the original draw and its pre-Cup snapshot.
-if (process.env.RENDER && process.env.TERA_PROJECT==='copatera-845ef') {
- const {restart14}=await import('./club/restart-draw.js')
- const {db}=await import('./club/service.js')
- restart14(db).then(status=>console.log('DrawRepair14',status)).catch(e=>console.error('DrawRepair14 failed',e.code||e.name))
-}
