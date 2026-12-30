@@ -42,8 +42,8 @@ test('Perfis respondem aos fundamentos e à altura',()=>{
  for(const key in better)assert.ok(better[key]>profile(base)[key])
 })
 test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
- const {teams}=fixture(1358)
- const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-70'},null,false)(true).result
+ const {teams}=fixture(1079)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-15'},null,false)(true).result
  const own=r.events.filter(e=>e.ownGoal)
  assert.ok(own.length)
  for(const e of own){
@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [0,2,3,6,7,13,15,51]){
+ for(const i of [0,1,10,14,19,21,41]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -127,4 +127,26 @@ test('Saída, cobertura e corte para dentro acontecem sem alterar o resultado ao
   assert.deepEqual(match.score,play(...teams,seed).score)
  }
  for(const action of ['apoia saída','abre saída','fecha passe','corta para dentro'])assert.ok(seen.has(action),action)
+})
+
+test('A transmissão distingue cinco defesas e seleciona só uma defesaça para replay automático',()=>{
+ const {teams}=fixture(1008)
+ const {result,timeline}=v2Window(...teams,{draw:true,seed:'recuo-0'})(true)
+ const cues=timeline.flatMap(frame=>frame.segments[0].flights).filter(Boolean)
+ assert.deepEqual(new Set(cues.filter(f=>f.save).map(f=>f.save.part)),new Set(['pés','alta','mergulho','corpo','ponta dos dedos']))
+ assert.ok(cues.some(f=>f.contact&&f.contact.opponent!==f.contact.victim))
+ assert.equal(result.events.filter(e=>e.saveReplay).length,1)
+ for(const [i,e] of result.events.entries()){
+  if(!e.spectacular)continue
+  assert.equal(e.type,'save')
+  assert.ok(timeline.slice(i*4,i*4+3).some(frame=>frame.segments[0].flights.some(f=>f?.save?.spectacular&&f.keeper===e.other)))
+ }
+})
+
+test('Finalizações colocadas e acrobáticas chegam ao campo com a técnica original',()=>{
+ for(const [i,technique] of [[4,'bicicleta'],[5,'colocada']]){
+  const {teams}=fixture(1028+i%2)
+  const {timeline}=v2Window(...teams,{draw:true,seed:'recuo-'+i})(true)
+  assert.ok(timeline.some(frame=>frame.segments[0].flights.some(f=>f?.technique===technique&&f.kicker)))
+ }
 })

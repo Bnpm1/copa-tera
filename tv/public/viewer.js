@@ -1135,7 +1135,7 @@ function paint(now){
   {...next,lift:mix(old.lift,next.lift)}:next?{...next,lift:next.lift*k}:old&&k<1?{...old,lift:old.lift*(1-k)}:null
  const m={players,stride:pose.stride&&{...pose.stride,id:pose.stride.id+1},rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
-  flight:flight?{jump,save:pose.save,from:{x:flight[0],y:flight[1]},height,curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null}:(jump||height?{from:{x:ball[0],y:ball[1]},height,jump,progress:k,kind:'landing'}:null),
+  flight:flight?{jump,technique:pose.technique,save:pose.save,from:{x:flight[0],y:flight[1]},height,curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null}:(jump||height?{from:{x:ball[0],y:ball[1]},height,jump,progress:k,kind:'landing'}:null),
   ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
  const id=Number(trackPlayer.value)
  // TV positions already include the change of ends. Estimate facing

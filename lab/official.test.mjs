@@ -55,8 +55,8 @@ test('Copa e Liga usam a V3 com relógio, súmula e replay por lance',async t=>{
   })
  }
  await t.test('Replay distingue o autor do gol contra e seu próprio goleiro',()=>{
-  const [home,away]=fixture(1358).teams
-  const {result,timeline}=app.planLiveMatch(home,away,{...fixtureOptions({draw:true}),seed:'copa-compare-v3-70'})
+  const [home,away]=fixture(1079).teams
+  const {result,timeline}=app.planLiveMatch(home,away,{...fixtureOptions({draw:true}),seed:'copa-compare-v3-15'})
   app.rememberField({result,timeline,home,away})
   const e=app.compactResult(result).events.find(x=>x.ownGoal)
   assert.ok(e?.ownGoal)

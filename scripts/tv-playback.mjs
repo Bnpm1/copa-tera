@@ -106,8 +106,8 @@ try{
    1:{sync:{seconds:2699.95,rate:60,until:2700}},
    4:{period:2,sync:{seconds:2759,until:2760,rate:60,ahead:[100,300,500,900,1200,1500,1800,2100]}}
   }
-  window.frame=(seq,replay=false,banner='')=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',...clocks[seq],action:'Teste',replay,
-   xy:Array.from({length:44},(_,i)=>50+i*10),ball:[500,250],owner:-1})
+  window.frame=(seq,replay=false,banner='',pose={})=>send({type:'frame',seq,banner,match:live.match,step:0,half:1,clock:'01:00',...clocks[seq],action:'Teste',replay,
+   xy:Array.from({length:44},(_,i)=>50+i*10),ball:[500,250],owner:-1,...pose})
   frame(1,false,'VAR • EM ANÁLISE')
  })
  await page.getByText('1º tempo',{exact:true}).first().waitFor()
@@ -139,14 +139,29 @@ try{
  assert.equal(await page.locator('#clock').textContent(),'46:04')
  await page.waitForFunction(()=>window.digits.includes('99'),null,{timeout:2000})
  // Simultaneous cues must survive the same displayed minute on the relay.
- for(const [id,type,title] of [[1001,'shot','PRA FORA!'],[1002,'aura','Aura ativada']]){
+ for(const [id,type,title] of [[1001,'shot','PRA FORA!'],[1002,'aura','Aura ativada'],[1003,'spectacular','DEFESAÇA!']]){
   await host.evaluate(({id,type})=>{
    const name=updated.teams[0].players[1].name
-   send({...updated,lines:[{id,type,name,side:0,minute:'2′',text:type}]})
+   send({...updated,lines:[{id,type:type==='spectacular'?'save':type,spectacular:type==='spectacular',name,side:0,minute:'2′',text:type}]})
   },{id,type})
   await page.locator('.event-notice.'+type+' strong').filter({hasText:title}).waitFor()
  }
- console.log('Chute para fora e aura na TV OK')
+ console.log('Chute para fora, aura e defesaça na TV OK')
+ // Render the added live poses on the spectator canvas through the real relay.
+ const scenes=[
+  {technique:'bicicleta',flight:[55,60,9,-1,null,0,31,1,-1,'shot']},
+  {save:{part:'ponta dos dedos',spectacular:true},flight:[55,60,12,-1,null,0,85,1,11,'shot']},
+  {reaction:{side:0,number:1,progress:.5},missed:true},
+  ...['A','B','C'].map(scorer=>({party:{side:0,number:1,level:'GOL',scorer,progress:.6},ball:[983,275]}))
+ ]
+ for(const [index,scene] of scenes.entries()){
+  const action='Cena '+index
+  await host.evaluate(({index,action,scene})=>frame(5+index,index===1,'',{...scene,action}),{index,action,scene})
+  await page.waitForFunction(a=>document.querySelector('#action').textContent===a,action,{timeout:4000})
+  await page.waitForTimeout(90)
+ }
+ await host.evaluate(()=>frame(11))
+ await page.waitForFunction(()=>document.querySelector('#action').textContent==='Teste')
  console.log('Viewer shirt 3 → 99 OK')
  console.log('Simulated direct loss to WebSocket OK')
  await page.click('#expand-field')
@@ -195,7 +210,7 @@ try{
   host.waitForFunction(()=>Boolean(window.radarState.review?.current?.tv),null,{polling:25}),
   host.locator('.film-strip button').first().click()
  ])
- await host.evaluate(()=>{send({...end,finished:false,review:true});frame(5,true)})
+ await host.evaluate(()=>{send({...end,finished:false,review:true});frame(16,true)})
  await page.waitForSelector('#screen.on-replay')
  await host.waitForFunction(()=>window.digits.includes('99'))
  await host.waitForFunction(()=>!window.radarState.review)

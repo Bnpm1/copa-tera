@@ -64,3 +64,17 @@ export function handlingRisk(keeper,speed,z,stretch,hidden){
   (hidden?.05:0)+keeper.load*.045
  return clamp(.10+(65-keeper.s.handling)*.004+difficulty,.035,.46)
 }
+
+// Transfer momentum along the contact normal, leaving tangential motion intact.
+export function duelImpact(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)
+ if(!len)return 0
+ const nx=dx/len,ny=dy/len
+ const closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny
+ if(closing<=0)return 0
+ const mass=p=>55+.35*p.s.physical+.15*(p.height-170)
+ const ma=mass(a),mb=mass(b),impulse=closing*1.1/(ma+mb)
+ a.vx-=impulse*mb*nx;a.vy-=impulse*mb*ny
+ b.vx+=impulse*ma*nx;b.vy+=impulse*ma*ny
+ return closing
+}

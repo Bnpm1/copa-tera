@@ -1,3 +1,36 @@
+# Fases 5, 6 e 7 do plano original
+
+Esta revisão segue a numeração do plano original. Os registros históricos mais abaixo chamam a primeira entrega de personalidade e física de fases 3 e 4.
+
+## 5. Personalidade
+
+A ficha explica a preferência de cada estilo. Os fundamentos atuais definem o estilo na posição, por isso a evolução dos atributos pode mudar o perfil sem trocar o traço de carreira. O finalizador oportunista persegue sobras perto da meta mesmo quando outro colega está mais próximo. O pivô protege a bola de costas ou em baixa velocidade. O armador procura mais passes para trás na área. Permanecem as preferências de dribladores, especialistas de longe e goleiros líberos.
+
+## 6. Física e fluidez
+
+Os desarmes com contato transferem impulso na direção da colisão levando em conta o porte dos jogadores. Acima de 6 m/s de aproximação, a bola sobra e os dois envolvidos precisam recuperar o equilíbrio. Há efeito invertido em colocadas de jogadores com curva alta, queda tardia em chutes potentes de longe e escolha de quem chega mais perto do gol para o cruzamento rasteiro de volta. O domínio orientado continua usando espaço, reação e drible.
+
+## 7. Transmissão
+
+O estúdio e a TV compartilham as poses de chute, cinco movimentos de defesa, reações às chances perdidas, três variantes de comemoração por nome e a ondulação da rede. Chutes para fora e bolas na trave não acionam a rede nas cenas identificadas. A defesa na ponta dos dedos exige velocidade, deslocamento lateral e extensão perto do limite. O aviso identifica o goleiro. A primeira defesaça acrescenta um replay com aproximação de quatro segundos a 1×. O filtro de defesaças reúne os lances marcados nas novas partidas. O tempo regulamentar de movimento permanece inalterado.
+
+## Comparação com d95cdd3
+
+Os comandos `node lab/audit-closing.mjs 300` e `node lab/audit-physics.mjs 300` repetem os mesmos 300 confrontos sintéticos. A taxa de defesas usa a soma de defesas e gols como denominador, incluindo gols contra.
+
+| Métrica | Antes | Depois |
+|---|---:|---:|
+| Gols por jogo | 3,47 | 3,68 |
+| Chutes por jogo | 25,04 | 25,03 |
+| Chutes de longe | 817 | 834 |
+| Cruzamentos rasteiros | 48 | 66 |
+| Taxa de defesas | 75,17% | 73,96% |
+| Perdas na saída | 14,61% | 14,24% |
+| Diferença de pelo menos dez chutes | 40 | 50 |
+| Empatados aos 75 sem novo chute | 0 de 76 | 1 de 64 |
+
+A média de gols e a quantidade de jogos com grande diferença de chutes aumentaram. Vale observar esses dois indicadores nos elencos reais. A comparação cobre o conjunto das mudanças e não isola o efeito de cada decisão.
+
 # Ajuste de goleiros e saída de bola
 
 O goleiro antecipa menos o canto do chute. Acima de 15 m/s, a velocidade da bola reduz gradualmente a parte do alcance lateral que passa de 60 cm. A redução nessa parte chega a 24% a partir de 25 m/s. O ajuste de velocidade preserva a cobertura central disponível e mantém as diferenças de reflexo, altura e impulsão.

@@ -50,7 +50,7 @@ export function continuousSample(frame,ms){
  const at=axis=>cut?s.xyz[j*3+axis]:read(s.xyz,k+axis,3)
  const ball={x:at(0),y:at(1),z:at(2)}
  const owner=s.owners[j]
- return {players,ball,owner,activeAura:s.auras[j],visualAction:s.actions[j]||s.label,
+ return {players,ball,owner,contact:s.flights[j]?.contact||null,activeAura:s.auras[j],visualAction:s.actions[j]||s.label,
   flight:!owner&&s.flights[j]?{...s.flights[j],height:ball.z}:null}
 }
 
@@ -86,6 +86,8 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
   const cue={from:origin,progress,kind:q.loose?'roll':q.high?'cross':q.shot?'shot':'pass'}
   if(!q.loose&&!q.deflector)cue.kicker=q.p.id
   if(q.shot&&q.onTarget&&progress>.32)cue.keeper=ids[q.p.side?0:11]
+  if(q.duel&&tick-q.start<=2)cue.contact={victim:q.duel.id,opponent:q.p.id}
+  if(q.shot)cue.technique=q.style
   if(q.wall)cue.wall=q.wall
   if(q.style==='cabeçada'&&progress<.36)cue.header={player:q.p.id,outcome:'shot'}
   if(q.high&&progress>.72)cue.jump={ids:[q.receiver,q.marker].filter(p=>p&&Math.hypot(p.x-ball.x,p.y-ball.y)<5).map(p=>p.id),lift:(progress-.72)/.28}
@@ -166,6 +168,13 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     if(e.type==='red'||e.type==='yellow')ev.card=e.secondYellow?'secondYellow':e.type
     if(e.penaltyKick)ev.penaltyKick=true
     if(e.direct||e.shotKind==='direct')ev.directFreeKick=true
+    if(e.saveMotion){
+     ev.saveMotion=e.saveMotion
+     if(e.spectacular){
+      ev.spectacular=true
+      ev.saveReplay=!result.events.some(q=>q.saveReplay)
+     }
+    }
     if(e.style)ev.style=e.style
     if(e.shotKind)ev.shotKind=e.shotKind
     if(e.ownGoal){ev.ownGoal=e.ownGoal;ev.player=null}
@@ -177,6 +186,20 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
       const lastPose=slice.at(-1)
       slice[slice.length-1]={...lastPose,xy:slice.at(-2)?.xy||lastPose.xy,owner:null,
        ball:[e.type==='goal'?(side?17:983):sx(e.x),sy(e.y),(e.z||0)*8]}
+     }
+     if(e.saveMotion){
+      const save={part:e.saveMotion,style:e.saveStyle||e.saveMotion,spectacular:e.spectacular}
+      // Animate the actual shot up to contact, without changing recorded coordinates.
+      const end=slice.length-1
+      const shot=slice[end-1]?.flight
+      if(shot?.kind==='shot'){
+       slice[end]={...slice[end],flight:{...shot,progress:1,keeper:other,save}}
+       for(let j=end-1;j>=0;j--){
+        const f=slice[j].flight
+        if(f?.kind!=='shot'||f.from!==shot.from)break
+        if(f.progress>=.25)slice[j]={...slice[j],flight:{...f,keeper:other,save}}
+       }
+      }
      }
      const tail=last?poses.slice(at+1):[]
      timeline.push(...phases(slice,ev,ids,sides,tail))

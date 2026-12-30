@@ -19,3 +19,16 @@ export function playingStyle(id,pos,s,height=179){
  if(pos==='VOL')options.push(['Marcador',s.defend+2])
  return options.reduce((a,b)=>b[1]>a[1]?b:a)[0]
 }
+
+export const styleNotes={
+ Finalizador:'Ataca sobras na área e prefere concluir quando vê uma abertura.',
+ 'Especialista de longe':'Arrisca de mais longe quando encontra um corredor livre.',
+ Armador:'Procura companheiros livres e passes para trás na área.',
+ Driblador:'Conduz mais e tenta superar o marcador no mano a mano.',
+ Pivô:'Oferece apoio de costas para o gol e protege a posse no contato.',
+ Cruzador:'Procura o cruzamento quando recebe aberto.',
+ Marcador:'Antecipa o deslocamento do adversário ao pressionar.',
+ 'Zagueiro construtor':'Procura passes verticais com a linha livre.',
+ 'Goleiro líbero':'Sai mais longe do gol para antecipar lançamentos.',
+ 'Defensor de linha':'Prioriza a cobertura da meta e encurta a distância perto do gol.'
+}

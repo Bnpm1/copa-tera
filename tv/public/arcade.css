@@ -231,3 +231,5 @@ body.mini-field #screen .field{
 }
 
 body.mini-field #screen:not(:fullscreen) .field #bug{opacity:1;left:2%;top:2%;font-size:clamp(11px,2.2vmin,21px)}
+.event-notice.spectacular{--accent:#55f4ff;background:linear-gradient(105deg,#074682,#0c1634);box-shadow:0 0 24px #25d5ff66}
+.event-notice.spectacular strong{color:#abfaff;font-size:clamp(18px,4.2cqw,34px)}

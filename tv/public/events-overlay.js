@@ -7,6 +7,7 @@ import {goalPhrase,goalOrder} from './goal-phrases.js'
 const kinds={
  shot:{title:'PRA FORA!',icon:'↗',ms:1450,rank:2},
  post:{title:'Na trave!',icon:'Ⅱ',ms:1550,rank:2},
+ spectacular:{title:'DEFESAÇA!',icon:'✋',ms:1750,rank:2},
  save:{title:'Defesa!',icon:'✋',ms:1050,rank:0},
  var:{title:'Gol anulado',icon:'×',ms:1900,rank:3},
  offside:{title:'Impedimento',icon:'⚑',ms:1350,rank:1},
@@ -21,8 +22,9 @@ const kinds={
 }
 export const auraNames={GOL:'Muralha lendária',ZAG:'Corte salvador',MEI:'Visão de jogo',ATA:'Instinto de artilheiro'}
 // Which notice a revealed match event deserves, if any.
-export function noticeFor({type,card,goal}){
+export function noticeFor({type,card,goal,spectacular}){
  if(goal||type==='goal')return 'goal'
+ if(type==='save'&&spectacular)return 'spectacular'
  if(type==='red')return 'red'
  if(card)return 'yellow'
  return Object.hasOwn(kinds,type)?type:null

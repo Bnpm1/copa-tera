@@ -6,7 +6,7 @@ import { randomStream } from '../src/engine-random.js'
 
 import {book,penalty,shootout,challenge,periodClock} from './referee.mjs'
 import {playingStyle,temperament} from './personality.mjs'
-import {aerial,inspire,updateAura,saveReach,screened,handlingRisk} from './attributes.mjs'
+import {aerial,inspire,updateAura,saveReach,screened,handlingRisk,duelImpact} from './attributes.mjs'
 import {profile,setPiece,arrangeWall,aerialStyle,closingPlan} from './choices.mjs'
 const middle=p=>!p.back&&!p.front&&!p.gk
 // Compress differences in each ability without reading the score or picking a winner.
@@ -247,6 +247,8 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    flight.arc=style==='cobertura'?3.25:direct&&style!=='rasteira'?1.9:header?0:clamp((dist(p,target)-12)*.045,0,.68)
    flight.bend=style==='curva'?Math.sign(target.y-34)*(.9+p.s.curve*.01):
     style==='colocada'||style==='de longe'?Math.sign(target.y-34)*clamp((p.s.curve-35)*.019,.1,1.25):0
+   if(style==='colocada'&&p.s.curve>=70&&Math.abs(p.y-34)>5)flight.bend*=-1
+   if(style==='de longe'&&p.s.power>70)flight.dip=clamp((p.s.power-70)*.025,0,.45)
    const endZ=style==='rasteira'?.16:clamp(1.18+normal(r)*(2.45-.014*s+pressure*.6),.08,4)
    flight.endZ=endZ
    flight.startZ=header?ball.z:.12
@@ -357,6 +359,10 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   aim(p,p.x+d*6,p.y+clamp((34-p.y)*.42,-5,5)+evade,evade?'dribla':'conduz')
  }
  function think(p,side,chaser,cover,offside){
+  if(flight?.loose&&p.style==='Finalizador'&&depth(p.side,ball.x)>86&&dist(p,ball)<12){
+   aim(p,ball.x+flight.vx*.36,ball.y+flight.vy*.36,'ataca a sobra')
+   return
+  }
   if(flight?.loose&&p===nearest(teams[p.side],ball)){
    aim(p,ball.x+flight.vx*.28,ball.y+flight.vy*.28,'rebote')
    return
@@ -496,10 +502,10 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   const target=attackers[0]
   const zone=open?{x:depth(p.side,clamp(depth(p.side,target.x)+4,83,99)),y:34+(target.y-34)*.65}:
    {x:depth(p.side,94+normal(r)*5),y:34+normal(r)*8}
-  const runner=open&&depth(p.side,p.x)>84&&attackers.find(q=>
+  const runner=open&&depth(p.side,p.x)>84&&attackers.filter(q=>
    depth(p.side,q.x)>78&&depth(p.side,q.x)<depth(p.side,p.x)&&
-   Math.abs(q.y-34)<13&&gap(p,q,teams[1-p.side])>1.25)
-  if(runner&&r()<.45){
+   Math.abs(q.y-34)<13&&gap(p,q,teams[1-p.side])>1.25).sort((a,b)=>dist(a,goal)-dist(b,goal))[0]
+  if(runner&&r()<(p.style==='Armador'?.72:.55)){
    const cutback={x:runner.x+runner.vx*.35,y:runner.y+runner.vy*.35}
    send(p,cutback,runner,false,'cruzamento rasteiro')
    emit('cross',p,runner);tag({style:'cruzamento rasteiro'})
@@ -579,7 +585,7 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   }
   const height=u=>{
    const t=clamp((age-1+u)/flight.duration,0,1)
-   return flight.startZ+(flight.endZ-flight.startZ)*t+flight.arc*arc(t)
+   return flight.startZ+(flight.endZ-flight.startZ)*t+(flight.arc+(flight.dip||0)*t)*arc(t)
   }
   // Finish the curve at the goal line even on a fractional last step.
   const remaining=flight.duration-age+1
@@ -588,6 +594,7 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   let hit=null,first=2,stretch=0
   const fraction=(depth(p.side,L)-ball.x)/(dx||.001)
   for(const q of all){
+   if(flight.duel&&age<=2&&(q===p||q===flight.duel))continue
    if(q===flight.releasedBy&&age<=flight.releaseTicks)continue
    if(flight.rebound&&ball.z>(q.gk?2.1:1.15))continue
    if(q===flight.deflector&&age<3||flight.drop&&ball.z>1)continue
@@ -628,12 +635,16 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
      const angle=normal(r)*11
      const nextY=vy+angle
      const onTarget=Math.abs(ball.y+nextY*time-34)<post&&flight.endZ<=2.44
-     flight={...flight,deflector:hit,start:tick,vy:nextY,arc:0,bend:0,startZ:ball.z,
+     flight={...flight,deflector:hit,start:tick,vy:nextY,arc:0,bend:0,dip:0,startZ:ball.z,
       duration:time/dt,onTarget,attempted:false,own:!flight.onTarget&&onTarget?hit:null}
      return
     }
     emit(hit.gk?'save':'block',p,hit)
     tag({style:strike.style,shotKind:strike.shotKind})
+    if(hit.gk){
+     const spectacular=stretch>.89&&Math.hypot(vx,vy)>19&&Math.abs(ball.y-hit.y)>.85
+     tag({saveMotion:spectacular?'ponta dos dedos':ball.z<.46?'pés':stretch<.46?'corpo':ball.z>1.55?'alta':'mergulho',spectacular})
+    }
     const risk=hit.gk?handlingRisk(hit,Math.hypot(vx,vy),ball.z,stretch,flight.screened):0
     if(hit.gk&&Math.abs(ball.y-center)>1.7)inspire(hit,tick)
     if(depth(p.side,ball.x)>88&&r()<(hit.gk?clamp(.57-hit.s.handling*.004,.08,.42):.22)){
@@ -801,10 +812,20 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    ball.x=owner.x;ball.y=owner.y
    const q=nearest(teams[1-owner.side],owner)
    if(!owner.gk&&tick>=duelAt&&dist(q,owner)<1.35+(q.s.defend-64)*.012){
-    const win=clamp(.52+((q.gk?q.s.keeper:q.s.defend)-owner.s.dribble)*.0065+(q.s.physical-owner.s.physical)*.002+(owner.load-q.load)*.1,.12,.9)
+    const win=clamp(.52-(owner.style==='Pivô'&&owner.vx*dir(owner.side)<=1?.055:0)+((q.gk?q.s.keeper:q.s.defend)-owner.s.dribble)*.0065+(q.s.physical-owner.s.physical)*.002+(owner.load-q.load)*.1,.12,.9)
     const call=challenge(owner,q,teams[q.side],rigor)
     if(!advantage&&!q.gk&&r()<call.foul)foul(owner,q,call)
-    else if(r()<win){emit('tackle',owner,q);if(q.back&&depth(q.side,q.x)<20)inspire(q,tick);take(q)}
+    else if(r()<win){
+     const impact=duelImpact(owner,q)
+     emit('tackle',owner,q)
+     if(q.back&&depth(q.side,q.x)<20)inspire(q,tick)
+     if(impact>6){
+      // A hard tackle knocks the ball free. Both players need to regain balance.
+      tag({style:'dividida'})
+      flight={p:q,loose:true,start:tick,duel:owner,vx:(owner.vx+q.vx)*.4+(owner.x-q.x)*4,vy:(owner.vy+q.vy)*.4+(owner.y-q.y)*4}
+      owner=null;link=null;margin=null
+     }else take(q)
+    }
     else{emit('dribble',owner,q);duelAt=tick+8;aim(q,q.x-q.vx*.45,q.y,'superado');q.next=duelAt}
    }
   }else travel()

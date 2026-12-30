@@ -290,18 +290,18 @@ function drawFlashes(ctx,t,busy){
 
 // Goal nets live in world coordinates and ripple when the ball arrives.
 const netHits=new WeakMap()
-function drawNets(ctx,canvas,ball,t,still,height=0){
+function drawNets(ctx,canvas,ball,t,still,height=0,miss=false){
  let hits=netHits.get(canvas)
  if(!hits)netHits.set(canvas,hits=[{at:-1e9,inside:false},{at:-1e9,inside:false}])
  ;[4,975].forEach((x,side)=>{
-  const state=hits[side],inside=ball.y>230&&ball.y<320&&height<24.4&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
+  const state=hits[side],inside=!miss&&ball.y>230&&ball.y<320&&height<24.4&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
   if(inside&&!state.inside){state.at=t;state.y=ball.y}
   state.inside=inside
-  const age=t-state.at,power=still||age>1100?0:Math.exp(-age/340)*9
+  const age=t-state.at,power=still||age>1100?0:Math.exp(-age/390)*12
   const bulge=(px,py)=>{
    const d=(py-(state.y??275))/34
    const back=side?(px-x)/21:1-(px-x)/21
-   return (side?1:-1)*power*Math.cos(age/48)*Math.exp(-d*d)*back
+   return (side?1:-1)*power*Math.cos((age-Math.abs(d)*55)/48)*Math.exp(-d*d)*back
   }
   ctx.save()
   ctx.fillStyle='#04101c8c';ctx.fillRect(x,228,21,94)
@@ -343,7 +343,7 @@ function camera(canvas,m){
  const ball={x:sceneX(m.ball.x),y:sceneY(m.ball.y)}
  const t=performance.now(),prev=replayCamera.get(canvas)
  const mix=prev?1-Math.exp(-clamp(t-prev.t,0,120)/117):1
- const target=m.flight?.kind==='shot'?1.49:1.24
+ const target=m.flight?.save?.spectacular?1.78:m.flight?.kind==='shot'?1.36+.22*clamp(m.flight.progress||0,0,1):1.24
  const zoom=prev?prev.zoom+(target-prev.zoom)*mix:1.14
  const path=m.flight?.from&&{x:sceneX(m.flight.from.x),y:sceneY(m.flight.from.y)}
  const ahead=path?clamp((ball.x-path.x)*.46,-78,78):0
@@ -534,7 +534,9 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const arena=arenaFor(canvas,ground,away);m.pitchTexture=arena.base
  const quiet=document.documentElement.classList.contains('quiet-view')||!!canvas.closest?.('[data-quiet="true"]')||(reducedMotion??=matchMedia('(prefers-reduced-motion: reduce)')).matches
  if(quiet&&m.tv)m={...m,tv:{...m.tv,party:null,beat:0,replayZoom:false}}
- const party=m.tv?.party;
+ const party=m.tv?.party
+ const reaction=!quiet&&!party&&m.tv?.reaction
+ const celebration=party?Array.from(party.scorer||'').reduce((v,ch)=>(31*v+ch.charCodeAt(0))>>>0,0)%3:0
  const tempo=m.tv?.beat||0;
 
  ctx.save();
@@ -554,9 +556,12 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    function distance(z){return Math.hypot(positions[z.id].x-x,positions[z.id].y-y)}
    positions={...positions};
    [scorer,...group].forEach((z,i)=>{
-    const p=positions[z.id],angle=i*2*Math.PI/Math.max(1,group.length),k=clamp((party.progress-i*.035)*1.42,0,1),f=k*k*(3-2*k);
+    const p=positions[z.id],angle=i*2*Math.PI/Math.max(1,group.length),k=clamp((party.progress-(i?.18+i*.035:0))*1.42,0,1),f=k*k*(3-2*k);
     positions[z.id]={x:p.x+f*(x+(i?(decisive?54:38)*Math.cos(angle):0)-p.x),y:p.y+f*(y+(i?(decisive?54:38)*Math.sin(angle):0)-p.y-Math.abs(Math.sin(24*k+party.progress*22+i))*6)};
    });
+   const lead=positions[scorer.id]
+   if(celebration===1)lead.y-=Math.max(0,Math.sin((party.progress-.42)*12))*17
+   if(celebration===2)lead.x+=Math.sin(ease*Math.PI)*(x<500?34:-34)
    const zoom=1+ease*(decisive?1.36:late?1.16:equal?.68:1.05);
    ctx.translate(-clamp(sceneX(positions[scorer.id].x)*zoom-500,0,1000*(zoom-1)),-clamp(sceneY(positions[scorer.id].y)*zoom-275,0,550*(zoom-1)));
    ctx.scale(zoom,zoom);
@@ -571,7 +576,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  for(const [x,y] of LAMPS)ctx.drawImage(arena.lamp,x-60,y-60,120,120)
  if(!still)drawFlashes(ctx,clockNow,!!party||waveAge<1)
  ctx.save();ctx.translate(ARENA.x,ARENA.y);ctx.scale(ARENA.k,ARENA.k)
- drawNets(ctx,canvas,m.ball,clockNow,quiet,m.flight?.height||0)
+ drawNets(ctx,canvas,m.ball,clockNow,quiet,m.flight?.height||0,m.tv?.missed)
  // Use already visible poses. Replay traces stop at the current sample.
  if(!party&&(c.highlight||m.tv?.replayZoom)){
   const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
@@ -712,6 +717,23 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  if(!gait||gait.size>48){gait=new Map();strides.set(canvas,gait)}
  const stamp=performance.now()
  let active=null;for(const z of c.specs){if(c.timeline&&!m.players[z.id])continue;const v=positions[z.id]||z.base;const selected=(c.highlight||m.owner||m.flight?.header?.player)===z.id,waiting=c.penalty&&z.p.pos!=='GOL'&&z.id!==c.penalty.player,r=waiting?9.5:smallPitch?18:15.5;ctx.beginPath();ctx.ellipse(v.x+3,v.y+6,r+1.5,r*.82,0,0,Math.PI*2);ctx.fillStyle='#02140c40';ctx.fill();ctx.beginPath();ctx.ellipse(v.x+2,v.y+4,r*.82,r*.66,0,0,Math.PI*2);ctx.fillStyle='#02140c4d';ctx.fill();if(!waiting){ctx.beginPath();ctx.ellipse(v.x,v.y+7,r+7,r*.86,0,0,Math.PI*2);ctx.strokeStyle=c.kits[z.i].tint;ctx.globalAlpha=.8;ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=1}const kit=c.kits[z.i],keeper=z.p.pos==='GOL'
+ const saluting=party&&z.i===party.side&&z.j===party.number
+ const disappointed=reaction&&z.i===reaction.side&&z.j===reaction.number
+ if(saluting||disappointed){
+  const t=saluting?party.progress:reaction.progress
+  const lift=saluting?clamp(t*6,0,1):Math.sin(Math.PI*t)
+  ctx.save();ctx.translate(v.x,v.y);ctx.lineCap='round'
+  for(const sign of [-1,1]){
+   const raised=saluting&&celebration===1&&sign<0
+   const reach=disappointed?6:celebration===0?27:raised?19:13
+   const y=disappointed?-17:celebration===0?-3:raised?8:-24
+   ctx.strokeStyle=kit.tint;ctx.lineWidth=6
+   ctx.beginPath();ctx.moveTo(sign*7,0);ctx.lineTo(sign*19,y*lift*.45)
+   ctx.lineTo(sign*reach,y*lift);ctx.stroke()
+   circle(sign*reach,y*lift,3.7,'#ffd2a7','#192235')
+  }
+  ctx.restore()
+ }
  const f=m.flight,u=f?.progress
  const jump=f?.jump?.ids?.includes(z.id)||f?.header?.player===z.id||f?.wall?.standing?.includes(z.id),dive=keeper&&f?.keeper===z.id,kick=!jump&&(f?.kind==='shot'||f?.kind==='pass'||f?.kind==='cross')&&u<.49&&f.kicker===z.id
  const slide=f?.wall?.low===z.id||f?.kind==='slide'&&f.kicker===z.id
@@ -800,7 +822,8 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
     limb(0,sign*7,reach*.5,sign*13+hand.shift*t*.5,reach,y,kit.keeper)
     continue
    }
-   const reach=dive?(f.save?.part==='corpo'?7:f.save?.part==='pés'?5:f.save?.style==='ponta dos dedos'?28:23)*stretch:4
+   const part=f.save?.part
+   const reach=dive?(part==='corpo'?7:part==='pés'?5:part==='ponta dos dedos'?(sign>0?30:12):part==='alta'?26:f.save?.style==='espalmada'?25:21)*stretch:4
    limb(0,sign*7,reach*.5-3,sign*14,reach+3,sign*(18+(jump?5:-10)*stretch),keeper?kit.keeper:kit.tint)
   }
   if(slide||dive){
@@ -812,7 +835,8 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    // A locked ankle drives a shot. A pass opens the hip and presents the instep.
    const shot=f.kind==='shot',cross=f.kind==='cross'
    const t=clamp(u/.49,0,1),swing=Math.sin(Math.PI*Math.sqrt(t)),plant=1-t*t
-   const angle=(shot?2.38:1.84)-(shot?2.93:cross?2.32:1.8)*swing
+   const placed=f.technique==='colocada',acrobatic=['voleio','bicicleta'].includes(f.technique)
+   const angle=(shot?2.38:1.84)-(acrobatic?3.7:placed?2.4:shot?2.93:cross?2.32:1.8)*swing
    const knee=6+7*swing,side=shot?6:9
    limb(2,5,knee,side,knee+13*Math.cos(angle),side+11*Math.sin(angle),kit.ink)
    limb(-3,-4,-2,-9,-6+plant*9,-11,kit.ink)
@@ -822,7 +846,9 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
    for(const side of [-1,1])limb(-2,side*4,3,side*9,-8-6*stretch,side*10,kit.ink)
    circle(11+stretch*3,0,6,kit.trim,'#0b1425')
   }
-  ctx.rotate(-aim);ctx.rotate((slide?1.2:dive?1.08:jump?.18:-.38)*stretch);ctx.translate(-v.x,-v.y)
+  const lean=dive?({corpo:.12,'pés':.49,alta:.7,'ponta dos dedos':1.36}[f.save?.part]??1.08):
+   f.technique==='bicicleta'?-2.45:f.technique==='voleio'?-.95:f.technique==='colocada'?-.21:-.38
+  ctx.rotate(-aim);ctx.rotate((slide?1.2:jump?.18:lean)*stretch);ctx.translate(-v.x,-v.y)
  }
  const dye=keeper?kit.keeper:kit.tint,ink=keeper?kit.keeperInk:kit.ink
  const number=String(z.number??z.p?.number??z.j+1)
