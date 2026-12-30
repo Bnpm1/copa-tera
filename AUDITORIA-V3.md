@@ -1,3 +1,33 @@
+# Fases 3 e 4 — estilos, bola e goleiros
+
+O traço de carreira permanece ligado ao jogador. O estilo combina esse traço, os fundamentos, a altura e a posição. A ficha mostra o estilo na posição de origem. O motor usa a posição escalada e recalcula o estilo em mudanças de formação no intervalo. As preferências alteram decisões com e sem bola, sem garantir o resultado de cada lance.
+
+Finalizadores priorizam a conclusão. Especialistas de longe arriscam de uma distância maior quando há espaço. Armadores, dribladores e cruzadores dão mais peso à sua especialidade. Pivôs oferecem apoio de costas para o gol, marcadores antecipam a pressão e zagueiros construtores procuram passes progressivos. Goleiros líberos podem antecipar lançamentos mais longe da meta.
+
+A bola ganha curva nos chutes colocados e de longe. Há domínio orientado, cruzamento rasteiro para quem chega atrás e rebote com altura e perda de velocidade. A visão encoberta atrasa a reação do goleiro. O alcance depende também da velocidade de deslocamento. Potência, altura, extensão da defesa, cansaço e habilidade de encaixe influenciam as sobras. Após espalmar, o goleiro precisa esperar três passos da simulação para tentar recuperar a bola. Na defesa em dois tempos são dois passos.
+
+## Comparação com 55f1f5f
+
+Rode `node lab/audit-physics.mjs 300` e `node lab/audit-closing.mjs 300` nas duas versões, copiando o primeiro script desta revisão para a anterior. Os 300 confrontos sintéticos usam as mesmas sementes. Uma mudança de decisão pode alterar todos os lances seguintes. A amostra mede o conjunto das alterações e não prevê o resultado de uma edição real.
+
+| Métrica | Fases 1 e 2 | Fases 3 e 4 |
+|---|---:|---:|
+| Chutes por partida | 27,77 | 26,09 |
+| Gols por partida | 3,37 | 3,02 |
+| Finalizações classificadas como “de longe” | 689 | 820 |
+| Partidas com diferença de dez ou mais chutes | 61 | 46 |
+| Empatados aos 75 sem novo chute | 0 de 68 | 0 de 78 |
+| Perdas na saída | 15,02% | 16,69% |
+| Defesas | 3.842 | 3.546 |
+| Espalmadas | 395 | 459 |
+| Recuperações por outro jogador após espalmada | 0 | 257 |
+| Dessas recuperações, pelo ataque | 0 | 138 |
+| Cruzamentos rasteiros identificados | 0 | 48 |
+
+A recuperação precisa ser o evento seguinte à espalmada e ocorrer em até 20 passos da simulação. Ela não implica chute nem gol. O teste também verifica coordenadas finitas, altura não negativa e concordância entre gols registrados e placar.
+
+Houve mais chutes de longe e menos jogos com grande diferença de finalizações. O total de chutes e a média de gols caíram. As defesas por partida diminuíram, mas a proporção de defesas entre defesas e gols subiu de 79,2% para 79,7%. Essa aproximação inclui gols contra. A amostra não demonstra que ficou mais fácil marcar. Vale acompanhar as perdas na saída e separar defesas por distância e ângulo na próxima avaliação.
+
 # Fases 1 e 2 — ataque, saída de bola e pressão
 
 O recuo de quem vence continua aos 75 minutos. Com empate, a circulação cautelosa agora exige risco baixo, pouca pressão, corredor fechado e recuperação recente. Na Liga, da rodada 29 à 38, a classificação anterior à rodada ajusta o risco gradualmente conforme a distância em pontos para título, acesso e queda. Esse ajuste só atua nos 15 minutos finais com empate em jogos que admitem empate. A lógica de movimentação vale também para o mata-mata.

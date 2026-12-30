@@ -5,7 +5,8 @@ import { tacticalLineup, DETAIL_KEYS, mentality, TACTICS } from '../tv/club/mode
 import { randomStream } from '../src/engine-random.js'
 
 import {book,penalty,shootout,challenge,periodClock} from './referee.mjs'
-import {aerial,inspire,updateAura,saveReach} from './attributes.mjs'
+import {playingStyle,temperament} from './personality.mjs'
+import {aerial,inspire,updateAura,saveReach,screened,handlingRisk} from './attributes.mjs'
 import {profile,setPiece,arrangeWall,aerialStyle,closingPlan} from './choices.mjs'
 const middle=p=>!p.back&&!p.front&&!p.gk
 // Compress differences in each ability without reading the score or picking a winner.
@@ -38,8 +39,9 @@ function squad(t,side){
  return slots.map(({player,pos,x,y},i)=>{
   const back=['ZAG','LD','LE'].includes(pos),front=['ATA','PE','PD','CA'].includes(pos)
   const skill=skills(player)
+  const style=playingStyle(player.id,pos,skill,player.heightCm)
   for(const k in skill)skill[k]=fieldSkill(skill[k],k)
-  return {id:player.id,name:player.name,side,i,pos,back,front,gk:i===0,
+  return {id:player.id,name:player.name,side,i,pos,back,front,style,trait:temperament(player.id),gk:i===0,
    height:clamp(Number(player.heightCm)||179,140,220),base:x*.98,lane:y*.68,s:skill,load:0,decisions:0,action:'posição',next:0}
  })
 }
@@ -233,18 +235,23 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   const error=(shot ? .065 : .023)+(100-s)*(shot ? .0029 : .00083)+pressure*.055+p.load*.032
   const factor=shot&&!direct&&!header&&dist(p,target)>17?1.38:direct ? .71 : style==='cabeçada' ? .91 : style==='bicicleta' ? 1.35 : style==='colocada' ? .91 : 1
   const theta=angle+normal(r)*Math.max(.015,error*factor)
-  flight={p,receiver,shot,style,start:tick,vx:speed*Math.cos(theta),vy:speed*Math.sin(theta),target}
+  // Open-play shots travel immediately. Headers and set pieces start moving next tick.
+  flight={p,receiver,shot,style,start:tick-(shot&&!header&&!direct?1:0),vx:speed*Math.cos(theta),vy:speed*Math.sin(theta),target}
   if(shot){
    const inside=depth(p.side,p.x)>=88.5&&Math.abs(p.y-34)<=20.16
    strike={shotKind:direct?'direct':header?(style==='cabeçada'?'header':style):inside?'inside':'outside',style}
-   flight.arc=style==='cobertura'?3.25:direct&&style!=='rasteira'?1.9:0
-   flight.bend=style==='curva'?Math.sign(target.y-34)*(.9+p.s.curve*.01):0
+   const keeper=teams[1-p.side][0]
+   flight.screened=screened(p,keeper,all)
+   flight.readError=normal(r)*clamp((100-keeper.s.position)*.009+keeper.load*.16,.05,1)
+   flight.arc=style==='cobertura'?3.25:direct&&style!=='rasteira'?1.9:header?0:clamp((dist(p,target)-12)*.045,0,.68)
+   flight.bend=style==='curva'?Math.sign(target.y-34)*(.9+p.s.curve*.01):
+    style==='colocada'||style==='de longe'?Math.sign(target.y-34)*clamp((p.s.curve-35)*.019,.1,1.25):0
    const endZ=style==='rasteira'?.16:clamp(1.18+normal(r)*(2.45-.014*s+pressure*.6),.08,4)
    flight.endZ=endZ
    flight.startZ=header?ball.z:.12
-   const time=(depth(p.side,L)-p.x)/flight.vx
+   const time=(depth(p.side,L)-ball.x)/flight.vx
    flight.duration=Math.max(1,time/dt)
-   flight.onTarget=time>0&&Math.abs(p.y+flight.vy*time-center)<post&&endZ<=2.44
+   flight.onTarget=time>0&&Math.abs(ball.y+flight.vy*time-center)<post&&endZ<=2.44
   }
   owner=null
   aim(p,p.x+dir(p.side)*2,p.y,shot?style||'finaliza':'passa')
@@ -256,6 +263,11 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   const goal={x:depth(side,L),y:34},range=dist(p,goal)
   const opening=gap(p,goal,men.slice(1))
   const mode=plan(side),traits=profile(p)
+  const decisive=p.trait==='Decisivo'&&period%2===0&&clock.normalEnd-tick<=1200
+  const finishBias=(p.style==='Finalizador'?.7:0)+(decisive?.65:0)
+  if(p.style==='Armador'||p.trait==='Criativo')traits.creator+=.65
+  if(p.style==='Driblador'||p.trait==='Ousado')traits.carrier+=.65
+  if(p.style==='Cruzador'||p.trait==='Criativo')traits.wing+=.6
   const tied=period===2&&!knockout&&score[0]===score[1]&&clock.normalEnd-tick<=900
   const risk=strategy[side].risk+mode.push+(dramaMax ? .5 : 0)+(tied?drawRisk[side]:0)
   const wide=Math.abs(p.y-34),age=tick-held
@@ -283,15 +295,15 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   const keeper=men[0],rush=depth(keeper.side,keeper.x)
   const chip=rush>6&&range>9&&range<20&&dist(p,keeper)>3&&p.s.finish>56&&r()<.23
   // Try from distance once per possession when a central lane opens.
-  const long=!p.gk&&!p.back&&wide<11&&range>=21&&range<25.5+risk&&
-   opening>1.45&&space>2.4&&age<=5&&r()<clamp(.31+(p.s.longShot-65)*.004+risk*.04,.12,.49)
+  const long=!p.gk&&!p.back&&wide<11&&range>=21&&range<25.5+risk+(p.style==='Especialista de longe'?1:0)&&
+   opening>1.45&&space>2.4&&age<=5&&r()<clamp(.35+(p.style==='Especialista de longe'?.12:0)+(p.s.longShot-65)*.004+risk*.04,.12,.49)
   const shoot=!p.gk&&wide<15&&range<26.5&&
-   (long||range<10||chip||opening>1.05&&range<15.6+p.s.finish*.058+risk*.7||
+   (long||range<10||chip||opening>1.05&&range<16.1+finishBias+p.s.finish*.058+risk*.7||
     age>13&&range<19.8+traits.striker&&opening>.55)
   // Prefer a square pass to an unmarked player with a better angle.
   const square=shoot&&range>7&&friends.find(q=>q!==p&&!q.gk&&dist(q,goal)+4<range&&
     dist(q,p)>4&&depth(side,q.x)<=Math.max(x,line(men))&&dist(q,nearest(men,q))>3&&gap(p,q,men)>1.55)
-  if(square&&!long&&r()<.32+traits.creator*.06){send(p,square,square);return}
+  if(square&&!long&&r()<.32+traits.creator*.06-finishBias*.09){send(p,square,square);return}
   if(shoot&&closest===keeper&&space<3.6&&space>1.25&&age<12&&
     p.s.dribble>keeper.s.keeper&&r()<.24+traits.carrier*.04){
    aim(p,p.x+d*2.5,p.y+(keeper.y>=p.y?-3:3),'dribla goleiro')
@@ -320,7 +332,8 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
     room>3&&path>1.6&&Math.abs(q.y-p.y)>5
    const outlet=pressed ? clamp(room-3,-3,3)+clamp(path-2,-2,2)*1.6+
     (length>29&&room>5&&path>2.2&&gain>18?(p.s.pass-55)*.12:0) : 0
-   const grade=outlet+(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?(x>72?.45:1.65):0)+(x<28&&path<2.5?-11:0)+(giveBack?(x>72?1:3):0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
+   const build=p.style==='Zagueiro construtor'&&gain>10&&path>2?1.8:0
+   const grade=build+outlet+(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?(x>72?.45:1.65):0)+(x<28&&path<2.5?-11:0)+(giveBack?(x>72?1:3):0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
     (middle(q)&&x<77?3.1:0)+gain*.37+Math.min(8,room)*.72+Math.min(4,path)*1.65-length*.17-
     Math.abs(target.y-34)*.10-(path<1.4?6:0)+normal(r)*(100-p.s.vision)*.06
    if(grade>value){best={target,q};value=grade}
@@ -351,15 +364,16 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   }
   if(p.gk){
    if(mine&&flight?.high&&flight.keeper===p){aim(p,flight.target.x,flight.target.y,'sobe para cabecear');return}
-   if(!mine&&flight?.receiver&&x<26&&depth(p.side,flight.target.x)<10+p.s.position*.06&&dist(p,flight.target)<dist(flight.receiver,flight.target)){
+   if(!mine&&flight?.receiver&&x<26&&depth(p.side,flight.target.x)<10+p.s.position*.06+(p.style==='Goleiro líbero'?3:0)&&dist(p,flight.target)<dist(flight.receiver,flight.target)){
     aim(p,flight.target.x,flight.target.y,'antecipa lançamento');return
    }
    if(flight?.high&&!mine&&depth(p.side,flight.target.x)<6+p.s.position*.03&&Math.abs(flight.target.y-center)<7){
     aim(p,flight.target.x,flight.target.y,'sai do gol')
     return
    }
-   const intercept=flight?.shot&&!mine&&flight.vx*d<0&&tick-flight.start>=Math.round(4-p.s.keeper*.03)
-   const lineY=intercept?34+.69*(ball.y+flight.vy*(p.x-ball.x)/flight.vx-34):34+(ball.y-34)*.19
+   const hidden=flight?.screened
+   const intercept=flight?.shot&&!mine&&flight.vx*d<0&&tick-flight.start>=Math.round(4-p.s.reflex*.03)+(hidden?1:0)
+   const lineY=intercept?34+(.69+(p.s.position-65)*.002)*(ball.y+flight.vy*(p.x-ball.x)/flight.vx-34)+(flight.readError||0):34+(ball.y-34)*.19
    const exit=!mine&&x<16&&Math.abs(ball.y-34)<14&&!intercept
    aim(p,depth(p.side,exit?Math.max(2,x*.55):clamp(x*.08,1.7,10)),clamp(lineY,30.4,37.6),exit?'fecha ângulo':intercept?'defende':'protege')
    return
@@ -385,7 +399,7 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
     aim(p,ball.x-d*4,lane,'fecha passe')
     return
    }
-   aim(p,ball.x+lead*.20+(p===cover?-d*3:0),ball.y+(owner?.vy||flight?.vy||0)*.2,p===cover?'cobre':'pressiona')
+   aim(p,ball.x+lead*(p.style==='Marcador'?.25:.20)+(p===cover?-d*3:0),ball.y+(owner?.vy||flight?.vy||0)*.2,p===cover?'cobre':'pressiona')
    return
   }
   let tx=p.base*.65+x*.35+(mine?9:-10)+(risk+plan(p.side).push)*4
@@ -394,7 +408,7 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   if(mine){
    const marker=nearest(teams[1-side],p)
    const run=p.front&&x>40&&p.s.anticipation>40
-   if(p.pos==='CA'&&x>43&&x<68&&profile(p).target>1){
+   if(p.pos==='CA'&&x>43&&x<68&&(profile(p).target>1||p.style==='Pivô')){
     aim(p,depth(p.side,Math.min(x+11,offside-1)),34,'pivô');return
    }
    if(x<32&&owner&&(owner.gk||dist(owner,nearest(teams[1-side],owner))<6)){
@@ -478,6 +492,15 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   const target=attackers[0]
   const zone=open?{x:depth(p.side,clamp(depth(p.side,target.x)+4,83,99)),y:34+(target.y-34)*.65}:
    {x:depth(p.side,94+normal(r)*5),y:34+normal(r)*8}
+  const runner=open&&depth(p.side,p.x)>84&&attackers.find(q=>
+   depth(p.side,q.x)>78&&depth(p.side,q.x)<depth(p.side,p.x)&&
+   Math.abs(q.y-34)<13&&gap(p,q,teams[1-p.side])>1.25)
+  if(runner&&r()<.45){
+   const cutback={x:runner.x+runner.vx*.35,y:runner.y+runner.vy*.35}
+   send(p,cutback,runner,false,'cruzamento rasteiro')
+   emit('cross',p,runner);tag({style:'cruzamento rasteiro'})
+   return
+  }
   const marker=nearest(teams[1-p.side].slice(1),zone)
   // A dead ball allows a forward and a marker to take up positions before delivery.
   for(const q of [target,marker])if(q&&!open){
@@ -539,7 +562,10 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
  function travel(){
   if(flight.high)return highBall()
   const {p,receiver,shot,vx,vy,start,loose}=flight
-  if(flight.second&&tick-start<=2){ball.x+=vx*dt;ball.y+=vy*dt;return}
+  if(flight.rebound){
+   const seconds=(tick-start)*dt
+   ball.z=Math.max(0,flight.rebound+flight.lift*seconds-4.905*seconds*seconds)
+  }
   const arc=t=>4*t*(1-t)
   const age=tick-start
   if(flight.drop){
@@ -551,11 +577,15 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    const t=clamp((age-1+u)/flight.duration,0,1)
    return flight.startZ+(flight.endZ-flight.startZ)*t+flight.arc*arc(t)
   }
-  const bend=flight.bend?flight.bend*(arc(Math.min(1,age/flight.duration))-arc((age-1)/flight.duration)):0
+  // Finish the curve at the goal line even on a fractional last step.
+  const remaining=flight.duration-age+1
+  const bend=flight.bend&&remaining>0?flight.bend*(arc(Math.min(1,age/flight.duration))-arc((age-1)/flight.duration))/Math.min(1,remaining):0
   const dx=vx*dt,dy=vy*dt+bend
-  let hit=null,first=2
+  let hit=null,first=2,stretch=0
   const fraction=(depth(p.side,L)-ball.x)/(dx||.001)
   for(const q of all){
+   if(q===flight.releasedBy&&age<=flight.releaseTicks)continue
+   if(flight.rebound&&ball.z>(q.gk?2.1:1.15))continue
    if(q===flight.deflector&&age<3||flight.drop&&ball.z>1)continue
    if(!loose&&(q===p||shot&&q.side===p.side))continue
    const u=clamp(((q.x-ball.x)*dx+(q.y-ball.y)*dy)/(dx*dx+dy*dy||1),0,1)
@@ -569,10 +599,13 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
      if(!flight.onTarget||flight.attempted)continue
      if(u===1&&range>.55)continue
      flight.attempted=true
-     reach=saveReach(q,(tick-start-1+u)*dt,z)+(strike.shotKind==='inside' ? .09 : 0)
+     // Allow time to set the feet before diving, plus 55 ms if screened.
+     reach=saveReach(q,(tick-start-1+u)*dt-(flight.screened?.145:.09),z)
+     // A moving keeper cannot add a full stationary dive to the run-up.
+     reach*=1-Math.min(.16,Math.hypot(q.vx,q.vy)*.032)
     }else if(z>q.height/100+.08)continue
    }
-   if(range<reach){hit=q;first=u}
+   if(range<reach){hit=q;first=u;stretch=range/reach}
   }
   ball.x+=dx*Math.min(1,first);ball.y+=dy*Math.min(1,first)
   if(shot){
@@ -592,13 +625,14 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
      const time=Math.max(.05,(depth(p.side,L)-ball.x)/vx)
      const angle=normal(r)*11
      const nextY=vy+angle
-     const onTarget=Math.abs(ball.y+nextY*time-34)<post
+     const onTarget=Math.abs(ball.y+nextY*time-34)<post&&flight.endZ<=2.44
      flight={...flight,deflector:hit,start:tick,vy:nextY,arc:0,bend:0,startZ:ball.z,
       duration:time/dt,onTarget,attempted:false,own:!flight.onTarget&&onTarget?hit:null}
      return
     }
     emit(hit.gk?'save':'block',p,hit)
     tag({style:strike.style,shotKind:strike.shotKind})
+    const risk=hit.gk?handlingRisk(hit,Math.hypot(vx,vy),ball.z,stretch,flight.screened):0
     if(hit.gk&&Math.abs(ball.y-center)>1.7)inspire(hit,tick)
     if(depth(p.side,ball.x)>88&&r()<(hit.gk?clamp(.57-hit.s.handling*.004,.08,.42):.22)){
      const corner={x:depth(p.side,104.7),y:ball.y<34?.3:67.7}
@@ -610,27 +644,40 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
       return
      }
     }
-    if(hit.gk&&r()<clamp(.38-hit.s.handling*.0035,.04,.26)){
+    if(hit.gk&&r()<risk){
      const side=ball.y>34?1:-1
      tag({saveStyle:'espalmada'})
-     ball.z=0
-     flight={p,loose:true,start:tick,vx:-dir(p.side)*(3+r()*5),vy:side*(3+r()*6)}
+     const lateral=clamp(.4+hit.s.handling*.005,.45,.9)
+     const speed=clamp(Math.hypot(vx,vy)*(.29+.15*r()),4,12)
+     flight={p,loose:true,start:tick,releasedBy:hit,releaseTicks:3,rebound:ball.z,lift:.7,
+      vx:-dir(p.side)*speed*Math.sqrt(1-lateral*lateral),vy:side*speed*lateral}
      return
     }
-    if(hit.gk&&r()<.14){
+    if(hit.gk&&r()<.06+risk*.4){
      tag({saveStyle:'em dois tempos'})
      ball.z=0
-     flight={p,loose:true,start:tick,vx:-dir(p.side)*2,vy:normal(r),second:hit}
+     flight={p,loose:true,start:tick,vx:-dir(p.side)*2,vy:normal(r),releasedBy:hit,releaseTicks:2}
      return
     }
    }
    else emit(hit.side===p.side?'pass':'passMiss',hit.side===p.side?hit:receiver,hit,p)
    if(hit===receiver&&flight.margin!=null)margin={player:hit,delta:flight.margin}
    if(!loose&&!shot&&hit.side===p.side&&middle(p)&&dist(hit,p)>25&&depth(p.side,hit.x)>64)inspire(p,tick)
-   take(hit);return
+   const control=!loose&&!shot&&!hit.gk&&hit.side===p.side
+   take(hit)
+   if(control){
+    const gain=clamp((hit.s.dribble+hit.s.reaction-90)/100,.05,.8)
+    const facing=dir(hit.side)
+    const free=dist(nearest(teams[1-hit.side],hit),hit)>3
+    hit.vx+=gain*((free?facing*2:vx*.18)-hit.vx)
+    hit.vy+=gain*(vy*.18-hit.vy)
+    aim(hit,hit.x+(free?facing*2:hit.vx*.4),hit.y+hit.vy*.4,'domínio orientado')
+   }
+   return
   }
   if(loose){
-   flight.vx*=.91;flight.vy*=.91
+   const drag=ball.z>0?.987:.91
+   flight.vx*=drag;flight.vy*=drag
    if(tick-start>18){flight.vx=0;flight.vy=0}
   }
   if(!shot&&!loose&&tick-start>32&&ball.x>0&&ball.x<L&&ball.y>=0&&ball.y<=W){
@@ -640,11 +687,13 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   }
   if(ball.x<=0||ball.x>=L||ball.y<0||ball.y>W||shot&&tick-start>32){
    const goalLine=depth(p.side,ball.x)>=L
+   const lineDistance=Math.abs(ball.y-dy*(1-fraction)-34)
+   const bar=Math.abs(flight.endZ-2.44)<.09&&lineDistance<post
    const crossed=goalLine&&flight.endZ<=2.44&&Math.abs(ball.y-dy*(1-fraction)-34)<post
-   if(shot&&goalLine&&flight.endZ<=2.44&&Math.abs(Math.abs(ball.y-dy*(1-fraction)-34)-post)<.13){
-    emit('post',p)
-    ball.x=depth(p.side,L-.1)
-    ball.z=0;flight={p,loose:true,start:tick,vx:-vx*.43,vy:vy*.6}
+   if(shot&&goalLine&&(bar||flight.endZ<=2.44&&Math.abs(lineDistance-post)<.13)){
+    ball.x=depth(p.side,L-.1);ball.y-=dy*(1-fraction);ball.z=flight.endZ
+    emit('post',p);tag({style:bar?'travessão':'trave'})
+    flight={p,loose:true,start:tick,vx:-vx*(bar?.32:.43),vy:vy*.6,rebound:ball.z,lift:bar?-3:0}
     return
    }
    if(shot&&crossed){
@@ -690,8 +739,8 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
     const players=tacticalLineup(team).map(z=>z.player)
     const next=squad({...team,players,formation:choice.formation},i)
     for(const p of teams[i]){
-     const {pos,back,front,lane,base}=next.find(q=>q.id===p.id)
-     Object.assign(p,{pos,back,front,lane,base})
+     const {pos,back,front,lane,base,style}=next.find(q=>q.id===p.id)
+     Object.assign(p,{pos,back,front,lane,base,style})
      if(p.aura)inspire(p,tick,p.until)
     }
     const plan=choice.strategy??{risk:mentality(choice)*.55,width:0,press:0}

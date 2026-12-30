@@ -44,3 +44,19 @@ export function saveReach(p,seconds,z){
  const vertical=Math.max(0,z-p.height/100*.85)
  return Math.sqrt(Math.max(0,reach*reach-vertical*vertical))
 }
+
+// The ball can be hidden by a body between the shooter and the keeper.
+export function screened(p,keeper,players){
+ const dx=keeper.x-p.x,dy=keeper.y-p.y,len=dx*dx+dy*dy||1
+ return players.some(q=>{
+  if(q===keeper||q===p)return false
+  const u=((q.x-p.x)*dx+(q.y-p.y)*dy)/len
+  return u>.06&&u<.94&&Math.hypot(q.x-p.x-u*dx,q.y-p.y-u*dy)<1.15
+ })
+}
+
+export function handlingRisk(keeper,speed,z,stretch,hidden){
+ const difficulty=(speed-21)*.009+Math.max(0,z-1)*.05+stretch*.075+
+  (hidden?.05:0)+keeper.load*.045
+ return clamp(.10+(65-keeper.s.handling)*.004+difficulty,.035,.46)
+}
