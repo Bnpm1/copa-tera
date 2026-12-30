@@ -46,5 +46,5 @@ export function aerialStyle(p,ball,r){
 export function closingPlan(period,remaining,lead){
  const late=period%2===0&&remaining<=180
  return {keeper:late&&lead===-1&&remaining<=120,hold:late&&lead===1,
-  push:period%2===0&&remaining<900?(lead<0?.32:lead>0&&late?-.12:0):0}
+  push:period%2===0&&remaining<=900&&lead!==0 ? -Math.sign(lead)*.32 : 0}
 }

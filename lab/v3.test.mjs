@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [0,1,2,3,4,9,30,35,60]){
+ for(const i of [0,1,2,3,4,9,30,35,54,59,60]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -83,10 +83,17 @@ test('O campo preserva os efeitos de chute, goleiro, cruzamento e aura na V3',()
  for(const kind of ['aura','keeper','shot','pass','cross'])assert.ok(cues.has(kind),kind)
 })
 
-test('Sem recuo automático antes do fim e sem domínio à distância em cruzamentos',()=>{
+test('Recuo aos 75 minutos somente com vantagem',()=>{
  assert.equal(closingPlan(1,20,1).push,0)
- assert.equal(closingPlan(2,181,1).push,0)
+ assert.equal(closingPlan(2,901,1).push,0)
+ assert.equal(closingPlan(2,900,1).push,-.32)
+ assert.equal(closingPlan(2,899,-1).push,.32)
+ assert.equal(closingPlan(2,500,0).push,0)
+ assert.equal(closingPlan(4,900,2).push,-.32)
  assert.ok(closingPlan(2,90,1).push<0)
+})
+
+test('Domínio próximo em cruzamentos',()=>{
  let drops=0,rebounds=0
  for(let i=0;i<4;i++){
   const {teams}=fixture(1008+i)

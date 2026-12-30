@@ -1,0 +1,23 @@
+// One row per seed. Compare identical fixtures using different closing policies.
+import {play} from './continuous.mjs'
+import {fixture} from './fixtures.mjs'
+const shots=new Set(['goal','save','block','post','shot','var','penaltyMiss'])
+for(let i=0;i<Number(process.argv[2]||300);i++){
+ const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
+ const {events,score,firstEnd}=play(...teams,'recuo-'+i)
+ const start=(firstEnd+30)*60
+ const at=[0,0],attempts=[0,0],late=[0,0]
+ let far=0,converted=0,saves=0,passes=0,crosses=0,headers=0
+ for(const e of events){
+  if(e.type==='goal'&&e.tick<start)at[e.side]++
+  if(e.type==='pass')passes++
+  if(e.type==='cross')crosses++
+  if(e.type==='header')headers++
+  if(!shots.has(e.type))continue
+  attempts[e.side]++
+  if(e.tick>=start)late[e.side]++
+  if(e.type==='save')saves++
+  if(e.style==='de longe'){far++;if(e.type==='goal')converted++}
+ }
+ console.log(JSON.stringify({i,at,score,attempts,late,far,converted,saves,passes,crosses,headers}))
+}

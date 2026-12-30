@@ -1,6 +1,29 @@
 # Auditoria da Copa Tera V3
 
-## O que mudou em campo
+## Revisão atual — recuo aos 75 minutos
+
+O líder volta a reduzir o risco em 0,32 a partir dos 75 minutos, inclusive nos acréscimos. Com empate o ajuste é zero. O time atrás sobe 0,32. O segundo tempo da prorrogação também usa essa janela. Proteger na bandeirinha continua restrito aos últimos três minutos com vantagem mínima, e o goleiro só sobe nos últimos dois quando falta um gol para empatar.
+
+Comparei 300 partidas sem mata-mata por versão contra o commit 6075d2b, com as mesmas sementes. Todos os placares coincidiram aos 75 minutos. Para repetir, use o mesmo arquivo lab/audit-closing.mjs nos dois checkouts e rode `node lab/audit-closing.mjs 300`. O minuto 75 desconta os acréscimos do primeiro tempo. As tentativas incluem bloqueios e bolas na trave.
+
+| Indicador | Recuo de 3 min | Recuo de 15 min |
+|---|---:|---:|
+| Gols por jogo | 3,28 | 3,31 |
+| Finalizações por jogo | 25,29 | 25,27 |
+| Vantagem mínima aos 75 convertida em vitória | 81/104 | 81/104 |
+| Chutes do líder inicial nos 104 jogos após os 75 | 177 | 191 |
+| Jogos com diferença de pelo menos 10 chutes | 61 | 59 |
+
+O recuo muda a iniciativa e a posição de apoio. Não garante menos chutes nem mais vitórias. Os totais não demonstram equivalência estatística.
+
+### Prioridades para a próxima revisão
+
+1. **Decisão com empate.** Em 69 jogos empatados aos 75, 39 não tiveram mais chutes. A lógica de circulação com empate começa aos 74 em jogos sem mata-mata e pode continuar até o fim. Em uma cópia experimental, acrescentei a condição `tick-clock.start<30*60` à variável `recycle` de lab/continuous.mjs e repeti essas 69 sementes. Os placares aos 75 se mantiveram. As finalizações restantes subiram de 49 para 285 e os empates finais caíram de 61 para 50. Nenhuma partida ficou sem chute nesse trecho. A experiência não está ativada. Recomendo limitar a circulação a algumas trocas e reavaliar a progressão se houver espaço, considerando se o empate serve para cada equipe. Validar separadamente em mata-mata, onde essa condição já não opera.
+2. **Saída sob pressão.** A diferença de pelo menos dez finalizações apareceu em 16 de 150 jogos de equipes equivalentes e 43 de 150 com os onze atletas de um time reforçados. Medir onde a equipe perde a bola e testar um volante se aproximando para receber. Não forçar igualdade de chances.
+3. **Finalização de longe.** Houve 31 gols em 577 tentativas marcadas como de longe (5,4%). Separar chute livre, pressionado e bloqueado antes de alterar o alcance dos goleiros. Esse recorte por estilo é diferente do critério de 22 metros da auditoria anterior.
+4. **Cruzamentos.** Registrar o desfecho de cada bola levantada, incluindo corte, disputa perdida, sobra e voleio. Os totais de cruzamentos e cabeçadas não permitem calcular sozinhos a eficácia da jogada.
+
+## Auditoria anterior — versão com recuo de três minutos
 
 Comparei o commit 9d2497f com esta revisão em 280 confrontos sintéticos por versão. Usei 120 sementes para calibrar e outras 160 para conferir o resultado. A série alterna elencos de base e elencos com um jogador ou setor reforçado. Os números descrevem essa amostra e não reproduzem uma partida específica da edição 14.
 
