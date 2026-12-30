@@ -42,8 +42,8 @@ test('Perfis respondem aos fundamentos e à altura',()=>{
  for(const key in better)assert.ok(better[key]>profile(base)[key])
 })
 test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
- const {teams}=fixture(1199)
- const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-39'},null,false)(true).result
+ const {teams}=fixture(1358)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-70'},null,false)(true).result
  const own=r.events.filter(e=>e.ownGoal)
  assert.ok(own.length)
  for(const e of own){
@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [0,1,2,5,6,11,19,24]){
+ for(const i of [0,2,3,6,7,13,15,51]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()

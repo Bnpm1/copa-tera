@@ -51,12 +51,13 @@ function aim(p,x,y,action){
  p.action=action
 }
 // Clearance to the finite segment, not the infinite line through it.
-function gap(a,b,men){
+export function gap(a,b,men,travelTime=0){
  const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy||1
  let min=1e6
  for(const p of men){
   const u=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/len,0,1)
-  min=Math.min(min,(p.x-a.x-u*dx)**2+(p.y-a.y-u*dy)**2)
+  const lead=Math.min(.65,u*travelTime)
+  min=Math.min(min,(p.x+p.vx*lead-a.x-u*dx)**2+(p.y+p.vy*lead-a.y-u*dy)**2)
  }
  return Math.sqrt(min)
 }
@@ -326,6 +327,9 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    const gain=d*(target.x-p.x)
    const room=dist(nearest(men,target),target)
    const path=gap(p,target,men)
+   // In our own third, check where the marker will be as the ball arrives.
+   const projected=x<35?gap(p,target,men,length/(13+p.s.pass*.065)):path
+   const safety=x<35?clamp(projected-2,-2,1)*1.7+clamp(room-4,-4,1)-Math.max(0,length-20)*.28:0
    const giveBack=link?.to===p&&link.from===q&&tick-link.at<38&&gain>0
    const switchPlay=Math.abs(q.y-p.y)>24&&room>5
    const triangle=link?.to===p&&link.from!==q&&length<17&&dist(link.from,q)<18&&
@@ -333,12 +337,12 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    const outlet=pressed ? clamp(room-3,-3,3)+clamp(path-2,-2,2)*1.6+
     (length>29&&room>5&&path>2.2&&gain>18?(p.s.pass-55)*.12:0) : 0
    const build=p.style==='Zagueiro construtor'&&gain>10&&path>2?1.8:0
-   const grade=build+outlet+(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?(x>72?.45:1.65):0)+(x<28&&path<2.5?-11:0)+(giveBack?(x>72?1:3):0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
+   const grade=safety+build+outlet+(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?(x>72?.45:1.65):0)+(x<28&&path<2.5?-11:0)+(giveBack?(x>72?1:3):0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
     (middle(q)&&x<77?3.1:0)+gain*.37+Math.min(8,room)*.72+Math.min(4,path)*1.65-length*.17-
     Math.abs(target.y-34)*.10-(path<1.4?6:0)+normal(r)*(100-p.s.vision)*.06
    if(grade>value){best={target,q};value=grade}
   }
-  const urgency=(tick-held)*.32+Math.max(0,4-space)*1.45
+  const urgency=(x<35&&space<5?3:0)+(tick-held)*.32+Math.max(0,4-space)*1.45
   if(best&&(p.gk&&(!pressed||value>6||age>=10)||value+urgency>13+risk*1.5+traits.carrier-traits.creator)){
    const delta=depth(side,best.q.x)-limit
    link={from:p,to:best.q,at:tick}
@@ -373,7 +377,7 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    }
    const hidden=flight?.screened
    const intercept=flight?.shot&&!mine&&flight.vx*d<0&&tick-flight.start>=Math.round(4-p.s.reflex*.03)+(hidden?1:0)
-   const lineY=intercept?34+(.69+(p.s.position-65)*.002)*(ball.y+flight.vy*(p.x-ball.x)/flight.vx-34)+(flight.readError||0):34+(ball.y-34)*.19
+   const lineY=intercept?34+(.62+(p.s.position-65)*.002)*(ball.y+flight.vy*(p.x-ball.x)/flight.vx-34)+(flight.readError||0):34+(ball.y-34)*.19
    const exit=!mine&&x<16&&Math.abs(ball.y-34)<14&&!intercept
    aim(p,depth(p.side,exit?Math.max(2,x*.55):clamp(x*.08,1.7,10)),clamp(lineY,30.4,37.6),exit?'fecha ângulo':intercept?'defende':'protege')
    return
@@ -600,9 +604,7 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
      if(u===1&&range>.55)continue
      flight.attempted=true
      // Allow time to set the feet before diving, plus 55 ms if screened.
-     reach=saveReach(q,(tick-start-1+u)*dt-(flight.screened?.145:.09),z)
-     // A moving keeper cannot add a full stationary dive to the run-up.
-     reach*=1-Math.min(.16,Math.hypot(q.vx,q.vy)*.032)
+     reach=saveReach(q,(tick-start-1+u)*dt-(flight.screened?.145:.09),z,Math.hypot(vx,vy))
     }else if(z>q.height/100+.08)continue
    }
    if(range<reach){hit=q;first=u;stretch=range/reach}

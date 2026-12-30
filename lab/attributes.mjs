@@ -35,14 +35,18 @@ export function aerial(p,distance,noise){
 }
 // Reach is constrained by reaction time and shot height. A dive is attempted
 // only once, when the ball passes the keeper's plane.
-export function saveReach(p,seconds,z){
+export function saveReach(p,seconds,z,shotSpeed=0){
  const s=p.s
  const delay=clamp(.31-.0022*s.reflex,.09,.33)
  const extension=clamp((seconds-delay)*4.7,0,1)
  const span=p.height/180
  const reach=.58*span+extension*(.47*span+.0085*s.dive+.002*s.position)
  const vertical=Math.max(0,z-p.height/100*.85)
- return Math.sqrt(Math.max(0,reach*reach-vertical*vertical))
+ // A keeper in motion cannot add the full stationary dive to the run-up.
+ const lateral=Math.sqrt(Math.max(0,reach*reach-vertical*vertical))
+ const available=lateral*(1-Math.min(.16,Math.hypot(p.vx??0,p.vy??0)*.032))
+ // Fast shots limit extension beyond the central 60 cm of coverage.
+ return available-Math.max(0,available-.6)*clamp((shotSpeed-15)*.024,0,.24)
 }
 
 // The ball can be hidden by a body between the shooter and the keeper.

@@ -1,3 +1,27 @@
+# Ajuste de goleiros e saída de bola
+
+O goleiro antecipa menos o canto do chute. Acima de 15 m/s, a velocidade da bola reduz gradualmente a parte do alcance lateral que passa de 60 cm. A redução nessa parte chega a 24% a partir de 25 m/s. O ajuste de velocidade preserva a cobertura central disponível e mantém as diferenças de reflexo, altura e impulsão.
+
+Nos primeiros 35 m, o jogador considera o movimento dos adversários ao longo da linha de passe, com previsão limitada a 0,65 s. Ele dá preferência a quem tem espaço para dominar, desconta o risco dos passes longos e tenta soltar a bola mais cedo se houver pressão a menos de 5 m.
+
+## Comparação com afe8cce
+
+Os mesmos 300 jogos sintéticos de `node lab/audit-closing.mjs 300` foram usados nas duas versões. A taxa de defesas divide as defesas pela soma de defesas e gols, incluindo gols contra. A perda na saída ocorre quando o adversário assume a posse nos primeiros 35 m antes de a equipe sair dessa região com controle da bola. Pausas encerram a medição.
+
+| Métrica | Antes | Depois |
+|---|---:|---:|
+| Taxa de defesas | 79,67% | 75,17% |
+| Defesas | 3.546 | 3.148 |
+| Perdas na saída | 2.707 de 16.222 | 2.293 de 15.696 |
+| Taxa de perdas na saída | 16,69% | 14,61% |
+| Gols por jogo | 3,02 | 3,47 |
+| Chutes por jogo | 26,09 | 25,04 |
+| Chutes classificados como “de longe” | 820 | 817 |
+| Jogos sem gols | 9 | 9 |
+| Jogos com diferença de pelo menos dez chutes | 46 | 40 |
+
+As duas taxas caíram. O volume de passes completos subiu de 82.016 para 85.178 e houve cerca de um chute a menos por jogo. Convém acompanhar a circulação na defesa e a média de gols com os elencos reais. Os resultados anteriores abaixo documentam a evolução do motor.
+
 # Fases 3 e 4 — estilos, bola e goleiros
 
 O traço de carreira permanece ligado ao jogador. O estilo combina esse traço, os fundamentos, a altura e a posição. A ficha mostra o estilo na posição de origem. O motor usa a posição escalada e recalcula o estilo em mudanças de formação no intervalo. As preferências alteram decisões com e sem bola, sem garantir o resultado de cada lance.

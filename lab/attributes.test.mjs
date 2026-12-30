@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {aerial,inspire,saveReach,updateAura} from './attributes.mjs'
 import {fixture} from './fixtures.mjs'
-import {skills,play} from './continuous.mjs'
+import {skills,play,gap} from './continuous.mjs'
 const base=fixture(0).focus
 const make=()=>({height:179,load:0,s:skills(base)})
 test('Aura não se renova em cadeia, dura três minutos e respeita o descanso',()=>{
@@ -47,4 +47,21 @@ test('Defesas em jogo e cabeçadas após cobranças reais',()=>{
   if(found.size===3)break
  }
  assert.deepEqual(found,new Set(['save','corner','freeKick']))
+})
+
+test('Chute forte limita a extensão sem tirar a cobertura central do goleiro',()=>{
+ const p=make()
+ const normal=saveReach(p,.5,1,15),fast=saveReach(p,.5,1,25)
+ assert.ok(normal>fast&&fast>=.6)
+ assert.equal(saveReach(p,.1,1,25),saveReach(p,.1,1,15))
+ assert.ok(saveReach({...p,vy:4},.5,1,25)<fast)
+ assert.equal(saveReach(p,.5,1,40),fast)
+})
+
+test('A saída antecipa o marcador que fecha a linha durante o passe',()=>{
+ const a={x:5,y:34},b={x:23,y:34},marker={x:14,y:37,vx:0,vy:-6}
+ assert.equal(gap(a,b,[marker]),3)
+ assert.equal(gap(a,b,[marker],1),0)
+ assert.equal(gap(b,a,[marker],1),0)
+ assert.equal(gap(a,b,[{...marker,vy:6}],1),6)
 })
