@@ -12,3 +12,4 @@
 .net-check footer{display:flex;justify-content:space-between;gap:8px}
 .net-check button:disabled{opacity:.55;cursor:wait}
 .net-check button:focus-visible,.net-trigger:focus-visible{outline:2px solid #ffdc79;outline-offset:3px}
+.net-row b[data-uncertain=true]{color:#ffd379}

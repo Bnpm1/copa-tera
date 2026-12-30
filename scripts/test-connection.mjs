@@ -9,6 +9,7 @@ const server=await createServer({configFile:false,optimizeDeps:{include:['react'
       window.auth={currentUser:location.search.includes('session')?{getIdToken:async()=> 'test'}:null}
       createRoot(document.querySelector('main')).render(React.createElement(Check,location.search.includes('session')?{db:{}}:{auth:window.auth}))
 `},transform(code,id){
+    if(id.endsWith('/src/rtc-check.js'))return "export const checkRTC=async()=>({label:'Inconclusivo',result:'STUN'})"
     if(id.endsWith('/src/ConnectionCheck.jsx'))return code
       .replace("import {getAuth} from 'firebase/auth'","const getAuth=()=>window.auth")
       .replace("import {doc, getDocFromServer, getFirestore} from 'firebase/firestore'",`
@@ -21,7 +22,7 @@ const server=await createServer({configFile:false,optimizeDeps:{include:['react'
 await server.listen()
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
 try{
- const origin='https://copa-tera.pages.dev'
+ const origin='https://projeto-faculdade.pages.dev'
  for(const login of [false,true]){
   const page=await browser.newPage({viewport:{width:360,height:760}})
   page.on('pageerror',console.error);page.setDefaultTimeout(8000)
@@ -57,11 +58,12 @@ try{
     await page.getByText(f==='tv'?'Testar conexão':'Testar de novo',{exact:true}).click()
     await page.waitForFunction(()=>document.querySelector('.net-check footer button')?.disabled===false)
     const states=await page.locator('.net-row b').allTextContents()
+    assert.equal(states.pop(),'Inconclusivo')
     assert.deepEqual(states,['db','api','tv'].map(name=>(f==='cache'?'db':f)===name?'Falhou':'OK'))
     assert(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth))
   }
   assert.deepEqual(requests,Array(login?5:4).fill(login?['POST','/club/action','usage']:'/club/config'))
-  assert.deepEqual(sockets,Array(requests.length).fill('wss://copa-tera.pages.dev/live'))
+  assert.deepEqual(sockets,Array(requests.length).fill('wss://projeto-faculdade.pages.dev/live'))
   await page.getByText('Fechar',{exact:true}).click()
   assert.equal(ended,requests.length-1)
   console.log(login?'Organizer':'Login','OK')

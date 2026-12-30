@@ -95,7 +95,7 @@ io.on('connection',(ws,req)=>{
  req.socket.setNoDelay(true)
  const origin=req.headers.origin
  const local=process.env.LOCAL_TEST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
- const viewerOrigin=(local||origin===pages||origin==='https://'+req.headers.host)
+ const viewerOrigin=(local||origin===pages||origin==='https://projeto-faculdade2.pages.dev'||origin==='https://'+req.headers.host)
  if(io.clients.size>500||(!viewerOrigin&&!studioOrigin(origin)))return ws.close(1008)
  let room,id,owner=false,entering=false,windowStart=Date.now(),messages=0
  ws.alive=true

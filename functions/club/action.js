@@ -1,11 +1,12 @@
 // Narrow same-origin proxy. Render verifies the Firebase token and membership.
 // A failed POST can already have committed, so never replay or follow redirects.
-const origin = 'https://copa-tera.pages.dev'
+const sites = ['https://copa-tera.pages.dev','https://projeto-faculdade.pages.dev']
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 const fail = (status,error) => Response.json({error},{status,headers})
 export async function onRequest({request}) {
   if (request.method !== 'POST') return fail(405,'Use POST.')
-  if (request.headers.get('Origin') !== origin) return fail(403,'Origem não permitida.')
+  const origin = new URL(request.url).origin
+  if (!sites.includes(origin) || request.headers.get('Origin') !== origin) return fail(403,'Origem não permitida.')
   const token = request.headers.get('Authorization')
   if (!/^Bearer [^\s]+$/.test(token || '')) return fail(401,'Entre novamente.')
   if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json')

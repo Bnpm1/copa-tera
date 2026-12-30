@@ -58,3 +58,19 @@ test('Fotos do Pages só encaminham identificadores válidos e não repassam coo
  assert.equal((await photo({request,params:{id}})).status,200)
  assert.equal(upstream.mock.callCount(),1)
 })
+
+test('Nova origem da organização e TV separada', async t=>{
+ const site='https://projeto-faculdade.pages.dev'
+ const viewer='https://projeto-faculdade2.pages.dev'
+ const relay=(url,Origin)=>onRequest({request:new Request(url+'/club/action',{
+   method:'POST',body,headers:{'Content-Type':'application/json',Authorization:'Bearer test',Origin}
+ })})
+ const fetch=t.mock.method(globalThis,'fetch',async(_,options)=>{
+   assert.equal(options.headers.Origin,site)
+   return Response.json({enabled:true})
+ })
+ assert.equal((await relay(site,site)).status,200)
+ assert.equal((await relay(site,viewer)).status,403)
+ assert.equal((await relay(viewer,viewer)).status,403)
+ assert.equal(fetch.mock.callCount(),1)
+})

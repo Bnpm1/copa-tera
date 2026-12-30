@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
-  "name": "copa-tera",
+  "name": "projeto-faculdade",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-01-01"
 }

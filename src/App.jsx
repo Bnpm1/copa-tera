@@ -14,7 +14,7 @@ import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
 import {artFinder} from './card-art.js';
 import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
-import {apiBase as TV_ORIGIN,pagesRelay as viaPages} from './api-base.js';
+import {apiBase as TV_ORIGIN,viewerBase,pagesRelay as viaPages} from './api-base.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {axes} from '../tv/public/wire.js';
 import {directLink} from '../tv/public/direct.js';
@@ -6295,7 +6295,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
     try{for(const key of Object.keys(localStorage))if(key.startsWith('tera-wallet-'))localStorage.removeItem(key)}catch{}
     if(schedule.current)ws.send(JSON.stringify({type:'countdown',ms:Math.max(0,schedule.current.end-Date.now())}))
     const badges=new Map(),reports=new Set();let probe=-Infinity;
-    attempt=0;Link((location.hostname.endsWith('.pages.dev')?location.origin+'/tv':TV_ORIGIN)+'/#'+d.id);Status(viaPages?'Canal conectado via Cloudflare':'Canal conectado');
+    attempt=0;Link(viewerBase+'/#'+d.id);Status(viaPages?'Canal conectado via Cloudflare':'Canal conectado');
     let basePose,lastTiming,nextPose=0,lastStep=-1,lastDraw,last='',lastFrame='',lastLive='',lastMoment=null,lastSettles,lastCup,lastMatch,lastTeams,lastStarted,lastPhase;
     function update(){
      const {session:s,step:i,paused:p,speed:v,radarState,teams,t,edition,tab,clubPhase,past,settles,draw}=current.current;

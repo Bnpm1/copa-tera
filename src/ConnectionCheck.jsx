@@ -3,19 +3,25 @@ import {createPortal} from 'react-dom'
 import {getAuth} from 'firebase/auth'
 import {doc, getDocFromServer, getFirestore} from 'firebase/firestore'
 import {apiBase} from './api-base'
+import {checkRTC} from './rtc-check'
 import './connection.css'
 
 function checkTV(signal) {
   return new Promise((resolve,reject)=>{
     const ws=new WebSocket(apiBase.replace(/^http/,'ws')+'/live')
     const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')
+    const samples=[]
     let ping
+    function probe(){
+      ping=performance.now()
+      ws.send(JSON.stringify({type:'ping',at:samples.length+1}))
+    }
     function stop(ok=false){
       signal.removeEventListener('abort',cancel)
       ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null
       if(ws.readyState===1) ws.send(JSON.stringify({type:'end'}))
       ws.close()
-      if(ok) resolve('Resposta recebida em '+Math.round(performance.now()-ping)+' ms')
+      if(ok) resolve(Math.round(samples.sort((a,b)=>a-b)[1])+' ms de ida e volta · mediana de 3 testes')
       else reject(Error('Sem resposta da TV'))
     }
     const cancel=()=>stop()
@@ -25,10 +31,12 @@ function checkTV(signal) {
     ws.onmessage=({data})=>{
       try {
         const msg=JSON.parse(data)
-        if(msg.type==='ready'){
-          ping=performance.now()
-          ws.send(JSON.stringify({type:'ping',at:1}))
-        }else if(msg.type==='pong'&&msg.at===1&&ping!=null) stop(true)
+        if(msg.type==='ready'&&ping==null)probe()
+        else if(msg.type==='pong'&&msg.at===samples.length+1&&ping!=null){
+          samples.push(performance.now()-ping)
+          if(samples.length===3)stop(true)
+          else probe()
+        }
       }catch{stop()}
     }
   })
@@ -63,7 +71,8 @@ export default function ConnectionCheck({auth,db}){
         if(!res.ok||!(user?typeof data.enabled==='boolean':data.projectId&&data.apiKey))throw Error()
         return user?'Sessão e consulta autenticada confirmadas':'Configuração recebida'
       },user?'Confira a conexão e a sessão da conta.':'A API não respondeu corretamente.'],
-      ['Tera TV · WebSocket',checkTV,'Sem resposta. A rede pode bloquear a transmissão.']
+      ['Tera TV · WebSocket',checkTV,'Sem resposta. A rede pode bloquear a transmissão.'],
+      ['Tera TV · WebRTC',checkRTC,'Teste indisponível.']
     ]
     setRows(checks.map(([name])=>({name})))
     if(!dialog.current.open)dialog.current.showModal()
@@ -71,14 +80,15 @@ export default function ConnectionCheck({auth,db}){
       const limit=new AbortController()
       const timer=setTimeout(()=>limit.abort(),45000)
       const signal=AbortSignal.any([controller.signal,limit.signal])
-      let result,failed=false
+      let result,label,failed=false
       try{
         result=await Promise.race([check(signal),new Promise((_,reject)=>signal.addEventListener('abort',reject,{once:true}))])
+      if(typeof result==='object')({label,result}=result)
       }catch{
         result=limit.signal.aborted?'Sem resposta em 45 s. Teste de novo.':error
         failed=true
       }finally{clearTimeout(timer)}
-      if(!controller.signal.aborted)setRows(prev=>prev.map((r,j)=>i===j?{name,result,failed}:r))
+      if(!controller.signal.aborted)setRows(prev=>prev.map((r,j)=>i===j?{name,result,label,failed}:r))
     })
   }
   return <>
@@ -86,11 +96,11 @@ export default function ConnectionCheck({auth,db}){
     {createPortal(<dialog className="net-check" ref={dialog} aria-labelledby="net-title" onClose={()=>run.current?.abort()}>
       <h2 id="net-title">Conexão da Copa</h2>
       <div aria-live="polite">
-        {rows.map(({name,result,failed})=><div key={name} className="net-row">
-          <strong>{name}</strong><b data-bad={failed}>{!result?'Testando…':failed?'Falhou':'OK'}</b>
+        {rows.map(({name,result,label,failed})=><div key={name} className="net-row">
+          <strong>{name}</strong><b data-bad={failed||label==='Indisponível'} data-uncertain={label==='Inconclusivo'}>{!result?'Testando…':failed?'Falhou':label||'OK'}</b>
           {result&&<span>{result}</span>}
         </div>)}
-        <p>{busy?'O servidor pode levar até 45 segundos para responder.':failed?'Resolva as falhas antes de iniciar a Copa.':db?'Testes concluídos. Nenhum placar foi enviado.':'Entre e repita o teste para conferir as permissões da conta.'}</p>
+        <p>{busy?'O servidor pode levar até 45 segundos para responder.':failed?'Resolva as falhas antes de iniciar a Copa.':db?'O WebSocket mantém a transmissão quando a conexão direta falha.':'Entre e repita o teste para conferir as permissões da conta.'}</p>
       </div>
       <footer><button type="button" disabled={busy} onClick={start}>Testar de novo</button><button type="button" onClick={()=>dialog.current.close()}>Fechar</button></footer>
     </dialog>,document.body)}

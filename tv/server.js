@@ -14,7 +14,7 @@ const isAdmin=remote?.isAdmin||(async()=>true)
 const photos=process.env.TERA_PROJECT?(await import('./club/photos.js')).sendPhoto:null
 const admin=process.env.ADMIN_ORIGIN||'https://copa-tera.onrender.com'
 const pages='https://copa-tera.pages.dev'
-const studioOrigin=origin=>origin===admin||origin===pages
+const studioOrigin=origin=>origin===admin||origin===pages||origin==='https://projeto-faculdade.pages.dev'
 const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','wire.js','photos.js','cash.js','pitch.js','crests.js','atmosphere.js','desk.js','motion.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','stadium.js','art.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt',...readdirSync(new URL('./public/cartas/',import.meta.url)).map(n=>'cartas/'+n)].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{

@@ -1355,7 +1355,7 @@ function connect(){
   reconnectNow.disabled=true
  }
  clearTimeout(retry);lastPacket=Date.now();status('CONECTANDO');put('#notice','Conectando à transmissão…')
- if(attempt&&tvBase===location.origin&&location.hostname==='copa-tera.pages.dev')stateText.textContent='Reconectando via Cloudflare…'
+ if(attempt&&tvBase===location.origin&&['copa-tera.pages.dev','projeto-faculdade.pages.dev','projeto-faculdade2.pages.dev'].includes(location.hostname))stateText.textContent='Reconectando via Cloudflare…'
  socket=new WebSocket(tvBase.replace(/^http/,'ws')+'/live')
  const channelSocket=socket,decode=decoder()
  let retryPeer,watchdog
