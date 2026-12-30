@@ -4720,9 +4720,16 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   fit();
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(fit):null;
   if(canvas)observer?.observe(canvas);
-  motion.current.last=0;const animate=now=>{const m=motion.current,c=settings.current;if(!c){frame=requestAnimationFrame(animate);return;}if((c.paused||c.finished)&&lastDraw===c&&(!c.zoom||m.cameraSettled)){frame=requestAnimationFrame(animate);return}
+  motion.current.last=0
+  // A frame callback can be queued well before the browser actually runs it.
+  // Read the same monotonic clock for the transport and the local presentation.
+  const animate=(_timestamp,transportOnly=false)=>{
+   const now=performance.now(),m=motion.current,c=settings.current
+   if(transportOnly&&(!c?.timeline?.length||c.paused||c.finished||c.penalty||
+      c.phaseClock?.current?.key!==c.clockKey||!c.phaseClock.current.running||c.phaseClock.current.manual))return
+   if(!c){frame=requestAnimationFrame(animate);return;}if((c.paused||c.finished)&&lastDraw===c&&(!c.zoom||m.cameraSettled)){frame=requestAnimationFrame(animate);return}
   // A very slow visible frame still counts. Ignore background timer throttling.
-  if(!c.paused&&!c.finished&&!document.hidden&&m.last&&now>m.last){
+  if(!transportOnly&&!c.paused&&!c.finished&&!document.hidden&&m.last&&now>m.last){
    const interval=now-m.last
    frames++
    if(interval>26)slow++
@@ -4737,7 +4744,8 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
     frames=slow=stalls=0
    }
   }
-  lastDraw=c;const dt=m.last?Math.min(34,Math.max(0,now-m.last)):0;m.last=now;
+  const dt=m.last?Math.min(34,Math.max(0,now-m.last)):0
+  if(!transportOnly){lastDraw=c;m.last=now}
   const budget=c.playbackBudget?.[c.liveStep]!=null?presentationMs(c.timeline?.[c.liveStep],c.playbackBudget[c.liveStep]):c.timeline?.[c.liveStep]?.duration??(c.penalty?([2250,1200,1300][c.penPhase]||1300):LIVE_PHASE_MS[c.phase]),clock=c.phaseClock?.current,synced=clock?.key===c.clockKey;
   const pauseAfter=!c.penalty&&c.liveStep%4===3?breakAfter(c.event||undefined):null,extra=extraBroadcast(c.liveStep,c.penalty?null:c.event),total=budget+extra;
   const elapsedAll=synced&&!c.finished?clamp(total-clock.remaining+(clock.running?Math.max(0,now-clock.startedAt)*clock.rate:0),0,total):0;
@@ -4769,7 +4777,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   const score=[...(c.score||[0,0])];
   if(c.eventType==='goal'&&c.phase<3&&!c.penalty)score[c.side]--;
   m.clockTiming=synced&&clock.running&&!clock.manual&&!c.finished&&!c.paused&&!c.penalty&&Number.isFinite(c.event?.endSecond)
-   ?{at:now,elapsedAll,rate:clock.rate}:null
+   ?{at:now,elapsedAll,rate:clock.rate,motionLeft:Math.max(0,(budget-phaseElapsed)/clock.rate),remaining:Math.ceil((total-elapsedAll)/clock.rate)}:null
   m.tv={step:c.liveStep,away:c.away,score,replayZoom:replay||String(matchId).startsWith('replay-'),beat:elapsedAll*.006+c.liveStep*4,
    party:celebrating?{level,side:c.byId[c.actor]?.i,number:c.byId[c.actor]?.j,progress:elapsedAll/party,scorer:c.byId[c.actor]?.p.name}:null,clock:clockNode.current?.textContent,half:c.period%2?1:2,period:c.period,replay,action:labelAction,
    banner:review?'VAR • EM ANÁLISE':interval?pauseAfter.banner:celebrating?'GOL!':c.paused?'PAUSADO':replay?'REPLAY':''};
@@ -4779,6 +4787,7 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   if(c.phase===3&&c.eventType==='red')delete m.players[c.event.other]
   // Let the studio see the fresh clock before the expensive canvas draw.
   // A transport failure must never interrupt the animation loop.
+  if(transportOnly)return
   if(m.clockTiming&&radarState?.onPose){
    radarState.onPose()
   }
@@ -4810,8 +4819,23 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   }
   if(c.penalty&&c.penPhase===0&&c.timeline?.[c.liveStep]?.sceneCut&&canvasNode.current){const alpha=1-clamp((phaseElapsed??m.elapsed)/Math.min(240,budget*.22),0,1);if(alpha>0){const ctx=canvasNode.current.getContext('2d');ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(11,19,27,'+alpha+')';ctx.fillRect(0,0,canvasNode.current.width,canvasNode.current.height);ctx.restore();}}
   frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);
+  // The studio timer can sample the timeline without drawing another canvas
+  // or scheduling a second animation loop when the UI misses a vsync.
+  // The studio already polls at 17 ms. Between paints only advance the
+  // visible clock within the current motion, never into a hold or next step.
+  const refreshClock=now=>{
+   const m=motion.current,c=settings.current,t=m?.clockTiming
+   if(!t||!m.sync?.rate||now-t.at<15||c?.paused||c?.finished||
+      c?.liveStep!==m.tv?.step||!c.phaseClock?.current?.running)return
+   const dt=Math.min(t.motionLeft,now-t.at)
+   const text=clockLabel(Math.min(m.sync.until,m.sync.seconds+m.sync.rate*dt/1000),c.period)
+   updatePitchText(clockNode.current,text)
+   updatePitchText(c.boardClock?.current,text)
+  }
+  const refresh=()=>animate(null,true)
+  if(radarState){radarState.refreshPose=refresh;radarState.refreshClock=refreshClock}
   const stop=hiddenTick(now=>{cancelAnimationFrame(frame);animate(now)})
-  return()=>{stop();cancelAnimationFrame(frame);observer?.disconnect();if(motion.current)motion.current.last=0;};},[]);
+  return()=>{if(radarState?.refreshPose===refresh){delete radarState.refreshPose;delete radarState.refreshClock}stop();cancelAnimationFrame(frame);observer?.disconnect();if(motion.current)motion.current.last=0;};},[]);
  const action=penalty?(penPhase===2?'Cobrança realizada':penPhase===1?'Batedor finaliza':'Batedor se prepara'):finished?'Fim de jogo':phase===0?'Construção • domínio da bola':phase===1?'Passe em movimento':phase===2?(isShot?'Finalização em curso':'Disputa pela posse'):({goal:event?.penaltyKick?'Pênalti convertido':'Gol confirmado',save:'Defesa do goleiro',post:'Bola na trave',var:'VAR • Anulado',shot:'Chute para fora',tackle:'Desarme',aura:'Aura ativada',corner:'Escanteio',foul:'Falta',yellow:'🟨 Cartão amarelo',red:'🟥 Expulsão',offside:'Impedimento',throw:'Lateral',goalkick:'Tiro de meta',injury:'Atendimento médico',cross:'Cruzamento',dribble:'Drible',block:'Chute bloqueado',penaltyMiss:'Pênalti perdido',pass:'Passe completo',passMiss:event?.interception==='control'?'Bola recuperada':'Passe errado • bola solta',build:'Posse de bola'}[event?.type]||'Bola em jogo');
  return <div className="pitch-wrap mx-auto my-3 w-full overflow-hidden rounded-xl border border-emerald-900/80 bg-[#1b4e2b] shadow-lg" style={{maxWidth:'min(740px, 108vh)'}}><div className="grid grid-cols-3 items-center gap-2 bg-[#0b131b] px-3 py-2 text-xs font-bold uppercase sm:text-xs"><span className="text-zinc-400"><span className={finished?'text-zinc-500':'text-red-400'}>●</span> Radar Tera</span><div className="radar-clock flex justify-center"><span ref={clockNode} className="rounded-md border border-emerald-500/30 bg-emerald-950/60 px-2 py-1 font-mono text-base font-black tabular-nums tracking-tight text-emerald-300 sm:text-lg" aria-label="Relógio da partida" data-period={periodOf(event||undefined)}>{finished?clockLabel((endMinute-(event?periodOffset(event):0))*60,periodOf(event||undefined)):penalty?'PÊNALTIS':clockLabel((Math.max(0,(event?.minute||1)-1)-(event?periodOffset(event):0))*60,periodOf(event||undefined))}</span></div><span ref={actionNode} className="text-right text-emerald-300">{finished?'Encerrado':paused?'Pausado':action}</span></div><div className="relative overflow-hidden"><div ref={overlay} role="status" className="replay-label"/><canvas ref={canvasNode} style={onPick?{cursor:'crosshair'}:undefined} title={onPick?'Clique em um jogador para identificá-lo e segui-lo. Clique no campo para voltar.':undefined} onClick={onPick?ev=>{
   const node=ev.currentTarget,box=node.getBoundingClientRect()
@@ -6118,7 +6142,7 @@ function studioFrame(s,step,m){
  if(m.clockTiming&&sync&&s.playbackBudget){
   const {at,elapsedAll,rate}=m.clockTiming
   const ahead=clockSamples(s.result.events,s.playbackBudget,step,elapsedAll,rate,sync.seconds,extraBroadcast,goalHold,i=>matchStepBudget(s,i))
-  sync={...sync,ahead,age:Math.max(0,Math.round(performance.now()-at))}
+  sync={...sync,ahead,at:Math.round(at),left:m.clockTiming.remaining,age:Math.max(0,Math.round(performance.now()-at))}
  }
  return {type:'frame',step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
   beat:+beat.toFixed(2),rotation:Math.round(m.rotation),owner:ids.indexOf(m.owner),
@@ -6316,7 +6340,11 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
      // Cap outgoing poses at ~20 Hz before serialization. Never throttle scores or transitions.
      const now=performance.now(), poseStep=review?review.tv?.step:i;
      // A second serialization of the same drawing only changes sync.age.
-     // Do not spend the next 49 ms slot on a stale clock.
+     // Do not spend the next transport slot on a stale clock.
+     if(!review&&!p&&now>=nextPose&&now-(radarState.current?.clockTiming?.at??0)>12){
+      radarState.refreshPose?.()
+     }
+     if(!review&&!p)radarState.refreshClock?.(now)
      const timing=!review&&!p&&radarState.current?.clockTiming
      if(lastFrame&&lastStep===poseStep&&(now<nextPose||(timing&&timing===lastTiming)))return;
      const frame=review?studioFrame(s,review.tv?.step,{...review,matchId:s.result.id}):studioFrame(s,i,radarState.current);
@@ -6331,7 +6359,7 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
       if(d.wire===1&&basePose&&basePose.match===frame.match&&seq%40!==0&&frame.xy.length===44&&basePose.xy.length===44){
        ws.send(JSON.stringify({...frame,seq,xy:undefined,base:seq-1,axes:axes(basePose.xy,frame.xy)}))
       }else ws.send(payload)
-      basePose=frame;lastTiming=timing;lastFrame=packet;lastStep=poseStep;nextPose=now+49
+      basePose=frame;lastTiming=timing;lastFrame=packet;lastStep=poseStep;nextPose=now+(v===4?75:49)
      }
     }
     // Keep the timer for transitions, pauses and background tabs. Live
@@ -6715,7 +6743,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   // Present the stationary first frame on both screens while Chromium
   // builds the field. This time never enters the phase budget or its debt.
   if(session.tvKickoff&&step===0){
-   return gameDelay(()=>Session(prev=>prev===session?{...prev,tvKickoff:false}:prev),500)
+   return gameDelay(()=>Session(prev=>prev===session?{...prev,tvKickoff:false}:prev),950)
   }
   const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(session.stream?.halftime)return halftime(session);if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
  const cupBlocked=!!official&&!isLeague&&(!synchronized||shared.phase!=='running'||data.clubRun!==shared.run||pendingResult||conflictResult||!saved||official.offline)
@@ -6959,7 +6987,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   {session.halfError&&<span role="alert">{session.halfError}</span>}
   {['open','retry'].includes(session.interval)&&<Btn onClick={()=>halftime(session,session.interval==='open')}>{session.interval==='retry'?'Tentar novamente':'Iniciar 2º tempo'}</Btn>}
  </div>} navigate={Tab} session={session} onKickoff={()=>{
-  const tvKickoff=session.kind==='friendly'&&session.mode==='cup'&&speed===4&&!!radarState.onPose
+  const tvKickoff=session.mode==='cup'&&speed===4&&!!radarState.onPose
   Session(prev=>prev===session?{...prev,opening:false,tvKickoff}:prev)
  }} teams={teams} speed={speed} setSpeed={SpeedSet} paused={paused} setPaused={Paused} onSkip={()=>finish(session)} liveStep={step} phaseClock={phaseClock} nextGame={session?.kind==='demo'||session?.kind==='friendly'?null:nextGame} onNext={playNext} radarState={radarState}/>}{tab==='live'&&session?.kind==='demo'&&<Btn onClick={()=>{if(!session.done)finish(session);Tab('teams');}}>Voltar às táticas</Btn>}{(tab==='teams'||session?.kind==='demo'&&tab==='live')&&<div hidden={tab!=='teams'}><TeamsEditor key={mode+(rosterKey||'')} teams={teams} groups={isLeague?league?.groups:null} busy={busy||!!official&&(isLeague||shared?.phase!=='preparation')} isLeague={isLeague} onSave={saveRoster} onCrest={updateCrest} crestBusy={busy||!!official&&shared?.phase!=='preparation'} onAdd={add} canAdd={!official&&!isLeague&&!busy} showCard={onPlayer} showAward={Award} test={(a,b)=>launch(a,b,{stage:'Teste tático',draw:true},false,false,'demo')}/></div>} {tab==='history'&&<MatchHistory go={()=>Tab('cup')} key={mode} data={data} initial={isLeague?'league':'cup'}/>}
  {tab==='records'&&<Records go={()=>Tab('cup')} data={data} leagueMode={isLeague} clubs={teams}/>}

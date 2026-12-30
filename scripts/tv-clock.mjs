@@ -1,4 +1,4 @@
-import {seconds,measureClocks} from './clock-difference.mjs'
+import {seconds,measureClocks,byScene} from './clock-difference.mjs'
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
 import {spawn} from 'node:child_process'
@@ -54,6 +54,19 @@ try{
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,140))})
  await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
  }
+ // Timestamp host messages inside the page, in the same time base as samples.
+ await host.addInitScript(()=>{
+  window.marks=[]
+  const send=WebSocket.prototype.send
+  WebSocket.prototype.send=function(payload){
+   if(this.url.endsWith('/live')&&typeof payload==='string'&&payload.startsWith('{"type":"frame"')){
+    const d=JSON.parse(payload)
+    marks.push([Date.now(),d.seq,d.party?'Gol':d.replay?'Replay':
+     d.banner?.includes('VAR')?'VAR':d.banner==='INTERVALO'?'Intervalo':'Normal'])
+   }
+   return send.call(this,payload)
+  }
+ })
  await host.goto(vite.resolvedUrls.local[0]+'fixture')
  const click=name=>host.getByRole('button',{name,exact:true}).first().click()
  await click('Transmitir na TERA TV')
@@ -94,12 +107,13 @@ try{
  await tv.waitForFunction(()=>document.querySelector('#speed').textContent==='Fim de jogo',null,{timeout:360000})
  await host.waitForFunction(()=>window.result)
  clearInterval(progress)
+ const marks=await host.evaluate(()=>window.marks)
  const score=await host.evaluate(()=>window.result.join(' : '))
  const viewerScore=await tv.locator('#score').textContent()
  const [a,b]=await Promise.all([host,tv].map(p=>p.evaluate(()=>window.samples)))
- if(process.env.CLOCK_LOG)await writeFile(process.env.CLOCK_LOG,JSON.stringify({seed,score,a,b}))
+ if(process.env.CLOCK_LOG)await writeFile(process.env.CLOCK_LOG,JSON.stringify({seed,score,a,b,marks}))
  const {diffs,metrics}=measureClocks(a,b)
- console.log({seed,score,viewerScore,...metrics})
+ console.log({seed,score,viewerScore,...metrics,scenes:byScene(diffs,marks)})
  assert.ok(metrics.transitions.some(t=>t.period===2&&t.viewerDelayMs!=null))
  assert.deepEqual(errors,[])
  assert.equal(viewerScore,score)

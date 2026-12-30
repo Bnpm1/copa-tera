@@ -15,7 +15,7 @@ import {directLink} from './direct.js'
 import {podiumNight} from './art.js'
 import {arenaFor,tacticalStrip,inspectCard,openingRows,formationLinks,zoneMap,goalPath,actionMap,pressureMap,brighten,apart,drawRadar,shirtDesign,matchKits,crowdSurge,auraSector} from './pitch.js'
 import {crowd,cue,crowdVolume} from './atmosphere.js'
-let crests={},direct,peerRtt=null,lastDirect=-Infinity,sequence=0,lastAck=-Infinity
+let crests={},direct,peerRtt=null,lastDirect=-Infinity,directSeq=0,sequence=0,lastAck=-Infinity
 const logos={}
 const fold=document.querySelector('#fold')
 function collapse(value){
@@ -66,7 +66,8 @@ function select(tab){
  if(opened&&view!=='live')exitField()
  if(opened&&view!=='live'&&document.body.classList.contains('mini-field'))stopMini()
  if(opened&&view!=='live')enterView(view==='cup'?$('#cup'):view==='stats'?$('#stats'):$('#desk'))
- if(view==='live'&&current)paint(performance.now())
+ if(opened&&view==='live'&&current)paint(performance.now())
+ if(view==='stats'&&info)stats(info)
 }
 document.querySelector('nav').addEventListener('keydown',e=>{
  const items=[...document.querySelectorAll('nav button:not(:disabled)')],index=items.indexOf(e.target)
@@ -325,6 +326,7 @@ const strip=node('div','')
 strip.className='live-strip'
 strip.append(chances)
 document.querySelector('.score').after(strip)
+chances.ontoggle=()=>{if(info&&chances.open)shotTimeline(info)}
 function shotTimeline(d){
  const shots=d.chances||[]
  chances.hidden=!shots.length||d.intro
@@ -332,6 +334,7 @@ function shotTimeline(d){
  const totals=[0,0]
  for(const [i,,value] of shots)totals[i]+=value
  title.textContent='Gols esperados　'+totals.map(v=>v.toFixed(2).replace('.',',')).join(' × ')+'　·　'+shots.length+(shots.length===1?' chute':' chutes')
+ if(!chances.open)return
  attempts.replaceChildren(...shots.map(([side,minute,value,goal])=>{
   const item=node('div','')
   item.dataset.side=side
@@ -667,6 +670,8 @@ setInterval(()=>{
  $('#countdown').hidden=left<=0||stopped
  if(left>0)put('#countdown','Próximo jogo em '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))
 },250)
+let clockPulse,lastClockUpdate=0
+let sourceOffset=Infinity,sourceTime=-Infinity,baseTransit=Infinity
 let clockHalf=0,lastRtt=null,frames=0,clockFloor=0
 setInterval(()=>{
  if(socket?.readyState!==1)return
@@ -856,11 +861,28 @@ function updateShape(d){
  bar.prepend(...d.teams.map(t=>tacticalStrip(t.formation)))
  $('#screen .field').append(bar);setTimeout(()=>bar.remove(),3400)
 }
+function stopClockPulse(){
+ clearInterval(clockPulse)
+ clockPulse=undefined
+}
+function startClockPulse(){
+ if(clockPulse)return
+ clockPulse=setInterval(()=>{
+  const now=performance.now()
+  if(!current||!info||info.finished||info.paused||info.intro||now-received>400){
+   stopClockPulse()
+   return
+  }
+  if(now-lastClockUpdate>=15&&(!document.hidden||document.pictureInPictureElement))updateClock(now)
+ },20)
+}
 function clearPlayback(){
- sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17;missing=0
+ stopClockPulse()
+ directSeq=sequence=0;poses.length=0;playhead=0;received=0;delay=9;jitter=0;cadence=17;missing=0
+ sourceOffset=baseTransit=Infinity;sourceTime=-Infinity
  clockHalf=clockFloor=0;pendingPaint=false;previous=current=null
 }
-let lastScored
+let lastScored,lastSquad
 function show(d){
  if(!d.match||d.match!==info?.match)clearPlayback()
  updateShape(d)
@@ -884,8 +906,8 @@ function show(d){
   latest='';previous=current=null;texture=null;clockFloor=0
   kits=matchKits(d.teams)
   // Populate the same canvas cache used by drawRadar while lineups are visible.
-  if(d.intro&&d.ground)requestAnimationFrame(()=>{
-   if(info?.match===d.match&&info.intro)arenaFor($('#screen canvas'),d.ground,kits[1].tint)
+  if(d.ground)requestAnimationFrame(()=>{
+   if(info?.match===d.match&&!current)arenaFor($('#screen canvas'),d.ground,kits[1].tint)
   })
   resetHeat(d)
   $('#match').classList.toggle('final-night',!!d.final)
@@ -897,9 +919,14 @@ function show(d){
   if(!d.finished)window.scrollTo({top:0,behavior:'smooth'})
  }
  if((info?.intro&&!d.intro||d.finished&&!info?.finished)&&!d.paused)cue(false,d.teams[0].id)
- info=d;$('#lobby').hidden=true;select(view)
+ const changedMode=newScene||info.intro!==d.intro||info.finished!==d.finished
+ info=d;$('#lobby').hidden=true
+ // Avoid measuring the navigation and repainting the pitch on every stat row.
+ if(changedMode)select(view)
+ else if(view==='stats')stats(d)
  if(shirtsChanged&&current&&document.pictureInPictureElement&&view!=='live')paint(performance.now())
- opening(d);stats(d);shotTimeline(d)
+ if(changedMode||d.intro)opening(d)
+ shotTimeline(d)
  put('#venue',[d.final?'★ GRANDE FINAL':d.classic?'CLÁSSICO':d.stage,d.ground?.name,d.ground?.stand,d.ground?.night?'Noite':'Dia',d.ground?.weather].filter(Boolean).join('   /   '))
  $('#bug').hidden=d.intro||d.finished
  if(d.intro)deadline=0
@@ -934,11 +961,15 @@ function show(d){
   if(!recent.goal&&/defesa|trave|escanteio|expuls|pênalti/i.test(recent.text))cue('chance')
  }
  latest=recent?.minute||'start'
+ const squadKey=JSON.stringify(d.teams.map(t=>[t.name,t.formation,t.players.map(p=>[p.number,p.pos,p.name])]))
+ if(squadKey!==lastSquad){
+ lastSquad=squadKey
  $('.squads').replaceChildren(...d.teams.map(team=>{
   const div=node('div','');div.append(node('strong',team.name+' · '+team.formation))
   for(const [i,p] of team.players.entries())div.append(node('p',(p.number??i+1)+' · '+p.pos+' · '+p.name))
   return div
  }))
+ }
  const active=$('.game.live')
  if(active&&d.score)active.querySelectorAll('.points').forEach((el,i)=>el.textContent=d.score[i])
  if(d.paused&&voice)speechSynthesis.cancel()
@@ -966,7 +997,8 @@ function show(d){
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
 let pendingPaint=false
-let cadence=25,jitter=0,playhead=0,missing=0
+let drawCost=16,lowCost=false
+let lastPaint,cadence=25,jitter=0,playhead=0,missing=0
 // Each viewer keeps a bounded 8 × 5 grid per player. No network history.
 const viewerHeat=document.createElement('details')
 viewerHeat.className='viewer-heat'
@@ -1007,21 +1039,13 @@ function sampleHeat(d,now){
  }
  drawHeat()
 }
-function frame(d,fast=false){
+function frame(d){
  if(d.seq!=null&&d.seq<=sequence)return
  if(!info||d.match!==info.match||info.finished||info.intro)return
  lastPacket=Date.now();attempt=0
  const now=performance.now()
  sampleHeat(d,now)
  if(d.seq!=null)sequence=d.seq
- if(fast){
-  lastDirect=now
-  if(now-lastAck>900&&socket.readyState===1){
-   socket.send(JSON.stringify({type:'direct',active:true}));lastAck=now
-  }
- }else if(now-lastDirect>120&&now-lastDirect<2000&&socket.readyState===1){
-  socket.send(JSON.stringify({type:'direct',active:false}));lastDirect=-Infinity
- }
  if(!info.paused){
   if((d.party&&!current?.party)||(d.banner?.startsWith('GOL')&&!current?.banner?.startsWith('GOL')))cue(d.party?.level||true,info?.teams[d.party?.side??0]?.id)
   if((['INTERVALO','PRORROGAÇÃO','TROCA DE LADO'].includes(d.banner)&&current?.banner!==d.banner)||(current&&current.half!==d.half))cue()
@@ -1043,8 +1067,9 @@ function frame(d,fast=false){
  }
  // Each viewer buffers its own arrival variation. Drain slowly after a burst.
  // At 20 Hz reserve another fraction of a frame for isolated losses.
- const target=Math.min(145,Math.max(8,(cadence>28?1.55:.43)*cadence+1.6*jitter+Math.min(60,cadence*missing*4)))
- delay+=Math.max(-2,Math.min(12,target-delay))
+ const reserve=Math.min(70,1.4*jitter+cadence*missing*4)
+ const target=Math.min(175,Math.max(8,(cadence>28?1.6:.43)*cadence+reserve))
+ delay+=Math.max(-2,Math.min(12,(target-delay)*.35))
  received=now;current=d
  // Reconstruct spacing inside a burst, never move a displayed sample.
  // Keep the newest pose tied to arrival so latency cannot accumulate.
@@ -1060,6 +1085,7 @@ function frame(d,fast=false){
  poses.push({at:now,d})
  while(poses.length>10||poses.length>2&&now-poses[1].at>265)poses.shift()
  frames++
+ if(d.sync?.at!=null&&!info.paused)startClockPulse()
  updateClock(now)
  if(d.replay!==previous?.replay||$('#screen').classList.contains('on-replay')!==!!d.replay)
   $('#screen').classList.toggle('on-replay',!!d.replay)
@@ -1081,7 +1107,24 @@ function motionReduced(){
 }
 function paint(now){
  if(!info||!current||(view!=='live'&&!document.pictureInPictureElement))return
- const at=playhead=Math.max(playhead,info.paused?now:now-delay)
+ // Advance on the display clock. Slew changes in buffer depth over several
+ // paints so a late packet cannot freeze the next animation frame.
+ const elapsed=now-(lastPaint??now)
+ lastPaint=now
+ // Only reduce stadium detail under sustained local rendering pressure.
+ if(elapsed>0&&elapsed<200&&!info.paused){
+  drawCost+=.12*(elapsed-drawCost)
+  const compact=drawCost>43||lowCost&&drawCost>=30
+  if(compact!==lowCost){
+   lowCost=compact
+   $('#screen').classList.toggle('light-render',lowCost)
+  }
+ }
+ const target=now-delay
+ const step=target-playhead
+ const smooth=playhead&&elapsed>0&&elapsed<150&&Math.abs(step-elapsed)<65
+ const at=playhead=info.paused?now:Math.max(playhead,smooth?
+  playhead+Math.max(.85*elapsed,Math.min(1.15*elapsed,step)):target)
  while(poses.length>2&&poses[1].at<=at)poses.shift()
  const a=poses[0],b=poses[1]||a
  if(!a)return
@@ -1114,12 +1157,28 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:pose.aura?.[0]?{id:pose.aura[0],sector:pose.aura[1]}:aura&&now<aura.until?aura:null})
+ drawRadar($('#screen canvas'),m,{light:lowCost,bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:pose.aura?.[0]?{id:pose.aura[0],sector:pose.aura[1]}:aura&&now<aura.until?aura:null})
  if(pipVideo.srcObject)drawMiniScore()
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
 }
+// Estimate the offset between two monotonic clocks from the fastest delivery.
+// Queued frames count towards elapsed time instead of resetting the TV clock.
+function projectionAge(sync,now,network){
+ if(!Number.isFinite(sync.at))return now-received+network+Math.min(16,sync.age||0)
+ if(sourceTime!==sync.at){
+  const offset=received-sync.at
+  if(sync.at<sourceTime||Math.abs(offset-sourceOffset)>3000){
+   sourceOffset=offset;baseTransit=Infinity
+  }
+  sourceOffset=Math.min(offset,sourceOffset+.01)
+  sourceTime=sync.at
+  if(network>0)baseTransit=Math.min(network,baseTransit)
+ }
+ return now-sync.at-sourceOffset+Math.min(120,Number.isFinite(baseTransit)?baseTransit:0)
+}
 function updateClock(now){
+  lastClockUpdate=now
   const sync=current.sync
   let text=current.clock
   const ahead=sync?.ahead
@@ -1128,12 +1187,9 @@ function updateClock(now){
    // O relé percorre dois trechos. No modo direto há só um.
    const v2=Number.isFinite(sync.until)
    const network=peerRtt!=null&&now-lastDirect<1000?peerRtt/2:lag+(info.hostRtt||0)/2
-   // Um quadro atrasado pode indicar que o organizador travou. Compense
-   // até um quadro de desenho e reduza a projeção até chegar nova leitura.
-   const age=planned&&Number.isFinite(sync.age)?Math.max(0,sync.age):0
-   const travel=(v2?network:lag)+Math.min(16,age)
-   const horizon=planned?Math.max(100,350-age*2):250
-   const elapsed=info.paused?0:Math.max(0,Math.min(horizon,now-received+travel))
+   // Do not extrapolate through an unconfirmed phase transition.
+   const horizon=planned?Math.min(400,Number.isFinite(sync.left)?sync.left+25:350):250
+   const elapsed=info.paused?0:Math.max(0,Math.min(horizon,projectionAge(sync,now,v2?network:lag)))
    const predicted=sync.seconds+(sync.rate||0)*elapsed/1000
    // Não antecipar o próximo lance ou inventar acréscimos durante o intervalo.
    let estimate=v2?Math.min(predicted,sync.until):predicted
@@ -1142,8 +1198,8 @@ function updateClock(now){
     // Ao perder o sinal, pare na última amostra disponível.
     const at=Math.min(elapsed/50,ahead.length),i=Math.floor(at)
     const from=i?ahead[i-1]:0,to=ahead[i]??from
-    // Se o organizador travar, não avance mais de cinco segundos sem confirmação.
-    estimate=sync.seconds+Math.min(5,(from+(to-from)*(at-i))/100)
+    // Older hosts have no phase deadline. Keep the conservative limit.
+    estimate=sync.seconds+Math.min(Number.isFinite(sync.left)?Infinity:5,(from+(to-from)*(at-i))/100)
    }
    // Avoid oscillation when a delayed packet follows an extrapolated clock.
    const period=current.period||current.half
@@ -1159,9 +1215,10 @@ function updateClock(now){
   if($('#bug time').textContent!==text)put('#bug time',text)
 }
 function tick(now){
+ now=performance.now()
  if(current&&info&&(pendingPaint||now-received<350)){
-  if(pendingPaint||now-received<delay+45){paint(now);pendingPaint=false}
   updateClock(now)
+  if(pendingPaint||playhead<received){paint(now);pendingPaint=false}
  }
  requestAnimationFrame(tick)
 }
@@ -1171,7 +1228,7 @@ requestAnimationFrame(tick)
 new ResizeObserver(([entry])=>{
  const canvas=entry.target,shown=entry.contentRect.width
  if(!shown)return
- const width=20*Math.round(Math.min(1500,Math.max(760,shown*Math.max(1,Math.min(2,devicePixelRatio||1))))/20)
+ const width=20*Math.round(Math.min(1500,Math.max(600,shown*Math.max(1,Math.min(2,devicePixelRatio||1))))/20)
  if(canvas.width===width)return
  canvas.width=width;canvas.height=width*11/20
  // Resizing clears the picture, including a paused one.
@@ -1317,7 +1374,7 @@ function connect(){
  function fallback(){
   if(channelSocket!==socket||socket.readyState!==1||!direct)return
   peerRtt=null;lastDirect=lastAck=-Infinity
-  socket.send(JSON.stringify({type:'direct',active:false}))
+  socket.send(JSON.stringify({type:'direct',active:false,match:info?.match,seq:sequence}))
   if(!retryPeer)retryPeer=setTimeout(()=>{
    retryPeer=null
    if(channelSocket!==socket||socket.readyState!==1||!direct)return
@@ -1327,18 +1384,26 @@ function connect(){
  }
  function directPose(f){
   if(channelSocket!==socket||socket.readyState!==1)return
-  // Late unordered packets must not postpone the recovery timer.
-  if(!info||f.match!==info.match||info.finished||info.intro||(f.seq!=null&&f.seq<=sequence))return
+  // An equal pose delivered first by the relay still proves direct progress.
+  if(!info||f.match!==info.match||info.finished||info.intro)return
+  if(f.seq!=null&&(f.seq<=directSeq||f.seq<sequence))return
+  if(f.seq!=null)directSeq=f.seq
+  const now=performance.now()
+  lastDirect=now
+  if(now-lastAck>900){
+   socket.send(JSON.stringify({type:'direct',active:true}));lastAck=now
+  }
   clearTimeout(watchdog);clearTimeout(retryPeer);retryPeer=null
+  const budget=Math.min(850,Math.max(320,4*cadence+5*jitter+Math.min(150,(peerRtt||0)/2)))
   watchdog=setTimeout(()=>{
-   if(info&&!info.paused&&!info.intro&&!info.finished)fallback()
-  },Math.max(105,Math.min(140,2*cadence+jitter)))
-  frame(f,true)
+   if(info?.match===f.match&&!info.paused&&!info.intro&&!info.finished)fallback()
+  },budget)
+  frame(f)
  }
  const timeout=setTimeout(()=>{if(socket===channelSocket&&channelSocket.readyState===WebSocket.CONNECTING)channelSocket.close()},8000)
  lastRtt=null;frames=0;lag=0;put('#signal','Medindo sinal…')
  const optIn=$('#direct').checked&&!!window.RTCPeerConnection
- sequence=0;lastAck=lastDirect=-Infinity;peerRtt=null
+ directSeq=sequence=0;lastAck=lastDirect=-Infinity;peerRtt=null
  socket.onopen=()=>{
   clearTimeout(timeout)
   if(socket!==channelSocket)return channelSocket.close()

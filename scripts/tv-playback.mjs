@@ -95,6 +95,12 @@ try{
  await page.fill('#password','segredo1')
  await page.click('#join button[value=create]')
  await page.locator('#screen').waitFor()
+ // Heavy stats panels are built on demand. Switching back preserves the field.
+ assert.equal(await page.locator('#stats .stat-top').count(),0)
+ await page.click('nav [data-view="stats"]')
+ await page.locator('#stats .stat-top').waitFor()
+ await page.click('nav [data-view="live"]')
+ await page.locator('#screen').waitFor()
  await host.evaluate(()=>{
   const clocks={
    1:{sync:{seconds:2699.95,rate:60,until:2700}},

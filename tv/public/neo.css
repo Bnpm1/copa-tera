@@ -2512,3 +2512,9 @@ body>main .grid aside ol>li:first-child{font-size:17px;line-height:1.35}
  .cup-start>.one-bar {display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
  :root:root .tera-shell .cup-start .one-bar>select {width:100%;font-size:14px}
 }
+
+/* Keep the scorer, team colors and replay. Bound simultaneous compositing
+   layers for a TV which has already missed its rendering budget. */
+#screen.light-render .goal-sparks i:nth-child(n+7),
+#screen.light-render .goal-lines{display:none}
+#screen.light-render .goal-card{animation:goal-read .28s var(--ease) both}

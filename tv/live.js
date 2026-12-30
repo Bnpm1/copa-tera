@@ -186,7 +186,8 @@ io.on('connection',(ws,req)=>{
     return
    }
    if(!owner&&ws.peer&&data.type==='direct'){
-    if(!data.active&&ws.directUntil>Date.now()&&room.frame){
+    const caughtUp=data.match===room.match&&Number.isSafeInteger(data.seq)&&data.seq>=room.frameSeq
+    if(!data.active&&!caughtUp&&ws.directUntil>Date.now()&&room.frame){
      ws.encode=ws.encode?encoder():null
      send(ws,room.frame)
     }
@@ -248,6 +249,7 @@ io.on('connection',(ws,req)=>{
    const msg=JSON.stringify(data)
    if(data.type==='info'&&room.match!==data.match){room.countdown=null;room.frame=null;room.match=data.match}
    if(data.type==='frame'&&room.match!==data.match)return
+   if(data.type==='frame')room.frameSeq=data.seq
    if(data.type==='info')room.paused=data.paused
    room[data.type]=msg
    // Only advance a viewer's delta baseline for frames actually sent.
@@ -255,7 +257,7 @@ io.on('connection',(ws,req)=>{
     if(data.type==='frame'&&!room.paused){
      if(client.bufferedAmount>=4096)continue
      const now=Date.now()
-     if(client.directUntil>now&&now-client.backup<(client.encode?600:160))continue
+     if(client.directUntil>now&&now-client.backup<(client.encode?2000:160))continue
      client.backup=now
     }
     send(client,client.encode?client.encode(data,msg):msg)
