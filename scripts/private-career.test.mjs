@@ -66,3 +66,31 @@ test('falha transitória permite nova tentativa', async () => {
   await a.write(career)
   assert.deepEqual(await pc().read(),career)
 })
+
+test('carreira acima de 4,2 MB, falha parcial, conflito e retorno ao formato pequeno', async () => {
+  const {pc,api,docs}=fixture(), a=pc(), b=pc()
+  await a.read()
+  await a.write(career)
+  await b.read()
+  const large={...career,payload:randomBytes(4600000).toString('base64')}
+  const run=api.runTransaction
+  let calls=0
+  api.runTransaction=async(...args)=>{
+    if (++calls===2) throw Error('interrupção')
+    return run(...args)
+  }
+  await assert.rejects(a.write(large),/interrupção/)
+  assert.deepEqual(await pc().read(),career)
+  api.runTransaction=run
+  await a.write(large)
+  assert.deepEqual(await pc().read(),large)
+  for(const value of docs.values()){
+    if(value.bytes) assert.ok(value.bytes.toUint8Array().length<=700000)
+    else assert.ok(value.parts>=1 && value.parts<=6)
+  }
+  await assert.rejects(b.write(large),/Outro PC/)
+  assert.deepEqual(await pc().read(),large)
+  await a.write(career)
+  assert.equal(docs.size,2)
+  assert.deepEqual(await pc().read(),career)
+})

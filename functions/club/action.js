@@ -3,7 +3,7 @@
 const sites = ['https://copa-tera.pages.dev','https://projeto-faculdade.pages.dev']
 const headers = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 const fail = (status,error) => Response.json({error},{status,headers})
-export async function onRequest({request}) {
+export async function onRequest({env={},request}) {
   if (request.method !== 'POST') return fail(405,'Use POST.')
   const origin = new URL(request.url).origin
   if (!sites.includes(origin) || request.headers.get('Origin') !== origin) return fail(403,'Origem não permitida.')
@@ -16,7 +16,7 @@ export async function onRequest({request}) {
   const uncertain = 'Sem confirmação do servidor. Confira os dados antes de repetir a ação.'
   try {
     const upstream=await fetch('https://tera-tv-tfy4.onrender.com/club/action',{
-      method:'POST', redirect:'manual', headers:{Origin:origin,Authorization:token,'Content-Type':'application/json'},
+      method:'POST', redirect:'manual', headers:{'X-PI-Proxy':env.PI_PROXY,Origin:origin,Authorization:token,'Content-Type':'application/json'},
       body:request.body,signal:AbortSignal.timeout(42000)
     })
     if (upstream.status>=300&&upstream.status<400 ||

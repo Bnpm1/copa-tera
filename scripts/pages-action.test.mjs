@@ -51,11 +51,11 @@ test('Fotos do Pages só encaminham identificadores válidos e não repassam coo
  const request=new Request(origin+'/club/photo/'+id,{headers:{Cookie:'session=test'}})
  const upstream=t.mock.method(globalThis,'fetch',async(url,init)=>{
   assert.equal(url,'https://tera-tv-tfy4.onrender.com/club/photo/'+id)
-  assert.deepEqual(init,{redirect:'manual'})
+  assert.deepEqual(init,{redirect:'manual',headers:{'X-PI-Proxy':'test-proxy'}})
   return new Response('webp',{headers:{'Content-Type':'image/webp'}})
  })
  assert.equal((await photo({request,params:{id:'invalid'}})).status,404)
- assert.equal((await photo({request,params:{id}})).status,200)
+ assert.equal((await photo({env:{PI_PROXY:'test-proxy'},request,params:{id}})).status,200)
  assert.equal(upstream.mock.callCount(),1)
 })
 

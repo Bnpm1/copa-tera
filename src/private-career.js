@@ -11,7 +11,18 @@ export function validateCareer(data) {
 export function privateCareer(api, db) {
   const root = api.doc(db, 'futTeraPrivate', 'shared-admin')
   const part = (id, i) => api.doc(root, 'parts', id + '-' + i)
-  let revision, queue = Promise.resolve()
+  // A revisão v2 possui um índice pequeno e blocos imutáveis em /parts.
+  // Cada transação de envio fica abaixo de 3 MB, inclusive em carreiras extensas.
+  const group = 4
+  const readPart = async (id,i) => (await api.getDocFromServer(part(id,i))).data().bytes.toUint8Array()
+  async function batches(count, work) {
+    for (let start=0; start<count; start+=group) {
+      await api.runTransaction(db, async tx => {
+        for (let i=start; i<Math.min(count,start+group); i++) work(tx,i)
+      })
+    }
+  }
+  let revision, storedCount=0, queue = Promise.resolve()
   async function read() {
     const m = (await api.getDocFromServer(root)).data()
     if (!m) {
@@ -20,10 +31,20 @@ export function privateCareer(api, db) {
     }
     if (!Number.isInteger(m.parts) || m.parts < 1 || m.parts > 6 || !m.id)
       throw Error('Índice da carreira inválido.')
-    const chunks = await Promise.all(Array.from({ length: m.parts }, async (_, i) =>
-      (await api.getDocFromServer(part(m.id, i))).data().bytes.toUint8Array()))
+    const offset = m.id.startsWith('v2-') ? 1 : 0
+    let count=m.parts
+    if (offset) {
+      const manifest=JSON.parse(new TextDecoder().decode(await readPart(m.id,0)))
+      count=manifest.chunks
+      if (!Number.isSafeInteger(count) || count<1 || count>1024) throw Error('Índice da carreira inválido.')
+    }
+    const chunks=[]
+    for(let i=0;i<count;i+=group) {
+      chunks.push(...await Promise.all(Array.from({length:Math.min(group,count-i)},(_,j)=>readPart(m.id,i+j+offset))))
+    }
     const stream = new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))
     const data = validateCareer(await new Response(stream).json())
+    storedCount=count+offset
     revision = m.id
     return data
   }
@@ -32,18 +53,42 @@ export function privateCareer(api, db) {
     const stream = new Blob([JSON.stringify(validateCareer(data))]).stream().pipeThrough(new CompressionStream('gzip'))
     const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
     const parts = Math.ceil(bytes.length / size)
-    if (parts > 6) throw Error('Carreira grande demais para gravar no Firebase. Não feche a página.')
-    const id = crypto.randomUUID()
-    await api.runTransaction(db, async tx => {
-      const previous = (await tx.get(root)).data()
-      if ((previous?.id ?? null) !== revision) throw Error(conflict)
-      for (let i = 0; i < parts; i++) {
-        tx.set(part(id, i), { bytes: api.Bytes.fromUint8Array(bytes.slice(i * size, (i + 1) * size)) })
-      }
-      tx.set(root, { id, parts, savedAt: api.serverTimestamp() })
-      for (let i = 0; i < (previous?.parts || 0); i++) tx.delete(part(previous.id, i))
+    if (parts > 1024) throw Error('Carreira acima do limite de armazenamento. Mantenha a página aberta.')
+    const staged=parts>6
+    const id=(staged?'v2-':'')+crypto.randomUUID()
+    const put=(tx,i)=>tx.set(part(id,i+Number(staged)), {
+      bytes: api.Bytes.fromUint8Array(bytes.slice(i*size,(i+1)*size))
     })
-    revision = id
+    const oldId=revision, oldCount=storedCount
+    const remove=(key,count)=>batches(count,(tx,i)=>tx.delete(part(key,i)))
+    if (staged) {
+      try { await batches(parts,put) }
+      catch (error) {
+        await remove(id,parts+1).catch(()=>{})
+        throw error
+      }
+    }
+    // Se a confirmação final se perder, não remover blocos potencialmente ativos.
+    try {
+      await api.runTransaction(db, async tx => {
+        const previous = (await tx.get(root)).data()
+        if ((previous?.id ?? null) !== oldId) throw Error(conflict)
+        if (staged) {
+          const index=new TextEncoder().encode(JSON.stringify({chunks:parts}))
+          tx.set(part(id,0),{bytes:api.Bytes.fromUint8Array(index)})
+        } else {
+          for(let i=0;i<parts;i++) put(tx,i)
+        }
+        tx.set(root,{id,parts:staged?1:parts,savedAt:api.serverTimestamp()})
+      })
+    } catch (error) {
+      if (staged && error.message===conflict) await remove(id,parts+1).catch(()=>{})
+      throw error
+    }
+    revision=id
+    storedCount=parts+Number(staged)
+    // A limpeza de uma revisão inativa não invalida um salvamento confirmado.
+    if (oldId) await remove(oldId,oldCount).catch(()=>{})
   }
   function write(data) {
     const pending = queue.then(() => commit(data))

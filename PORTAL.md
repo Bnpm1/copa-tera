@@ -13,3 +13,11 @@ O portal protege a Copa, a TV e o Club antes dos logins próprios. A sessão dur
 ## Testes locais
 
 Com Node 24, instale com `npm ci` e rode `node --test scripts/portal.test.mjs`. Para testar no navegador crie `.env.local` na raiz com as três variáveis, uma por linha, e execute `VITE_EDGE=1 npm run build:pages` e `node --env-file=.env.local scripts/check-portal.mjs`. O teste usa Chromium. O servidor Vite de desenvolvimento e preview ativa o portal quando há variáveis PI configuradas. Sem elas, permanece disponível para testes locais dos logins originais. Não exponha o Vite na internet.
+
+## Publicação atual
+
+A produção usa projeto-faculdade.pages.dev (raiz e /integra/) e projeto-faculdade2.pages.dev (TV), no modo Pages com Render. O domínio anterior foi aposentado. Não execute o workflow legado de migração para o projeto antigo. Os endereços individuais dos builds não são entradas públicas.
+
+Configure PI_PROXY como segredo compartilhado entre os dois projetos Pages e o serviço Render. No Render apenas /healthz responde sem essa chave. Para compilar, use PI_PROXY no ambiente do processo de build ou forneça VITE_FIREBASE_WEB_CONFIG com os campos públicos. Nunca use um prefixo VITE_ na chave do proxy. Publique a raiz com `wrangler pages deploy dist --project-name projeto-faculdade --branch main`, e dentro de dist-viewer execute `wrangler pages deploy public --project-name projeto-faculdade2 --branch main`.
+
+A carreira compactada que ultrapassa seis blocos usa um índice v2. Os blocos novos são enviados antes da transação que altera a revisão visível. Restaure apenas versões do aplicativo que entendem o índice v2 depois que uma carreira grande for gravada.

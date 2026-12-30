@@ -45,3 +45,24 @@ test('shared career is accessible to active admins only and validates stored fie
     bytes: Bytes.fromUint8Array(new Uint8Array(700001)),
   }))
 })
+
+test('salvamento grande entre administradores com as regras de produção',async()=>{
+ const api=await import('firebase/firestore')
+ const {privateCareer}=await import('../src/private-career.js')
+ const {randomBytes}=await import('node:crypto')
+ const store=uid=>privateCareer(api,env.authenticatedContext(uid,{auth_time:2}).firestore())
+ await env.clearFirestore().then(async()=>{
+   await env.withSecurityRulesDisabled(async context=>{
+     const db=context.firestore()
+     for(const id of ['admin-a','admin-b']) await setDoc(doc(db,'teraMembers',id),{role:'admin',since:1})
+   })
+ })
+ const first=store('admin-a'), second=store('admin-b')
+ assert.equal(await first.read(),null)
+ const data={version:4,teams:[{id:'A',players:[]}],history:[],updatedAt:1,payload:randomBytes(4600000).toString('base64')}
+ await first.write(data)
+ const loaded=await second.read()
+ assert.ok(loaded.payload===data.payload)
+ await second.write({...data,payload:'menor'})
+ assert.equal((await first.read()).payload,'menor')
+})

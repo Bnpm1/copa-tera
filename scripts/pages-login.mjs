@@ -6,7 +6,7 @@ async function publicConfig() {
   if (process.env.VITE_FIREBASE_WEB_CONFIG)
     return { ...JSON.parse(process.env.VITE_FIREBASE_WEB_CONFIG), demo: false }
   const response = await fetch('https://tera-tv-tfy4.onrender.com/club/config', {
-    headers: { Origin: 'https://projeto-faculdade.pages.dev' }, signal: AbortSignal.timeout(60000)
+    headers: { 'X-PI-Proxy':process.env.PI_PROXY||'', Origin: 'https://projeto-faculdade.pages.dev' }, signal: AbortSignal.timeout(60000)
   })
   if (!response.ok) throw Error('Falha ao carregar configuração pública. HTTP ' + response.status)
   return response.json()
