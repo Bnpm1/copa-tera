@@ -241,7 +241,7 @@ const LAMPS=[[24,15],[976,15],[24,535],[976,535]]
 
 const arenas=new WeakMap()
 export function arenaFor(canvas,ground,away){
- const width=clamp(canvas.width||1000,600,1500)
+ const width=clamp(canvas.width||1000,760,1500)
  const fonts=!document.fonts||document.fonts.check(`700 10px 'Tera Display'`)
  const key=[width,fonts,away,ground.club,ground.style,ground.color,ground.trim,ground.weather,ground.night,ground.occupancy,ground.name,ground.stand,ground.chant].join('|')
  let arena=arenas.get(canvas)
@@ -306,16 +306,11 @@ function drawNets(ctx,canvas,ball,t,still,height=0){
   ctx.save()
   ctx.fillStyle='#04101c8c';ctx.fillRect(x,228,21,94)
   ctx.beginPath()
-  if(!power){
-   for(let k=0;k<=21;k+=5.25){ctx.moveTo(x+k,228);ctx.lineTo(x+k,321.8)}
-   for(let y=228;y<=322;y+=6.7){ctx.moveTo(x,y);ctx.lineTo(x+21,y)}
-  }else{
   for(let k=0;k<=21;k+=5.25)for(let y=228,first=true;y<=322;y+=6.7,first=false){
    const px=x+k+bulge(x+k,y);first?ctx.moveTo(px,y):ctx.lineTo(px,y)
   }
   for(let y=228;y<=322;y+=6.7)for(let k=0,first=true;k<=21;k+=5.25,first=false){
    const px=x+k+bulge(x+k,y);first?ctx.moveTo(px,y):ctx.lineTo(px,y)
-  }
   }
   ctx.strokeStyle=power>1?'#ffffffee':'#dcefff80';ctx.lineWidth=.9;ctx.stroke()
   // Posts and bar.
@@ -570,23 +565,10 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  const clockNow=performance.now(),still=quiet||!!c.light
  // A dangerous attack sends one wave around the ground.
  const surge=surges.get(canvas),waveAge=surge?(clockNow-surge)/1600:2
- // Cache the static crowd strips and lamps at the actual backing resolution.
- // Celebrations retain the animated stand even in the low-cost mode.
- if(still&&!party){
-  if(!arena.still){
-   const [img,p]=layer(1000,550,arena.scale)
-   p.drawImage(arena.base,0,0,1000,550)
-   drawCrowd(p,arena,0,{still:true})
-   for(const [x,y] of LAMPS)p.drawImage(arena.lamp,x-60,y-60,120,120)
-   arena.still=img
-  }
-  ctx.drawImage(arena.still,0,0,1000,550)
- }else{
-  ctx.drawImage(arena.base,0,0,1000,550)
-  drawCrowd(ctx,arena,clockNow,{still,jump:party&&!quiet?Math.min(1,party.progress*5):0,
-   wave:waveAge<1?waveAge*1.3-.15:party&&!quiet?(party.progress*2.4)%1.3-.15:null})
-  for(const [x,y] of LAMPS)ctx.drawImage(arena.lamp,x-60,y-60,120,120)
- }
+ ctx.drawImage(arena.base,0,0,1000,550)
+ drawCrowd(ctx,arena,clockNow,{still,jump:party&&!quiet?Math.min(1,party.progress*5):0,
+  wave:waveAge<1?waveAge*1.3-.15:party&&!quiet?(party.progress*2.4)%1.3-.15:null})
+ for(const [x,y] of LAMPS)ctx.drawImage(arena.lamp,x-60,y-60,120,120)
  if(!still)drawFlashes(ctx,clockNow,!!party||waveAge<1)
  ctx.save();ctx.translate(ARENA.x,ARENA.y);ctx.scale(ARENA.k,ARENA.k)
  drawNets(ctx,canvas,m.ball,clockNow,quiet,m.flight?.height||0)

@@ -997,7 +997,6 @@ function show(d){
 // Buffer a small amount of jitter without extrapolating tackles or possession.
 const poses=[]
 let pendingPaint=false
-let drawCost=16,lowCost=false
 let lastPaint,cadence=25,jitter=0,playhead=0,missing=0
 // Each viewer keeps a bounded 8 × 5 grid per player. No network history.
 const viewerHeat=document.createElement('details')
@@ -1111,15 +1110,6 @@ function paint(now){
  // paints so a late packet cannot freeze the next animation frame.
  const elapsed=now-(lastPaint??now)
  lastPaint=now
- // Only reduce stadium detail under sustained local rendering pressure.
- if(elapsed>0&&elapsed<200&&!info.paused){
-  drawCost+=.12*(elapsed-drawCost)
-  const compact=drawCost>43||lowCost&&drawCost>=30
-  if(compact!==lowCost){
-   lowCost=compact
-   $('#screen').classList.toggle('light-render',lowCost)
-  }
- }
  const target=now-delay
  const step=target-playhead
  const smooth=playhead&&elapsed>0&&elapsed<150&&Math.abs(step-elapsed)<65
@@ -1157,7 +1147,7 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{light:lowCost,bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:pose.aura?.[0]?{id:pose.aura[0],sector:pose.aura[1]}:aura&&now<aura.until?aura:null})
+ drawRadar($('#screen canvas'),m,{bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:pose.aura?.[0]?{id:pose.aura[0],sector:pose.aura[1]}:aura&&now<aura.until?aura:null})
  if(pipVideo.srcObject)drawMiniScore()
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
@@ -1228,7 +1218,7 @@ requestAnimationFrame(tick)
 new ResizeObserver(([entry])=>{
  const canvas=entry.target,shown=entry.contentRect.width
  if(!shown)return
- const width=20*Math.round(Math.min(1500,Math.max(600,shown*Math.max(1,Math.min(2,devicePixelRatio||1))))/20)
+ const width=20*Math.round(Math.min(1500,Math.max(760,shown*Math.max(1,Math.min(2,devicePixelRatio||1))))/20)
  if(canvas.width===width)return
  canvas.width=width;canvas.height=width*11/20
  // Resizing clears the picture, including a paused one.

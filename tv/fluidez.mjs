@@ -7,7 +7,7 @@ const view=cut('function frame(d)','function updateClock(now)')+cut('function ti
 for(const speed of [.5,1,2,4]){
  const output=[]
  const api=Function('drawRadar',`
- let drawCost=16,lowCost=false,lastPaint,now=0,sequence=0,received=0,delay=9,current,previous,view='live',pendingPaint=false,
+ let lastPaint,now=0,sequence=0,received=0,delay=9,current,previous,view='live',pendingPaint=false,
   frames=0,missing=0,playhead=0,cadence=17,jitter=0,lastDirect=-Infinity,texture
  const specs=[{id:1},{id:2}],poses=[],info={match:'M',teams:[{},{}]},kits=[],performance={now:()=>now}
  const $=()=>({classList:{contains:()=>false,toggle(){}}}),document={hidden:false,body:$()},trackPlayer={value:0},pipVideo={},aura=null,watchAttack=()=>{},put=()=>{},sampleHeat=()=>{},updateClock=()=>{},cue=()=>{},requestAnimationFrame=()=>{}
