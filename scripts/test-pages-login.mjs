@@ -15,6 +15,7 @@ try {
   })
   await page.goto('https://copa-tera.pages.dev'+path)
   await page.locator('input[name=login]').waitFor({timeout:6000})
+  assert.equal(await page.getByRole('button',{name:'Testar conexão'}).count(),path==='/'?1:0)
   assert.equal(calls,0)
   console.log(path,'login ready without Render')
   await page.close()

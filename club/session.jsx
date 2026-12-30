@@ -1,3 +1,4 @@
+import ConnectionCheck from '../src/ConnectionCheck'
 import React, { useEffect, useState } from 'react'
 import { initializeApp } from 'firebase/app'
 import {
@@ -257,6 +258,7 @@ export default function Session({ children, admin = false, career = false }) {
           <button onClick={() => location.reload()}>Tentar novamente</button>
         )}
         <p role="alert">{error}</p>
+        {admin && <ConnectionCheck auth={auth} />}
       </section>
     </main>
   )

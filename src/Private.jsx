@@ -1,3 +1,4 @@
+import ConnectionCheck from './ConnectionCheck'
 import React, { useEffect, useState } from 'react'
 import { doc, getDocFromServer, runTransaction, Bytes, serverTimestamp } from 'firebase/firestore'
 import App, { initialCareer, prepareCareer } from './App.jsx'
@@ -33,10 +34,11 @@ export default function Private({ session, engine, official, Organization }) {
     return () => { alive = false }
   }, [store])
 
-  if (data) return <App createEngine={engine} official={official} Organization={Organization} career={{ store, initial: data, logout: session.logout }} />
+  if (data) return <App createEngine={engine} official={official} Organization={Organization} career={{ connection: <ConnectionCheck db={session.db} />, store, initial: data, logout: session.logout }} />
   return <main className="tc-access career-gate">
     <section>
       <Shield size={64} />
+      <ConnectionCheck db={session.db} />
       <small>COPA TERA　/　CARREIRA COMPARTILHADA</small>
       <h1>{error ? 'Carreira indisponível' : 'Carregando a carreira…'}</h1>
       {error && <>

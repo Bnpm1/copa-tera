@@ -1,0 +1,14 @@
+.tera-header .net-trigger,.tc-access section .net-trigger,.net-check button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 12px;background:#17324c;color:#83eaff;border:1px solid #37637e;border-radius:6px;font:700 14px/1.3 system-ui;cursor:pointer}
+.tera-header .net-trigger{margin-left:12px}
+.tc-access section .net-trigger{margin-top:12px;width:100%}
+.net-check{margin:auto;padding:22px;width:min(430px,92vw);max-height:90dvh;overflow:auto;border:1px solid #425776;border-radius:14px;background:#10192e;color:#f4f8ff;font:15px/1.45 system-ui;text-align:left}
+.net-check::backdrop{background:#030916c9}
+.net-check h2{font-size:21px;font-weight:750;margin-bottom:10px}
+.net-row{display:grid;grid-template-columns:1fr auto;gap:4px;padding:12px 0;border-bottom:1px solid #33435e}
+.net-row b{color:#64ecd0}
+.net-row b[data-bad=true]{color:#ff9d9d}
+.net-row span,.net-check p{grid-column:1/-1;color:#ccd8ed;font-size:14px}
+.net-check p{margin:15px 0}
+.net-check footer{display:flex;justify-content:space-between;gap:8px}
+.net-check button:disabled{opacity:.55;cursor:wait}
+.net-check button:focus-visible,.net-trigger:focus-visible{outline:2px solid #ffdc79;outline-offset:3px}
