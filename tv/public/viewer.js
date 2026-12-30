@@ -1114,7 +1114,7 @@ function paint(now){
   const head=pose.half===2?Math.PI-heading:heading
   m.angles={[id]:{head,torso:head,run:head}}
  }
- drawRadar($('#screen canvas'),m,{bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:aura&&now<aura.until?aura:null})
+ drawRadar($('#screen canvas'),m,{bug:false,specs,byId,kits,timeline:true,ground:info.ground,highlight:byId[id]?id:null,aura:pose.aura?.[0]?{id:pose.aura[0],sector:pose.aura[1]}:aura&&now<aura.until?aura:null})
  if(pipVideo.srcObject)drawMiniScore()
  watchAttack(pose,m.ball,owner,now)
  texture=m.pitchTexture
@@ -1153,6 +1153,8 @@ function updateClock(now){
    const sec=Math.floor(clockFloor+1e-6),extra=sec>limit,t=extra?sec-limit:sec
    text=(extra?limit/60+'+':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
   }
+  const clock=$('#clock'),period=String(current.period||current.half)
+  if(clock.dataset.period!==period)clock.dataset.period=period
   if($('#clock').textContent!==text)put('#clock',text)
   if($('#bug time').textContent!==text)put('#bug time',text)
 }

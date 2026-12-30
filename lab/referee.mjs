@@ -60,7 +60,7 @@ export function challenge(p,q,defenders,rigor=1){
   !defenders.some(z=>z!==q&&!z.gk&&(z.x-p.x)*d>0&&Math.abs(z.y-p.y)<7)
  const risk= Math.max(0,speed-5)/9+(behind ? .35 : 0)+q.load*.18
  const foul=Math.max(.035,Math.min(.30,.099*rigor+risk*.075+(65-q.s.defend)*.00065))
- const red=clear&&!box&&distance<20&&Math.abs(p.y-34)<6&&p.vx*d>3.3||risk*rigor>1.65
- const yellow=red||clear||risk*rigor>(q.yellow ? .89 : .62)||(q.fouls||0)>=(q.yellow?4:2)
+ const red=clear&&!box&&distance<20.4&&Math.abs(p.y-34)<6.35&&p.vx*d>3.3||risk*rigor>1.65
+ const yellow=red||clear||risk*rigor>(q.yellow ? .91 : .651)||(q.fouls||0)>=(q.yellow?4:2)
  return {box,foul,red,yellow,risk,clear}
 }

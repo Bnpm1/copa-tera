@@ -1,3 +1,4 @@
+import {seconds,measureClocks} from './clock-difference.mjs'
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
 import {spawn} from 'node:child_process'
@@ -14,6 +15,11 @@ const harness=`
  import App,{initialCareer} from '/src/App.jsx'
  import {withStream,randomStream} from '/src/engine-random.js'
  import '/src/index.css'
+ import '/tv/public/broadcast.css'
+ import '/tv/public/arcade.css'
+ import '/tv/public/neo.css'
+ import {liveCards} from '/tv/public/motion.js'
+ liveCards()
  // Seed only the disposable match, leaving the production RNG untouched.
  function createEngine(){
   const worker=new Worker('/src/live-engine.js',{type:'module'})
@@ -30,13 +36,13 @@ const harness=`
 let browser,vite
 try{
  await once(relay.stdout,'data')
- vite=await createServer({configFile:false,cacheDir:'node_modules/.vite-clock',define:{'import.meta.env.VITE_TERA_API':JSON.stringify('http://127.0.0.1:9334')},server:{host:'127.0.0.1',port:5181},plugins:[{
+ vite=await createServer({configFile:false,cacheDir:'node_modules/.vite-clock',define:{'import.meta.env.VITE_TERA_API':JSON.stringify('http://127.0.0.1:9334')},server:{hmr:false,host:'127.0.0.1',port:5181},plugins:[{
  name:'friendly',
  resolveId(id){if(id==='/friendly.js')return id},
  load(id){if(id==='/friendly.js')return harness},
  configureServer(server){server.middlewares.use('/fixture',(_,res)=>{
  res.setHeader('Content-Type','text/html')
- res.end(`<div id="root"></div><script type="module" src="/friendly.js"> </script>`)
+ res.end(`<!doctype html><div id="root"></div><script type="module" src="/friendly.js"> </script>`)
  })}}],optimizeDeps:{include:['react','react-dom/client']}})
  await vite.listen()
  browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
@@ -69,8 +75,8 @@ try{
   await page.evaluate(selector=>{
    window.samples=[]
    function sample(){
-    const value=document.querySelector(selector)?.textContent
-    if(value!==samples.at(-1)?.[1])samples.push([Date.now(),value,document.querySelector('#phase')?.textContent])
+    const el=document.querySelector(selector),value=el?.textContent,period=Number(el?.dataset.period||0)
+    if(value!==samples.at(-1)?.[1]||period!==samples.at(-1)?.[2])samples.push([Date.now(),value,period])
     requestAnimationFrame(sample)
    }
    sample()
@@ -79,6 +85,12 @@ try{
  await click('Pular')
  const progress=setInterval(async()=>console.log(await tv.locator("#clock").textContent().catch(()=>"")),30000);progress.unref()
  await tv.waitForFunction(()=>document.querySelector('#speed').textContent==='4×')
+ if(process.env.CLOCK_CAPTURE){
+  await tv.waitForFunction(()=>document.querySelector('#clock').textContent.startsWith('04:'))
+  for(const [p,label] of [[host,'host'],[tv,'tv']]){
+   await p.screenshot({path:process.env.CLOCK_CAPTURE+'-'+label+'.jpg',fullPage:true})
+  }
+ }
  await tv.waitForFunction(()=>document.querySelector('#speed').textContent==='Fim de jogo',null,{timeout:360000})
  await host.waitForFunction(()=>window.result)
  clearInterval(progress)
@@ -86,22 +98,9 @@ try{
  const viewerScore=await tv.locator('#score').textContent()
  const [a,b]=await Promise.all([host,tv].map(p=>p.evaluate(()=>window.samples)))
  if(process.env.CLOCK_LOG)await writeFile(process.env.CLOCK_LOG,JSON.stringify({seed,score,a,b}))
- const seconds=s=>s.split(/[+:]/).map(Number).reduce((a,b,i,arr)=>a+b*(i===arr.length-1?1:60),0)
- const diffs=[]
- let x=0,y=0
- for(let t=Math.max(a[0][0],b[0][0]);t<Math.min(a.at(-1)[0],b.at(-1)[0]);t+=100){
-  while(a[x+1]?.[0]<=t)x++
-  while(b[y+1]?.[0]<=t)y++
-  const left=a[x][1],right=b[y][1]
-  if(!left?.includes(':')||!right?.includes(':'))continue
-  const offset=seconds(right)-seconds(left)
-  diffs.push({delta:Math.abs(offset),left,right,offset,hostAge:t-a[x][0],tvAge:t-b[y][0]})
- }
- diffs.sort((a,b)=>a.delta-b.delta)
- const percentile=q=>diffs[Math.floor(diffs.length*q)]?.delta
- const offsets=diffs.map(d=>d.offset)
- console.log({seed,score,viewerScore,samples:diffs.length,p50:percentile(.5),p95:percentile(.95),
-  late:Math.min(...offsets),early:Math.max(...offsets),max:diffs.at(-1)})
+ const {diffs,metrics}=measureClocks(a,b)
+ console.log({seed,score,viewerScore,...metrics})
+ assert.ok(metrics.transitions.some(t=>t.period===2&&t.viewerDelayMs!=null))
  assert.deepEqual(errors,[])
  assert.equal(viewerScore,score)
  assert.ok(diffs.length>100 && diffs.some(d=>seconds(d.left)>=89*60))

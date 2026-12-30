@@ -89,7 +89,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
  // retains the full contrast to their teammates within each skill.
  for(const key of Object.keys(all[0].s)){
   const means=teams.map(t=>t.reduce((v,p)=>v+p.s[key],0)/t.length)
-  const shift=(means[0]-means[1])*.30
+  const shift=(means[0]-means[1])*.292
   for(const p of all)p.s[key]=clamp(p.s[key]+(p.side?shift:-shift),10,99)
  }
  const stoppages=[]
@@ -151,6 +151,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
     for(const z of wall)z.next=tick+6
     teams[1-p.side][0].next=tick+3
     send(taker,{x:goalX,y:34+side*2.45},null,false,style,true)
+    flight.wall={standing:wall.map(z=>z.id)}
    }else if(style==='levantamento')cross(taker)
   })
  }
@@ -232,7 +233,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   const error=(shot ? .065 : .023)+(100-s)*(shot ? .0029 : .00083)+pressure*.055+p.load*.032
   const factor=direct ? .71 : style==='cabeçada' ? .91 : style==='bicicleta' ? 1.35 : style==='colocada' ? .91 : 1
   const theta=angle+normal(r)*Math.max(.015,error*factor)
-  flight={p,receiver,shot,start:tick,vx:speed*Math.cos(theta),vy:speed*Math.sin(theta),target}
+  flight={p,receiver,shot,style,start:tick,vx:speed*Math.cos(theta),vy:speed*Math.sin(theta),target}
   if(shot){
    const inside=depth(p.side,p.x)>=88.5&&Math.abs(p.y-34)<=20.16
    strike={shotKind:direct?'direct':header?(style==='cabeçada'?'header':style):inside?'inside':'outside',style}
@@ -257,6 +258,15 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   const mode=plan(side),traits=profile(p)
   const risk=strategy[side].risk+mode.push+(dramaMax ? .5 : 0)
   const wide=Math.abs(p.y-34),age=tick-held
+  // A team protecting a draw can circulate the ball under low pressure.
+  // Quick breaks, open shots and attacking plans keep priority.
+  const recycle=period===2&&tick-clock.start>=29*60&&score[0]===score[1]&&
+   !knockout&&risk<.4&&tick-turnover>12&&x<80
+  const patient=recycle&&space>4
+  if(patient&&age<19-risk*10){
+   aim(p,p.x+d*1.5,p.y+(p.y<34?1:-1),'cadencia')
+   return
+  }
   if(!p.gk&&mode.hold&&x>78&&wide>11&&age<48){
    if(p.action!=='protege na bandeira')emit('hold',p)
    aim(p,depth(side,104),p.y<34?1:67,'protege na bandeira')
@@ -289,7 +299,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   let best=null,value=-Infinity
   const limit=Math.max(x,line(men))
   for(const q of friends){
-   if(p===q||q.gk||depth(side,q.x)>limit+.65)continue
+   if(p===q||q.gk&&!recycle||depth(side,q.x)>limit+.65)continue
    const length=dist(p,q)
    if(length<4||length>21+p.s.vision*.31+(p.back&&p.s.pass>70?4:0))continue
    const target={x:clamp(q.x+q.vx*length/23,1,104),y:clamp(q.y+q.vy*length/23,1,67)}
@@ -300,7 +310,7 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    const switchPlay=Math.abs(q.y-p.y)>24&&room>5
    const triangle=link?.to===p&&link.from!==q&&length<17&&dist(link.from,q)<18&&
     room>3&&path>1.6&&Math.abs(q.y-p.y)>5
-   const grade=(triangle?1.65:0)+(x<28&&path<2.5?-11:0)+(giveBack?4:0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
+   const grade=(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?1.65:0)+(x<28&&path<2.5?-11:0)+(giveBack?4:0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
     (middle(q)&&x<77?3.1:0)+gain*.37+Math.min(8,room)*.72+Math.min(4,path)*1.65-length*.17-
     Math.abs(target.y-34)*.10-(path<1.4?6:0)+normal(r)*(100-p.s.vision)*.06
    if(grade>value){best={target,q};value=grade}

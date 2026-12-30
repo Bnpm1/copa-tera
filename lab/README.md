@@ -45,7 +45,7 @@ O script holdout compara 200 novos confrontos de onze jogadores de 77 contra onz
 
 ## Validação das zebras
 
-O comando upsets com prefixo independent usa mil sementes próprias, 11 titulares de 77 contra 11 de 62, mando alternado e quatro formações. Cada lado absorve 30% da diferença entre as médias por fundamento. Isso preserva as diferenças individuais dentro da equipe, salvo nos limites dos atributos. O ajuste ocorre antes do pontapé inicial e independe do placar. Na validação histórica da V2, o time de 62 venceu 134 jogos, empatou 189 e perdeu 677. A taxa é uma medição desta amostra e varia por confronto.
+O comando upsets com prefixo independent usa mil sementes próprias, 11 titulares de 77 contra 11 de 62, mando alternado e quatro formações. Cada lado absorve 29,2% da diferença entre as médias por fundamento. Isso preserva as diferenças individuais dentro da equipe, salvo nos limites dos atributos. O ajuste ocorre antes do pontapé inicial e independe do placar. Na validação histórica da V2, o time de 62 venceu 134 jogos, empatou 189 e perdeu 677. A taxa é uma medição desta amostra e varia por confronto.
 
 ## Limites de integração
 
@@ -67,3 +67,7 @@ node lab/compare-v3.mjs . 200 > /tmp/v3.jsonl
 A amostra alterna 100 confrontos de 62 contra 62 e 100 de 77 contra 62. Cada par de versões recebe os mesmos elencos, formações e semente de laboratório. O lado de maior OVR alterna nos jogos desiguais. Os campos fav e dog nos jogos iguais indicam apenas o lado observado e o oponente. A V2 recebe marcações em memória para registrar a origem do gol. Dentro e fora da área contam finalizações com os pés em jogo corrido, incluindo coberturas. Cobrança direta, pênalti, cabeçada, bicicleta, voleio e gol contra formam categorias próprias. O relatório HTML tradicional continua comparando V1 e o motor atual.
 
 A V3 decide as bolas paradas, a subida do goleiro, os cruzamentos em movimento e as finalizações sem intervenção do usuário. Os estilos são decisões e trajetórias no campo tático. O VAR verifica também o ponto de contato em lances na linha da área e expulsões diretas. O árbitro compensa até 22 segundos adicionais, proporcionais ao tempo perdido no segundo tempo e no último período da prorrogação, antes de arredondar a placa. O registro de segundos perdidos continua exato.
+
+Para medir o equilíbrio de 77 contra 62, execute `node lab/validate-balance.mjs teste31 1000`. A saída CSV registra índice, gols do favorito, gols do adversário, amarelos sem o segundo, expulsões diretas, segundos amarelos e faltas. A amostra foi usada na calibração. A partir de 29 minutos do segundo tempo, times empatados em jogos que admitem empate podem optar por circular a bola se tiverem espaço, de acordo com o risco tático. Nenhum resultado é reservado.
+
+`node scripts/tv-clock.mjs` compara as telas no mesmo período e informa separadamente a diferença em milissegundos na virada do relógio. `CLOCK_LOG` grava as amostras e `CLOCK_CAPTURE` define o prefixo das capturas opcionais.

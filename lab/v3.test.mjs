@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [2,10,12,13,20,44,62,86]){
+ for(const i of [2,10,12,13,20,44,62,86,164]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -67,4 +67,18 @@ test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
   }
  }
  for(const k of ['segundo','em movimento','advantage','keeperUp','hold','ensaiada','bicicleta','voleio','cobertura','review','decision'])assert.ok(kinds.has(k),k)
+})
+
+test('O campo preserva os efeitos de chute, goleiro, cruzamento e aura na V3',()=>{
+ const {teams}=fixture(1788)
+ const {timeline}=v2Window(...teams,{draw:true,seed:'copa-compare-v3-156'})(true)
+ const cues=new Set()
+ for(const {segments:[seg]} of timeline){
+  if(seg.auras.some(Boolean))cues.add('aura')
+  for(const f of seg.flights){
+   if(f?.kicker)cues.add(f.kind)
+   if(f?.keeper)cues.add('keeper')
+  }
+ }
+ for(const kind of ['aura','keeper','shot','pass','cross'])assert.ok(cues.has(kind),kind)
 })

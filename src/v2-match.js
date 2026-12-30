@@ -20,14 +20,14 @@ function phases(poses,event,ids,sides,tail){
  for(let part=0;part<4;part++){
   const lo=split[part],hi=split[part+1],steps=Math.max(1,hi-lo)
   const samples=new Float32Array((steps+1)*ids.length*2)
-  const xyz=new Float32Array((steps+1)*3),owners=[],auras=[],actions=[]
+  const xyz=new Float32Array((steps+1)*3),owners=[],auras=[],actions=[],flights=[]
   for(let j=0;j<=steps;j++){
    const q=poses[Math.min(hi,lo+j)]
    samples.set(q.xy,j*ids.length*2);xyz.set(q.ball,3*j)
-   owners.push(q.owner);auras.push(q.aura);actions.push(q.action)
+   owners.push(q.owner);auras.push(q.aura);actions.push(q.action);flights.push(q.flight)
   }
   const duration=part===3&&!tail.length?Math.min(240,Math.max(65,count*6)):Math.max(55,(hi-lo)*70)
-  const seg={duration,ids,sides,samples,xyz,samplesCount:steps,owners,auras,actions,
+  const seg={duration,ids,sides,samples,xyz,samplesCount:steps,owners,auras,actions,flights,
    start:{owner:owners[0]},end:{owner:owners.at(-1)},kind:'continuous',label:part===3?labels[event.type]:'Bola em jogo'}
   frames.push({duration,displayMs:duration,segments:[seg],continuous:true})
  }
@@ -47,7 +47,7 @@ export function continuousSample(frame,ms){
  const ball={x:read(s.xyz,i*3,3),y:read(s.xyz,i*3+1,3),z:read(s.xyz,i*3+2,3)}
  const owner=s.owners[j]
  return {players,ball,owner,activeAura:s.auras[j],visualAction:s.actions[j]||s.label,
-  flight:owner?null:{height:ball.z,from:{x:s.xyz[i*3],y:s.xyz[i*3+1]},progress:mix,kind:ball.z>22?'cross':'shot'}}
+  flight:!owner&&s.flights[j]?{...s.flights[j],height:ball.z}:null}
 }
 
 export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
@@ -68,6 +68,25 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
  let seen=0,clock=0,waiting=false,done=false,lastPass,penalty=false,changes,prior=null
  const dismissed=[],auras=new Map()
  let poses=[],timeline=[],marks=[],fallback
+ // Preserve the simulation's flight across presentation slices. Pass only
+ // drawing hints, never live athlete objects, through the worker boundary.
+ let priorFlight,origin
+ function drawFlight({flight:q,tick,ball}){
+  if(!q)return null
+  if(q!==priorFlight){
+   priorFlight=q
+   origin={x:sx(ball.x),y:sy(ball.y)}
+  }
+  const duration=q.duration||Math.hypot((q.target?.x??ball.x)-q.p.x,(q.target?.y??ball.y)-q.p.y)/1.7
+  const progress=clamp((tick-q.start)/Math.max(1,duration),0,1)
+  const cue={from:origin,progress,kind:q.loose?'roll':q.high?'cross':q.shot?'shot':'pass'}
+  if(!q.loose&&!q.deflector)cue.kicker=q.p.id
+  if(q.shot&&q.onTarget&&progress>.32)cue.keeper=ids[q.p.side?0:11]
+  if(q.wall)cue.wall=q.wall
+  if(q.style==='cabeçada'&&progress<.36)cue.header={player:q.p.id,outcome:'shot'}
+  if(q.high&&progress>.72)cue.jump={ids:[q.receiver,q.marker].filter(p=>p&&Math.hypot(p.x-ball.x,p.y-ball.y)<5).map(p=>p.id),lift:(progress-.72)/.28}
+  return cue
+ }
  function onFrame(f){
   const {tick,ball,players,owner,events}=f
   clock=tick+1
@@ -84,7 +103,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    for(const [i,p] of players.entries()){
     xy[i*2]=p.out?-1:sx(p.x);xy[i*2+1]=p.out?-1:sy(p.y)
    }
-   poses.push({xy,ball:[sx(ball.x),sy(ball.y),ball.z*8],owner:owner?.id||null,aura,action:f.action})
+   poses.push({xy,flight:drawFlight(f),ball:[sx(ball.x),sy(ball.y),ball.z*8],owner:owner?.id||null,aura,action:f.action})
   }
   for(;seen<events.length;seen++){
    const e=events[seen],p=byId.get(e.player),other=byId.get(e.other)

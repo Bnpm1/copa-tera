@@ -2093,6 +2093,10 @@ body>header #status::before{content:'';display:inline-block;width:8px;height:8px
 .live-stage .live-buttons .air-options{margin:0}
 .live-stage .live-buttons:not(:has(details[open])){flex-wrap:nowrap}
 .live-stage .live-buttons>*{flex:none;white-space:nowrap}
+@media(min-width:1100px) and (max-width:1370px){
+ :root:root .tera-shell .live-stage .live-buttons:not(:has(details[open])){gap:4px;flex-wrap:wrap}
+ :root:root .tera-shell .live-stage .live-buttons :is(button,summary){padding-inline:6px}
+}
 :root:root .tera-shell[data-tab=live] .tera-main{padding-bottom:8px}
 .live-rail .venue-live{display:block}
 :root:root .tera-shell .live-rail .venue-live .home-ground{display:flex;align-items:flex-end;min-height:170px;margin:0}
