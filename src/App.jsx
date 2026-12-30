@@ -1,3 +1,4 @@
+import {leagueIntent} from './league-intent.js'
 import {clockSamples} from './broadcast-clock.js'
 import {v2Window,continuousSample} from './v2-match.js'
 import {standings, reportTable} from '../tv/club/fixtures.js'
@@ -11,7 +12,7 @@ import {shouldPlayExtraTime,broadcastRate,advanceMatchEnd,periodOf,periodOffset,
 import {defensiveAI as defensiveScale,isPenaltyArea as inPenaltyArea,foulAreaBoost,penaltyFlight,goalCrossing,LIVE,shotOdds,bestSpace} from './match-rules.js';
 import {EDITION_ALIGNMENT,FIRST_TITLES,alignOfficialSave,sharedHistory} from '../tv/club/editions.js';
 import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
-import {artFinder} from './card-art.js';
+import {artFinder,cleanName} from './card-art.js';
 import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {apiBase as TV_ORIGIN,viewerBase,pagesRelay as viaPages} from './api-base.js';
@@ -142,6 +143,17 @@ function cupShirts(teams,clubs){
   const update={}
   for(const k of ['crestData','name','color','bg','motto','groundName']){
    if(Object.hasOwn(source,k)&&source[k]!==t[k])update[k]=source[k]
+  }
+  // A frozen edition keeps the lineup and attributes. Only refresh the
+  // portrait of the same athlete, even if the live rows were reordered.
+  if(source.players){
+   const byId=new Map(source.players.map(p=>[p.id,p]))
+   for(const [i,p] of t.players.entries()){
+    const current=byId.get(p.id)
+    if(!current||cleanName(current.name)!==cleanName(p.name)||(current.photo||null)===(p.photo||null))continue
+    update.players??=t.players.slice()
+    update.players[i]={...p,photo:current.photo}
+   }
   }
   const shirts=source.shirtNumbers
   if(shirts&&t.players.every(p=>Object.hasOwn(shirts,p.id))&&t.players.some(p=>shirts[p.id]!==t.shirtNumbers?.[p.id]))update.shirtNumbers=shirts
@@ -632,7 +644,21 @@ function Stars({n=5,y=11,color='#f4c65b'}){return <g fill={color}>{Array.from({l
 function Laurels({color='#d6ad50'}){return <g fill={color}>{[0,1,2,3,4].map(i=><g key={i}><ellipse cx={19-i*.8} cy={48+i*9} rx="3" ry="7" transform={`rotate(${-35+i*5} ${19-i*.8} ${48+i*9})`}/><ellipse cx={101+i*.8} cy={48+i*9} rx="3" ry="7" transform={`rotate(${35-i*5} ${101+i*.8} ${48+i*9})`}/></g>)}</g>}
 import CRESTS from './official-crests.js';
 const OFFICIAL_CRESTS={...CRESTS,LIM:limBadge};
-export function TeamCrest({team,size=56,className=''}){const clip=useId().replace(/:/g,'');if(!team)return <div style={{width:size,height:size}} className="grid shrink-0 place-items-center rounded-full border border-zinc-700 bg-zinc-800 text-zinc-500"><Shield size={size*.42}/></div>;if(team.id==='XPP'&&!team.crestData)return <span role="img" aria-label="Escudo Cartoon FC" className={'shrink-0 inline-block '+className} style={{...cartoonStyle,width:size,height:size}}/>;if(team.crestData||OFFICIAL_CRESTS[team.id])return <img src={team.crestData||OFFICIAL_CRESTS[team.id]} alt={`Escudo ${team.name}`} width={size} height={size} style={{width:size,height:size,objectFit:"contain"}} className={`tera-crest shrink-0 ${team.id==='LIM'&&!team.crestData?'lim-badge':''} ${className}`}/>;const {id,color,bg}=team;const shape=({KMK:'M10 14Q60 1 110 14L105 76Q95 100 60 117Q25 100 15 76Z',MBJ:'M10 14H110L106 72Q99 98 60 116Q21 98 14 72Z',REU:'M17 17Q60 4 103 17L106 58Q102 96 60 116Q18 96 14 58Z',CFC:'M14 17Q60 6 106 17L103 73Q94 101 60 116Q26 101 17 73Z',PAR:'M12 13H108L102 77Q88 105 60 116Q32 105 18 77Z',JRF:'M10 13H110L105 77Q94 100 60 119Q26 100 15 77Z',MLB:'M13 17Q60 8 107 17L105 70Q91 103 60 117Q29 103 15 70Z',XPP:'M11 17L60 10 109 17 106 73Q96 101 60 117Q24 101 14 73Z',SLF:'M11 17Q60 5 109 17L106 73Q93 102 60 117Q27 102 14 73Z',TTS:'M12 17Q60 5 108 17L103 76Q92 101 60 118Q28 101 17 76Z'}[id]||shieldPath);return <svg role="img" aria-label={`Escudo ${team.name}`} viewBox="0 -9 120 133" width={size} height={size} className={`shrink-0 ${className}`}><defs><linearGradient id={clip+"gold"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1aa"/><stop offset=".35" stopColor="#c89a3c"/><stop offset=".63" stopColor="#f5df91"/><stop offset="1" stopColor="#957027"/></linearGradient><clipPath id={clip}><path d={shape}/></clipPath></defs><path d={shape} fill={bg} stroke="#111827" strokeWidth="8"/><path d={shape} fill={bg} stroke={['CFC','JRF','MLB','XPP','SLF','TTS','REU'].includes(id)?`url(#${clip}gold)`:color} strokeWidth="4"/>{['MLB','XPP','SLF','TTS'].includes(id)&&<Stars y={6}/> }<g clipPath={`url(#${clip})`}>
+export function TeamCrest({team,size=56,className=''}){
+ const clip=useId().replace(/:/g,'')
+ const [failed,setFailed]=useState(null)
+ if(!team)return <div style={{width:size,height:size}} className="grid shrink-0 place-items-center rounded-full border border-zinc-700 bg-zinc-800 text-zinc-500"><Shield size={size*.42}/></div>
+ // A bracket slot can receive another team or a corrected upload at any time.
+ const original=OFFICIAL_CRESTS[team.id]
+ const same=failed&&failed.club===team.id&&failed.upload===team.crestData
+ const custom=team.crestData&&!same
+ const src=custom?team.crestData:same&&failed.original?null:original
+ if(team.id==='XPP'&&!custom)return <span role="img" aria-label="Escudo Cartoon FC" className={'shrink-0 inline-block '+className} style={{...cartoonStyle,width:size,height:size}}/>
+ if(src)return <img key={team.id+(custom?'custom':'original')} src={src}
+  onError={()=>setFailed({club:team.id,upload:team.crestData,original:src===original})}
+  alt={`Escudo ${team.name}`} width={size} height={size} style={{width:size,height:size,objectFit:"contain"}}
+  className={`tera-crest shrink-0 ${team.id==='LIM'&&!custom?'lim-badge':''} ${className}`}/>
+ const {id,color,bg}=team;const shape=({KMK:'M10 14Q60 1 110 14L105 76Q95 100 60 117Q25 100 15 76Z',MBJ:'M10 14H110L106 72Q99 98 60 116Q21 98 14 72Z',REU:'M17 17Q60 4 103 17L106 58Q102 96 60 116Q18 96 14 58Z',CFC:'M14 17Q60 6 106 17L103 73Q94 101 60 116Q26 101 17 73Z',PAR:'M12 13H108L102 77Q88 105 60 116Q32 105 18 77Z',JRF:'M10 13H110L105 77Q94 100 60 119Q26 100 15 77Z',MLB:'M13 17Q60 8 107 17L105 70Q91 103 60 117Q29 103 15 70Z',XPP:'M11 17L60 10 109 17 106 73Q96 101 60 117Q24 101 14 73Z',SLF:'M11 17Q60 5 109 17L106 73Q93 102 60 117Q27 102 14 73Z',TTS:'M12 17Q60 5 108 17L103 76Q92 101 60 118Q28 101 17 76Z'}[id]||shieldPath);return <svg role="img" aria-label={`Escudo ${team.name}`} viewBox="0 -9 120 133" width={size} height={size} className={`shrink-0 ${className}`}><defs><linearGradient id={clip+"gold"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff1aa"/><stop offset=".35" stopColor="#c89a3c"/><stop offset=".63" stopColor="#f5df91"/><stop offset="1" stopColor="#957027"/></linearGradient><clipPath id={clip}><path d={shape}/></clipPath></defs><path d={shape} fill={bg} stroke="#111827" strokeWidth="8"/><path d={shape} fill={bg} stroke={['CFC','JRF','MLB','XPP','SLF','TTS','REU'].includes(id)?`url(#${clip}gold)`:color} strokeWidth="4"/>{['MLB','XPP','SLF','TTS'].includes(id)&&<Stars y={6}/> }<g clipPath={`url(#${clip})`}>
 {id==='KMK'&&<><circle cx="60" cy="44" r="24" fill="#c92539"/>{[0,45,90,135,180,225,270,315].map(a=><path key={a} d="M60 44 L47 -8 L73 -8Z" fill="#c92539" opacity=".27" transform={`rotate(${a} 60 44)`}/>)}<path d="M14 80L58 34 105 80" fill="#202128"/><path d="M39 54L58 34 79 56 65 51 58 57 50 50Z" fill="#fff"/><path d="M31 47H89M39 54H81M45 47V82M75 47V82" stroke="#c92539" strokeWidth="5"/><path d="M33 47Q60 42 87 47M36 50Q60 47 84 50" fill="none" stroke="#65151b" strokeWidth="2.5"/><g fill="#171717" stroke="#f4e5be" strokeWidth=".65"><path d="M60 30l4 17 26 9 2 5-27-3-2 9-3 4-3-4-2-9-27 3 2-5 26-9z"/><path d="M60 40v21M53 52h14" stroke="#a5a5a5"/></g>{[25,96].map(x=><text key={x} x={x} y="43" fill="#e77b9e" fontSize="16">✿</text>)}<Ball y={96}/><g transform="rotate(-18 60 76)"><rect x="0" y="66" width="120" height="20" fill="#151515"/><CrestText y={80} size={12}>KAMIKAZE FC</CrestText></g></>}
 {id==='MBJ'&&<><path d="M0 20L120 83 120 107 0 44Z" fill="#eab308"/><Stars n={3} y={24}/><rect x="17" y="29" width="86" height="35" rx="3" fill="#172554"/><CrestText y={41} size={11}>BANHABALL</CrestText><CrestText y={51} size={6}>FOOTBALL CLUB</CrestText><CrestText y={60} size={7}>F.C.</CrestText><circle cx="60" cy="79" r="16" fill="#f7f5dd" stroke="#111" strokeWidth="2"/><path d="M57 64l6 0 4 7-7 4-7-4zM44 78l5-6 5 5-2 6-6 2zM76 78l-5-6-5 5 2 6 6 2zM53 92l7-4 7 4" fill="#26334c" opacity=".7"/><path d="M48 74l8 2m8 0 8-3m-20 12q10 6 16-2" stroke="#111" strokeWidth="2.5" fill="none"/><text x="26" y="77" fill="#fde047">★</text><text x="83" y="77" fill="#fde047">★</text><rect x="10" y="98" width="100" height="12" fill="#fff"/><CrestText y={106} size={5.8} fill="#172554">MAIS OU MENOS • EST. 2024</CrestText></>}
 {id==='REU'&&<><path d="M15 25Q60 9 105 25V40H15Z" fill="#eab949"/><CrestText y={30} size={13} fill="#781522">RED EYES</CrestText><path d="M40 52h40l-8 8H48zM60 35v17M48 38v14M72 38v14M49 39l9 10h-9zM61 35l10 14H61zM73 39l7 10h-7z" fill="#f4c95d" stroke="#f4c95d"/><g stroke="#e4ba59" strokeWidth="1.2" strokeLinejoin="round"><path d="M40 94Q30 82 39 72L48 61 44 47 59 59 70 55 81 49 77 63 88 63 95 70 86 76 72 77 88 82 79 90 62 84 55 89 67 97Z" fill="#171717"/><path d="M44 90L51 77 58 68 72 64 84 67 91 70 76 74 64 72 56 80 59 89" fill="none"/><path d="M40 83l-7-3 5-8-5-5 13-6-5-10 12 8" fill="#222"/><path d="M49 89l5-4 3 5-4 5M45 82l4-4 4 3-4 5M57 75l5-4 5 3-5 5" fill="#454545"/><path d="M72 77l9 0-5 5-4-3M81 79l6 3-7 4" fill="#fff" stroke="none"/></g><path d="M68 65l12 1-6 5z" fill="#ff173c" stroke="#ff8b9b" strokeWidth=".8"/><path d="M70 79l10-2-5 5z" fill="#fff"/><Ball x={22} y={72} r={8}/><Ball x={98} y={72} r={8}/><rect x="20" y="99" width="80" height="13" rx="6" fill="#eab949"/><CrestText y={108} size={10} fill="#781522">UNITED</CrestText></>}
@@ -4635,7 +4661,7 @@ function phaseDuration(clock,key,ms,now){
 function goalHold(step,type){return step%4===3&&type==='goal'?6000:0;}
 function extraBroadcast(step,e){
  if(step%4===2&&e?.type==='var')return 2400
- return goalHold(step,e?.type)+(step%4===3?breakAfter(e)?.ms||0:0)+(step%4===3&&['goal','post','penaltyMiss'].includes(e?.type)?4000:0);
+ return goalHold(step,e?.type)+(step%4===3?breakAfter(e)?.ms||0:0)+(step%4===3&&(e?.saveReplay||['goal','post','penaltyMiss'].includes(e?.type))?4000:0);
 }
 function replaySample(frames,step,elapsed){
  // Stretch the strike across the last 2.9 seconds of a replay.
@@ -4671,7 +4697,7 @@ function visibleForKick(player,kick){
 }
 // A card belongs to the opponent who committed the foul, not its victim.
 function noticePlayer(e,clubs){
- if(e.type!=='red'&&e.type!=='yellow')return {side:e.side,name:e.name}
+ if(e.type!=='red'&&e.type!=='yellow'&&!(e.type==='save'&&e.other))return {side:e.side,name:e.name}
  const side=1-e.side
  return {side,name:clubs[side].players.find(p=>p.id===e.other)?.name||''}
 }
@@ -4778,7 +4804,13 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   if(c.eventType==='goal'&&c.phase<3&&!c.penalty)score[c.side]--;
   m.clockTiming=synced&&clock.running&&!clock.manual&&!c.finished&&!c.paused&&!c.penalty&&Number.isFinite(c.event?.endSecond)
    ?{at:now,elapsedAll,rate:clock.rate,motionLeft:Math.max(0,(budget-phaseElapsed)/clock.rate),remaining:Math.ceil((total-elapsedAll)/clock.rate)}:null
-  m.tv={step:c.liveStep,away:c.away,score,replayZoom:replay||String(matchId).startsWith('replay-'),beat:elapsedAll*.006+c.liveStep*4,
+  if(c.phase===3&&!c.penalty&&!replay&&['shot','post','penaltyMiss'].includes(c.eventType)&&m.missStep!==c.liveStep){
+   const actor=c.byId[c.event.player]
+   m.missStep=c.liveStep
+   if(actor)m.miss={side:actor.i,number:actor.j,at:now}
+  }
+  const reaction=m.miss&&now-m.miss.at<900&&!celebrating&&!replay?{side:m.miss.side,number:m.miss.number,progress:(now-m.miss.at)/900}:null
+  m.tv={reaction,missed:['shot','post','penaltyMiss'].includes(c.eventType),step:c.liveStep,away:c.away,score,replayZoom:replay||String(matchId).startsWith('replay-'),beat:elapsedAll*.006+c.liveStep*4,
    party:celebrating?{level,side:c.byId[c.actor]?.i,number:c.byId[c.actor]?.j,progress:elapsedAll/party,scorer:c.byId[c.actor]?.p.name}:null,clock:clockNode.current?.textContent,half:c.period%2?1:2,period:c.period,replay,action:labelAction,
    banner:review?'VAR • EM ANÁLISE':interval?pauseAfter.banner:celebrating?'GOL!':c.paused?'PAUSADO':replay?'REPLAY':''};
   c.displayWidth=displayWidth
@@ -4863,7 +4895,7 @@ const genPos=['GOL','LD','ZAG','ZAG','LE','VOL','MC','MEI','PE','CA','PD'];
 function genTeam(div,i,n){const id=`GEN-${div}-${i}`;const [lo,hi]=BANDS[div];const colors=['#38bdf8','#fb7185','#a3e635','#fbbf24','#a78bfa','#2dd4bf'];return {id,name:`${GEN_PREFIX[n%10]} ${GEN_SUFFIX[Math.floor(n/10)]} FC`,creator:'CPU • Clube fictício',coach:`${FIRST[n%20]} ${LAST[(n*3)%20]}`,formation:'4-3-3',motto:'Futebol, trabalho e união.',color:colors[n%colors.length],bg:'#17202c',players:genPos.map((pos,j)=>athlete(`${id}-${j}`,`${FIRST[(n+j*3)%20]} ${LAST[(n*7+j*7)%20]}`,pos,lo+Math.floor(Math.random()*(hi-lo+1))))};}
 function newLeague(official){const clubs=official.filter(t=>RAW.some(r=>r[0]===t.id)).map(t=>{const players=t.players;let values=players.map(()=>55);for(let i=0;i<100&&players.length;i++){const trial=players.map(()=>50+Math.floor(Math.random()*11));if(Math.abs(avg(trial)-55)<=.5){values=trial;break;}}return {...t,players:players.map((p,i)=>({...athlete(p.id,p.name,p.pos,values[i]),foot:p.foot}))};});const officialIds=clubs.map(t=>t.id);const groups={};let n=0;for(const div of DIVS){groups[div]=div==='D'?[...officialIds]:[];while(groups[div].length<20){const t=genTeam(div,groups[div].length,n++);clubs.push(t);groups[div].push(t.id);}}return {season:1,clubs,groups,fixtures:Object.fromEntries(DIVS.map(d=>[d,returnLeg(makeTournament('league',groups[d]))])),archive:[],round:1};}
 // Keep batch results compact; individual live matches keep full replay while the current season runs.
-function compactResult(r){if(r.compact)return r;return {...r,compact:true,events:r.events.filter(e=>['goal','red','yellow','penaltyMiss','offside','injury','var','foul','corner','throw','goalkick','shot','save','post','block','clearance','claim','header','cross','freeKick','penalty','review','advantage','decision','deflect','bicicleta','voleio','keeperUp','hold'].includes(e.type)||e.delivery).map(event=>{const {minute,type,side,name,assistName,card,penaltyKick,penaltyPlan,directFreeKick,delivery,restartInfo,offsidePlan,text,to,target}=event;return {...(type==='goal'?{score:event.score,player:event.player,ownGoal:event.ownGoal,shotKind:event.shotKind}:{}),clipKey:event.clipKey,startSecond:event.startSecond,endSecond:event.endSecond,periodFinal:event.periodFinal,reason:explainPlay(event)||undefined,xG:event.xG,firstEnd:event.firstEnd,secondEnd:event.secondEnd,extraHalf:event.extraHalf,penaltyAwarded:event.penaltyAwarded,minute,type,side,name,assistName,card,penaltyKick,penaltyPlan,directFreeKick,delivery,restartInfo,offsidePlan,text,...(["goal","post","save","shot","var","penaltyMiss"].includes(type)&&to&&target?{path:[to.x,to.y,target.x,target.y].map(Math.round)}:{})}}),teamSnapshot:r.teamSnapshot,penalties:r.penalties||[],stats:r.stats.map(({id,name,pos,team,ovr,g,a,aura,rating,influence,yellow,red,knocks,saves,key,shots,minutes,fouls,ownGoals})=>({id,name,pos,team,ovr,g,a,aura,rating,influence,yellow,red,knocks,saves,key,shots,minutes,fouls,ownGoals}))};}
+function compactResult(r){if(r.compact)return r;return {...r,compact:true,events:r.events.filter(e=>['goal','red','yellow','penaltyMiss','offside','injury','var','foul','corner','throw','goalkick','shot','save','post','block','clearance','claim','header','cross','freeKick','penalty','review','advantage','decision','deflect','bicicleta','voleio','keeperUp','hold'].includes(e.type)||e.delivery).map(event=>{const {minute,type,side,name,assistName,card,penaltyKick,penaltyPlan,directFreeKick,delivery,restartInfo,offsidePlan,text,to,target}=event;return {...(type==='goal'?{score:event.score,player:event.player,ownGoal:event.ownGoal,shotKind:event.shotKind}:{}),clipKey:event.clipKey,...(type==='save'&&{other:event.other,spectacular:event.spectacular,saveMotion:event.saveMotion}),startSecond:event.startSecond,endSecond:event.endSecond,periodFinal:event.periodFinal,reason:explainPlay(event)||undefined,xG:event.xG,firstEnd:event.firstEnd,secondEnd:event.secondEnd,extraHalf:event.extraHalf,penaltyAwarded:event.penaltyAwarded,minute,type,side,name,assistName,card,penaltyKick,penaltyPlan,directFreeKick,delivery,restartInfo,offsidePlan,text,...(["goal","post","save","shot","var","penaltyMiss"].includes(type)&&to&&target?{path:[to.x,to.y,target.x,target.y].map(Math.round)}:{})}}),teamSnapshot:r.teamSnapshot,penalties:r.penalties||[],stats:r.stats.map(({id,name,pos,team,ovr,g,a,aura,rating,influence,yellow,red,knocks,saves,key,shots,minutes,fouls,ownGoals})=>({id,name,pos,team,ovr,g,a,aura,rating,influence,yellow,red,knocks,saves,key,shots,minutes,fouls,ownGoals}))};}
 // Initial division ranges are not progression targets. Each avatar develops independently.
 const FICTIONAL_ALIASES=new Set(['Muralha San','Kazu Lateru','Ryu Antepipa','Taka Carrinho','Ken Quebra Galho','Ken Desarmu','Shiro Passe','Kazu Assistenzu','Naka Rede','Sujiro Kimark','Ryu Dribaru','Jão sem Sobrenome','Pote da Ganância','Dark Hole','Magic Cylinder','Trap Hole','Mirror Force','Sakuretsu Armor','Rabo de Arraia','Meia Lua Pra Frente','Cata Vento','Casemilho','Van der Saco','Alexandre Quack','Tung Tung Sahurr','Tralarero Tralala','Cachorro Orelha']);
 function develop(clubs,r,news=[],context=''){
@@ -6073,8 +6105,9 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
  if(!session||session.mode!=='cup'||!['cup','friendly'].includes(session.kind))return {type:'info',match:null};
  const {home,away,result:r,opening,done}=session,clubs=[home,away];
  const visible=done?r.events:r.events.slice(0,opening?0:Math.floor((step+1)/4));
- const lines=visible.slice(-18).reverse().map(e=>({
-  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,...noticePlayer(e,clubs),card:e.card,
+ const lines=visible.slice(-18).reverse().map((e,index)=>({
+  id:visible.length-index,
+  voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,spectacular:e.spectacular,...noticePlayer(e,clubs),card:e.card,
   ...(e.type==='goal'&&{score:e.score?.join(' × '),scorer:scorerInfo(clubs[e.side],e.player,visible.filter(x=>x.type==='goal'&&x.player===e.player&&x.minute<=e.minute).length)})
  }));
  const stats=collectiveStats(visible);
@@ -6144,7 +6177,7 @@ function studioFrame(s,step,m){
   const ahead=clockSamples(s.result.events,s.playbackBudget,step,elapsedAll,rate,sync.seconds,extraBroadcast,goalHold,i=>matchStepBudget(s,i))
   sync={...sync,ahead,at:Math.round(at),left:m.clockTiming.remaining,age:Math.max(0,Math.round(performance.now()-at))}
  }
- return {type:'frame',step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
+ return {type:'frame',missed:m.tv.missed,reaction:m.tv.reaction,technique:m.flight?.technique,step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
   beat:+beat.toFixed(2),rotation:Math.round(m.rotation),owner:ids.indexOf(m.owner),
   aura:m.activeAura?[ids.indexOf(m.activeAura.id)+1,m.activeAura.sector]:undefined,
   stride:m.stride&&{...m.stride,id:ids.indexOf(m.stride.id)},save:m.flight?.save,
@@ -6749,7 +6782,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  async function launch(a,b,g,quick,max,kind='cup'){if(cupBlocked&&kind==='cup')return Notice('Aguarde a sincronização da edição oficial.');
  if(preparing.current||busy||g?.result)return
  if(!validTeam(a)||!validTeam(b)||a.id===b.id||lineup(a).some(p=>lineup(b).some(q=>q.id===p.id)))return Notice('Confira as escalações. Cada time precisa de 11 atletas distintos, um goleiro e atributos válidos.')
- const options=fixtureOptions({id:g?.simulation?.id||uid(),stage:g?.stage||'Amistoso',edition:data.edition,final:g?.final,draw:kind==='friendly'?!friendlyPen:!!g?.draw,extraTime:shouldPlayExtraTime({kind,draw:kind==='friendly'?!friendlyPen:!!g?.draw,stage:g?.stage}),drama:max||drama,dramaMax:!!max});
+ const options=fixtureOptions({drawRisk:isLeague&&kind==='cup'?leagueIntent(t,g?.round,div,[a.id,b.id]):undefined,id:g?.simulation?.id||uid(),stage:g?.stage||'Amistoso',edition:data.edition,final:g?.final,draw:kind==='friendly'?!friendlyPen:!!g?.draw,extraTime:shouldPlayExtraTime({kind,draw:kind==='friendly'?!friendlyPen:!!g?.draw,stage:g?.stage}),drama:max||drama,dramaMax:!!max});
  let r,timeline=null,playbackBudget=null,stream=null;
  {
   preparing.current=true;Batch('Preparando a partida…');
@@ -6790,7 +6823,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
     if(performance.now()>=until){await new Promise(resolve=>setTimeout(resolve,0));until=performance.now()+12;}
     const [a,b]=g.slots.map(id=>teamOf(clubs,id));
     const id=['league',league.season,k,g.id,a.id,b.id].join(':')
-    const raw=await simulateRoundGame(a,b,fixtureOptions({id,stage:'Série '+k+' • '+g.stage,draw:true,drama,edition:league.season}));
+    const raw=await simulateRoundGame(a,b,fixtureOptions({id,drawRisk:leagueIntent(tt,rd,k,[a.id,b.id]),stage:'Série '+k+' • '+g.stage,draw:true,drama,edition:league.season}));
     const e=develop(clubs,raw,news,'Temporada '+league.season+' • Série '+k+' • R'+rd);
     clubs=e.clubs;news=e.news;const result=compactResult(raw);
     pool=settlePool(pool,'league:'+league.season+':'+k+':'+g.id,result);
@@ -7025,19 +7058,20 @@ function PagePick({pages,index,setPage}){
 function Highlights({r,home,away,radarState,timeline}){
  const [selected,Pick]=useState(null),[run,Run]=useState(0),[filter,Filter]=useStoredFilter('replay-event','all'),[rate,Rate]=useState(1);
  const all=r.events.map((e,i)=>({...e,i})).filter(e=>['goal','post','save','penaltyMiss','var','yellow','red'].includes(e.type)||e.card);
- const clips=all.filter(e=>filter==='all'||(filter==='card'?e.card||['yellow','red'].includes(e.type):e.type===filter))
+ const clips=all.filter(e=>filter==='all'||(filter==='spectacular'?e.spectacular:filter==='card'?e.card||['yellow','red'].includes(e.type):e.type===filter))
+ const replayName=e=>e.type==='save'&&e.other?(e.side?home:away).players.find(q=>q.id===e.other)?.name||e.name:e.name
  const strip=useRef(null),index=clips.findIndex(e=>e.i===selected)
  useEffect(()=>{const n=strip.current,btn=n?.children[index];if(btn)n.scrollLeft=btn.offsetLeft-(n.clientWidth-btn.clientWidth)/2},[index])
  if(!all.length)return null;
  return <section className="ct-box"><strong>Replay · melhores lances</strong>
- <div className="replay-tools"><label>Tipo de lance<select value={filter} onChange={e=>{Filter(e.target.value);Pick(null)}}>{Object.entries({all:'Todos',goal:'Gols',post:'Traves',save:'Defesas',card:'Cartões',var:'VAR',penaltyMiss:'Pênaltis perdidos'}).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
+ <div className="replay-tools"><label>Tipo de lance<select value={filter} onChange={e=>{Filter(e.target.value);Pick(null)}}>{Object.entries({all:'Todos',goal:'Gols',post:'Traves',save:'Defesas',spectacular:'Defesaças',card:'Cartões',var:'VAR',penaltyMiss:'Pênaltis perdidos'}).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
  <label>Velocidade do replay<select value={rate} onChange={e=>Rate(Number(e.target.value))}>{[.5,.75,1,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}</select></label></div>
  {!clips.length&&<p>Nenhum lance deste tipo.</p>}
  {selected==null&&clips.length>0&&<p>Escolha um lance para transmitir o replay. Ao terminar, a TV volta ao placar final.</p>}
  <div className="clip-nav"><Btn disabled={index<=0} onClick={()=>Pick(clips[index-1].i)}>‹ Anterior</Btn><b>{index<0?"—":index+1} / {clips.length}</b><Btn disabled={index===clips.length-1} onClick={()=>Pick(clips[index+1].i)}>Próximo ›</Btn></div>
- <div ref={strip} className="moment-strip film-strip" aria-label="Linha do tempo dos lances">{clips.map(e=><button key={e.i} type="button" aria-pressed={selected===e.i} onClick={()=>Pick(e.i)} title={e.text}><svg viewBox="0 0 100 58" aria-hidden="true"><path d="M1 1h98v56H1zM50 1v56M1 14h15v30H1M99 14H84v30h15"/><circle cx="50" cy="29" r="9"/>{(e.target||e.to)&&<circle className="film-ball" cx={clamp((e.target||e.to).x,4,96)} cy={clamp((e.target||e.to).y,6,94)*.58} r="5" style={{fill:(e.side?away:home).color}}/>}</svg><span>{minuteLabel(e)} · {e.type==='red'?'🟥 Vermelho':e.type==='yellow'?'🟨 Amarelo':({goal:'⚽ Gol',save:'Defesa',post:'Trave',var:'VAR',penaltyMiss:'Pênalti perdido'})[e.type]||'Cartão'}{e.card&&!['yellow','red'].includes(e.type)?' · Cartão':''}</span><small>{e.name}</small></button>)}</div>
+ <div ref={strip} className="moment-strip film-strip" aria-label="Linha do tempo dos lances">{clips.map(e=><button key={e.i} type="button" aria-pressed={selected===e.i} onClick={()=>Pick(e.i)} title={e.text}><svg viewBox="0 0 100 58" aria-hidden="true"><path d="M1 1h98v56H1zM50 1v56M1 14h15v30H1M99 14H84v30h15"/><circle cx="50" cy="29" r="9"/>{(e.target||e.to)&&<circle className="film-ball" cx={clamp((e.target||e.to).x,4,96)} cy={clamp((e.target||e.to).y,6,94)*.58} r="5" style={{fill:(e.side?away:home).color}}/>}</svg><span>{minuteLabel(e)} · {e.spectacular?'Defesaça':e.type==='red'?'🟥 Vermelho':e.type==='yellow'?'🟨 Amarelo':({goal:'⚽ Gol',save:'Defesa',post:'Trave',var:'VAR',penaltyMiss:'Pênalti perdido'})[e.type]||'Cartão'}{e.card&&!['yellow','red'].includes(e.type)?' · Cartão':''}</span><small>{replayName(e)}</small></button>)}</div>
  <select className="sr-only" tabIndex={-1} aria-label="Rever lance" value={selected??''} onChange={e=>Pick(e.target.value===''?null:+e.target.value)}>
- <option value="">Escolha um lance</option>{clips.map(e=><option value={e.i} key={e.i}>{minuteLabel(e)} · {({goal:'Gol',post:'Trave',save:'Defesa',penaltyMiss:'Pênalti perdido',var:'VAR',yellow:'Amarelo',red:'Vermelho'})[e.type]||'Cartão'} · {e.name}</option>)}</select>
+ <option value="">Escolha um lance</option>{clips.map(e=><option value={e.i} key={e.i}>{minuteLabel(e)} · {({goal:'Gol',post:'Trave',save:'Defesa',penaltyMiss:'Pênalti perdido',var:'VAR',yellow:'Amarelo',red:'Vermelho'})[e.type]||'Cartão'} · {replayName(e)}</option>)}</select>
  {selected!=null&&<><ReplayPitch rate={rate} key={selected+'-'+run+'-'+rate} {...{r,home,away,selected,radarState,timeline}}/><Btn onClick={()=>Run(run+1)}>Repetir lance</Btn> <Btn onClick={()=>Pick(null)}>Fechar replay</Btn></>}</section>
 }
 function ReplayPitch({rate=1,r,home,away,selected,radarState,timeline}){

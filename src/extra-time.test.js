@@ -12,7 +12,7 @@ test('prorrogação vale para todo mata-mata da Copa, inclusive a preliminar', (
 
 test('os dois tempos somam 30 minutos de jogo e respeitam todas as velocidades', () => {
   assert.equal(EXTRA_TIME_MINUTES, 30);
-  assert.deepEqual([.5,1,2,4].map(extraTimePlaybackMs), [120000, 60000/1.06, 60000/1.82, 15000]);
+  assert.deepEqual([.5,1,2,4].map(extraTimePlaybackMs), [120000, 60000, 30000, 15000]);
 });
 
 test('só acrescenta prorrogação se a partida elegível continuar empatada', () => {

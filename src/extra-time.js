@@ -1,6 +1,5 @@
 export const EXTRA_TIME_MINUTES = 30;
-// 1x was dragging while 2x ran ahead of play. Keep the two extremes unchanged.
-export const broadcastRate = speed => speed === 1 ? 1.06 : speed === 2 ? 1.82 : speed;
+export const broadcastRate = speed => speed;
 
 // Todo mata-mata da Copa, inclusive a preliminar. Rodadas de pontos corridos não.
 export function shouldPlayExtraTime({kind, draw, stage}) {

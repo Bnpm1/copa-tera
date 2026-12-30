@@ -2,7 +2,7 @@ import {goalPath,brighten,apart} from './pitch.js'
 import {cashValue} from './cash.js'
 import {iconNode} from './icons.js'
 import {photoURL} from './photos.js'
-import {portraitStyle} from './limoeiro.js'
+import {faceStyle} from './limoeiro.js'
 import {genericFace} from './portrait.js'
 const $=s=>document.querySelector(s)
 function el(tag,text='',cls=''){
@@ -18,7 +18,7 @@ function face(p,color){
  const src=photoURL(p.pic)
  if(src||p.photo){
   const i=el('i','','ft-face wave-face')
-  Object.assign(i.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))
+  Object.assign(i.style,faceStyle(src,p.photo))
   return i
  }
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')

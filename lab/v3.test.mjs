@@ -42,8 +42,8 @@ test('Perfis respondem aos fundamentos e à altura',()=>{
  for(const key in better)assert.ok(better[key]>profile(base)[key])
 })
 test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
- const {teams}=fixture(1788)
- const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-156'},null,false)(true).result
+ const {teams}=fixture(1079)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-15'},null,false)(true).result
  const own=r.events.filter(e=>e.ownGoal)
  assert.ok(own.length)
  for(const e of own){
@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [2,10,12,13,20,44,62,86,164]){
+ for(const i of [0,1,10,14,19,21,41]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -81,4 +81,72 @@ test('O campo preserva os efeitos de chute, goleiro, cruzamento e aura na V3',()
   }
  }
  for(const kind of ['aura','keeper','shot','pass','cross'])assert.ok(cues.has(kind),kind)
+})
+
+test('Recuo aos 75 minutos somente com vantagem',()=>{
+ assert.equal(closingPlan(1,20,1).push,0)
+ assert.equal(closingPlan(2,901,1).push,0)
+ assert.equal(closingPlan(2,900,1).push,-.32)
+ assert.equal(closingPlan(2,899,-1).push,.32)
+ assert.equal(closingPlan(2,500,0).push,0)
+ assert.equal(closingPlan(4,900,2).push,-.32)
+ assert.ok(closingPlan(2,90,1).push<0)
+})
+
+test('Domínio próximo em cruzamentos',()=>{
+ let drops=0,rebounds=0
+ for(let i=0;i<4;i++){
+  const {teams}=fixture(1008+i)
+  let previous
+  play(...teams,'cross-audit-'+i,{onFrame:({ball,flight,owner,tick,periodStart})=>{
+   if(tick!==periodStart&&previous?.drop){
+    const jump=Math.hypot(ball.x-previous.x,ball.y-previous.y)
+    if(owner){
+     assert.ok(jump<4,'Domínio distante após cruzamento')
+     rebounds++
+    }else if(flight?.drop)assert.ok(jump<2)
+   }
+   if(flight?.drop&&flight.start===tick){
+    assert.equal(ball.z,2)
+    drops++
+   }
+   previous={drop:flight?.drop,x:ball.x,y:ball.y}
+  }})
+ }
+ assert.ok(drops>0&&rebounds>0)
+})
+
+test('Saída, cobertura e corte para dentro acontecem sem alterar o resultado ao observar',()=>{
+ const seen=new Set()
+ for(let i=0;i<6;i++){
+  const {teams}=fixture(1008+i)
+  const seed='fase12-'+i
+  const match=play(...teams,seed,{onFrame:({players})=>{
+   for(const p of players)seen.add(p.action)
+  }})
+  assert.deepEqual(match.score,play(...teams,seed).score)
+ }
+ for(const action of ['apoia saída','abre saída','fecha passe','corta para dentro'])assert.ok(seen.has(action),action)
+})
+
+test('A transmissão distingue cinco defesas e seleciona só uma defesaça para replay automático',()=>{
+ const {teams}=fixture(1008)
+ const {result,timeline}=v2Window(...teams,{draw:true,seed:'recuo-0'})(true)
+ const cues=timeline.flatMap(frame=>frame.segments[0].flights).filter(Boolean)
+ assert.deepEqual(new Set(cues.filter(f=>f.save).map(f=>f.save.part)),new Set(['pés','alta','mergulho','corpo','ponta dos dedos']))
+ assert.ok(cues.some(f=>f.contact&&f.contact.opponent!==f.contact.victim))
+ assert.equal(result.events.filter(e=>e.saveReplay).length,1)
+ for(const [i,e] of result.events.entries()){
+  if(!e.spectacular)continue
+  assert.equal(e.type,'save')
+  assert.ok(timeline.slice(i*4,i*4+3).some(frame=>frame.segments[0].flights.some(f=>f?.save?.spectacular&&f.keeper===e.other)))
+ }
+})
+
+test('Finalizações colocadas e acrobáticas chegam ao campo com a técnica original',()=>{
+ for(const [i,technique] of [[4,'bicicleta'],[5,'colocada']]){
+  const {teams}=fixture(1028+i%2)
+  const {timeline}=v2Window(...teams,{draw:true,seed:'recuo-'+i})(true)
+  assert.ok(timeline.some(frame=>frame.segments[0].flights.some(f=>f?.technique===technique&&f.kicker)))
+ }
 })

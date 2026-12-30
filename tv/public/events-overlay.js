@@ -1,10 +1,16 @@
 // Avisos sobre o campo, usados pela Copa Tera e pela Tera TV.
 // Só apresentação: nada aqui altera a partida.
-import {portraitStyle} from './limoeiro.js'
+import {faceStyle} from './limoeiro.js'
 import {genericFace} from './portrait.js'
 import {photoURL} from './photos.js'
 import {goalPhrase,goalOrder} from './goal-phrases.js'
 const kinds={
+ shot:{title:'PRA FORA!',icon:'↗',ms:1450,rank:2},
+ post:{title:'Na trave!',icon:'Ⅱ',ms:1550,rank:2},
+ spectacular:{title:'DEFESAÇA!',icon:'✋',ms:1750,rank:2},
+ save:{title:'Defesa!',icon:'✋',ms:1050,rank:0},
+ var:{title:'Gol anulado',icon:'×',ms:1900,rank:3},
+ offside:{title:'Impedimento',icon:'⚑',ms:1350,rank:1},
  goal:{title:'GOL',icon:'⚽',ms:2900,rank:4},
  aura:{title:'Aura ativada',icon:'✦',ms:1800,rank:3},
  red:{title:'Cartão vermelho',icon:'🟥',ms:2400,rank:2},
@@ -16,11 +22,12 @@ const kinds={
 }
 export const auraNames={GOL:'Muralha lendária',ZAG:'Corte salvador',MEI:'Visão de jogo',ATA:'Instinto de artilheiro'}
 // Which notice a revealed match event deserves, if any.
-export function noticeFor({type,card,goal}){
+export function noticeFor({type,card,goal,spectacular}){
  if(goal||type==='goal')return 'goal'
+ if(type==='save'&&spectacular)return 'spectacular'
  if(type==='red')return 'red'
  if(card)return 'yellow'
- return ['corner','foul','injury','aura'].includes(type)?type:null
+ return Object.hasOwn(kinds,type)?type:null
 }
 const make=(tag,className,text)=>{
  const node=document.createElement(tag)
@@ -35,7 +42,7 @@ function scorerCard(p,color){
  const src=photoURL(p.pic)
  if(src||p.photo){
   face=make('i','wave-face')
-  Object.assign(face.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))
+  Object.assign(face.style,faceStyle(src,p.photo))
  }else{
   const box=document.createElement('template')
   box.innerHTML='<svg class="ft-face" viewBox="0 0 84 82">'+genericFace(p.id,p.pos,color)+'</svg>'
