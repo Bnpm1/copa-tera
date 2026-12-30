@@ -204,7 +204,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    marks=[];fallback=null;poses=[]
   }
  }
- const game=periods(home,away,seed,{onFrame,extraTime:opts.extraTime,knockout:!opts.draw,dramaMax:opts.dramaMax},true)
+ const game=periods(home,away,seed,{onFrame,drawRisk:opts.drawRisk,extraTime:opts.extraTime,knockout:!opts.draw,dramaMax:opts.dramaMax},true)
  function finish(r){
   done=true
   result.stoppages=r.stoppages;result.score=r.score;result.pen=r.pen

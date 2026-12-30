@@ -1,3 +1,4 @@
+import {leagueIntent} from './league-intent.js'
 import {clockSamples} from './broadcast-clock.js'
 import {v2Window,continuousSample} from './v2-match.js'
 import {standings, reportTable} from '../tv/club/fixtures.js'
@@ -6775,7 +6776,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
  async function launch(a,b,g,quick,max,kind='cup'){if(cupBlocked&&kind==='cup')return Notice('Aguarde a sincronização da edição oficial.');
  if(preparing.current||busy||g?.result)return
  if(!validTeam(a)||!validTeam(b)||a.id===b.id||lineup(a).some(p=>lineup(b).some(q=>q.id===p.id)))return Notice('Confira as escalações. Cada time precisa de 11 atletas distintos, um goleiro e atributos válidos.')
- const options=fixtureOptions({id:g?.simulation?.id||uid(),stage:g?.stage||'Amistoso',edition:data.edition,final:g?.final,draw:kind==='friendly'?!friendlyPen:!!g?.draw,extraTime:shouldPlayExtraTime({kind,draw:kind==='friendly'?!friendlyPen:!!g?.draw,stage:g?.stage}),drama:max||drama,dramaMax:!!max});
+ const options=fixtureOptions({drawRisk:isLeague&&kind==='cup'?leagueIntent(t,g?.round,div,[a.id,b.id]):undefined,id:g?.simulation?.id||uid(),stage:g?.stage||'Amistoso',edition:data.edition,final:g?.final,draw:kind==='friendly'?!friendlyPen:!!g?.draw,extraTime:shouldPlayExtraTime({kind,draw:kind==='friendly'?!friendlyPen:!!g?.draw,stage:g?.stage}),drama:max||drama,dramaMax:!!max});
  let r,timeline=null,playbackBudget=null,stream=null;
  {
   preparing.current=true;Batch('Preparando a partida…');
@@ -6816,7 +6817,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
     if(performance.now()>=until){await new Promise(resolve=>setTimeout(resolve,0));until=performance.now()+12;}
     const [a,b]=g.slots.map(id=>teamOf(clubs,id));
     const id=['league',league.season,k,g.id,a.id,b.id].join(':')
-    const raw=await simulateRoundGame(a,b,fixtureOptions({id,stage:'Série '+k+' • '+g.stage,draw:true,drama,edition:league.season}));
+    const raw=await simulateRoundGame(a,b,fixtureOptions({id,drawRisk:leagueIntent(tt,rd,k,[a.id,b.id]),stage:'Série '+k+' • '+g.stage,draw:true,drama,edition:league.season}));
     const e=develop(clubs,raw,news,'Temporada '+league.season+' • Série '+k+' • R'+rd);
     clubs=e.clubs;news=e.news;const result=compactResult(raw);
     pool=settlePool(pool,'league:'+league.season+':'+k+':'+g.id,result);

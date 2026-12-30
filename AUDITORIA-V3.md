@@ -1,6 +1,26 @@
+# Fases 1 e 2 — ataque, saída de bola e pressão
+
+O recuo de quem vence continua aos 75 minutos. Com empate, a circulação cautelosa agora exige risco baixo, pouca pressão, corredor fechado e recuperação recente. Na Liga, da rodada 29 à 38, a classificação anterior à rodada ajusta o risco gradualmente conforme a distância em pontos para título, acesso e queda. Esse ajuste só atua nos 15 minutos finais com empate em jogos que admitem empate. A lógica de movimentação vale também para o mata-mata.
+
+O ponta pode cortar para dentro conforme drible, cruzamento e espaço. O atacante do lado oposto faz a diagonal e um meia pode entrar na área quando a jogada abre pelos lados. Na saída pressionada, o meio aproxima, laterais abrem e o portador compara o espaço na recepção e a segurança do passe, inclusive longo. Na recuperação defensiva, o segundo marcador pode fechar a linha central enquanto o mais próximo pressiona.
+
+## Comparação com 8bf9e42
+
+Rode o mesmo script desta revisão em ambos os checkouts com `node lab/audit-closing.mjs 300`. Os confrontos sintéticos usam as mesmas sementes e não recebem classificação de Liga. A classificação foi testada separadamente. Os grupos empatados aos 75 não são idênticos porque a movimentação mudou desde o início.
+
+| Métrica | Antes | Fases 1 e 2 |
+|---|---:|---:|
+| Empatados aos 75 sem outro chute | 39 de 69 | 0 de 68 |
+| Perdas na saída | 2.606 de 15.593 | 2.373 de 15.795 |
+| Chutes por jogo | 25,27 | 27,77 |
+| Gols por jogo | 3,31 | 3,37 |
+| Jogos com diferença de pelo menos dez chutes | 59 | 61 |
+
+A saída começa quando uma posse nova é observada nos primeiros 35 m. Conta como perda se o rival assume o controle nessa região antes de a equipe avançar com a bola dominada. Pausas interrompem a medição. A frequência de grandes diferenças de chutes não melhorou. O próximo teste deve separar recuperações de primeira bola, segundas bolas e saídas de tiro de meta por formação.
+
 # Auditoria da Copa Tera V3
 
-## Revisão atual — recuo aos 75 minutos
+## Revisão anterior — recuo aos 75 minutos
 
 O líder volta a reduzir o risco em 0,32 a partir dos 75 minutos, inclusive nos acréscimos. Com empate o ajuste é zero. O time atrás sobe 0,32. O segundo tempo da prorrogação também usa essa janela. Proteger na bandeirinha continua restrito aos últimos três minutos com vantagem mínima, e o goleiro só sobe nos últimos dois quando falta um gol para empatar.
 

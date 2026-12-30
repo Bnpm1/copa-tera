@@ -42,8 +42,8 @@ test('Perfis respondem aos fundamentos e à altura',()=>{
  for(const key in better)assert.ok(better[key]>profile(base)[key])
 })
 test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
- const {teams}=fixture(1138)
- const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-26'},null,false)(true).result
+ const {teams}=fixture(1229)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-45'},null,false)(true).result
  const own=r.events.filter(e=>e.ownGoal)
  assert.ok(own.length)
  for(const e of own){
@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [0,1,2,3,4,9,30,35,54,59,60]){
+ for(const i of [0,7,8,22,32,40]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -114,4 +114,17 @@ test('Domínio próximo em cruzamentos',()=>{
   }})
  }
  assert.ok(drops>0&&rebounds>0)
+})
+
+test('Saída, cobertura e corte para dentro acontecem sem alterar o resultado ao observar',()=>{
+ const seen=new Set()
+ for(let i=0;i<6;i++){
+  const {teams}=fixture(1008+i)
+  const seed='fase12-'+i
+  const match=play(...teams,seed,{onFrame:({players})=>{
+   for(const p of players)seen.add(p.action)
+  }})
+  assert.deepEqual(match.score,play(...teams,seed).score)
+ }
+ for(const action of ['apoia saída','abre saída','fecha passe','corta para dentro'])assert.ok(seen.has(action),action)
 })

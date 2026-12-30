@@ -79,7 +79,7 @@ export function play(a,b,seed,options={}){
  const first=match.next()
  return match.next(options.onHalf?.(first.value.score)||{}).value
 }
-export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaMax=false}={},stepwise=false){
+export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTime=false,dramaMax=false}={},stepwise=false){
  const r=randomStream(seed),teams=[squad(a,0),squad(b,1)],all=teams.flat()
  if(new Set(all.map(p=>p.id)).size!==22)throw Error('IDs duplicados')
  const strategy=[a,b].map((t,i)=>t.gamePlans?.[[b,a][i].id]||t.strategy||{risk:mentality(t)*.55,width:0,press:0})
@@ -256,15 +256,19 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   const goal={x:depth(side,L),y:34},range=dist(p,goal)
   const opening=gap(p,goal,men.slice(1))
   const mode=plan(side),traits=profile(p)
-  const risk=strategy[side].risk+mode.push+(dramaMax ? .5 : 0)
+  const tied=period===2&&!knockout&&score[0]===score[1]&&clock.normalEnd-tick<=900
+  const risk=strategy[side].risk+mode.push+(dramaMax ? .5 : 0)+(tied?drawRisk[side]:0)
   const wide=Math.abs(p.y-34),age=tick-held
-  // A team protecting a draw can circulate the ball under low pressure.
-  // Quick breaks, open shots and attacking plans keep priority.
-  const recycle=period===2&&tick-clock.start>=29*60&&score[0]===score[1]&&
-   !knockout&&risk<.4&&tick-turnover>12&&x<80
-  const patient=recycle&&space>4
-  if(patient&&age<19-risk*10){
+  // Slow down only briefly after recovery. Never decline an open lane to run.
+  const recycle=tied&&risk<-.2&&tick-turnover<22&&x<60&&space>4&&opening<1.4
+  if(recycle&&!p.gk&&age<6){
    aim(p,p.x+d*1.5,p.y+(p.y<34?1:-1),'cadencia')
+   return
+  }
+  const winger=p.pos==='PE'||p.pos==='PD'
+  if(winger&&x>74&&x<92&&wide>11&&wide<20&&space>3&&age<9&&
+     p.s.dribble>=p.s.cross&&gap(p,{x:p.x+d*4,y:p.y-Math.sign(p.y-34)*5},men)>2){
+   aim(p,p.x+d*4,p.y-Math.sign(p.y-34)*5,'corta para dentro')
    return
   }
   if(!p.gk&&mode.hold&&x>78&&wide>11&&age<48){
@@ -300,11 +304,12 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    return
   }
   let best=null,value=-Infinity
+  const pressed=x<35&&(p.gk||space<6)
   const limit=Math.max(x,line(men))
   for(const q of friends){
    if(p===q||q.gk&&!recycle||depth(side,q.x)>limit+.65)continue
    const length=dist(p,q)
-   if(length<4||length>21+p.s.vision*.31+(p.back&&p.s.pass>70?4:0))continue
+   if(length<4||length>21+p.s.vision*.31+(pressed?9:p.back&&p.s.pass>70?4:0))continue
    const target={x:clamp(q.x+q.vx*length/23,1,104),y:clamp(q.y+q.vy*length/23,1,67)}
    const gain=d*(target.x-p.x)
    const room=dist(nearest(men,target),target)
@@ -313,13 +318,15 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    const switchPlay=Math.abs(q.y-p.y)>24&&room>5
    const triangle=link?.to===p&&link.from!==q&&length<17&&dist(link.from,q)<18&&
     room>3&&path>1.6&&Math.abs(q.y-p.y)>5
-   const grade=(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?(x>72?.45:1.65):0)+(x<28&&path<2.5?-11:0)+(giveBack?(x>72?1:3):0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
+   const outlet=pressed ? clamp(room-3,-3,3)+clamp(path-2,-2,2)*1.6+
+    (length>29&&room>5&&path>2.2&&gain>18?(p.s.pass-55)*.12:0) : 0
+   const grade=outlet+(recycle?Math.min(7,room)*1.1-gain*.54+(path>2?3:-3):0)+(triangle?(x>72?.45:1.65):0)+(x<28&&path<2.5?-11:0)+(giveBack?(x>72?1:3):0)+(switchPlay?3+traits.creator:0)+(tick-turnover<50?gain*.075:0)+
     (middle(q)&&x<77?3.1:0)+gain*.37+Math.min(8,room)*.72+Math.min(4,path)*1.65-length*.17-
     Math.abs(target.y-34)*.10-(path<1.4?6:0)+normal(r)*(100-p.s.vision)*.06
    if(grade>value){best={target,q};value=grade}
   }
   const urgency=(tick-held)*.32+Math.max(0,4-space)*1.45
-  if(best&&(p.gk||value+urgency>13+risk*1.5+traits.carrier-traits.creator)){
+  if(best&&(p.gk&&(!pressed||value>6||age>=10)||value+urgency>13+risk*1.5+traits.carrier-traits.creator)){
    const delta=depth(side,best.q.x)-limit
    link={from:p,to:best.q,at:tick}
    send(p,best.target,best.q)
@@ -372,6 +379,12 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
   }
   if(!mine&&(p===chaser||p===cover&&(x<38+press*12||tick-turnover<24&&!p.back))){
    const lead=(owner?.vx||flight?.vx||0)*clamp(1+(p.s.defend+p.s.physical-130)*.016,.6,1.45)
+   if(p===cover&&owner&&x>24&&tick-turnover<24){
+    // Second defender screens the central outlet, leaving one direct challenger.
+    const lane=34+(ball.y-34)*.72
+    aim(p,ball.x-d*4,lane,'fecha passe')
+    return
+   }
    aim(p,ball.x+lead*.20+(p===cover?-d*3:0),ball.y+(owner?.vy||flight?.vy||0)*.2,p===cover?'cobre':'pressiona')
    return
   }
@@ -383,6 +396,19 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
    const run=p.front&&x>40&&p.s.anticipation>40
    if(p.pos==='CA'&&x>43&&x<68&&profile(p).target>1){
     aim(p,depth(p.side,Math.min(x+11,offside-1)),34,'pivô');return
+   }
+   if(x<32&&owner&&(owner.gk||dist(owner,nearest(teams[1-side],owner))<6)){
+    const support=teams[side].filter(q=>middle(q)&&q!==owner)
+    if(p===nearest(support,ball)){
+     const sign=p.lane<34?-1:1
+     const y=clamp(ball.y+sign*10,7,61)
+     aim(p,depth(side,x+13),Math.abs(y-ball.y)<6?ball.y-sign*10:y,'apoia saída')
+     return
+    }
+    if(p.pos==='LE'||p.pos==='LD'){
+     aim(p,depth(side,x+17),p.lane<34?5:63,'abre saída')
+     return
+    }
    }
    if(middle(p)&&x<74){
     tx=clamp(x+10+(p.base-48)*.64,28,84)
@@ -396,6 +422,15 @@ export function* periods(a,b,seed,{onFrame,knockout=false,extraTime=false,dramaM
     tx=94;ty=34+(p.lane-34)*.28
    }
    if(!p.front&&!p.back&&x>69&&Math.abs(p.lane-center)<16)tx=Math.max(tx,x-7)
+   if(run&&x>54&&x<81&&Math.abs(p.lane-34)>10&&(ball.y<34)!==(p.lane<34)){
+    ty=34+(p.lane-34)*.52
+    tx=Math.max(tx,x+14)
+   }
+   if(middle(p)&&p.pos!=='VOL'&&x>74&&x<93&&Math.abs(ball.y-34)>11&&
+      p===nearest(teams[side].filter(q=>middle(q)&&q.pos!=='VOL'&&q!==owner),{x:depth(side,90),y:34})){
+    tx=92
+    ty=ball.y<34?38:30
+   }
    // Give the ball carrier a passing angle instead of following the same lane.
    if(dist(p,ball)<9)ty+=p.y>ball.y?5:-5
    if(!p.back&&x>75)ty=34+(ty-34)*.60
