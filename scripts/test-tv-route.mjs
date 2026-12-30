@@ -25,6 +25,6 @@ try{
  await p.fill('#password','teste123')
  await p.click('#join button[value=create]')
  await p.waitForFunction(()=>document.querySelector('#audience').textContent.includes('19'))
- assert.deepEqual(paths,['wss://tera-tv-tfy4.onrender.com/live','wss://copa-tera.pages.dev/live'])
+ assert.deepEqual(paths,['wss://copa-tera.pages.dev/live','wss://copa-tera.pages.dev/live'])
  console.log('Automatic viewer recovery OK')
 }finally{await b.close();server.httpServer.close()}

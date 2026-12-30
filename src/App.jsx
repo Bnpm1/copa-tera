@@ -14,7 +14,7 @@ import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
 import {artFinder} from './card-art.js';
 import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
-import {apiBase as TV_ORIGIN} from './api-base.js';
+import {apiBase as TV_ORIGIN,pagesRelay as viaPages} from './api-base.js';
 import {cartoonStyle,limBadge} from '../tv/public/limoeiro.js';
 import {axes} from '../tv/public/wire.js';
 import {directLink} from '../tv/public/direct.js';
@@ -6246,11 +6246,9 @@ function Studio({initiallyOpen=false,clubPhase,cupMode,onNext,canStart,past,sett
    if(closed)return;
    let seq=0;
    Chat(null);hostRtt=null;rttLog.current.clear();Audience(null);Status('Conectando ao canal…');
-   const viaPages=TV_ORIGIN==='https://tera-tv-tfy4.onrender.com'&&location.hostname==='copa-tera.pages.dev'&&attempt%2===1
-   const endpoint=viaPages?location.origin:TV_ORIGIN
-   if(viaPages)Status('Reconectando via Cloudflare…')
+   if(viaPages&&attempt)Status('Reconectando via Cloudflare…')
    Health('Medindo conexão…')
-   const channel=new WebSocket(endpoint.replace(/^http/,'ws')+'/live')
+   const channel=new WebSocket(TV_ORIGIN.replace(/^http/,'ws')+'/live')
    ws=channel
    const timeout=setTimeout(()=>{if(channel.readyState===WebSocket.CONNECTING)channel.close()},6000)
    connection.current=ws;

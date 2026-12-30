@@ -29,3 +29,32 @@ test('POST único preserva resposta do Render e não repete falhas',async t=>{
  assert.equal((await post()).status,502)
  assert.equal(fetch.mock.callCount(),2)
 })
+test('Importação Gemini e consulta passam pelo Pages uma vez por ação',async t=>{
+ const requests=[]
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+  assert.equal(url,'https://tera-tv-tfy4.onrender.com/club/action')
+  assert.equal(init.headers.Authorization,'Bearer test')
+  requests.push(await new Response(init.body).json())
+  return Response.json({ok:true})
+ })
+ const cmds=[{action:'image',image:'teste'},{action:'imageWait'},{action:'imageCancel'}]
+ for(const cmd of cmds){
+  const res=await onRequest({request:new Request(origin+'/club/action',{method:'POST',body:JSON.stringify(cmd),
+   headers:{'Content-Type':'application/json',Authorization:'Bearer test',Origin:origin}})})
+  assert.equal(res.status,200)
+ }
+ assert.deepEqual(requests,cmds)
+})
+test('Fotos do Pages só encaminham identificadores válidos e não repassam cookies',async t=>{
+ const {onRequest:photo}=await import('../functions/club/photo/[id].js')
+ const id='a'.repeat(32)
+ const request=new Request(origin+'/club/photo/'+id,{headers:{Cookie:'session=test'}})
+ const upstream=t.mock.method(globalThis,'fetch',async(url,init)=>{
+  assert.equal(url,'https://tera-tv-tfy4.onrender.com/club/photo/'+id)
+  assert.deepEqual(init,{redirect:'manual'})
+  return new Response('webp',{headers:{'Content-Type':'image/webp'}})
+ })
+ assert.equal((await photo({request,params:{id:'invalid'}})).status,404)
+ assert.equal((await photo({request,params:{id}})).status,200)
+ assert.equal(upstream.mock.callCount(),1)
+})
