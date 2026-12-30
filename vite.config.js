@@ -14,7 +14,7 @@ export default {
  plugins:[{name:'academic-portal',configureServer:academicPortal,configurePreviewServer:academicPortal},deferredScreens(),{
   name:'club-local-language',apply:'build',
   generateBundle(){
-   for(const lang of ['eng','por'])this.emitFile({type:'asset',fileName:'club/ocr-v1/'+lang+'.traineddata.gz',
+   for(const lang of ['eng','por'])this.emitFile({type:'asset',fileName:'integra/ocr-v1/'+lang+'.traineddata.gz',
     source:readFileSync('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz')})
   }
  },{
@@ -44,7 +44,7 @@ export default {
    return {code:source,map:null};
   }
  }],
- build:{rollupOptions:{input:{index:'index.html',club:'club/index.html'},output:{manualChunks(id){
+ build:{rollupOptions:{input:{index:'index.html',integra:'integra/index.html'},output:{manualChunks(id){
   if(id==='\0clubs.js')return 'clubs';
   if(id.endsWith('/src/radar-worker.js'))return 'physics';
   if(id.includes('/tv/public/'))return 'broadcast';

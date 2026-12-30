@@ -536,7 +536,7 @@ function Club({ session }) {
     </div>
   )
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/club/sw.js').catch(() => {})
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/integra/sw.js').catch(() => {})
 createRoot(document.getElementById('root')).render(
   <Session>{(session) => <Club key={session.uid} session={session} />}</Session>,
 )

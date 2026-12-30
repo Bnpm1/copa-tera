@@ -20,7 +20,7 @@ for(const width of [1280,375]){
  await page.fill('#pin',process.env.PI_PIN)
  await Promise.all([page.waitForEvent('domcontentloaded'),page.click('#enter')])
  assert.equal(page.url(),base+'/tv/?sala=4#test')
- for(const path of ['/tv/','/club/','/']){
+ for(const path of ['/tv/','/integra/','/']){
  await page.goto(base+path,{waitUntil:'domcontentloaded'})
  console.log(width,path,await page.title())
  assert.equal(await page.locator('#pin').count(),0)

@@ -15,12 +15,12 @@ function login(pin,ip,source=origin) {
 }
 
 test('bloqueia rotas, arquivos e APIs nos dois modos de publicação',async()=>{
-  for(const path of ['/','/club/','/tv/?convite=1','/assets/app.js','/live','/api/live','/club/action']){
+  for(const path of ['/','/integra/','/tv/?convite=1','/assets/app.js','/live','/api/live','/club/action']){
     const request=req(path)
     assert.equal((await onRequest({env,request,next})).status,401)
     assert.equal((await edge.fetch(request,env)).status,401)
   }
-  const request=req('/club/',{Accept:'text/html'})
+  const request=req('/integra/',{Accept:'text/html'})
   assert.match(await (await onRequest({env,request,next})).text(),/Projeto Integrador/)
   assert.equal((await edge.fetch(request,{})).status,503)
 })
@@ -31,7 +31,7 @@ test('sessão assinada libera os três sites e deixa de valer após troca da sen
   const cookie=result.headers.get('Set-Cookie')
   assert.match(cookie,/HttpOnly; SameSite=Lax; Secure/)
   const Cookie=cookie.split(';')[0]
-  for(const path of ['/','/tv/','/club/']){
+  for(const path of ['/','/tv/','/integra/']){
     const request=req(path,{Cookie})
     assert.equal(await (await onRequest({env,request,next})).text(),'interno')
     assert.equal(await (await edge.fetch(request,{...env,ASSETS:{fetch:next}})).text(),'interno')
@@ -45,4 +45,16 @@ test('rejeita outra origem e limita tentativas por IP',async()=>{
   for(let i=0;i<5;i++)assert.equal((await login('000000','b')).status,401)
   assert.equal((await login(env.PI_PIN,'b')).status,429)
   assert.equal((await login(env.PI_PIN,'c')).status,204)
+})
+
+test('atalho antigo leva ao portal neutro e mantém parâmetros',async()=>{
+  for (const path of ['/club','/club/','/club/index.html']) {
+    const redirect=await edge.fetch(req(path+'?x=1'),env)
+    assert.equal(redirect.headers.get('Location'),origin+'/integra/?x=1')
+  }
+  for (const path of ['/','/integra/','/tv/']) {
+    const html=await (await edge.fetch(req(path,{Accept:'text/html'}),env)).text()
+    assert.doesNotMatch(html,/copa|tera|club|futebol/i)
+    assert.match(html,/Projeto Integrador/)
+  }
 })

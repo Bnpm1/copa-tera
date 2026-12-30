@@ -7,7 +7,7 @@ import portable from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url'
 import { review } from './ocr-review'
 
 async function read(images, progress, lang, factor) {
-  const langPath = import.meta.env.DEV ? '/node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int' : '/club/ocr-v1'
+  const langPath = import.meta.env.DEV ? '/node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int' : '/integra/ocr-v1'
 
   const worker = await createWorker(lang, 1, {
     langPath, workerPath, corePath: await simd().catch(()=>false) ? accelerated : portable, cacheMethod: 'none', workerBlobURL: false,

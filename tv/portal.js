@@ -18,6 +18,10 @@ async function validSession(request, key, name, now) {
 // null libera a requisição para o login original ou para o recurso solicitado.
 export async function portal(request, env, ip) {
   const url = new URL(request.url)
+  if (request.method === 'GET' && /^\/club(?:\/(?:index\.html)?)?$/.test(url.pathname)) {
+    url.pathname = '/integra/'
+    return Response.redirect(url.href, 302)
+  }
   const user = env.PI_USER?.trim(), pin = env.PI_PIN, secret = env.PI_SECRET
   const headers = {'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'}
   const deny = status => new Response(null,{status,headers})
@@ -54,7 +58,7 @@ export async function portal(request, env, ip) {
 
   const nonce = crypto.randomUUID()
   headers['Content-Type']='text/html; charset=utf-8'
-  headers['Content-Security-Policy']="default-src 'none'; style-src 'nonce-"+nonce+"'; script-src 'nonce-"+nonce+"'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+  headers['Content-Security-Policy']="default-src 'none'; img-src data:; style-src 'nonce-"+nonce+"'; script-src 'nonce-"+nonce+"'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
   return new Response(page(nonce),{headers})
 }
 
@@ -62,7 +66,7 @@ function page(nonce) {
   return `<!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Acesso acadêmico | Projeto Integrador</title>
+<link rel="icon" href="data:,"><title>Acesso acadêmico | Projeto Integrador</title>
 <style nonce="${nonce}">
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;padding:32px;background:#f2f6fb;color:#142c50;font:16px Arial,sans-serif}

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 const server=await preview({preview:{host:'127.0.0.1',port:4188,strictPort:true}})
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
 try {
- for(const path of ['/','/club/','/tv/']){
+ for(const path of ['/','/integra/','/tv/']){
   const page=await browser.newPage()
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
