@@ -42,8 +42,8 @@ test('Perfis respondem aos fundamentos e à altura',()=>{
  for(const key in better)assert.ok(better[key]>profile(base)[key])
 })
 test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
- const {teams}=fixture(1788)
- const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-156'},null,false)(true).result
+ const {teams}=fixture(1138)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-26'},null,false)(true).result
  const own=r.events.filter(e=>e.ownGoal)
  assert.ok(own.length)
  for(const e of own){
@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [2,10,12,13,20,44,62,86,164]){
+ for(const i of [0,1,2,3,4,9,30,35,60]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -81,4 +81,30 @@ test('O campo preserva os efeitos de chute, goleiro, cruzamento e aura na V3',()
   }
  }
  for(const kind of ['aura','keeper','shot','pass','cross'])assert.ok(cues.has(kind),kind)
+})
+
+test('Sem recuo automático antes do fim e sem domínio à distância em cruzamentos',()=>{
+ assert.equal(closingPlan(1,20,1).push,0)
+ assert.equal(closingPlan(2,181,1).push,0)
+ assert.ok(closingPlan(2,90,1).push<0)
+ let drops=0,rebounds=0
+ for(let i=0;i<4;i++){
+  const {teams}=fixture(1008+i)
+  let previous
+  play(...teams,'cross-audit-'+i,{onFrame:({ball,flight,owner,tick,periodStart})=>{
+   if(tick!==periodStart&&previous?.drop){
+    const jump=Math.hypot(ball.x-previous.x,ball.y-previous.y)
+    if(owner){
+     assert.ok(jump<4,'Domínio distante após cruzamento')
+     rebounds++
+    }else if(flight?.drop)assert.ok(jump<2)
+   }
+   if(flight?.drop&&flight.start===tick){
+    assert.equal(ball.z,2)
+    drops++
+   }
+   previous={drop:flight?.drop,x:ball.x,y:ball.y}
+  }})
+ }
+ assert.ok(drops>0&&rebounds>0)
 })

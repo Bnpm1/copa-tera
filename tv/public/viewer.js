@@ -3,7 +3,7 @@ import {setPhotoBase as configurePhotos} from './photos.js'
 const tvBase=new URL(document.querySelector('meta[name="tera-api"]')?.content||location.origin,location.origin).href.replace(/\/$/,'')
 configurePhotos(tvBase)
 import {iconNode,views} from './icons.js'
-import {cartoonStyle,limBadge,portraitStyle} from './limoeiro.js'
+import {cartoonStyle,limBadge,faceStyle} from './limoeiro.js'
 import {photoURL} from './photos.js'
 import {genericFace} from './portrait.js'
 import {stadiumArt} from './stadium.js'
@@ -108,7 +108,7 @@ function starCard(star,clubId,color){
  let face
  if(src||star.photo){
   face=node('i','');face.className='ft-face ft-photo'
-  Object.assign(face.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...star.photo))
+  Object.assign(face.style,faceStyle(src,star.photo))
  }else{
   face=document.createElementNS('http://www.w3.org/2000/svg','svg')
   face.setAttribute('class','ft-face');face.setAttribute('viewBox','0 0 84 82')
@@ -292,7 +292,7 @@ function opening(d){
   if(p.cx!=null){slot.style.left=p.cx+'%';slot.style.top=p.cy+'%'}
   const face=node('i','')
   const src=photoURL(p.pic)
-  if(src||p.photo){face.className='wave-face';Object.assign(face.style,src?{backgroundImage:'url("'+src+'")',backgroundSize:'cover',backgroundPosition:'center'}:portraitStyle(...p.photo))}
+  if(src||p.photo){face.className='wave-face';Object.assign(face.style,faceStyle(src,p.photo))}
   const foil=node('span','')
   foil.className='player-foil';foil.dataset.club=team.id;foil.dataset.long=p.name.length>16
   foil.append(src||p.photo?face:shirt,node('small',(p.ovr??p.number)+' · '+p.pos+(p.captain?' ★':'')),node('b',p.name))
@@ -806,7 +806,7 @@ function matchEvents(d){
  for(const line of [...d.lines].reverse()){
   const kind=noticeFor(line)
   if(!kind)continue
-  const key=line.minute+'/'+kind
+  const key=line.id??[line.minute,kind,line.side,line.name].join('/')
   if(cardsSeen.has(key))continue
   cardsSeen.add(key)
   if(fresh||d.review||d.intro||d.finished)continue

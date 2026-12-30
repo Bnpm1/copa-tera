@@ -10,13 +10,23 @@ test('Copa e Liga usam a V3 com relógio, súmula e replay por lance',async t=>{
   name:'official-test',
   transform(code,id){
    if(id.endsWith('/src/api-base.js'))return 'export const apiBase=""'
-   if(id.endsWith('/src/App.jsx'))return code+'\nexport {rememberField,studioReport,sampleRadar,compactResult,recordFriendly}'
+   if(id.endsWith('/src/App.jsx'))return code+'\nexport {cupShirts,rememberField,studioReport,sampleRadar,compactResult,recordFriendly}'
   }
  }]})
  t.after(()=>server.close())
  const app=await server.ssrLoadModule('/src/App.jsx')
  const {teams}=fixture(0)
  const original=structuredClone(teams)
+ await t.test('Foto oficial acompanha o ID sem alterar o elenco congelado',()=>{
+  const frozen={id:'MLB',players:[{id:'a',name:'Luka Podríc',ovr:70},{id:'b',name:'Outro'}]}
+  const source={id:'MLB',players:[{id:'b',name:'Outro'},{id:'a',name:'Luka Podric',ovr:99,photo:'a'.repeat(32)}]}
+  const [updated]=app.cupShirts([frozen],[source])
+  assert.deepEqual(updated.players[0],{...frozen.players[0],photo:'a'.repeat(32)})
+  assert.equal(frozen.players[0].photo,undefined)
+  assert.equal(app.cupShirts([updated],[source])[0],updated)
+  source.players[1].name='Novo atleta'
+  assert.equal(app.cupShirts([frozen],[source])[0],frozen)
+ })
  const tactical=app.liveWindow(...teams,{...fixtureOptions({draw:true}),seed:'plan',interactiveHalf:true})
  let firstEnd=45
  for(let minute=1;minute<=firstEnd;minute++){
@@ -45,8 +55,8 @@ test('Copa e Liga usam a V3 com relógio, súmula e replay por lance',async t=>{
   })
  }
  await t.test('Replay distingue o autor do gol contra e seu próprio goleiro',()=>{
-  const [home,away]=fixture(1788).teams
-  const {result,timeline}=app.planLiveMatch(home,away,{...fixtureOptions({draw:true}),seed:'copa-compare-v3-156'})
+  const [home,away]=fixture(1138).teams
+  const {result,timeline}=app.planLiveMatch(home,away,{...fixtureOptions({draw:true}),seed:'copa-compare-v3-26'})
   app.rememberField({result,timeline,home,away})
   const e=app.compactResult(result).events.find(x=>x.ownGoal)
   assert.ok(e?.ownGoal)
@@ -73,6 +83,9 @@ test('Copa e Liga usam a V3 com relógio, súmula e replay por lance',async t=>{
   assert.deepEqual(app.compactResult(r).events,league.events)
   assert.equal(timeline.length,4*r.events.length+3*r.penalties.length)
   assert.equal(r.events.filter(breakAfter).length,r.extraTimePlayed?3:1)
+  const motion=timeline.slice(0,4*r.events.length).reduce((sum,f)=>sum+f.displayMs,0)
+  assert.ok(Math.abs(motion-r.end*2000)<.001)
+  assert.equal(r.events.filter(e=>e.type==='aura').length,r.stats.reduce((sum,p)=>sum+p.aura,0))
   let seconds=0
   for(const e of r.events){
    assert.equal(e.startSecond,seconds)

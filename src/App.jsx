@@ -11,7 +11,7 @@ import {shouldPlayExtraTime,broadcastRate,advanceMatchEnd,periodOf,periodOffset,
 import {defensiveAI as defensiveScale,isPenaltyArea as inPenaltyArea,foulAreaBoost,penaltyFlight,goalCrossing,LIVE,shotOdds,bestSpace} from './match-rules.js';
 import {EDITION_ALIGNMENT,FIRST_TITLES,alignOfficialSave,sharedHistory} from '../tv/club/editions.js';
 import {PlayerPortrait,PlayerFoil as Foil} from './PlayerFoil.jsx';
-import {artFinder} from './card-art.js';
+import {artFinder,cleanName} from './card-art.js';
 import {StadiumArt} from './Stadium.jsx';
 import {hiddenTick,gameDelay} from './hidden-tick.js';
 import {apiBase as TV_ORIGIN,viewerBase,pagesRelay as viaPages} from './api-base.js';
@@ -142,6 +142,17 @@ function cupShirts(teams,clubs){
   const update={}
   for(const k of ['crestData','name','color','bg','motto','groundName']){
    if(Object.hasOwn(source,k)&&source[k]!==t[k])update[k]=source[k]
+  }
+  // A frozen edition keeps the lineup and attributes. Only refresh the
+  // portrait of the same athlete, even if the live rows were reordered.
+  if(source.players){
+   const byId=new Map(source.players.map(p=>[p.id,p]))
+   for(const [i,p] of t.players.entries()){
+    const current=byId.get(p.id)
+    if(!current||cleanName(current.name)!==cleanName(p.name)||(current.photo||null)===(p.photo||null))continue
+    update.players??=t.players.slice()
+    update.players[i]={...p,photo:current.photo}
+   }
   }
   const shirts=source.shirtNumbers
   if(shirts&&t.players.every(p=>Object.hasOwn(shirts,p.id))&&t.players.some(p=>shirts[p.id]!==t.shirtNumbers?.[p.id]))update.shirtNumbers=shirts
@@ -6073,7 +6084,8 @@ function studioInfo(session,step,paused,speed,nextGame,introSide){
  if(!session||session.mode!=='cup'||!['cup','friendly'].includes(session.kind))return {type:'info',match:null};
  const {home,away,result:r,opening,done}=session,clubs=[home,away];
  const visible=done?r.events:r.events.slice(0,opening?0:Math.floor((step+1)/4));
- const lines=visible.slice(-18).reverse().map(e=>({
+ const lines=visible.slice(-18).reverse().map((e,index)=>({
+  id:visible.length-index,
   voice:commentaryLine(e,clubs,speed>1),minute:minuteLabel(e),text:fullCommentary(e.text,clubs).slice(0,270),goal:e.type==='goal',type:e.type,...noticePlayer(e,clubs),card:e.card,
   ...(e.type==='goal'&&{score:e.score?.join(' × '),scorer:scorerInfo(clubs[e.side],e.player,visible.filter(x=>x.type==='goal'&&x.player===e.player&&x.minute<=e.minute).length)})
  }));

@@ -1,4 +1,4 @@
-import {LIVE} from '../src/match-rules.js'
+export const auraTicks=180, auraCooldown=240
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 const groups={
  GOL:['keeper','reflex','dive','handling','position'],
@@ -10,7 +10,12 @@ export function clearAura(p){
  if(p.aura)Object.assign(p.s,p.aura)
  p.aura=null
 }
-export function inspire(p,tick,until=tick+60*LIVE.aura.minutes){
+export function inspire(p,tick,until){
+ // A tactical switch may reapply the remaining bonus, never extend it.
+ if(until===undefined){
+  if(p.aura||tick<(p.until??-Infinity)+auraCooldown)return
+  until=tick+auraTicks
+ }
  clearAura(p)
  p.aura={}
  const role=p.gk?'GOL':p.back?'ZAG':p.front?'ATA':'MEI'
@@ -35,7 +40,7 @@ export function saveReach(p,seconds,z){
  const delay=clamp(.31-.0022*s.reflex,.09,.33)
  const extension=clamp((seconds-delay)*4.7,0,1)
  const span=p.height/180
- const reach=.58*span+extension*(.49*span+.009*s.dive+.002*s.position)
+ const reach=.58*span+extension*(.47*span+.0085*s.dive+.002*s.position)
  const vertical=Math.max(0,z-p.height/100*.85)
  return Math.sqrt(Math.max(0,reach*reach-vertical*vertical))
 }

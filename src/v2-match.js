@@ -2,7 +2,7 @@ import {periods} from '../lab/continuous.mjs'
 import {tacticalLineup} from '../tv/club/model.js'
 
 const extra={advantage:'Lei da vantagem',keeperUp:'Goleiro na área adversária',hold:'Protege na bandeirinha',decision:'Decisão do VAR',voleio:'Voleio',bicicleta:'Bicicleta',deflect:'Desvio'}
-const labels={...extra,offside:'Impedimento',goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
+const labels={...extra,aura:'Aura ativada',offside:'Impedimento',goal:'Gol',shot:'Para fora',post:'Na trave',save:'Defesa',block:'Bloqueio',penaltyMiss:'Pênalti perdido',var:'Gol anulado pelo VAR',red:'Expulsão',yellow:'Cartão amarelo',foul:'Falta',corner:'Escanteio',cross:'Cruzamento',pass:'Passe completo',passMiss:'Passe interceptado',tackle:'Desarme',build:'Posse de bola',dribble:'Drible',claim:'Saída do goleiro',clear:'Corte',header:'Cabeçada',freeKick:'Cobrança de falta',review:'VAR em análise',penalty:'Pênalti marcado'}
 const shots=new Set(['goal','shot','post','save','block','penaltyMiss','var'])
 const highlights=new Set([...shots,...Object.keys(extra),'offside','red','yellow','foul','corner','claim','cross','freeKick','header','review','penalty'])
 const point=e=>({x:e.x*100/105,y:e.y*100/68})
@@ -26,7 +26,7 @@ function phases(poses,event,ids,sides,tail){
    samples.set(q.xy,j*ids.length*2);xyz.set(q.ball,3*j)
    owners.push(q.owner);auras.push(q.aura);actions.push(q.action);flights.push(q.flight)
   }
-  const duration=part===3&&!tail.length?Math.min(240,Math.max(65,count*6)):Math.max(55,(hi-lo)*70)
+  const duration=hi-lo // relative weight, normalized once all events for this minute are known
   const seg={duration,ids,sides,samples,xyz,samplesCount:steps,owners,auras,actions,flights,
    start:{owner:owners[0]},end:{owner:owners.at(-1)},kind:'continuous',label:part===3?labels[event.type]:'Bola em jogo'}
   frames.push({duration,displayMs:duration,segments:[seg],continuous:true})
@@ -44,7 +44,11 @@ export function continuousSample(frame,ms){
   const k=(i*n+m)*2
   if(s.samples[(j*n+m)*2]>=0)players[s.ids[m]]={x:read(s.samples,k,2*n),y:read(s.samples,k+1,2*n)}
  }
- const ball={x:read(s.xyz,i*3,3),y:read(s.xyz,i*3+1,3),z:read(s.xyz,i*3+2,3)}
+ // A restart is a camera cut on all axes, never a diagonal return through play.
+ const k=i*3
+ const cut=Math.hypot(s.xyz[k+3]-s.xyz[k],s.xyz[k+4]-s.xyz[k+1])>50
+ const at=axis=>cut?s.xyz[j*3+axis]:read(s.xyz,k+axis,3)
+ const ball={x:at(0),y:at(1),z:at(2)}
  const owner=s.owners[j]
  return {players,ball,owner,activeAura:s.auras[j],visualAction:s.actions[j]||s.label,
   flight:!owner&&s.flights[j]?{...s.flights[j],height:ball.z}:null}
@@ -94,8 +98,13 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
   Object.assign(result,f.marks)
   result.added=result.end-(result.extraTimePlayed?120:90)
   let aura=null
+  const activations=[]
   for(const p of players)if(!p.out&&p.aura){
-   if(auras.get(p.id)!==p.until){byId.get(p.id).aura++;auras.set(p.id,p.until)}
+   if(auras.get(p.id)!==p.until){
+    byId.get(p.id).aura++
+    auras.set(p.id,p.until)
+    activations.push({type:'aura',tick,minute:Math.floor(tick/60)+1,player:p.id,side:p.side,x:p.x,y:p.y,score:f.score.slice()})
+   }
    if(!aura||p===owner)aura={id:p.id,sector:p.gk?'GOL':p.back?'ZAG':p.front?'ATA':'MEI'}
   }
   if(render){
@@ -133,7 +142,9 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     marks.push(e)
    }else if(labels[e.type])fallback=e
   }
+  marks.push(...activations)
   if(clock%60===0){
+   const firstFrame=timeline.length
    const actor=owner||f.flight?.p||players[0]
    if(!marks.length)marks.push(fallback||{side:actor.side,type:'build',player:actor.id,x:ball.x,y:ball.y,score:f.score.slice(),minute:clock/60,tick})
    // Eventos simultâneos (defesa e escanteio) compartilham o instante.
@@ -174,6 +185,19 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     changes=undefined
     result.events.push(ev)
     from=at+1
+   }
+   if(render){
+    // Reserve a short reveal even for simultaneous events, then distribute
+    // the remainder by actual travel time. Stoppage minutes use the same rate.
+    const frames=timeline.slice(firstFrame)
+    const floor=Math.min(32,1000/frames.length)
+    const weight=frames.reduce((n,f)=>n+f.duration,0)||1
+    let left=2000
+    for(const frame of frames){
+     const ms=frame===frames.at(-1)?left:floor+frame.duration*(2000-floor*frames.length)/weight
+     frame.duration=frame.displayMs=frame.segments[0].duration=ms
+     left-=ms
+    }
    }
    result.score=f.score.slice()
    for(const row of stats)if(!row.red)row.minutes=clock/60

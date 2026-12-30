@@ -138,6 +138,15 @@ try{
  await page.waitForTimeout(400)
  assert.equal(await page.locator('#clock').textContent(),'46:04')
  await page.waitForFunction(()=>window.digits.includes('99'),null,{timeout:2000})
+ // Simultaneous cues must survive the same displayed minute on the relay.
+ for(const [id,type,title] of [[1001,'shot','PRA FORA!'],[1002,'aura','Aura ativada']]){
+  await host.evaluate(({id,type})=>{
+   const name=updated.teams[0].players[1].name
+   send({...updated,lines:[{id,type,name,side:0,minute:'2′',text:type}]})
+  },{id,type})
+  await page.locator('.event-notice.'+type+' strong').filter({hasText:title}).waitFor()
+ }
+ console.log('Chute para fora e aura na TV OK')
  console.log('Viewer shirt 3 → 99 OK')
  console.log('Simulated direct loss to WebSocket OK')
  await page.click('#expand-field')

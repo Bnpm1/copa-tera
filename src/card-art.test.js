@@ -24,3 +24,18 @@ test('nome desconhecido mantém a foto da vaga e só atleta sem carta fica sem f
  assert.equal(find({id:'CUSTOM-1',name:'Fulano de Tal'}),null)
  assert.equal(find(null),null)
 })
+
+import {readFileSync} from 'node:fs'
+import {faceStyle} from '../tv/public/limoeiro.js'
+test('Luka e o catálogo inteiro têm uma imagem local mesmo com a foto remota fora do ar',()=>{
+ for(const name of ['Luka Podric','Luka Podríc','Luka Podrić']){
+  const {row,column}=find.named(name)
+  assert.deepEqual([row,column],[10,4])
+ }
+ for(const {row,column} of catalog){
+  const bytes=readFileSync(new URL(`../tv/public/cartas/${row}-${column}.webp`,import.meta.url))
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
+  const style=faceStyle('/club/photo/test',[column,row])
+  assert.ok(style.backgroundImage.endsWith('/'+row+'-'+column+'.webp")'))
+ }
+})

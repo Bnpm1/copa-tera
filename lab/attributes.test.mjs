@@ -5,15 +5,18 @@ import {fixture} from './fixtures.mjs'
 import {skills,play} from './continuous.mjs'
 const base=fixture(0).focus
 const make=()=>({height:179,load:0,s:skills(base)})
-test('Bônus por setor permanece em 25% ao renovar e expira aos seis minutos',()=>{
+test('Aura não se renova em cadeia, dura três minutos e respeita o descanso',()=>{
  for(const [role,keys] of [['front',['pace','finish']],['back',['defend','physical']],['gk',['reflex','dive']],['mid',['pass','vision']]]){
   const p={...make(),[role]:true}
   const original={...p.s}
   inspire(p,0);inspire(p,30)
-  updateAura(p,389)
+  updateAura(p,179)
   for(const k of keys)assert.equal(p.s[k],original[k]*1.25)
-  updateAura(p,390)
+  updateAura(p,180)
+  inspire(p,419)
   assert.deepEqual(p.s,original)
+  inspire(p,420)
+  assert.ok(p.aura)
  }
 })
 test('Altura, impulsão e força ajudam em disputas de mesmo OVR',()=>{
