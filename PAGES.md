@@ -1,5 +1,7 @@
 # Copa Tera no Pages
 
+Antes da publicação, configure o [portal acadêmico](PORTAL.md). As rotas do Pages, incluindo a API, agora exigem a sessão acadêmica.
+
 Produção em https://copa-tera.pages.dev/ com /club/ e /tv/. O projeto usa upload direto de dist. Para repetir com Node 24, execute npm ci, npm ci --prefix tv, npm run build:pages, node scripts/check-pages.mjs (Chromium em CHROME_PATH ou /usr/bin/chromium) e npx wrangler pages deploy dist --project-name copa-tera --branch main. Alterações no GitHub não atualizam o Pages automaticamente. A API de produção é https://tera-tv-tfy4.onrender.com. O Render continua servindo os endereços antigos. Distribua os links novos para reduzir tráfego.
 
 ## Caminho dos dados

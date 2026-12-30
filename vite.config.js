@@ -1,9 +1,17 @@
+import {loadEnv} from 'vite'
+import {portalNode} from './tv/portal-node.js'
+
+function academicPortal(server) {
+ const env=loadEnv(server.config.mode,server.config.envDir,'PI_')
+ if(env.PI_SECRET || env.PI_USER || env.PI_PIN)
+  server.middlewares.use((req,res,next)=>portalNode(req,res,env,next))
+}
 import { readFileSync } from 'node:fs'
 // Keep the original data URIs for development. Production gets cacheable WebP files.
 let clubSource
 export default {
  worker:{format:'es'},
- plugins:[deferredScreens(),{
+ plugins:[{name:'academic-portal',configureServer:academicPortal,configurePreviewServer:academicPortal},deferredScreens(),{
   name:'club-local-language',apply:'build',
   generateBundle(){
    for(const lang of ['eng','por'])this.emitFile({type:'asset',fileName:'club/ocr-v1/'+lang+'.traineddata.gz',

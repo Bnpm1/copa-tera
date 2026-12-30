@@ -1,3 +1,4 @@
+import {portalNode} from './portal-node.js'
 import {attachLive} from './live.js'
 import {gzipSync} from 'node:zlib'
 import {createAccounts,memoryStore} from './accounts.js'
@@ -18,10 +19,17 @@ const studioOrigin=origin=>origin===admin||origin===pages||origin==='https://pro
 const assets=new Map(['index.html','limoeiro.js','lim-escudo.webp','cartoon.webp','limoeiro.webp','titulares.webp','lineup.css','style.css','viewer.js','wire.js','photos.js','cash.js','pitch.js','crests.js','atmosphere.js','desk.js','motion.js','direct.js','broadcast.css','arcade.css','neo.css','icons.js','teracoin.svg','favicon.svg','favicon.png','chakra-700.woff2','events-overlay.js','goal-phrases.js','portrait.js','stadium.js','art.js','barlow-600.woff2','barlow-700.woff2','barlow-800.woff2','barlow-OFL.txt',...readdirSync(new URL('./public/cartas/',import.meta.url)).map(n=>'cartas/'+n)].map(name=>['/'+name,readFileSync(new URL('./public/'+name,import.meta.url))]))
 const compressed=new Map([...assets].map(([path,file])=>[path,gzipSync(file)]))
 const server=createServer((req,res)=>{
+ const path=req.url.split('?')[0]
+ // O proxy do Pages usa a API do Render sem cookies do navegador.
+ if((process.env.RENDER||process.env.PI_SECRET) && (path==='/'||path==='/__pi'||assets.has(path)))
+  return portalNode(req,res,process.env,()=>serve(req,res))
+ serve(req,res)
+})
+function serve(req,res){
  const path=req.url.split('?')[0],file=path==='/'?'/index.html':path
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('X-Content-Type-Options','nosniff')
- res.setHeader('Cache-Control',path.startsWith('/cartas/')?'public, max-age=86400':'no-store')
+ res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
  // <img> e background não enviam Origin. A foto é pública e não expõe o clube.
  if(path.startsWith('/club/photo/')){
@@ -50,7 +58,7 @@ const server=createServer((req,res)=>{
   return res.end(compressed.get(file))
  }
  res.end(assets.get(file))
-})
+}
 const io=new WebSocketServer({server,path:'/live',maxPayload:180224,perMessageDeflate:false})
 const {rooms,kick}=attachLive({io,store,accounts,isAdmin,studioOrigin,pages})
 setInterval(()=>{for(const ws of io.clients){

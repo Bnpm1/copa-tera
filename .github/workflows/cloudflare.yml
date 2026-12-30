@@ -87,6 +87,8 @@ jobs:
           cp wrangler.pages.toml wrangler.toml
       - name: Publicar Pages e verificar o canal
         env:
+          PI_USER: ${{ secrets.PI_USER }}
+          PI_PIN: ${{ secrets.PI_PIN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |

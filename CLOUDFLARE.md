@@ -1,5 +1,7 @@
 # Copa Tera no Cloudflare Workers Free
 
+Antes da publicação, configure o [portal acadêmico](PORTAL.md). As rotas do Pages, incluindo a API, agora exigem a sessão acadêmica.
+
 A publicação é manual. O merge não muda o Pages. Mantenha o serviço Render, as variáveis e o último deploy do Pages disponíveis. Se o Render tiver deploy automático ligado ao main, pause o autodeploy antes do merge ou faça o merge fora das partidas.
 
 ## Configuração única
@@ -14,4 +16,4 @@ A publicação é manual. O merge não muda o Pages. Mantenha o serviço Render,
 
 ## Verificação local
 
-Com Node 24 execute npm ci, npm ci --prefix tv e npm ci --prefix tv/cloud. Rode npm test --prefix tv, node --test tv/club/state.test.js tv/wallet.test.js e node --conditions=workerd --test tv/cloud/edge.test.js. Compile com VITE_EDGE=1 npm run build:pages. Use wrangler deploy --config tv/cloud/wrangler.toml --dry-run. O teste node tv/cloud/smoke.mjs URL verifica o acesso anônimo, rejeição de origem e abertura do canal. Não grava partidas nem valida credenciais reais.
+Com Node 24 execute npm ci, npm ci --prefix tv e npm ci --prefix tv/cloud. Rode npm test --prefix tv, node --test tv/club/state.test.js tv/wallet.test.js e node --conditions=workerd --test tv/cloud/edge.test.js. Compile com VITE_EDGE=1 npm run build:pages. Use wrangler deploy --config tv/cloud/wrangler.toml --dry-run. O teste node tv/cloud/smoke.mjs URL usa PI_USER e PI_PIN e verifica o bloqueio anônimo, rejeição de origem e abertura do canal. Não grava partidas nem valida credenciais reais.
