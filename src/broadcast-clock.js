@@ -14,10 +14,10 @@ export function clockSamples(events, budgets, step, elapsed, speed, seconds, ext
     const total = durations.reduce((sum, value) => sum + value, 0)
     if (durations.length !== 4 || !total) break
     const before = durations.slice(0, i % 4).reduce((sum, value) => sum + value, 0)
-    const party = goalHold(i, event.type)
+    const party = goalHold(i, event.type, event)
     // Goal celebration and replay precede the restart. Other holds (VAR,
     // half-time, missed penalties) follow the motion of the phase.
-    const motion = offset + (party ? party + 4000 : 0)
+    const motion = offset + (party ? party + (event.liveTiming?.replay ?? 4000) : 0)
     const end = offset + durations[i % 4] + extra(i, event)
     while (samples.length < 8) {
       const at = (samples.length + 1) * 50 * speed

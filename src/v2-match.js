@@ -1,3 +1,4 @@
+import {breakAfter} from './extra-time.js'
 import {periods} from '../lab/continuous.mjs'
 import {tacticalLineup} from '../tv/club/model.js'
 
@@ -93,6 +94,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
   if(q.high&&progress>.72)cue.jump={ids:[q.receiver,q.marker].filter(p=>p&&Math.hypot(p.x-ball.x,p.y-ball.y)<5).map(p=>p.id),lift:(progress-.72)/.28}
   return cue
  }
+ let missExit=null
  function onFrame(f){
   const {tick,ball,players,owner,events}=f
   clock=tick+1
@@ -114,7 +116,8 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    for(const [i,p] of players.entries()){
     xy[i*2]=p.out?-1:sx(p.x);xy[i*2+1]=p.out?-1:sy(p.y)
    }
-   poses.push({xy,flight:drawFlight(f),ball:[sx(ball.x),sy(ball.y),ball.z*8],owner:owner?.id||null,aura,action:f.action})
+   if((ball.x>=0&&ball.x<=105)||tick===f.periodStart)missExit=null
+   poses.push({xy,flight:drawFlight(f),ball:missExit||[sx(ball.x),sy(ball.y),ball.z*8],owner:owner?.id||null,aura,action:f.action})
   }
   for(;seen<events.length;seen++){
    const e=events[seen],p=byId.get(e.player),other=byId.get(e.other)
@@ -126,6 +129,22 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
    if(e.type==='foul')p.fouls++
    if(e.type==='yellow')p.yellow++
    if(e.type==='red'){p.red++;p.minutes=e.minute;dismissed.push(p.id);if(e.secondYellow)p.yellow++}
+   if(e.type==='shot'&&(e.x<0||e.x>105)){
+    // The painted mouth spans y=228..322. Exaggerate clearance only on screen.
+    const over=Math.abs(e.y-34)<3.66&&e.z>2.44
+    const y=over?194:e.y<34?Math.min(207,sy(e.y)):Math.max(343,sy(e.y))
+    e.exit={kind:over?'over':'wide',x:e.x<0?10:990,y}
+    if(render){
+     missExit=[e.exit.x,y,0]
+     const end=poses.length-1
+     for(let j=end-1;j>=0&&end-j<5&&poses[j].flight?.kind==='shot';j--){
+      const b=poses[j].ball,t=1-(end-j)/5
+      b[1]+=t*(y-sy(e.y))
+      b[2]*=1-t
+     }
+     poses[end].ball=missExit
+    }
+   }
    if(shots.has(e.type)){
     p.shots++
     if(e.type==='goal'&&e.ownGoal){
@@ -175,6 +194,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
       ev.saveReplay=!result.events.some(q=>q.saveReplay)
      }
     }
+    if(e.exit)ev.exit=e.exit
     if(e.style)ev.style=e.style
     if(e.shotKind)ev.shotKind=e.shotKind
     if(e.ownGoal){ev.ownGoal=e.ownGoal;ev.player=null}
@@ -185,7 +205,7 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
      if(shots.has(e.type)){
       const lastPose=slice.at(-1)
       slice[slice.length-1]={...lastPose,xy:slice.at(-2)?.xy||lastPose.xy,owner:null,
-       ball:[e.type==='goal'?(side?17:983):sx(e.x),sy(e.y),(e.z||0)*8]}
+       ball:e.exit?[e.exit.x,e.exit.y,0]:[e.type==='goal'?(side?17:983):sx(e.x),sy(e.y),(e.z||0)*8]}
      }
      if(e.saveMotion){
       const save={part:e.saveMotion,style:e.saveStyle||e.saveMotion,spectacular:e.spectacular}
@@ -213,12 +233,30 @@ export function v2Window(home,away,opts={},penaltyFrames=null,render=true){
     // Reserve a short reveal even for simultaneous events, then distribute
     // the remainder by actual travel time. Stoppage minutes use the same rate.
     const frames=timeline.slice(firstFrame)
-    const floor=Math.min(32,1000/frames.length)
+    // Reserve highlights inside this minute, including simultaneous stoppages.
+    const events=result.events.slice(-marks.length)
+    const holds=events.map(e=>({
+     party:e.type==='goal'?740:0,
+     replay:e.type==='goal'?500:e.saveReplay||e.type==='post'||e.type==='penaltyMiss'?740:0,
+     review:e.type==='var'?550:0,
+     interval:breakAfter(e)?850:0
+    }))
+    const requested=holds.reduce((n,h)=>n+h.party+h.replay+h.review+h.interval,0)
+    const scale=Math.min(1,1200/(requested||1))
+    const motion=2000-requested*scale
+    const floor=Math.min(32,motion*.5/frames.length)
+    const extras=[]
+    holds.forEach((h,i)=>{
+     for(const key in h)h[key]*=scale
+     events[i].liveTiming=h
+     extras.push(0,0,h.review,h.party+h.replay+h.interval)
+    })
     const weight=frames.reduce((n,f)=>n+f.duration,0)||1
-    let left=2000
-    for(const frame of frames){
-     const ms=frame===frames.at(-1)?left:floor+frame.duration*(2000-floor*frames.length)/weight
-     frame.duration=frame.displayMs=frame.segments[0].duration=ms
+    let left=motion
+    for(const [index,frame] of frames.entries()){
+     const ms=frame===frames.at(-1)?left:floor+frame.duration*(motion-floor*frames.length)/weight
+     frame.duration=frame.motionMs=frame.segments[0].duration=ms
+     frame.displayMs=ms+extras[index]
      left-=ms
     }
    }

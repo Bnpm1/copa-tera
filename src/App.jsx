@@ -4545,7 +4545,7 @@ function linkPaces(timeline,display){
 }
 const RESTART_SETTLE_MS=550
 function presentationMs(frame,nominal){
- const motion=frame?.displayMs??nominal
+ const motion=frame?.motionMs??frame?.displayMs??nominal
  return frame?.restartMs?Math.max(motion,frame.restartMs)+RESTART_SETTLE_MS:motion
 }
 
@@ -4654,12 +4654,14 @@ function matchStepBudget(session,step){if(session.playbackBudget?.[step]!=null)r
 // Carry a bounded scheduling delay across phases. Never borrow from a paused clock.
 function phaseDuration(clock,key,ms,now){
  const late=clock.nextKey===key&&!clock.frozen?Math.max(0,(now-clock.due)*clock.rate)+(clock.debt||0):0
- const paid=Math.min(late,ms*.08,16*clock.rate||0)
- clock.debt=Math.min(120,late-paid)
- return Math.max(10,ms-paid)
+ const paid=Math.min(late,ms*.55,60*clock.rate||0)
+ clock.debt=Math.min(900,late-paid)
+ return Math.max(2,ms-paid)
 }
-function goalHold(step,type){return step%4===3&&type==='goal'?6000:0;}
+function goalHold(step,type,event){return step%4===3&&type==='goal'?(event?.liveTiming?.party??6000):0;}
 function extraBroadcast(step,e){
+ const timing=e?.liveTiming
+ if(timing)return step%4===2?timing.review:step%4===3?timing.party+timing.replay+timing.interval:0
  if(step%4===2&&e?.type==='var')return 2400
  return goalHold(step,e?.type)+(step%4===3?breakAfter(e)?.ms||0:0)+(step%4===3&&(e?.saveReplay||['goal','post','penaltyMiss'].includes(e?.type))?4000:0);
 }
@@ -4780,15 +4782,17 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
    clock.drawKey=c.clockKey
    clock.shownRemaining=total-elapsedAll
   }
-  const party=clock?.manual?0:goalHold(c.liveStep,c.eventType),celebrating=party>0&&elapsedAll<party;
+  const party=clock?.manual?0:goalHold(c.liveStep,c.eventType,c.event),celebrating=party>0&&elapsedAll<party;
   // Replay a goal before the restart so the ball never jumps from midfield back to the net.
-  const replayStart=party||budget,interval=!clock?.manual&&!!pauseAfter&&elapsedAll>=total-pauseAfter.ms;
+  const intervalMs=c.event?.liveTiming?.interval??pauseAfter?.ms??0
+  const replayMs=c.event?.liveTiming?.replay??4000
+  const replayStart=party||budget,interval=!clock?.manual&&!!pauseAfter&&elapsedAll>=total-intervalMs;
   const review=!clock?.manual&&!c.penalty&&c.eventType==='var'&&c.liveStep%4===2&&elapsedAll>=budget
-  const replay=!review&&!clock?.manual&&extra>(party+(pauseAfter?.ms||0))&&elapsedAll>=replayStart&&elapsedAll<replayStart+4000;
-  const phaseElapsed=synced?clamp(elapsedAll-(party?party+4000:0),0,budget):null;
-  if(overlay.current){const label=review?'VAR • EM ANÁLISE':interval?pauseAfter.label:replay?'REPLAY  •  CÂMERA LENTA':'';if(overlay.current.textContent!==label){overlay.current.textContent=label;overlay.current.className=review?'review-check':interval?'break-screen':'replay-label';}}
+  const replay=!review&&!clock?.manual&&replayMs>0&&extra>party+intervalMs&&elapsedAll>=replayStart&&elapsedAll<replayStart+replayMs;
+  const phaseElapsed=synced?clamp(elapsedAll-(party?party+replayMs:0),0,budget):null;
+  if(overlay.current){const label=review?'VAR • EM ANÁLISE':interval?pauseAfter.label:replay?(c.event?.liveTiming?'REPLAY':'REPLAY  •  CÂMERA LENTA'):'';if(overlay.current.textContent!==label){overlay.current.textContent=label;overlay.current.className=review?'review-check':interval?'break-screen':'replay-label';}}
   if(m.identity!==c.identity){m.identity=c.identity;m.elapsed=0;m.trailStart={x:m.ball.x,y:m.ball.y};}
-  if(c.timeline?.length){const frame=c.timeline[Math.min(c.liveStep,c.timeline.length-1)],elapsed=c.finished?budget:phaseElapsed??m.elapsed,sample=clock?.manual?sampleRadar(frame,clock.raw):replay?replaySample(c.timeline,c.liveStep,elapsedAll-replayStart):sampleRadarPlayback(frame,elapsed,budget);if(sample){m.rotation=(m.rotation+radarDistance(m.ball,sample.ball)*4)%360;Object.assign(m,sample);m.elapsed=elapsed;}}else if(!c.paused&&!c.finished){m.elapsed=phaseElapsed??(m.elapsed+dt*c.speed);radarTick(m,c,dt);}const labelAction=review?'Checagem do VAR':celebrating?'Gol confirmado':interval?'Intervalo':replay?'Replay do lance':c.finished?'Encerrado':c.paused?'Pausado':m.visualAction||'Bola em jogo';if(m.lastAnnounced!==labelAction){m.lastAnnounced=labelAction;c.onAction?.(labelAction);}updatePitchText(actionNode.current,labelAction);updatePitchText(footerAction.current,labelAction);
+  if(c.timeline?.length){const frame=c.timeline[Math.min(c.liveStep,c.timeline.length-1)],elapsed=c.finished?budget:phaseElapsed??m.elapsed,sample=clock?.manual?sampleRadar(frame,clock.raw):replay?replaySample(c.timeline,c.liveStep,(elapsedAll-replayStart)*4000/replayMs):sampleRadarPlayback(frame,elapsed,budget);if(sample){m.rotation=(m.rotation+radarDistance(m.ball,sample.ball)*4)%360;Object.assign(m,sample);m.elapsed=elapsed;}}else if(!c.paused&&!c.finished){m.elapsed=phaseElapsed??(m.elapsed+dt*c.speed);radarTick(m,c,dt);}const labelAction=review?'Checagem do VAR':celebrating?'Gol confirmado':interval?'Intervalo':replay?'Replay do lance':c.finished?'Encerrado':c.paused?'Pausado':m.visualAction||'Bola em jogo';if(m.lastAnnounced!==labelAction){m.lastAnnounced=labelAction;c.onAction?.(labelAction);}updatePitchText(actionNode.current,labelAction);updatePitchText(footerAction.current,labelAction);
   if(clockNode.current){
    if(m.clockStep!==c.liveStep||m.clockBudget!==c.playbackBudget){
     m.clockStep=c.liveStep;m.clockBudget=c.playbackBudget;
@@ -4807,10 +4811,10 @@ function LivePitch({onPick,highlight,zoom,home,away,event,phase=0,penalty,penPha
   if(c.phase===3&&!c.penalty&&!replay&&['shot','post','penaltyMiss'].includes(c.eventType)&&m.missStep!==c.liveStep){
    const actor=c.byId[c.event.player]
    m.missStep=c.liveStep
-   if(actor)m.miss={side:actor.i,number:actor.j,at:now}
+   if(actor)m.miss={side:actor.i,number:actor.j,at:now,exit:c.event.exit}
   }
-  const reaction=m.miss&&now-m.miss.at<900&&!celebrating&&!replay?{side:m.miss.side,number:m.miss.number,progress:(now-m.miss.at)/900}:null
-  m.tv={reaction,missed:['shot','post','penaltyMiss'].includes(c.eventType),step:c.liveStep,away:c.away,score,replayZoom:replay||String(matchId).startsWith('replay-'),beat:elapsedAll*.006+c.liveStep*4,
+  const reaction=m.miss&&now-m.miss.at<900&&!celebrating&&!replay?{exit:m.miss.exit,side:m.miss.side,number:m.miss.number,progress:(now-m.miss.at)/900}:null
+  m.tv={reaction,goal:c.penalty?c.penPhase===2&&!!c.penalty.success:c.eventType==='goal'&&c.phase>=2,missed:['shot','post','penaltyMiss'].includes(c.eventType),step:c.liveStep,away:c.away,score,replayZoom:replay||String(matchId).startsWith('replay-'),beat:elapsedAll*.006+c.liveStep*4,
    party:celebrating?{level,side:c.byId[c.actor]?.i,number:c.byId[c.actor]?.j,progress:elapsedAll/party,scorer:c.byId[c.actor]?.p.name}:null,clock:clockNode.current?.textContent,half:c.period%2?1:2,period:c.period,replay,action:labelAction,
    banner:review?'VAR • EM ANÁLISE':interval?pauseAfter.banner:celebrating?'GOL!':c.paused?'PAUSADO':replay?'REPLAY':''};
   c.displayWidth=displayWidth
@@ -6177,7 +6181,7 @@ function studioFrame(s,step,m){
   const ahead=clockSamples(s.result.events,s.playbackBudget,step,elapsedAll,rate,sync.seconds,extraBroadcast,goalHold,i=>matchStepBudget(s,i))
   sync={...sync,ahead,at:Math.round(at),left:m.clockTiming.remaining,age:Math.max(0,Math.round(performance.now()-at))}
  }
- return {type:'frame',missed:m.tv.missed,reaction:m.tv.reaction,technique:m.flight?.technique,step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
+ return {type:'frame',goal:m.tv.goal,missed:m.tv.missed,reaction:m.tv.reaction,technique:m.flight?.technique,step,sync,match:s.result.id,clock,banner:kick&&index%3===2?(kick.success?'GOL! '+kick.name:kick.outcome==='save'?'DEFESA! '+kick.keeper:kick.outcome==='over'?'POR CIMA!':'PARA FORA!'):banner,replay,action,half,period,pen,xy,party,
   beat:+beat.toFixed(2),rotation:Math.round(m.rotation),owner:ids.indexOf(m.owner),
   aura:m.activeAura?[ids.indexOf(m.activeAura.id)+1,m.activeAura.sector]:undefined,
   stride:m.stride&&{...m.stride,id:ids.indexOf(m.stride.id)},save:m.flight?.save,
@@ -6776,7 +6780,7 @@ const [ready,Ready]=useState(true),[data,rawSet]=useState(()=>career.initial),[m
   if(session.tvKickoff&&step===0){
    return gameDelay(()=>Session(prev=>prev===session?{...prev,tvKickoff:false}:prev),950)
   }
-  const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(session.stream?.halftime)return halftime(session);if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(10,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
+  const start=performance.now();clock.startedAt=start;clock.rate=broadcastRate(speed);clock.due=start+clock.remaining/clock.rate;clock.nextKey=session.result.id+':'+(step+1);clock.running=true;let cancelled=false,nextTimer;const cancelPhase=gameDelay(()=>{if(clock.frozen)return;clock.remaining=0;clock.running=false;if(step>=total-1){if(session.stream?.halftime)return halftime(session);if(!session.stream||session.stream.complete&&session.timeline.length===session.stream.ready)finish(session);else session.stream.pump(step+1)}else{const go=()=>{if(cancelled)return;if(session.stream&&!session.stream.pump(step+1,5)){nextTimer=setTimeout(go,0);return;}Step(x=>x+1);};go();}},Math.max(1,clock.remaining/clock.rate));return()=>{cancelled=true;cancelPhase();clearTimeout(nextTimer);if(clock.key===key&&!clock.frozen){clock.remaining=Math.max(0,clock.remaining-(performance.now()-start)*clock.rate);clock.running=false;}};},[session,step,speed,paused]);
  const cupBlocked=!!official&&!isLeague&&(!synchronized||shared.phase!=='running'||data.clubRun!==shared.run||pendingResult||conflictResult||!saved||official.offline)
  useEffect(()=>{if(!cupBlocked)Notice(n=>n.startsWith('Aguarde a sincronização')?'':n)},[cupBlocked])
  async function launch(a,b,g,quick,max,kind='cup'){if(cupBlocked&&kind==='cup')return Notice('Aguarde a sincronização da edição oficial.');

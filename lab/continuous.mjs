@@ -61,6 +61,21 @@ export function gap(a,b,men,travelTime=0){
  }
  return Math.sqrt(min)
 }
+// Look beyond the next touch. A defender behind the carrier cannot close this lane.
+export function carryLane(p,men){
+ const d=dir(p.side)
+ if(p.gk||depth(p.side,p.x)>81)return null
+ const ahead=men.filter(q=>d*(q.x-p.x)>0)
+ let best=null,score=0
+ for(const offset of [0,-4,4]){
+  const target={x:p.x+d*10,y:p.y+offset}
+  if(target.y<1||target.y>67)continue
+  const room=Math.min(gap(p,target,ahead),gap(p,target,ahead,1.25))
+  const value=Math.min(6,room)-Math.abs(offset)*.35
+  if(room>3.5&&value>score){best=target;score=value}
+ }
+ return best
+}
 function nearest(list,b,skip){
  let best=null,d=Infinity
  for(const p of list)if(p!==skip){
@@ -205,7 +220,13 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    strike={shotKind:'penalty',style:'pênalti'}
    const kick=penalty(p,gk,r)
    if(kick.success)award(p)
-   else{if(kick.outcome==='save')inspire(gk,tick);emit(kick.outcome==='save'?'save':'penaltyMiss',p,gk);take(gk)}
+   else{
+    const saved=kick.outcome==='save'
+    if(saved)inspire(gk,tick)
+    emit(saved?'save':'penaltyMiss',p,gk)
+    if(!saved)tag({exit:{kind:kick.outcome,x:p.side?10:990,y:kick.outcome==='over'?194:kick.aimY}})
+    take(gk)
+   }
   })
  }
  function take(p){
@@ -275,7 +296,8 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   const risk=strategy[side].risk+mode.push+(dramaMax ? .5 : 0)+(tied?drawRisk[side]:0)
   const wide=Math.abs(p.y-34),age=tick-held
   // Slow down only briefly after recovery. Never decline an open lane to run.
-  const recycle=tied&&risk<-.2&&tick-turnover<22&&x<60&&space>4&&opening<1.4
+  const lane=carryLane(p,men)
+  const recycle=!lane&&tied&&risk<-.2&&tick-turnover<22&&x<60&&space>4&&opening<1.4
   if(recycle&&!p.gk&&age<6){
    aim(p,p.x+d*1.5,p.y+(p.y<34?1:-1),'cadencia')
    return
@@ -327,8 +349,10 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    if(length<4||length>21+p.s.vision*.31+(pressed?9:p.back&&p.s.pass>70?4:0))continue
    const target={x:clamp(q.x+q.vx*length/23,1,104),y:clamp(q.y+q.vy*length/23,1,67)}
    const gain=d*(target.x-p.x)
+   if(lane&&gain<1)continue
    const room=dist(nearest(men,target),target)
    const path=gap(p,target,men)
+   if(lane&&(room<2.5||path<1.55))continue
    // In our own third, check where the marker will be as the ball arrives.
    const projected=x<35?gap(p,target,men,length/(13+p.s.pass*.065)):path
    const safety=x<35?clamp(projected-2,-2,1)*1.7+clamp(room-4,-4,1)-Math.max(0,length-20)*.28:0
@@ -354,6 +378,10 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
   }
   if(p.gk&&tick-held>15){
    const q=friends[6]||friends.at(-1);send(p,{x:q.x,y:q.y},q);return
+  }
+  if(lane){
+   aim(p,lane.x,lane.y,'avança livre')
+   return
   }
   const evade=space<5+traits.carrier&&d*(closest.x-p.x)>0?Math.sign(p.y-closest.y||1)*4:0
   aim(p,p.x+d*6,p.y+clamp((34-p.y)*.42,-5,5)+evade,evade?'dribla':'conduz')
@@ -441,6 +469,12 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    if(run)tx=Math.min(101,Math.max(tx,x+13+profile(p).run))
    if(['LE','LD'].includes(p.pos)&&x>49&&Math.abs(p.lane-ball.y)<15&&risk>-.4){
     tx=x+9;ty=p.lane<34?5:63
+    if(owner&&owner!==p&&x<85&&Math.abs(owner.y-34)>9&&
+       depth(side,p.x)>x-12&&dist(p,owner)<17&&
+       gap(p,{x:depth(side,Math.min(offside-1,x+13)),y:ty},teams[1-side])>2){
+     aim(p,depth(side,Math.min(offside-1,x+13)),ty,'ultrapassa')
+     return
+    }
    }
    if(p.front&&x>72&&Math.abs(ball.y-34)>12){
     tx=94;ty=34+(p.lane-34)*.28
@@ -459,8 +493,22 @@ export function* periods(a,b,seed,{onFrame,drawRisk=[0,0],knockout=false,extraTi
    if(dist(p,ball)<9)ty+=p.y>ball.y?5:-5
    if(!p.back&&x>75)ty=34+(ty-34)*.60
    if(dist(p,marker)<6)ty+=Math.sign(p.y-marker.y||1)*(3+p.s.vision*.045)
+   // Compare diagonal runs by receiving space and passing angle.
+   if(owner&&dist(p,marker)<4&&!p.back&&x>32&&x<88&&dist(p,ball)<26){
+    const rivals=teams[1-side]
+    let best=-Infinity
+    const y0=ty
+    for(const dy of [0,-5,5]){
+     const y=clamp(y0+dy,2,66)
+     const spot={x:depth(side,Math.min(tx,offside-1)),y}
+     const value=Math.min(7,dist(nearest(rivals,spot),spot))+Math.min(4,gap(owner,spot,rivals))-
+      Math.abs(dy)*.25-dist(p,spot)*.13
+     if(value>best){best=value;ty=y}
+    }
+    if(ty!==y0)action='desmarca'
+   }
    tx=Math.min(tx,Math.max(x,offside)-1)
-   action=run?'ataca espaço':'apoia'
+   if(action!=='desmarca')action=run?'ataca espaço':'apoia'
   }else{
    tx+=press*5+(p.pos==='VOL'?-3:0)
    // Keep one central outlet for the first forward pass after a recovery.

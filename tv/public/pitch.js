@@ -290,14 +290,14 @@ function drawFlashes(ctx,t,busy){
 
 // Goal nets live in world coordinates and ripple when the ball arrives.
 const netHits=new WeakMap()
-function drawNets(ctx,canvas,ball,t,still,height=0,miss=false){
+function drawNets(ctx,canvas,ball,t,still,height=0,goal=false){
  let hits=netHits.get(canvas)
  if(!hits)netHits.set(canvas,hits=[{at:-1e9,inside:false},{at:-1e9,inside:false}])
  ;[4,975].forEach((x,side)=>{
-  const state=hits[side],inside=!miss&&ball.y>230&&ball.y<320&&height<24.4&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
+  const state=hits[side],inside=goal&&ball.y>230&&ball.y<320&&height<24.4&&(side?ball.x>975&&ball.x<996:ball.x<25&&ball.x>4)
   if(inside&&!state.inside){state.at=t;state.y=ball.y}
   state.inside=inside
-  const age=t-state.at,power=still||age>1100?0:Math.exp(-age/390)*12
+  const age=t-state.at,power=!goal||still||age>1100?0:Math.exp(-age/390)*12
   const bulge=(px,py)=>{
    const d=(py-(state.y??275))/34
    const back=side?(px-x)/21:1-(px-x)/21
@@ -576,7 +576,7 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
  for(const [x,y] of LAMPS)ctx.drawImage(arena.lamp,x-60,y-60,120,120)
  if(!still)drawFlashes(ctx,clockNow,!!party||waveAge<1)
  ctx.save();ctx.translate(ARENA.x,ARENA.y);ctx.scale(ARENA.k,ARENA.k)
- drawNets(ctx,canvas,m.ball,clockNow,quiet,m.flight?.height||0,m.tv?.missed)
+ drawNets(ctx,canvas,m.ball,clockNow,quiet,m.flight?.height||0,m.tv?.goal)
  // Use already visible poses. Replay traces stop at the current sample.
  if(!party&&(c.highlight||m.tv?.replayZoom)){
   const id=c.highlight||m.owner||m.flight?.kicker,p=m.players[id],actor=c.byId?.[id]
@@ -704,6 +704,17 @@ export function drawRadar(canvas,m,c){if(!canvas)return;const ctx=canvas.getCont
   if(auraId)drawAura(ctx,positions[auraId].x,positions[auraId].y,c.aura.sector,smallPitch?17:13.5,clockNow,calm)
  }
  // Project the ball and its trail identically on the studio and spectator canvas.
+ if(reaction?.exit&&!m.tv.goal){
+  const {x,y,kind}=reaction.exit
+  ctx.save();ctx.translate(m.tv.half===2?1000-x:x,y)
+  ctx.globalAlpha=clamp((1-reaction.progress)*4,0,1)
+  ctx.strokeStyle='#ffca56';ctx.lineWidth=4;ctx.lineCap='round'
+  ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke()
+  ctx.beginPath()
+  if(kind==='over'){ctx.moveTo(-8,-21);ctx.lineTo(0,-30);ctx.lineTo(8,-21)}
+  else{const d=y<275?-1:1;ctx.moveTo(-6,d*21);ctx.lineTo(6,d*33);ctx.moveTo(6,d*21);ctx.lineTo(-6,d*33)}
+  ctx.stroke();ctx.restore()
+ }
  const ball=m.ball
  let lift=m.flight?.height||0
  if(m.flight?.kind==='shot'&&lift<24.4&&ball.y>230&&ball.y<320){

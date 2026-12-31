@@ -4,7 +4,7 @@ import {arrangeWall,closingPlan,setPiece,profile} from './choices.mjs'
 import {fixture} from './fixtures.mjs'
 import {v2Window} from '../src/v2-match.js'
 import {periodClock} from './referee.mjs'
-import {play} from './continuous.mjs'
+import {play,carryLane} from './continuous.mjs'
 
 test('Batedor, plano e barreira são automáticos dos dois lados',()=>{
  for(const goal of [0,105]){
@@ -42,8 +42,8 @@ test('Perfis respondem aos fundamentos e à altura',()=>{
  for(const key in better)assert.ok(better[key]>profile(base)[key])
 })
 test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
- const {teams}=fixture(1079)
- const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-15'},null,false)(true).result
+ const {teams}=fixture(1018)
+ const r=v2Window(...teams,{draw:true,seed:'copa-compare-v3-2'},null,false)(true).result
  const own=r.events.filter(e=>e.ownGoal)
  assert.ok(own.length)
  for(const e of own){
@@ -55,7 +55,7 @@ test('Gol contra conta no placar sem assistência nem artilheiro',()=>{
 })
 test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
  const kinds=new Set()
- for(const i of [0,1,10,14,19,21,41]){
+ for(const i of [0,1,2,5,8,9,19,22]){
   const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {events}=play(...teams,'copa-compare-v3-'+i)
   const gone=new Set()
@@ -71,7 +71,7 @@ test('Lances V3 em partidas completas e expulsões sem retorno',()=>{
 
 test('O campo preserva os efeitos de chute, goleiro, cruzamento e aura na V3',()=>{
  const {teams}=fixture(1788)
- const {timeline}=v2Window(...teams,{draw:true,seed:'copa-compare-v3-156'})(true)
+ const {timeline}=v2Window(...teams,{draw:true,seed:'copa-compare-v3-26'})(true)
  const cues=new Set()
  for(const {segments:[seg]} of timeline){
   if(seg.auras.some(Boolean))cues.add('aura')
@@ -144,9 +144,41 @@ test('A transmissão distingue cinco defesas e seleciona só uma defesaça para 
 })
 
 test('Finalizações colocadas e acrobáticas chegam ao campo com a técnica original',()=>{
- for(const [i,technique] of [[4,'bicicleta'],[5,'colocada']]){
-  const {teams}=fixture(1028+i%2)
+ for(const [i,technique] of [[1,'bicicleta'],[5,'colocada']]){
+  const {teams}=fixture(1008+Math.floor(i/2)*10+i%2)
   const {timeline}=v2Window(...teams,{draw:true,seed:'recuo-'+i})(true)
   assert.ok(timeline.some(frame=>frame.segments[0].flights.some(f=>f?.technique===technique&&f.kicker)))
  }
+})
+
+test('Condução escolhe corredor livre nos dois sentidos e respeita o bloqueio',()=>{
+ for(const side of [0,1]){
+  const p={x:52,y:34,side},d=side?-1:1
+  const marker=(x,y)=>({x:p.x+d*x,y,vx:0,vy:0})
+  assert.deepEqual(carryLane(p,[marker(-1,34)]),{x:52+d*10,y:34})
+  assert.equal(carryLane(p,[marker(3,34)]),null)
+  assert.equal(carryLane(p,[marker(10,36)]).y,30)
+  assert.equal(carryLane({...p,gk:true},[]),null)
+ }
+})
+
+test('A bola sai além da rede no mapa e o relógio inclui as pausas',()=>{
+ const kinds=new Set()
+ for(let i=0;i<5;i++){
+  const {teams}=fixture(1008+i)
+  const {result,timeline}=v2Window(...teams,{draw:true,seed:'map-'+i})(true)
+  let duration=0
+  for(const [j,e] of result.events.entries()){
+   const frames=timeline.slice(j*4,j*4+4)
+   duration+=frames.reduce((n,f)=>n+f.motionMs,0)+Object.values(e.liveTiming).reduce((a,b)=>a+b,0)
+   if(!e.exit)continue
+   const [x,y,z]=frames[2].segments[0].xyz.slice(-3)
+   assert.ok(x<25||x>975)
+   assert.ok(e.exit.kind==='over'?y<200:y<210||y>340)
+   assert.equal(z,0)
+   kinds.add(e.exit.kind)
+  }
+  assert.ok(Math.abs(duration-2000*result.end)<.001)
+ }
+ assert.deepEqual(kinds,new Set(['wide','over']))
 })

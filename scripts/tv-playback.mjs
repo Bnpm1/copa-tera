@@ -145,6 +145,12 @@ try{
    send({...updated,lines:[{id,type:type==='spectacular'?'save':type,spectacular:type==='spectacular',name,side:0,minute:'2′',text:type}]})
   },{id,type})
   await page.locator('.event-notice.'+type+' strong').filter({hasText:title}).waitFor()
+  if(type==='aura'){
+   await page.waitForTimeout(320)
+   const box=await page.locator('.event-notice.aura').boundingBox()
+   const field=await page.locator('.event-layer:visible').first().boundingBox()
+   assert.ok(box.x>field.x+field.width*.55&&box.y<field.y+field.height*.1)
+  }
  }
  console.log('Chute para fora, aura e defesaça na TV OK')
  // Render the added live poses on the spectator canvas through the real relay.

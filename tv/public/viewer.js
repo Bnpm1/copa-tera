@@ -1129,14 +1129,18 @@ function paint(now){
  }
  const {contact,flight,rotation,owner,ball}=pose
  // The ball and both jumping athletes must use the same interpolation time as their feet.
- const height=mix(previous.flight?.[2]||0,flight?.[2]||0)
+ // Cut to the restart instead of interpolating a missed shot through the net.
+ const cut=(previous.ball[0]<25||previous.ball[0]>975)&&ball[0]>=25&&ball[0]<=975&&
+  Math.hypot(previous.ball[0]-ball[0],previous.ball[1]-ball[1])>50
+ const mixBall=cut?(x,y)=>k<.5?x:y:mix
+ const height=mixBall(previous.flight?.[2]||0,flight?.[2]||0)
  const old=previous.jump,next=pose.jump
  const jump=next&&old&&next.ids.every(id=>old.ids.includes(id))?
   {...next,lift:mix(old.lift,next.lift)}:next?{...next,lift:next.lift*k}:old&&k<1?{...old,lift:old.lift*(1-k)}:null
  const m={players,stride:pose.stride&&{...pose.stride,id:pose.stride.id+1},rotation:rotation||0,owner:owner+1,tv:{...pose,replayZoom:pose.replay,score:info.score,away:info.teams[1].id},pitchTexture:texture,
   contact:contact&&{victim:contact[0]+1,opponent:contact[1]+1},
   flight:flight?{jump,technique:pose.technique,save:pose.save,from:{x:flight[0],y:flight[1]},height,curve:flight[5],progress:flight[6]/100,kicker:flight[7]+1,keeper:flight[8]+1,kind:flight[9],wall:Array.isArray(flight[10]?.standing)?flight[10]:null,header:flight[3]>=0?{player:flight[3]+1,outcome:flight[4]}:null}:(jump||height?{from:{x:ball[0],y:ball[1]},height,jump,progress:k,kind:'landing'}:null),
-  ball:{x:mix(previous.ball[0],ball[0]),y:mix(previous.ball[1],ball[1])}}
+  ball:{x:mixBall(previous.ball[0],ball[0]),y:mixBall(previous.ball[1],ball[1])}}
  const id=Number(trackPlayer.value)
  // TV positions already include the change of ends. Estimate facing
  // from the last two received positions, falling back to the ball.
